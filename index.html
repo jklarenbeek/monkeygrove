@@ -8,8 +8,8 @@
 <meta name="description" content="A cozy island adventure that brings the numbers home. Een knus eiland-avontuur dat de getallen thuisbrengt.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐵</text></svg>">
 <link rel="apple-touch-icon" href="/monkeygrove/apple-touch-icon.png">
-  <script type="module" crossorigin src="/monkeygrove/assets/index-OpZJAivp.js"></script>
-  <link rel="stylesheet" crossorigin href="/monkeygrove/assets/index-BKgt_ZLC.css">
+  <script type="module" crossorigin src="/monkeygrove/assets/index-B7HIK135.js"></script>
+  <link rel="stylesheet" crossorigin href="/monkeygrove/assets/index-BRNM2ENb.css">
 <link rel="manifest" href="/monkeygrove/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/monkeygrove/registerSW.js"></script></head>
 <body>
 <canvas id="game-canvas"></canvas>
@@ -33,6 +33,9 @@
       <button class="round-btn big" id="btn-hint" title="Hint">💡</button>
       <button class="round-btn big hidden" id="btn-action" title="Action">✋</button>
     </div>
+    <button class="round-btn" id="btn-ferry">⛵</button>
+    <button class="round-btn" id="btn-villages">🗺️</button>
+    <button class="round-btn" id="btn-workshop">🏮</button>
     <div id="joystick" aria-hidden="true">
       <div id="joystick-base"><div id="joystick-knob"></div></div>
     </div>
@@ -51,12 +54,10 @@
     <!-- verb helper panel (share counts / array size) -->
     <div id="verb-panel" class="hidden"></div>
 
+    <div id="model-panel" class="hidden"></div>
     <!-- Mimi speech bubble (tap or Space/Enter to continue, Zelda-style) -->
-    <div id="bubble" class="hidden"><div id="bubble-face">🐵</div><div id="bubble-text"></div><div id="bubble-next" class="hidden">▼</div></div>
+    <div id="bubble" class="hidden"><div id="bubble-face">🐵</div><div id="bubble-text"></div><button id="bubble-next" class="hidden"></button></div>
   </div>
-
-  <!-- visual model fallback panel (when the floor can't host the model) -->
-  <div id="model-panel" class="hidden"></div>
 
   <!-- toasts (rewards, gems, streak) -->
   <div id="toasts"></div>
