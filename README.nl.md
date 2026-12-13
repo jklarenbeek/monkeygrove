@@ -30,13 +30,19 @@ Tik op 📖 op het startscherm of kies **Kaart → Taalavonturen**. In *De achts
 
 Bij ieder einde reist er een bezoeker naar de andere twee boeken. Probeer eens een andere afloop en kijk of je een nieuw pad ontdekt. Je bladwijzer onthoudt de pagina en het leesniveau.
 
+## Acht mysteries in de Sterrenzee
+
+Ga naar **Kaart → Sterrenzee**. Waarom piept er een jas om middernacht? Los een leesraadsel op, kraak een rekencode en speel de melodie. De acht nieuwe reizen, drie boeken en het concert vormen samen [twaalf verbonden verhalen](docs/sterrenzee.md). Probeer ook de rekenwandelingen, het dictee en de gemengde oefenronde voor de doorstroomtoets.
+
+![De zak van middernacht](docs/images/sea-nl.png)
+
 ## Voor gezinnen
 
 Bij een nieuw profiel stelt het spel een rekenprogramma voor op basis van de gekozen taal. Je kunt ook een ander schoolsysteem kiezen.
 
-- **Rekenen.** Het spel past de opgaven aan voor 31 vaardigheden, van tellen tot breuken en procenten. Kies uit negen programma’s via **Kaart → Meer op het eiland → Groep en leeftijd → Rekenprogramma**. Als je later de schermtaal verandert, blijft je keuze bewaard.
-- **Taal.** De bibliotheek heeft acht leerlijnen in zeven talen. [Nederlands](docs/nederlands.md) is er voor groep 6 tot en met 8. Brits en Nieuw-Zeelands Engels delen hun lessen en bladwijzers. Amerikaans Engels heeft eigen verhalen en opgaven.
-- **Voortgang.** Kijk bij **Voor ouders** welke puzzels je kind zelfstandig heeft opgelost en waar een hint hielp. De vrijwillige check van Mimi geeft een oefentip. Je kind krijgt er geen schooladvies mee.
+- **Rekenen.** Het spel past de opgaven aan voor 39 vaardigheden, van tellen tot breuken en procenten. Kies uit negen programma’s via **Kaart → Meer op het eiland → Groep en leeftijd → Rekenprogramma**. Als je later de schermtaal verandert, blijft je keuze bewaard.
+- **Taal.** De bibliotheek heeft negen leerlijnen in zeven talen. [Nederlands](docs/nederlands.md) is er voor groep 6 tot en met 8. Engeland, Nieuw-Zeeland en Massachusetts hebben eigen opgaven en bladwijzers.
+- **Voortgang.** Kijk bij **Voor ouders** welke puzzels je kind zelfstandig heeft opgelost en waar een hint hielp. De vrijwillige check van Mimi geeft een oefentip. Je kind krijgt er geen schooladvies mee. Via **Groei en verhuizen** vergelijk je weken of maanden. Bewaar het leerbestand privé en open het op een ander apparaat om een nieuw profiel toe te voegen.
 
 ## Privacy
 

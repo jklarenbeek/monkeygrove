@@ -42,6 +42,13 @@ html, body {
 
 #ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 #ui > * { pointer-events: none; }
+/* Static phosphor lines stay behind the HUD and every interactive surface. */
+:root.retro:not(.high-contrast) body::after {
+  content:""; position:fixed; z-index:5; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(#18203930 0 1px,transparent 1px 4px);
+  box-shadow:inset 0 0 9vmin #11163277;
+}
+#tg-retro[aria-pressed=true] { background:#b9ffcf; }
 #ui button, #ui .pressable, #screens > * { pointer-events: auto; }
 
 .hidden { display: none !important; }

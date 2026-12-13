@@ -1,6 +1,7 @@
 import { say as s } from '../atlas/paper.js';
 import { readLibrary } from './state.js';
-import { NL, MA, BY, RU, ES, PT, FR, curricula } from './curricula.js';
+import { t } from '../i18n.js';
+import { NL, GB, MA, BY, RU, ES, PT, FR, curricula } from './curricula.js';
 import { SKILLS } from './items.js';
 
 export function languageReport(raw) {
@@ -9,7 +10,7 @@ export function languageReport(raw) {
 }
 
 function section(region, { skills, books, log }) {
-  const name = region === ES ? s('Spaans · Spanje', 'Spanish · Spain') :
+  const name = region === GB ? t('course.england') : region === ES ? s('Spaans · Spanje', 'Spanish · Spain') :
     region === PT ? s('Portugees · Portugal', 'Portuguese · Portugal') :
     region === FR ? s('Frans · Frankrijk', 'French · France') :
     region === RU ? s('Russisch · Rusland', 'Russian · Russia') :

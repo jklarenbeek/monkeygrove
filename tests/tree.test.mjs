@@ -99,14 +99,12 @@ test('the 22 paths cover all shipped skills, each exactly once', () => {
   assert.deepEqual([...named].sort(), Object.keys(SKILLS).sort());
 });
 
-test('planned paths carry no shipped skill (the decimals/%/scale gap); live paths do', () => {
+test('all paths have playable skills', () => {
   for (const p of PATHS) {
     if (p.planned) assert.equal(p.skills.length, 0, `planned path ${p.pathNo} should map to no shipped skill yet`);
     else assert.ok(p.skills.length > 0, `live path ${p.pathNo} should map to a shipped skill`);
   }
-  // the gap has shrunk to the still-unbuilt upper-grade paths (estimation, fraction
-  // notation); the bottom, top, decimals, %, and scale are now live.
-  assert.ok(PLANNED_PATHS.length >= 1, 'the remaining curriculum gap is represented');
+  assert.equal(PLANNED_PATHS.length, 0);
   assert.deepEqual(PATHS.filter((p) => p.planned), PLANNED_PATHS);
 });
 

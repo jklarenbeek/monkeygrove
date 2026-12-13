@@ -19,7 +19,7 @@
 - **Targets:** mid-range laptop (Chrome/Firefox/Safari) and tablet/phone browsers. 60fps desktop, 30fps+ mobile.
 - **Inputs** include keyboard (arrows/WASD hop, Space/Enter act, E hint), mouse on tiles and touch (joystick, taps, swipes and camera gestures).
 - **Nine interface choices** suggest [nine school programmes](docs/regional-maths.md) for new explorers.
-  The interface and the eight first-language courses have different scopes.
+  The interface and the nine first-language courses have different scopes.
   [Locale definitions](src/locales.js) own the browser default, page language,
   local speech voices and regional codes. [One dialog](src/langFlags.js) is
   reused on the title, profile, settings and library screens.
@@ -85,7 +85,9 @@ src/
   a11y.js               comfort/accessibility: reduced motion, dyslexia font (lazy-loaded),
                         high contrast, colorblind palette, text scale
   state.js              save/load/migrate localStorage; profiles; settings; streak; economy
-  mathengine.js         pure logic: 31 rated skills, Elo-lite ratings, misconception
+  voyage/               Star Sea, eight connected stories, guided maths, writing and family view
+  history.js            bounded per-day practice totals for maths and each language
+  mathengine.js         pure logic: 39 rated skills, Elo-lite ratings, misconception
                         distractors, times-table fact gems, mastery report, review mix,
                         year-specific selection and operand limits via profile.curriculum
   languageengine.js     language course loader and exercise API
@@ -402,7 +404,7 @@ mastery report, funding mutates `profile.island` and bananas via small exported 
 ## Language engine
 
 The [catalogue](src/language/curricula.js) maps a menu language, subject,
-course type and optional regional ID to one of eight first-language packs.
+course type and optional regional ID to one of nine first-language packs.
 NL_NL serves Dutch groups 6–8. EN_NZ follows New Zealand English Years
 5–8. EN_US_MA serves [US English](docs/american-english.md) Grades 4–8
 using the Massachusetts 2017 ELA framework. US questions carry a standard
@@ -441,9 +443,9 @@ practice API. English defaults to `loadCourse(courseFor('en'))` for
 New Zealand. Use `loadCourse(courseFor('en', { id: 'EN_US_MA' }))` for
 Massachusetts, `loadCourse(courseFor('de'))` for Bavaria and
 `loadCourse(courseFor('ru'))` for Russia. Spain, Portugal and France use `es`, `pt` and `fr`. The map, concert and library use `playerCourse` to honor
-the explorer's English region. US English selects Massachusetts. UK and
-New Zealand English share the New Zealand course and bookmarks. Old English
-saves retain their course choice. Each course binds the [same journey](src/language/journey.js)
+the explorer's English region. US English selects Massachusetts. UK English selects
+[England](docs/england.md) via EN_GB. The New Zealand flag selects EN_NZ,
+including bookmarks created before England had a separate course. Each course binds the [same journey](src/language/journey.js)
 to its own lesson bank, year goals, text, source pairs and three illustrated
 books. Call `course.nextProblem(state, options)` for practice or
 `course.current(state, index)` to re-open a saved challenge. Both paths tag
@@ -777,7 +779,10 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   art, localised stories, a sequencer and a finite JarenJS table. Its script
   and styles are lazy and precached. See [authoring](src/grove/README.md).
   The [course packer](scripts/pack-courses.mjs) compresses each immutable
-  library separately. The service worker installs all eight hashed course assets.
+  library separately. The service worker installs all nine hashed course assets.
+  The Star Sea, family charts and chamber flow load on demand. The
+  [data packer](scripts/pack-content.mjs) stores the original shader strings
+  in a hashed pack counted in both the first load and offline budgets.
   The Bavarian course adds about 33 KiB of content within a 38 KiB
   increase from 1822 KiB, including its offline picker, feedback and journal.
   The Russian course adds about 41 KiB of content within a 46 KiB increase

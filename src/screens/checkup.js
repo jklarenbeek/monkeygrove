@@ -8,6 +8,7 @@
 // progress, every answer gets the same warm nod, and stopping is always a
 // visible, shame-free button.
 import { render, esc, flash } from './core.js';
+import { writtenPrompt } from './written-prompt.js';
 import { yearLabel } from './school.js';
 import { mathText, t } from '../i18n.js';
 
@@ -54,29 +55,7 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
     askGroep({ onPick }) {
       if (finished) return;
       const pick = once(onPick);
-      const tiles = Array.from({ length: 8 }, (_, i) => `
-        <button class="tile pressable checkup-groep" data-groep="${i + 1}" aria-label="${esc(yearLabel({ packId }, i + 1))}">
-          <div class="t-icon">${GROEP_ICONS[i]}</div>
-          <div class="t-name">${esc(yearLabel({ packId }, i + 1))}</div>
-        </button>`).join('');
-      const el = shell(`
-        <div class="card placement-card">
-          <div class="placement-task">${esc(t('math.prompt'))}</div>
-          <div class="tile-grid checkup-groep-grid">
-            ${tiles}
-            <button class="tile pressable checkup-groep" data-groep="none">
-              <div class="t-icon">✨</div>
-              <div class="t-name">${esc(t('checkup.groep_unknown'))}</div>
-            </button>
-          </div>
-        </div>
-      `, { skip: true });
-      for (const btn of el.querySelectorAll('[data-groep]')) {
-        btn.addEventListener('click', () => {
-          const v = btn.dataset.groep;
-          pick(v === 'none' ? null : Number(v));
-        });
-      }
+      const el = askSchoolYear(packId, shell, pick);
       wireExits(el);
     },
 
@@ -84,25 +63,7 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
     askBirthday({ onPick }) {
       if (finished) return;
       const pick = once(onPick);
-      const today = new Date();
-      const max = today.toISOString().slice(0, 10);
-      const min = `${today.getFullYear() - 14}-01-01`;
-      const el = shell(`
-        <div class="card placement-card">
-          <div class="placement-task">${esc(t('checkup.bday_title'))}</div>
-          <div class="tagline" style="margin-bottom:12px">${esc(t('checkup.bday_body'))}</div>
-          <input type="date" id="checkup-bday" class="wizard-input" min="${min}" max="${max}">
-          <div class="menu-row" style="margin-top:14px">
-            <button class="btn soft" id="checkup-bday-later">${esc(t('checkup.bday_later'))}</button>
-            <button class="btn green" id="checkup-bday-ok">${esc(t('ui.ok'))}</button>
-          </div>
-        </div>
-      `, { skip: false });
-      el.querySelector('#checkup-bday-ok')?.addEventListener('click', () => {
-        const v = el.querySelector('#checkup-bday')?.value || '';
-        pick(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
-      });
-      el.querySelector('#checkup-bday-later')?.addEventListener('click', () => pick(null));
+      const el = askBirthDate(shell, pick);
       wireExits(el);
     },
 
@@ -129,7 +90,7 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
       if (finished) return;
       const answered = once(onAnswered);
       const instruction = problem?.prompt?.key
-        ? t(checkupPromptKey(problem.prompt.key), promptVars(problem))
+        ? writtenPrompt(problem)
         : t('placement.answer');
       const numpad = isNumpadAnswer(problem);
       const notebook = `<div class="checkup-notebook" role="img" aria-label="${esc(t('checkup.notebook', { n: count }))}">${'❀'.repeat(Math.min(16, count))}<span class="checkup-now">✿</span></div>`;
@@ -249,22 +210,52 @@ function formatEquation(equation) {
     .replace(/\?/g, '<span class="slot">?</span>');
 }
 
-function promptVars(problem) {
-  const v = { ...(problem?.meta || {}), ...(problem?.model?.params || {}), ...(problem?.prompt?.vars || {}) };
-  if (v.n !== undefined && v.d !== undefined) v.frac = `${v.n}/${v.d}`;
-  v.answer = problem?.answer;
-  return v;
+function askSchoolYear(packId, shell, pick) {
+  const tiles = Array.from({ length: 8 }, (_, i) => `
+    <button class="tile pressable checkup-groep" data-groep="${i + 1}" aria-label="${esc(yearLabel({ packId }, i + 1))}">
+      <div class="t-icon">${GROEP_ICONS[i]}</div>
+      <div class="t-name">${esc(yearLabel({ packId }, i + 1))}</div>
+    </button>`).join('');
+  const el = shell(`
+    <div class="card placement-card">
+      <div class="placement-task">${esc(t('math.prompt'))}</div>
+      <div class="tile-grid checkup-groep-grid">
+        ${tiles}
+        <button class="tile pressable checkup-groep" data-groep="none">
+          <div class="t-icon">✨</div>
+          <div class="t-name">${esc(t('checkup.groep_unknown'))}</div>
+        </button>
+      </div>
+    </div>
+  `, { skip: true });
+  for (const btn of el.querySelectorAll('[data-groep]')) {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.groep;
+      pick(v === 'none' ? null : Number(v));
+    });
+  }
+  return el;
 }
 
-function checkupPromptKey(promptKey) {
-  return ({
-    'q.signed_order': 'q.signed_order',
-    'q.compare': 'warmup.q.compare',
-    'q.compare_dec': 'warmup.q.decimal',
-    'q.scale': 'q.scale',
-    'q.equiv': 'warmup.q.equiv',
-    'q.frac_of': 'warmup.q.frac_of',
-    'q.missing': 'warmup.q.missing',
-    'q.share_fetch': 'warmup.q.share_fetch',
-  })[promptKey] || 'warmup.q.fetch';
+function askBirthDate(shell, pick) {
+  const today = new Date();
+  const max = today.toISOString().slice(0, 10);
+  const min = `${today.getFullYear() - 14}-01-01`;
+  const el = shell(`
+    <div class="card placement-card">
+      <div class="placement-task">${esc(t('checkup.bday_title'))}</div>
+      <div class="tagline" style="margin-bottom:12px">${esc(t('checkup.bday_body'))}</div>
+      <input type="date" id="checkup-bday" class="wizard-input" min="${min}" max="${max}">
+      <div class="menu-row" style="margin-top:14px">
+        <button class="btn soft" id="checkup-bday-later">${esc(t('checkup.bday_later'))}</button>
+        <button class="btn green" id="checkup-bday-ok">${esc(t('ui.ok'))}</button>
+      </div>
+    </div>
+  `, { skip: false });
+  el.querySelector('#checkup-bday-ok')?.addEventListener('click', () => {
+    const v = el.querySelector('#checkup-bday')?.value || '';
+    pick(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  });
+  el.querySelector('#checkup-bday-later')?.addEventListener('click', () => pick(null));
+  return el;
 }

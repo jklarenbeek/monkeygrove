@@ -10,11 +10,8 @@
 // Learning in tests/ladder-coherence.test.mjs — every GETALLEN/VERHOUDINGEN step sits
 // on exactly one Tree path, and a step and its path always agree on the SLO domain.
 //
-// The Tree (the sefirot fold) is a Getallen+Verhoudingen structure by nature, so the
-// METEN_MEETKUNDE and VERBANDEN steps (coins, measures, graphs, patterns) live OFF the
-// Tree — in the curriculum's measurement/data objectives and the business world — and
-// are deliberately not on any path. Nothing is orphaned and nothing is double-claimed:
-// that invariant is the coherence test.
+// The chart and grid steps also live on the Tree. The remaining measurement,
+// money and pattern steps are covered outside it.
 import { SLO_DOMAINS } from './domains.js';
 
 // Each entry: [domain, world, name (author level-of-thinking), model, legacyGroup,
@@ -116,10 +113,9 @@ const _byId = {};
 for (const s of LADDER_STEPS) _byId[s.id] = s;
 export const ladderStep = (id) => _byId[id] || null;
 
-// The SLO domains that live ON the Tree (Getallen + Verhoudingen). Measurement and
-// data steps are taught off-Tree, in the curriculum's business/measurement objectives.
+// All steps in these two domains are on the Tree, plus graphs and grids.
 export const TREE_DOMAINS = Object.freeze(['GETALLEN', 'VERHOUDINGEN']);
-export const isTreeStep = (step) => TREE_DOMAINS.includes(step.domain);
+export const isTreeStep = (step) => TREE_DOMAINS.includes(step.domain) || step.id === 15 || step.id === 55;
 
 // Re-export so callers reading the ladder get the same SLO vocabulary.
 export { SLO_DOMAINS };

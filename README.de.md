@@ -30,13 +30,19 @@ Tippe auf dem Startbildschirm auf 📖 oder wähle **Karte → Deutschabenteuer*
 
 Jedes Ende schickt einen Gast in die beiden anderen Bücher. Probiere einen anderen Ausgang und halte Ausschau nach neuen Wegen. Dein Lesezeichen merkt sich die Seite und die Lesestufe.
 
+## Acht Rätsel im Sternenmeer
+
+Wähle **Karte → Sternenmeer**. Warum piepst um Mitternacht ein Mantel? Löse ein Leserätsel, knacke den Zahlencode und spiele die Melodie. Acht Reisen, drei Bücher und das Konzert ergeben zwölf verbundene Abenteuer. Probiere auch die Merkpfade, das Diktat und die gemischten Übungen aus.
+
+![Die Tasche der Mitternacht](docs/images/sea-de.png)
+
 ## Für Familien
 
 Bei einem neuen Profil schlägt das Spiel passend zur Sprache einen Mathematiklehrplan vor. Für Deutsch ist Bayern voreingestellt. Ihr könnt auch ein anderes Schulsystem wählen.
 
-- **Rechnen.** Das Spiel passt die Aufgaben in 31 Bereichen an, vom Zählen bis zur Bruch- und Prozentrechnung. Unter **Karte → Mehr auf der Insel → Gruppe und Alter → Mathematiklehrplan** stehen neun Lehrpläne zur Wahl. Der gewählte Lehrplan bleibt auch nach einem Sprachwechsel erhalten.
-- **Lesen und Schreiben.** Die Bibliothek bietet acht Kurse in sieben Sprachen. Der [Deutschkurs](docs/deutsch.md) umfasst die Klassen 3 bis 7. Britisches und neuseeländisches Englisch teilen sich Lektionen und Lesezeichen. Amerikanisches Englisch hat eigene Geschichten und Aufgaben.
-- **Fortschritt.** Unter **Für Eltern** seht ihr, welche Rätsel euer Kind selbst gelöst hat und wann ein Tipp geholfen hat. Mimis freiwilliger Check schlägt passende Übungen vor. Es gibt dafür keine Schulnote.
+- **Rechnen.** Das Spiel passt die Aufgaben in 39 Bereichen an, vom Zählen bis zur Bruch- und Prozentrechnung. Unter **Karte → Mehr auf der Insel → Gruppe und Alter → Mathematiklehrplan** stehen neun Lehrpläne zur Wahl. Der gewählte Lehrplan bleibt auch nach einem Sprachwechsel erhalten.
+- **Lesen und Schreiben.** Die Bibliothek hat neun Kurse in sieben Sprachen. Der [Deutschkurs](docs/deutsch.md) umfasst die Klassen 3 bis 7. England, Neuseeland und Massachusetts haben eigene Aufgaben und Lesezeichen.
+- **Fortschritt.** Unter **Für Eltern** seht ihr, welche Rätsel euer Kind selbst gelöst hat und wann ein Tipp geholfen hat. Mimis freiwilliger Check schlägt passende Übungen vor. Es gibt dafür keine Schulnote. Unter **Fortschritt und Umzug** könnt ihr Wochen oder Monate vergleichen. Bewahrt die Lerndatei privat auf und öffnet sie auf einem anderen Gerät für ein neues Profil.
 
 ## Datenschutz
 

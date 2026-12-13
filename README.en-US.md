@@ -30,13 +30,19 @@ Open 📖 on the title screen or choose **Map → English adventures**. In *The 
 
 Each ending sends a visitor into the other two books. Try a different ending and look for a new path. Your bookmark keeps your page and reading level.
 
+## Eight mysteries in the Star Sea
+
+Choose **Map → Star Sea**. Why does a coat squeak at midnight? Solve a reading riddle, crack a number code and play the tune. The eight voyages, three books and concert make [twelve connected adventures](docs/island-guide.md#star-sea). Try the memory walks, dictation and mixed practice too.
+
+![The pocket of midnight](docs/images/sea-en.png)
+
 ## For families
 
 Choose **English · USA** for American spelling. New players start with the Massachusetts math curriculum, from pre-K through Grade 6.
 
-- **Math.** The game adapts practice across 31 skills, from counting to fractions and percentages. Choose one of nine school programs under **Map → More on the island → Group and age → Math curriculum**. Changing the screen language later keeps that choice.
-- **Reading.** The [Massachusetts reading course](docs/american-english.md) covers Grades 4–8. UK and New Zealand English share [a separate reading course](docs/english.md).
-- **Progress.** Open **For parents** to see which puzzles your child solved independently and where a hint helped. Mimi’s optional check suggests what to practice next. It does not give a school grade.
+- **Math.** The game adapts practice across 39 skills, from counting to fractions and percentages. Choose one of nine school programs under **Map → More on the island → Group and age → Math curriculum**. Changing the screen language later keeps that choice.
+- **Reading.** The library offers nine courses in seven languages. [England](docs/england.md) covers Years 3–6, [New Zealand](docs/english.md) Years 5–8 and [Massachusetts](docs/american-english.md) Grades 4–8. Each keeps separate lessons and bookmarks.
+- **Progress.** Open **For parents** to see which puzzles your child solved independently and where a hint helped. Mimi’s optional check suggests what to practice next. It does not give a school grade. Use **Progress and transfer** to compare weeks or months. Keep the learning file private and open it on another device to add a new explorer.
 
 ## Privacy
 

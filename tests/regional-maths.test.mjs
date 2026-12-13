@@ -33,7 +33,7 @@ for (const pack of listPacks()) {
       const skills = eligibleSkillIds(curriculum);
       assert(skills.length && skills.every(s => Object.hasOwn(SKILLS, s)));
       if (stage.skills) {
-        assert.deepEqual(new Set(skills), new Set(stage.skills));
+        assert.deepEqual(new Set(skills), new Set([...stage.skills, ...stage.practice]));
         assert(stage.skills.length <= 8);
       }
       const rng = new Rng(pack.id + stage.id);

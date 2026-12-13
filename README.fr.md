@@ -30,13 +30,19 @@ Touche 📖 sur l’écran d’accueil ou choisis **Carte → Aventures en fran�
 
 Chaque fin envoie un visiteur dans les deux autres livres. Essaie une autre fin et cherche un nouveau passage. Ton marque-page conserve ta page et ton niveau de lecture.
 
+## Huit mystères dans la Mer des étoiles
+
+Choisis **Carte → Mer des étoiles**. Pourquoi un manteau couine-t-il à minuit ? Résous une énigme de lecture, déchiffre un code et joue la mélodie. Les huit voyages, trois livres et le concert forment douze aventures reliées. Essaie aussi le parcours mémoire, la dictée et l’entraînement mixte.
+
+![La poche de minuit](docs/images/sea-fr.png)
+
 ## Pour les familles
 
 Lors de la création d’un profil, le jeu suggère un programme de maths en fonction de la langue choisie. En français, il propose celui de la France. Vous pouvez aussi choisir un autre système scolaire.
 
-- **Mathématiques.** Le jeu adapte les exercices à 31 compétences, du dénombrement aux fractions et aux pourcentages. Neuf programmes sont disponibles dans **Carte → Plus sur l’île → Groupe et âge → Programme de maths**. Si vous changez ensuite la langue de l’interface, le programme choisi reste le même.
-- **Lecture et écriture.** La bibliothèque propose huit parcours en sept langues. Le parcours de français couvre le CM1, le CM2 et la 6e. Les versions britannique et néo-zélandaise de l’anglais partagent les mêmes leçons et marque-pages. La version américaine a ses propres histoires et exercices.
-- **Progrès.** La rubrique **Pour les parents** indique quelles énigmes votre enfant a résolues sans aide et quand un indice lui a été utile. Le bilan facultatif de Mimi suggère des exercices pour la suite. Il ne donne pas de note scolaire.
+- **Mathématiques.** Le jeu adapte les exercices à 39 compétences, du dénombrement aux fractions et aux pourcentages. Neuf programmes sont disponibles dans **Carte → Plus sur l’île → Groupe et âge → Programme de maths**. Si vous changez ensuite la langue de l’interface, le programme choisi reste le même.
+- **Lecture et écriture.** La bibliothèque propose neuf parcours en sept langues. Le parcours de français couvre le CM1, le CM2 et la 6e. L’Angleterre, la Nouvelle-Zélande et le Massachusetts ont chacun leurs exercices et leurs marque-pages.
+- **Progrès.** La rubrique **Pour les parents** indique quelles énigmes votre enfant a résolues sans aide et quand un indice lui a été utile. Le bilan facultatif de Mimi suggère des exercices pour la suite. Il ne donne pas de note scolaire. Dans **Progrès et transfert**, comparez les semaines ou les mois. Gardez le fichier de progrès privé et ouvrez-le sur un autre appareil pour créer un nouveau profil.
 
 ## Confidentialité
 

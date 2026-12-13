@@ -8,4 +8,6 @@ import { DIV } from './division.js';
 import { FRAC } from './fractions.js';
 import { DEC } from './decimals.js';
 
-export const GEN = { ...ARITH, ...MULT, ...DIV, ...FRAC, ...DEC };
+import { FIELD } from './field.js';
+
+export const GEN = { ...FIELD, ...ARITH, ...MULT, ...DIV, ...FRAC, ...DEC };

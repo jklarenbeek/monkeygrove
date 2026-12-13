@@ -125,7 +125,7 @@ test('Tree path steps[] partition the Getallen/Verhoudingen ladder steps exactly
   assert.deepEqual(
     [...onPath].sort((a, b) => a - b),
     [...treeSteps].sort((a, b) => a - b),
-    'on-path steps must be exactly the Getallen+Verhoudingen ladder steps (no orphan, no double-claim)',
+    'on-path steps must be exactly the Tree ladder steps (no orphan, no double-claim)',
   );
 });
 

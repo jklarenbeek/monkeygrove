@@ -123,7 +123,7 @@ npm run test:e2e -- --require-browser
 
 ### Practice and placement
 
-The [maths engine](src/mathengine.js) tracks 31 skills with separate Elo-style
+The [maths engine](src/mathengine.js) tracks 39 skills with separate Elo-style
 ratings. Its target for frontier practice is about 65% expected success.
 A wrong answer can identify a misconception and bring back a visual model.
 Echo Doors revisit skills when recent evidence fades. The [placement rules](src/curriculum/placement.js)
@@ -151,7 +151,28 @@ independent and assisted work, activity summaries and coverage by objective.
 Use the [regional phone test](scripts/maths-phone.mjs) to replay an American
 placement check with French controls and a round trip through another programme.
 The [reading courses](src/language/curricula.js) keep separate results and
-bookmarks. UK and New Zealand English share a reading course.
+bookmarks. The [English course for England](docs/england.md) has its own Year 3–6
+library. An old New Zealand bookmark remains available through the New Zealand flag.
+
+### Star Sea
+
+The [map entry](src/voyage/voyage.js) loads the selected writing and story
+content and the player's course. The [JarenJS graph](scripts/voyage.dag.json)
+combines eight prior visits and eight memories from the original graph.
+The [authoring check](scripts/grove-voyage.mjs) compares the packed lookup
+against all 65,536 inputs. Run `npm run grove:verify` with the pinned tools.
+The [phone journey](scripts/voyage-phone.mjs) runs with
+`npm run test:voyage -- --offline --all`. Use `--file` for the standalone copy.
+Run `node scripts/voyage-locales.mjs --offline` to open the stories, practice
+and observation tools after switching to each of the nine locales.
+
+The [daily counts](src/history.js) keep up to 190 practice days per subject
+and course. Earlier records start with the remaining adaptive log. The
+[transfer reader](src/voyage/transfer.js) rebuilds a restricted learning
+record from a local file, with a new identifier and island alias. Import
+appends one profile, rolls back a failed write and keeps the current explorer.
+Settings, dates of birth, names, shop stock, pending checks, device
+preferences and free writing are outside the format.
 
 ### Rendering and offline play
 
@@ -159,11 +180,13 @@ The Three.js renderer uses a shared clock for waves, shoreline foam and glints.
 Chamber layouts and daylight vary with the seed. [Graphics settings](src/gfx.js)
 choose a quality tier for the device and allow a manual override.
 The installable app precaches the built game through a service worker. Vite
-bundles Three.js and the build checks download sizes and lazy loading.
+bundles Three.js. The [content packer](scripts/pack-content.mjs) stores the
+shader strings and each Star Sea language in hashed gzip data assets. The
+build counts the shader download on first load and all packs offline.
 
 ### Local data and privacy
 
-All saves stay in the browser. The app stores profiles, settings, progress,
+Automatic saves stay in the browser. The parent can explicitly download a learning file. The app stores profiles, settings, progress,
 cosmetics, streaks and maths history in `localStorage` under `monkeygrove.save`. Chamber submissions
 can include the attempted pattern. Each explorer keeps one latest sharing
 summary, including whether Help was opened. Keeping a lantern design saves

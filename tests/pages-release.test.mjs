@@ -80,3 +80,27 @@ test('an existing remote tag on another commit is never replaced', t => {
   assert.match(run(pages).stderr, /different target/);
   assert.equal(git('ls-remote', '--tags', 'origin'), before);
 });
+
+test('public replays wait for atlas and for both independent browsers before returning', async () => {
+  const { replay } = await import('../scripts/pages-release.mjs');
+  const started = [], done = [];
+  let active = 0, peak = 0;
+  async function play(name) {
+    started.push(name);
+    if (name !== 'atlas') assert.equal(done[0], 'atlas');
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setTimeout(resolve, 5));
+    active--;
+    done.push(name);
+  }
+  await replay(['books', 'atlas', 'sea', 'books', 'maths'], play, true);
+  assert.deepEqual(started, ['atlas', 'books', 'sea', 'maths']);
+  assert.equal(peak, 2);
+  assert.equal(active, 0);
+  await assert.rejects(replay(['books', 'failed', 'skip'], async name => {
+    if (name === 'failed') throw new Error('test failure');
+    await play(name);
+  }, true), AggregateError);
+  assert(!started.includes('skip'));
+  assert.equal(active, 0);
+});

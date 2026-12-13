@@ -1,7 +1,7 @@
 // A release tag identifies the installed game. The source checkout can be ahead
 // of main, and gh-pages publishes from its own clone, so never tag local HEAD.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -33,13 +33,42 @@ function checkCandidate(commit) {
   return paths;
 }
 
+function play(name) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('npm', ['run', 'test:' + name, '--', '--pages'], { stdio: 'inherit' });
+    child.on('error', reject);
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(name + ' replay failed (' + (signal || code) + ')'));
+    });
+  });
+}
+
+// Use separate Chrome profiles and output folders. Always wait for the other
+// browser to close before reporting a failure. No failure can reach tagging.
+export async function replay(journeys, runOne = play, parallel = false) {
+  const pending = new Set(journeys);
+  pending.delete('atlas');
+  await runOne('atlas');
+  const tasks = pending.values();
+  const failures = [];
+  async function worker() {
+    for (const name of tasks) {
+      if (failures.length) return;
+      try { await runOne(name); } catch (error) { failures.push(error); }
+    }
+  }
+  await Promise.all(parallel ? [worker(), worker()] : [worker()]);
+  if (failures.length) throw new AggregateError(failures, 'Public phone replay failed');
+}
+
 async function verifyLive(paths, journeys) {
   const matches = name => execFileSync('curl', ['-fsS', '--max-time', '25', site + name],
     { maxBuffer: 8 * 1024 * 1024 }).equals(readFileSync('dist/' + name));
   for (let i = 0; i < 12 && !matches('index.html'); i++) await sleep(10000);
   for (const name of paths) assert(matches(name), 'Public file mismatch in ' + name);
   console.log('Verified', paths.length, 'public files');
-  for (const name of new Set(['atlas', ...journeys])) run('npm', 'run', 'test:' + name, '--', '--pages');
+  await replay(journeys, play, process.env.GROVE_REPLAY_JOBS === '2');
 }
 
 function publish(tag) {

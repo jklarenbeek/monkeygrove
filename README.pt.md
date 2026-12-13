@@ -30,13 +30,19 @@ Toca em 📖 no ecrã inicial ou escolhe **Mapa → Aventuras de português**. E
 
 Cada final envia um visitante aos outros dois livros. Experimenta um final diferente e procura um novo trilho. O marcador guarda a página e o nível de leitura.
 
+## Oito mistérios no Mar das Estrelas
+
+Escolhe **Mapa → Mar das Estrelas**. Porque chia um casaco à meia-noite? Resolve um enigma de leitura, descobre o código numérico e toca a melodia. Oito viagens, três livros e o concerto formam doze aventuras ligadas entre si. Experimenta também o passeio da memória, o ditado e o treino misto.
+
+![O bolso da meia-noite](docs/images/sea-pt.png)
+
 ## Para as famílias
 
 Ao criar um perfil, o jogo sugere um programa de matemática de acordo com a língua escolhida. Em português, a sugestão é o programa de Portugal. Também é possível escolher outro sistema de ensino.
 
-- **Matemática.** O jogo adapta os exercícios a 31 competências, desde a contagem até às frações e às percentagens. Há nove programas à escolha em **Mapa → Mais na ilha → Grupo e idade → Programa de matemática**. A escolha mantém-se quando se muda a língua do ecrã.
-- **Leitura e escrita.** A biblioteca tem oito cursos em sete línguas. O de português abrange do 4.º ao 6.º ano. As versões britânica e neozelandesa do inglês partilham as lições e os marcadores. A versão americana tem histórias e exercícios próprios.
-- **Progresso.** Em **Para os pais**, pode ver quais os desafios que a criança resolveu sozinha e quando precisou de uma pista. A avaliação opcional da Mimi sugere o que praticar a seguir. Não atribui uma nota escolar.
+- **Matemática.** O jogo adapta os exercícios a 39 competências, desde a contagem até às frações e às percentagens. Há nove programas à escolha em **Mapa → Mais na ilha → Grupo e idade → Programa de matemática**. A escolha mantém-se quando se muda a língua do ecrã.
+- **Leitura e escrita.** A biblioteca tem nove cursos em sete línguas. O de português abrange do 4.º ao 6.º ano. Inglaterra, Nova Zelândia e Massachusetts têm exercícios e marcadores próprios.
+- **Progresso.** Em **Para os pais**, pode ver quais os desafios que a criança resolveu sozinha e quando precisou de uma pista. A avaliação opcional da Mimi sugere o que praticar a seguir. Não atribui uma nota escolar. Em **Progresso e transferência**, compare semanas ou meses. Guarde o ficheiro de progresso em privado e abra-o noutro dispositivo para criar um novo perfil.
 
 ## Privacidade
 

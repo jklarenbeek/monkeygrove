@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 
-export const libraries = ['dutch', 'english', 'american', 'german', 'russian', 'spanish', 'portuguese', 'french'];
+export const libraries = ['dutch', 'english', 'british', 'american', 'german', 'russian', 'spanish', 'portuguese', 'french'];
 
 // Production only. The standalone HTML keeps the same data inline.
 // The service worker installs all hashed libraries, the reader opens just one.

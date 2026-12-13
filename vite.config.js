@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { contentPacks } from './scripts/pack-content.mjs';
 import { packCourses } from './scripts/pack-courses.mjs';
 import { packMessages } from './scripts/pack-messages.mjs';
 import { packIcons } from './scripts/pack-icons.mjs';
@@ -11,6 +12,7 @@ export default defineConfig({
   base: '/monkeygrove/',
   plugins: [
     packCourses(),
+    contentPacks(),
     {
       name: 'monkeygrove-messages',
       apply: 'build',

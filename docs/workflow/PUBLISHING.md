@@ -54,7 +54,10 @@ cat "$receipt/after"
 
 Pass additional affected phone journeys in the same invocation, for
 example `npm run deploy:verified -- seasons weather` for an outdoor lighting
-change. Run this command once per publication. The `npm run deploy` shortcut
+change. The atlas runs first. With independent phone journeys that use
+separate output directories, prefix the command with `GROVE_REPLAY_JOBS=2`
+to run two browsers at a time after the atlas. A failed journey still blocks
+tagging. Run this command once per publication. The `npm run deploy` shortcut
 builds first, then uses the same verification and tagging procedure.
 
 The [release script](../../scripts/pages-release.mjs) performs these steps.

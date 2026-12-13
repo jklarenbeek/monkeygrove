@@ -5,6 +5,7 @@
 | What would you like to try? | Where to go |
 |---|---|
 | Share coconuts, solve a letter or light the harbour | [Dot’s ferry and the villages](#dots-ferry-and-the-villages) |
+| Sail to eight new mysteries | [Star Sea](#star-sea) |
 | Follow a clue into another book | [The Eighth Tick](#the-eighth-tick) |
 | Help Nori find the way home | [Moon Bay](#moon-bay-and-the-changing-island) |
 | Design a street, connect a river and deliver goods | [Build Bay](#build-bay) · [Lantern Coast](#lantern-coast) · [Harbour market](#harbour-market) |
@@ -74,7 +75,7 @@ or grade for new books and practice. An open book keeps its level and page.
 | Language in the dialog | Reading and writing course |
 |---|---|
 | Nederlands | Netherlands, groups 6–8 |
-| English · UK | British interface and spelling, shared New Zealand lessons and bookmarks |
+| English · UK | [England, Years 3–6](england.md) |
 | English · USA | Massachusetts, Grades 4–8 |
 | English · New Zealand | New Zealand, Years 5–8 |
 | Deutsch | Bavaria, classes 3–7 |
@@ -112,6 +113,25 @@ Read the [Russian family guide](russian.md), [German family guide](deutsch.md),
 [US family guide](american-english.md),
 [New Zealand family guide](english.md) or
 [Dutch family guide](nederlands.md) for worked examples and reporting.
+
+## Star Sea
+
+**Map → Star Sea → Star chart** opens eight more mysteries. Start at the pocket of midnight or the sneezing lighthouse. Follow the symbols on the locked cards. Find a clue, solve a number puzzle, repair a sentence or a word and play the stars in order. The song also works with the sound off. A bookmark saves your place between scenes.
+
+Two endings are always available. A third may require another story, a village letter, the ferry, Moon Bay, the workshop or your island tune. The first six mysteries open paths in the three books. The last two open routes in the concert. Your first seven choices become the melody of the final atlas. There are twelve linked adventures including the books and the concert.
+
+- **Maths studio** includes maps, fractions, estimates, measurements, charts and averages. Use the memory walk to work through a calculation, then repeat it without the cues.
+- **Writers’ hut** has dictation with an installed voice or a look, cover and write option. Compare two sources, write to Pip or revise a headline. Your draft disappears on leaving the page.
+- **Mixed practice** offers four puzzles each on reading, spelling and grammar, and maths. Older learners can practise without a clock. The results are practice feedback only.
+- **Next step** suggests a maths and a language activity based on the explorer’s recent work.
+
+### Family progress and transfer
+
+Open **For parents → Progress and transfer**. Choose a subject and compare six weeks or months. The green part shows independent successes. The whole bar shows recorded attempts. The current period is still in progress. Older periods may only contain the recent practice saved by a previous version.
+
+Choose **Learning file → Save file** and keep the file private. On the other device go to **For parents → Progress and transfer**, open the file and confirm the new explorer. The file carries learning results, the school route, reading bookmarks, music, voyages, flags, garden and buildings. Keep the original device for other game records, including shop stock and unfinished challenges. Names, birthdays, free writing and device preferences stay on the original device.
+
+**Try together** has four observation sheets for families and educators. Leave anything you have not seen blank. Saving the optional text file records only your selected responses.
 
 ## Dot’s ferry and the villages
 

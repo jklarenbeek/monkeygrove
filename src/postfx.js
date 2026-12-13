@@ -46,6 +46,27 @@ const BLOOM_AMOUNT = 0.3; // master add at GFX_TUNING.bloomIntensity = 1 (calm b
 const DOF_DEFAULTS = { focus: 40.0, aperture: 0.00018, maxblur: 0.006 };
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
+function bloomOverlay(texture, amount) {
+  // --- Additive composite quad: draws the bloom texture over the canvas, no clear. ---
+  const quadScene = new THREE.Scene();
+  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // `opacity` is the master bloom amount: with additive blending the halo's screen
+  // contribution scales linearly with it, so amount=0 means literally no bloom and the
+  // canvas is the untouched direct render. The bright glow sprites already live in that
+  // direct render, so keeping `amount` modest also stops the composite from re-adding
+  // them at full strength (the old blowout that buried every shape).
+  const quadMat = new THREE.MeshBasicMaterial({
+    map: texture,
+    blending: THREE.AdditiveBlending, transparent: true,
+    opacity: clamp01(amount),
+    depthTest: false, depthWrite: false,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMat);
+  quad.frustumCulled = false;
+  quadScene.add(quad);
+  return { quadScene, quadCam, quadMat, quad };
+}
+
 // Build the lazy composer. Returns null only on import failure (caller falls back to
 // direct render). Otherwise returns a small handle:
 //   { render(scene, camera, { dof }), setSize(w,h), setBloom({strength,radius,...}),
@@ -90,23 +111,7 @@ export async function createComposer(renderer, { width, height, halfRes = true, 
   );
   bloomComposer.addPass(bloomPass);
 
-  // --- Additive composite quad: draws the bloom texture over the canvas, no clear. ---
-  const quadScene = new THREE.Scene();
-  const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  // `opacity` is the master bloom amount: with additive blending the halo's screen
-  // contribution scales linearly with it, so amount=0 means literally no bloom and the
-  // canvas is the untouched direct render. The bright glow sprites already live in that
-  // direct render, so keeping `amount` modest also stops the composite from re-adding
-  // them at full strength (the old blowout that buried every shape).
-  const quadMat = new THREE.MeshBasicMaterial({
-    map: bloomComposer.renderTarget2.texture,
-    blending: THREE.AdditiveBlending, transparent: true,
-    opacity: clamp01(amount),
-    depthTest: false, depthWrite: false,
-  });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMat);
-  quad.frustumCulled = false;
-  quadScene.add(quad);
+  const { quadScene, quadCam, quadMat, quad } = bloomOverlay(bloomComposer.renderTarget2.texture, amount);
 
   // --- DoF path (lazy-built on first use): main scene → bokeh → output, to screen. ---
   let dofComposer = null, dofRender = null, bokeh = null, output = null;

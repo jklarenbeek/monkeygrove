@@ -2,14 +2,15 @@ import * as tables from './tables.js';
 import { baseLanguage, documentLanguage } from '../locales.js';
 
 // Only apply spelling differences to authored UI text, before filling slots.
-// School work in the two English language courses has its own vocabulary.
+// School work in the three English language courses has its own vocabulary.
 const uk = { gray: 'grey', color: 'colour', colors: 'colours', math: 'maths' };
-const us = { harbour: 'harbor', mum: 'mom', millimetres: 'millimeters', colour: 'color', colours: 'colors', coloured: 'colored', neighbour: 'neighbor', neighbours: 'neighbors',
+const us = { organiser: 'organizer', spilt: 'spilled', postbox: 'mailbox', plait: 'braid', moustache: 'mustache',
+  harbour: 'harbor', mum: 'mom', millimetres: 'millimeters', colour: 'color', colours: 'colors', coloured: 'colored', neighbour: 'neighbor', neighbours: 'neighbors',
   favourite: 'favorite', favourites: 'favorites', centre: 'center', metres: 'meters', metre: 'meter',
   litres: 'liters', litre: 'liter', centimetres: 'centimeters', millilitres: 'milliliters',
   kilometres: 'kilometers', practise: 'practice', practising: 'practicing', practised: 'practiced',
   maths: 'math', cosy: 'cozy', organised: 'organized', grey: 'gray', travelling: 'traveling', travelled: 'traveled' };
-const regional = (text, lang) => !lang?.startsWith('en-') ? text : text.replace(/\b[a-z]+\b/gi, word => {
+export const regional = (text, lang) => !lang?.startsWith('en-') ? text : text.replace(/\b[a-z]+\b/gi, word => {
   const match = (lang === 'en-US' ? us : uk)[word.toLowerCase()];
   if (!match || typeof match !== 'string') return word;
   return word[0] === word[0].toLowerCase() ? match : match[0].toUpperCase() + match.slice(1);

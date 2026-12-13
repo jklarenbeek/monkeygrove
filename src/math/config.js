@@ -26,7 +26,8 @@ export const LADDER = {
   vines: ['frac_magnitude', 'frac_compare', 'frac_equiv', 'frac_of_n'],
   // Phase 2: decimals/%/scale as first-class adaptive maths (groep 6-8). These feed the
   // business-world Tree paths and the parent coverage, not the four story worlds.
-  business: ['dec_compare', 'dec_addsub', 'dec_muldiv', 'frac_dec_pct', 'percent_of', 'percent_adv', 'scale', 'frac_decimal', 'frac_addsub', 'signed_order'],
+  business: ['dec_compare', 'dec_addsub', 'dec_muldiv', 'frac_dec_pct', 'percent_of', 'percent_adv', 'scale', 'frac_decimal', 'frac_addsub', 'signed_order',
+    'estimate', 'frac_terms', 'coordinates', 'perimeter', 'area', 'volume', 'chart', 'average'],
 };
 
 // All worlds that carry skills (the four story worlds + the business group). SKILLS is

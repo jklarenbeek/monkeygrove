@@ -55,7 +55,7 @@ test('coverageForReport groups playable and planned objectives by domain', () =>
   assert.ok(Number.isInteger(coverage.domains.operations.playable));
   assert.ok(coverage.domains.operations.playable > 0);
   assert.ok(coverage.statusCounts.playable > 0);
-  assert.ok(coverage.statusCounts.planned > 0);
+  assert.equal(coverage.statusCounts.planned ?? 0, 0);
 });
 
 test('multi-skill objectives are partial until every mapped skill is mastered', () => {

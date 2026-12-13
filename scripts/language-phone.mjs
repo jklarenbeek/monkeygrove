@@ -116,14 +116,14 @@ async function checkFamily(phone, { press, snap, act }) {
   assert.match(await page.locator('[data-language-report]').innerText(), /met hulp/);
   await shot('parents');
   await tap('#scr-back');
-  await chooseLanguage(page, 'en-GB');
+  await chooseLanguage(page, 'en-NZ');
   await tap('#start-settings');
   for (const id of ['tg-contrast', 'tg-textsize', 'tg-textsize', 'tg-motion']) await press('#' + id);
   await tap('#scr-back');
   await tap('#attract-start');
   await tap('#btn-atlas');
   await size(320, 568);
-  assert.equal(await page.locator('html').getAttribute('lang'), 'en-GB');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en-NZ');
   assert.match(await page.locator('#language').innerText(), /English adventures · 0\/3/);
   await shot('english-map');
   await tap('#chorus');

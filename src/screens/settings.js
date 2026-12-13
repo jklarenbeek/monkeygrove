@@ -40,6 +40,7 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
           <button class="btn soft" id="tg-motion" aria-pressed="${reducedMotion()}">${reducedMotion() ? '🐢' : '🏃'} ${t('settings.reduce_motion')}</button>
           <button class="btn soft" id="tg-font" aria-pressed="${!!s.dyslexiaFont}">🔤 ${t('settings.dyslexia_font')}</button>
           <button class="btn soft" id="tg-contrast" aria-pressed="${!!s.highContrast}">${s.highContrast ? '◑' : '○'} ${t('settings.high_contrast')}</button>
+          <button class="btn soft" id="tg-retro" aria-pressed="${!!s.retro}">📺 ${t('settings.retro')}</button>
           <button class="btn soft" id="tg-colorblind" aria-pressed="${!!s.colorblind}">${s.colorblind ? '◑' : '○'} ${t('settings.colorblind')}</button>
           <button class="btn soft" id="tg-textsize">🔠 ${t('settings.text_size')}: ${Math.round((s.textScale || 1) * 100)}%</button>
         </div>
@@ -87,6 +88,12 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
     s.ambience = s.ambience === false; audio.setAmbience(s.ambience); persist();
     showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
+  el.querySelector('#tg-retro').onclick = e => {
+    s.retro = !s.retro;
+    applyComfortSettings();
+    e.currentTarget.setAttribute('aria-pressed', String(s.retro));
+    persistNow();
+  };
   el.querySelector('#tg-motion').addEventListener('click', () => {
     s.reduceMotion = !reducedMotion(); applyComfortSettings(); persist();
     showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });

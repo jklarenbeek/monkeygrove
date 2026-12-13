@@ -97,7 +97,7 @@ function validateProblem(p) {
 
 test('exports: WORLDS and SKILLS ladder with linear prereqs', () => {
   assert.deepEqual(WORLDS, ['tide', 'garden', 'stump', 'vines']);
-  assert.equal(Object.keys(SKILLS).length, 31);
+  assert.equal(Object.keys(SKILLS).length, 39);
   const skillWorlds = new Set([...WORLDS, 'business']); // business is a fifth skill group
   for (const [id, sk] of Object.entries(SKILLS)) {
     assert.equal(sk.id, id);
@@ -112,7 +112,7 @@ test('exports: WORLDS and SKILLS ladder with linear prereqs', () => {
 
 test('createMathState shape', () => {
   const m = createMathState();
-  assert.equal(Object.keys(m.skills).length, 31);
+  assert.equal(Object.keys(m.skills).length, 39);
   assert.deepEqual(m.skills.add_20, { r: 600, n: 0, hist: [] });
   assert.deepEqual(m.facts, {});
   assert.deepEqual(m.log, []);

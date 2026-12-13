@@ -1,0 +1,28 @@
+// Small paper theatres. The stars are also the route map's coordinates.
+const scenes = [
+  ['🧥', '#6a4389', '#ec9b69', '🌙', '🪡'],
+  ['🌫️', '#245582', '#9ad9da', '⛵', '🐳'],
+  ['🌳', '#164f57', '#f8ca77', '🐸', '☂️'],
+  ['📖', '#494c9f', '#ddb1e2', '🪶', '🎈'],
+  ['🚂', '#724866', '#ffbc64', '🧳', '🕰️'],
+  ['🪸', '#174e83', '#6bd6c3', '🐚', '🫧'],
+  ['🐉', '#3d437f', '#83d7fe', '❄️', '🏮'],
+  ['🗺️', '#43296b', '#fc9897', '🦋', '🌟'],
+];
+export const icon = i => scenes[i][0];
+const glyph = (x, y, size, char) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${char}</text>`;
+
+export function sky(i = 7) {
+  const [hero, top, bottom, left, right] = scenes[i];
+  const stars = Array.from({ length: 28 }, (_, j) =>
+    `<circle cx="${(j * 83 + i * 31) % 360}" cy="${(j * j + i * 5) % 75}" r="${j % 4 === 1 ? 1.6 : .8}" fill="#ffefc0"/>`).join('');
+  return `<svg class="vz-theatre" viewBox="0 0 360 125" aria-hidden="true">
+    <defs><linearGradient id="vz-dusk" x2="0%" y2="100%"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+    <path fill="url(#vz-dusk)" d="M0 0h360v125H0z"/>${stars}
+    <circle cx="${i % 2 ? 88 : 273}" cy="43" r="22" fill="#ffe9ad"/>
+    <path fill="#292a57" opacity=".53" d="M0 87L53 44l35 34 36-15 58 26 54-22 52 16 37-41 35 41v42H0z"/>
+    <path fill="#143657" d="M0 89Q70 80 114 99Q178 70 245 95Q320 81 360 95V125H0z"/>
+    <path fill="none" stroke="#fddc97" stroke-dasharray="3 5" stroke-width="2" d="M14 110Q201 91 344 110"/>
+    ${glyph(62, 103, 27, left)}${glyph(298, 103, 29, right)}
+    <g class="vz-orbit">${glyph(180, 90, 68, hero)}</g></svg>`;
+}

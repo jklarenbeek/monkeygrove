@@ -1,8 +1,8 @@
 # The Eighth Tick · New Zealand English, Years 5–8
 
 Tap the flag, select **English · New Zealand** and open the book icon 📖
-or **Map → English adventures**. **English · UK** shares the lessons and
-bookmarks for New Zealand. Choose **English · USA** from the same dialog
+or **Map → English adventures**. **English · UK** opens the [English course for England](england.md).
+Earlier shared bookmarks remain here under **English · New Zealand**. Choose **English · USA** from the same dialog
 for the [American English course](american-english.md).
 You can also enter from **The seventh voice**. Choose a year and open
 any book, or select **English practice** for a short puzzle. Your choice

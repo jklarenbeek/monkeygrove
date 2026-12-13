@@ -1,5 +1,7 @@
 # Open questions for Monkey Grove
 
+**Map → Star Sea → Try together** offers four local observation sheets for these questions. A family or educator can save selected responses as a text file. Browser replays cannot answer the questions below.
+
 These questions need direct evidence. Select one through the
 [campaign workflow](workflow/CAMPAIGN.md) when it becomes a priority.
 Keep the game guide current as questions are answered.

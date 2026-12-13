@@ -1,3 +1,4 @@
+import { countDay } from '../history.js';
 import { exerciseKey } from './variety.js';
 
 // Scoring, times-table fact gems, and the mastery report. recordResult is the
@@ -55,6 +56,7 @@ export function recordResult(math, problem, res, { now = 0, kFactor = null } = {
   s.n += 1;
   s.hist.push(res.correct ? 1 : 0);
   if (s.hist.length > HIST_MAX) s.hist.shift();
+  countDay(math, now, !!res.correct && !res.usedHint);
   math.log.push({
     t: now,
     skill: problem.skillId,

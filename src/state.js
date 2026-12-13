@@ -288,9 +288,9 @@ function healSave(s) {
     for (const p of s.profiles) {
       if (p.lang !== 'en') continue;
       const books = p.language?.courses;
-      const course = p.language?.english || (books?.EN_NZ ? 'EN_NZ' : books?.EN_US_MA ? 'EN_US_MA' : null);
+      const course = p.language?.english || (books?.EN_NZ ? 'EN_NZ' : books?.EN_US_MA ? 'EN_US_MA' : books?.EN_GB ? 'EN_GB' : null);
       const region = d.lang.startsWith('en-') ? d.lang : 'en-GB';
-      p.lang = course ? (course === 'EN_US_MA' ? 'en-US' : 'en-NZ') : region;
+      p.lang = course ? (course === 'EN_US_MA' ? 'en-US' : course === 'EN_GB' ? 'en-GB' : 'en-NZ') : region;
       if (s.activeProfile === p.id && settings.lang === 'en') settings.lang = p.lang;
     }
     if (settings.lang === 'en') settings.lang = d.lang.startsWith('en-') ? d.lang : 'en-GB';
@@ -366,6 +366,19 @@ export function createProfile(name, opts = {}) {
   s.settings.lang = p.lang;
   persistNow();
   return p;
+}
+
+// The transfer reader supplies a sanitised copy with no identifier or
+// name. Append once without changing the player in an open game.
+export function appendExplorer(data, aliasNumber, name) {
+  const s = loadSave();
+  const p = freshProfile(name, { lang: data.lang });
+  Object.assign(p, data, { aliasNumber, name, id: p.id });
+  if (s.profiles.some(row => row.id === p.id)) return false;
+  s.profiles.push(p);
+  if (persistNow()) return p;
+  s.profiles.pop();
+  return false;
 }
 
 export function selectProfile(id) {

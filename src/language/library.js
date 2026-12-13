@@ -17,7 +17,7 @@ export function library(game, back) {
   const root = render(`<section class="lt-wrap">
     <header><h2>${w.title}</h2>${languagePicker()}</header>
     <div class="lt-triptych">${[0, 1, 2].map(n => illustration(n, 1, true)).join('')}</div>
-    <strong>${lang === 'en-US' ? 'Massachusetts · Grades 4–8' : w.region}</strong>
+    <strong>${lang === 'en-GB' ? 'England · Years 3–6' : lang === 'en-US' ? 'Massachusetts · Grades 4–8' : w.region}</strong>
     <p>${w.invitation}</p>
     ${readers.map((p, i) => `<button data-reader="${i}" class="lt-gold">${esc(explorerName(p))} · ${w.resume}</button>`).join('')}
     <button id="reader-new" class="${readers.length ? 'lt-mint' : 'lt-gold'}">${readers.length ? w.add : w.start}</button>

@@ -138,6 +138,7 @@ export function showMap(g) {
     <div class="at-list">
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
       ${course ? btn('language', '📖 ' + s('Taalavonturen', 'English adventures') + ' · ' + (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
+      ${btn('vz-open', '🌠 ' + t('voyage'), 'at-mint')}
       ${btn('my-plot', '🌷 ' + s('Mijn tuin', 'My garden'), 'at-gold')}
       ${btn('wardrobe', '🧣 ' + s('Aankleden', 'Dress up'), 'at-gold')}
       ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
@@ -154,6 +155,7 @@ export function showMap(g) {
       if (r) return travel(g, r);
       const back = () => showMap(g);
       const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
+      if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current);
       if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
       if (id === 'language' && course) {
         const mod = await loadActivity(import('../language/language.js'), () =>

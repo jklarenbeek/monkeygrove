@@ -16,7 +16,10 @@ import { GEN } from './generators/index.js';
 
 // ---------- kind capability ----------
 
+import { FIELD } from './generators/field.js';
+
 const NATURAL_KIND = {
+  ...Object.fromEntries(Object.keys(FIELD).map(skill => [skill, 'fetch'])),
   frac_decimal: 'fetch', frac_addsub: 'fetch', signed_order: 'fetch',
   dec_compare: 'fetch', dec_addsub: 'fetch', dec_muldiv: 'fetch', frac_dec_pct: 'fetch',
   percent_of: 'fetch', percent_adv: 'fetch', scale: 'fetch',
@@ -28,6 +31,7 @@ const NATURAL_KIND = {
 };
 
 const KINDS_SUPPORTED = {
+  ...Object.fromEntries(Object.keys(FIELD).map(skill => [skill, ['fetch']])),
   frac_decimal: ['fetch'], frac_addsub: ['fetch'], signed_order: ['fetch'],
   dec_compare: ['fetch'], dec_addsub: ['fetch'], dec_muldiv: ['fetch'], frac_dec_pct: ['fetch'],
   percent_of: ['fetch'], percent_adv: ['fetch'], scale: ['fetch'],

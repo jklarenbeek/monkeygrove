@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
 import { story } from '../src/chorus/book.js';
 import { courseFor, loadCourse, nextProblem, checkAnswer, readLibrary, readLanguage, recordResult, present, SKILLS } from '../src/languageengine.js';
-import { NL, NZ, MA, BY, RU, ES, PT, FR, initialYear, playerCourse } from '../src/language/curricula.js';
+import { NL, NZ, GB, MA, BY, RU, ES, PT, FR, initialYear, playerCourse } from '../src/language/curricula.js';
 import { localVoice } from '../src/language/course.js';
 import { createCourse } from '../src/language/journey.js';
 
@@ -233,7 +233,7 @@ test('English curriculum choice is local to a player, survives Dutch and respect
   assert.equal(courseFor('en', { id: 'EN_US' }), undefined);
   assert.equal(playerCourse('en', null, 'en-US'), MA);
   assert.equal(playerCourse('en', null, 'en-NZ'), NZ);
-  assert.equal(playerCourse('en', null, 'en-GB'), NZ);
+  assert.equal(playerCourse('en', null, 'en-GB'), GB);
   assert.equal(playerCourse('nl', null, 'en-US'), NL);
   assert.deepEqual([9, 10, 11, 12, 13].map(age => initialYear(MA, 8, age)), MA.years);
   assert.equal(initialYear(MA, 8, null), 6);
@@ -468,7 +468,7 @@ test('the whole game respects browser defaults, regional choices and saved libra
     assert.equal(browserLanguage(locale), lang);
   }
   assert.equal(playerCourse('en-US', { english: NZ.id }), MA);
-  assert.equal(playerCourse('en-GB', { english: MA.id }), NZ);
+  assert.equal(playerCourse('en-GB', { english: MA.id }), GB);
   assert.equal(playerCourse('en-NZ', { english: MA.id }), NZ);
   for (const [old, expected] of [
     [{ germanLibrary: true }, 'de'], [{ germanLibrary: false }, 'nl'],

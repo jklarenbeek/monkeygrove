@@ -8,7 +8,7 @@
 // PURE DATA + tiny lookups: no DOM, no three.js, no engine import. Like constants.js,
 // the fold here is hand-written but CROSS-CHECKED against the @yijingjs/core engine in
 // tests/tree.test.mjs (the pairs must reproduce from YIJING_KINGWEN_SEQUENCE, every
-// skill id must be a real mathengine skill, the 21 shipped skills must all be covered).
+// skill id must be a real mathengine skill, the 39 shipped skills must all be covered).
 // If the cosmology drifts, a test fails rather than the meaning quietly rotting.
 //
 // PROVENANCE / naming: this is the structure historically called the "Tree of Life"
@@ -61,22 +61,15 @@ export const NODES = NODE_META.map((m, i) => Object.freeze({ ...m, index: i, pai
 // ---------------------------------------------------------------------------
 // The 22 paths, in SefirotPanel PATHS order. `nodes` are the two NODE indices a
 // path bridges; `pair` is its *unbalanced* King Wen pair. `skills` are the REAL
-// mathengine.js ids the path practises (validated in the test); a `planned` path
-// has none yet — it is curriculum the shipped worlds do not cover (decimals, %,
-// scale), with the doc-04 `steps` it will live on. Together the 22 paths cover all
-// 21 shipped skills exactly once.
-//
-// `steps` are the 64-step ladder ids (src/curriculum/ladder.js) this path owns. They
-// form a PARTITION: every Getallen/Verhoudingen ladder step sits on exactly one path,
-// none on two (the Meten/Verbanden steps live off-Tree, in business/measurement
-// objectives). tests/ladder-coherence.test.mjs enforces both the partition and that a
-// step and its path always agree on the SLO domain.
+// mathengine.js ids the path practises. Together the 22 paths cover all
+// 39 shipped skills exactly once. Numeric and proportion steps plus the
+// chart and grid steps are disjoint by path and agree on the SLO domain.
 const PATH_META = [
-  { nodes: [0, 1], cluster: '% advanced (>100%, back-calculate), proportion', world: 'business', grade: '8',   domain: 'VERHOUDINGEN', steps: [62],                     skills: ['percent_adv'],                     planned: false },
-  { nodes: [0, 2], cluster: 'big numbers (miljoen/miljard), standard form',   world: 'tide',     grade: '8',   domain: 'GETALLEN',     steps: [40, 48, 56],             skills: ['big_numbers'],                     planned: false },
-  { nodes: [0, 5], cluster: 'estimation & "does this make sense?" check',     world: null,       grade: '7-8', domain: 'GETALLEN',     steps: [34, 49, 59],             skills: [],                                  planned: true  },
+  { nodes: [0, 1], cluster: '% advanced (>100%, back-calculate), proportion', world: 'business', grade: '8',   domain: 'VERHOUDINGEN', steps: [54, 62, 63], skills: ['percent_adv', 'scale'],                     planned: false },
+  { nodes: [0, 2], cluster: 'large numbers, estimation and sanity checks',   world: 'tide',     grade: '8',   domain: 'GETALLEN',     steps: [34, 40, 48, 49, 56, 59],             skills: ['big_numbers', 'estimate'],                     planned: false },
+  { nodes: [0, 5], cluster: 'charts and averages', world: 'business', grade: '5-8', domain: 'VERBANDEN', steps: [15], skills: ['chart', 'average'], planned: false },
   { nodes: [1, 2], cluster: 'fraction <-> decimal <-> % conversion',          world: 'business', grade: '7-8', domain: 'VERHOUDINGEN', steps: [50],                     skills: ['frac_dec_pct', 'frac_decimal'],                    planned: false },
-  { nodes: [1, 3], cluster: 'scale & enlargement (1:100; x2 -> area x4)',     world: 'business', grade: '7-8', domain: 'VERHOUDINGEN', steps: [54, 63],                 skills: ['scale'],                           planned: false },
+  { nodes: [1, 3], cluster: 'maps, dimensions and scale',     world: 'business', grade: '5-8', domain: 'METEN_MEETKUNDE', steps: [55], skills: ['coordinates', 'area', 'perimeter', 'volume'],                           planned: false },
   { nodes: [1, 5], cluster: 'percent of a quantity (25% of EUR 80)',          world: 'business', grade: '7',   domain: 'VERHOUDINGEN', steps: [52, 53],                 skills: ['percent_of'],                      planned: false },
   { nodes: [2, 4], cluster: 'decimal +/- and x/ by 10/100/1000',             world: 'business', grade: '7-8', domain: 'GETALLEN',     steps: [57, 58],                 skills: ['dec_addsub', 'dec_muldiv'],        planned: false },
   { nodes: [2, 5], cluster: 'decimals on the line, compare (0,4 vs 0,12)',    world: 'business', grade: '6',   domain: 'GETALLEN',     steps: [44],                     skills: ['dec_compare', 'signed_order'],                     planned: false },
@@ -86,7 +79,7 @@ const PATH_META = [
   { nodes: [4, 5], cluster: 'division with remainder',                        world: 'stump',    grade: '6',   domain: 'GETALLEN',     steps: [42],                     skills: ['div_remainder'],                   planned: false },
   { nodes: [4, 7], cluster: 'division facts & fair sharing',                  world: 'stump',    grade: '5-6', domain: 'GETALLEN',     steps: [23, 30],                 skills: ['div_facts', 'share'],              planned: false },
   { nodes: [5, 6], cluster: 'fraction equivalence & +/- x/ (unlike denom)',   world: 'vines',    grade: '6-8', domain: 'VERHOUDINGEN', steps: [51, 60, 61],             skills: ['frac_equiv', 'frac_addsub'],                      planned: false },
-  { nodes: [5, 7], cluster: 'fraction notation (teller/noemer), on the line', world: 'vines',    grade: '6',   domain: 'VERHOUDINGEN', steps: [45],                     skills: [],                                  planned: true  },
+  { nodes: [5, 7], cluster: 'fraction notation (teller/noemer), on the line', world: 'business',    grade: '6',   domain: 'VERHOUDINGEN', steps: [45],                     skills: ['frac_terms'], planned: false },
   { nodes: [5, 8], cluster: 'fraction magnitude & compare (1/8 vs 1/4 trap)', world: 'vines',    grade: '5-6', domain: 'VERHOUDINGEN', steps: [38, 46],                 skills: ['frac_magnitude', 'frac_compare'],  planned: false },
   { nodes: [6, 7], cluster: 'all-tables automaticity (maintenance)',          world: 'garden',   grade: '5',   domain: 'GETALLEN',     steps: [41],                     skills: ['tables_mix'],                      planned: false },
   { nodes: [6, 8], cluster: 'tables x6-9, skip-count fluency',                world: 'garden',   grade: '4-5', domain: 'GETALLEN',     steps: [35],                     skills: ['tables_c'],                        planned: false },
@@ -126,7 +119,5 @@ const _pathsBySkill = {};
 for (const p of PATHS) for (const s of p.skills) (_pathsBySkill[s] ||= []).push(p);
 export const pathsForSkill = (id) => _pathsBySkill[id] || [];
 
-// The planned paths are exactly the curriculum the shipped worlds do not yet cover
-// (decimals, %, scale, fraction<->decimal) — the upper-grade gap doc 04 names. The
-// bottom (counting/number bonds) and top (big numbers) of the Tree are now live.
+// Kept as a query for future additions to the tree.
 export const PLANNED_PATHS = PATHS.filter((p) => p.planned);

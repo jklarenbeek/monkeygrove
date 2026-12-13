@@ -103,6 +103,17 @@ const routes = {
   },
 };
 
+// First practice year, then revisit in subsequent years. The eight check
+// slots remain stable, including for a check in progress on an older save.
+const fieldYears = {
+  // estimate, fraction terms, coordinates, perimeter, area, volume, charts, mean
+  GB_ENG: [4, 4, 5, 4, 5, 6, 3, 7], US_MA: [5, 5, 7, 5, 5, 7, 4, 8],
+  NZ_NZ: [4, 4, 5, 4, 5, 6, 3, 7], DE_BY: [5, 7, 6, 6, 6, 8, 4, 8],
+  RU_RU: [5, 5, 7, 4, 5, 7, 5, 7], ES_ES: [5, 5, 7, 5, 6, 7, 4, 7],
+  PT_PT: [5, 4, 7, 5, 5, 6, 4, 7], FR_FR: [5, 5, 7, 5, 6, 7, 4, 8],
+};
+const fieldSkills = 'estimate frac_terms coordinates perimeter area volume chart average'.split(' ');
+
 const shopTopics = ['money_to_100', 'measurement_units_intro', 'decimal_money_context',
   'unit_conversion_context', 'price_comparison', 'profit_margin_intro', 'scale_recipe', 'advanced_data_reasoning'];
 
@@ -112,13 +123,14 @@ function course(id, { locale, years, startAge = 4, rows, shops }) {
     ...NL_PO.stages[i], minAge: startAge + i, maxAge: startAge + i + 1,
     labelKey: 'math.' + (typeof year === 'number' ? (id === 'US_MA' ? 'grade' : 'year') : year),
     number: year === 'early' ? startAge + i : year, skills: rows[i].split(' '),
+    practice: fieldSkills.filter((_, n) => fieldYears[id][n] <= i + 1),
   }));
   const objectives = [];
   // A skill has one coverage record even if it is practised across several years.
   // Reuse the game's domain and activity links, never Dutch ladder positions.
-  for (const skill of new Set(stages.flatMap(s => s.skills))) {
+  for (const skill of new Set(stages.flatMap(s => s.skills).concat(fieldSkills))) {
     const source = NL_PO.objectives.find(o => o.gameSkills.includes(skill));
-    const practice = stages.filter(s => s.skills.includes(skill)).map(s => s.id);
+    const practice = stages.filter(s => s.skills.includes(skill) || s.practice.includes(skill)).map(s => s.id);
     const { domain, stageModes, businessModes } = source;
     objectives.push({
       id: id + '.' + skill, titleKey: 'skill.' + skill, stage: practice[0], practice,

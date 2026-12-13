@@ -26,17 +26,23 @@ Tap a tile to walk or use the joystick, arrow keys or **WASD**. Tap an object or
 
 Open 📖 on the title screen or choose **Map → English adventures**. In *The Eighth Tick*, a name escapes, a sea turns up in the attic and a shadow leaves for tomorrow. Read closely, fix a spelling mistake or pick the sentence that fits the clue.
 
-![The Wood Without Names, The Sea in the Attic and The Thirteenth Chime. The second book has a secret path.](docs/images/books-en.png)
+![The three English mysteries and Year 6 selected for England.](docs/images/books-en-GB.png)
 
 Each ending sends a visitor into the other two books. Try a different ending and look for a new path. Your bookmark keeps your page and reading level.
+
+## Eight mysteries in the Star Sea
+
+Choose **Map → Star Sea**. Why does a coat squeak at midnight? Solve a reading riddle, crack a number code and play the tune. The eight voyages, three books and concert make [twelve connected adventures](docs/island-guide.md#star-sea). Try the memory walks, dictation and mixed practice too.
+
+![The pocket of midnight](docs/images/sea-en.png)
 
 ## For families
 
 Choose **English · UK** for British spelling. New players start with the maths programme for England, from Reception to Year 7.
 
-- **Maths.** The game adapts practice across 31 skills, from counting to fractions and percentages. Choose one of nine school programmes under **Map → More on the island → Group and age → Maths curriculum**. Changing the screen language later keeps that choice.
-- **Reading.** UK English shares the [New Zealand reading course](docs/english.md) for Years 5–8, including bookmarks. [US English](docs/american-english.md) has separate lessons.
-- **Progress.** Open **For parents** to see which puzzles your child solved independently and where a hint helped. Mimi’s optional check suggests what to practise next. It does not give a school grade.
+- **Maths.** The game adapts practice across 39 skills, from counting to fractions and percentages. Choose one of nine school programmes under **Map → More on the island → Group and age → Maths curriculum**. Changing the screen language later keeps that choice.
+- **Reading.** The library offers nine courses in seven languages. [England](docs/england.md) covers Years 3–6, [New Zealand](docs/english.md) Years 5–8 and [Massachusetts](docs/american-english.md) Grades 4–8. Each keeps separate lessons and bookmarks.
+- **Progress.** Open **For parents** to see which puzzles your child solved independently and where a hint helped. Mimi’s optional check suggests what to practise next. It does not give a school grade. Use **Progress and transfer** to compare weeks or months. Keep the learning file private and open it on another device to add a new explorer.
 
 ## Privacy
 

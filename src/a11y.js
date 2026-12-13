@@ -47,6 +47,7 @@ export function applyComfortSettings() {
   const s = settings();
   const root = document.documentElement;
   root.classList.toggle('reduce-motion', reducedMotion());
+  root.classList.toggle('retro', !!s.retro);
   root.classList.toggle('high-contrast', !!s.highContrast);
   root.classList.toggle('colorblind', !!s.colorblind);
   // font-sizes are calc(<px> * var(--text-scale)); 1 = normal

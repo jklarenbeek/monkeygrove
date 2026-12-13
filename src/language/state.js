@@ -1,6 +1,7 @@
 // Only small numeric bookmarks and practice evidence live on a v3 profile.
 // No answers, prompts, arbitrary strings, derived paths or free writing.
-import { NL, NZ, MA, curricula } from './curricula.js';
+import { readDays } from '../history.js';
+import { NL, NZ, GB, MA, curricula } from './curricula.js';
 import { START_RATING, LOG_MAX, HIST_MAX } from '../math/config.js';
 
 export const ids = ['spell', 'verb', 'marks', 'class', 'syntax', 'meaning', 'read', 'source', 'order', 'edit'];
@@ -44,7 +45,8 @@ export function readLanguage(value, region = curricula.find(c => c.id === value?
   const a = raw.practice;
   const practice = a && number(a.id, 999, -1) >= 0 && grade(a.level)
     ? { ...bookmark(a, grade), id: a.id, focus: a.focus === true } : null;
-  return { v: 1, course: region.id, grade: grade(raw.grade), skills, books, log, practice };
+  const days = readDays(raw.days);
+  return { v: 1, course: region.id, grade: grade(raw.grade), skills, books, log, practice, ...(days.length ? { days } : {}) };
 }
 
 export const createLanguageState = region => readLanguage(null, region);
@@ -63,6 +65,6 @@ export function readLibrary(value) {
   });
   const library = { v: 2, courses, gifts };
   const id = value?.english;
-  if ((id === NZ.id || id === MA.id) && courses[id]) library.english = id;
+  if ([GB.id, NZ.id, MA.id].includes(id) && courses[id]) library.english = id;
   return library;
 }

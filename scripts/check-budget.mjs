@@ -104,7 +104,7 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // complete JarenJS path table. The first-load cap stays unchanged.
 // Three illustrated Dutch books, the linked graph, ten practice skills and
 // the family report add ~78 KiB offline. Keep the 300 kB entry limit.
-// The Dutch, New Zealand and Massachusetts books use separately compressed offline packs.
+// Each of the nine libraries uses a separate offline pack.
 // Bavaria adds 33 KiB of original German books and puzzles plus the reader
 // picker and journal. Cache these for first use offline. Keep entry <= 300 kB.
 // Russia adds ~41 KiB of compressed text plus the Cyrillic keyboard and
@@ -141,8 +141,9 @@ if (!indexJs) {
   checks.push(fail('no index-*.js entry chunk found in dist/assets'));
 } else {
   const messages = findAsset(/^messages-.*\.bin$/);
-  const gzipKb = (gzipSync(readFileSync(indexJs)).length + (messages ? statSync(messages).size : 0)) / 1000;
-  const label = `first-load JS + base messages: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
+  const shaders = findAsset(/^glsl-.*\.bin$/);
+  const gzipKb = (gzipSync(readFileSync(indexJs)).length + statSync(messages).size + statSync(shaders).size) / 1000;
+  const label = `first-load JS + shaders + base messages: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
   checks.push(gzipKb <= INDEX_JS_GZIP_BUDGET_KB ? pass(label) : fail(label));
 }
 
@@ -216,7 +217,12 @@ if (!precache) {
       ? pass(name + ' course data loads on demand and works offline')
       : fail(name + ' curriculum requires a cached reader and data'));
   }
-  for (const name of ['messages', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
+  for (const lang of ['nl', 'en', 'de', 'ru', 'es', 'pt', 'fr']) {
+    const file = assets.find(f => f.startsWith('voyage-' + lang + '-') && f.endsWith('.bin'));
+    checks.push(file && seen.has('assets/' + file) && !indexHtml.includes(file)
+      ? pass(lang + ' Star Sea data available offline') : fail('Missing or eager Star Sea pack ' + lang));
+  }
+  for (const name of ['glsl', 'messages', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
     const file = assets.find(f => f.startsWith(name + '-') && f.endsWith('.bin'));
     checks.push(file && seen.has('assets/' + file)
       ? pass(name + ' interface available offline') : fail('Missing interface ' + name));
@@ -298,7 +304,7 @@ if (!cutsceneChunk) {
 
 // Only the saved lanterns belong to the initial island. The activities
 // should be available offline without being loaded by the welcome screen.
-for (const name of ['ferry', 'workshop', 'villages']) {
+for (const name of ['ferry', 'workshop', 'villages', 'chamberflow']) {
   if (!assets.some((f) => f.startsWith(name + '-') && f.endsWith('.js')) || indexHtml.includes(name + '-')) {
     checks.push(fail(name + ' must stay lazy'));
   } else checks.push(pass(name + ' scene stays lazy'));

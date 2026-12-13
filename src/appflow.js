@@ -75,6 +75,7 @@ export async function showParents(game, profileId = null, onClose = () => showTi
     ? profiles().find((profile) => profile.id === profileId) || null
     : activeProfile();
   parents.showParents({
+    onReopen: () => showParents(game, profileId, onClose, details),
     details,
     report: p ? masteryReport(p.math, { now: Date.now() }) : null,
     profile: p,

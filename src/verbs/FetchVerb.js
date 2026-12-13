@@ -47,6 +47,19 @@ export class FetchVerb extends VerbBase {
 
   onArrive(x, z) {
     const { player, place, particles } = this.ctx;
+    // A route to the altar can cross a pedestal or end on one. Honour
+    // the chosen stone throughout that route. A fresh tap or a manual
+    // detour cancels delivery and restores ordinary pickup/swap behaviour.
+    if (this.pendingDeliver) {
+      const target = this.pendingDeliver;
+      const end = player.queue.at(-1) || { x, z };
+      if (player.carrying && end.x === target.x && end.z === target.z) {
+        if (player.queue.length) return;
+        const altar = place.markers.A?.[0];
+        if (altar) return this._offer(altar);
+      }
+      this.pendingDeliver = null;
+    }
     const pot = this._potAt(x, z);
     if (pot) {
       this.pendingDeliver = null;
@@ -62,9 +75,6 @@ export class FetchVerb extends VerbBase {
     }
     const stone = this._stoneAt(x, z);
     if (stone) {
-      // picking up (or swapping) en route cancels a tap-ordered offering —
-      // the number in hand changed, so the child decides again
-      this.pendingDeliver = null;
       audio.sfx('pick');
       const mesh = stone.pickUpMesh();
       if (player.carrying) {
@@ -77,14 +87,6 @@ export class FetchVerb extends VerbBase {
       this.ctx.onCarry?.(true);
       this.ctx.hud.setAction('⬇️');
       return;
-    }
-    // tap-to-deliver: the child tapped the altar, we walked to the open cell
-    // beside it — arriving there makes the offering
-    if (this.pendingDeliver && player.queue.length === 0) {
-      const target = this.pendingDeliver;
-      this.pendingDeliver = null;
-      const aSpot = (place.markers.A || [])[0];
-      if (aSpot && target.x === x && target.z === z && player.carrying) this._offer(aSpot);
     }
   }
 
@@ -121,6 +123,7 @@ export class FetchVerb extends VerbBase {
   }
 
   onCellTap(x, z) {
+    this.pendingDeliver = null;
     // tapping a stone or pot walks there (handled by game pathing). Tapping
     // the altar while carrying walks beside it and offers — the touch-screen
     // twin of bumping into it.
@@ -144,6 +147,7 @@ export class FetchVerb extends VerbBase {
   }
 
   _offer(aSpot) {
+    this.pendingDeliver = null;
     const { player } = this.ctx;
     player.face(aSpot.x - player.x, aSpot.z - player.z);
     const { mesh, data } = player.dropCarry();

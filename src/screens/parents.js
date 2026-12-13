@@ -1,3 +1,4 @@
+import { loadActivity } from '../scenes/load.js';
 import { stageLabel, topicLabel } from './school.js';
 import { expeditionReport } from './expedition-report.js';
 // Parents dashboard overlay: pedagogy blurb, curriculum coverage (with optional
@@ -36,10 +37,21 @@ export function curriculumPackLabel(pack) {
   return `${country} - ${t(pack.titleKey)}`;
 }
 
+const familyLink = () => `<button class="btn soft" id="vz-family">📊 ${t('voyage.family')}</button>`;
+
+function connect(el, profile, back) {
+  el.querySelector('#vz-family').onclick = async () => {
+    const current = () => el.isConnected;
+    const mod = await loadActivity(import('../voyage/voyage.js'), current);
+    return mod?.voyage(profile, back, current, true);
+  };
+}
+
 export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
   const el = render(`
     ${backBtn()}
     <h2>${esc(t('parents.choose_child'))}</h2>
+    ${familyLink()}
     ${profiles.length ? `
       <div class="card parent-picker-card">
         <div class="tile-grid parent-profile-grid">
@@ -61,6 +73,7 @@ export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
       : `<div class="card parent-picker-card"><p>${esc(t('parents.no_profiles'))}</p></div>`}
   `);
   el.querySelector('#scr-back').addEventListener('click', onBack);
+  connect(el, null, onBack);
   el.querySelectorAll('[data-parent-profile]').forEach((button) => {
     button.addEventListener('click', () => onChoose?.(button.dataset.parentProfile));
   });
@@ -315,10 +328,11 @@ function trailReport(trail) {
     <p>${esc(t('trail.about'))}</p>${rows.map(row).join('')}</section>`;
 }
 
-export function showParents({ report, details = false, profile, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null, onClearGuide = null }) {
+export function showParents({ report, details = false, profile, onReopen, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null, onClearGuide = null }) {
   const el = render(`
     ${backBtn()}
     <h2>${t('parents.title')}</h2>
+    ${familyLink()}
     ${profile ? shortReport(profile) : ''}
     ${studied(profile) ? '<div data-language-report></div>' : ''}
     <details class="family-details" ${details ? 'open' : ''}>
@@ -354,6 +368,7 @@ export function showParents({ report, details = false, profile, businessReport =
     </details>
   `);
   el.querySelector('#scr-back').addEventListener('click', onClose);
+  connect(el, profile, onReopen || onClose);
   const language = el.querySelector('[data-language-report]');
   if (language) import('../language/report.js').then(({ languageReport }) => {
     if (language.isConnected) language.innerHTML = languageReport(profile.language);

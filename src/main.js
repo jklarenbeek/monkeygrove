@@ -22,7 +22,6 @@ import { AvatarRig } from './avatar.js';
 import { InputController } from './input.js';
 import { RewardService } from './rewards.js';
 import { HubController } from './hub.js';
-import { ChamberFlow } from './chamberflow.js';
 import { runSceneTransition } from './scene-transition.js';
 
 class Game {
@@ -71,7 +70,7 @@ class Game {
     this.input = new InputController(this); // keyboard/touch/camera input + retained zoom
     this.rewards = new RewardService(this); // banana/egg/combo/chest/treat payouts + juice
     this.hub = new HubController(this); // island hub: build, NPC talk, taps, menus
-    this.chamber = new ChamberFlow(this); // chamber run: build, present, score, reward, complete
+    this.chamber = null;
   }
 
   // Open or close the dev-only Graphics dev panel on demand (Settings → Developer
@@ -93,6 +92,7 @@ class Game {
 
   async boot() {
     const save = loadSave();
+    if (import.meta.env.DEV) await this.prepareChamber();
     await prepareLocale(save.settings.lang);
     setPageLanguage(save.settings.lang);
     const known = activeProfile();
@@ -224,7 +224,7 @@ class Game {
     this.currentWorld = worldId;
     this.chamberIndex = 0;
     this.combo = 0;
-    this.runChamber();
+    return this.runChamber();
   }
 
   async transitionTo(fn, opts = {}) {
@@ -248,7 +248,18 @@ class Game {
     return this.transitionTo(() => this.enterWorld(worldId), { kind: 'portal' });
   }
 
-  runChamber() { this.chamber.runChamber(); }
+  async prepareChamber() {
+    const token = this.flowToken;
+    const mod = await loadActivity(import('./chamberflow.js'), () => token === this.flowToken);
+    if (!mod) return false;
+    this.chamber ??= new mod.ChamberFlow(this);
+    return true;
+  }
+
+  async runChamber() {
+    if (!this.chamber && !await this.prepareChamber()) return false;
+    this.chamber.runChamber();
+  }
 
   // Debug/test surface (window.__game.debugChamber): force a skill/kind chamber.
   debugChamber(skill, kind) { return this.chamber.debugChamber(skill, kind); }
@@ -280,8 +291,10 @@ class Game {
   // ---------- duel ----------
 
   async startDuelSetup() {
-    const { showDuelSetup } = await import('./duel.js');
-    showDuelSetup(this);
+    const token = this.flowToken;
+    const mod = await loadActivity(import('./duel.js'), () => token === this.flowToken);
+    if (!mod || (!this.chamber && !await this.prepareChamber())) return;
+    if (this.flowToken === token) mod.showDuelSetup(this);
   }
 
   // ---------- input intents (from InputController) ----------
@@ -302,7 +315,7 @@ class Game {
   // inert outside chambers (useHint self-guards on verb/problem).
   inputHint() {
     if (this.scene?.onHint?.()) return;
-    this.chamber.useHint();
+    this.chamber?.useHint();
   }
 
   // A tap landed on a grid cell: scene first, then the active verb, else walk there.

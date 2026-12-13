@@ -1,3 +1,4 @@
+import { countDay } from '../history.js';
 import { LOG_MAX, HIST_MAX } from '../math/config.js';
 import { clamp, effectiveRating, expectedFor, isMastered, acc } from '../math/rating.js';
 import { ids } from './state.js';
@@ -15,6 +16,7 @@ export function recordResult(state, q, { correct, usedHint = false }, { now = 0 
   if (solo) skill.solo = Math.min(skill.n, skill.solo + 1);
   skill.hist.push(Number(solo));
   if (skill.hist.length > HIST_MAX) skill.hist.shift();
+  countDay(state, now, solo);
   state.log.push({ t: now, skill: q.skillId, id: q.id, grade: q.grade, solo });
   if (state.log.length > LOG_MAX) state.log.shift();
   return { solo, rating: skill.r };

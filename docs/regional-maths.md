@@ -1,6 +1,8 @@
 # Rekenen per schoolsysteem
 
-Peildatum 13 december 2026. De vergelijking gaat over de rekenvaardigheden die Monkey Grove kan oefenen. De schoolprogramma’s bevatten ook doelen voor onder andere meetkunde, redeneren en onderzoek die het spel niet volledig oefent of toetst. De volgorde binnen een meerjarige cyclus en de keuze van oefengetallen zijn ontwerpkeuzes. De uitkomst van Mimi’s check is een oefenadvies en geeft geen schooladvies of landelijk genormeerde toetsuitslag.
+Peildatum 14 december 2026. De vergelijking gaat over de rekenvaardigheden die Monkey Grove kan oefenen. De schoolprogramma’s bevatten ook doelen voor onder andere meetkunde, redeneren en onderzoek die het spel niet volledig oefent of toetst. De volgorde binnen een meerjarige cyclus en de keuze van oefengetallen zijn ontwerpkeuzes. De uitkomst van Mimi’s check is een oefenadvies en geeft geen schooladvies of landelijk genormeerde toetsuitslag.
+
+Alle negen programma’s bevatten nu ook schatten, teller en noemer, coördinaten, omtrek, oppervlakte, inhoud, grafieken en gemiddelden. De eerste oefenjaren zijn spelkeuzes. In de internationale routes blijven de acht posities van de instapcheck per jaar behouden. De extra oefeningen komen daarnaast terug in de hogere jaren. Het [Rekenatelier in de Sterrenzee](sterrenzee.md) laat kinderen deze doelen ook zelf kiezen.
 
 De Nederlandse referentie is het overzicht [SLO-tussendoelen voor 1S](https://www.slo.nl/thema/vakspecifieke-thema/rekenen-wiskunde/leerlijnen/%404587/tussendoelen-rekenen/) met de [uitwerking per groep](https://www.slo.nl/publish/pages/3176/tussendoelen-rekenen-wiskunde-po-2017_1.pdf). In de bestaande Nederlandse spelroute komen de gemengde tafels tot tien in groep 5, de breukenlijn en kommagetallen in groep 6, procenten en schaal in groep 7 en de combinatie breuk, decimaal en procent in groep 8. Dit zijn momenten voor zelfstandige oefening in het spel. Een leerkracht kan een begrip eerder introduceren.
 

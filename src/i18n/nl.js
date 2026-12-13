@@ -1,8 +1,10 @@
+import { nl as field } from './field.js';
 import { nl as school } from './school.js';
 import { nl as pizza } from './pizza.js';
 import { nl as sharingCues } from './sharing.js';
 // Dutch (nl) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const nl = {
+  ...field,
   'ui.library': 'Verhalenboeken', 'ui.reload_game': 'Spel opnieuw laden',
   'ui.activity_error': 'Dit onderdeel kon niet worden geladen. Kies iets anders of laad het spel opnieuw.',
   'ui.load_language': 'De taal kon niet worden geladen. Probeer het opnieuw.',
@@ -663,7 +665,7 @@ export const nl = {
   'curriculum.nl_po.objective.percentages_intro': 'Eerste procenten',
   'curriculum.nl_po.objective.profit_margin_intro': 'Opbrengst, kosten en winst',
   'curriculum.nl_po.objective.scale_recipe': 'Recepten vergroten',
-  'curriculum.nl_po.objective.scale_and_coordinates': 'Schaal en coordinaten',
+  'curriculum.nl_po.objective.scale_and_coordinates': 'Schaal en coördinaten',
   'curriculum.nl_po.objective.operations_maintenance': 'Groep 8-bewerkingen oefenen',
   'curriculum.nl_po.objective.fraction_decimal_percent_relations': 'Breuken, decimalen en procenten',
   'curriculum.nl_po.objective.inverse_reasoning': 'Omgekeerd vermenigvuldigen',

@@ -30,13 +30,19 @@ Toca 📖 en la pantalla de inicio o elige **Mapa → Aventuras de español**. E
 
 Cada desenlace envía a un visitante a los otros dos libros. Prueba otro final y busca un nuevo camino. El marcapáginas guarda tu página y tu nivel de lectura.
 
+## Ocho misterios en el Mar de Estrellas
+
+Elige **Mapa → Mar de Estrellas**. ¿Por qué chilla un abrigo a medianoche? Resuelve un acertijo de lectura, descifra un código numérico y toca la melodía. Los ocho viajes, tres libros y el concierto forman doce aventuras conectadas. Prueba los paseos de la memoria, el dictado y la práctica mixta.
+
+![El bolsillo de medianoche](docs/images/sea-es.png)
+
 ## Para familias
 
 Al crear un perfil, el juego propone un programa de matemáticas según el idioma elegido. En español se propone el de España. También podéis elegir otro sistema educativo.
 
-- **Matemáticas.** El juego adapta los ejercicios a 31 destrezas, desde el conteo hasta las fracciones y los porcentajes. Hay nueve programas en **Mapa → Más en la isla → Grupo y edad → Programa de matemáticas**. La selección se mantiene al cambiar el idioma de la pantalla.
-- **Lectura y escritura.** La biblioteca ofrece ocho cursos en siete idiomas. El de español abarca de 4.º a 6.º de Primaria. Las versiones británica y neozelandesa del inglés comparten lecciones y marcapáginas. La estadounidense tiene sus propias historias y actividades.
-- **Progreso.** En **Para familias** podéis ver qué retos ha resuelto vuestro hijo o hija sin ayuda y cuándo le ha servido una pista. La prueba opcional de Mimi sugiere qué practicar a continuación. No da una nota escolar.
+- **Matemáticas.** El juego adapta los ejercicios a 39 destrezas, desde el conteo hasta las fracciones y los porcentajes. Hay nueve programas en **Mapa → Más en la isla → Grupo y edad → Programa de matemáticas**. La selección se mantiene al cambiar el idioma de la pantalla.
+- **Lectura y escritura.** La biblioteca ofrece nueve cursos en siete idiomas. El de español abarca de 4.º a 6.º de Primaria. Inglaterra, Nueva Zelanda y Massachusetts tienen actividades y marcapáginas propios.
+- **Progreso.** En **Para familias** podéis ver qué retos ha resuelto vuestro hijo o hija sin ayuda y cuándo le ha servido una pista. La prueba opcional de Mimi sugiere qué practicar a continuación. No da una nota escolar. En **Progreso y traslado** podéis comparar semanas o meses. Guardad el archivo de progreso en privado y abridlo en otro dispositivo para crear un perfil nuevo.
 
 ## Privacidad
 

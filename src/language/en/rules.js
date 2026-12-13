@@ -5,7 +5,7 @@ export function hint(q, actual, expected, region) {
     return 'Read it aloud. Check the punctuation. ' + q.hint;
   }
   if (q.overseas && actual === q.overseas) {
-    const place = region.locale === 'en-US' ? 'US' : 'New Zealand';
+    const place = region.locale === 'en-US' ? 'US' : region.locale === 'en-GB' ? 'British' : 'New Zealand';
     return 'That spelling is used elsewhere. Try the ' + place + ' spelling. ' + q.hint;
   }
   if (q.sound && actual === q.sound) return 'It sounds right. Which meaning fits the sentence? ' + q.hint;
