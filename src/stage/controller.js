@@ -70,6 +70,10 @@ export class StageController {
       songs: stageSongs(this.game.profile.curriculum),
       gradeLabel: (stageId) => this.gradeLabel(stageId),
       onPlay: (songId) => this.playSong(songId),
+      onStory: async el => {
+        const { chorus } = await import('../chorus/chorus.js');
+        if (el.isConnected && this.game.mode === 'stage') chorus(this.game, () => this.showSongs());
+      },
       onExit: () => this.leave(),
     });
   }

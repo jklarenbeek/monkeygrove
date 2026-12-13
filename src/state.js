@@ -1,3 +1,4 @@
+import { readAlbum } from './chorus/album.js';
 import { readBook } from './expeditions/book.js';
 // Save/load, profiles, settings, streak, economy. localStorage under monkeygrove.*
 import { createMathState, SKILLS } from './mathengine.js';
@@ -209,6 +210,7 @@ function healSave(s) {
   const ref = freshProfile('x');
   for (const p of s.profiles) {
     const missingLang = p.lang === undefined;
+    if (p.chorus !== undefined) p.chorus = readAlbum(p.chorus);
     if (p.starTree !== undefined) p.starTree = readStars(p.starTree);
     if (p.expeditions !== undefined) p.expeditions = readBook(p.expeditions);
     if (p.trail !== undefined) p.trail = readTrail(p.trail);

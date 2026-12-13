@@ -119,6 +119,7 @@ export function showMap(g) {
       <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
     <div class="at-sea">${chart(g, book)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
+      ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
       ${btn('my-plot', '🌷 ' + s('Mijn tuin', 'My garden'), 'at-gold')}
       ${btn('wardrobe', '🧣 ' + s('Aankleden', 'Dress up'), 'at-gold')}
       ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
@@ -134,6 +135,9 @@ export function showMap(g) {
       const r = routes.find(x => id === 'sail-' + x.id);
       if (r) return travel(g, r);
       const back = () => showMap(g);
+      if (id === 'chorus') return import('../chorus/chorus.js').then(({ chorus }) => {
+        if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p) chorus(g, back);
+      });
       if (id === 'my-plot') return estate(g, 'home', back);
       if (id === 'town-walk') return walk(g);
       if (id === 'coast') return openCoast(g, root, back);

@@ -1,0 +1,106 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { readAlbum } from '../src/chorus/album.js';
+import { story, keep } from '../src/chorus/book.js';
+import { puzzle, accepts, melody } from '../src/chorus/games.js';
+import { guide, question } from '../src/chorus/words.js';
+import { themes } from '../src/music/themes.js';
+import { playStep } from '../src/music/score.js';
+import { links } from '../src/grove/vendor/chorus.js';
+
+const done = { done: 1 };
+
+test('story joins accept old activities in any order and never skip the concert prerequisites', () => {
+  assert.deepEqual(story({}).open, [true, true, false, false, false, false, false]);
+  const trail = { millletter: done, sharing: done, tide: done, pilot: done, lanterns: done };
+  assert.deepEqual(story({ trail }).open, [true, true, true, true, false, true, false]);
+  trail.beam = done;
+  assert.deepEqual(story({ trail }).open, [true, true, true, true, true, true, false]);
+  assert.equal(links.length, 1024);
+  for (const [i, mask] of links.entries()) {
+    assert.equal((mask & 64) === 64, (i & 63) === 63);
+    assert(mask & ~i & 63 || mask & 64);
+    assert.equal(i & mask & 63, i & 63);
+  }
+  assert(story({ workshop: { rows: 3, each: 4 } }).open[5]);
+  assert(!story({ trail: { market: done, bloomriddle: done } }).open[2]);
+});
+
+test('each grade and replay has a reachable, bilingual, untimed solution', () => {
+  for (let grade = 1; grade <= 8; grade++) for (let n = 0; n < 8; n++) {
+    for (let id = 0; id < 7; id++) {
+      const album = readAlbum({ v: 1, plays: Array(7).fill(n), solo: Array(6).fill(n) });
+      const q = puzzle(id, grade, album);
+      for (const lang of [0, 1]) for (const cue of [guide, question]) {
+        const text = cue((...pair) => pair[lang], q);
+        assert(text && !/undefined|NaN|\{/.test(text));
+      }
+      if (id !== 6) assert(!accepts(q));
+      if (id === 0) q.input = q.pattern.slice(q.given);
+      if (id === 1) {
+        q.input = q.level === 0 ? [4, 4] :
+          q.level === 1 ? q.count === 3 ? [2, 4, 2] : [2, 2, 2, 2] :
+            q.count === 4 ? [2, -2, 1, 1, 2] : [2, 2, -2, 2];
+      }
+      if (id === 2) {
+        for (let beat = 1; beat <= q.size; beat++) {
+          q.input = [beat];
+          assert.equal(accepts(q), beat === q.answer);
+          if (beat % q.a === 0 && beat % q.b === 0) break;
+        }
+      }
+      if (id === 3) q.input = Array.from({ length: q.size - q.taken - (q.extra ? q.size / 4 : 0) }, (_, i) => i);
+      if (id === 4) q.input = q.mirror ? q.left.map(n => 4 - n) : q.left.slice().reverse();
+      if (id === 5) {
+        q.input = [q.bpm * q.seconds / 60];
+        assert.equal(q.options.filter(n => n === q.input[0]).length, 1);
+      }
+      assert(accepts(q), [grade, n, id].join('/'));
+    }
+  }
+});
+
+test('stale or failed edits cannot replace the melody, grant credit, or spend bananas', () => {
+  const p = { bananas: 13 };
+  assert(!keep(p, undefined, 6, melody, () => true));
+  assert(!keep(p, undefined, 1, [4, 4], () => false));
+  assert.deepEqual(p, { bananas: 13 });
+  assert(keep(p, undefined, 1, [4, 4], () => true, true));
+  const first = p.chorus;
+  assert(!keep(p, undefined, 0, [], () => true));
+  assert(!keep(p, first, 1, [2, -2, 1, 1, 2], () => false));
+  assert.equal(p.chorus, first);
+  assert.equal(first.solo[1], 0);
+  assert(keep(p, first, 1, [4, 4], () => true, true));
+  assert.equal(puzzle(1, 2, p.chorus).level, 0);
+  for (const i of [0, 2, 4, 3, 5]) assert(keep(p, p.chorus, i, [], () => true));
+  assert(keep(p, p.chorus, 6, melody, () => true));
+  assert.deepEqual(readAlbum(JSON.parse(JSON.stringify(p.chorus))), p.chorus);
+  assert.deepEqual(p.chorus.tune, melody);
+  assert.equal(p.bananas, 13);
+  assert.equal(story(p).found, 7);
+  assert.equal(story({}).found, 0);
+});
+
+test('loading drops bad and unearned music and any unrecognised keys', () => {
+  const bad = { v: 1, plays: Array(7).fill(1), bar: [4, -4], tune: Array(8).fill(-1), text: 'drop' };
+  const clean = readAlbum(bad);
+  assert(!clean.bar && !clean.tune && !clean.text && !clean.plays[6]);
+  assert.deepEqual(readAlbum({ ...bad, v: 99 }), readAlbum(null));
+  assert(!readAlbum({ ...bad, plays: [1, 1, 0, 1, 1, 1, 1], tune: melody }).tune);
+});
+
+test('the main island actually plays the saved pitches, alternates Kiki’s rhythm, and observes rests', () => {
+  const sky = { tune: [1, 2, -1, 4, 3, 2, 1, 0], bar: [2, -2, 1, 1, 2] };
+  const events = [];
+  const tr = { loops: 0, band: { note: (...args) => events.push(args) } };
+  const bar = () => {
+    events.length = 0;
+    for (let i = 0; i < 8; i++) playStep(tr, themes.island, 24 + i, i, sky);
+    return events.map(([n, i]) => [n, i]);
+  };
+  assert.deepEqual(bar(), [[62, 0], [64, 1], [69, 3], [67, 4], [64, 5], [62, 6], [60, 7]]);
+  tr.loops++;
+  assert.deepEqual(bar().map(e => e[1]), [0, 4, 5, 6]);
+  assert.equal(events[0][2], events[1][2] * 2);
+});

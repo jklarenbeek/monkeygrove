@@ -40,6 +40,22 @@ test('song menu: playable songs are tappable, locked songs show their grade', ()
   assert.equal(exited, true);
 });
 
+test('Kiki offers the story separately from graded songs and identifies the current screen', () => {
+  const story = vi.fn();
+  const play = vi.fn();
+  setLang('nl');
+  showStageSongs({ songs: [], onStory: story, onPlay: play });
+  const button = q('#stage-story');
+  assert.match(button.textContent, /De zevende stem/);
+  const menu = q('.screen');
+  button.click();
+  assert.equal(story.mock.calls[0][0], menu);
+  assert.equal(play.mock.calls.length, 0);
+  showStageSongs({ songs: [] });
+  assert.equal(menu.isConnected, false);
+  assert.equal(q('#stage-story'), null);
+});
+
 test('echo: tapping the pads builds the sequence and submits {sequence}', () => {
   let submitted = null;
   showStageEcho({

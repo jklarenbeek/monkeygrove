@@ -171,3 +171,24 @@ evaluate the quality of generated advice. The ferry, workshop and
 village hints are authored locally in [content.js](content.js),
 [festival-cues.js](festival-cues.js) and [guide-notes.js](../villages/guide-notes.js). Dutch educator review and
 [follow-up family playtesting](../../docs/grove-pilot.md) are still open.
+
+## The seventh voice
+
+From My islands or Kiki’s song list, open the music mystery. Its
+[authored DAG](../../scripts/chorus.dag.json) feeds JarenJS `compileDag`
+through [the chorus builder](../../scripts/grove-chorus.mjs). The verifier
+evaluates all 1,024 combinations of six instruments and four island
+memories. The resulting [offline table](vendor/chorus.js) gives a seven-bit
+set of playable chapters. A village letter, a sharing round, three Moon Bay
+signals and the lantern workshop each open a side entrance. A new explorer
+can still reach all six instruments and the final concert from the two
+starting paths. Returning villagers react to the music.
+
+The profile owns a [versioned album](../chorus/album.js). It stores bounded
+completion counts, first-try wins, a bar in eighths and an eight-step tune
+in the C major pentatonic scale. A rest occupies time. Only independent
+wins raise the starting level on a replay. Listening and changing a
+composition do not adjust currency or assessed maths mastery. The
+main island alternates the child's tune and bridge rhythm in its final
+bar. The ordinary offline build needs no JarenJS checkout, server,
+microphone, recording, personal data upload or generated text.

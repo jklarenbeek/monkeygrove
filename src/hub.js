@@ -184,6 +184,7 @@ export class HubController {
     hud.setVerbPanel(null);
     hud.showHintButton(false);
     g.refreshHudCounts();
+    audio.signature(g.profile.chorus);
     this.region = this.approach = g.atlas?.walkingScore?.(g.player) || 'score:island';
     audio.music(this.region);
     audio.ambience('hub'); // generative shore + sparse birds ambience bed

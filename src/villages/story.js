@@ -1,5 +1,11 @@
 const line = (en, nl) => ({ en, nl });
 export const story = {
+  echoMill: line('The drum falls silent. Tiny claw prints climb the sails!', 'De trom zwijgt. Kleine schaarafdrukken klimmen langs de wieken!'),
+  echoBloom: line('Pip hears the frog choir. A flower sings back!', 'Pip hoort het kikkerkoor. Een bloem zingt terug!'),
+  echoCape: line('Olli found a bell. Who tied a star to it?', 'Olli vond een bel. Wie bond er een ster aan vast?'),
+  echoEncore: line('A tiny claw scratches your tune in the sand…', 'Een klein schaartje krast jouw lied in het zand…'),
+  echoPost: line('Your letter has a secret path to the singing mills!', 'Je brief wijst een geheim pad naar de zingende molens!'),
+
   title: line('Bottle post', 'Flessenpost'),
   begin: line('Dot found a map in a bottle! Who circled these three villages?', 'Dot vond een kaart in een fles! Wie omcirkelde deze drie dorpen?'),
   searching: line('Three clues in each village. Who sent the letter?', 'Drie sporen per dorp. Van wie is de brief?'),

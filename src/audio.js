@@ -755,7 +755,36 @@ export const audio = {
   overlay(name = null) {
     if (overlayMusic === name) return;
     overlayMusic = name;
-    selectMusic(name ? 'score:' + name : sceneMusic);
+    selectMusic(name === 'quiet' ? null : name ? 'score:' + name : sceneMusic);
+  },
+
+  signature(album) {
+    // Capture only the player's local musical choices, never the profile.
+    sky.tune = album?.tune;
+    sky.bar = album?.bar;
+    sky.voices = album?.plays;
+  },
+
+  // The player performs on the effects bus. Use exactly the same transport
+  // for listening, stepping lights and rests, including silent play.
+  perform(schedule) {
+    const live = ctx?.state === 'running' && sfxOn;
+    const clock = live ? () => ctx.currentTime : () => performance.now() / 1000;
+    const start = clock() + .03;
+    const out = live && ctx.createGain();
+    if (out) {
+      out.gain.value = .78;
+      out.connect(sfxBus);
+      schedule(ctx, out, noiseBuf, start);
+    }
+    return {
+      elapsed: () => clock() - start,
+      stop() {
+        if (!out) return;
+        out.gain.setTargetAtTime(.0001, ctx.currentTime, .008);
+        setTimeout(() => out.disconnect(), 65);
+      },
+    };
   },
 
   beat(units, index = 0) {

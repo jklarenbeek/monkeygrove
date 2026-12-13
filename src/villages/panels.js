@@ -103,10 +103,14 @@ function townHome(v) {
   const { post, town, say } = v;
   const options = activities.map((kind, i) => iconButton(kind, [icons[town.id], '✉️', '🔍'][i],
     say(kind === 'game' ? town.id + 'Game' : kind), post.plays[stopIndex(town.id, kind)] > 0)).join('');
+  const a = v.profile.chorus;
+  const echo = { mill: a?.plays[2] && 'echoMill', bloom: a?.plays[0] && 'echoBloom', cape: a?.plays[4] && 'echoCape' };
+  const secret = a?.tune ? 'echoEncore' : echo[town.id] || (a && v.profile.trail?.[town.id + 'letter']?.done && 'echoPost');
   const difficulty = button('level', say('level') + ', ' + say(levels[post.level]),
     `<b aria-hidden="true">${'●'.repeat(post.level + 1)}</b> ${say(levels[post.level])}`);
   return {
     top: nav(v, name(town), 'explore') + prompt(v, v.chapter()),
+    note: secret ? '♫ ' + say(secret) : null,
     actions: `<div class="v-tweaks">${difficulty}${dailyButton(v)}${button('garden', say('garden'), '🌱 ' + say('garden'))}</div>
       <div class="v-row">${options}</div>`,
   };

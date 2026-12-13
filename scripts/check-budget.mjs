@@ -99,7 +99,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // map and editors. The 300 kB entry cap and asset list stay the same.
 // 1699.70 KiB measured with the dynamic regional score (+10.54 KiB).
 // Keep the synth and themes off the critical path and in the installed game.
-const PRECACHE_BUDGET_KIB = 1704;      // binary KiB (÷1024), matches workbox's report
+// The seventh voice adds ~35 KiB of lazy puzzles, pixel art and the
+// complete JarenJS path table. The first-load cap stays unchanged.
+const PRECACHE_BUDGET_KIB = 1744;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -190,6 +192,11 @@ if (!precache) {
   for (const name of readdirSync(DIST).filter((n) => n.endsWith('.png'))) {
     if (!seen.has(name)) checks.push(fail('missing cached icon ' + name));
   }
+  const chorus = assets.filter(f => /^chorus-.*\.(js|css)$/.test(f));
+  checks.push(chorus.some(f => f.endsWith('.js')) && chorus.some(f => f.endsWith('.css'))
+    && chorus.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/chorus-')
+    ? pass('the seventh voice stays lazy and available offline')
+    : fail('the seventh voice must load on demand, even offline'));
   const score = assets.find(f => /^score-.*\.js$/.test(f));
   checks.push(score && seen.has('assets/' + score) && !indexHtml.includes('/score-')
     ? pass('regional score stays lazy and available offline')

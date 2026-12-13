@@ -270,6 +270,7 @@ export const en = {
   'business.fresh_tip': 'Fresh tip!',
 
   // music stage (Kiki's minigame)
+  'stage.story': 'The seventh voice',
   'stage.songs': 'Choose a song',
   'stage.play': 'Play',
   'stage.locked': 'Unlocks in {grade}',

@@ -267,6 +267,7 @@ export const nl = {
   'business.fresh_tip': 'Verse fooi!',
 
   // muziekpodium (Kiki's minigame)
+  'stage.story': 'De zevende stem',
   'stage.songs': 'Kies een liedje',
   'stage.play': 'Speel',
   'stage.locked': 'Vanaf {grade}',

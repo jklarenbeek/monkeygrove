@@ -7,18 +7,19 @@ import { t } from '../i18n.js';
 import { ECHO_PADS, NOTE_TILES } from '../stage/data.js';
 
 // The song menu: every song, playable ones tappable, locked ones showing their grade.
-export function showStageSongs({ songs, gradeLabel, onPlay, onExit }) {
+export function showStageSongs({ songs, gradeLabel, onPlay, onExit, onStory }) {
   const el = render(`
-    <div class="business-panel">
+    <div class="business-panel stage-menu">
       <div class="business-head">
         <h2>${t('stage.songs')}</h2>
         <button class="round-btn" id="stage-close" aria-label="${esc(t('nav.close'))}">✖️</button>
       </div>
       <div class="card">
+        ${onStory ? `<button type="button" class="btn green" id="stage-story">🎵 ${t('stage.story')}</button>` : ''}
         ${songs.map((song) => `
           <div class="skill-row">
             <div class="t-icon">${esc(song.face)}</div>
-            <div class="s-name">${t(song.titleKey)}<div class="tagline">${t(song.titleKey + '.desc')}</div></div>
+            <div class="s-name">${t(song.titleKey)}<div class="stage-desc">${t(song.titleKey + '.desc')}</div></div>
             ${song.unlocked
               ? `<button class="btn green" data-song="${esc(song.id)}">${t('stage.play')}</button>`
               : `<div class="curriculum-count">🔒 ${t('stage.locked', { grade: gradeLabel(song.unlocksStage) })}</div>`}
@@ -29,6 +30,7 @@ export function showStageSongs({ songs, gradeLabel, onPlay, onExit }) {
   for (const btn of el.querySelectorAll('[data-song]')) {
     btn.addEventListener('click', () => onPlay?.(btn.dataset.song));
   }
+  el.querySelector('#stage-story')?.addEventListener('click', () => onStory(el));
   el.querySelector('#stage-close').addEventListener('click', onExit);
 }
 
@@ -78,7 +80,7 @@ export function showStageEcho({ round, onNote, onSubmit, onClose }) {
           <span class="stage-pad-label">${pad.id + 1}</span>
         </button>`).join('')}
     </div>
-    <div class="tagline"><span id="stage-echo-count">0</span> / ${round.length}</div>
+    <div class="business-prompt"><span id="stage-echo-count">0</span> / ${round.length}</div>
   `);
   const pads = [...el.querySelectorAll('[data-pad]')];
   const countLabel = el.querySelector('#stage-echo-count');
