@@ -102,15 +102,20 @@ test('a new explorer goes straight to the ferry with no guessed age or setup que
   vi.stubGlobal('navigator', { language: 'en-US' });
   try {
     const { newExplorer } = await import('../src/screens/intro.js');
-    const { setLang } = await import('../src/i18n.js');
+    const { setLang, explorerName } = await import('../src/i18n.js');
     const first = newExplorer();
     assert.equal(first.name, 'Explorer 1');
     setLang('nl');
     const second = newExplorer();
-    assert.equal(second.name, 'Ontdekker 1');
-    const reader = newExplorer(n => 'Lesefuchs ' + n);
-    assert.equal(reader.name, 'Lesefuchs 1');
-    assert.equal(reader.lang, 'nl');
+    assert.equal(explorerName(first), 'Ontdekker 1');
+    assert.equal(second.name, 'Ontdekker 2');
+    setLang('de');
+    const reader = newExplorer();
+    assert.equal(reader.name, 'Entdecker 3');
+    assert.equal(reader.lang, 'de');
+    setLang('ru');
+    assert.equal(explorerName(reader), 'Искатель 3');
+    assert.equal(explorerName({ name: 'Lesefuchs 1' }), 'Lesefuchs 1');
     for (const p of [first, second, reader]) {
       assert.equal(p.avatar.pet, 'duckling');
       assert(p.flags.atFerry && p.flags.needsWelcome);
@@ -179,8 +184,8 @@ test('showParents renders translated curriculum coverage without exposing intern
       showBusinessOrder,
       showBusinessPayment,
       showBusinessPrep,
-      showParents,
     } = await import('../src/screens.js');
+    const { showParents } = await import('../src/screens/parents.js');
     const { setLang } = await import('../src/i18n.js');
 
     const profile = {

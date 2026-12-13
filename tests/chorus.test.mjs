@@ -1,3 +1,4 @@
+import { phrase } from '../src/i18n/text.js';
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readAlbum } from '../src/chorus/album.js';
@@ -31,8 +32,8 @@ test('each grade and replay has a reachable, bilingual, untimed solution', () =>
     for (let id = 0; id < 7; id++) {
       const album = readAlbum({ v: 1, plays: Array(7).fill(n), solo: Array(6).fill(n) });
       const q = puzzle(id, grade, album);
-      for (const lang of [0, 1]) for (const cue of [guide, question]) {
-        const text = cue((...pair) => pair[lang], q);
+      for (const lang of ['nl', 'en-GB', 'en-US', 'de', 'ru']) for (const cue of [guide, question]) {
+        const text = cue((...pair) => phrase(lang, ...pair), q);
         assert(text && !/undefined|NaN|\{/.test(text));
       }
       if (id !== 6) assert(!accepts(q));

@@ -4,9 +4,10 @@
 // still recorded into each player's real profile (duel practice counts).
 import { createMathState, nextProblem, recordResult } from './mathengine.js';
 import { ensureHostable } from './chamber/index.js';
-import { profiles, selectProfile } from './state.js';
-import { setPageLanguage, t } from './i18n.js';
+import { settings, profiles, selectProfile } from './state.js';
+import { explorerName, prepareLocale, setPageLanguage, t } from './i18n.js';
 import { Rng } from './rng.js';
+import { refreshLabels } from './hud.js';
 import { audio } from './audio.js';
 import { BALANCE } from './config.js';
 import { esc, WORLD_EMOJI } from './screens.js';
@@ -55,7 +56,7 @@ export class Duel {
     this.code = code;
     this.solo = soloChallenge;
     this.players = playerIds.map((id) => ({
-      id, name: profiles().find((p) => p.id === id)?.name || '?', score: 0,
+      id, get name() { return explorerName(profiles().find(p => p.id === id)) || '?'; }, score: 0,
     }));
     this.roundsProblems = generateDuelProblems(seed, world);
     this.round = 0;       // 0-based
@@ -86,12 +87,16 @@ export class Duel {
     });
   }
 
-  _playTurn() {
+  async _playTurn() {
     const pl = this.players[this.turn];
     this.queue = this.roundsProblems[this.round].slice();
     const g = this.game;
+    const chosen = profiles().find(p => p.id === pl.id);
+    if (!chosen) return;
+    await prepareLocale(settings().nextLanguage || chosen.lang);
     g.profile = selectProfile(pl.id);
     setPageLanguage(g.profile.lang);
+    refreshLabels();
     g.duel = this;
     g.currentWorld = this.world;
     g.combo = 0;
@@ -206,7 +211,7 @@ export function showDuelSetup(game) {
         <div class="tile-grid">
           ${ps.map((p) => `
             <div class="tile pressable ${picked.includes(p.id) ? 'equipped' : ''}" data-pid="${p.id}">
-              <div class="t-icon">🐵</div><div class="t-name">${esc(p.name)}</div>
+              <div class="t-icon">🐵</div><div class="t-name">${esc(explorerName(p))}</div>
             </div>`).join('')}
         </div>
       </div>

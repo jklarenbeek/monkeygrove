@@ -3,7 +3,7 @@
 function architect({ g, s, t, pick, goal, plan, step, why, play }) {
   const edge = (g - 5) * pick(3, 5, 6, 4), faces = s ? 5 : 6;
   return play('measure', [
-    t(`Pip vouwt een lampion in de vorm van een kubus. Elke ribbe is ${edge} cm.`, `Pip folds a cube lantern. Each edge is ${edge} cm.`),
+    t(`Pip vouwt een lampion in de vorm van een kubus. Elke ribbe is ${edge} cm.`, 'Pip folds a cube lantern. Each edge is {0} cm.', edge),
     s ? t('De bovenkant blijft open.', 'Leave the top open.') : t('Alle vlakken zijn van papier.', 'All faces are paper.'),
   ], t('Hoeveel cm² papier zonder plakrandjes?', 'How many cm² of paper without tabs?'), [
     goal(t('Papier aan de buitenkant', 'Paper on the outside'), t('Inhoud van de lampion', 'Volume inside')),
@@ -20,7 +20,7 @@ function trade({ g, s, t, n, pick, goal, plan, step, why, play }) {
   const per = price / packs;
   return play('ratio', [
     t(`${packs} schepen delen €${price} havengeld. Het scherm van Rin toont ${n(Math.floor(per * 1000) / 1000)}… per schip.`,
-      `${packs} ships share €${price} in port fees. Rin’s display shows ${n(Math.floor(per * 1000) / 1000)}… per ship.`),
+      '{0} ships share €{1} in port fees. Rin’s display shows {2}… per ship.', packs, price, n(Math.floor(per * 1000) / 1000)),
   ], t('Hoe verdeel je het bedrag zo eerlijk mogelijk in centen?', 'How do you split the fee as fairly as possible in cents?'), [
     goal(t('Samen precies de rekening', 'Exactly the bill in total'), t('Alleen een schatting', 'An estimate only')),
     plan(t('Welke deelsom?', 'Which division?'), `${price} ÷ ${packs}`, `${packs} ÷ ${price}`, t('Verdeel het geld over alle schepen.', 'Share the money among the ships.')),
@@ -36,7 +36,7 @@ function hotel({ g, s, t, pick, goal, plan, step, why, play }) {
   const count = total * parts / 8;
   return play('data', [
     t(`${total} hotelgasten kiezen een uitstapje. Het diagram heeft acht gelijke vakken.`,
-      `${total} guests choose a trip. The chart has eight equal sectors.`),
+      '{0} guests choose a trip. The chart has eight equal sectors.', total),
     t('Het gestreepte deel gaat naar het strand. In een taxi passen 6 gasten.', 'The striped group visits the beach. A taxi holds 6 guests.'),
   ], t('Hoeveel taxi’s rijden naar het strand?', 'How many taxis go to the beach?'), [
     goal(t('Taxi’s voor het strand', 'Beach taxis'), t('Alle reizigers', 'All travellers')),
@@ -51,7 +51,7 @@ function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
   const litres = (g - 5) * pick(2, 4, 6, 8), part = s ? '3/4' : '1/2', take = litres * (s ? .75 : .5);
   const left = take + .25;
   return play('number', [
-    t(`Olli neemt ${part} van ${litres} liter sap. Er is nog een halve liter in de kan.`, `Olli takes ${part} of ${litres} litres of juice. The jug already holds half a litre.`),
+    t(`Olli neemt ${part} van ${litres} liter sap. Er is nog een halve liter in de kan.`, 'Olli takes {0} of {1} litres of juice. The jug already holds half a litre.', part, litres),
     t('Dot drinkt een kwart liter. Een beker bevat 1/4 liter.', 'Dot drinks a quarter litre. A cup holds 1/4 litre.'),
   ], t('Hoeveel bekers kun je nu nog vullen?', 'How many cups can you still fill?'), [
     goal(t('Bekers na Dots slok', 'Cups after Dot’s drink'), t('Alleen het nieuwe sap', 'Only the new juice')),
@@ -68,8 +68,8 @@ function weather({ g, s, t, pick, goal, plan, step, why, play }) {
   const distance = speed * minutes / 60, gap = pick(3, 5, 2, 7);
   return play('measure', [
     t(`Een bui beweegt met ${speed} km/u naar de haven. De boot vaart over ${minutes} minuten uit.`,
-      `A shower moves towards the harbour at ${speed} km/h. The boat leaves in ${minutes} minutes.`),
-    t(`De bui is nog ${distance + gap} km weg.`, `The shower is ${distance + gap} km away.`),
+      'A shower moves towards the harbour at {0} km/h. The boat leaves in {1} minutes.', speed, minutes),
+    t(`De bui is nog ${distance + gap} km weg.`, 'The shower is {0} km away.', distance + gap),
   ], t('Hoe ver is de bui bij vertrek nog van de haven?', 'How far from the harbour is the shower at departure?'), [
     goal(t('Afstand die overblijft', 'Remaining distance'), t('Afgelegde afstand', 'Distance covered')),
     plan(t('Deel van een uur', 'Part of an hour'), s ? '3/4' : '1/2', s ? '45/100' : '30/100', t('Denk aan de minuten op een klok.', 'Think of minutes on a clock.')),
@@ -83,7 +83,7 @@ function detective({ g, s, t, pick, goal, plan, step, why, play }) {
   const small = (g - 4) * pick(18, 19, 21, 22), diff = s ? 17 : 9, large = small + diff, total = large + small;
   return play('number', [
     t(`Pip en Dot vinden samen ${total} veren. Dot heeft er ${diff} meer dan Pip.`,
-      `Pip and Dot find ${total} feathers together. Dot has ${diff} more than Pip.`),
+      'Pip and Dot find {0} feathers together. Dot has {1} more than Pip.', total, diff),
     t('Er liggen ook 8 steentjes.', 'There are also 8 stones.'),
   ], t('Hoeveel veren heeft Pip?', 'How many feathers does Pip have?'), [
     goal(t('De kleinste verzameling', 'The smaller collection'), t('Het verschil', 'The difference')),
@@ -99,8 +99,8 @@ function bridge({ g, s, t, pick, goal, plan, step, why, play }) {
   const estimate = (g - 5) * 1000;
   return play('number', [
     t(`Tuk bestelt ${count} balken voor €${price} per stuk. De bezorging is gratis.`,
-      `Tuk orders ${count} beams at €${price} each. Delivery is free.`),
-    t(`Op de rekenmachine staat ${count * price * 10}.`, `The calculator shows ${count * price * 10}.`),
+      'Tuk orders {0} beams at €{1} each. Delivery is free.', count, price),
+    t(`Op de rekenmachine staat ${count * price * 10}.`, 'The calculator shows {0}.', count * price * 10),
   ], t('Kan dat kloppen? Wat kost het echt?', 'Can that be right? What is the real cost?'), [
     goal(t('Kosten van alle balken', 'Cost of all beams'), t('Kosten per balk', 'Cost per beam')),
     plan(t('Beste schatting', 'Closest estimate'), '€' + estimate, '€' + estimate * 10, t('Rond af op tientallen.', 'Round to tens.'), '€' + estimate / 10),

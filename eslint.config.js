@@ -100,4 +100,6 @@ export default [
       'max-lines-per-function': 'off',
     },
   },
+  // Native JSON imports in the Node and browser translation tables.
+  { files: ['src/i18n/tables.js'], languageOptions: { ecmaVersion: 2025 } },
 ];

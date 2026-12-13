@@ -1,3 +1,4 @@
+import { phrase } from '../src/i18n/text.js';
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { album, finish, invited, recordHelp } from '../src/splash/album.js';
@@ -75,7 +76,7 @@ test('the encore follows island time and always has a solution on reflected boar
   assert.equal(islandDay(new Date(2026, 11, 13, 5)), day);
   for (let d = day; d < day + 366; d++) {
     const g = puzzle(8, d);
-    const [n, points] = g.clue[1].match(/\d+/g).map(Number);
+    const [n, points] = phrase('en-GB', ...g.clue).match(/\d+/g).map(Number);
     const check = [
       (a, b) => a + b === n && a * 2 + b * 5 === points,
       (a, b) => a + b === n && b - a === points,

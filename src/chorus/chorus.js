@@ -1,3 +1,4 @@
+import { localSpeech } from '../locales.js';
 import { playerCourse } from '../language/curricula.js';
 import { render, closeScreen } from '../screens/core.js';
 import { say as s } from '../atlas/paper.js';
@@ -87,7 +88,7 @@ export function chorus(game, back) {
   const { profile, mode } = game, course = playerCourse(settings().lang, profile.language);
   const root = render('', 'mc-screen', 'stage');
   const get = selector => root.querySelector(selector);
-  const local = window.speechSynthesis?.getVoices().find(v => v.localService && v.lang.split(/[-_]/)[0] === settings().lang);
+  const local = localSpeech(window.speechSynthesis?.getVoices() || [], settings().lang);
   let book, source, q, draw, won, frame, sound, speaking;
   const valid = () => root.isConnected && game.profile === profile && game.mode === mode && activeProfile() === profile;
   function stop() {

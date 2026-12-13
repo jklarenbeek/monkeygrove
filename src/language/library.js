@@ -1,43 +1,46 @@
 import { esc, render } from '../screens/core.js';
 import { newExplorer } from '../screens/intro.js';
-import { persistNow, profiles, selectProfile, settings } from '../state.js';
-import { setPageLanguage } from '../i18n.js';
+import { profiles, selectProfile, settings } from '../state.js';
+import { explorerName, prepareLocale, setPageLanguage } from '../i18n.js';
 import { illustration } from './art.js';
 import { language } from './language.js';
+import { libraryLabels } from './readers.js';
+import { languagePicker, bindLanguage } from '../langFlags.js';
+import { baseLanguage, documentLanguage } from '../locales.js';
 
-// German is a complete first-language library. The separate island game
-// retains its own menu language and onboarding, even on a shared device.
 export function library(game, back) {
+  const { lang } = settings();
+  const locale = documentLanguage(lang);
+  const w = libraryLabels[baseLanguage(lang)];
   const readers = profiles().slice();
-  document.documentElement.lang = 'de-DE';
+  document.documentElement.lang = locale;
   const root = render(`<section class="lt-wrap">
-    <header><h2>Die Bücherinsel</h2></header>
+    <header><h2>${w.title}</h2>${languagePicker()}</header>
     <div class="lt-triptych">${[0, 1, 2].map(n => illustration(n, 1, true)).join('')}</div>
-    <strong>Deutsch · Bayern · Klasse 3 bis 7</strong>
-    <p>Drei Bücher, drei Gäste und eine Tür, die in deine Tasche passt. Wer liest heute?</p>
-    ${readers.map((p, i) => `<button data-reader="${i}" class="lt-gold">${esc(p.name)} · Weiterlesen</button>`).join('')}
-    <button id="de-new" class="${readers.length ? 'lt-mint' : 'lt-gold'}">${readers.length ? '+ Neues Profil' : 'Abenteuer beginnen'}</button>
-    <button id="de-leave" class="lt-night">Zum Inselspiel · Englisch / Niederländisch</button>
+    <strong>${lang === 'en-US' ? 'Massachusetts · Grades 4–8' : w.region}</strong>
+    <p>${w.invitation}</p>
+    ${readers.map((p, i) => `<button data-reader="${i}" class="lt-gold">${esc(explorerName(p))} · ${w.resume}</button>`).join('')}
+    <button id="reader-new" class="${readers.length ? 'lt-mint' : 'lt-gold'}">${readers.length ? w.add : w.start}</button>
+    <button id="reader-leave" class="lt-night">${w.leave}</button>
     </section>`, 'lt-screen', 'moon');
-  root.lang = 'de-DE';
-  const leave = () => {
-    settings().germanLibrary = false;
-    persistNow();
-    setPageLanguage(settings().lang);
-    back();
-  };
+  root.lang = locale;
+  bindLanguage(root, () => library(game, back));
   root.onkeydown = e => {
     e.stopPropagation();
-    if (e.key === 'Escape' && !e.repeat) leave();
+    if (e.key === 'Escape' && !e.repeat) back();
   };
-  root.onclick = e => {
-    const button = e.target.closest('button');
+  root.onclick = async e => {
+    const button = e.target.closest('[data-reader], #reader-new, #reader-leave');
     if (!button || !root.isConnected) return;
-    if (button.id === 'de-leave') return leave();
+    if (button.id === 'reader-leave') return back();
     const reader = readers[button.dataset.reader];
-    if (reader && !profiles().includes(reader)) return library(game, back);
-    settings().germanLibrary = true;
-    game.profile = reader ? selectProfile(reader.id) : newExplorer(n => 'Lesefuchs ' + n);
-    language(game, () => library(game, back), false, true);
+    if (reader) {
+      await prepareLocale(settings().nextLanguage || reader.lang);
+      if (!root.isConnected) return;
+      if (!profiles().includes(reader)) return library(game, back);
+    }
+    game.profile = reader ? selectProfile(reader.id) : newExplorer();
+    setPageLanguage(settings().lang);
+    language(game, () => library(game, back));
   };
 }

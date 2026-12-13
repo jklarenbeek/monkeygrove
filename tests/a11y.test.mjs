@@ -119,7 +119,8 @@ test('settings screen exposes the comfort toggles, localized in both languages',
   for (const id of ['tg-motion', 'tg-font', 'tg-contrast', 'tg-colorblind', 'tg-textsize']) {
     assert.ok(screens.includes(`id="${id}"`), `settings has a ${id} toggle`);
   }
-  assert.match(screens, /setActiveProfileLanguage\(b\.dataset\.lang\)/, 'settings language updates the active profile preference');
+  assert.match(screens, /bindLanguage\(el,/);
+  assert.match(read('langFlags.js'), /if \(profile\) setActiveProfileLanguage\(next\)/, 'settings language updates the active profile preference');
   const dict = read('i18n/en.js') + '\n' + read('i18n/nl.js');
   for (const key of ['settings.reduce_motion', 'settings.dyslexia_font', 'settings.high_contrast', 'settings.colorblind', 'settings.text_size']) {
     const n = dict.split(`'${key}'`).length - 1;

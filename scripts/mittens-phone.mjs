@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart } from './phone.mjs';
 
 // A fixed island day gives a new explorer the same six numbers on all builds.
 // Only the test browser sees these dates and synthetic voices.
@@ -112,11 +112,11 @@ await playFromStart('mittens', async phone => {
   assert.equal(saved.trail.mittens.done, 1);
   assert.equal(saved.trail.mittens.solo, 0);
   await page.reload();
-  await tap('.attract-menu [data-lang=en]');
-  await checkLanguage('en');
+  await chooseLanguage(page, 'en-GB');
+  await checkLanguage('en-GB');
   await page.reload();
   await tap('#attract-start');
-  await checkLanguage('en');
+  await checkLanguage('en-GB');
   await open();
   await act('level');
   await act('startjob');

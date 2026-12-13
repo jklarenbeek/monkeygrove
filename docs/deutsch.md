@@ -1,8 +1,8 @@
 # Die Bücherinsel · Deutsch für die Klassen 3 bis 7
 
-Auf dem Startbildschirm von Monkey Grove öffnet die **deutsche Flagge** die Bücherinsel. Auf einem neuen Gerät mit deutscher Browsersprache startet die Bücherinsel direkt. Wählt **Abenteuer beginnen** oder das eigene Profil. Auf einem gemeinsam benutzten Gerät bekommt jedes Kind mit **Neues Profil** seine eigenen Lesezeichen.
+Tippt auf die Flagge und wählt **Deutsch**. Auf einem neuen Gerät mit deutscher Browsersprache beginnt das ganze Spiel auf Deutsch. Das Buchsymbol 📖 auf dem Startbildschirm öffnet die Bücherinsel. Wählt **Abenteuer beginnen** oder das eigene Profil. Auf einem gemeinsam benutzten Gerät bekommt jedes Kind mit **Neues Profil** seine eigenen Lesezeichen.
 
-Wer bereits auf der Insel spielt, kann auch im Bücherregal über die deutsche Flagge einsteigen. Ein Druck auf den Pfeil führt zum vorherigen Bildschirm. Über **Zum Inselspiel** gelangt ihr von der Profilwahl zum übrigen Spiel auf Englisch oder Niederländisch.
+Auch im Bücherregal könnt ihr die Sprache wechseln. Der Pfeil führt zum vorherigen Bildschirm. Über **Zum Startbildschirm** kommt ihr von der Profilwahl wieder zum Inselspiel. Die Auswahl der Sprache gilt auch für die Insel und die Familienansicht.
 
 ## Drei Bücher und ein Geheimnis
 

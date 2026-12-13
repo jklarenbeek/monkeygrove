@@ -15,6 +15,10 @@
 .village-screen nav strong { background:none; padding:0; font-size:calc(22px * var(--text-scale));
   text-shadow:0 2px 0 #154665,1px 0 2px #164361,-1px 0 2px #164361; font-weight:950; }
 .village-screen button { padding:5px 10px; min-width:48px; }
+.village-screen :is(button, nav strong, .v-cue > div, .v-note) { overflow-wrap:anywhere; hyphens:auto; }
+.village-screen nav strong, .v-cue > div { min-width:0; }
+.village-screen nav [data-do=help] { max-width:32%; }
+.v-destination span { min-width:0; }
 .village-screen nav button { font-size:23px; padding:0 7px; }
 .village-screen nav [data-do=back] { font-size:34px; line-height:1; }
 .village-screen nav [data-do=help] { flex:none; font-size:calc(15px * var(--text-scale)); background:var(--sun); }
@@ -349,6 +353,7 @@
 @media (orientation:landscape) and (max-height:520px) {
   .village-screen[data-mode=map] .v-cue { max-width:calc(100% - 228px); }
   .v-tweaks { width:46%; }
+  .village-screen[data-mode=town] .v-tweaks button { flex:0 1 auto; }
   .village-screen[data-mode=task] .v-actions button { min-height:48px; }
   .village-screen[data-mode=task][data-toy=mittens] button[data-do^=pick] { flex:1; }
   .village-screen[data-mode=task] .v-tag { top:calc(50% + 2.43 * var(--u)); }

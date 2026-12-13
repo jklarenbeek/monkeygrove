@@ -1,3 +1,5 @@
+import { browserLanguage } from '../src/locales.js';
+import { migrate } from '../src/state.js';
 import { test, vi } from 'vitest';
 import { gzipSync } from 'node:zlib';
 import { readPack } from '../src/language/unpack.js';
@@ -5,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
 import { story } from '../src/chorus/book.js';
 import { courseFor, loadCourse, nextProblem, checkAnswer, readLibrary, readLanguage, recordResult, present, SKILLS } from '../src/languageengine.js';
-import { NL, NZ, MA, BY, initialYear, playerCourse } from '../src/language/curricula.js';
+import { NL, NZ, MA, BY, RU, initialYear, playerCourse } from '../src/language/curricula.js';
 import { localVoice } from '../src/language/course.js';
 import { createCourse } from '../src/language/journey.js';
 
@@ -13,6 +15,7 @@ const nl = await loadCourse(NL);
 const en = await loadCourse(NZ);
 const us = await loadCourse(MA);
 const de = await loadCourse(BY);
+const ru = await loadCourse(RU);
 const rng = new Rng(1045);
 const save = (p, c, update) => c.commit(p, p.language, update, () => true);
 
@@ -148,7 +151,7 @@ function finish(p, course, i, grade, ending) {
   assert(save(p, course, (d, g) => course.advance(d, i, 'end' + ending, g.paths[i], rng)));
 }
 
-for (const course of [en, us, de]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
+for (const course of [en, us, de, ru]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
   for (const grade of course.region.years) {
     const p = { trail: { sharing: { done: 1 }, millletter: { done: 1 }, lanterns: { done: 1 } } };
     const rooms = new Set();
@@ -440,21 +443,129 @@ test('German guests cross an existing English and Dutch graph without transferri
   assert.equal(p.language, before);
 });
 
-test('Bavarian paired texts keep the original level on resume even across a grade change', () => {
-  for (const grade of BY.years) {
+for (const course of [de, ru]) test(course.region.id + ' paired texts keep the original level on resume even across a grade change', () => {
+  for (const grade of course.region.years) {
     const p = {};
     for (let step = 0; step < 6; step++) {
-      assert(save(p, de, d => de.practise(d, step ? 7 : grade, rng, step, step ? 'next' : 'harbour')));
+      assert(save(p, course, d => course.practise(d, step ? 7 : grade, rng, step, step ? 'next' : 'harbour')));
       p.language = readLibrary(structuredClone(p.language));
-      const q = de.current(de.state(p.language), -1);
+      const q = course.current(course.state(p.language), -1);
       assert.equal(q.grade, grade);
       assert.equal(q.step, step);
       assert.equal(q.sources.length, 2);
       assert.equal(!!q.tell, step % 3 === 2);
-      assert(save(p, de, d => de.answer(d, -1, q.answer, step)).correct);
-      assert(!save(p, de, d => de.answer(d, -1, q.answer, step)));
+      assert(save(p, course, d => course.answer(d, -1, q.answer, step)).correct);
+      assert(!save(p, course, d => course.answer(d, -1, q.answer, step)));
     }
-    assert(!save(p, de, d => de.practise(d, grade, rng, 7, 'next')));
-    assert.equal(de.state(p.language).log.length, 6);
+    assert(!save(p, course, d => course.practise(d, grade, rng, 7, 'next')));
+    assert.equal(course.state(p.language).log.length, 6);
   }
+});
+
+test('the whole game respects browser defaults, regional choices and saved library settings', () => {
+  for (const [locale, lang] of Object.entries({ 'ru-RU': 'ru', RU_kz: 'ru', 'de-AT': 'de', 'en-US': 'en-US', 'en-NZ': 'en-NZ', 'en-GB': 'en-GB' })) {
+    assert.equal(browserLanguage(locale), lang);
+  }
+  assert.equal(playerCourse('en-US', { english: NZ.id }), MA);
+  assert.equal(playerCourse('en-GB', { english: MA.id }), NZ);
+  assert.equal(playerCourse('en-NZ', { english: MA.id }), NZ);
+  for (const [old, expected] of [
+    [{ germanLibrary: true }, 'de'], [{ germanLibrary: false }, 'nl'],
+    [{ libraryLang: '', germanLibrary: true }, 'nl'], [{ libraryLang: 'ru', germanLibrary: true }, 'ru'],
+    [{ libraryLang: 'unknown' }, 'nl'],
+  ]) {
+    const save = migrate({ v: 1, settings: { ...old, lang: 'nl' }, profiles: [{ id: 'a', lang: 'nl' }], activeProfile: 'a' });
+    assert.equal(save.settings.lang, expected);
+    assert.equal(save.profiles[0].lang, expected);
+    assert(!('libraryLang' in save.settings || 'germanLibrary' in save.settings));
+  }
+});
+
+test('Russian is a separate first-language course with local speech and explicit grade placement', () => {
+  assert.equal(courseFor('ru'), RU);
+  assert.equal(courseFor('ru', { subject: 'de' }), undefined);
+  assert.equal(courseFor('ru', { type: 'second' }), undefined);
+  assert.equal(courseFor('ru', { id: BY.id }), undefined);
+  assert.equal(courseFor('en', { id: RU.id }), undefined);
+  assert.deepEqual([9, 10, 11, 12, 13].map(age => initialYear(RU, 8, age)), RU.years);
+  assert.equal(initialYear(RU, 6, null), 3);
+  assert.equal(playerCourse('ru', { english: NZ.id }, 'de-DE'), RU);
+  const local = lang => ({ lang, localService: true });
+  assert.equal(localVoice([local('nl'), local('de-DE'), { lang: 'ru-RU', localService: false }], RU), undefined);
+  assert.equal(localVoice([local('ru-KZ'), local('ru_RU')], RU).lang, 'ru_RU');
+});
+
+test('each Russian class has ten tracks, two source pairs and three complete books in Cyrillic', () => {
+  assert.deepEqual(Object.keys(ru.words).sort(), Object.keys(nl.words).sort());
+  assert.equal(new Set([...ru.bank, ...ru.harbour].map(q => q.id)).size, 230);
+  const unique = new Set();
+  const native = (key, value) => {
+    if (typeof value === 'string' && key !== 'course' && key !== 'skillId') assert.doesNotMatch(value, /[a-z]/i, key);
+    return value;
+  };
+  JSON.stringify([ru.goals, ru.words, ru.tales, ru.bank, ru.harbour], native);
+  for (const [tier, grade] of RU.years.entries()) {
+    const pool = ru.bank.filter(q => q.level === grade);
+    for (const skill of Object.keys(SKILLS)) {
+      assert.equal(pool.filter(q => q.skillId === skill).length, 4);
+      assert(ru.goal(grade, skill).length > 8);
+    }
+    const cases = ru.harbour.filter(q => q.level === grade);
+    assert.deepEqual(cases.map(q => q.caseIndex), [0, 0, 0, 1, 1, 1]);
+    const pages = ru.tales.flatMap(t => t.pages.map(p => p.tasks[tier]));
+    assert.equal(pages.length, 15);
+    for (const q of [...pool, ...cases, ...pages]) {
+      assert(q.prompt && q.answer && q.hint && q.why);
+      assert.equal(q.course, RU.id);
+      assert.equal(q.level, grade);
+      assert(q.standard.startsWith('ФРП · ' + grade + ' класс · '));
+      assert(checkAnswer(q, q.answer).correct);
+      if (q.options) {
+        assert.equal(new Set(q.options).size, 3);
+        assert.equal(q.options.filter(a => checkAnswer(q, a).correct).length, 1);
+      } else if (q.parts) {
+        assert.equal(q.parts.join(' '), q.answer);
+        assert.equal(q.parts.length, 3);
+      } else assert.match(q.answer, /^[а-яё]+$/u); // Every input can be entered on the in-game keyboard.
+      unique.add(q.prompt + q.answer);
+    }
+  }
+  assert.equal(unique.size, 305);
+});
+
+test('Russian free input handles stress and Unicode without weakening spelling or option checks', () => {
+  const card = answer => ru.bank.find(q => q.answer === answer);
+  assert(checkAnswer(card('трава'), ' Трава́ ').correct);
+  assert(checkAnswer(card('шёпот'), 'шёпот'.normalize('NFD')).correct);
+  assert.match(checkAnswer(card('шёпот'), 'шепот').message, /е и ё/);
+  assert(checkAnswer(card('попадёт'), 'попадет').correct);
+  assert.match(checkAnswer(card('трава'), 'трaва').message, /клавиатуру/);
+  assert.match(checkAnswer(card('подъезд'), 'подьезд').message, /знаки/);
+  assert.match(checkAnswer(card('написанное'), 'написаное').message, /букв н/);
+  assert(!checkAnswer(card('прокатиться'), 'прокатится').correct);
+  assert(!checkAnswer(card('пенится'), 'пениться').correct);
+  assert(!checkAnswer(card('парус'), 'ПАРУС').correct);
+  assert(!checkAnswer(card('трава'), 'gras').correct);
+});
+
+test('Russian choices cross the island in both directions without changing other course records', () => {
+  const p = {};
+  finish(p, de, 0, 4, 0);
+  finish(p, nl, 1, 7, 2);
+  assert(save(p, en, d => en.start(d, 1, 6, rng)));
+  assert(save(p, us, d => us.start(d, 1, 4, rng)));
+  const old = structuredClone(p.language);
+  assert(ru.echoes(story(p), 2).includes(ru.tales[0].endings[0].gift));
+  finish(p, ru, 2, 7, 1);
+  assert.equal(story(p).coda, 1);
+  assert.equal(playerCourse('en', p.language, 'en-NZ'), MA);
+  for (const c of [nl, en, us, de]) {
+    assert(c.coda(story(p)).includes(c.tales[2].endings[1].gift));
+    assert.deepEqual(c.state(p.language), c.state(old));
+    assert.equal(ru.current(c.state(p.language), 1), null);
+  }
+  assert.equal(ru.state(p.language).log.length, 5);
+  const before = p.language;
+  assert(!ru.commit(p, before, d => ru.start(d, 0, 3, rng), () => false));
+  assert.equal(p.language, before);
 });

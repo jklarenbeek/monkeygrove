@@ -1,6 +1,6 @@
 # Monkey Grove
 
-**A cozy 3D island adventure with arithmetic, Dutch, New Zealand English, US English and music.**
+**A cozy 3D island adventure with arithmetic, Dutch, English, German, Russian and music.**
 *Een knus 3D-eilandavontuur vol rekenen, taal en muziek.*
 
 The Crab King pinched all the island's numbers, and the grove faded to gray.
@@ -49,29 +49,39 @@ completed chambers. The first one opens a garden plot on that island.
   Trying things on is free. **Buy & wear** shows the total for missing
   pieces. You need enough bananas to buy them. Each dye works on both
   a scarf and face paint. The back arrow discards the preview.
-- **Year 1 +** (**Brugklas**) offers six rotating challenges in Dutch
-  and English. Work backwards from a boat fare, calculate a temperature
+- **Year 1 +** (**Brugklas**) offers six rotating challenges in every language. Work backwards from a boat fare, calculate a temperature
   drop, navigate a grid, extend a growing pattern, measure a sail and
   compare filling rates. Two independent chambers in a row, two independent
   1S expeditions or an E8+ estimate spotlight the option. Anyone may try it.
   The parent view counts independent and assisted attempts separately
   from primary school practice.
 
-## The Eighth Tick · De achtste tik · Das achte Ticken
+## The Eighth Tick · De achtste tik · Das achte Ticken · Восьмой тик
 
-Use the title-screen language selector. In English open **Map → English adventures**
-and select **New Zealand** (Years 5–8) or **US · Massachusetts** (Grades 4–8).
-In Dutch open **Kaart → Taalavonturen** for groups 6–8. These three courses
-are also accessible from the concert. Choose a year or grade for new books
-and practice. An open book keeps its own level and page.
+The game starts in the browser language on a new device. Tap the single
+flag on the title screen, profile picker, settings or bookshelf to open
+the language dialog. The check mark shows the active choice. Press Escape
+or tap the cross to close without changing it. On a shared device a choice
+before play applies to the next explorer you open. In a game it follows
+the current explorer. Names you type stay as written.
 
-Choose the **German flag** on the title screen to open **Die Bücherinsel**
-for German classes 3–7 in Bavaria. A new player with a German browser
-starts here automatically. Choose a reader or start with **Abenteuer beginnen**.
-**Deutsch üben** includes ten skills and two investigations in each class.
-**Meine Inselspuren** shows guests and progress. To read with your existing
-island profile, you can also select **German** or **Duits** from a bookshelf.
-The island game outside the books remains available in English and Dutch.
+The book button 📖 on the title screen goes straight to the library.
+You can also reach the shelf from the map and the concert. Choose a year
+or grade for new books and practice. An open book keeps its level and page.
+
+| Language in the dialog | Reading and writing course |
+|---|---|
+| Nederlands | Netherlands, groups 6–8 |
+| English · UK | British interface and spelling, shared New Zealand lessons and bookmarks |
+| English · USA | Massachusetts, Grades 4–8 |
+| English · New Zealand | New Zealand, Years 5–8 |
+| Deutsch | Bavaria, classes 3–7 |
+| Русский | Russia, classes 3–7 |
+
+**Deutsch üben** and **Мастерская слов** each offer ten skills and two
+investigations per class. German includes keys for ä, ö, ü and ß. Russian
+includes a Cyrillic keyboard. In the reading journal you can see which
+guests came to stay and how much you solved independently.
 
 Help a post mole recover his name in *The Wood Without Names*, solve
 the mystery of *The Sea in the Attic* and bargain with a runaway shadow
@@ -87,7 +97,8 @@ under **Investigate two reports**. New Zealand has two Year 8 investigations
 under **Who moved the marker?**. Dutch group 8 has its own cases under
 **Waar vertrekt de feestboot?**.
 
-Read the [German family guide](docs/deutsch.md), [US family guide](docs/american-english.md),
+Read the [Russian family guide](docs/russian.md), [German family guide](docs/deutsch.md),
+[US family guide](docs/american-english.md),
 [New Zealand family guide](docs/english.md) or
 [Dutch family guide](docs/nederlands.md) for worked examples and reporting.
 
@@ -316,7 +327,7 @@ Dot’s ferry or **Dorpen → 🧭 6–8**. Pick a school group if asked. A birt
 Try **Restaurantchef** to work out how many pizzas Olli needs, then check
 the budget. Each job alternates between two stories at each level.
 
-In Dutch or English, read the story a sentence at a time, identify the
+In your chosen language, read the story a sentence at a time, identify the
 question, choose a method, calculate and check what the answer means.
 Listening is available with a matching local device voice. The game saves
 each step and remembers which parts needed help. **Op maat** adapts per
@@ -456,7 +467,7 @@ added to the home screen like a native app.
     cruising or grinding, or a parent request — and the child can simply ask her
   - Birthday-based profiles automatically re-check the age floor over time
   - Parents can override the lower bound by changing the profile's stage/group
-  - English and Dutch UI can both run over the Dutch curriculum path
+  - All six interface choices use the Dutch arithmetic curriculum
   - Generic fallback labels exist, but other country mappings are not claimed
     until their packs are defined
 - **Island progression**
@@ -484,7 +495,7 @@ added to the home screen like a native app.
   - Echo Song (sequence memory), Counting Song (skip-counting), Beat Bar (fraction addition)
   - Correct rounds feed the same skill mastery the chambers do
 - **Memory Grove** (method of loci — an optional memory aid, unlocks around group 6 / age 9)
-  - Silly, bilingual anchor images for the hardest table facts, adopted at the Gem Tree
+  - Silly, localised anchor images for the hardest table facts, adopted at the Gem Tree
   - The anchor becomes the first hint next time that fact wobbles (only after it is understood)
   - Memory walks: skip-count from landmark to landmark; shareable walk challenge codes
   - An opt-in, on-device recall check; the parents screen compares anchored vs. unanchored facts
@@ -497,7 +508,7 @@ added to the home screen like a native app.
 - **Friendly by design**
   - No countdown timers in core play
   - No lives, Game Over, penalties, ads, or accounts
-  - English and Dutch, auto-detected and switchable in settings
+  - Dutch, English (UK, US and New Zealand), German and Russian, selectable from one dialog
 
 ## Controls
 
@@ -720,8 +731,8 @@ src/
   island.js         restoration blueprints, gating, funding, daily perks
   mimi.js           Mimi's advice ladder
   state.js          save/load/migrate, profiles, settings, streaks, economy
-  i18n.js, i18n/    t() helper + English and Dutch dictionaries
-  langFlags.js      accessible drawn language flags for EN/NL toggles
+  i18n.js, i18n/    messages, activity translations and regional spelling
+  langFlags.js      one accessible language and region dialog with drawn flags
   a11y.js           comfort/accessibility: reduced motion, dyslexia font, contrast
   devtools.js       DEV-only debug hooks, gated out of production builds
   hud.js            equation banner, chips, speech bubble, toasts, panels
@@ -835,7 +846,7 @@ reload a packed cart, trade with all three neighbours and use the proceeds
 and watering can in the garden. It also accepts `--file` and `--pages`.
 The coast world check measures vehicle movement on both paths.
 
-Run `npm run test:villages -- --layout` for the bilingual layout audit.
+Run `npm run test:villages -- --layout` for the six-locale layout audit.
 After the build and pilot copy, `npm run test:villages -- --offline`
 and `npm run test:villages -- --file` exercise both offline routes.
 After publishing, `npm run test:villages -- --pages` checks that the public
@@ -869,14 +880,18 @@ Use `npm run test:expeditions -- --offline` for the seven adventures,
 an assisted retry, all three groups, two return trips and a parent report.
 Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --offline`
 to complete Mimi’s Check for a new groep 8 explorer without a birthday.
-Run `node scripts/expeditions-layout.mjs` to audit the bilingual layouts.
+Run `node scripts/expeditions-layout.mjs` to audit layouts in all six locales.
 
 Use `npm run test:language -- --offline` to play all three books in the Dutch, NZ and US curricula, carry
 choices through the concert, solve the Dutch and English source comparisons,
 reload a bookmark and check the family report, language switching and accessibility settings.
+Run `npm run test:locales -- --offline` to check the language dialog, profiles,
+library, map and family view, including screen reader labels and reloads.
 Use `npm run test:german -- --offline` to play the German books, follow their
 secret paths and check the journal, source cases and language switches.
-Both reading tests also support `--file` and `--pages`.
+Use `npm run test:russian -- --offline` to play the Russian versions, enter
+Cyrillic characters and verify the journal, bookmarks, reports and profile switch.
+All three reading tests also support `--file` and `--pages`.
 `npm run test:chorus -- --offline` checks the original music path.
 
 Use `npm run test:moon -- --offline` for three chapters, level changes,

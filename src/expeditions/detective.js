@@ -6,9 +6,9 @@ export function detective({ g, s, t, n, pick, goal, plan, step, why, play }) {
     const total = boxes * size, found = total - missing;
     return play('number', [
       t(`In loods 3 staan ${boxes} dozen. Elke doos hoort ${size} munten te bevatten.`,
-        `Shed 3 holds ${boxes} boxes. Each should have ${size} coins.`),
+        'Shed 3 holds {0} boxes. Each should have {1} coins.', boxes, size),
       t(`Dot telt in totaal ${found} munten. Pip zegt dat er één hele doos ontbreekt en verder niets.`,
-        `Dot counts ${found} coins in all. Pip says exactly one full box is missing.`),
+        'Dot counts {0} coins in all. Pip says exactly one full box is missing.', found),
     ], t('Heeft Pip gelijk? Hoeveel munten ontbreken?', 'Is Pip right? How many coins are missing?'), [
       goal(t('Ontbrekende munten', 'Missing coins'), t('Getelde munten', 'Counted coins')),
       plan(ignore, '3', String(boxes), t('Het nummer van het gebouw is een naam.', 'The building number is a name.'), String(found)),
@@ -23,7 +23,7 @@ export function detective({ g, s, t, n, pick, goal, plan, step, why, play }) {
     const index = s ? 12 : 5, trueCount = first + (index - 1) * change, report = trueCount + (x % 3 === 1 ? 0 : change);
     return play('data', [
       t('Het baken geeft elke ronde evenveel flitsen méér. Bekijk de eerste drie rondes.', 'The beacon adds the same number of flashes each round. Look at the first three.'),
-      t(`In het logboek staat bij ronde ${index} het getal ${report}.`, `The log says ${report} for round ${index}.`),
+      t(`In het logboek staat bij ronde ${index} het getal ${report}.`, 'The log says {0} for round {1}.', report, index),
     ], t('Klopt het logboek?', 'Is the log correct?'), [
       goal(t('Aantal in de laatste ronde', 'Count in the last round'), t('Totaal van alle rondes', 'Sum of all rounds')),
       plan(t('Toename per ronde', 'Increase per round'), String(change), String(first), t('Neem twee opeenvolgende waarden.', 'Compare neighbours.'), String(2 * change)),
@@ -37,7 +37,7 @@ export function detective({ g, s, t, n, pick, goal, plan, step, why, play }) {
   const small = total / (s ? 5 : 2), blue = small / 2;
   return play('ratio', [
     t(`Op dag 9 stemt ${n(rate)}% van ${total} vogels voor rood. Van ${small} apen kiest de helft blauw.`,
-      `On day 9, ${n(rate)}% of ${total} birds vote red. Half of ${small} monkeys vote blue.`),
+      'On day 9, {0}% of {1} birds vote red. Half of {2} monkeys vote blue.', n(rate), total, small),
     t('Pip denkt dat blauw zeker meer stemmen kreeg, want 50% is groter.', 'Pip thinks blue must have more votes because 50% is bigger.'),
   ], t('Heeft Pip gelijk over deze twee groepen?', 'Is Pip right about these two groups?'), [
     goal(t('Aantallen stemmen', 'Numbers of votes'), t('Verschil in procentpunten', 'Difference in percentage points')),

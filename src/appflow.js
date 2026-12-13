@@ -3,8 +3,8 @@
 // from main.js; each flow takes the Game and drives screens.js, reaching back
 // into the shell only through its public surface (startHub, playCutscene,
 // startCheckupFromHub, startDuelSetup, afterLanguageChange, refreshHudCounts).
-import { profiles, activeProfile, selectProfile, persist, persistNow, todayString } from './state.js';
-import { setPageLanguage } from './i18n.js';
+import { settings, profiles, activeProfile, selectProfile, persist, persistNow, todayString } from './state.js';
+import { prepareLocale, setPageLanguage } from './i18n.js';
 import { masteryReport } from './mathengine.js';
 import { applyParentPatch } from './curriculum/placement.js';
 import { setMemoryEnabled } from './memory/engine.js';
@@ -14,7 +14,7 @@ import * as screens from './screens.js';
 import * as hud from './hud.js';
 import { audio } from './audio.js';
 
-export function showTitle(game, german = false) {
+export function showTitle(game, books = false) {
   game.mode = 'title';
   game.setScene(null);
   game.flowToken++;
@@ -23,7 +23,7 @@ export function showTitle(game, german = false) {
   game.player = null;
   game.pet = null;
   audio.music(null);
-  if (german) {
+  if (books) {
     // Keep the title tour and its floating equations out of the reader.
     screens.closeScreen();
     const token = game.flowToken;
@@ -35,7 +35,7 @@ export function showTitle(game, german = false) {
   // behind the logo — the game advertising the game
   game.hub.buildAttractIsland();
   screens.showAttract({
-    onGerman: () => showTitle(game, true),
+    onLibrary: () => showTitle(game, true),
     onStart: () => {
       const ps = profiles();
       if (ps.length > 1) showPlayerSelect(game);
@@ -52,9 +52,12 @@ export function showTitle(game, german = false) {
   });
 }
 
-export function showParentSelect(game, onBack = () => showTitle(game)) {
+export async function showParentSelect(game, onBack = () => showTitle(game)) {
   if (profiles().length === 1) return showParents(game, profiles()[0].id, onBack);
-  screens.showParentProfileSelect({
+  const token = game.flowToken;
+  const parents = await import('./screens/parents.js');
+  if (game.flowToken !== token) return;
+  parents.showParentProfileSelect({
     profiles: profiles(),
     onChoose: (profileId) => showParents(game, profileId, () => showParentSelect(game, onBack)),
     onBack,
@@ -63,11 +66,14 @@ export function showParentSelect(game, onBack = () => showTitle(game)) {
 
 // Parent dashboard: mastery + curriculum coverage, and the controls that edit
 // birthday / pack / stage / strictness (each re-renders this screen).
-export function showParents(game, profileId = null, onClose = () => showTitle(game), details = false) {
+export async function showParents(game, profileId = null, onClose = () => showTitle(game), details = false) {
+  const token = game.flowToken;
+  const parents = await import('./screens/parents.js');
+  if (game.flowToken !== token) return;
   const p = profileId
     ? profiles().find((profile) => profile.id === profileId) || null
     : activeProfile();
-  screens.showParents({
+  parents.showParents({
     details,
     report: p ? masteryReport(p.math, { now: Date.now() }) : null,
     profile: p,
@@ -109,6 +115,11 @@ export function showParents(game, profileId = null, onClose = () => showTitle(ga
 }
 
 async function playAs(game, pid) {
+  const chosen = profiles().find(p => p.id === pid);
+  if (!chosen) return;
+  const before = game.flowToken;
+  await prepareLocale(settings().nextLanguage || chosen.lang);
+  if (game.flowToken !== before || !profiles().includes(chosen)) return;
   game.profile = selectProfile(pid);
   if (!game.profile) return;
   // The chosen explorer can use a different language from the title screen.
@@ -189,7 +200,7 @@ export async function openSettings(game, devOpen = false) {
 }
 
 function afterDevPresetApplied(game, preset) {
-  hud.toast(`Dev preset: ${preset.label}`);
+  hud.toast(preset.label);
   if (game.mode === 'hub') {
     game.hub.buildHub();
     hud.showHud(true);

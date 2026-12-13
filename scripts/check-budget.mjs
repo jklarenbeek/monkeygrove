@@ -106,7 +106,11 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // The Dutch, New Zealand and Massachusetts books use separately compressed offline packs.
 // Bavaria adds 33 KiB of original German books and puzzles plus the reader
 // picker and journal. Cache these for first use offline. Keep entry <= 300 kB.
-const PRECACHE_BUDGET_KIB = 1860;      // binary KiB (÷1024), matches workbox's report
+// Russia adds ~41 KiB of compressed text plus the Cyrillic keyboard and
+// reader labels. Preserve the entry limit and include all five packs offline.
+// The compressed German and Russian interfaces include the entire island,
+// including procedural activities. Both must remain usable without a network.
+const PRECACHE_BUDGET_KIB = 2048;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -133,8 +137,9 @@ const indexJs = findAsset(/^index-.*\.js$/);
 if (!indexJs) {
   checks.push(fail('no index-*.js entry chunk found in dist/assets'));
 } else {
-  const gzipKb = gzipSync(readFileSync(indexJs)).length / 1000;
-  const label = `first-load JS: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
+  const messages = findAsset(/^messages-.*\.bin$/);
+  const gzipKb = (gzipSync(readFileSync(indexJs)).length + (messages ? statSync(messages).size : 0)) / 1000;
+  const label = `first-load JS + base messages: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
   checks.push(gzipKb <= INDEX_JS_GZIP_BUDGET_KB ? pass(label) : fail(label));
 }
 
@@ -201,17 +206,22 @@ if (!precache) {
   checks.push(fallback && seen.has('assets/' + fallback) && !indexHtml.includes(fallback)
     ? pass('Fallback language decoder is available offline and loaded only if needed')
     : fail('Missing or eager fallback language decoder'));
-  for (const name of ['english', 'dutch', 'american', 'german']) {
+  for (const name of ['english', 'dutch', 'american', 'german', 'russian']) {
     const pack = assets.filter(f => f.startsWith(name + '-'));
     checks.push(['.bin', '.js'].every(ext => pack.some(f => f.endsWith(ext)))
       && pack.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/' + name + '-')
       ? pass(name + ' course data loads on demand and works offline')
       : fail(name + ' curriculum requires a cached reader and data'));
   }
+  for (const name of ['messages', 'ui-de', 'ui-ru']) {
+    const file = assets.find(f => f.startsWith(name + '-') && f.endsWith('.bin'));
+    checks.push(file && seen.has('assets/' + file)
+      ? pass(name + ' interface available offline') : fail('Missing interface ' + name));
+  }
   const library = assets.find(f => /^library-.*\.js$/.test(f));
   checks.push(library && seen.has('assets/' + library) && !indexHtml.includes(library)
-    ? pass('German bookshelf opens on demand and works offline')
-    : fail('Missing or eager German bookshelf'));
+    ? pass('Independent bookshelf opens on demand and works offline')
+    : fail('Missing or eager independent bookshelf'));
   const language = assets.filter(f => /^language-.*\.(js|css)$/.test(f));
   checks.push(language.some(f => f.endsWith('.js')) && language.some(f => f.endsWith('.css'))
     && language.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/language-')

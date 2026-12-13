@@ -26,7 +26,7 @@ export async function inspectVillages(page, size, shot) {
       v.calm = true;
       document.documentElement.style.setProperty('--text-scale', '1.3');
       document.documentElement.classList.add('high-contrast');
-      for (const lang of ['en', 'nl']) {
+      for (const lang of ['en-GB', 'en-US', 'en-NZ', 'de', 'ru', 'nl']) {
         // Reserve space for a matching device voice, even on headless Chrome.
         v.voice = { localService: true, lang };
         v.lang = lang;

@@ -1,6 +1,8 @@
 import { esc } from '../screens/core.js';
 import { names as music } from '../chorus/story.js';
-import { BY, MA, NZ } from './curricula.js';
+import { readers } from './readers.js';
+import { languagePicker } from '../langFlags.js';
+import { BY, RU } from './curricula.js';
 import { SKILLS } from './items.js';
 import { illustration } from './art.js';
 import { door } from './journey.js';
@@ -10,14 +12,10 @@ const b = (act, body, cls = '', attrs = '') =>
 const paragraph = text => `<p>${esc(text)}</p>`;
 const year = (w, n) => w.year + ' ' + n;
 const library = w => b('home', w.shelf);
-const musicButton = w => b('music', w.music, 'lt-night');
+const musicButton = (w, region) => (readers[region.lang] ? b('journal', w.music) : '') + b('music', readers[region.lang]?.concert || w.music, 'lt-night');
 const count = n => [1, 2, 4].filter(k => k & n).length;
-const skills = {
-  spell: 'Rechtschreibung', verb: 'Verben', marks: 'Satzzeichen', class: 'Wortarten', syntax: 'Satzglieder',
-  meaning: 'Wortschatz', read: 'Textverständnis', source: 'Quellen', order: 'Sätze bauen', edit: 'Überarbeiten',
-};
-const label = ({ region }, id) => region === BY ? skills[id] : SKILLS[id][region.lang === 'nl' ? 0 : 1];
-const concert = ({ region }, i) => region === BY ? ['Singende Mühlen', 'Pizzapolka', 'Sternenorgel'][i] :
+const label = ({ region }, id) => readers[region.lang]?.skills[id] ?? SKILLS[id][region.lang === 'nl' ? 0 : 1];
+const concert = ({ region }, i) => readers[region.lang]?.music[i] ??
   music[i + 2][region.lang === 'nl' ? 0 : 1];
 
 function frame(w, heading, body, badge = '') {
@@ -36,17 +34,10 @@ function cover(w, tale, i, d, graph) {
     <small>${hint} ${extra}</small></span>`, 'lt-cover');
 }
 
-function regions(region) {
-  if (region.lang !== 'en') return '';
-  const tab = (c, name) => b('region-' + c.id, name, '', `aria-pressed="${c === region}"`);
-  return `<div class="lt-regions" role="group" aria-label="English curriculum">
-    ${tab(NZ, 'New Zealand')}${tab(MA, 'US · Massachusetts')}</div>`;
-}
-
 export function home({ words: w, region, tales }, state, graph, grade) {
   const total = state.books.filter(d => d.last).length;
   const found = graph.gifts.filter(Boolean).length;
-  return frame(w, w.title, `${regions(region)}<div class="lt-tools">
+  return frame(w, w.title, `<div class="lt-tools">${languagePicker()}
     <div class="lt-row lt-years" role="group" aria-label="${w.year}"><span>${w.year}</span>
     ${region.years.map(n => b('grade' + n, n, '', `aria-pressed="${grade === n}"`)).join('')}</div>
     ${b('studio', '✎ ' + w.studio, 'lt-gold')}</div>
@@ -54,7 +45,7 @@ export function home({ words: w, region, tales }, state, graph, grade) {
     <div class="lt-covers">${tales.map((t, i) => cover(w, t, i, state.books[i], graph)).join('')}</div>
     ${found > total ? `<small>${w.island} · ${found}/3</small>` : ''}
     <div class="lt-row">${graph.coda ? b('coda', w.door, 'lt-gold') : ''}
-    ${musicButton(w)}${region === BY ? '' : b('german', '<span class="flag-icon flag-de"></span>' + (region.lang === 'nl' ? 'Duits' : 'German'), 'lt-night')}</div>
+    ${musicButton(w, region)}</div>
     <small>${w.yearNote}</small>`, total + '/3');
 }
 
@@ -94,7 +85,7 @@ function finish(course, tale, d, graph, i, grade) {
     ${writing(w, tale)}
     ${b('home', w.follow, 'lt-mint')}
     <div class="lt-row">${b('choose', w.choose)}
-    ${b('replay', w.replay + ' · ' + year(w, grade))}</div>${musicButton(w)}</div>`;
+    ${b('replay', w.replay + ' · ' + year(w, grade))}</div>${musicButton(w, course.region)}</div>`;
 }
 
 function finale(course, tale, d, graph, i) {
@@ -115,6 +106,15 @@ function finale(course, tale, d, graph, i) {
     ${library(w)}</div>`;
 }
 
+function keyboard(lang) {
+  const keys = letters => [...letters].map(ch => b('letter', ch)).join('');
+  if (lang === BY.locale) return `<div class="lt-row" data-letters>${keys('äöüß')}</div>`;
+  if (lang !== RU.locale) return '';
+  return `<details><summary>Русская клавиатура</summary><div class="lt-row" data-letters>
+    ${keys('абвгдеёжзийклмнопрстуфхцчшщъыьэюя')}${b('erase', '⌫', 'lt-night', 'aria-label="Стереть букву"')}
+    </div></details>`;
+}
+
 function controls(q, w, lang) {
   if (q.options) return q.options.map((a, n) => b('opt' + n, esc(a))).join('');
   const input = q.parts ?
@@ -123,8 +123,7 @@ function controls(q, w, lang) {
       </div>${b('undo', '↶ ' + w.undo)}` :
     `<input type="text" aria-labelledby="lt-prompt" maxlength="140" autocomplete="off" lang="${lang}"
        autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${w.placeholder}">`;
-  const letters = lang === BY.locale && !q.parts ?
-    `<div class="lt-row" data-letters>${[...'äöüß'].map(ch => b('letter', ch)).join('')}</div>` : '';
+  const letters = q.parts ? '' : keyboard(lang);
   return `<form>${input}${letters}<button type="submit" class="lt-gold">${w.check}</button></form>`;
 }
 
@@ -178,24 +177,25 @@ export function lastDoor(course, graph) {
     ${course.coda(graph).map(paragraph).join('')}
     ${graph.coda === 2 ? b('song', '♫ ' + w.song, 'lt-gold') : ''}
     <small>${w.turn}</small>
-    <div class="lt-row">${library(w)}${musicButton(w)}</div></div>`, '3/3');
+    <div class="lt-row">${library(w)}${musicButton(w, course.region)}</div></div>`, '3/3');
 }
 
 export function journal(course, state, graph) {
-  const { words: w, tales } = course;
+  const { words: w, tales, region } = course;
+  const r = readers[region.lang];
   const found = graph.gifts.map((n, i) => n ? paragraph(tales[i].endings[n - 1].gift) : '');
   const memories = [...w.arrivals, w.lights].filter((_, i) => graph.memories[i]);
   const rows = Object.entries(state.skills).filter(([, k]) => k.n).map(([id, k]) =>
-    `<p><b>${label(course, id)}</b> · ${k.solo} allein · ${k.n - k.solo} mit Hilfe</p>`);
+    `<p><b>${label(course, id)}</b> · ${k.solo} ${r.alone} · ${k.n - k.solo} ${r.assisted}</p>`);
   return frame(w, w.music, `<div class="lt-paper">
-    <strong>Gäste aus den Büchern · ${found.filter(Boolean).length}/3</strong>
+    <strong>${r.guests} · ${found.filter(Boolean).length}/3</strong>
     ${found.join('')}${memories.map(paragraph).join('')}
     ${graph.album.tune ? paragraph(w.tune) + b('song', '♫ ' + w.song) : ''}
-    ${graph.coda ? b('coda', w.door, 'lt-gold') : paragraph('Lies alle drei Bücher zu Ende, um die achte Tür zu öffnen. Gäste aus anderen Büchern kennen Geheimpfade. Auch Funde aus dem Inselspiel helfen dir.')}
+    ${graph.coda ? b('coda', w.door, 'lt-gold') : paragraph(r.unlock)}
     ${library(w)}</div>
-    <div class="lt-paper" data-course="DE_BY"><strong>Mein Lesetagebuch · Deutsch</strong>
-    ${rows.length ? (state.log.length ? paragraph('Zuletzt geübt in Klasse ' + state.log.at(-1).grade) : '') + rows.join('') +
-      paragraph('Ein Tipp oder ein zweiter Versuch zählt als Hilfe. Jede gelöste Aufgabe zählt einmal. Das ist keine Schulempfehlung.') :
-    paragraph('Hier siehst du nach dem ersten gelösten Rätsel deinen Fortschritt.')}
+    <div class="lt-paper" data-course="${region.id}"><strong>${r.journal}</strong>
+    ${rows.length ? (state.log.length ? paragraph(r.last + state.log.at(-1).grade) : '') + rows.join('') +
+      paragraph(r.help) :
+    paragraph(r.empty)}
     ${b('studio', w.studio, 'lt-mint')}</div>`);
 }

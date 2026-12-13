@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart } from './phone.mjs';
 
 // Real onboarding and taps only. The same journey runs offline and on Pages.
 await playFromStart('hex', async ({ page, tap, profile, errors, size, shot }) => {
@@ -68,7 +68,7 @@ await playFromStart('hex', async ({ page, tap, profile, errors, size, shot }) =>
   await page.locator('#bt-lot-5').waitFor();
   assert.deepEqual((await profile()).town, p.town);
   await page.reload();
-  await tap('.attract-menu [data-lang=en]');
+  await chooseLanguage(page, 'en-GB');
   await tap('#attract-start');
   await page.locator('#btn-atlas').waitFor();
   assert.match(await page.locator('#btn-atlas').innerText(), /Map/);

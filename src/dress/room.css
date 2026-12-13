@@ -90,7 +90,7 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .dr-cards p { grid-column:1/-1; margin:4px; align-self:center; font-size:.92em; text-align:center; }
 .dr-cards button {
   border:2px solid white; background:linear-gradient(145deg,#fff,#cfebfa);
-  box-shadow:0 2px 0 #ceaf897a; padding:1px 2px 4px; gap:1px; min-height:80px;
+  box-shadow:0 2px 0 #ceaf897a; padding:1px 2px 4px; gap:1px; min-height:max(80px, 5.7em);
   font-size:.81em; touch-action:pan-y;
 }
 .dr-cards button:nth-child(4n+2) { background:linear-gradient(145deg,#fff2f7,#ffcee2); }

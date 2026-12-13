@@ -1,3 +1,4 @@
+import { character } from '../i18n.js';
 import { audio } from '../audio.js';
 import { persistNow, todayString } from '../state.js';
 import { say as s, button, choices } from '../atlas/paper.js';
@@ -13,7 +14,7 @@ const stock = amounts => amounts.map((n,i) => n ? icons[i] + ' ' + n : '').filte
 const portraits = [];
 function neighbour(who) {
   portraits[who] ??= face(villages[who].friend);
-  return `<span aria-hidden="true">${portraits[who]}</span>${partners[who]}`;
+  return `<span aria-hidden="true">${portraits[who]}</span>${character(partners[who])}`;
 }
 
 function source(line, i) {
@@ -55,14 +56,14 @@ function story(a, hint) {
   const { count, unit, total, share, net, frozen, need, sold } = offer;
   const item = product(who, frozen), grade = a.p.curriculum?.groep || 1;
   const line = s(`Ik verkoop ${count} ${item} voor ${unit} bananen per stuk.`,
-    `I sell ${count} ${item} for ${unit} bananas each.`);
+    'I sell {0} {1} for {2} bananas each.', count, item, unit);
   const question = s('Ik houd 1 banaan. Hoeveel krijg jij?', 'I keep 1 banana. How many do you get?');
   const ratio = s(`5 ${item} kosten samen ${5*unit} bananen. Ik verkoop er ${count}.`,
-    `5 ${item} cost ${5*unit} bananas in total. I sell ${count}.`);
+    '5 {0} cost {1} bananas in total. I sell {2}.', item, 5*unit, count);
   const unitHint = grade >= 6 ? `${5*unit} ÷ 5 = ${unit} · ` : '';
   const help = grade < 4 ? `<div class="fr-count">${'🍌'.repeat(net)}<del>🍌</del></div>` :
     hint ? `<p role="status">${unitHint}${count} × ${unit} = ${total} 🍌 · ${total} − ${share} = ?</p>` : '';
-  const intro = grade < 4 ? s(`Samen krijgen we ${total} bananen.`, `We earn ${total} bananas together.`) : grade >= 6 ? ratio : line;
+  const intro = grade < 4 ? s(`Samen krijgen we ${total} bananen.`, 'We earn {0} bananas together.', total) : grade >= 6 ? ratio : line;
   return `<div class="fr-bill"><b>${neighbour(who)}</b><div>
     <small>${stock(need)} · ${s('Bestelling', 'Order')} ${sold + 1}/${daily}</small>
     <p>${intro} ${question}</p></div></div>${help}
@@ -113,11 +114,11 @@ export function showMarket(a, { note, sent, hint, paid, focus } = {}) {
 
 function choose(a, who) {
   const { offers, book } = a.market, o = offers[who];
-  if (!o.open) return showMarket(a, { note: partners[who] + s(' is klaar. Tot morgen!', ' is done. See you tomorrow!') });
+  if (!o.open) return showMarket(a, { note: character(partners[who]) + s(' is klaar. Tot morgen!', ' is done. See you tomorrow!') });
   if (!o.ready) {
     const missing = o.need.map((n,i) => Math.max(0, n - book.stock[i]));
     return showMarket(a, { focus: 'fr-load-' + missing.findIndex(Boolean),
-      note: partners[who] + s(' mist nog ', ' still needs ') + stock(missing) + ' · ' +
+      note: character(partners[who]) + s(' mist nog ', ' still needs ') + stock(missing) + ' · ' +
         o.unit + s(' 🍌 per stuk', ' 🍌 each') });
   }
   a.who = who;

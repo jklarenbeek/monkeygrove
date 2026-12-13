@@ -5,9 +5,10 @@
 // screenshot, freeze ambient, toggle perf overlay), and a perf readout
 // (frame-time bucket, renderer.info, entity counts) so visual features are tunable
 // without code edits and measurable without guesswork.
+import { dev } from './dev-labels.js';
 import { GFX, GFX_TUNING } from './gfx.js';
 
-const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString('en-US') : '–');
+const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString(document.documentElement.lang) : '–');
 
 function slider(label, key, min, max, step, value) {
   return `<label class="gfxdev-row">
@@ -48,26 +49,26 @@ export function createGfxDev(game, onClose) {
     .map(([k, v]) => `${k}:${v}`).join(' · ');
 
   root.innerHTML = `
-    <button class="gfxdev-min" title="hide">✕</button>
-    <h5>Graphics dev</h5>
-    <div class="gfxdev-flags">tier <b>${GFX.tier}</b> — ${flagSummary}</div>
-    ${slider('exposure', 'exposure', 0.3, 2.5, 0.02, GFX_TUNING.exposure)}
-    ${slider('sun', 'sunIntensity', 0, 3, 0.05, GFX_TUNING.sunIntensity)}
-    ${slider('fill', 'fillIntensity', 0, 2, 0.05, GFX_TUNING.fillIntensity)}
-    ${slider('hemi', 'hemiIntensity', 0, 2, 0.05, GFX_TUNING.hemiIntensity)}
-    ${slider('bloom', 'bloomIntensity', 0, 3, 0.05, GFX_TUNING.bloomIntensity)}
-    ${slider('water', 'waterSpeed', 0, 3, 0.05, GFX_TUNING.waterSpeed)}
-    ${slider('ambient', 'ambientScale', 0, 1, 0.05, GFX_TUNING.ambientScale)}
+    <button class="gfxdev-min" title="${dev('verberg', 'hide', 'ausblenden', 'скрыть')}">✕</button>
+    <h5>${dev('Beeldinstellingen', 'Graphics dev', 'Grafikwerkzeuge', 'Настройки графики')}</h5>
+    <div class="gfxdev-flags">${dev('niveau', 'tier', 'Stufe', 'уровень')} <b>${GFX.tier}</b> — ${flagSummary}</div>
+    ${slider(dev('belichting', 'exposure', 'Belichtung', 'экспозиция'), 'exposure', 0.3, 2.5, 0.02, GFX_TUNING.exposure)}
+    ${slider(dev('zon', 'sun', 'Sonne', 'солнце'), 'sunIntensity', 0, 3, 0.05, GFX_TUNING.sunIntensity)}
+    ${slider(dev('invullicht', 'fill', 'Fülllicht', 'заполнение'), 'fillIntensity', 0, 2, 0.05, GFX_TUNING.fillIntensity)}
+    ${slider(dev('hemel', 'hemi', 'Himmel', 'небо'), 'hemiIntensity', 0, 2, 0.05, GFX_TUNING.hemiIntensity)}
+    ${slider(dev('gloed', 'bloom', 'Leuchten', 'сияние'), 'bloomIntensity', 0, 3, 0.05, GFX_TUNING.bloomIntensity)}
+    ${slider(dev('water', 'water', 'Wasser', 'вода'), 'waterSpeed', 0, 3, 0.05, GFX_TUNING.waterSpeed)}
+    ${slider(dev('omgeving', 'ambient', 'Umgebung', 'окружение'), 'ambientScale', 0, 1, 0.05, GFX_TUNING.ambientScale)}
     <div class="gfxdev-btns">
-      <button data-act="shot">📷 shot</button>
-      <button data-act="freeze">❄ freeze</button>
-      <button data-act="perf">📊 perf</button>
+      <button data-act="shot">📷 ${dev('opname', 'shot', 'Bild', 'снимок')}</button>
+      <button data-act="freeze">❄ ${dev('pauze', 'freeze', 'Stopp', 'пауза')}</button>
+      <button data-act="perf">📊 ${dev('meting', 'perf', 'Messung', 'замеры')}</button>
     </div>
     <div class="gfxdev-perf" id="gfxdev-perf">
-      <div>frame <b data-perf="ft">–</b> · <span data-perf="bucket">–</span></div>
-      <div>draws <b data-perf="calls">–</b> tris <b data-perf="tris">–</b></div>
-      <div>geo <b data-perf="geo">–</b> tex <b data-perf="tex">–</b></div>
-      <div>actors <b data-perf="actors">–</b></div>
+      <div>${dev('beeld', 'frame', 'Bild', 'кадр')} <b data-perf="ft">–</b> · <span data-perf="bucket">–</span></div>
+      <div>${dev('oproepen', 'draws', 'Aufrufe', 'вызовы')} <b data-perf="calls">–</b> ${dev('driehoeken', 'tris', 'Dreiecke', 'грани')} <b data-perf="tris">–</b></div>
+      <div>${dev('vormen', 'geo', 'Formen', 'формы')} <b data-perf="geo">–</b> ${dev('texturen', 'tex', 'Texturen', 'текстуры')} <b data-perf="tex">–</b></div>
+      <div>${dev('dieren', 'actors', 'Tiere', 'звери')} <b data-perf="actors">–</b></div>
     </div>`;
   document.body.appendChild(root);
 

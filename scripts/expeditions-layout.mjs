@@ -29,8 +29,10 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
           }
         }
       };
-      for (const lang of ['nl', 'en']) {
-        v.t = (nl, en) => lang === 'nl' ? nl : en;
+      const { setLang } = await import('./src/i18n.js');
+      for (const lang of ['nl', 'en-GB', 'en-US', 'en-NZ', 'de', 'ru']) {
+        setLang(lang);
+        v.lang = lang;
         document.documentElement.style.setProperty('--text-scale', '1.3');
         document.documentElement.classList.add('high-contrast');
         v.grade = 8;

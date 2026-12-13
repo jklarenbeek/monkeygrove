@@ -6,7 +6,7 @@ import { BUSINESS_MODES } from '../business/data.js';
 export function money(cents) {
   const amount = (Number(cents || 0) / 100).toFixed(2);
   // Dutch children write euros with a decimal comma (€4,50); English with a point.
-  return `€${(settings().lang || 'en') === 'en' ? amount : amount.replace('.', ',')}`;
+  return `€${(settings().lang || 'en').startsWith('en') ? amount : amount.replace('.', ',')}`;
 }
 
 function objectiveLabel(objectiveId) {

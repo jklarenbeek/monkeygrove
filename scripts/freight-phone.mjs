@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart } from './phone.mjs';
 
 // Start from an empty child profile. No fixture, clock override or debug API.
 await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }) => {
@@ -90,7 +90,7 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   assert.equal(garden.bananas, paid.bananas - 18);
   assert.deepEqual(garden.freight, paid.freight);
   await page.reload();
-  await tap('.attract-menu [data-lang=en]');
+  await chooseLanguage(page, 'en-GB');
   await steps('attract-start', 'btn-atlas', 'coast', 'hx-trade');
   await inspect('english');
   assert.match(await page.locator('.hx-screen').innerText(), /Harbour market/);

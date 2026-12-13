@@ -1,3 +1,5 @@
+import { BY } from '../curricula.js';
+import { pairedTexts } from '../graded.js';
 import { pick } from '../items.js';
 import { align } from './standards.js';
 
@@ -63,8 +65,4 @@ const cases = [
   ],
 ];
 
-export const harbour = cases.flatMap((questions, tier) => questions.map((item, step) => {
-  const caseIndex = Math.floor(step / 3);
-  return { ...align(item, 3 + tier), step, total: questions.length, id: 800 + tier * 10 + step,
-    difficulty: 495 + 105 * tier, caseIndex, sources: papers[caseIndex] };
-}));
+export const harbour = pairedTexts(BY, align, papers, cases);

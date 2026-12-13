@@ -47,14 +47,14 @@ function encore(day) {
     const b = x + y;
     return [[x, b, x + 1], [b, x, b - 1],
       [`${x + b} ballonnen. Dot heeft er ${y} meer dan Mimi. Hoeveel heeft ieder?`,
-        `${x + b} balloons. Dot has ${y} more than Mimi. How many each?`],
+        '{0} balloons. Dot has {1} more than Mimi. How many each?', x + b, y],
       ['Leg de extra ballonnen apart. Halveer de rest.', 'Set the extra balloons aside. Halve the rest.'],
       `${x} + ${b} = ${x + b} · ${b} − ${x} = ${y}`];
   }
   if (day % 4 === 2) {
     return [[4 * x, 3 * x, 5 * x], [3 * x, x, 2 * x],
       [`Mimi betaalt de volle prijs. Dot bespaart €${x} met 25% korting. Wat betalen ze elk?`,
-        `Mimi pays full price. Dot saves €${x} with a 25% discount. How much does each pay?`],
+        'Mimi pays full price. Dot saves €{0} with a 25% discount. How much does each pay?', x],
       ['De korting is één kwart. Mimi betaalt vier kwarten, Dot drie.',
         'The saving is one quarter. Mimi pays four quarters, Dot pays three.'],
       `€${4 * x} − €${x} = €${3 * x}`];
@@ -63,14 +63,14 @@ function encore(day) {
     const a = x + y;
     return [[a, y, a + 1], [y, a, y - 1],
       [`Het podium is ${a * y} m² met een omtrek van ${2 * (a + y)} m. Mimi kiest de lange zijde, Dot de korte.`,
-        `The stage is ${a * y} m² with a perimeter of ${2 * (a + y)} m. Mimi picks the long side, Dot the short side.`],
+        'The stage is {0} m² with a perimeter of {1} m. Mimi picks the long side, Dot the short side.', a * y, 2 * (a + y)],
       ['Halveer de omtrek. Dat is de lengte plus de breedte.', 'Half the perimeter is length plus width.'],
       `${a} × ${y} = ${a * y} · 2 × (${a} + ${y}) = ${2 * (a + y)}`];
   }
   const total = 2 * x + 5 * y;
   return [[x, x + 1, x + (seed % 2 ? -1 : 2)], [y, y - 2, y + (seed % 3 ? 1 : -1)],
     [`${x + y} fiches, samen ${total} punten. Mimi telt de fiches van 2, Dot die van 5.`,
-      `${x + y} tokens worth ${total} points. Mimi counts the twos, Dot the fives.`],
+      '{0} tokens worth {1} points. Mimi counts the twos, Dot the fives.', x + y, total],
     ['Reken eerst met alleen tweeën. Elke vijf geeft 3 punten extra.',
       'Start with only twos. Each five adds 3 more points.'],
     `${x} × 2 + ${y} × 5 = ${total}`];

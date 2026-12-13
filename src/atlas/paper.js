@@ -1,8 +1,9 @@
+import { phrase } from '../i18n/text.js';
 import { render } from '../screens/core.js';
 import { settings } from '../state.js';
 import { audio } from '../audio.js';
 
-export const say = (a, b) => settings().lang === 'nl' ? a : b;
+export const say = (...args) => phrase(settings().lang, ...args);
 export const button = (key, text, cls = '') => `<button type="button" class="${cls}" id="${key}">${text}</button>`;
 
 export function sheet(title, content, act, back, cls = '', music = null) {

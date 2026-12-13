@@ -17,7 +17,8 @@ export function reader({ page, profile, tap, shot, errors }, course) {
     await shot(name);
     assert.equal(await page.locator('.lt-screen').getAttribute('lang'), course.region.lang === 'nl' ? 'nl' : course.region.locale);
     const text = await page.locator('.lt-screen').innerText();
-    if (course.region.lang === 'de') assert.doesNotMatch(text, /Taal oefenen|English practice|Read on|All books|\bHint\b|Groep |Lees verder|Geheim pad|Einde |Alle boeken|Vertel verder|De achtste|Zet de|Controleer|Secret path|Ending|Check|Your turn/);
+    if (course.region.lang === 'ru') assert.doesNotMatch(text, /[a-z]/i, name);
+    else if (course.region.lang === 'de') assert.doesNotMatch(text, /Taal oefenen|English practice|Read on|All books|\bHint\b|Groep |Lees verder|Geheim pad|Einde |Alle boeken|Vertel verder|De achtste|Zet de|Controleer|Secret path|Ending|Check|Your turn/);
     else assert.doesNotMatch(text, course.region.lang === 'nl' ? /English practice|Read on|New Zealand|Put the pieces|All books/ :
       /Taal oefenen|Groep |Lees verder|Geheim pad|Einde |Alle boeken|Vertel verder|De achtste|Zet de|Controleer/);
     assert.equal(await page.locator('#screens .screen').count(), 1);

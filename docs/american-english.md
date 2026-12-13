@@ -1,10 +1,11 @@
 # The Eighth Tick · US English, Massachusetts Grades 4–8
 
-Choose English on the title screen, then **Map → English adventures → US · Massachusetts**.
+Tap the flag on the title screen, choose **English · USA**, then open
+the book icon 📖 or **Map → English adventures**.
 The same library is available from **The seventh voice**. Choose a grade
 and open a book or select **English practice**. A new reader using an
 en-US browser starts in the US library. A returning reader keeps their
-previous English library. Use **New Zealand** to [visit the other one](english.md).
+previous English library. Use **English · New Zealand** to [visit the other one](english.md).
 
 ## A mystery for the dinner table
 

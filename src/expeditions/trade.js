@@ -4,8 +4,8 @@ export function trade({ g, s, t, n, euro, pick, goal, plan, step, why, play }) {
     const rate = s ? 3 : 4, cash = pick(8, 12, 16, 20, 24, 28), coins = cash * rate / 2;
     const price = s ? 5 : 3;
     return play('ratio', [
-      t(`Rin ruilt elke €2 voor ${rate} schelpen. Je hebt €${cash}.`, `Rin trades every €2 for ${rate} shells. You have €${cash}.`),
-      t(`Eén zeil kost ${price} schelpen.`, `One sail costs ${price} shells.`),
+      t(`Rin ruilt elke €2 voor ${rate} schelpen. Je hebt €${cash}.`, 'Rin trades every €2 for {0} shells. You have €{1}.', rate, cash),
+      t(`Eén zeil kost ${price} schelpen.`, 'One sail costs {0} shells.', price),
     ], t('Hoeveel hele zeilen kun je kopen?', 'How many whole sails can you afford?'), [
       goal(t('Aantal zeilen', 'Number of sails'), t('Waarde in euro’s', 'Value in euros')),
       plan(t('Eerst omwisselen', 'First exchange'), `${cash} ÷ 2 × ${rate}`, `${cash} × 2 ÷ ${rate}`, t('Maak groepjes van twee euro.', 'Make pairs of euros.')),
@@ -18,8 +18,8 @@ export function trade({ g, s, t, n, euro, pick, goal, plan, step, why, play }) {
     const bag = pick(40, 80, 120, 160, 200, 240), pct = s ? 15 : 10, fee = s ? 350 : 200;
     const discount = bag * pct / 100, cost = (bag - discount) * 100 + fee;
     return play('ratio', [
-      t(`Een kist fruit kost €${bag}. Rin krijgt ${pct}% korting op de kist.`, `A fruit crate costs €${bag}. Rin gets ${pct}% off the crate.`),
-      t(`Vervoer kost apart ${euro(fee)}. Rin verkoopt de kist voor €${bag + 8}.`, `Delivery adds ${euro(fee)}. Rin sells it for €${bag + 8}.`),
+      t(`Een kist fruit kost €${bag}. Rin krijgt ${pct}% korting op de kist.`, 'A fruit crate costs €{0}. Rin gets {1}% off the crate.', bag, pct),
+      t(`Vervoer kost apart ${euro(fee)}. Rin verkoopt de kist voor €${bag + 8}.`, 'Delivery adds {0}. Rin sells it for €{1}.', euro(fee), bag + 8),
     ], t('Hoeveel winst maakt Rin?', 'How much profit does Rin make?'), [
       goal(t('Wat overblijft', 'Money left over'), t('Alleen de korting', 'Just the discount')),
       plan(t('Waarover gaat de korting?', 'What gets discounted?'), '€' + bag, euro(bag * 100 + fee), t('Let op het woord ‘apart’.', 'Notice that delivery is extra.')),
@@ -32,15 +32,15 @@ export function trade({ g, s, t, n, euro, pick, goal, plan, step, why, play }) {
   const old = pick(80, 120, 160, 240, 280, 320), pct = s ? 25 : 10;
   const raised = old * (100 + pct) / 100, end = raised * (100 - pct) / 100;
   return play('ratio', [
-    t(`Na ${pct}% prijsstijging kost een mast €${raised}.`, `After a ${pct}% rise a mast costs €${raised}.`),
-    t(`Vandaag gaat er ${pct}% van de nieuwe prijs af.`, `Today the new price drops by ${pct}%.`),
+    t(`Na ${pct}% prijsstijging kost een mast €${raised}.`, 'After a {0}% rise a mast costs €{1}.', pct, raised),
+    t(`Vandaag gaat er ${pct}% van de nieuwe prijs af.`, 'Today the new price drops by {0}%.', pct),
   ], t('Wat betaal je vergeleken met de allereerste prijs?', 'What do you pay compared with the very first price?'), [
     goal(t('Verschil met de start', 'Difference from the start'), t('Alleen de korting', 'Discount alone')),
     plan(t('Nieuwe prijs in % van de start', 'Raised price as % of the start'), 100 + pct + '%', 100 - pct + '%', t('De oude prijs is 100%.', 'The original is 100%.')),
     step(t('Eerste prijs', 'Original price'), `${raised} ÷ ${100 + pct} × 100`, old, '€', t('Ga via 1%.', 'Work back via 1%.')),
     step(t('Prijs vandaag', 'Today’s price'), `${raised} × ${100 - pct} ÷ 100`, end, '€', t('Gebruik de hogere prijs voor de korting.', 'Discount the higher price.')),
     why(t('Waarom goedkoper?', 'Why is it cheaper?'), t('De korting gaat over meer geld.', 'The discount uses a larger base.'), t('De twee percentages vallen weg.', 'The two percentages cancel.'), t('Vergelijk de bedragen bij 100%.', 'Compare the two amounts used as 100%.')),
-  ], t(`Je bespaart €${n(old - end)}. De mast kan mee!`, `You save €${n(old - end)}. Take the mast aboard!`));
+  ], t(`Je bespaart €${n(old - end)}. De mast kan mee!`, 'You save €{0}. Take the mast aboard!', n(old - end)));
 }
 
 export function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
@@ -49,22 +49,22 @@ export function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
     const packs = pick(4, 6, 8, 10, 12, 14), grams = packs * (s ? 875 : 750);
     const part = s ? '3/8' : '1/4', extra = s ? 375 : 250;
     return play('number', [
-      t(`Voor één bakronde gebruikt Olli 1/2 kg meel voor brood en ${part} kg voor pizza.`, `One batch uses 1/2 kg of flour for bread and ${part} kg for pizza.`),
-      t(`Er zijn ${packs} bakrondes. Een zak bevat 1 kg.`, `There are ${packs} batches. A bag holds 1 kg.`),
+      t(`Voor één bakronde gebruikt Olli 1/2 kg meel voor brood en ${part} kg voor pizza.`, 'One batch uses 1/2 kg of flour for bread and {0} kg for pizza.', part),
+      t(`Er zijn ${packs} bakrondes. Een zak bevat 1 kg.`, 'There are {0} batches. A bag holds 1 kg.', packs),
     ], t('Hoeveel gram blijft er na aankoop van precies genoeg hele zakken over?', 'Buy just enough whole bags. How many grams are left?'), [
       goal(t('Meel dat overblijft', 'Unused flour'), t('Al het meel in het deeg', 'All flour in the dough')),
       plan(part + ' kg = ?', extra + ' g', (s ? 300 : 400) + ' g', t('Deel 1000 door de noemer en neem het juiste aantal delen.', 'Divide 1000 by the denominator and count the parts.')),
       step(t('Eén bakronde', 'One batch'), `500 + ${extra}`, 500 + extra, 'g', t('Een halve kilo is 500 gram.', 'Half a kilo is 500 grams.')),
       step(t('Totaal nodig', 'Total needed'), `${packs} × ${500 + extra}`, grams, 'g', t('Gebruik alle bakrondes.', 'Include every batch.')),
-      step(t('Over', 'Left'), `${Math.ceil(grams / 1000) * 1000} − ${grams}`, Math.ceil(grams / 1000) * 1000 - grams, 'g', t('Vul aan tot een hele kilo. Precies genoeg? Vul 0 in.', 'Count up to whole kilos. Exactly enough? Enter 0.')),
+      step(t('Over', 'Flour left'), `${Math.ceil(grams / 1000) * 1000} − ${grams}`, Math.ceil(grams / 1000) * 1000 - grams, 'g', t('Vul aan tot een hele kilo. Precies genoeg? Vul 0 in.', 'Count up to whole kilos. Exactly enough? Enter 0.')),
       why(t('Waarom eerst naar gram?', 'Why convert to grams?'), t('Dan tel ik gelijke eenheden op.', 'Then I add equal units.'), t('Dan tel ik de noemers op.', 'Then I add denominators.'), t('Eén gram is steeds even zwaar.', 'A gram always has the same mass.')),
     ], t('De voorraad klopt. De oven kan aan!', 'Stock checked. Fire up the oven!'));
   }
   if (g === 7) {
     const diners = pick(15, 21, 33, 39, 27, 45), unit = s ? 45 : 50, tin = s ? 350 : 250, sauce = diners * unit;
     return play('ratio', [
-      t(`Voor 4 gasten is ${4 * unit} ml saus nodig. Er komen ${diners} gasten.`, `4 guests need ${4 * unit} ml of sauce. ${diners} guests are coming.`),
-      t(`In één blik zit ${tin} ml. Er is nog 100 ml over.`, `A tin holds ${tin} ml. There are 100 ml left in the kitchen.`),
+      t(`Voor 4 gasten is ${4 * unit} ml saus nodig. Er komen ${diners} gasten.`, '4 guests need {0} ml of sauce. {1} guests are coming.', 4 * unit, diners),
+      t(`In één blik zit ${tin} ml. Er is nog 100 ml over.`, 'A tin holds {0} ml. There are 100 ml left in the kitchen.', tin),
     ], t('Hoeveel blikken moet Olli openen?', 'How many tins should Olli open?'), [
       goal(t('Extra blikken', 'Extra tins'), t('Saus per gast', 'Sauce per guest')),
       plan(t('Eén gast', 'One guest'), `${4 * unit} ÷ 4`, `${4 * unit} × 4`, t('Vier gasten delen de saus.', 'Four guests share the sauce.')),
@@ -78,7 +78,7 @@ export function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
   const diners = guests * 3 / 4, slices = diners * 3, pies = Math.ceil(slices / 8);
   const cost = pies * 4.5, budget = 160, fixed = s ? 18 : 0;
   const lines = [
-    t(`Van de ${guests} gasten eet 75% pizza. Elk van hen krijgt 3 punten.`, `75% of ${guests} guests eat pizza. Each of them gets 3 slices.`),
+    t(`Van de ${guests} gasten eet 75% pizza. Elk van hen krijgt 3 punten.`, '75% of {0} guests eat pizza. Each of them gets 3 slices.', guests),
     t('Eén pizza kost €4,50 en heeft 8 punten.', 'One pizza costs €4.50 and has 8 slices.'),
     s ? t('De kraam kost €18. Een verkochte punt brengt €1 op.', 'The stall costs €18. A slice sells for €1.')
       : t('Het budget is €160.', 'The budget is €160.'),
@@ -98,6 +98,6 @@ export function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
       s ? t('Ook die moet betaald worden.', 'It must be paid for too.') : fits ? t('Ja, er blijft geld over.', 'Yes, money left.') : t('Nee, geld tekort.', 'No, money short.'),
       s ? t('Je betaalt per gast voor de kraam.', 'The stall price is per guest.') : fits ? t('Nee, geld tekort.', 'No, money short.') : t('Ja, er blijft geld over.', 'Yes, money left.'),
       t('Vergelijk alle kosten met wat je hebt.', 'Compare all costs with the money available.')),
-  ], s ? t(`Vanaf ${Math.ceil(cost + fixed)} punten is alles betaald!`, `Selling ${Math.ceil(cost + fixed)} slices covers everything!`)
-    : t(`${pies} pizza’s. €${n(Math.abs(budget - cost))} ${fits ? 'over' : 'tekort'}.`, `${pies} pizzas. €${n(Math.abs(budget - cost))} ${fits ? 'left' : 'short'}.`));
+  ], s ? t(`Vanaf ${Math.ceil(cost + fixed)} punten is alles betaald!`, 'Selling {0} slices covers everything!', Math.ceil(cost + fixed))
+    : t(`${pies} pizza’s. €${n(Math.abs(budget - cost))} ${fits ? 'over' : 'tekort'}.`, '{0} pizzas. €{1} {2}.', pies, n(Math.abs(budget - cost)), fits ? t('over', 'remaining') : t('tekort', 'short')));
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromFerry } from './phone.mjs';
+import { chooseLanguage, playFromFerry } from './phone.mjs';
 
 await playFromFerry('grove', async (phone) => {
   const { page, size, tap, shot, production, errors } = phone;
@@ -138,7 +138,7 @@ async function matrix(page, shot, size, tap) {
   await page.evaluate(() => window.__game.showTitle());
   const failures = [];
   await size(320, 568);
-  await tap('[data-lang="en"]');
+  await chooseLanguage(page, 'en-GB');
   await tap('#start-settings');
   for (const id of ['tg-contrast', 'tg-textsize', 'tg-textsize', 'tg-motion']) {
     await page.locator('#' + id).click();

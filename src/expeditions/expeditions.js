@@ -1,3 +1,5 @@
+import { localSpeech } from '../locales.js';
+import { phrase } from '../i18n/text.js';
 import { functioneringsniveau, schoolStage, setCurriculumGroep } from '../curriculum/placement.js';
 import { activeProfile, persistNow, addBananas, settings } from '../state.js';
 import { audio } from '../audio.js';
@@ -17,7 +19,7 @@ export class Expeditions {
     this.profile = game.profile;
     this.fromFerry = fromFerry;
     this.lang = settings().lang;
-    this.t = (nl, en) => this.lang === 'nl' ? nl : en;
+    this.t = (...args) => phrase(this.lang, ...args);
     this.book = readBook(this.profile.expeditions);
     const stage = schoolStage(this.profile.curriculum);
     this.registering = !stage;
@@ -50,7 +52,7 @@ export class Expeditions {
       if (/^[0-9.,]$/.test(e.key)) this.act('key' + e.key.replace(',', '.'));
     };
     this.voices = () => {
-      this.voice = window.speechSynthesis?.getVoices().find(v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === this.lang);
+      this.voice = localSpeech(window.speechSynthesis?.getVoices() || [], this.lang);
       const b = this.root.querySelector('.ex-listen');
       if (b) b.hidden = !this.voice;
     };

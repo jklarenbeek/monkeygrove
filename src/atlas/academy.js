@@ -1,5 +1,7 @@
+import { measure } from '../locales.js';
+import { phrase } from '../i18n/text.js';
 import { functioneringsniveau } from '../curriculum/placement.js';
-import { activeProfile, persistNow } from '../state.js';
+import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
 import { readGrove } from './grove.js';
 import { say as s, sheet, button as btn, tip } from './paper.js';
@@ -13,14 +15,14 @@ export function ready(p) {
 // Each orbit changes the numbers. Keep the signs visible and let children
 // decide which operation undoes the story before asking for the unknown.
 export function puzzle(turn, lang) {
-  const t = (nl, en) => lang === 'nl' ? nl : en;
+  const t = (...args) => phrase(lang, ...args);
   const n = Math.floor(turn / 6) % 18;
   const a = 3 + n % 5, b = 7 + n % 7, x = 5 + n, amount = a * x + b;
   switch (turn % 6) {
     case 0: return {
       icon: '⛴️', line: `${a}x + ${b} = ${amount}`,
       story: t(`Een bootrit kost €${b} voor de boot en €${a} per passagier. Samen betalen we €${amount}. Hoeveel passagiers zijn er?`,
-        `The boat costs €${b} to hire plus €${a} per passenger. The total is €${amount}. How many passengers?`),
+        'The boat costs €{0} to hire plus €{1} per passenger. The total is €{2}. How many passengers?', b, a, amount),
       hint: t('Haal eerst het vaste bedrag eraf. Deel dan door de prijs per persoon.', 'Subtract the fixed fee first. Divide by the price per person.'),
       solution: `(${amount} − ${b}) ÷ ${a} = ${x}`, answer: x,
     };
@@ -33,18 +35,18 @@ export function puzzle(turn, lang) {
     case 2: return {
       icon: '🗺️', line: `A(−${b}, ${x}) → B(${a}, ${x})`,
       story: t(`Op het rooster is elke stap ${a} m. Hoeveel meter vaar je van A naar B?`,
-        `Each grid step is ${a} m. How many metres do you sail from A to B?`),
+        'Each grid step is {0} m. How many metres do you sail from A to B?', a),
       hint: t('Tel de stappen links en rechts van nul bij elkaar. De hoogte verandert niet.', 'Add the steps on both sides of zero. The height stays the same.'),
       solution: `(${b} + ${a}) × ${a} = ${(a + b) * a}`, answer: (a + b) * a,
     };
     case 3: return {
       icon: '🌿', line: `0 → ${b}   1 → ${b + a}   2 → ${b + 2 * a}`,
-      story: t(`De plant groeit elke week evenveel cm. Hoe hoog is hij na ${x} weken?`, `The plant grows the same number of cm each week. How tall in cm after ${x} weeks?`),
+      story: t(`De plant groeit elke week evenveel cm. Hoe hoog is hij na ${x} weken?`, 'The plant grows the same number of cm each week. How tall in cm after {0} weeks?', x),
       hint: t('Begin met de hoogte bij week 0. Tel de groei per week erbij.', 'Start with week zero. Add the weekly growth for each week.'),
       solution: `${b} + ${x} × ${a} = ${amount}`, answer: amount,
     };
     case 4: return {
-      icon: '⛺', line: `${x * 2} m × ${2 * a} m`,
+      icon: '⛺', line: measure(lang, `${x * 2} m × ${2 * a} m`),
       story: t('Het driehoekige zeil heeft deze basis en loodrechte hoogte. Wat is de oppervlakte in m²?', 'The triangular sail has this base and perpendicular height. What is the area in m²?'),
       hint: t('Twee van deze driehoeken vullen een rechthoek.', 'Two of these triangles make a rectangle.'),
       solution: `${x * 2} × ${2 * a} ÷ 2 = ${2 * x * a}`, answer: 2 * x * a,
@@ -60,14 +62,14 @@ export function puzzle(turn, lang) {
 
 export function academy(g, back) {
   const p = g.profile, b = p.groveLand = readGrove(p.groveLand);
-  const index = b.stars, q = puzzle(index, s('nl', 'en'));
+  const index = b.stars, q = puzzle(index, settings().lang);
   const keys = '123456789-0X'.split('').map(k => btn('digit' + k, k === 'X' ? '⌫' : k === '-' ? '±' : k)).join('');
   const title = s('Brugklas', 'Secondary school') + ' · ⭐ ' + index;
   let input = '', misses = 0;
   const screen = sheet(title, `<div class="at-card"><h3>${q.icon}  ${index % 6 + 1} / 6</h3>
       <p>${q.story}</p><b class="at-formula">${q.line}</b>
       <output>?</output><div class="at-pad">${keys}</div></div>
-      <div class="at-list">${btn('clue', '💡 Tip') + btn('check', s('Klaar', 'Check'), 'at-mint')}</div>`, key => {
+      <div class="at-list">${btn('clue', '💡 ' + s('Tip', 'Hint')) + btn('check', s('Klaar', 'Check'), 'at-mint')}</div>`, key => {
     if (activeProfile() !== p || b !== p.groveLand || b.stars !== index) return;
     if (key.startsWith('digit')) {
       const k = key.at(-1);

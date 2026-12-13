@@ -8,7 +8,7 @@
 // progress, every answer gets the same warm nod, and stopping is always a
 // visible, shame-free button.
 import { render, esc, flash } from './core.js';
-import { t } from '../i18n.js';
+import { quantity, t } from '../i18n.js';
 
 const GROEP_ICONS = ['🌱', '🌼', '🐣', '🪁', '🛶', '🌿', '🪶', '🌳'];
 const PRAISE_KEYS = ['checkup.praise_1', 'checkup.praise_2', 'checkup.praise_3', 'checkup.praise_4'];
@@ -243,7 +243,7 @@ function tagForValue(problem, value) {
 }
 
 function formatEquation(equation) {
-  return esc(equation)
+  return esc(quantity(equation))
     .replace(/(\d+)\s*\/\s*(\d+)/g, '<span class="frac"><span class="n">$1</span><span class="d">$2</span></span>')
     .replace(/\?/g, '<span class="slot">?</span>');
 }

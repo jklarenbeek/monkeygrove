@@ -1,3 +1,4 @@
+import { character } from '../i18n.js';
 import { CHARS, getCreature } from '../models.js';
 import { voxelSvg } from '../voxelsvg.js';
 
@@ -47,7 +48,7 @@ export function classmates(player) {
 }
 
 export function raft(r, side) {
-  const who = side ? 'Dot' : 'Mimi';
+  const who = character(side ? 'Dot' : 'Mimi');
   const cells = Array.from({ length: 12 }, (_, i) =>
     r.holes.includes(i) ? '<i class="sp-hole"></i>' :
       `<i>${r.pads[i] ? `<b>${r.pads[i]}</b>` : ''}</i>`);

@@ -4,7 +4,7 @@ import { expeditionReport } from './expedition-report.js';
 // accuracy overview.
 import { render, backBtn, esc, PET_EMOJI } from './core.js';
 import { routes } from '../math/trail.js';
-import { t } from '../i18n.js';
+import { t, explorerName } from '../i18n.js';
 import { coverageForReport, getPack, listPacks } from '../curriculum/index.js';
 import { functioneringsniveau, schoolStage } from '../curriculum/placement.js';
 import { memoryAnalytics } from '../memory/engine.js';
@@ -50,7 +50,7 @@ export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
             return `
               <button class="tile parent-profile-tile" data-parent-profile="${esc(profile.id)}">
                 <span class="t-icon">${pet}</span>
-                <span class="t-name">${esc(profile.name)}</span>
+                <span class="t-name">${esc(explorerName(profile))}</span>
                 ${stageText ? `<span class="t-price">${esc(stageText)}</span>` : ''}
               </button>`;
           }).join('')}
@@ -297,7 +297,7 @@ function shortReport(profile) {
     spare: Number(last.total) % Number(last.groups) ? t('start.spare') : '',
   }) : t(profile.math?.log?.length || studied(profile) ? 'start.played' : 'start.empty');
   return `<section class="card family-summary">
-    <h3>${esc(profile.name)}</h3><p>${esc(did)}</p>
+    <h3>${esc(explorerName(profile))}</h3><p>${esc(did)}</p>
     ${profile.post?.mimi ? letterReport(profile.post.mimi)
     : `<p>🧺 ${t('start.next')}</p><p>🏠 ${t(last?.total === 8 ? 'start.other' : 'start.home')}</p>`}
   </section>`;
@@ -340,7 +340,7 @@ export function showParents({ report, details = false, profile, businessReport =
     ${parentStageHtml(stageReport)}
     ${parentMemoryHtml(profile)}
     <div class="card">
-      <h3>${t('parents.skills')} — ${esc(profile.name)}</h3>
+      <h3>${t('parents.skills')} — ${esc(explorerName(profile))}</h3>
       ${Object.entries(report.worlds).map(([w, info]) => info.skills.filter((s) => s.n > 0).map((s) => `
         <div class="skill-row">
           <div class="s-name">${t(s.nameKey)}</div>

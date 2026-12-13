@@ -1,9 +1,10 @@
-import { NL, NZ, MA, BY } from './curricula.js';
+import { NL, NZ, MA, BY, RU } from './curricula.js';
 import { createCourse } from './journey.js';
 
 const loaders = new Map([
   [NL, () => import('./dutch.js')],
   [NZ, () => import('./english.js')],
+  [RU, () => import('./russian.js')],
   [BY, () => import('./german.js')],
   [MA, () => import('./american.js')],
 ]);
@@ -15,7 +16,8 @@ export async function loadCourse(region) {
   return createCourse(region, pack);
 }
 
-export function localVoice(voices, region) {
+export function localVoice(voices, region, lang) {
+  const locale = lang === 'en-GB' && region.lang === 'en' ? lang : region.locale;
   const local = voices.filter(v => v.localService && v.lang.split(/[-_]/)[0].toLowerCase() === region.lang);
-  return local.find(v => v.lang.replace('_', '-').toLowerCase() === region.locale.toLowerCase()) || local[0];
+  return local.find(v => v.lang.replace('_', '-').toLowerCase() === locale.toLowerCase()) || local[0];
 }

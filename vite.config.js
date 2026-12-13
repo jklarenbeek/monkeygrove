@@ -15,7 +15,7 @@ export default defineConfig({
       name: 'monkeygrove-messages',
       apply: 'build',
       load(id) {
-        if (id.endsWith('/src/i18n/tables.js')) return packMessages('../language/unpack.js');
+        if (id.endsWith('/src/i18n/tables.js')) return packMessages('../language/unpack.js', this);
       },
     },
     {
@@ -36,7 +36,9 @@ export default defineConfig({
       manifest: {
         name: 'Monkey Grove',
         short_name: 'Monkey Grove',
-        description: 'A cozy island adventure that secretly teaches arithmetic.',
+        // The system install sheet is shared by every explorer. The page
+        // itself sets its translated description once a profile is selected.
+        description: 'Monkey Grove 🍌',
         theme_color: '#7ccf7c',
         background_color: '#bfe8f7',
         display: 'standalone',
@@ -51,7 +53,7 @@ export default defineConfig({
         // Precache the app shell. The OpenDyslexic woff2 (235 KB) is deliberately excluded —
         // it's an opt-in font most kids never enable, lazy-loaded by src/a11y.js. The three.js
         // chunk is large, so lift the cap.
-        globPatterns: ['**/*.{js,css,html,png,svg}', 'assets/{english,dutch,american,german}-*.bin'],
+        globPatterns: ['**/*.{js,css,html,png,svg}', 'assets/{english,dutch,american,german,russian,messages,ui-de,ui-ru}-*.bin'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Runtime-cache the dyslexia font on first use so it still works offline once enabled.
         runtimeCaching: [

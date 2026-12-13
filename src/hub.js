@@ -40,7 +40,7 @@ import { makeGlowSprite } from './glow.js';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
 import { landingReaction } from './reactive.js';
-import { t } from './i18n.js';
+import { t, explorerName } from './i18n.js';
 import * as hud from './hud.js';
 import * as screens from './screens.js';
 import { audio } from './audio.js';
@@ -840,7 +840,7 @@ export class HubController {
       audio.music('celebrate');
       delay(1200, () => {
         if (tok !== g.flowToken) return;
-        hud.say(t('finale.festival', { name: screens.esc(g.profile.name) }), { face: '🦀' });
+        hud.say(t('finale.festival', { name: screens.esc(explorerName(g.profile)) }), { face: '🦀' });
       });
       delay(1700, () => {
         if (tok !== g.flowToken || !spot) return;

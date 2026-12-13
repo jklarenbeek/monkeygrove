@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { courseFor, loadCourse } from '../src/languageengine.js';
 import { reader } from './book-reader.mjs';
-import { playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart } from './phone.mjs';
 
 const dutch = await loadCourse(courseFor('nl'));
 const english = await loadCourse(courseFor('en'));
@@ -108,14 +108,6 @@ await playFromStart('language', async phone => {
   console.log('All books, replay, locked routes, visitors, concert, save/reload, practice, parent report and Dutch/NZ/US isolation passed.');
 });
 
-async function switchLanguage(page, lang) {
-  // The title menu reflows after the report closes, especially with large type.
-  // Wait for a stable touch target and for the newly rendered, selected flag.
-  const flag = `.attract-menu [data-lang="${lang}"]`;
-  await page.locator(flag).tap();
-  await page.locator(`html[lang="${lang}"] ${flag}.active`).waitFor();
-}
-
 async function checkFamily(phone, { press, snap, act }) {
   const { page, tap, size, shot, errors, profile } = phone;
   const saved = (await profile()).language.courses.NL_NL;
@@ -124,14 +116,14 @@ async function checkFamily(phone, { press, snap, act }) {
   assert.match(await page.locator('[data-language-report]').innerText(), /met hulp/);
   await shot('parents');
   await tap('#scr-back');
-  await switchLanguage(page, 'en');
+  await chooseLanguage(page, 'en-GB');
   await tap('#start-settings');
   for (const id of ['tg-contrast', 'tg-textsize', 'tg-textsize', 'tg-motion']) await press('#' + id);
   await tap('#scr-back');
   await tap('#attract-start');
   await tap('#btn-atlas');
   await size(320, 568);
-  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en-GB');
   assert.match(await page.locator('#language').innerText(), /English adventures · 0\/3/);
   await shot('english-map');
   await tap('#chorus');
@@ -156,7 +148,7 @@ async function checkFamily(phone, { press, snap, act }) {
   await shot('english-parents');
   assert.doesNotMatch(await page.locator('[data-language-report]').innerText(), /met hulp|Nederlands|vaardigheid/);
   await press('#scr-back');
-  await switchLanguage(page, 'nl');
+  await chooseLanguage(page, 'nl');
   await tap('#attract-start');
   await tap('#btn-atlas');
   await tap('#language');
@@ -252,7 +244,7 @@ async function readAmerica(phone) {
   const { act, snap, solve, target } = reader(phone, american);
   const old = await profile();
   await size(320, 568);
-  await act('region-EN_US_MA');
+  await chooseLanguage(page, 'en-US');
   await page.locator('.lt-screen[lang="en-US"] h2').waitFor();
   await snap('us-shelf');
   const line = await page.locator('.lt-years button').evaluateAll(nodes => nodes.map(n => n.offsetTop));
@@ -303,7 +295,7 @@ async function readAmerica(phone) {
   assert.equal(done.language.courses.EN_US_MA.log.length, 22);
   assert.deepEqual(done.math, old.math);
   assert.deepEqual(done.curriculum, old.curriculum);
-  await act('region-EN_NZ');
+  await chooseLanguage(page, 'en-NZ');
   await page.locator('.lt-screen[lang="en-NZ"] h2').waitFor();
   await reader(phone, english).snap('nz-restored');
   assert.deepEqual((await profile()).language.courses, done.language.courses);

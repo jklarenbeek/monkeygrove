@@ -1,23 +1,34 @@
 import { gzipSync } from 'node:zlib';
-import { en, nl } from '../src/i18n/tables.js';
+import { en, nl, de, ru } from '../src/i18n/tables.js';
 
-// Group similar text before compression. Both dictionaries are indexed by
-// the same key list, even when their source files have different orders.
-// Keep the bytes inline so the start screen needs no additional request.
-export function packMessages(reader = new URL('../src/language/unpack.js', import.meta.url).href) {
+const slots = s => s.match(/\{\w+\}/g)?.sort().join() || '';
+
+export function packMessages(reader = new URL('../src/language/unpack.js', import.meta.url).href, plugin) {
+  function packed(name, values) {
+    const source = gzipSync(JSON.stringify(values), { level: 9 });
+    if (!plugin) return `readPack(new Response(Uint8Array.from(atob('${source.toString('base64')}'), c => c.charCodeAt(0))))`;
+    const ref = plugin.emitFile({ type: 'asset', name: name + '.bin', source });
+    return `unpack(import.meta.ROLLUP_FILE_URL_${ref})`;
+  }
   const keys = [...new Set([...Object.keys(en), ...Object.keys(nl)])];
   for (const k of keys) {
-    if (!en[k] || !nl[k]) throw new Error('Untranslated message ' + k);
+    if (!en[k] || !nl[k] || !de[k] || !ru[k]) throw new Error('Untranslated message ' + k);
+    if ([ru, de].some(table => slots(en[k]) !== slots(table[k]))) throw new Error('Missing variable ' + k);
+  }
+  for (const k of new Set([...Object.keys(de.activities), ...Object.keys(ru.activities)])) {
+    if ([ru, de].some(table => !table.activities[k] || slots(k) !== slots(table.activities[k]))) {
+      throw new Error('Invalid activity translation ' + k);
+    }
   }
   const columns = [keys, keys.map(k => en[k]), keys.map(k => nl[k])];
-  // A single delimiter per entry keeps this initial download small. Fail the
-  // build on a collision rather than shifting a translation to another key.
-  const separator = '~';
-  if (columns.some(col => col.some(s => s.includes(separator)))) throw new Error('Reserved UI separator ' + separator);
-  const data = gzipSync(JSON.stringify(columns.map(col => col.join(separator))), { level: 9 }).toString('base64');
-  return `import { readPack } from ${JSON.stringify(reader)};
-    export const en = {}, nl = {};
-    const bytes = Uint8Array.from(atob('${data}'), c => c.charCodeAt(0));
-    const [keys, a, b] = (await readPack(new Response(bytes))).map(col => col.split('${separator}'));
-    keys.forEach((k,i) => { en[k] = a[i]; nl[k] = b[i]; });`;
+  // The service worker caches all three tables. Only read an additional
+  // table when a player needs it. A failed transfer can be retried.
+  return `import { ${plugin ? 'unpack' : 'readPack'} } from ${JSON.stringify(reader)};
+    export const en = {}, nl = {}, de = {}, ru = {};
+    const [keys, a, b] = await ${packed('messages', columns)};
+    keys.forEach((k,i) => { en[k] = a[i]; nl[k] = b[i]; });
+    export async function prepareLocale(lang) {
+      if (lang === 'de' && !de.activities) Object.assign(de, await ${packed('ui-de', de)});
+      if (lang === 'ru' && !ru.activities) Object.assign(ru, await ${packed('ui-ru', ru)});
+    }`;
 }

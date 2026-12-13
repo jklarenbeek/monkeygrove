@@ -4,7 +4,8 @@ export const NL = { id: 'NL_NL', locale: 'nl-NL', lang: 'nl', type: 'first', yea
 export const NZ = { id: 'EN_NZ', locale: 'en-NZ', lang: 'en', type: 'first', years: [5, 6, 7, 8], edition: 'NZC 2026' };
 export const MA = { id: 'EN_US_MA', locale: 'en-US', lang: 'en', type: 'first', years: [4, 5, 6, 7, 8], edition: 'MA ELA 2017' };
 export const BY = { id: 'DE_BY', locale: 'de-DE', lang: 'de', type: 'first', years: [3, 4, 5, 6, 7], edition: 'LehrplanPLUS Bayern' };
-export const curricula = [NL, NZ, MA, BY];
+export const RU = { id: 'RU_RU', locale: 'ru-RU', lang: 'ru', type: 'first', years: [3, 4, 5, 6, 7], edition: 'ФРП 2025' };
+export const curricula = [NL, NZ, MA, BY, RU];
 
 export function courseFor(ui, { subject = ui, type = 'first', id } = {}) {
   return curricula.find(c => c.lang === ui && c.lang === subject && c.type === type && (id === undefined || id === c.id));
@@ -13,6 +14,8 @@ export function courseFor(ui, { subject = ui, type = 'first', id } = {}) {
 // The browser suggests a starting region only for a new English reader.
 // Returning players already have a library, even before a region was selectable.
 export function playerCourse(ui, library, locale = globalThis.navigator?.language) {
+  if (ui === 'en-US') return MA;
+  if (ui === 'en-GB' || ui === 'en-NZ') return NZ;
   if (ui !== 'en') return courseFor(ui);
   if (library?.english === MA.id) return MA;
   if (library?.english === NZ.id || library?.courses?.[NZ.id]) return NZ;

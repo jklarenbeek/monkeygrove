@@ -1,3 +1,5 @@
+import { character, quantity, t } from '../i18n.js';
+import { localSpeech } from '../locales.js';
 import { render } from '../screens/core.js';
 import { say as s, button } from '../atlas/paper.js';
 import { activeProfile, persistNow, settings } from '../state.js';
@@ -26,7 +28,7 @@ const turn = index => index === 8 ? encore() : s('Ronde ', 'Round ') + (index + 
 
 function voice() {
   const lang = settings().lang;
-  return window.speechSynthesis?.getVoices().find(v => v.localService && v.lang.split(/[-_]/)[0].toLowerCase() === lang);
+  return localSpeech(window.speechSynthesis?.getVoices() || [], lang);
 }
 
 function classPhoto(p) {
@@ -60,7 +62,7 @@ function stage(game) {
         <button id="sp-reset" aria-label="${s('Opnieuw', 'Restart')}">↻</button>
         <button id="sp-undo" aria-label="${s('Stap terug', 'Undo')}">↶</button>
         <span class="sp-count" aria-label="${s('Stappen', 'Moves')}"></span>
-        ${button('sp-help', 'Hint', 'sp-gold')}
+        ${button('sp-help', t('hud.hint'), 'sp-gold')}
       </div>
     </div>
   </div>`;
@@ -68,28 +70,28 @@ function stage(game) {
 
 function readout(game, pair, pos, guided, moves, blocked) {
   const [a, b] = pair;
-  if (hit(game, pos)) return game.proof;
+  if (hit(game, pos)) return quantity(game.proof);
   if (guided === 1) return s(...game.hint);
   if (guided === 2) {
     const d = route(game, pos)[0];
-    return `Mimi ${game.pair[0]} · Dot ${game.pair[1]} · ${s('Probeer', 'Try')} ${arrows[d]}`;
+    return `${character('Mimi')} ${game.pair[0]} · ${character('Dot')} ${game.pair[1]} · ${s('Probeer', 'Try')} ${arrows[d]}`;
   }
   if (blocked) return s('Allebei aan de rand. Kies een andere pijl.', 'Both blocked. Try another arrow.');
   if (!moves && !game.index) return s('Eén pijl stuurt allebei. Laat me plonzen!', 'One arrow moves both. Dunk me!');
   if (a && b) {
     if (game.index === 8) {
-      if (game.day % 4 === 1) return `${a} + ${b} = ${a + b} · Dot − Mimi = ${b - a}`;
+      if (game.day % 4 === 1) return `${a} + ${b} = ${a + b} · ${character('Dot')} − ${character('Mimi')} = ${b - a}`;
       if (game.day % 4 === 2) return `€${a} − €${b} = €${a - b}`;
       if (game.day % 4 === 3) return a < b ? s('Mimi kiest de lange kant.', 'Mimi needs the longer side.') :
-        `${a * b} m² · 2 × (${a} + ${b}) = ${2 * (a + b)} m`;
+        `${a * b} ${quantity('m²')} · 2 × (${a} + ${b}) = ${2 * (a + b)} ${quantity('m')}`;
       return `${a + b} ${s('fiches', 'tokens')} · ${a * 2 + b * 5} ${s('punten', 'points')}`;
     }
     return [
       `${a} + ${b} = ${a + b} ≠ 8`,
       `2 × ${a} = ${2 * a} ≠ ${b}`,
-      `${a} + ${b} = ${a + b} · Dot − Mimi = ${b - a}`,
+      `${a} + ${b} = ${a + b} · ${character('Dot')} − ${character('Mimi')} = ${b - a}`,
       `€${a} − 25% = €${a * .75} ≠ €${b}`,
-      a < b ? s('Mimi kiest de lange kant.', 'Mimi needs the longer side.') : `${a} × ${b} = ${a * b} m²`,
+      a < b ? s('Mimi kiest de lange kant.', 'Mimi needs the longer side.') : `${a} × ${b} = ${a * b} ${quantity('m²')}`,
       `${a} + ${b} = ${a + b} · 2 × ${b} = ${2 * b}`,
       `${a} + ${b} + 12 = ${a + b + 12} ≠ 54`,
       `${a + b} ${s('voertuigen', 'vehicles')} · ${a * 2 + b * 3} ${s('wielen', 'wheels')}`,
@@ -110,7 +112,7 @@ function update(root, game, history, guided, blocked = false) {
     piece.style.top = (Math.floor(pos[i] / 3) * 25) + '%';
     const cells = Array.from({ length: 12 }, (_, c) => {
       const value = game.rafts[i].pads[c] || (game.rafts[i].holes.includes(c) ? s('water', 'water') : s('hout', 'wood'));
-      return c === pos[i] ? (i ? 'Dot ' : 'Mimi ') + value : value;
+      return c === pos[i] ? character(i ? 'Dot' : 'Mimi') + ' ' + value : value;
     });
     el.querySelector('.sp-deck').ariaLabel = cells.join(', ');
   });
@@ -118,7 +120,7 @@ function update(root, game, history, guided, blocked = false) {
   status.textContent = readout(game, pair, pos, guided, moves, blocked);
   root.querySelector('.sp-count').textContent = `👣 ${moves} · ⚡${game.par}`;
   for (const id of ['#sp-undo', '#sp-reset']) root.querySelector(id).disabled = !moves;
-  root.querySelector('#sp-help').textContent = ['Hint', s('Route', 'Route'), s('Uit', 'Off')][guided];
+  root.querySelector('#sp-help').textContent = [t('hud.hint'), s('Route', 'Route'), s('Uit', 'Off')][guided];
   const next = guided === 2 && !hit(game, pos) ? route(game, pos)[0] : -1;
   for (const i of arrows.keys()) root.querySelector('#sp-d' + i).classList.toggle('sp-lit', i === next);
 }
@@ -134,7 +136,7 @@ function gallery(book) {
     const par = puzzle(i).par;
     const label = (n === par ? '⚡' : '👣') + n;
     return button('sp-level-' + i, photo(i, label, book.solo & 1 << i ?
-      s('Zelf', 'Solo') : s('Met hulp', 'Hint')), 'sp-card');
+      s('Zelf', 'Solo') : s('Met hulp', 'With help')), 'sp-card');
   });
   return `<div class="sp-album"><h3>${s('Mijn plonsfoto’s', 'My splash photos')}</h3>
     <div>${photos.join('')}</div>

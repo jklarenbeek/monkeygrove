@@ -20,7 +20,7 @@ import { openCutsceneUi, showCutscenePage, closeCutsceneUi } from './dialog.js';
 const WALK_TIMEOUT_MS = 7000;   // a stuck walk resolves anyway — never block the child
 const PAUSE_CAP_MS = 2500;      // `pause` beats are moments, not timers
 const CHAR_HEIGHTS = { mimi: 0.8, crabKing: 0.95, crab: 0.5, monkey: 0.85 };
-const WHO_NAME = { mimi: () => 'Mimi', crabking: () => t('npc.crabking') };
+const WHO_NAME = { mimi: () => t('pet.mimi'), crabking: () => t('npc.crabking') };
 
 // Resolve a scene position spec (see scenes.js header) to a grid cell, or null.
 // Pure and place-shaped (cellAt/markers), so it is unit-testable without three.

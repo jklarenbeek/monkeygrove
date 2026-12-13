@@ -87,7 +87,7 @@ export function footer(state) {
   const { quote, dirty, town, index, history, p } = state;
   const owed = quote.total, short = owed - p.bananas;
   const accept = dirty ? owed ? short > 0 ? s('Nog ', 'Need ') + '🍌 ' + short :
-    s('Koop plan', 'Buy plan') + (quote.plans.length > 1 ? s('nen', 's') : '') + ' · 🍌 ' + owed :
+    (quote.plans.length > 1 ? s('Koop plannen', 'Buy plans') : s('Koop plan', 'Buy plan')) + ' · 🍌 ' + owed :
     s('Bewaar', 'Save') : index + 1 < town.districts.length ? s('Volgende wijk ›', 'Next district ›') : s('Mijn wijken', 'Districts');
   return `<footer>
     ${icon('undo', '↶', s('Stap terug', 'Undo'), history.length ? '' : 'disabled')}

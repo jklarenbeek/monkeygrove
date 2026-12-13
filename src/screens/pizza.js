@@ -1,3 +1,4 @@
+import { localSpeech } from '../locales.js';
 // Olli's cutting board. All numbers are the current order or the child's
 // selection. In particular the uncut pizza never gives the answer away.
 import { t } from '../i18n.js';
@@ -100,7 +101,7 @@ export function bindPizza(el, board, action) {
   const button = el.querySelector('.pizza-read');
   const lang = settings().lang || 'en';
   const speech = window.speechSynthesis;
-  const voice = speech?.getVoices().find(v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === lang);
+  const voice = localSpeech(speech?.getVoices() || [], lang);
   if (!voice) return;
   button.hidden = false;
   let speaking;

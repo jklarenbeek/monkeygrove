@@ -1,3 +1,4 @@
+import { localSpeech } from '../locales.js';
 import { render, esc } from '../screens/core.js';
 import { reducedMotion } from '../a11y.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -71,8 +72,7 @@ export class VillageScene {
     this.observer.observe(this.root);
     this.observer.observe(this.view);
     this.loadVoice = () => {
-      const voice = window.speechSynthesis?.getVoices().find((v) =>
-        v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === this.lang);
+      const voice = localSpeech(window.speechSynthesis?.getVoices() || [], this.lang);
       if (this.voice !== voice) {
         this.voice = voice;
         if (this.mode) this.refresh();

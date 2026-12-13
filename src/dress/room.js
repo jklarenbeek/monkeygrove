@@ -20,7 +20,7 @@ const names = {
   looks: ['Stijlen', 'Styles'], saved: ['Favorieten', 'Favourites'],
   creature: ['Dieren', 'Animals'], fur: ['Vacht', 'Fur'], hat: ['Op je hoofd', 'Headwear'],
   face: ['Gezicht', 'Face'], paint: ['Schmink', 'Paint'], coat: ['Kleding', 'Clothes'],
-  scarf: ['Sjaal', 'Scarf'], back: ['Op je rug', 'Back'], trail: ['Spoor', 'Trail'],
+  scarf: ['Sjaal', 'Scarf'], back: ['Op je rug', 'On your back'], trail: ['Spoor', 'Trail'],
 };
 const caption = it => it.label ? s(...it.label) : t(it.nameKey);
 const icon = (id, sign, label) => `<button id="${id}" aria-label="${label}" title="${label}">${sign}</button>`;
@@ -111,7 +111,7 @@ function status(root, p, draft, list, slot, history, note) {
   const btn = get('#wear');
   const short = total - p.bananas;
   btn.disabled = !canSpend(p, total);
-  btn.textContent = short > 0 ? s(`Nog 🍌${short} nodig`, `Need 🍌${short} more`) :
+  btn.textContent = short > 0 ? s(`Nog 🍌${short} nodig`, 'Need 🍌{0} more', short) :
     total ? s('Koop & draag', 'Buy & wear') + '  🍌' + total : s('Op pad!', 'Go explore!') + '  ›';
   btn.classList.toggle('dr-buy', !!total);
   list.forEach((row, i) => {

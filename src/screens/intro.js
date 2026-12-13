@@ -3,27 +3,28 @@
 import { version as gameVersion } from '../../package.json';
 import { render, esc, PET_EMOJI, backBtn } from './core.js';
 import { storyHexagram } from './story.js';
-import { t, setLang } from '../i18n.js';
-import { languageButton } from '../langFlags.js';
+import { t, explorerName } from '../i18n.js';
+import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
 import { profiles, settings, createProfile, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
 
-export function newExplorer(alias = n => t('start.alias', { n })) {
+export function newExplorer() {
+  const alias = n => t('start.alias', { n });
   let n = 1;
-  const taken = new Set(profiles().map((p) => p.name));
+  const taken = new Set(profiles().map(explorerName));
   while (taken.has(alias(n))) n++;
   const p = createProfile(alias(n), { avatarPet: 'duckling' });
+  p.aliasNumber = n;
   p.flags.atFerry = true;
   p.flags.needsWelcome = true;
   persistNow();
   return p;
 }
 
-export function showAttract({ onGerman, onStart, onParents, onDuel, onLangChange, onSwitch, onSettings }) {
+export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChange, onSwitch, onSettings }) {
   const ps = profiles();
-  const s = settings();
-  const play = ps.length === 1 ? t('start.continue', { name: esc(ps[0].name) }) : t('title.play');
+  const play = ps.length === 1 ? t('start.continue', { name: esc(explorerName(ps[0])) }) : t('title.play');
   const logo = ['🐵', 'Monkey', 'Grove', '🍌']
     .map((w, i) => `<span class="lw" style="--d:${i}"><span>${w}</span></span>`).join(' ');
   const el = render(`
@@ -38,11 +39,8 @@ export function showAttract({ onGerman, onStart, onParents, onDuel, onLangChange
         <div class="menu-row attract-menu" id="attract-menu">
           ${ps.length === 1 ? `<button class="btn soft" id="switch-explorer">${t('settings.switch_player')}</button>` : ''}
           <button class="btn soft" aria-label="${t('settings.title')}" id="start-settings">⚙️</button>
-          <div class="lang-toggle">
-            ${languageButton('en', s.lang)}
-            ${languageButton('nl', s.lang)}
-            <button type="button" class="round-btn" lang="de" id="start-german" aria-label="Deutsch · Lesen und Schreiben" title="Deutsch · Lesen und Schreiben"><span class="flag-icon flag-de"></span></button>
-          </div>
+          ${languagePicker()}
+          <button type="button" class="round-btn" id="start-books" aria-label="${t('ui.library')}" title="${t('ui.library')}">📖</button>
           ${ps.length >= 2 ? `<button class="btn soft" id="btn-duel">⚔️ ${t('title.duel')}</button>` : ''}
           <button class="btn soft" id="btn-parents">${t('title.parents')}</button>
         </div>
@@ -61,7 +59,7 @@ export function showAttract({ onGerman, onStart, onParents, onDuel, onLangChange
     if (padFrame) cancelAnimationFrame(padFrame);
   };
   const start = () => {
-    if (closed) return;
+    if (closed || el.querySelector('dialog[open]')) return;
     stop();
     audio.init();
     audio.setSfx(settings().sfx);
@@ -98,19 +96,14 @@ export function showAttract({ onGerman, onStart, onParents, onDuel, onLangChange
     if (!e.target.closest('button')) start();
   });
   el.querySelector('#attract-menu').addEventListener('click', (e) => e.stopPropagation());
-  for (const b of el.querySelectorAll('[data-lang]')) {
-    b.addEventListener('click', () => {
-      audio.sfx('click');
-      setLang(b.dataset.lang);
-      if (ps.length === 1) ps[0].lang = b.dataset.lang;
-      persistNow();
-      onLangChange?.();
-      stop();
-      showAttract({ onGerman, onStart, onParents, onDuel, onLangChange, onSwitch, onSettings });
-    });
-  }
+  bindLanguage(el, () => {
+    audio.sfx('click');
+    onLangChange?.();
+    stop();
+    showAttract({ onLibrary, onStart, onParents, onDuel, onLangChange, onSwitch, onSettings });
+  });
   el.querySelector('#switch-explorer')?.addEventListener('click', () => { stop(); onSwitch(); });
-  el.querySelector('#start-german').onclick = () => { stop(); onGerman(); };
+  el.querySelector('#start-books').onclick = () => { stop(); onLibrary(); };
   el.querySelector('#start-settings').addEventListener('click', () => { stop(); onSettings(); });
   el.querySelector('#btn-parents')?.addEventListener('click', () => {
     audio.sfx('click');
@@ -124,9 +117,30 @@ export function showAttract({ onGerman, onStart, onParents, onDuel, onLangChange
   });
 }
 
+// Browser confirmation buttons follow the OS language on a shared device.
+// Keep both actions in the selected language and make cancellation the default.
+function confirmRemoval(root, tile, remove) {
+  if (!root.isConnected || root.querySelector('dialog[open]')) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'profile-confirm';
+  dialog.setAttribute('aria-labelledby', 'delete-heading');
+  dialog.innerHTML = `<form method="dialog">
+    <strong>${esc(tile.querySelector('.t-name').textContent)}</strong>
+    <h2 id="delete-heading">${t('ui.confirm_delete')}</h2>
+    <button class="btn soft" value="back" autofocus>${t('nav.back')}</button>
+    <button class="btn" value="delete">${t('ui.delete')}</button>
+  </form>`;
+  root.append(dialog);
+  dialog.onkeydown = e => e.stopPropagation();
+  dialog.onclose = () => {
+    dialog.remove();
+    if (root.isConnected && dialog.returnValue === 'delete') remove();
+  };
+  dialog.showModal();
+}
+
 export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
   const ps = profiles();
-  const s = settings();
   const profileIcon = (profile) => PET_EMOJI[profile.avatar?.creature]
     || PET_EMOJI[profile.avatar?.pet] || '🐵';
   let starting = false;
@@ -137,7 +151,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
         ${ps.map((p) => `
           <button class="tile pressable" data-pid="${esc(p.id)}">
             <div class="t-icon">${profileIcon(p)}</div>
-            <div class="t-name">${esc(p.name)}</div>
+            <div class="t-name">${esc(explorerName(p))}</div>
             <div class="t-price">🍌 ${p.bananas} · 🔥 ${p.streak.count}</div>
           </button>`).join('')}
         <button class="tile pressable new-explorer-tile" id="tile-new">
@@ -147,10 +161,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
       </div>
     </div>
     <div class="menu-row title-menu" id="title-menu">
-      <div class="lang-toggle">
-        ${languageButton('en', s.lang)}
-        ${languageButton('nl', s.lang)}
-      </div>
+      ${languagePicker()}
       ${ps.length >= 2 ? `<button class="btn soft" id="btn-duel">⚔️ ${t('title.duel')}</button>` : ''}
       <button class="btn soft" id="btn-parents">${t('title.parents')}</button>
     </div>
@@ -158,17 +169,17 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
 
   for (const tile of el.querySelectorAll('[data-pid]')) {
     tile.onclick = () => {
-      if (starting || !el.isConnected) return;
+      if (starting || !el.isConnected || el.querySelector('dialog[open]')) return;
       starting = true;
       onPlay(tile.dataset.pid);
     };
     let timer;
     tile.onpointerdown = () => {
       timer = setTimeout(() => {
-        if (el.isConnected && confirm(t('ui.confirm_delete'))) {
+        confirmRemoval(el, tile, () => {
           deleteProfile(tile.dataset.pid);
           showTitle({ onPlay, onParents, onDuel, onLangChange });
-        }
+        });
       }, 900);
     };
     tile.onpointerup = tile.onpointercancel = tile.onpointerleave = () => clearTimeout(timer);
@@ -178,14 +189,10 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
     starting = true;
     onPlay(newExplorer().id);
   };
-  for (const b of el.querySelectorAll('[data-lang]')) {
-    b.onclick = () => {
-      setLang(b.dataset.lang);
-      persistNow();
-      onLangChange?.();
-      showTitle({ onPlay, onParents, onDuel, onLangChange });
-    };
-  }
+  bindLanguage(el, () => {
+    onLangChange?.();
+    showTitle({ onPlay, onParents, onDuel, onLangChange });
+  });
   el.querySelector('#btn-parents').onclick = onParents;
   el.querySelector('#btn-duel')?.addEventListener('click', onDuel);
 }
@@ -194,7 +201,7 @@ export function editExplorer(p, done) {
   const el = render(`${backBtn()}
     <form class="card menu-col">
       <label for="explorer-name">${t('title.wizard_name_title')}</label>
-      <input id="explorer-name" maxlength="16" autocomplete="off" value="${esc(p.name)}">
+      <input id="explorer-name" maxlength="16" autocomplete="off" value="${esc(explorerName(p))}">
       <div class="menu-row">${AVATAR_CREATURES.map(({ id, nameKey }) => `
         <button class="round-btn" type="button" data-creature="${id}" aria-label="${esc(t(nameKey))}"
           aria-pressed="${p.avatar.creature === id}">${PET_EMOJI[id]}</button>`).join('')}</div>
@@ -210,7 +217,11 @@ export function editExplorer(p, done) {
   }
   el.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
-    p.name = el.querySelector('input').value.trim() || p.name;
+    const name = el.querySelector('input').value.trim();
+    if (name && name !== explorerName(p)) {
+      p.name = name;
+      delete p.aliasNumber;
+    }
     equip(p, 'creature', creature);
     persistNow();
     done();

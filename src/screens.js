@@ -18,5 +18,4 @@ export { showBusinessDaySummary } from './screens/business-summary.js';
 export {
   showStageSongs, showStageEcho, showStageCount, showStageBeat,
 } from './screens/stage.js';
-export { showParents, showParentProfileSelect } from './screens/parents.js';
 export { showResult } from './screens/result.js';

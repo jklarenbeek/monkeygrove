@@ -1,3 +1,5 @@
+import { MA } from '../curricula.js';
+import { pairedTexts } from '../graded.js';
 import { pick } from '../items.js';
 import { at, align } from './standards.js';
 
@@ -63,8 +65,4 @@ const investigations = [
 ];
 
 // IDs are local to the course. A resumed case retains its grade and step.
-export const harbour = investigations.flatMap((questions, tier) => questions.map((item, step) => {
-  const caseIndex = Math.floor(step / 3);
-  return { ...align(item, 4 + tier), step, total: questions.length, id: 800 + tier * 10 + step,
-    difficulty: 495 + 105 * tier, caseIndex, sources: papers[caseIndex] };
-}));
+export const harbour = pairedTexts(MA, align, papers, investigations);

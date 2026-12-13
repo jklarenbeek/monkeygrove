@@ -1,10 +1,11 @@
+import { phrase } from '../i18n/text.js';
 import { jobs, domains, readBook } from '../expeditions/book.js';
 import { settings } from '../state.js';
 
 export function expeditionReport(profile) {
   const book = readBook(profile.expeditions);
   const rows = Object.values(book.rows);
-  const t = (nl, en) => settings().lang === 'nl' ? nl : en;
+  const t = (...args) => phrase(settings().lang, ...args);
   const { stars, solo } = profile.groveLand || {};
   const extra = Number.isSafeInteger(stars) && stars > 0 && Number.isSafeInteger(solo) && solo >= 0 && solo <= stars
     ? `<section class="card"><h3>${t('Brugklas', 'Secondary school')}</h3>

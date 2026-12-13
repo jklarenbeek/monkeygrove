@@ -1,3 +1,4 @@
+import { browserLanguage as detectLang, supported } from './locales.js';
 import { readAlbum } from './chorus/album.js';
 import { readLibrary } from './language/state.js';
 import { readBook } from './expeditions/book.js';
@@ -19,7 +20,6 @@ import { DEFAULT_CREATURE_ID, COMPANION_IDS } from './mesh/creatures.js';
 
 const KEY = 'monkeygrove.save';
 const VERSION = 3;
-const SUPPORTED_LANGS = new Set(['en', 'nl']);
 
 let save = null;
 let loadedRaw = null;
@@ -85,13 +85,8 @@ function freshSave() {
   };
 }
 
-function detectLang() {
-  const l = (navigator.language || 'en').toLowerCase();
-  return l.startsWith('nl') ? 'nl' : 'en';
-}
-
 function normalizeLang(lang, fallback = 'en') {
-  return SUPPORTED_LANGS.has(lang) ? lang : fallback;
+  return supported(lang) ? lang : fallback;
 }
 
 // A corrupt or unreadable save must never hand a child a blank screen. Any failure
@@ -278,6 +273,27 @@ function healSave(s) {
     if (!weatherTypes.includes(s.settings.weather)) s.settings.weather = 'auto';
     if (!phases.includes(s.settings.phase)) s.settings.phase = 'auto';
     const d = settingsDefaults();
+    const settings = s.settings;
+    const reader = settings.libraryLang ?? (settings.germanLibrary ? 'de' : '');
+    if (reader === 'ru' || reader === 'de') {
+      settings.lang = reader;
+      const profile = s.profiles.find(p => p.id === s.activeProfile);
+      if (profile) profile.lang = reader;
+    }
+    delete settings.libraryLang;
+    delete settings.germanLibrary;
+    settings.lang = normalizeLang(settings.lang, d.lang);
+    if (!supported(settings.nextLanguage)) delete settings.nextLanguage;
+    // Before the region picker, English readers kept their choice in the library.
+    for (const p of s.profiles) {
+      if (p.lang !== 'en') continue;
+      const books = p.language?.courses;
+      const course = p.language?.english || (books?.EN_NZ ? 'EN_NZ' : books?.EN_US_MA ? 'EN_US_MA' : null);
+      const region = d.lang.startsWith('en-') ? d.lang : 'en-GB';
+      p.lang = course ? (course === 'EN_US_MA' ? 'en-US' : 'en-NZ') : region;
+      if (s.activeProfile === p.id && settings.lang === 'en') settings.lang = p.lang;
+    }
+    if (settings.lang === 'en') settings.lang = d.lang.startsWith('en-') ? d.lang : 'en-GB';
     for (const k of Object.keys(d)) if (s.settings[k] === undefined) s.settings[k] = d[k];
   }
 }
@@ -343,6 +359,7 @@ export function refreshProfileCurriculum(p, today = dayString()) {
 
 export function createProfile(name, opts = {}) {
   const s = loadSave();
+  delete s.settings.nextLanguage;
   const p = freshProfile(name, { ...opts, lang: normalizeLang(opts.lang, normalizeLang(s.settings?.lang, detectLang())) });
   s.profiles.push(p);
   s.activeProfile = p.id;
@@ -356,7 +373,8 @@ export function selectProfile(id) {
   s.activeProfile = id;
   const p = s.profiles.find((profile) => profile.id === id) || null;
   if (p) {
-    p.lang = normalizeLang(p.lang, normalizeLang(s.settings?.lang, detectLang()));
+    p.lang = normalizeLang(s.settings.nextLanguage, normalizeLang(p.lang, normalizeLang(s.settings?.lang, detectLang())));
+    delete s.settings.nextLanguage;
     s.settings.lang = p.lang;
   }
   persistNow();
@@ -367,6 +385,7 @@ export function setActiveProfileLanguage(lang) {
   const s = loadSave();
   const p = s.profiles.find((profile) => profile.id === s.activeProfile) || null;
   const next = normalizeLang(lang, normalizeLang(s.settings?.lang, detectLang()));
+  delete s.settings.nextLanguage;
   s.settings.lang = next;
   if (p) p.lang = next;
   persistNow();

@@ -3,7 +3,7 @@
 // The flows live beside it: appflow.js (title/parents/settings screens),
 // checkupflow.js (Mimi's Check), story/flow.js (hub-entry ceremonies), and the
 // controllers it constructs (hub, chamber, input, avatar, rewards).
-import { setPageLanguage } from './i18n.js';
+import { setPageLanguage, prepareLocale } from './i18n.js';
 import { IslandClock } from './climate.js';
 import { World } from './world.js';
 import {
@@ -92,7 +92,9 @@ class Game {
   // ---------- boot ----------
 
   async boot() {
-    setPageLanguage(loadSave().settings.lang);
+    const save = loadSave();
+    await prepareLocale(save.settings.lang);
+    setPageLanguage(save.settings.lang);
     const known = activeProfile();
     if (known?.avatar.coat || known?.avatar.hat || known?.avatar.face || known?.avatar.back ||
         known?.groveLand?.scarf != null || known?.groveLand?.paint != null) {
@@ -108,8 +110,7 @@ class Game {
       onResetCamera: () => this.world.resetCamera(),
     });
     this.input.bind();
-    const books = settings().germanLibrary ?? (!known && /^de\b/i.test(navigator.language));
-    appflow.showTitle(this, books);
+    appflow.showTitle(this);
     // A mobile browser may only allow playback at the end of the tap.
     // Keep retrying on genuine gestures if it rejected or interrupted audio.
     const unlock = () => {

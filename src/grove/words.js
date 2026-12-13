@@ -1,8 +1,17 @@
 import { compileMessageCatalog } from './vendor/runtime.js';
+import { phrase } from '../i18n/text.js';
 
-// Only locally authored messages enter the compiler. Activities provide
-// numbers for the placeholders and select the catalogue by the game locale.
+// Compile each cue only after its language pack has been loaded. Values
+// always enter as variables so player input is never a translation key.
 export function narrator(cues) {
-  const messages = Object.fromEntries(Object.entries(cues).map(([id, lines]) => [id, compileMessageCatalog(lines)]));
-  return (id, lang, vars = {}) => (messages[id][lang] || messages[id].en)(vars);
+  const cache = new Map();
+  return (id, lang, vars = {}) => {
+    const key = lang + '/' + id;
+    if (!cache.has(key)) {
+      const { nl, en } = cues[id];
+      const text = phrase(lang, nl, en);
+      cache.set(key, compileMessageCatalog({ text }).text);
+    }
+    return cache.get(key)(vars);
+  };
 }

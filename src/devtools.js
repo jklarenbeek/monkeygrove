@@ -1,3 +1,5 @@
+import { dev } from './dev-labels.js';
+import { explorerName } from './i18n.js';
 import { createMathState, SKILLS } from './mathengine.js';
 import { BUILDS, freshIsland } from './island.js';
 import { getPack } from './curriculum/index.js';
@@ -9,13 +11,23 @@ import { voxelSvg } from './voxelsvg.js';
 import { ensureMemory, adoptAnchor } from './memory/engine.js';
 import { ANCHORS } from './memory/data.js';
 
+function preset(id, label, detail) {
+  return { id, get label() { return dev(...label); }, get detail() { return dev(...detail); } };
+}
+
 export const DEV_PRESETS = [
-  { id: 'warmup_done', label: 'Warmup done', detail: 'Intro seen, placement complete.' },
-  { id: 'bakery_unlocked', label: 'Bakery unlocked', detail: 'Enough mastery and bananas; bakery not built.' },
-  { id: 'bakery_built', label: 'Bakery built', detail: 'Business scene is playable.' },
-  { id: 'grade8_business', label: 'Grade 8 business', detail: 'Bakery built with advanced curriculum modes.' },
-  { id: 'festival_complete', label: 'Festival complete', detail: 'All builds and all mastery complete.' },
-  { id: 'memory_grove', label: 'Memory Grove ready', detail: 'Groep 6+, gems lit, Grove on, anchors adopted, walks unlocked (docs/06).' },
+  preset('warmup_done', ['Opwarming klaar', 'Warmup done', 'Aufwärmen fertig', 'Разминка пройдена'],
+    ['Intro bekeken en niveau bepaald.', 'Intro seen, placement complete.', 'Einführung und Einstufung abgeschlossen.', 'Вступление просмотрено, уровень выбран.']),
+  preset('bakery_unlocked', ['Bakkerij vrij', 'Bakery unlocked', 'Bäckerei freigeschaltet', 'Пекарня доступна'],
+    ['Genoeg bananen en kennis om te bouwen.', 'Enough bananas and mastery to build.', 'Genug Bananen und Können zum Bauen.', 'Хватит бананов и знаний для постройки.']),
+  preset('bakery_built', ['Bakkerij gebouwd', 'Bakery built', 'Bäckerei gebaut', 'Пекарня построена'],
+    ['De winkel is speelbaar.', 'Business scene is playable.', 'Der Laden ist spielbereit.', 'В магазине уже можно играть.']),
+  preset('grade8_business', ['Winkel in groep 8', 'Grade 8 business', 'Laden in Gruppe 8', 'Магазин в группе 8'],
+    ['Bakkerij met moeilijkere opgaven.', 'Bakery with advanced tasks.', 'Bäckerei mit schwierigeren Aufgaben.', 'Пекарня со сложными заданиями.']),
+  preset('festival_complete', ['Feest voltooid', 'Festival complete', 'Fest abgeschlossen', 'Праздник завершён'],
+    ['Alles gebouwd en geleerd.', 'All buildings and skills complete.', 'Alles gebaut und gelernt.', 'Всё построено и изучено.']),
+  preset('memory_grove', ['Geheugenbos klaar', 'Memory Grove ready', 'Merkhain bereit', 'Роща памяти готова'],
+    ['Vanaf groep 6, met edelstenen, ankers en wandelingen.', 'Group 6 or higher, with gems, anchors and walks.', 'Ab Gruppe 6 mit Edelsteinen, Ankern und Wegen.', 'С группы 6, с самоцветами, опорами и прогулками.']),
 ];
 
 function esc(s) {
@@ -64,18 +76,18 @@ function manualControlsHtml(summary) {
   const buildCount = Number(summary.buildCount || 0);
   return `
     <form id="settings-manual-devtools" class="mg-devtools-manual">
-      <label>Bananas
+      <label>${dev('Bananen', 'Bananas', 'Bananen', 'Бананы')}
         <input id="dev-bananas" type="number" min="0" step="1" value="${esc(summary.bananas || 0)}">
       </label>
-      <label>Stage
+      <label>${dev('Niveau', 'Stage', 'Stufe', 'Уровень')}
         <select id="dev-stage">
           ${pack.stages.map((s) => `<option value="${esc(s.id)}" ${s.id === stage ? 'selected' : ''}>${esc(s.id)}</option>`).join('')}
         </select>
       </label>
-      <label>Builds
+      <label>${dev('Gebouwen', 'Builds', 'Gebäude', 'Здания')}
         <select id="dev-build-count">
           ${Array.from({ length: BUILDS.length + 1 }, (_, n) => {
-            const label = n === 0 ? `0/${BUILDS.length} none` : `${n}/${BUILDS.length} ${BUILDS[n - 1].id}`;
+            const label = n === 0 ? `0/${BUILDS.length} —` : `${n}/${BUILDS.length} ${BUILDS[n - 1].id}`;
             return `<option value="${n}" ${n === buildCount ? 'selected' : ''}>${esc(label)}</option>`;
           }).join('')}
         </select>
@@ -85,7 +97,7 @@ function manualControlsHtml(summary) {
           <input id="dev-${esc(world)}" type="number" min="0" max="100" step="1" value="${esc(pctValue(summary, world))}">
         </label>
       `).join('')}
-      <button class="btn green" id="dev-apply-manual" type="submit">Apply manual state</button>
+      <button class="btn green" id="dev-apply-manual" type="submit">${dev('Instellingen toepassen', 'Apply manual state', 'Einstellungen anwenden', 'Применить настройки')}</button>
     </form>`;
 }
 
@@ -94,7 +106,7 @@ function manualControlsHtml(summary) {
 // can be eyeballed straight from the dev-tools panel. The renderer now lives in
 // the shared, dependency-free ../voxelsvg.js so the line-draw ceremony reuses it.
 function modelCard(model, label, sub) {
-  const art = voxelSvg(model) || '<span style="font-size:11px;color:#b00">empty</span>';
+  const art = voxelSvg(model) || '<span style="font-size:11px;color:#b00">—</span>';
   return `<figure class="mg-dev-model">
     <div class="mg-dev-stage">${art}</div>
     <figcaption>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</figcaption>
@@ -112,8 +124,8 @@ function modelGalleryHtml() {
     <div class="mg-dev-creature">
       <div class="mg-dev-creature-h">${esc(c.id)}${c.isDefault ? ' ★' : ''}${c.companion ? ' 💛' : ''}</div>
       <div class="mg-dev-pair">
-        ${modelCard(c.small, 'small', dims(c.small))}
-        ${modelCard(c.full, 'full', dims(c.full))}
+        ${modelCard(c.small, dev('klein', 'small', 'klein', 'малый'), dims(c.small))}
+        ${modelCard(c.full, dev('groot', 'full', 'groß', 'большой'), dims(c.full))}
       </div>
     </div>`).join('');
   const grid = (cards) => `<div class="mg-dev-grid">${cards}</div>`;
@@ -124,29 +136,30 @@ function modelGalleryHtml() {
   const ambient = Object.entries(AMBIENT).map(([k, m]) => modelCard(m, k, dims(m))).join('');
   return `
     <div class="mg-dev-gallery">
-      <h4>Creature roster — small ↔ full (${CREATURES.length})</h4>
+      <h4>${dev('Dieren, klein ↔ groot', 'Creatures, small ↔ full', 'Tiere, klein ↔ groß', 'Звери, маленькие ↔ большие')} (${CREATURES.length})</h4>
       <div class="mg-dev-creatures">${creatures}</div>
-      <details><summary>Story NPCs — crab &amp; Crab King (not avatars/pets)</summary>${grid(npcs)}</details>
-      <details><summary>Hats (${HATS.length})</summary>${grid(hats)}</details>
-      <details><summary>Props (${Object.keys(PROPS).length})</summary>${grid(props)}</details>
-      <details><summary>Ambient critters (${Object.keys(AMBIENT).length})</summary>${grid(ambient)}</details>
+      <details><summary>${dev('Verhaalfiguren', 'Story characters', 'Figuren der Geschichte', 'Персонажи истории')}</summary>${grid(npcs)}</details>
+      <details><summary>${dev('Hoeden', 'Hats', 'Hüte', 'Головные уборы')} (${HATS.length})</summary>${grid(hats)}</details>
+      <details><summary>${dev('Voorwerpen', 'Props', 'Gegenstände', 'Предметы')} (${Object.keys(PROPS).length})</summary>${grid(props)}</details>
+      <details><summary>${dev('Dieren in de omgeving', 'Ambient critters', 'Tiere der Umgebung', 'Окружающие животные')} (${Object.keys(AMBIENT).length})</summary>${grid(ambient)}</details>
     </div>`;
 }
 
 export function renderDevTools({ summary, presets = DEV_PRESETS, open = false } = {}) {
-  const toggleHtml = `<button class="btn soft" id="settings-extra-toggle">${open ? 'Hide developer tools' : 'Developer tools'}</button>`;
+  const heading = dev('Ontwikkelhulpmiddelen', 'Developer tools', 'Entwicklerwerkzeuge', 'Для разработчиков');
+  const toggleHtml = `<button class="btn soft" id="settings-extra-toggle">${open ? dev('Hulpmiddelen verbergen', 'Hide developer tools', 'Werkzeuge ausblenden', 'Скрыть инструменты') : heading}</button>`;
   const panelHtml = !open ? '' : `
     ${STYLE}
     <div class="card mg-devtools-panel">
-      <h3>Developer tools</h3>
+      <h3>${heading}</h3>
       ${summary ? `
         <div class="mg-devtools-summary">
-          <span>Name: ${esc(summary.name)}</span>
-          <span>Bananas: ${esc(summary.bananas)}</span>
-          <span>Stage: ${esc(summary.stage)}</span>
-          <span>Warmup: ${esc(summary.warmup)}</span>
-          <span>Builds: ${esc(summary.builds)}</span>
-          <span>Business: ${esc(summary.business)}</span>
+          <span>${dev('Naam', 'Name', 'Name', 'Имя')}: ${esc(summary.name)}</span>
+          <span>${dev('Bananen', 'Bananas', 'Bananen', 'Бананы')}: ${esc(summary.bananas)}</span>
+          <span>${dev('Niveau', 'Stage', 'Stufe', 'Уровень')}: ${esc(summary.stage)}</span>
+          <span>${dev('Opwarming', 'Warmup', 'Aufwärmen', 'Разминка')}: ${summary.warmup === 'done' ? '✓' : '…'}</span>
+          <span>${dev('Gebouwen', 'Builds', 'Gebäude', 'Здания')}: ${esc(summary.builds)}</span>
+          <span>${dev('Winkel', 'Business', 'Laden', 'Магазин')}: ${summary.business === 'open' ? '✓' : '—'}</span>
         </div>
         <div class="mg-devtools-worlds">
           ${Object.entries(summary.worlds || {}).map(([world, pct]) => `<span>${esc(world)} ${esc(pct)}</span>`).join('')}
@@ -161,12 +174,12 @@ export function renderDevTools({ summary, presets = DEV_PRESETS, open = false } 
           </button>
         `).join('')}
       </div>
-      <div class="mg-dev-note" style="margin-top:12px">The Graphics dev panel (live light/water sliders + perf overlay) no longer opens on boot — open it here when you need it.</div>
-      <button class="btn soft" id="settings-gfxdev-toggle">🎨 Graphics dev panel</button>
+      <div class="mg-dev-note" style="margin-top:12px">${dev('Pas licht en water aan en meet de prestaties.', 'Adjust light and water and measure performance.', 'Licht und Wasser anpassen und Leistung messen.', 'Настройте свет и воду, проверьте быстродействие.')}</div>
+      <button class="btn soft" id="settings-gfxdev-toggle">🎨 ${dev('Beeldinstellingen', 'Graphics dev panel', 'Grafikwerkzeuge', 'Настройки графики')}</button>
     </div>
     <div class="card mg-devtools-panel">
-      <h3>Model viewer</h3>
-      <div class="mg-dev-note">Every voxel model as a front-lit isometric SVG — no need to leave settings. ★ default avatar · 💛 companion.</div>
+      <h3>${dev('Modellen', 'Model viewer', 'Modelle', 'Модели')}</h3>
+      <div class="mg-dev-note">${dev('★ standaardfiguur · 💛 maatje', '★ default avatar · 💛 companion', '★ Standardfigur · 💛 Begleiter', '★ игрок · 💛 спутник')}</div>
       ${modelGalleryHtml()}
     </div>`;
   return { toggleHtml, panelHtml };
@@ -389,7 +402,7 @@ export function applyManualDevState(profile, values = {}) {
 
   if (profile.island?.built?.includes('bakery')) stockBusiness(profile);
   profile.flags.festivalDone = profile.island?.built?.includes('plaza') || false;
-  return { id: 'manual', label: 'Manual state' };
+  return { id: 'manual', label: dev('Instellingen toegepast', 'Manual state', 'Einstellungen übernommen', 'Настройки применены') };
 }
 
 export function describeDevState(profile, report) {
@@ -399,7 +412,7 @@ export function describeDevState(profile, report) {
   const worlds = Object.fromEntries(Object.entries(worldValues)
     .map(([world, pct]) => [world, `${pct}%`]));
   return {
-    name: profile.name || 'Explorer',
+    name: explorerName(profile) || '—',
     bananas: profile.bananas || 0,
     packId: profile.curriculum?.packId || 'NL_PO',
     stage: profile.curriculum?.confirmedStage || profile.curriculum?.estimatedStage || 'unknown',

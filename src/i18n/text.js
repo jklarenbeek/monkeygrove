@@ -1,0 +1,42 @@
+import { en, nl, de, ru } from './tables.js';
+import { baseLanguage } from '../locales.js';
+
+const tables = { en, nl, de, ru };
+
+// Only apply spelling differences to authored UI text, before filling slots.
+// School work in the two English language courses has its own vocabulary.
+const uk = { gray: 'grey', color: 'colour', colors: 'colours', math: 'maths' };
+const us = { harbour: 'harbor', mum: 'mom', millimetres: 'millimeters', colour: 'color', colours: 'colors', coloured: 'colored', neighbour: 'neighbor', neighbours: 'neighbors',
+  favourite: 'favorite', favourites: 'favorites', centre: 'center', metres: 'meters', metre: 'meter',
+  litres: 'liters', litre: 'liter', centimetres: 'centimeters', millilitres: 'milliliters',
+  kilometres: 'kilometers', practise: 'practice', practising: 'practicing', practised: 'practiced',
+  maths: 'math', cosy: 'cozy', organised: 'organized', grey: 'gray', travelling: 'traveling', travelled: 'traveled' };
+const regional = (text, lang) => !lang?.startsWith('en-') ? text : text.replace(/\b[a-z]+\b/gi, word => {
+  const match = (lang === 'en-US' ? us : uk)[word.toLowerCase()];
+  if (!match || typeof match !== 'string') return word;
+  return word[0] === word[0].toLowerCase() ? match : match[0].toUpperCase() + match.slice(1);
+});
+
+export function message(lang, key) {
+  const table = tables[baseLanguage(lang)] || en;
+  return regional(table[key] ?? key, lang);
+}
+
+// Activity pairs use the English source as a stable message identifier.
+// Named slots are compiled by JarenJS. Numeric slots belong to procedural tasks.
+export function phrase(lang, dutch, english, ...slots) {
+  if (lang === 'nl') return dutch;
+  if (Array.isArray(english)) return english.map((word, i) => phrase(lang, dutch[i], word));
+  if (typeof english !== 'string') return english;
+  if (english === '.' && dutch === ',' && !lang?.startsWith('en')) return ',';
+  let text = english;
+  if (lang === 'de' || lang === 'ru') {
+    text = tables[lang].activities[english];
+    if (text == null) {
+      if (!/[a-zA-Z]/.test(english)) return english;
+      throw new Error('Untranslated activity ' + lang + ' · ' + english);
+    }
+  }
+  text = regional(text, lang);
+  return slots.length ? text.replace(/\{(\d+)\}/g, (_, i) => slots[i]) : text;
+}

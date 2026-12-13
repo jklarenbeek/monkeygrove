@@ -1,3 +1,4 @@
+import { settings } from '../state.js';
 import { say as s } from '../atlas/paper.js';
 import { length } from './games.js';
 import { icons, names, instruments, lock } from './story.js';
@@ -5,7 +6,7 @@ import { icons, names, instruments, lock } from './story.js';
 export function button(key, text, cls = '', extra = '') {
   return `<button type="button" class="${cls}" data-song-act="${key}" ${extra}>${text}</button>`;
 }
-const solfege = ['do', 're', 'mi', 'sol', 'la'];
+const note = v => (settings().lang === 'ru' ? ['до', 'ре', 'ми', 'соль', 'ля'] : ['do', 're', 'mi', 'sol', 'la'])[v];
 const slot = (i, label, cls = '') => `<span class="${cls}" data-tick="${i}">${label}</span>`;
 const num = n => ['0', '½', '1', '1½', '2', '2½', '3', '3½', '4'][n];
 const choice = (q, v, label) => button('key-' + v, label, '', `aria-pressed="${q.input.includes(v)}"`);
@@ -74,7 +75,7 @@ export function controls(q) {
       return `<div class="mc-keys">${q.options.map(n => choice(q, n, n)).join('')}</div>`;
     case 6:
       return `<div class="mc-grid mc-song">${a.map((v, i) => button('key-' + i,
-        `<small>${i + 1}</small><b>${v < 0 ? s('Rust', 'Rest') : solfege[v]}</b>`, 'mc-n' + v, `data-tick="${i}"
-        aria-label="${s('Plek', 'Slot')} ${i + 1}, ${v < 0 ? s('rust', 'rest') : solfege[v]}"`)).join('')}</div>`;
+        `<small>${i + 1}</small><b>${v < 0 ? s('Rust', 'Rest') : note(v)}</b>`, 'mc-n' + v, `data-tick="${i}"
+        aria-label="${s('Plek', 'Slot')} ${i + 1}, ${v < 0 ? s('rust', 'rest') : note(v)}"`)).join('')}</div>`;
   }
 }

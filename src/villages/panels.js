@@ -1,5 +1,5 @@
 import { shopPanel, shopModes } from './shops.js';
-import { t } from '../i18n.js';
+import { t, character, quantity } from '../i18n.js';
 import { esc } from '../screens/core.js';
 import { activities, allFound, countAt, stopIndex, gifts, villages, yard } from './atlas.js';
 import { sentences } from './reading.js';
@@ -47,7 +47,7 @@ function prompt(v, words, face = v.town?.face) {
     const question = v.quiz.index === 0 && (v.missed || v.help);
     const active = v.sentence < 0 && question ? parts.length - 1 : v.sentence;
     const word = v.guide?.selection === 1 && v.quiz.index === 0 && v.sentence < 0
-      ? v.say(v.quiz.id + 'Word').match(/“([^”]+)”/)?.[1] : '';
+      ? v.say(v.quiz.id + 'Word').match(/[“„«]([^”»“]+)[”»“]/)?.[1] : '';
     const at = word ? words.toLowerCase().lastIndexOf(word.toLowerCase()) : -1;
     if (at >= 0) line = esc(words.slice(0, at)) + '<mark>' + esc(words.slice(at, at + word.length))
       + '</mark>' + esc(words.slice(at + word.length));
@@ -123,7 +123,7 @@ function garden(v) {
   const action = plot.water === 3 ? 'give' : 'water';
   const tend = plot.water === 4 ? '' : iconButton('water', action === 'water' ? '💧' : '🎁', say(action));
   return {
-    top: nav(v, say('garden')) + prompt(v, say(title, { who: ['Tuk', 'Pip', 'Olli'][villages.indexOf(town)] })),
+    top: nav(v, say('garden')) + prompt(v, say(title, { who: character(['Tuk', 'Pip', 'Olli'][villages.indexOf(town)]) })),
     actions: iconButton('roof', '🎨', say('roof')) + iconButton('seed', '🌱', say('seed')) + tend,
   };
 }
@@ -171,8 +171,8 @@ function flowers(v) {
   const dot = more ? pip + '<i class="v-extra"></i>'.repeat(b)
     : '<i></i>'.repeat(b) + `<strong class="v-gap" style="grid-column:span ${a - b}">?</strong>`;
   return `<div class="v-bars v-flowers" role="img" aria-label="${esc(label)}" style="--count:${more ? a + b : a}">
-    <div><span>Pip ${a}</span><div class="v-bunch">${pip}</div></div>
-    <div><span>Dot ${more ? '?' : b}</span><div class="v-bunch">${dot}</div></div></div>`;
+    <div><span>${character('Pip')} ${a}</span><div class="v-bunch">${pip}</div></div>
+    <div><span>${character('Dot')} ${more ? '?' : b}</span><div class="v-bunch">${dot}</div></div></div>`;
 }
 
 function diagram(v) {
@@ -238,7 +238,7 @@ function gamePanel(v) {
     const total = weight(b);
     cue = say('scales', { n: b.goal });
     note = say(total > b.goal ? 'heavy' : 'light', { n: Math.abs(total - b.goal) });
-    world = [total, b.goal].map((n, i) => `<span class="v-tag" style="--dx:${i ? 2.81 : -2.81}">${n} kg</span>`).join('');
+    world = [total, b.goal].map((n, i) => `<span class="v-tag" style="--dx:${i ? 2.81 : -2.81}">${n} ${quantity('kg')}</span>`).join('');
     actions = b.weights.map((n, i) => {
       const placed = !!(b.selected & (1 << i));
       const label = say(placed ? 'takeBasket' : 'addBasket', { n });
@@ -315,7 +315,7 @@ function signal(v) {
     note = say('tideNow', { time: timeText(b.now) });
     world = clockFace(b.now, note);
     actions = ['+1 h', '−1 h', '+' + b.step, '−' + b.step].map((s, i) =>
-      pick(i, i < 2 ? s : s + ' min', s + (i < 2 ? '' : '′'))).join('');
+      pick(i, i < 2 ? s : s + quantity(' min'), s + (i < 2 ? '' : '′'))).join('');
   } else if (b.id === 'beam') {
     cue = say('beamSet', { n: b.n, d: b.d, total: b.size });
     note = say('beamNow', { n: lit(b), total: b.size });

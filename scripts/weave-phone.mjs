@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart } from './phone.mjs';
 
 // No developer hooks. Repeat the same taps on the installed public game.
 await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) => {
@@ -85,7 +85,7 @@ await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) 
   assert.equal(home.bananas, start + 5);
   await size(568,320);
   await page.reload();
-  await tap('.attract-menu [data-lang=en]');
+  await chooseLanguage(page, 'en-GB');
   await steps('attract-start','btn-atlas','coast','hx-designs');
   await shot('english');
   await fits(page);

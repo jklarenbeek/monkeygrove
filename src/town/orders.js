@@ -1,3 +1,4 @@
+import { character } from '../i18n.js';
 import { invitation } from './outings.js';
 import { activeProfile, persistNow } from '../state.js';
 import { say as s, button as btn, choices, sheet, tip } from '../atlas/paper.js';
@@ -14,7 +15,7 @@ import { chooseDistrict, contract, earned, settle, working, pier } from './life.
 
 const done = (p, d, who) => !!(earned(p, d.index) & (1 << who));
 const village = who => t('village.' + villages[who].id);
-const friend = who => villages[who].face + ' ' + partners[who];
+const friend = who => villages[who].face + ' ' + character(partners[who]);
 const project = who => [
   s('bushalte', 'bus stop'), s('bloemenkraam', 'flower stall'), s('ijskar', 'ice cart'),
 ][who];
@@ -37,9 +38,9 @@ function hint(d, who) {
 function task(d, who, young) {
   const { count, unit, cost, total, profit } = contract(d, who);
   const items = [s('buskaartjes', 'bus tickets'), s('bossen bloemen', 'bunches of flowers'), s('ijsjes', 'ice creams')][who];
-  const sale = s(`We verkopen ${count} ${items} voor ${unit} bananen per stuk.`, `We sell ${count} ${items} for ${unit} bananas each.`);
+  const sale = s(`We verkopen ${count} ${items} voor ${unit} bananen per stuk.`, 'We sell {0} {1} for {2} bananas each.', count, items, unit);
   const share = s(`Ik krijg er ${cost} voor mijn ${project(who)}. Hoeveel krijg jij?`,
-    `I get ${cost} for my ${project(who)}. How many do you get?`);
+    'I get {0} for my {1}. How many do you get?', cost, project(who));
   const countable = '<div class="at-split">' + '🍌'.repeat(profit) + '<del>' + '🍌'.repeat(cost) + '</del></div>';
   return `<p>${young ? s('Samen verdienen we ', 'Together we earn ') + total + s(' bananen.', ' bananas.') : sale}</p>
     <p>${share}</p>${young ? countable : ''}${choices(profit, who + d.index)}`;
@@ -109,7 +110,7 @@ function intro(g, i) {
   if (id === 'fountain') return s('Een extra emmer per keer aan de kust. De boot kan er 4 mee.',
     'One extra bucket at the coast. The boat carries up to 4.');
   if (id === 'shop') return s('IJsjes verkocht', 'Ice creams sold') + ' · ' + (info.sales.get(i) || 0) + '/2';
-  const names = g.place.residents.flatMap((v, j) => v.away && v.stop?.i === i ? [partners[j]] : []);
+  const names = g.place.residents.flatMap((v, j) => v.away && v.stop?.i === i ? [character(partners[j])] : []);
   return effect(id, info) + (names.length ? ' ' + s('Op bezoek', 'Visiting') + ' · ' + names.join(', ') : '');
 }
 
@@ -171,7 +172,7 @@ export function orders(g, { who, i, paid } = {}) {
 export function townPrompt(mark, d) {
   if (mark.kind === 'bus') return { icon: '🚌', label: s('Bushalte', 'Bus stop') };
   if (mark.kind === 'orders') return { icon: '✉️', label: s('Buren', 'Neighbours') };
-  if (mark.kind === 'partner') return { icon: '💬', label: partners[mark.who] };
+  if (mark.kind === 'partner') return { icon: '💬', label: character(partners[mark.who]) };
   if (mark.kind === 'premises') return { icon: '🔎', label: label(d.tiles[mark.i].id) };
 }
 

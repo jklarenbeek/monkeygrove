@@ -76,7 +76,7 @@ export function showStageEcho({ round, onNote, onSubmit, onClose }) {
     </div>
     <div class="stage-pads">
       ${ECHO_PADS.map((pad) => `
-        <button class="stage-pad" data-pad="${pad.id}" style="--pad:${pad.color}" aria-label="pad ${pad.id + 1}">
+        <button class="stage-pad" data-pad="${pad.id}" style="--pad:${pad.color}" aria-label="${t('stage.pad', { n: pad.id + 1 })}">
           <span class="stage-pad-label">${pad.id + 1}</span>
         </button>`).join('')}
     </div>

@@ -1,11 +1,11 @@
 // Settings overlay: language, sfx/music, comfort + accessibility toggles, switch
 // player, and the optional DEV tools panel (HTML + handlers injected by the caller).
 import { render, backBtn } from './core.js';
-import { t, setLang } from '../i18n.js';
-import { languageButton } from '../langFlags.js';
+import { t } from '../i18n.js';
+import { languagePicker, bindLanguage } from '../langFlags.js';
 import { applyComfortSettings, reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
-import { settings, persist, persistNow, setActiveProfileLanguage } from '../state.js';
+import { settings, persist, persistNow } from '../state.js';
 import { seasons, phases, islandTime, weatherTypes, forecast } from '../seasons.js';
 import { GRAPHICS_SETTINGS, refreshGfx } from '../gfx.js';
 
@@ -28,10 +28,7 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
       <div class="menu-col">
         <div class="menu-row" style="align-items:center">
           <span style="font-weight:800">${t('settings.lang')}</span>
-          <div class="lang-toggle">
-            ${languageButton('en', s.lang)}
-            ${languageButton('nl', s.lang)}
-          </div>
+          ${languagePicker(true)}
         </div>
         <div class="sky-pickers">${skyPicker(s, 'season', seasons)}${skyPicker(s, 'phase', phases)}${skyPicker(s, 'weather', weatherTypes)}</div>
         <div class="menu-row">
@@ -73,11 +70,11 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
     };
   }
   el.querySelector('#scr-back').addEventListener('click', onClose);
-  for (const b of el.querySelectorAll('[data-lang]')) {
-    b.addEventListener('click', () => {
-      setLang(b.dataset.lang); setActiveProfileLanguage(b.dataset.lang); persistNow(); onLangChange?.(); showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-    });
-  }
+  bindLanguage(el, () => {
+    onLangChange?.();
+    if (devTools) return devTools.onToggle(devTools.open);
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
+  }, onEdit !== undefined);
   el.querySelector('#tg-sfx').addEventListener('click', () => {
     s.sfx = !s.sfx; audio.setSfx(s.sfx); persist();
     showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });

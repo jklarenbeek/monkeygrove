@@ -2,6 +2,8 @@ import { en as pizza } from './pizza.js';
 import { en as sharingCues } from './sharing.js';
 // English (en) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const en = {
+  'ui.library': 'Storybooks',
+  'ui.load_language': 'Could not open this language. Please try again.',
   // title & menus
   'title.tagline': 'Bring the numbers home!',
   'attract.tagline': 'The Crab King stole the numbers. Wake the island!',
@@ -67,7 +69,7 @@ export const en = {
   'start.alias': 'Explorer {n}',
   'start.continue': 'Continue · {name}',
   'start.save': 'Save',
-  'start.edit': 'Change explorer',
+  'start.edit': 'Edit explorer',
   'start.story': 'Watch the story',
   'start.helped': 'with help',
   'start.alone': 'without opening Help',
@@ -273,6 +275,7 @@ export const en = {
   'stage.story': 'The seventh voice',
   'stage.songs': 'Choose a song',
   'stage.play': 'Play',
+  'stage.pad': 'Pad {n}',
   'stage.locked': 'Unlocks in {grade}',
   'stage.done': 'Done',
   'stage.listen': 'Listen 🎧',
@@ -709,14 +712,10 @@ export const en = {
   'sky.season': 'Season',
   'sky.phase': 'Light',
   'sky.auto': 'Now',
-  'sky.spring': '🌸 Spring',
-  'sky.summer': '🌻 Summer',
-  'sky.autumn': '🍁 Autumn',
-  'sky.winter': '❄️ Winter',
+  'sky.spring': '🌸 Spring', 'sky.summer': '🌻 Summer',
+  'sky.autumn': '🍁 Autumn', 'sky.winter': '❄️ Winter',
   'sky.dawn': '🌅 Dawn',
-  'sky.day': '☀️ Day',
-  'sky.dusk': '🌇 Dusk',
-  'sky.night': '🌙 Night',
+  'sky.day': '☀️ Day', 'sky.dusk': '🌇 Dusk', 'sky.night': '🌙 Night',
   'settings.graphics': 'Graphics',
   'settings.graphics_auto': 'Auto',
   'settings.graphics_low': 'Low',

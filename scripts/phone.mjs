@@ -1,3 +1,4 @@
+import { documentLanguage } from '../src/locales.js';
 // Use a clean Chrome profile and real touchscreen events. Run after npm run build
 // with --offline to test the production service worker without the DEV hook.
 import assert from 'node:assert/strict';
@@ -117,4 +118,12 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
     await browser?.close();
     await server?.close();
   }
+}
+
+export async function chooseLanguage(page, lang) {
+  await page.locator('.language-picker').tap();
+  const dialog = page.locator('dialog.language-dialog[open]');
+  await dialog.locator(`[data-lang="${lang}"]`).tap();
+  await dialog.waitFor({ state: 'detached' });
+  await page.locator(`html[lang="${documentLanguage(lang)}"]`).waitFor({ state: 'attached' });
 }

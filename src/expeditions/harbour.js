@@ -6,9 +6,9 @@ export function hotel({ g, s, t, n, pick, goal, plan, step, why, play }) {
     const early = available >= trip + walk;
     return play('measure', [
       t(`Inchecken kan tot ${s ? '18:00' : '16:30'}. Van de haven is het ${walk} minuten lopen.`,
-        `Check-in closes at ${s ? '18:00' : '16:30'}. It takes ${walk} minutes to walk from the port.`),
+        'Check-in closes at {0}. It takes {1} minutes to walk from the port.', s ? '18:00' : '16:30', walk),
       t(`De boot vertrekt om 15:${start}. De reis duurt ${trip} minuten.`,
-        `The boat leaves at 15:${start}. The trip takes ${trip} minutes.`),
+        'The boat leaves at 15:{0}. The trip takes {1} minutes.', start, trip),
     ], t('Hoeveel minuten te vroeg of te laat is Dot?', 'How many minutes early or late is Dot?'), [
       goal(t('Verschil met sluitingstijd', 'Gap to closing time'), t('Reistijd op de boot', 'Time on the boat')),
       plan(t('Tijd tot 16:00', 'Time until 16:00'), `60 − ${start}`, `100 − ${start}`, t('Een uur heeft 60 minuten.', 'An hour has 60 minutes.')),
@@ -27,8 +27,8 @@ export function hotel({ g, s, t, n, pick, goal, plan, step, why, play }) {
     const values = [base - x, base + x, base + x + 2], free = total - values[1], need = base - 3;
     const fits = free >= need;
     return play('data', [
-      t(`Het hotel heeft ${total} kamers. De tabel toont bezette kamers.`, `The hotel has ${total} rooms. The table shows occupied rooms.`),
-      t(`Op dinsdag wil een koor nog ${need} kamers boeken.`, `On Tuesday a choir wants another ${need} rooms.`),
+      t(`Het hotel heeft ${total} kamers. De tabel toont bezette kamers.`, 'The hotel has {0} rooms. The table shows occupied rooms.', total),
+      t(`Op dinsdag wil een koor nog ${need} kamers boeken.`, 'On Tuesday a choir wants another {0} rooms.', need),
     ], t('Past het koor? Hoeveel kamers zijn er dan gevraagd?', 'Can the choir fit? How many rooms would be requested?'), [
       goal(t('Bezet na de boeking', 'Bookings after the request'), t('Vrij op woensdag', 'Free on Wednesday')),
       plan(t('Vrij op dinsdag', 'Free on Tuesday'), `${total} − ${values[1]}`, `${total} − ${values[2]}`, t('Lees de middelste dag.', 'Read the middle day.')),
@@ -42,8 +42,8 @@ export function hotel({ g, s, t, n, pick, goal, plan, step, why, play }) {
   const target = 17 + x, required = 4 * target - (48 + 3 * x);
   const capacity = s ? 25 : 30;
   return play('data', [
-    t(`Elke nacht zijn er ${capacity} kamers. De tabel toont de bezetting.`, `There are ${capacity} rooms each night. The table shows bookings.`),
-    t(`Pip wil over vier nachten gemiddeld ${target} kamers per nacht verhuren.`, `Pip wants to rent an average of ${target} rooms per night over four nights.`),
+    t(`Elke nacht zijn er ${capacity} kamers. De tabel toont de bezetting.`, 'There are {0} rooms each night. The table shows bookings.', capacity),
+    t(`Pip wil over vier nachten gemiddeld ${target} kamers per nacht verhuren.`, 'Pip wants to rent an average of {0} rooms per night over four nights.', target),
   ], t('Hoeveel zijn er donderdag nodig? Lukt dat?', 'How many are needed on Thursday? Is it possible?'), [
     goal(t('Ontbrekende vierde nacht', 'Missing fourth night'), t('Alleen het gemiddelde', 'Just the average')),
     plan(t('Doel voor vier nachten', 'Four-night target'), `4 × ${target}`, `3 × ${target}`, t('Donderdag telt ook mee.', 'Include Thursday.')),
@@ -52,7 +52,7 @@ export function hotel({ g, s, t, n, pick, goal, plan, step, why, play }) {
     ...(s ? [step(t('Hoogst haalbare gemiddelde', 'Highest possible average'), `(${48 + 3 * x} + 25) ÷ 4`, (73 + 3 * x) / 4, rooms, t('Vul alle kamers op donderdag.', 'Fill every room on Thursday.'))] : []),
     why(t('Kan Pip het doel halen?', 'Can Pip reach the target?'), required <= capacity ? t('Ja, het past.', 'Yes, it fits.') : t('Nee, te weinig kamers.', 'No, too few rooms.'),
       required <= capacity ? t('Nee, te weinig kamers.', 'No, too few rooms.') : t('Ja, het past.', 'Yes, it fits.'), t('Kijk naar het aantal kamers per nacht.', 'Check the nightly capacity.')),
-  ], t(`Pip plant de schoonmaak voor ${n(Math.min(required, capacity))} kamers.`, `Pip schedules cleaning for ${Math.min(required, capacity)} rooms.`),
+  ], t(`Pip plant de schoonmaak voor ${n(Math.min(required, capacity))} kamers.`, 'Pip schedules cleaning for {0} rooms.', Math.min(required, capacity)),
   { type: 'table', labels, values, unit: rooms });
 }
 
@@ -61,8 +61,8 @@ export function weather({ g, s, t, n, pick, goal, plan, step, why, play }) {
   if (g === 7) {
     const low = -(x + (s ? 0.5 : 0)), high = x + (s ? 2.75 : 3), fall = s ? 4.25 : 4;
     return play('number', [
-      t(`Om 6 uur is het ${n(low)} °C. Om 12 uur is het ${n(high)} °C.`, `At 6 am it is ${n(low)} °C. At noon it is ${n(high)} °C.`),
-      t(`Daarna daalt de temperatuur ${n(fall)} graden.`, `It then drops ${n(fall)} degrees.`),
+      t(`Om 6 uur is het ${n(low)} °C. Om 12 uur is het ${n(high)} °C.`, 'At 6 am it is {0} °C. At noon it is {1} °C.', n(low), n(high)),
+      t(`Daarna daalt de temperatuur ${n(fall)} graden.`, 'It then drops {0} degrees.', n(fall)),
     ], t('Hoeveel warmer is het nu dan om 6 uur?', 'How much warmer is it now than at 6 am?'), [
       goal(t('Toename sinds 6 uur', 'Increase since 6 am'), t('Temperatuur nu', 'Temperature now')),
       plan(t('Van onder nul tot boven nul', 'From below zero to above'), `${n(-low)} + ${n(high)}`, `${n(high)} − ${n(-low)}`, t('Ga eerst naar nul. Ga dan verder omhoog.', 'Go to zero first, then continue up.')),
@@ -88,7 +88,7 @@ export function weather({ g, s, t, n, pick, goal, plan, step, why, play }) {
         sum > 20 ? t('Nee, hoogstens 20.', 'No, at most 20.') : t('Ja, meer dan 20.', 'Yes, over 20.'), t('Vergelijk met 20 mm.', 'Compare with 20 mm.')),
   ], t('Het weerbericht kan de lucht in!', 'The forecast is on air!'), { type: 'bars', labels: day, values, unit: 'mm' });
   return play('data', [
-    t(`Over vier dagen viel gemiddeld ${target} mm per dag. Eén balk ontbreekt.`, `Average rain was ${target} mm per day for four days. One bar is missing.`),
+    t(`Over vier dagen viel gemiddeld ${target} mm per dag. Eén balk ontbreekt.`, 'Average rain was {0} mm per day for four days. One bar is missing.', target),
     s ? t('Per mm valt 1 liter op elke m² van een dak van 12 m².', 'Each mm gives 1 litre per m² on a 12 m² roof.') : t('De vierde dag is donderdag.', 'The fourth day is Thursday.'),
   ], s ? t('Hoeveel liter viel er donderdag op het dak?', 'How many litres fell on the roof on Thursday?') : t('Hoe hoog moet de vierde balk zijn?', 'How high should the fourth bar be?'), [
     goal(s ? t('Liters op donderdag', 'Litres on Thursday') : t('Millimeters op donderdag', 'Millimetres on Thursday'), t('De natste van de eerste drie dagen', 'Wettest of the first three days')),

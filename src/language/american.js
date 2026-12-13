@@ -1,3 +1,5 @@
+import { MA } from './curricula.js';
+import { gradedPack } from './graded.js';
 import { common } from './en/interface.js';
 import { align, goals } from './us/standards.js';
 import { mechanics } from './us/mechanics.js';
@@ -7,15 +9,6 @@ import { harbour } from './us/sources.js';
 import { forest } from './us/forest.js';
 import { sea } from './us/sea.js';
 import { tower } from './us/tower.js';
-
-const bank = mechanics.flatMap((rows, tier) =>
-  [...rows, ...sentences[tier], ...texts[tier]].map((q, index) => ({
-    ...align(q, 4 + tier), id: tier * 100 + index, difficulty: 495 + tier * 105 + (index % 3 - 1) * 22,
-  })));
-
-const tales = [forest, sea, tower].map(tale => ({
-  ...tale, pages: tale.pages.map(page => ({ ...page, tasks: page.tasks.map((q, tier) => align(q, 4 + tier)) })),
-}));
 
 const words = {
   ...common, year: 'Grade', write: 'Your turn to write', source: 'Investigate two reports',
@@ -37,4 +30,6 @@ const words = {
   review: 'Read it aloud. Check the details, capital letters, verbs, and punctuation. Would a friend understand?',
 };
 
-export const pack = { id: 'EN_US_MA', words, goals, bank, harbour, tales };
+export const pack = gradedPack(MA, {
+  words, goals, align, mechanics, sentences, texts, harbour, stories: [forest, sea, tower],
+});
