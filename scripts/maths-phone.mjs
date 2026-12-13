@@ -79,9 +79,13 @@ await playFromStart('maths', async ({ page, tap, profile, size, shot, errors }) 
   await select.selectOption('FR_FR');
   await page.waitForFunction(() => document.querySelector('[data-stage] option:checked')?.textContent === '6e');
   assert.equal((await profile()).curriculum.checkup.completed, false);
+  // The dashboard redraws asynchronously after each edit. The original form
+  // already has :checked, but only the new one renders the saved [selected].
   await page.locator('[data-stage]').selectOption('grade_6');
+  await page.locator('[data-stage] option[value="grade_6"][selected]').waitFor({ state: 'attached' });
   assert.equal(await year.textContent(), 'CM1');
   await page.locator('[data-strictness]').selectOption('strict');
+  await page.locator('[data-strictness] option[value="strict"][selected]').waitFor({ state: 'attached' });
   await select.scrollIntoViewIfNeeded();
   await shot('parent-fr');
   await select.selectOption('US_MA');
