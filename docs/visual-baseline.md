@@ -39,13 +39,19 @@ Generated PNGs/videos stay **out of the bundle** — write them to `tmp/visual-b
 
 ## Commands
 
-Gate the screenshot review behind the automated checks first:
+Follow the [change gate](workflow/CONVENTIONS.md#change-gate) and
+[playtest guidance](workflow/PLAYTEST.md) before reviewing screenshots.
 
 ```bash
-npm test          # vitest: tier resolver, scatter/ambient/npc determinism, postfx smoke …
-npm run build     # vite build + scripts/check-budget.mjs (index gzip, precache, lazy chunks)
-npm run test:e2e  # scripts/e2e.mjs — boots real WebGL, drives title → hub → chamber
+npm run check
+npm run baseline -- --require-browser
 ```
+
+The [baseline script](../scripts/baseline.mjs) starts its own server
+and writes an automated sample at 900×660 and 390×780 to `tmp/baseline/`.
+Use `MG_GRAPHICS=low`, `medium` or `high` to select a tier. Review the
+screenshots themselves and use the manual helper for the required
+viewports and any missing scenes.
 
 The manual screenshot helper is [`scripts/playtest.mjs`](../scripts/playtest.mjs). It
 drives a **running** dev server in headless Chrome and writes one PNG to `MG_SHOT`. State

@@ -1,3 +1,4 @@
+import { TouchBoard } from './touchboard.js';
 // ChamberFlow — owns a single math chamber from build to clear: choosing the
 // problem, constructing the diorama for its verb, presenting it, scoring the
 // answer (correct/​wrong), paying out via the RewardService, picking the next
@@ -22,7 +23,7 @@ import {
   anchorForProblem, recordAnchorRecall, echoTargetFact, pickHintArm, recordHintArm,
 } from './memory/engine.js';
 import { LOCI_EMOJI } from './memory/data.js';
-import { addBananas, persist } from './state.js';
+import { addBananas, persist, persistNow } from './state.js';
 import { t } from './i18n.js';
 import * as hud from './hud.js';
 import * as screens from './screens.js';
@@ -74,6 +75,7 @@ export class ChamberFlow {
     screens.closeScreen();
     g.solvedInChamber = 0;
     g.chamberIndex++;
+    this.independent = true;
     let problem;
     if (g.duel) {
       problem = g.duel.nextProblem();
@@ -97,7 +99,6 @@ export class ChamberFlow {
     audio.music(problem.world ? `chamber:${problem.world}` : 'chamber');
     audio.ambience('chamber'); // very sparse generative chamber ambience bed
     audio.attachEvents(g.place);
-    g.input.maybeGestureHint();
     if (g.isEcho) hud.toast('✨ ' + t('play.echo_door'));
   }
 
@@ -138,9 +139,8 @@ export class ChamberFlow {
     g.avatar.spawnPet(spawn);
     // static, centered diorama: the whole board (every stone, the altar, the
     // full number line) stays on screen at any window aspect. Passing the player
-    // lets the camera trail them — on mobile it opens at a comfortable zoom that
-    // already trails them; the number line stays fit so both ends show.
-    g.world.defaultZoom = g.input.sceneZoom(kind);
+    // lets the camera trail them after an explicit pinch. Open on all targets.
+    g.world.defaultZoom = g.input.userZoom ?? 1;
     g.world.frameBoard(new THREE.Vector3(0, 0, 0), g.place.size.w, g.place.size.d, g.player.mesh);
     // seeded atmosphere: every chamber gets its own hour of the day (subtle sun/
     // hemisphere/water retune). Drawn from chamberRng so duels light identically.
@@ -284,7 +284,7 @@ export class ChamberFlow {
   helperSay(html, opts = {}) {
     const helper = this.game.helper;
     if (!helper) { hud.say(html, opts); return; }
-    hud.say(`<b>${t(helper.nameKey)}:</b> ${html}`, { ...opts, face: helper.face });
+    hud.say(html, { face: helper.face, ...opts });
   }
 
   helperTap() {
@@ -341,7 +341,9 @@ export class ChamberFlow {
       hud,
       problem,
       rng: g.chamberRng,
-      resolve: (correct, info) => this.onResolve(correct, info),
+      resolve: (correct, info) => {
+        if (g.problem === problem && g.mode === 'chamber') this.onResolve(correct, info);
+      },
       onTreat: (kind, n, pos) => this.onTreat(kind, n, pos),
       onCarry: (carrying) => { if (carrying) this.startleCrabs(); },
       hintUsed: () => { g.usedHint = true; },
@@ -349,17 +351,15 @@ export class ChamberFlow {
     g.verb.begin();
     const vars = this.promptVars(problem);
     hud.setBanner(t(problem.prompt.key, vars), problem.equation);
-    // the banner height just changed (new prompt text) — refold it into the
-    // fit-board insets so the board centers in the clear band below it
-    g.world.resize();
-    // the helper explains each task type the first time it shows up here
+    hud.setTask(problem.kind);
+    g.touchBoard?.destroy();
+    g.touchBoard = new TouchBoard(g);
     if (g.helper && problem.kind !== g.helpKind) {
       g.helpKind = problem.kind;
-      const tok = g.flowToken;
-      delay(800, () => { if (tok === g.flowToken) this.helperSay(t('helper.' + problem.kind)); });
+      this.helperSay(t('helper.' + problem.kind).split('|'));
     }
-    // strong scaffold: show the model right away
-    if (problem.scaffold === 0) delay(700, () => g.verb?.showModel());
+    g.world.resize();
+    if (problem.scaffold === 0) g.verb.showModel();
   }
 
   refreshLanguage() {
@@ -381,7 +381,9 @@ export class ChamberFlow {
     const g = this.game;
     const ms = performance.now() - g.problemStart;
     const res = recordResult(g.profile.math, g.problem, {
-      correct, usedHint: g.usedHint, ms,
+      correct, usedHint: g.usedHint, ms, submitted: info,
+      hintId: g.usedHint ? g.lastHint : null,
+      counts: g.verb?.shares?.counts,
     }, { now: Date.now() });
     // Anchored-fact recall history (docs/06 §7): drives the anchored-vs-unanchored
     // evaluation without a second review system — the Elo engine above stays boss.
@@ -391,6 +393,7 @@ export class ChamberFlow {
     if (anchor && g.hintArm && g.hintArm.factKey === anchor.factKey) {
       recordHintArm(g.profile.memory, anchor.factKey, g.hintArm.arm, correct);
     }
+    if (!correct || g.usedHint) this.independent = false;
     g.profile.stats[correct ? 'correct' : 'wrong']++;
     persist();
     this.helperReact(correct ? 'correct' : 'wrong'); // warm body-language
@@ -403,6 +406,8 @@ export class ChamberFlow {
 
   onCorrect(res, info) {
     const g = this.game;
+    hud.hideBubble();
+    hud.hideModelPanel();
     g.combo++;
     g.solvedInChamber++;
     if (g.duel) g.duel.scoreCorrect(g.combo);
@@ -496,7 +501,9 @@ export class ChamberFlow {
     audio.sfx('boop');
     hud.wiggleBanner();
     const vars = this.promptVars(g.problem);
-    if (info.arrayInfo) {
+    if (info.tag === 'unfair_share') {
+      this.helperSay([t('ex.unfair_share'), t('cue.take')]);
+    } else if (info.arrayInfo) {
       const a = info.arrayInfo;
       const key = a.tag === 'shape' ? 'ex.array_shape' : 'ex.array_count';
       this.helperSay(t(key, { ...vars, value: a.n }));
@@ -511,11 +518,8 @@ export class ChamberFlow {
       const line = t(key, { ...vars, ...(g.problem.explain?.vars || {}) });
       this.helperSay(line === key ? t(g.problem.explain?.key || 'ex.generic', vars) : line);
     }
-    // materialize the visual model — the world teaches; if the floor can't
-    // host it, a DOM panel guarantees the child still SEES the why
-    delay(450, () => {
-      if (g.verb && !g.verb.showModel()) hud.showModelPanel(g.problem.model);
-    });
+    // Keep the explanation until the player taps. Help opens the visual instead.
+    g.verb?.showModel();
   }
 
   onTreat(kind, n, pos) {
@@ -556,7 +560,12 @@ export class ChamberFlow {
     audio.music('celebrate');
     // chest rewards: bananas, a chance at a hat, egg points
     const rewards = g.rewards.payChest(g.chamberIndex);
-    persist();
+    const landing = !g.duel && g.lastHubEntry?.type === 'portal' && g.lastHubEntry.worldId;
+    if (landing && g.atlas) {
+      const count = g.atlas.flag(g.profile, landing, this.independent);
+      rewards.push('🚩 ' + t('world.' + landing) + ' × ' + count, '💧 +1');
+    }
+    persistNow();
     g.refreshHudCounts();
     g.pendingEcho = !g.isEcho && g.rng.chance(BALANCE.echoDoorChance);
     g.isEcho = false;
@@ -609,6 +618,7 @@ export class ChamberFlow {
     const g = this.game;
     if (!g.verb || !g.problem) return;
     g.usedHint = true;
+    g.lastHint = g.problem.kind;
     g.verb.hintShown = true;
     audio.sfx('click');
     // Memory hint (docs/06 §4.3): if this fact has an adopted anchor, one of the
@@ -623,17 +633,23 @@ export class ChamberFlow {
       g.hintArm.shown += 1;
       const showAnchor = () => this.helperSay(t(anchor.imageKey), { face: LOCI_EMOJI[anchor.lociId] || '🧠', ms: 5200 });
       const showModel = () => {
-        if (!g.verb.showModel()) hud.showModelPanel(g.problem.model);
-        this.helperSay(t('hint.look'), 3600);
+        if (g.verb.showModel() || !hud.showModelPanel(g.problem.model)) this.helperSay(t('hint.look'));
       };
       const anchorLeads = g.hintArm.arm === 'mem';
+      g.lastHint = first === anchorLeads ? 'anchor' : 'model';
       if (first === anchorLeads) showAnchor();
       else showModel();
       return;
     }
+    if (g.verb.shares) {
+      const b = g.verb.shares;
+      g.lastHint = b.even ? 'share_more' : 'compare';
+      this.helperSay(b.even ? t('ex.share_more') : [t('ex.unfair_share'), t('cue.take')]);
+      g.verb.showModel();
+      return;
+    }
     const shown = g.verb.showModel();
-    if (!shown) hud.showModelPanel(g.problem.model);
-    this.helperSay(t('hint.look'), 3600);
+    if (shown || !hud.showModelPanel(g.problem.model)) this.helperSay(t('helper.' + g.problem.kind).split('|'));
   }
 
   // Debug/test surface: jump straight into a chamber for a forced skill/kind, or a

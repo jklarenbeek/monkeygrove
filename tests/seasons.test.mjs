@@ -1,0 +1,178 @@
+// @vitest-environment happy-dom
+import { test, vi } from 'vitest';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import { IslandClock, palette } from '../src/climate.js';
+import { seasons, phases, islandTime, weatherTypes } from '../src/seasons.js';
+import { settings } from '../src/state.js';
+import { nightBay } from '../src/villages/nori.js';
+import { sculptor } from '../src/grove/sculptor.js';
+
+const local = (month, h, m = 0) => new Date(2026, month - 1, 1, h, m);
+
+test('the northern landscape rolls over at five local time even across midnight and leap day', () => {
+  for (const [month, day, was, becomes] of [
+    [2, 25, 'winter', 'spring'], [6, 1, 'spring', 'summer'],
+    [9, 1, 'summer', 'autumn'], [11, 26, 'autumn', 'winter'],
+  ]) {
+    for (const year of [2026, 2028]) {
+      const check = (h, m) => islandTime(new Date(year, month - 1, day, h, m)).season;
+      assert.equal(check(0, 0), was);
+      assert.equal(check(4, 59), was);
+      assert.equal(check(5, 0), becomes);
+    }
+  }
+  assert.equal(islandTime(new Date(2028, 1, 29)).season, 'spring');
+  assert.equal(islandTime(local(1, 0)).season, 'winter');
+});
+
+test('sky and sea stay free of purple through both twilights and every forecast', () => {
+  // Dawn and dusk also cover the day and night endpoints. Check the blends
+  // in display space, where mixing a warm and a cool light can turn violet.
+  const duration = 130 * 60;
+  const hsl = {};
+  for (const phase of ['dawn', 'dusk']) for (const weather of weatherTypes) {
+    for (let second = 0; second <= duration; second++) {
+      const p = palette({ season: 'summer', phase, weather, blend: second / duration });
+      for (const key of ['sky', 'rim', 'sea', 'deep', 'sun', 'fill', 'water']) {
+        const { h, s, l } = p[key].getHSL(hsl, T.SRGBColorSpace);
+        // Ignore near-neutral greys, where the hue alone is misleading.
+        const chroma = (1 - Math.abs(2 * l - 1)) * s;
+        if (chroma >= .03 && h * 360 >= 225 && h * 360 <= 315) {
+          assert.fail(`${phase} +${second}s ${weather} ${key} #${p[key].getHexString()}`);
+        }
+      }
+    }
+  }
+});
+
+test('both two-hour-ten-minute twilights are continuous, including the midpoint and the stars', () => {
+  for (const [month, rise, set] of [[1, 360, 950], [7, 240, 1070]]) {
+    for (const [phase, start, from, to] of [['dawn', rise, 'night', 'day'], ['dusk', set, 'day', 'night']]) {
+      const at = (seconds) => islandTime(new Date(2026, month - 1, 1, 0, start, seconds));
+      assert.equal(at(-1).phase, from);
+      assert.equal(at(0).phase, phase);
+      assert.equal(at(7799).phase, phase);
+      assert.equal(at(7800).phase, to);
+      const middle = at(3900);
+      assert.equal(middle.blend, .5);
+      assert.deepEqual(palette(middle), palette(islandTime(local(month, 12), { phase })));
+      for (const k of [0, 3900, 7800]) {
+        const a = palette(at(k - 1)), b = palette(at(k));
+        for (const key of ['sky', 'rim', 'sea', 'sun', 'fill']) assert.equal(a[key].getHex(), b[key].getHex());
+        assert(Math.abs(a.stars - b.stars) < .00001);
+      }
+      const stars = palette(at(phase === 'dawn' ? 1950 : 5850)).stars;
+      assert.equal(stars, .5);
+    }
+  }
+});
+
+test('light shifts by at most two minutes per day over the whole year, including DST and a leap year', () => {
+  for (const year of [2026, 2028]) {
+    let last = 360;
+    for (let day = 1; day <= 366; day++) {
+      const t = islandTime(new Date(year, 0, day, 6, 0));
+      assert.equal(t.phase, 'dawn');
+      const dawn = 360 - t.blend * 130;
+      assert(Math.abs(last - dawn) <= 2.001);
+      last = dawn;
+    }
+  }
+});
+
+test('season and phase can be pinned independently and invalid values follow the clock', () => {
+  const date = local(1, 7, 12);
+  for (const season of seasons) for (const phase of phases) {
+    assert.deepEqual(islandTime(date, { season, phase }), { season, phase, blend: .5 });
+    assert.equal(islandTime(date, { season }).phase, 'dawn');
+    assert.equal(islandTime(date, { phase }).season, 'winter');
+  }
+  assert.deepEqual(islandTime(date, { season: 'rain', phase: -7 }), islandTime(date));
+});
+
+test('an open scene changes across clock boundaries and shares one weather mesh with the next scene', () => {
+  vi.useFakeTimers();
+  const s = settings(), saved = { ...s };
+  try {
+    Object.assign(s, { season: 'auto', phase: 'auto', reduceMotion: false, highContrast: false });
+    const clock = new IslandClock(), seen = [];
+    const scene = new T.Scene();
+    const art = { climate: (p) => seen.push(p.phase) };
+    const game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    vi.setSystemTime(local(1, 8, 9));
+    clock.tick(game, 16);
+    const dust = scene.children[0];
+    assert(dust.isInstancedMesh && dust.visible);
+    clock.tick(game, 16);
+    vi.setSystemTime(local(1, 8, 10));
+    clock.tick(game, 16);
+    assert.deepEqual(seen, ['dawn', 'day']);
+    s.season = 'autumn';
+    s.phase = 'dusk';
+    s.reduceMotion = true;
+    clock.tick(game, 16);
+    assert.equal(game.canvas.dataset.season, 'autumn');
+    assert.equal(game.canvas.dataset.phase, 'dusk');
+    assert(!dust.visible);
+    const bay = new T.Scene();
+    game.scene.landscape = { scene: bay, art, fixedLight: 'night' };
+    s.reduceMotion = false;
+    s.highContrast = true;
+    clock.tick(game, 16);
+    assert.equal(game.canvas.dataset.phase, 'night');
+    assert.equal(scene.children.length, 0);
+    assert.equal(bay.children[0], dust);
+    assert(!dust.visible);
+  } finally {
+    Object.assign(s, saved);
+    vi.useRealTimers();
+  }
+});
+
+test('seasonal foliage restores the original summertime geometry and leaves shared models intact', () => {
+  const s = settings(), saved = { ...s };
+  const scene = new T.Scene(), art = sculptor();
+  try {
+    const palm = art.prop(scene, 'palm', 0, 0, 0, 1);
+    const original = palm.geometry;
+    const source = original.attributes.color.array.slice();
+    const clock = new IslandClock();
+    const game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    const seen = new Set();
+    for (let n = 0; n < 8; n++) for (s.season of seasons) {
+      clock.tick(game, 16);
+      seen.add(palm.geometry);
+      assert.equal(palm.geometry === original, s.season === 'summer');
+    }
+    assert.equal(seen.size, 4);
+    assert.deepEqual(original.attributes.color.array, source);
+  } finally {
+    Object.assign(s, saved);
+    art.dispose();
+  }
+});
+
+test('each seasonal splash reuses the same two shapes, even in reduced motion', () => {
+  const shapes = new Set();
+  for (const season of seasons) {
+    const scene = new T.Scene(), art = sculptor();
+    const bay = nightBay(art, scene, 1, { mode: 'discovery', reunited: true, profile: {} });
+    const meshes = () => {
+      const result = [];
+      scene.traverse((node) => { if (node.isMesh) result.push(node); });
+      return result;
+    };
+    const start = meshes();
+    bay.splash(season);
+    bay.animate(.01, 0, true);
+    const special = meshes().find((m) => !start.includes(m));
+    assert(special.visible);
+    shapes.add(special.geometry.attributes.color.array.slice(0, 3).join());
+    for (let i = 0; i < 21; i++) bay.splash(season);
+    assert(!special.visible);
+    assert.equal(meshes().length, start.length + 1);
+    art.dispose();
+  }
+  assert.equal(shapes.size, 4);
+});

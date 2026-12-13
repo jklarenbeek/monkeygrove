@@ -26,7 +26,7 @@ test('main.js reaches the cutscenes ONLY via the dynamic import (stays a lazy ch
 test('the intro plays as a cutscene with the DOM story cards as fallback', () => {
   assert.match(
     appflow,
-    /game\.playCutscene\('intro', continueFromIntro, \(\) => screens\.showStory\(continueFromIntro\)\)/,
+    /game\.playCutscene\('intro', done, \(\) => screens\.showStory\(done\)\)/,
   );
 });
 

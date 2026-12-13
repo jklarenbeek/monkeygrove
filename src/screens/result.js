@@ -1,6 +1,6 @@
 // Chamber result overlay: tap the chest to reveal the run's rewards, then choose
 // Next or Home.
-import { render } from './core.js';
+import { render, esc } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 
@@ -17,7 +17,7 @@ export function showResult({ rewards, wonder = null, onWonderOpen, onNext, onHom
   const el = render(`
     <div style="flex:1"></div>
     <h2>${t('result.title')}</h2>
-    <div id="result-chest">🎁</div>
+    <button type="button" id="result-chest" aria-label="${esc(t('result.tap_chest'))}">🎁</button>
     <div class="tagline" id="chest-hint">${t('result.tap_chest')}</div>
     <div class="reward-row hidden" id="reward-row"></div>
     ${wonderHtml}
@@ -32,12 +32,14 @@ export function showResult({ rewards, wonder = null, onWonderOpen, onNext, onHom
     if (chest.dataset.open) return;
     chest.dataset.open = '1';
     chest.textContent = '🎉';
+    chest.disabled = true;
     audio.sfx('chest');
     el.querySelector('#chest-hint').classList.add('hidden');
     const row = el.querySelector('#reward-row');
     row.classList.remove('hidden');
-    row.innerHTML = rewards.map((r) => `<div class="reward-item">${r}</div>`).join('');
+    row.innerHTML = rewards.map((r) => `<div class="reward-item">${esc(r)}</div>`).join('');
     el.querySelector('#result-btns').classList.remove('hidden');
+    el.querySelector('#res-next').focus({ preventScroll: true });
     el.querySelector('#result-wonder')?.classList.remove('hidden');
   }, { once: false });
   const wonderBtn = el.querySelector('#result-wonder');

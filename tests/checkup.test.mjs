@@ -360,11 +360,11 @@ test('checkup wiring exists across screens, main, and hub', () => {
   assert.match(screens, /data-groep/);
   assert.match(screens, /data-request-checkup/);
   assert.match(checkupflow, /export function needsCheckup\(profile\)/);
-  assert.match(main, /startCheckupThenHub\(\)/);
+  assert.doesNotMatch(appflow, /startCheckupThenHub|needsCheckup/);
   assert.match(main, /startCheckupFromHub\(\)/);
   assert.match(checkupflow, /recordCalibration/);
   assert.match(checkupflow, /applyCheckupResult/);
-  assert.match(appflow, /else if \(needsCheckup\(game\.profile\)\)/);
+  assert.match(appflow, /onCheck: .*game\.startCheckupFromHub\(\)/);
   assert.match(hub, /mimi\.checkup_offer/);
   assert.match(hub, /startCheckupFromHub/);
 });

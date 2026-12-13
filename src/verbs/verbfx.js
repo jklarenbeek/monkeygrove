@@ -22,7 +22,7 @@ const KIND_COLOR = {
   ready: 0xffd966,
   correct: 0xaef0b2,
   low: 0x9bd6ff,
-  high: 0xc9a6ff,
+  high: 0xffa767,
   notYet: 0xffe9a8,
 };
 

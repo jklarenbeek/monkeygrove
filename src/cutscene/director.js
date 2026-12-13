@@ -246,7 +246,7 @@ export class CutsceneDirector {
         if (wp) particles?.confetti(wp, beat.count ?? 30);
         break;
       case 'sparkle':
-        if (wp) particles?.emit(wp, beat.count ?? 12, { colors: [0xfff3b8, 0xc9a6ff], speed: 1.3, up: 1.8, life: 750, spread: 0.3 });
+        if (wp) particles?.emit(wp, beat.count ?? 12, { colors: [0xfff3b8, 0x6ce1ca], speed: 1.3, up: 1.8, life: 750, spread: 0.3 });
         break;
       case 'shake':
         world.shake(beat.amount ?? 0.18);

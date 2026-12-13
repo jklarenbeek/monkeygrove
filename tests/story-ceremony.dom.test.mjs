@@ -130,7 +130,13 @@ test('the result screen offers a wonder door after the chest; opening it marks i
   showResult({ rewards: ['🍌 5'], wonder, onWonderOpen: (id) => { openedId = id; }, onNext: () => {}, onHome: () => {} });
   // the door stays hidden until the chest is opened (never competes with the reward)
   assert.ok(host().querySelector('#result-wonder').classList.contains('hidden'));
-  host().querySelector('#result-chest').click();
+  const chest = host().querySelector('#result-chest');
+  assert.equal(chest.tagName, 'BUTTON');
+  assert.equal(chest.textContent, '🎁');
+  chest.click();
+  assert.ok(chest.disabled);
+  assert.equal(chest.textContent, '🎉');
+  assert.equal(host().querySelector('.reward-item').textContent, '🍌 5');
   assert.ok(!host().querySelector('#result-wonder').classList.contains('hidden'), 'door appears after the chest');
   // the card stays hidden until the child chooses to open the door (opt-in)
   assert.ok(host().querySelector('#wonder-card').classList.contains('hidden'));

@@ -1,5 +1,10 @@
+import { readBook } from './expeditions/book.js';
 // Save/load, profiles, settings, streak, economy. localStorage under monkeygrove.*
 import { createMathState, SKILLS } from './mathengine.js';
+import { readPost } from './villages/atlas.js';
+import { seasons, phases, weatherTypes, readStars } from './seasons.js';
+import { readTrail } from './math/trail.js';
+import { readDesign } from './grove/lanterns.js';
 import { freshIsland } from './island.js';
 import { freshStory } from './story/engine.js';
 import { BALANCE, RARITY_WEIGHTS } from './config.js';
@@ -63,6 +68,7 @@ function settingsDefaults() {
     lang: detectLang(), sfx: true, music: true,
     reduceMotion: null, dyslexiaFont: false, highContrast: false,
     colorblind: false, textScale: 1,
+    season: 'auto', phase: 'auto', weather: 'auto',
     graphics: 'auto', // 'auto' | 'low' | 'medium' | 'high' — see gfx.js
     ambience: true,   // procedural ambient beds (audio.js)
   };
@@ -93,7 +99,7 @@ function normalizeLang(lang, fallback = 'en') {
 const BACKUP_KEY = 'monkeygrove.save.corrupt';
 
 function storageApi() {
-  if (globalThis.localStorage) return globalThis.localStorage;
+  try { if (globalThis.localStorage) return globalThis.localStorage; } catch {}
   try { if (localStorage) return localStorage; } catch {}
   return null;
 }
@@ -203,6 +209,11 @@ function healSave(s) {
   const ref = freshProfile('x');
   for (const p of s.profiles) {
     const missingLang = p.lang === undefined;
+    if (p.starTree !== undefined) p.starTree = readStars(p.starTree);
+    if (p.expeditions !== undefined) p.expeditions = readBook(p.expeditions);
+    if (p.trail !== undefined) p.trail = readTrail(p.trail);
+    if (p.post !== undefined) p.post = readPost(p.post);
+    if (p.workshop !== undefined && !readDesign(p.workshop)) delete p.workshop;
     for (const k of Object.keys(ref)) if (p[k] === undefined) p[k] = structuredClone(ref[k]);
     if (!isObject(p.stats)) p.stats = structuredClone(ref.stats);
     if (!isObject(p.avatar)) p.avatar = structuredClone(ref.avatar);
@@ -259,6 +270,9 @@ function healSave(s) {
   // heal settings so saves from before comfort/accessibility options get the defaults
   if (!isObject(s.settings)) s.settings = settingsDefaults();
   else {
+    if (!seasons.includes(s.settings.season)) s.settings.season = 'auto';
+    if (!weatherTypes.includes(s.settings.weather)) s.settings.weather = 'auto';
+    if (!phases.includes(s.settings.phase)) s.settings.phase = 'auto';
     const d = settingsDefaults();
     for (const k of Object.keys(d)) if (s.settings[k] === undefined) s.settings[k] = d[k];
   }
@@ -281,16 +295,31 @@ export function persist() {
   const storage = storageApi();
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    try { loadedRaw = JSON.stringify(save); storage?.setItem(KEY, loadedRaw); } catch {}
+    writeSave(storage);
   }, 250);
 }
 
 export function persistNow() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  try { loadedRaw = JSON.stringify(save); storageApi()?.setItem(KEY, loadedRaw); } catch {}
+  return writeSave(storageApi());
+}
+
+// Keep the in-memory explorer when storage is disabled/full. A stale tab
+// must never restore a deleted sibling by flushing its old copy on unload.
+function writeSave(storage) {
+  try {
+    if (!storage || (storage.getItem(KEY) ?? null) !== loadedRaw) return false;
+    const raw = JSON.stringify(save);
+    storage.setItem(KEY, raw);
+    loadedRaw = raw;
+    return true;
+  } catch { return false; }
 }
 
 export function settings() { return loadSave().settings; }
+// Render-only access. Avoid a synchronous storage read on every animation frame.
+// All changes go through settings() and the usual stale-tab checks.
+export function renderSettings() { return save?.settings ?? settings(); }
 
 export function profiles() { return loadSave().profiles; }
 
@@ -380,8 +409,12 @@ export function addBananas(p, n) {
   return p.bananas;
 }
 
+export function canSpend(p, n) {
+  return Number.isSafeInteger(n) && n >= 0 && Number.isSafeInteger(p.bananas) && p.bananas >= n;
+}
+
 export function spendBananas(p, n) {
-  if (p.bananas < n) return false;
+  if (!canSpend(p, n)) return false;
   p.bananas -= n;
   persist();
   return true;

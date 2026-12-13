@@ -85,6 +85,18 @@ test('the festival islet is unreachable until the bridge is built', () => {
   assert.ok(withBridge.has(plaza.x + ',' + plaza.z), 'bridge must open the islet');
 });
 
+test('the west islet opens only with the driftwood bridge', () => {
+  const without = reachable(applyIslandRows(HUB, []));
+  const withBridge = reachable(applyIslandRows(HUB, ['westbridge']));
+  // new walkable land appears past the west gap (planks + the islet itself),
+  // while the east islet stays closed (its 'w' gap is a different bridge)
+  const opened = [...withBridge].filter((key) => !without.has(key));
+  assert.ok(opened.length >= 4, 'the west bridge must open new land to explore');
+  // its plot sign stands on the main shore, always reachable
+  const plot = parseLayout(HUB).markers.r[0];
+  assert.ok(without.has(plot.x + ',' + plot.z), 'the plot sign is on the main island');
+});
+
 test('mastery unlocks the blueprint; bananas pay the materials', () => {
   const lanterns = buildById('lanterns');
   const poor = profile({ bananas: 0 });

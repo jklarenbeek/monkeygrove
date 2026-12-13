@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { playFromStart } from './phone.mjs';
+
+await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
+  await tap('#group-8');
+  await tap('#age-12');
+  await page.locator('#btn-atlas').waitFor();
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  const failures = [];
+  for (const [width, height] of [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]]) {
+    await size(width, height);
+    const results = await page.evaluate(async () => {
+      const { setLang } = await import('./src/i18n.js');
+      const g = window.__game, bad = [];
+      // Check the fully unlocked garden too, with all island tabs in view.
+      for (const id of ['tide', 'garden', 'stump', 'vines']) g.profile.groveLand.plots[id].flags = 12;
+      let count = 0;
+      for (const lang of ['nl', 'en']) for (const scale of [1, 1.3]) {
+        setLang(lang);
+        document.documentElement.style.setProperty('--text-scale', scale);
+        document.documentElement.classList.toggle('high-contrast', scale > 1);
+        const view = (name, selector) => {
+          if (selector) document.querySelector(selector).click();
+          const root = document.querySelector('.at-screen,.dress');
+          count++;
+          const tag = [lang, scale, name].join('/');
+          if (root.scrollWidth > root.clientWidth + 1) bad.push([tag, 'width', root.scrollWidth]);
+          for (const b of root.querySelectorAll('button')) {
+            const r = b.getBoundingClientRect();
+            if (b.id === 'dr-more' && !r.width && !r.height) continue;
+            if (r.x < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
+              || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) {
+              bad.push([tag, b.id, r.x, r.width, r.height]);
+            }
+          }
+        };
+        g.atlas.showMap(g);
+        view('map');
+        view('more', '#more');
+        view('group', '#school');
+        view('age', '#group-8');
+        g.atlas.showMap(g);
+        view('wardrobe', '#wardrobe');
+        view('favourite', '#dr-heart');
+        view('saved', '#part-saved');
+        view('outfits', '#part-looks');
+        view('expensive', '#looks-5');
+        view('undo', '#dr-undo');
+        for (const [tab, sub] of [['creature', 'fur'], ['hat'], ['face', 'paint'], ['coat', 'scarf'], ['back', 'trail']]) {
+          view(tab, '#tab-' + tab);
+          if (sub) view(sub, '#part-' + sub);
+        }
+        view('back-to-map', '#atlas-close');
+        g.atlas.showMap(g);
+        for (let k = 0; k < 6; k++) {
+          g.profile.groveLand.stars = k;
+          view('stars-' + k, '#academy');
+          g.atlas.showMap(g);
+        }
+        view('garden', '#my-plot');
+        view('build', '#design');
+      }
+      return { bad, count };
+    });
+    failures.push(...results.bad);
+    console.log(width, height, results.count, results.bad.length, results.bad.slice(0, 4));
+  }
+  assert.deepEqual(errors, []);
+  assert.equal(failures.length, 0);
+});

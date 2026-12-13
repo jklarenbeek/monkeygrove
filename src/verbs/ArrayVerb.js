@@ -47,7 +47,7 @@ export class ArrayVerb extends VerbBase {
       if (!this._onBed(player.x, player.z)) return null;
       return { x0: player.x, z0: player.z, x1: player.x, z1: player.z };
     }
-    const p = this._clamp(player.x, player.z);
+    const p = this.corner || this._clamp(player.x, player.z);
     return {
       x0: Math.min(this.anchor.x, p.x), x1: Math.max(this.anchor.x, p.x),
       z0: Math.min(this.anchor.z, p.z), z1: Math.max(this.anchor.z, p.z),
@@ -62,7 +62,7 @@ export class ArrayVerb extends VerbBase {
     return {
       kind: 'array', rows, cols, count: rows * cols,
       anchored: !!this.anchor,
-      offBed: !this._onBed(player.x, player.z),
+      offBed: !this.corner && !this._onBed(player.x, player.z),
     };
   }
 
@@ -82,7 +82,36 @@ export class ArrayVerb extends VerbBase {
 
   showModel() { return true; } // the soil bed itself is the model
 
+  // Tap the two corners directly. Plant still confirms the bed, so changing
+  // a preview, including going back to the flag, never counts as an attempt.
+  onCellTap(x, z) {
+    if (!this._onBed(x, z) || this.done) return false;
+    this.ctx.player.stop();
+    this.corner = { x, z };
+    if (!this.anchor) this.onAction();
+    else this._paint();
+    return true;
+  }
+
+  // The two large dimension controls are an alternative to hitting small
+  // soil cells. Keep the existing flag and cycle within its longest span.
+  grow(axis) {
+    if (this.done) return;
+    if (!this.anchor) this.onCellTap(this.minX, this.minZ);
+    const p = this.corner || this._clamp(this.ctx.player.x, this.ctx.player.z);
+    const start = this.anchor[axis];
+    const lo = axis === 'x' ? this.minX : this.minZ;
+    const hi = axis === 'x' ? this.maxX : this.maxZ;
+    const dir = hi - start >= start - lo ? 1 : -1;
+    const extent = Math.max(hi - start, start - lo);
+    const step = (Math.abs(p[axis] - start) + 1) % (extent + 1);
+    const next = { ...p, [axis]: start + step * dir };
+    this.onCellTap(next.x, next.z);
+    audio.sfx('plant', { pitch: 1 + .04 * step });
+  }
+
   onArrive(x, z) {
+    this.corner = null;
     const p = this._panel();
     if (this.anchor && (p.rows !== this._lastR || p.cols !== this._lastC)) {
       audio.sfx('click', { pitch: 1 + (p.rows + p.cols) * 0.03 });
@@ -94,13 +123,14 @@ export class ArrayVerb extends VerbBase {
   onAction() {
     if (this.done) return;
     const { player, place, problem, particles } = this.ctx;
+    const point = this.corner || player;
     if (!this.anchor) {
-      if (!this._onBed(player.x, player.z)) {
+      if (!this._onBed(point.x, point.z)) {
         audio.sfx('boop');
         this.ctx.hud.toast('🌱 ' + t('verb.array_need_soil'));
         return;
       }
-      this.anchor = { x: player.x, z: player.z };
+      this.anchor = { x: point.x, z: point.z };
       this.flag = makeProp(PROPS.flowerYellow, 0.42, 'prop:flowerYellow');
       this.flag.position.copy(place.worldPos(this.anchor.x, this.anchor.z, 0.04));
       place.group.add(this.flag);
@@ -109,7 +139,8 @@ export class ArrayVerb extends VerbBase {
       return;
     }
     // back on the flag: take it with you again (free do-over, never a fail)
-    if (player.x === this.anchor.x && player.z === this.anchor.z) {
+    if (point.x === this.anchor.x && point.z === this.anchor.z) {
+      this.corner = null;
       place.group.remove(this.flag);
       this.flag = null;
       this.anchor = null;
@@ -154,7 +185,7 @@ export class ArrayVerb extends VerbBase {
       }
       this._later(r * c * 36 + 450, () => {
         particles.confetti(place.worldPos(rect.x0 + Math.floor(c / 2), rect.z0 + Math.floor(r / 2), 0.6), 40);
-        this.ctx.resolve(true, { tag: 'correct', value: n });
+        this.ctx.resolve(true, { tag: 'correct', value: n, arrayInfo: { tag: 'correct', r, c, n } });
       });
     } else {
       const tag = n === total ? 'shape' : (n < total ? 'too_few' : 'too_many');

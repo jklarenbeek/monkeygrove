@@ -1,12 +1,14 @@
+import { expeditionReport } from './expedition-report.js';
 // Parents dashboard overlay: pedagogy blurb, curriculum coverage (with optional
 // pack/birthday/stage/strictness controls), business coverage, and the per-skill
 // accuracy overview.
 import { render, backBtn, esc, PET_EMOJI } from './core.js';
+import { routes } from '../math/trail.js';
 import { t } from '../i18n.js';
 import { coverageForReport, getPack, listPacks } from '../curriculum/index.js';
-import { functioneringsniveau } from '../curriculum/placement.js';
+import { functioneringsniveau, schoolStage } from '../curriculum/placement.js';
 import { memoryAnalytics } from '../memory/engine.js';
-import { money, businessModeLabel } from './business.js';
+import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 
@@ -40,7 +42,7 @@ export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
       <div class="card parent-picker-card">
         <div class="tile-grid parent-profile-grid">
           ${profiles.map((profile) => {
-            const petId = profile.avatar?.pet || profile.pets?.[0] || 'bunny';
+            const petId = profile.avatar?.creature || profile.avatar?.pet || profile.pets?.[0] || 'bunny';
             const pet = PET_EMOJI[petId] || '🐵';
             const pack = profile.curriculum?.packId ? getPack(profile.curriculum.packId) : null;
             const stage = pack ? displayStage(pack, profile.curriculum) : null;
@@ -71,8 +73,7 @@ function stageLabel(pack, stageId) {
 // (an unsure-trail profile has no age estimate, but after Mimi's Check it does
 // have a groep — better than "Stage ?").
 function displayStage(pack, curriculum) {
-  return curriculum.confirmedStage || curriculum.estimatedStage
-    || pack.stages.find((s) => s.order === curriculum.groep)?.id || null;
+  return schoolStage(curriculum);
 }
 
 // The read-only "where is this child right now" card: country / path / stage /
@@ -161,6 +162,7 @@ function curriculumSettingsHtml(profile) {
         <label>
           <span>${esc(t('parents.stage'))}</span>
           <select data-stage>
+            ${!stage ? '<option value="" selected disabled>—</option>' : ''}
             ${pack.stages.map((s) => `<option value="${esc(s.id)}" ${s.id === stage ? 'selected' : ''}>${esc(t(s.labelKey))}</option>`).join('')}
           </select>
         </label>
@@ -275,13 +277,58 @@ function parentMemoryHtml(profile) {
     </div>`;
 }
 
-export function showParents({ report, profile, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null }) {
+function letterReport({ used }) {
+  const steps = ['read', 'plan', 'count'].filter((_, i) => used & (1 << i))
+    .map((step) => t('parentGuide.' + step)).join(', ');
+  const recap = steps ? t('parentGuide.tried', { steps }) : t('parentGuide.alone');
+  const first = used & -used;
+  return `<p>✉️ ${esc(recap)}</p><p>🏠 ${esc(t('parentGuide.ask' + first))}</p>`;
+}
+
+function shortReport(profile) {
+  const last = profile.grove?.sharing;
+  const did = last?.completed ? t(last.scene === 'picnic' ? 'start.rolls' : 'start.coconuts', {
+    n: Math.floor(Number(last.total) / Number(last.groups)), k: Number(last.groups),
+    how: t(last.aided ? 'start.helped' : 'start.alone'),
+    spare: Number(last.total) % Number(last.groups) ? t('start.spare') : '',
+  }) : t(profile.math?.log?.length ? 'start.played' : 'start.empty');
+  return `<section class="card family-summary">
+    <h3>${esc(profile.name)}</h3><p>${esc(did)}</p>
+    ${profile.post?.mimi ? letterReport(profile.post.mimi)
+    : `<p>🧺 ${t('start.next')}</p><p>🏠 ${t(last?.total === 8 ? 'start.other' : 'start.home')}</p>`}
+  </section>`;
+}
+
+function trailReport(trail) {
+  const rows = routes.filter((id) => trail?.[id]);
+  if (!rows.length) return '';
+  const row = (id) => {
+    const { solo, done, level } = trail[id];
+    const next = ['sharing', 'lanterns'].includes(id) ? '' : ' · ' + t('trail.level' + level);
+    return `<p>${esc(t('trail.' + id))} <b>${solo}/${done}</b>${esc(next)}</p>`;
+  };
+  return `<section class="card" data-trail><h3>${esc(t('trail.title'))}</h3>
+    <p>${esc(t('trail.about'))}</p>${rows.map(row).join('')}</section>`;
+}
+
+export function showParents({ report, details = false, profile, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null, onClearGuide = null }) {
   const el = render(`
     ${backBtn()}
     <h2>${t('parents.title')}</h2>
+    ${profile ? shortReport(profile) : ''}
+    <details class="family-details" ${details ? 'open' : ''}>
+    <summary class="btn soft">${t('start.details')}</summary>
     <div class="card"><p style="margin:0;font-size:15px;line-height:1.5">${t('parents.body')}</p></div>
+    ${profile?.post?.mimi && onClearGuide ? `<section class="card">
+      <h3>${esc(t('parentGuide.title'))}</h3>
+      <p>${esc(t('parentGuide.explain'))}</p>
+      <button class="btn soft" data-clear-guide>${esc(t('parentGuide.clear'))}</button>
+      <p role="status" data-guide-status></p>
+    </section>` : ''}
+    ${trailReport(profile?.trail)}
     ${profile && report ? `
     ${curriculumStatusHtml(profile, report)}
+    ${expeditionReport(profile)}
     ${curriculumCoverageHtml(profile, report, businessReport, stageReport)}
     ${onCurriculumChange ? curriculumSettingsHtml(profile) : ''}
     ${parentBusinessHtml(businessReport)}
@@ -299,6 +346,7 @@ export function showParents({ report, profile, businessReport = null, stageRepor
         </div>`).join('')).join('') || '<p style="font-size:14px;color:var(--ink-soft)">—</p>'}
     </div>` : ''}
     ${wondersHtml()}
+    </details>
   `);
   el.querySelector('#scr-back').addEventListener('click', onClose);
   el.querySelector('[data-pack]')?.addEventListener('change', (e) => {
@@ -315,6 +363,9 @@ export function showParents({ report, profile, businessReport = null, stageRepor
   });
   el.querySelector('[data-request-checkup]')?.addEventListener('click', () => {
     onRequestCheckup?.();
+  });
+  el.querySelector('[data-clear-guide]')?.addEventListener('click', () => {
+    if (!onClearGuide()) el.querySelector('[data-guide-status]').textContent = t('parentGuide.failed');
   });
   el.querySelector('[data-memory]')?.addEventListener('change', (e) => {
     onMemoryToggle?.(e.target.value === 'on');

@@ -155,7 +155,7 @@ function createPool(group) {
       color: 0xd9f2fb, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending,
     });
     mat._owned = true;
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), mat);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.086, .086, .086), mat);
     b.geometry._owned = true;
     b.position.set(at.x, -0.2, at.z);
     group.add(b);

@@ -113,7 +113,9 @@ export class Player {
 
   _heldStep() {
     const intent = this.moveIntent;
-    if (!intent) return;
+    // A thumb is a live direction. Wait for this landing before sampling
+    // it again, so a change or release cannot leave a future hop queued.
+    if (!intent || this.hopping) return;
     this.tryStep(intent.dx, intent.dz);
     intent.waitMs = joystickRepeatMs(intent.strength);
   }
@@ -355,7 +357,7 @@ export class PetFollower {
     });
     if (type === 'sparkle-puff' && this.place?.fx) {
       const c = m.position.clone(); c.y += 0.4;
-      this.place.fx.emit(c, 10, { colors: [0xfff3b8, 0xc9a6ff], speed: 1.2, up: 1.6, life: 700, spread: 0.3 });
+      this.place.fx.emit(c, 10, { colors: [0xfff3b8, 0x6ce1ca], speed: 1.2, up: 1.6, life: 700, spread: 0.3 });
     }
   }
 

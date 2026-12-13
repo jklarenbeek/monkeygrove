@@ -1,0 +1,240 @@
+import { render } from '../screens/core.js';
+import { t } from '../i18n.js';
+import { reducedMotion } from '../a11y.js';
+import { activeProfile, settings, persistNow } from '../state.js';
+import { audio } from '../audio.js';
+import { showHud } from '../hud.js';
+import { Quest, openTutor, say } from './quest.js';
+import { finishRound } from '../math/trail.js';
+import { tasks, voyageAfter, alternativeTrip, earlyYears } from './content.js';
+import { Shore } from './shore.js';
+import './ferry.css';
+
+export class Ferry {
+  constructor(game) {
+    this.game = game;
+    this.profile = game.profile;
+    this.lang = settings().lang;
+    this.calm = reducedMotion();
+    this.early = earlyYears(this.profile.curriculum);
+    this.tutor = openTutor(this.profile, activeProfile, persistNow, navigator.locks);
+    this.last = this.profile.grove?.sharing;
+  }
+
+  enter() {
+    const g = this.game;
+    showHud(false);
+    g.clearPlace();
+    g.player = g.pet = null;
+    g.duel = null;
+    audio.music('island');
+    audio.ambience('hub');
+    const resume = this.profile.flags.voyage;
+    this.start(Number.isInteger(resume) && tasks[resume] ? resume : this.early ? 0 : 1);
+    return true;
+  }
+
+  text(id, vars) { return say(id, this.lang, vars); }
+
+  start(index) {
+    this.shore?.dispose();
+    const q = this.q = new Quest(index, this.last);
+    this.shore = new Shore(q.task);
+    this.shore.lit = !!this.profile.flags.harbour;
+    const flags = this.profile.flags;
+    flags.atFerry = true;
+    flags.voyage = index;
+    persistNow();
+    const root = this.root = render(`
+      <div class="trip-top">
+        <nav>
+          <button id="trip-home" aria-label="${this.text('home')}">🏝️ <span>${this.text('home')}</span></button>
+          <button id="trip-upper" aria-label="${t('expeditions')}">🧭 ${t('expeditions.short')}</button>
+          <button id="trip-level" aria-label="${this.text(index >= 3 ? 'easier' : 'harder')}">
+            <span>${this.text(index >= 3 ? 'easier' : 'harder')}</span> ${index >= 3 ? '−' : '+'}
+          </button>
+        </nav>
+        <div class="trip-cue"><span aria-hidden="true">🐵</span><strong id="trip-prompt"></strong></div>
+        <div class="trip-stock" aria-hidden="true"></div>
+      </div>
+      <div class="trip-targets">${q.board.counts.map((_, i) => `
+        <button data-load="${i}"><strong>0</strong></button>`).join('')}</div>
+      <div class="trip-actions">
+        <button id="trip-undo">↶ ${this.text('undo')}</button>
+        <button id="trip-leave" hidden>${this.text('leave')}</button>
+        <button id="trip-help">${this.text('help')}</button>
+      </div>
+      <div class="trip-reader" role="status" aria-atomic="true"></div>`, 'grove-screen ferry-screen');
+    root.classList.toggle('picnic-screen', q.task.scene === 'picnic');
+    this.targets = [...root.querySelectorAll('[data-load]')];
+    this.targets.forEach((button, i) => { button.onclick = () => this.load(i); });
+    root.querySelector('#trip-undo').onclick = () => {
+      if (q.undo()) { audio.sfx('swoosh'); this.refresh(); }
+    };
+    root.querySelector('#trip-leave').onclick = () => {
+      q.leave();
+      if (q.state === 'won') this.win();
+    };
+    root.querySelector('#trip-help').onclick = () => {
+      q.help();
+      audio.sfx('click');
+      this.refresh();
+    };
+    root.querySelector('#trip-home').onclick = () => this.home();
+    root.querySelector('#trip-upper').onclick = () => this.game.switchTo('expeditions', { fromFerry: true });
+    root.querySelector('#trip-level').onclick = () => this.start(index >= 3 ? 1 : 4);
+    root.onkeydown = (e) => {
+      if (e.repeat) { e.preventDefault(); return; }
+      if (e.key === 'Escape') this.home();
+      if (/^[123]$/.test(e.key)) this.targets[Number(e.key) - 1]?.click();
+      if (e.key === 'Backspace') root.querySelector('#trip-undo')?.click();
+      if (e.key.toLowerCase() === 'e') root.querySelector('#trip-help')?.click();
+    };
+    this.observer?.disconnect();
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(root);
+    this.observer.observe(root.querySelector('.trip-top'));
+    this.observer.observe(root.querySelector('.trip-actions'));
+    this.refresh();
+    this.resize();
+  }
+
+  resize() {
+    if (!this.root.isConnected) return;
+    const r = this.root;
+    const short = r.clientWidth > r.clientHeight && r.clientHeight <= 480;
+    const top = Math.max(short ? 58 : 174, r.querySelector('.trip-top').getBoundingClientRect().bottom + 5);
+    const actions = r.querySelector('.trip-actions').getBoundingClientRect();
+    const bottom = short ? 12 : r.clientHeight - actions.top + 8;
+    // In landscape, controls flank the food. Leave space on both sides
+    // even if the phone has a notch or larger type is selected.
+    const inset = short ? Math.max(r.clientWidth - actions.left,
+      r.querySelector('.trip-stock').getBoundingClientRect().right) + 6 : 0;
+    this.shore.resize(r.clientWidth, r.clientHeight, top, bottom, inset);
+    r.style.setProperty('--u', this.shore.scale + 'px');
+    this.placeTargets();
+  }
+
+  load(i) {
+    const move = this.q.tap(i);
+    if (!move) return;
+    audio.sfx('drop', { pitch: .91 + this.q.board.counts[i] * .085 });
+    if (this.q.state === 'won') this.win(move);
+    else this.refresh(move);
+  }
+
+  win(move) {
+    const q = this.q;
+    if (this.root.classList.contains('arrived')) return;
+    const r = this.root;
+    r.classList.add('arrived');
+    const picnic = q.task.scene === 'picnic';
+    const flags = this.profile.flags;
+    if (!picnic) flags.harbour = true;
+    this.last = q.summary();
+    if (activeProfile() !== this.profile) return;
+    finishRound(this.profile, {
+      id: 'sharing', key: q.index, round: q.index,
+      level: this.profile.trail?.sharing?.level ?? (this.early ? 0 : 1),
+      helped: this.last.aided || !this.last.matchedFirst,
+    });
+    const next = voyageAfter(q.index, this.profile.trail.sharing);
+    const retry = alternativeTrip(q.index, next, this.profile.trail.sharing);
+    const label = this.text('another', { n: tasks[retry].total });
+    // The light is a permanent boolean, independent of animation callbacks.
+    flags.voyage = next;
+    persistNow();
+    this.tutor.set('sharing', this.last).catch(() => {
+      if (r.isConnected) r.querySelector('.trip-reader').textContent = this.text('toast');
+    });
+    audio.sfx('correct');
+    const level = r.querySelector('#trip-level');
+    const activity = picnic ? 'workshop' : 'villages';
+    const title = t(picnic ? 'start.workshop' : 'village.map');
+    level.id = 'trip-' + activity;
+    level.setAttribute('aria-label', title);
+    level.innerHTML = `${picnic ? '🏮' : '🗺️'} <span>${title}</span>`;
+    level.onclick = () => this.game.switchTo(activity);
+    r.querySelector('.trip-actions').innerHTML = `
+      <button id="trip-rest">${this.text('rest')}</button>
+      <button id="trip-again">${label}</button>
+      <button id="trip-next">${this.text(tasks[next].scene === 'picnic' ? 'feast' : 'more')} ›</button>`;
+    r.querySelector('#trip-rest').onclick = () => this.game.showTitle();
+    r.querySelector('#trip-again').onclick = () => this.start(retry);
+    r.querySelector('#trip-next').onclick = () => this.start(next);
+    this.refresh(move);
+    r.querySelector('#trip-next').focus({ preventScroll: true });
+  }
+
+  refresh(move) {
+    const q = this.q, b = q.board, r = this.root;
+    const won = q.state === 'won';
+    const picnic = q.task.scene === 'picnic';
+    const prompt = this.text(q.cue(), { n: b.counts[0] });
+    r.querySelector('#trip-prompt').textContent = prompt;
+    r.querySelector('.trip-stock').innerHTML = this.stock();
+    const labels = this.targets.map((button, i) => {
+      const label = this.text(picnic ? 'plate' : 'basket', { i: i + 1, n: b.counts[i] });
+      const suggested = q.suggestedPlate === i;
+      const name = suggested ? label + '. ' + this.text('suggested', { i: i + 1 }) : label;
+      button.setAttribute('aria-label', name);
+      button.classList.toggle('suggested', suggested);
+      button.querySelector('strong').textContent = b.counts[i];
+      button.classList.toggle('compare', !picnic && q.state === 'compare' && Math.max(...b.counts) === b.counts[i]);
+      button.disabled = won;
+      return name;
+    });
+    if (!won) {
+      r.querySelector('#trip-undo').disabled = !b.history.length;
+      const help = r.querySelector('#trip-help');
+      help.textContent = picnic ? this.text(q.guiding ? 'alone' : 'show')
+        : q.state === 'play' ? this.text('help') : t(q.state === 'small' ? 'cue.try' : 'cue.next');
+      r.querySelector('#trip-leave').hidden = !(b.remainder && b.fair);
+    }
+    const stock = won ? r.querySelector('.trip-stock').textContent : this.text('left', { n: b.pile });
+    r.querySelector('.trip-reader').textContent = [prompt, stock, ...labels].join('. ');
+    this.shore.sync(q, move, this.calm);
+  }
+
+  stock() {
+    const q = this.q, b = q.board;
+    if (q.state === 'won') {
+      if (this.early) return '⭐';
+      const fact = b.remainder ? `${b.total} = ${b.counts.length} × ${b.counts[0]} + ${b.remainder}`
+        : `${b.total} ÷ ${b.counts.length} = ${b.counts[0]}`;
+      return `<b class="trip-fact">${fact}</b>`;
+    }
+    if (['pair', 'small'].includes(q.state)) {
+      const rows = b.counts.map((n) => q.state === 'small' ? 2 : b.pile === b.total ? 1 : n);
+      const least = Math.min(...rows);
+      return `<div class="matching">${rows.map((n) => `<div>${Array.from({ length: Math.max(...rows, 1) },
+        (_, j) => `<i class="${j < least ? 'paired' : j < n ? 'single' : 'missing'}"></i>`).join('')}</div>`).join('')}</div>`;
+    }
+    return `<b>${this.text('left', { n: b.pile })}</b>
+      <div class="cargo-row ${q.task.scene}">${Array.from({ length: b.total },
+    (_, i) => `<i class="${i < b.pile ? '' : 'gone'}"></i>`).join('')}</div>`;
+  }
+
+  draw(dt) {
+    this.shore.draw(this.game.world.renderer, dt / 1000, this.calm, this.q.state === 'won');
+    if (!this.shore.picnic) this.placeTargets();
+  }
+
+  placeTargets() {
+    this.targets.forEach((el, i) => {
+      const v = this.shore.positions[i];
+      el.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0) translate(-50%,calc(-100% + 24px))`;
+    });
+  }
+
+  home() {
+    this.profile.flags.atFerry = false;
+    persistNow();
+    this.game.startHub();
+  }
+
+  exit() {
+    this.observer?.disconnect();
+    this.shore?.dispose();
+  }
+}

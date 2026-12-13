@@ -3,9 +3,10 @@
 // The flows live beside it: appflow.js (title/parents/settings screens),
 // checkupflow.js (Mimi's Check), story/flow.js (hub-entry ceremonies), and the
 // controllers it constructs (hub, chamber, input, avatar, rewards).
+import { IslandClock } from './climate.js';
 import { World } from './world.js';
 import {
-  loadSave, settings, persist, persistNow,
+  loadSave, activeProfile, settings, persist, persistNow,
 } from './state.js';
 import { SCENES } from './scenes/registry.js';
 import { enterHub } from './story/flow.js';
@@ -27,6 +28,7 @@ class Game {
   constructor() {
     this.canvas = document.getElementById('game-canvas');
     this.world = new World(this.canvas);
+    this.clock = new IslandClock();
     // Dev-only graphics tuning panel + perf overlay (gfxdev.js). Opt-in: it no longer
     // auto-mounts on boot (it used to clutter every dev session). Open it on demand
     // from Settings → Developer tools → "Graphics dev panel" via toggleGfxDev(). Lazy
@@ -59,7 +61,6 @@ class Game {
     this.flowToken = 0; // invalidates delayed flow transitions across mode switches
     this.mimiChat = 0;  // cycles Mimi's advice lines across taps this session
     this.talkCooldown = 0; // debounces bump-to-talk while keys are held
-    this.hubWelcomed = false; // the hub greeting page shows once per session
     this.talkBtn = null;   // current hub action-button icon ('💬' | null)
     this.business = null; // BusinessController; set by its enter() (debug/e2e surface)
     this.stage = null; // StageController; set by its enter() (debug/e2e surface)
@@ -89,39 +90,53 @@ class Game {
 
   // ---------- boot ----------
 
-  boot() {
+  async boot() {
     loadSave();
+    const known = activeProfile();
+    if (known?.avatar.coat || known?.avatar.hat || known?.avatar.face || known?.avatar.back ||
+        known?.groveLand?.scarf != null || known?.groveLand?.paint != null) {
+      this.atlas = await import('./atlas/map.js');
+    }
     applyComfortSettings();
     hud.initHud({
       onHint: () => this.inputHint(),
       onAction: () => this.inputAction(),
       onHome: () => this.confirmHome(),
+      onMap: () => this.hub.openMap(),
       onSettings: () => this.openSettings(),
       onResetCamera: () => this.world.resetCamera(),
     });
     this.input.bind();
     this.showTitle();
-    // audio unlock on first gesture
+    // A mobile browser may only allow playback at the end of the tap.
+    // Keep retrying on genuine gestures if it rejected or interrupted audio.
     const unlock = () => {
+      if (audio.running || document.hidden) return;
+      if (!audio.ready) {
+        audio.setSfx(settings().sfx);
+        audio.setMusic(settings().music);
+        audio.setAmbience(settings().ambience);
+      }
       audio.init();
-      audio.setSfx(settings().sfx);
-      audio.setMusic(settings().music);
-      audio.setAmbience(settings().ambience);
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
     };
-    window.addEventListener('pointerdown', unlock);
-    window.addEventListener('keydown', unlock);
+    for (const event of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+      window.addEventListener(event, unlock, { capture: true, passive: true });
+    }
     // main loop
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
       let dt = Math.min(50, now - last);
       last = now;
+      if (this.builder?.isConnected) return;
+      if (this.builder) this.builder = null;
+      if (this.mirror?.draw(dt)) return;
       if (now < this.pauseUntil) { this.world.update(0); return; }
       updateTweens(dt);
       this.update(dt);
-      this.world.update(dt);
+      this.clock.tick(this, dt);
+      if (this.scene?.draw) this.scene.draw(dt);
+      else this.world.update(dt);
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);
@@ -141,10 +156,7 @@ class Game {
 
   openSettings(devOpen = false) { return appflow.openSettings(this, devOpen); }
 
-  // Onboarding (appflow) forces a check exactly once; Mimi's talk ladder in the
-  // hub (hub.js) and a parent request re-offer it later.
-  startCheckupThenHub() { runCheckup(this, { onDone: () => this.startHub() }); }
-
+  // The check is optional, via Mimi or the hub settings.
   startCheckupFromHub() { runCheckup(this, { onDone: () => this.startHub() }); }
 
   // Hub entry routes through the story flow: newly earned hexagram lines play
@@ -282,6 +294,10 @@ class Game {
 
   // Space/Enter (or the action button).
   inputAction() {
+    if (this.mode === 'chamber') {
+      hud.hideModelPanel();
+      hud.hideBubble();
+    }
     if (this.scene?.onAction?.()) return;
     this.verb?.onAction();
   }
@@ -295,6 +311,10 @@ class Game {
 
   // A tap landed on a grid cell: scene first, then the active verb, else walk there.
   inputTapCell(cell) {
+    if (this.mode === 'chamber') {
+      hud.hideBubble();
+      hud.hideModelPanel();
+    }
     if (this.scene?.onTap?.(cell.x, cell.z)) return;
     if (this.verb?.onCellTap(cell.x, cell.z, false)) return;
     this.player?.pathTo(cell.x, cell.z);
@@ -314,11 +334,15 @@ class Game {
     this.scene?.update?.(dt);
     // path-preview expiry + contextual prompt/action button (input.js)
     this.input?.updateUX(dt);
+    this.touchBoard?.update(dt);
     // cosmetic trail while hopping (avatar.js)
     this.avatar.updateTrail(dt);
   }
 
   clearPlace() {
+    hud.setTask(null);
+    this.touchBoard?.destroy();
+    this.touchBoard = null;
     // Freeze the outgoing player: an in-flight hop's onArrive/onBump must not
     // fire into the scene we're tearing down (e.g. a queued hub hop landing
     // after enterWorld already swapped the place to a chamber). Locking makes
@@ -329,6 +353,7 @@ class Game {
     this.problem = null;
     this.crabs = [];
     this.pickups = [];
+    this.input.cancelPointers?.();
     this.input.clearPathPreview();
     this.helper = null;
     this.helpKind = null;

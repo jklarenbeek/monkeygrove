@@ -13,7 +13,7 @@ import {
 } from './curriculum/checkup.js';
 import { ladderStep } from './curriculum/ladder.js';
 import * as screens from './screens.js';
-import { persist, todayString, addBananas } from './state.js';
+import { persist, persistNow, todayString, addBananas } from './state.js';
 import { Rng } from './rng.js';
 
 // Onboarding forces a check exactly once; a completed check (or a legacy
@@ -66,7 +66,10 @@ export function runCheckup(game, { onDone }) {
     const problem = nextProblem(profile.math, {
       skill: req.skillId,
       kind: 'fetch',
-      probe: { targetSuccess: CONFIRM_TARGET, scaffold: req.scaffold ?? undefined },
+      probe: { targetSuccess: CONFIRM_TARGET, scaffold: req.scaffold ?? undefined,
+        // A scored upper check needs representative numbers, not the
+        // generator's lowest tier. Keep the warm-up and supported retry easy.
+        upper: machine.targetBand >= 5 && req.stepId >= 40 && !req.unscored && req.scaffold !== 0 },
       rng: new Rng(`checkup:${profile.id}:${machine.runId}:${machine.answers.length}:${req.stepId}`),
       now: Date.now(),
     });
@@ -83,6 +86,11 @@ export function runCheckup(game, { onDone }) {
     if (settled) return;
     const { targetBand, ageBand, kleuter } = checkupTarget(profile.curriculum);
     // Groep 1-2 / age ≤ 5 is never probed (docs/05 §2.5) — Mimi just plays.
+    const c = profile.curriculum;
+    if (!c.groep && c.ageAtStart == null && !c.birthDate && c.stageSource !== 'parent' && !c.checkupDraft) {
+      settleOnce(onDone);
+      return;
+    }
     if (kleuter) {
       screen.showKleuter(() => settleOnce(() => {
         profile.curriculum = applyCheckupResult(profile.curriculum, null, { mode: 'kleuter' });
@@ -155,7 +163,7 @@ function settleCheckup(game, machine, screen, onDone, { quit = false } = {}) {
       profile.flags.checkupRequested = false;
     }
     addBananas(profile, 10); // completion reward — identical whatever the frontier
-    persist();
+    persistNow();
     if (quit || result.flags.rushed) {
       onDone();
       return;

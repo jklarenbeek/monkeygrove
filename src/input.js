@@ -1,6 +1,6 @@
 // InputController — owns every raw input device and turns it into semantic
 // intents the Game acts on. Keyboard (arrows/WASD hop, Space/Enter act, E hint),
-// one-finger touch (tap to walk/act, swipe to step) and two-finger camera
+// touch (joystick, tap to walk/act, swipe to step, drag to orbit), two-finger camera
 // gestures (pinch zoom, drag pan), plus the mouse wheel. It reaches the Game
 // through a small surface: the semantic handlers (inputStep via player,
 // inputAction, inputHint, inputTapCell) plus world/place for picking and camera.
@@ -31,9 +31,12 @@ export function joystickVectorFromPointer(origin, point, radius = JOYSTICK_RADIU
   };
 }
 
-export function joystickStepFromVector(v) {
+export function joystickStepFromVector(v, orbit = 0, previous = null) {
   if (!v) return null;
-  return screenDirToGridStep(v.x, -v.y);
+  // Stabilise a nearly straight push on the boundary of two diagonals.
+  const x = Math.abs(v.x) < Math.abs(v.y) * .1 ? 0 : v.x;
+  const y = Math.abs(v.y) < Math.abs(v.x) * .1 ? 0 : -v.y;
+  return screenDirToGridStep(x, y, orbit, previous);
 }
 
 export function joystickRepeatMs(strength) {
@@ -41,8 +44,13 @@ export function joystickRepeatMs(strength) {
   return Math.round(260 - s * 95);
 }
 
-export function isJoystickZone(x, y, width = window.innerWidth || 1, height = window.innerHeight || 1) {
-  return x <= Math.min(360, width * 0.46) && y >= height - Math.min(260, height * 0.46);
+// The visible, fixed pad has a small margin around its ring. Hidden
+// controls have no rectangle and leave the entire board available to tap.
+function joystickOrigin(e) {
+  const rect = document.getElementById('joystick')?.getBoundingClientRect();
+  if (!rect?.width || !rect.height) return null;
+  const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+  return Math.hypot(e.clientX - x, e.clientY - y) <= Math.min(rect.width, rect.height) / 2 ? { x, y } : null;
 }
 
 export function shouldOrbitDrag({ startX, dx, dy, pointerType = 'touch', width = window.innerWidth || 1 } = {}) {
@@ -61,7 +69,7 @@ export class InputController {
     this.canvas = game.canvas;
     this.userZoom = null;        // player's retained pinch/wheel zoom (null = comfort default)
     this.gestureHintDone = false; // pinch/pan hint shows at most once per session
-    this.joystick = { active: false, pointerId: null, origin: null, vector: null };
+    this.joystick = null;
     this.tintedCells = [];       // cells tinted by the tap preview, reset on expiry
     this.previewT = 0;           // remaining ms of the current path preview
   }
@@ -79,24 +87,28 @@ export class InputController {
   _onKeyDown(e) {
     const game = this.game;
     if (game.mode === 'title' || document.querySelector('#screens .screen')) return;
+    if (e.target?.matches?.('input[type=range]')) return;
     const code = e.code;
+    if ((code === 'Space' || code === 'Enter') && e.target?.closest?.('button')) {
+      if (e.repeat) e.preventDefault();
+      return;
+    }
+    if (e.repeat && (code === 'Space' || code === 'Enter')) { e.preventDefault(); return; }
     // an open dialogue eats the confirm key first, Zelda-style
     if ((code === 'Space' || code === 'Enter') && hud.advanceBubble()) {
       e.preventDefault();
       return;
     }
     if (game.verb?.onKey?.(code)) { e.preventDefault(); return; }
-    // Screen-relative movement on the iso diamond. The board's rows/columns
-    // run at 45°, so every single-cell hop travels on a screen diagonal.
     const dirs = {
-      ArrowUp: [0, -1], KeyW: [0, -1],     // top of screen  (up-right hop)
-      ArrowDown: [0, 1], KeyS: [0, 1],     // bottom         (down-left hop)
-      ArrowLeft: [-1, 0], KeyA: [-1, 0],   // left edge       (up-left hop)
-      ArrowRight: [1, 0], KeyD: [1, 0],    // right edge      (down-right hop)
+      ArrowUp: [0, 1], KeyW: [0, 1],
+      ArrowDown: [0, -1], KeyS: [0, -1],
+      ArrowLeft: [-1, 0], KeyA: [-1, 0],
+      ArrowRight: [1, 0], KeyD: [1, 0],
     };
     if (dirs[code]) {
       e.preventDefault();
-      game.player?.tryStep(dirs[code][0], dirs[code][1]);
+      game.player?.tryStep(...screenDirToGridStep(...dirs[code], game.world.orbit));
     } else if (code === 'Space' || code === 'Enter') {
       e.preventDefault();
       game.inputAction();
@@ -122,6 +134,15 @@ export class InputController {
     const endPointer = (e) => this._onPointerEnd(e, state);
     this.canvas.addEventListener('pointerup', endPointer);
     this.canvas.addEventListener('pointercancel', endPointer);
+    this.canvas.addEventListener('lostpointercapture', endPointer);
+    this.cancelPointers = () => {
+      this._endJoystick();
+      state.pointers.clear();
+      state.pinch = state.orbitDrag = state.downPos = null;
+    };
+    window.addEventListener('blur', this.cancelPointers);
+    window.addEventListener('resize', this.cancelPointers);
+    document.addEventListener('visibilitychange', this.cancelPointers);
   }
 
   _pointerCentroid(state) {
@@ -136,59 +157,70 @@ export class InputController {
     return pts.length < 2 ? 0 : Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
 
-  _startJoystick(e) {
-    this.joystick = {
-      active: true,
-      pointerId: e.pointerId,
-      origin: { x: e.clientX, y: e.clientY },
-      vector: null,
-    };
+  _startJoystick(e, origin) {
+    this.game.player.stop();
+    this.clearPathPreview();
+    this.joystick = { pointerId: e.pointerId, origin, vector: null, step: null };
     hud.setJoystickActive(true);
-    hud.setJoystickVector(0, 0);
-    try { this.canvas.setPointerCapture?.(e.pointerId); } catch { /* synthetic/ended pointer: ignore */ }
-    e.preventDefault();
+    try { this.canvas.setPointerCapture?.(e.pointerId); } catch { /* pointer already ended */ }
+    // Picking up the yellow handle is neutral. Pressing the ring itself
+    // deliberately chooses a direction, even before a drag.
+    const handle = document.getElementById('joystick-knob');
+    if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < handle.offsetWidth / 2) {
+      this.joystick.grab = { x: e.clientX, y: e.clientY };
+      e.preventDefault();
+    } else this._moveJoystick(e);
   }
 
   _moveJoystick(e) {
-    const v = joystickVectorFromPointer(this.joystick.origin, { x: e.clientX, y: e.clientY });
-    this.joystick.vector = v;
-    hud.setJoystickVector(v?.x || 0, v?.y || 0);
-    const step = joystickStepFromVector(v);
-    if (step) {
-      const key = `${step[0]},${step[1]}`;
-      if (this.joystick.lastStepKey !== key) softVibrate(12);
-      this.joystick.lastStepKey = key;
-      this.game.player?.setMoveIntent(step[0], step[1], v.strength);
-    } else {
-      this.joystick.lastStepKey = null;
-      this.game.player?.clearMoveIntent();
-    }
+    const j = this.joystick;
     e.preventDefault();
+    const point = { x: e.clientX, y: e.clientY };
+    if (j.grab && !joystickVectorFromPointer(j.grab, point)) return;
+    j.grab = null;
+    j.vector = joystickVectorFromPointer(j.origin, point);
+    hud.setJoystickVector(j.vector?.x || 0, j.vector?.y || 0);
+    this._steer();
   }
 
-  _endJoystick(e) {
-    this.joystick = { active: false, pointerId: null, origin: null, vector: null };
+  _steer() {
+    const j = this.joystick;
+    j.orbit = this.game.world.orbit;
+    const step = joystickStepFromVector(j.vector, j.orbit, j.step);
+    if (step) {
+      if (j.step !== step) softVibrate(12);
+      this.game.player?.setMoveIntent(step[0], step[1], j.vector.strength);
+    } else this.game.player?.clearMoveIntent();
+    j.step = step;
+  }
+
+  _endJoystick() {
+    if (!this.joystick) return;
+    this.joystick = null;
     this.game.player?.clearMoveIntent();
     hud.setJoystickActive(false);
     hud.setJoystickVector(0, 0);
-    e.preventDefault();
   }
 
   _onPointerDown(e, state) {
     const game = this.game;
-    if (game.mode !== 'title' && e.pointerType !== 'mouse' && isJoystickZone(e.clientX, e.clientY)) {
-      this._startJoystick(e);
+    if (game.mode === 'title' || game.transitioning || document.querySelector('#screens .screen')) return;
+    const origin = joystickOrigin(e);
+    if (origin && !state.pointers.size && game.player && !game.player.locked) {
+      if (!this.joystick) this._startJoystick(e, origin);
       return;
     }
     state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (state.pointers.size === 1) {
       state.downPos = { x: e.clientX, y: e.clientY };
-      state.dragging = false; state.gestured = false;
+      state.dragging = false;
+      // A second finger can orbit, but should never walk on release,
+      // even when the child lifted the joystick thumb first.
+      state.gestured = !!this.joystick;
       state.orbitDrag = null;
-      if (game.mode !== 'title' && !document.querySelector('#screens .screen')) {
-        const cell = this.pickCell(e.clientX, e.clientY);
-        if (cell) this.previewTapCell(cell);
-      }
+      if (state.gestured) return;
+      const cell = this.pickCell(e.clientX, e.clientY);
+      if (cell) this.previewTapCell(cell);
     } else if (state.pointers.size === 2) {
       const c = this._pointerCentroid(state);
       state.pinch = { dist: this._pointerSpread(state) || 1, zoom: game.world.zoom, cx: c.x, cy: c.y };
@@ -198,7 +230,7 @@ export class InputController {
   }
 
   _onPointerMove(e, state) {
-    if (this.joystick.active && this.joystick.pointerId === e.pointerId) {
+    if (this.joystick?.pointerId === e.pointerId) {
       this._moveJoystick(e);
       return;
     }
@@ -234,19 +266,20 @@ export class InputController {
   }
 
   _onPointerEnd(e, state) {
-    if (this.joystick.active && this.joystick.pointerId === e.pointerId) {
-      this._endJoystick(e);
+    if (this.joystick?.pointerId === e.pointerId) {
+      this._endJoystick();
+      e.preventDefault();
       return;
     }
     const start = state.downPos;
-    const had = state.pointers.delete(e.pointerId);
+    if (!state.pointers.delete(e.pointerId)) return;
     if (state.pointers.size < 2) state.pinch = null;
     if (state.pointers.size > 0) return;   // wait until every finger is up
     state.downPos = null;
     state.orbitDrag = null;
     const wasDrag = state.dragging, wasGesture = state.gestured;
     state.dragging = false; state.gestured = false;
-    if (!had || this.game.mode === 'title' || wasGesture) return;
+    if (e.type !== 'pointerup' || this.game.mode === 'title' || wasGesture || this.joystick) return;
     if (!wasDrag) {
       const cell = this.pickCell(e.clientX, e.clientY);
       if (!cell) return;
@@ -262,7 +295,7 @@ export class InputController {
     if (Math.hypot(dx, dy) <= 30) return;
     // Swipe = one step, screen-relative, using the same iso resolver as the
     // joystick so touch movement feels like one language.
-    const d = screenDirToGridStep(dx, -dy);
+    const d = screenDirToGridStep(dx, -dy, this.game.world.orbit);
     if (d) this.game.player?.tryStep(d[0], d[1]);
   }
 
@@ -276,6 +309,11 @@ export class InputController {
   }
 
   update(dtMs) {
+    const j = this.joystick;
+    if (j) {
+      if (this.game.player?.locked || this.game.transitioning || document.querySelector('#screens .screen')) this._endJoystick();
+      else if (j.orbit !== this.game.world.orbit) this._steer();
+    }
     this.game.player?.updateMoveIntent?.(dtMs);
   }
 
@@ -319,7 +357,7 @@ export class InputController {
     };
     for (const c of game.player.reachableCells?.(3) || []) tint(c, 0xfff3b8);
     const path = game.player.previewPathTo?.(cell.x, cell.z);
-    if (path) for (const c of path) tint(c, 0xc9a6ff);
+    if (path) for (const c of path) tint(c, 0x54cce7);
     this.previewT = ttlMs;
   }
 
@@ -330,21 +368,30 @@ export class InputController {
     const game = this.game;
     if (!game.player || !game.place || game.mode === 'title') return;
     if (document.querySelector('#screens .screen')) return;
+    const w = game.world;
+    const reset = document.getElementById('btn-camera-reset');
+    if (reset && w) reset.classList.toggle('hidden',
+      !w.orbit && !w.pan?.lengthSq() && Math.abs(w.zoom - w.defaultZoom) < .001);
     const offered = game.scene?.controlPrompt?.();
     if (offered !== undefined) {
       if (offered) {
         hud.setAction(offered.icon, { label: offered.label, ready: true, visibleWhenIdle: true });
         hud.setProximityPrompt(offered.label);
       } else {
-        hud.setAction(null, { label: t('hud.action'), visibleWhenIdle: true });
+        hud.setAction(null);
         hud.setProximityPrompt(null);
       }
+      return;
+    }
+    if (game.mode === 'chamber') {
+      hud.setProximityPrompt(null);
+      if (!hud.hasActionContext()) hud.setAction(null);
       return;
     }
     if (hud.hasActionContext?.()) {
       hud.setProximityPrompt(t('hud.action'));
     } else {
-      hud.setAction(null, { label: t('hud.action'), visibleWhenIdle: true });
+      hud.setAction(null);
       hud.setProximityPrompt(null);
     }
   }

@@ -545,13 +545,21 @@ function endTrack(tr) {
 // short one-shots only — no persistent oscillators — so a scene change just stops
 // rescheduling (nothing to leak). Cooldowns randomised so it never patterns; density
 // drops under reducedMotion(). Every cue is well below music/sfx level.
+let weather = 'clear';
 function bedTick() {
   ambienceTimer = null;
   if (!ctx || !ambienceOn || !ambienceKey) return;
   const t = ctx.currentTime + 0.05;
   const calm = reducedMotion();
   const key = ambienceKey;
-  if (key === 'hub' || key === 'title') {
+  if ((key === 'hub' || key === 'title') && ['storm', 'rain', 'wind'].includes(weather)) {
+    const wind = weather === 'wind';
+    noise({ t, dur: 2.8, gain: .064, type: wind ? 'lowpass' : 'bandpass',
+      freq: wind ? 380 : 2300, sweepTo: wind ? 850 : 1500, dest: ambienceBus });
+    if (weather === 'storm' && !calm) {
+      noise({ t: t + .5, dur: 2, gain: .095, type: 'lowpass', freq: 210, sweepTo: 96, dest: ambienceBus });
+    }
+  } else if (key === 'hub' || key === 'title') {
     noise({ t, dur: 1.6, gain: 0.05, type: 'lowpass', freq: 600, dest: ambienceBus }); // shore swell
     if (Math.random() < (calm ? 0.15 : 0.4)) {
       tone({ freq: hz(84 + ((Math.random() * 5) | 0) * 2), type: 'triangle', t: t + Math.random() * 1.2, dur: 0.18, gain: 0.03, dest: ambienceBus });
@@ -584,15 +592,23 @@ const VARY = {
 
 // ------------------------------------------------------------- public api ---
 
+function resumeSound() {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !globalThis.document?.hidden) {
+    ctx.resume().catch(() => {}); // Retry from the next trusted touch.
+  }
+}
+
 export const audio = {
+  get running() { return ctx?.state === 'running'; },
+  weather(value) { weather = value; },
   init() {
     if (ctx) {
-      if (ctx.state === 'suspended') ctx.resume();
+      resumeSound();
       return;
     }
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) return;
-    ctx = new AC();
+    try { ctx = new AC(); } catch { return; }
 
     master = ctx.createGain();
     master.gain.value = 0.9;
@@ -621,11 +637,11 @@ export const audio = {
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
         if (!ctx) return;
-        if (document.hidden) ctx.suspend();
-        else ctx.resume();
+        if (document.hidden) ctx.suspend().catch(() => {});
+        else resumeSound();
       });
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    resumeSound();
     if (musicOn && requestedMusic && TRACKS[requestedMusic]?.loop
       && currentTrack?.name !== requestedMusic) startTrack(requestedMusic);
     if (ambienceOn && ambienceKey) startBeds();

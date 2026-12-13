@@ -1,0 +1,237 @@
+import { persistNow, todayString, activeProfile } from '../state.js';
+import { setCurriculumGroep, refreshCurriculumForDate } from '../curriculum/placement.js';
+import { closeScreen } from '../screens/core.js';
+import { island } from '../expeditions/art.js';
+import { t } from '../i18n.js';
+import * as hud from '../hud.js';
+import { audio } from '../audio.js';
+import { say as s, sheet, button as btn } from './paper.js';
+import { join, pier } from '../town/life.js';
+import { settleStreet } from '../town/street.js';
+import { guestAt, orders, townPrompt, walk } from '../town/orders.js';
+import { furnish as gardens } from './terrain.js';
+import { chart } from './chart.js';
+import { routes, readGrove, archipelago as islands } from './grove.js';
+import { estate, openTown } from './estate.js';
+import { wardrobe } from '../dress/room.js';
+export { accessories } from '../dress/art.js';
+import { ready, academy } from './academy.js';
+import { invited, album } from '../splash/album.js';
+import './map.css';
+
+export function splashInvite(p) {
+  if (!invited(p) || p.flags.splashInvite) return false;
+  p.flags.splashInvite = true;
+  persistNow();
+  hud.toast('💦 ' + t('atlas.map') + ' → ' + s('Operatie Plons', 'Operation Splash'), 'gem');
+  return true;
+}
+
+function ticket(p) {
+  if (!invited(p)) return '';
+  const count = album(p.splash).best.length;
+  return btn('splash', s('Operatie Plons', 'Operation Splash') +
+    `<small>💦 ${count < 8 ? s('Groep 8', 'Group 8') + ' · ' + count + '/8' : s('Toegift', 'Encore')}</small>`);
+}
+
+
+export { dressed } from './terrain.js';
+export { ready };
+export { flag } from './grove.js';
+export { district } from '../town/life.js';
+export { walk };
+
+export function archipelago(rows, d) {
+  return join(islands(rows), d);
+}
+
+export function furnish(place, p, d) {
+  gardens(place, p);
+  settleStreet(place, p, d);
+}
+
+export function welcome(p, done, edit = false) {
+  let group = p.curriculum.groep;
+  const pick = step => {
+    const age = step === 'age';
+    const prompt = age ? s('Hoe oud ben je?', 'How old are you?') : s('In welke groep zit je?', 'Which school group are you in?');
+    const numbers = Array.from({ length: age ? 12 : 8 }, (_, i) => i + (age ? 4 : 1));
+    const content = `<div class="at-welcome">${island(age ? 'trade' : 'light', true)}
+      <small>${age ? '2' : '1'} / 2</small><h2>${prompt}</h2>
+      <div class="at-digits">${numbers.map(n => btn(step + '-' + n, n, 'at-cream')).join('')}</div>
+      ${btn(step + '-skip', s('Liever overslaan', 'Skip this question'), 'at-link')}</div>`;
+    sheet('', content, id => {
+      const n = Number(id.split('-')[1]) || null;
+      if (!age) {
+        group = n || (edit ? p.curriculum.groep : null);
+        if (!p.curriculum.birthDate) return pick('age');
+      }
+      if (p !== activeProfile()) return;
+      let c = setCurriculumGroep(p.curriculum, group);
+      if (age && n && !c.birthDate) {
+        c = refreshCurriculumForDate({ ...c, ageAtStart: n, ageCapturedOn: todayString(),
+          estimatedStage: null, confirmedStage: c.stageSource === 'parent' ? c.confirmedStage : null });
+      }
+      p.curriculum = c;
+      delete p.flags.needsWelcome;
+      if (!edit) p.flags.atFerry = !group && c.ageAtStart == null;
+      persistNow();
+      done();
+    }, age ? () => pick('group') : edit ? done : null, 'at-arrive');
+  };
+  pick('group');
+}
+
+const total = book => routes.reduce((sum, r) => sum + Number(!!book.plots[r.id].flags), 0);
+const islandName = r => t('world.' + r.id);
+
+export async function openCoast(g, root, back) {
+  const p = g.profile, place = g.place;
+  const { shore } = await import('../town/shore.js');
+  if (g.profile !== p || p !== activeProfile() || g.mode !== 'hub' || place !== g.place) return;
+  if (root ? root.isConnected : !document.querySelector('#screens .screen')) shore(g, back);
+}
+
+export function showMap(g) {
+  const p = g.profile, book = readGrove(p.groveLand);
+  const title = s('Mijn eilanden', 'My islands');
+  const routeButtons = routes.map(r => {
+    const count = book.plots[r.id].flags;
+    return btn('sail-' + r.id, `<span>${r.icon} ${islandName(r)}</span>
+      <small>${count ? '🚩 ' + count : s('Over de brug', 'Cross the bridge')}</small>`);
+  }).join('');
+  const star = ready(p), spawn = g.place.markers.P[0];
+  const atHome = g.player.x === spawn.x && g.player.z === spawn.z;
+  const root = sheet(title, `<div class="at-purse"><b>🍌 ${p.bananas}</b><span>🥚 ${p.egg.points}/${p.egg.goal}</span>
+      <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
+    <div class="at-sea">${chart(g, book)}<div class="at-routes">${routeButtons}</div></div>
+    <div class="at-list">
+      ${btn('my-plot', '🌷 ' + s('Mijn tuin', 'My garden'), 'at-gold')}
+      ${btn('wardrobe', '🧣 ' + s('Aankleden', 'Dress up'), 'at-gold')}
+      ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
+      ${btn('coast', '🏝️ ' + s('Lichtbaai', 'Lantern Coast'), 'at-mint')}
+      ${g.place.district ? btn('town-walk', '👣 ' + s('Wandel in wijk ', 'Walk district ') + (g.place.district.index + 1), 'at-mint') : ''}
+      ${btn('btn-villages', '🏡 ' + t('village.map'))}
+      ${btn('btn-upper', '🧭 ' + t('expeditions.short'))}
+      ${atHome ? '' : btn('back-home', '🏝️ ' + s('Naar huis', 'Go home'))}
+      ${btn('academy', (star ? '⭐ ' : '🔭 ') + s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
+      ${ticket(p)}
+      ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
+    </div>`, id => {
+      const r = routes.find(x => id === 'sail-' + x.id);
+      if (r) return travel(g, r);
+      const back = () => showMap(g);
+      if (id === 'my-plot') return estate(g, 'home', back);
+      if (id === 'town-walk') return walk(g);
+      if (id === 'coast') return openCoast(g, root, back);
+      if (id === 'town') return openTown(root, g, p, back);
+      if (id === 'wardrobe') return wardrobe(g, back);
+      if (id === 'splash' && invited(p)) {
+        return import('../splash/splash.js').then(({ play }) => {
+          if (root.isConnected && g.profile === p && activeProfile() === p && invited(p)) play(g, back);
+        });
+      }
+      if (id === 'academy') return academy(g, back);
+      if (id === 'more') return more(g, back);
+      closeScreen();
+      if (id === 'back-home') {
+        return g.transitionTo(() => {
+          g.player.setPlace(g.place, spawn.x, spawn.z);
+          g.avatar.respawnPet();
+          g.world.resetCamera();
+        });
+      }
+      g.switchTo(id === 'btn-upper' ? 'expeditions' : 'villages', { fromMap: true });
+    }, closeScreen, 'at-map');
+  root.querySelector('.at-chart').onclick = e => {
+    const id = e.target.dataset.trip;
+    if (id) root.querySelector('#' + (atHome && id === 'back-home' ? 'atlas-close' : id)).click();
+  };
+}
+
+function more(g, back) {
+  sheet(s('Op het eiland', 'On the island'), `<div class="at-list">
+      ${btn('btn-ferry', '⛵ ' + t('start.ferry'))}
+      ${btn('btn-workshop', '🏮 ' + t('start.workshop'))}
+      ${btn('closet', '🧢 ' + s('Winkel', 'Shop'))}
+      ${btn('worktable', '🔨 ' + s('Eiland opknappen', 'Restore island'))}
+      ${btn('pets', '🥚 ' + s('Dieren', 'Pets'))}
+      ${btn('school', s('Groep en leeftijd', 'Group and age'))}
+      ${btn('title', '⌂ ' + s('Startscherm', 'Title screen'), 'at-link')}
+    </div>`, id => {
+    if (id === 'school') return welcome(g.profile, back, true);
+    closeScreen();
+    if (id === 'title') return g.showTitle();
+    if (id === 'closet') return g.hub.openShop();
+    if (id === 'worktable') return g.hub.openIsland();
+    if (id === 'pets') return g.hub.openPets();
+    g.switchTo(id.slice(4));
+  }, back);
+}
+
+// The map drops the explorer at the near end. They hop over real plank cells
+// and can take over, turn around or walk down the coast at any time.
+async function travel(g, r) {
+  if (g.transitioning || g.mode !== 'hub') return;
+  closeScreen();
+  const place = g.place;
+  audio.sfx('swoosh');
+  await g.transitionTo(() => {
+    g.player.setPlace(place, r.x, r.edge);
+    g.avatar.respawnPet();
+    g.world.resetCamera();
+  });
+  if (g.place !== place || g.mode !== 'hub') return;
+  g.player.pathTo(r.x, 34);
+  // The crossing itself shows the route. Keep the centre clear for the player.
+}
+
+function visit(g, mark) {
+  if (mark.kind === 'hex') return openCoast(g, null, closeScreen);
+  if (townPrompt(mark, g.place.district)) return orders(g, mark);
+  const r = routes.find(item => item.id === mark.id);
+  if (mark.kind === 'dock') return travel(g, r);
+  if (mark.kind === 'shore') return g.player.pathTo(r.x, 34);
+  if (r && !g.profile.groveLand.plots[r.id].flags) {
+    hud.toast(s('Ga door de poort voor je vlag!', 'Enter the gate to win your flag!'));
+    return;
+  }
+  g.player.stop();
+  estate(g, mark.id, closeScreen);
+}
+
+export function tapLand(g, x, z) {
+  const mark = g.place.landmarks?.get(x + ',' + z) || guestAt(g.place, x, z);
+  if (mark) {
+    visit(g, mark);
+    return true;
+  }
+  return false;
+}
+
+export function nearby(g) {
+  if (g.transitioning || g.player.queue.length || g.player.hopping) return;
+  const { x, z } = g.player;
+  if (g.place.district && x === pier.x && z === pier.z) {
+    return { ...townPrompt({ kind: 'orders' }), run: () => orders(g) };
+  }
+  for (const r of routes) {
+    if (z === 34 && x === r.x && g.profile.groveLand.plots[r.id].flags) {
+      return { icon: '🌷', label: s('Mijn tuin', 'My garden'), run: () => visit(g, { id: r.id }) };
+    }
+    const door = g.place.portals?.[r.id];
+    if (door && Math.abs(door.x - x) + Math.abs(door.z - z) === 1) {
+      return { icon: r.icon, label: islandName(r), run: () => g.enterWorldFromPortal(r.id) };
+    }
+  }
+  for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    const mark = g.place.landmarks?.get((x + dx) + ',' + (z + dz)) || guestAt(g.place, x + dx, z + dz);
+    if (!mark || (mark.kind === 'plot' && mark.id !== 'home' && !g.profile.groveLand.plots[mark.id].flags)) continue;
+    if (mark.kind === 'hex') return { icon: '🏝️', label: s('Lichtbaai', 'Lantern Coast'), run: () => visit(g, mark) };
+    const prompt = townPrompt(mark, g.place.district);
+    if (prompt) return { ...prompt, run: () => visit(g, mark) };
+    const plot = mark.kind === 'plot';
+    return { icon: plot ? '🌷' : '⛵', label: plot ? s('Mijn tuin', 'My garden') : t('world.' + mark.id), run: () => visit(g, mark) };
+  }
+  return null;
+}

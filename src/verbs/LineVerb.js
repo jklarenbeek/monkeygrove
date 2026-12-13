@@ -48,14 +48,14 @@ export class LineVerb extends VerbBase {
     const post = (frac, big, label) => {
       const idx = Math.round(((frac - this.lo) / span) * (this.n - 1));
       const tile = this.tiles[idx];
-      const mark = makeTextSprite('▲', { color: big ? '#e8a23d' : '#7c4fd0', scale: big ? 1.0 : 0.95 });
+      const mark = makeTextSprite('▲', { color: big ? '#e8a23d' : '#076d7b', scale: big ? 1.0 : 0.95 });
       mark.position.copy(place.worldPos(tile.x, tile.z, 0.34));
       place.group.add(mark);
       // tapping a tick post (or its fraction label) walks to that tick's tile
       place.registerPickable(mark, tile, { magnet: 0 });
       this.ticks.push(mark);
       if (label) {
-        const sp = makeTextSprite(label, { bg: big ? '#ffd966dd' : '#ffffffe0', color: '#6a4a8a', scale: 0.68 });
+        const sp = makeTextSprite(label, { bg: big ? '#ffd966dd' : '#ffffffe0', color: '#154654', scale: 0.68 });
         sp.position.copy(place.worldPos(tile.x, tile.z, big ? 0.92 : 0.82));
         place.group.add(sp);
         place.registerPickable(sp, tile, { magnet: 0 });
@@ -110,7 +110,7 @@ export class LineVerb extends VerbBase {
     const pos = place.worldPos(x, z, 0.52);
     fxNumberLinePulse(this.ctx, { x, z, kind: 'ready' });
     particles.emit(pos, 10, {
-      colors: [0xffd966, 0xffffff, 0xc9a6ff],
+      colors: [0xffd966, 0xffffff, 0x6ce1ca],
       speed: 0.8, up: 1.0, life: 620, spread: 0.18,
     });
     audio.sfx('sparkle', { pitch: 0.75, gain: 0.45 });

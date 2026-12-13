@@ -1,3 +1,5 @@
+import { exerciseKey } from './variety.js';
+
 // Scoring, times-table fact gems, and the mastery report. recordResult is the
 // engine's only mutation of a skill's rating (the Elo update, applied AFTER baking
 // in any forgetting decay); recordCalibration and reinforceSkill are thin wrappers
@@ -64,6 +66,10 @@ export function recordResult(math, problem, res, { now = 0, kFactor = null } = {
     ok: !!res.correct,
     ms: res.ms ?? 0,
     hint: !!res.usedHint,
+    ...(problem.equation ? { exercise: exerciseKey(problem.equation) } : {}),
+    // Preserve legacy tag/value as explanation and expected answer. Only
+    // explicit submissions carry observations. Never infer one from old logs.
+    ...(res.submitted ? { observation: observation(problem, res) } : {}),
   });
   if (math.log.length > LOG_MAX) math.log.splice(0, math.log.length - LOG_MAX);
   const newGems = updateFacts(math, problem, !!res.correct);
@@ -142,5 +148,15 @@ export function masteryReport(math, { now = 0 } = {}) {
     business: { pct: worldPct(businessSkills), skills: businessSkills },
     gems: { lit, total: 100 },
     weakest,
+  };
+}
+
+function observation(problem, { submitted, counts, hintId }) {
+  const shape = submitted.arrayInfo;
+  const pattern = counts ? counts.slice(0, 12) : shape ? [shape.r, shape.c]
+    : Number.isFinite(submitted.value) ? submitted.value : null;
+  return {
+    source: 'chamber', kind: problem.kind, prompt: String(problem.equation || '').slice(0, 64),
+    pattern, tag: String(shape?.tag || submitted.tag || 'unknown').slice(0, 40), hintId: hintId || null,
   };
 }

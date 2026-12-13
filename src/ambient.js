@@ -11,6 +11,7 @@ import { buildVoxelMesh, withPalette } from './voxel.js';
 import { makeCharacter, makeMoteSprite } from './entities.js';
 import { AMBIENT, getCreature } from './models.js';
 import { Rng } from './rng.js';
+import { resting } from './seasons.js';
 import { FLOOR_CHARS } from './config.js';
 
 // Per-type hard caps (high tier). Counts from the resolver are clamped to these
@@ -265,10 +266,17 @@ class Cloud {
     g.position.set((rng.float() - 0.5) * w, 5.5 + rng.float() * 2.2, (rng.float() - 0.5) * d);
     place.group.add(g);
     this.mesh = g;
+    this.screenPos = new THREE.Vector3();
     this.v = 0.25 + rng.float() * 0.3;
   }
 
   update(dtMs) {
+    // A passing cloud must not hide the explorer in a close phone view.
+    const camera = this.place.world?.camera;
+    if (camera?.isCamera) {
+      const p = this.screenPos.copy(this.mesh.position).project(camera);
+      this.mesh.visible = Math.abs(p.x) > .85 || Math.abs(p.y) > .51;
+    }
     this.mesh.position.x += this.v * dtMs / 1000;
     if (this.mesh.position.x > this.place.size.w / 2 + 6) {
       this.mesh.position.x = -this.place.size.w / 2 - 6;
@@ -285,6 +293,7 @@ class WanderingPet {
     this.place = place;
     this.rng = rng;
     this.playerPos = playerPos;
+    this.id = creatureId;
     const creature = getCreature(creatureId);
     this.mesh = makeCharacter(creature.full, 0.5, null, 'creature:' + creature.id + ':f');
     this.mesh.traverse((o) => { if (o.isMesh) o.castShadow = false; });
@@ -307,7 +316,7 @@ class WanderingPet {
     };
   }
 
-  update(dtMs) {
+  update(dtMs, now, calm) {
     const m = this.mesh;
     this.t += dtMs / 1000;
     if (this.hop) {
@@ -318,8 +327,15 @@ class WanderingPet {
       if (k >= 1) { this.cell = this.hop.cell; this.hop = null; }
       return;
     }
-    m.scale.set(this.baseScale, this.baseScale * (1 + Math.sin(this.t * 4) * 0.03), this.baseScale);
-    this.wait -= dtMs;
+    const wet = now?.weather === 'rain';
+    const splash = wet && this.id === 'duckling';
+    const asleep = resting(this.id, now) || now?.shelter || (wet && !splash && this.id !== 'turtle');
+    m.rotation.z = now?.breeze ? .25 : 0;
+    m.rotation.x = asleep ? .36 : 0;
+    const stretch = asleep ? .68 : calm ? 1 : 1 + Math.sin(this.t * 4) * .03;
+    m.scale.set(this.baseScale, this.baseScale * stretch, this.baseScale);
+    if (asleep || calm) return;
+    this.wait -= dtMs * (splash ? 2.8 : now?.pace ?? 1);
     if (this.wait > 0) return;
     this.wait = 900 + this.rng.float() * 2600;
     const pc = this._playerCell();
@@ -486,7 +502,7 @@ export class AmbientLife {
     this.playerPos = playerPos;
     this.clouds = [];
     if (clouds > 0) {
-      const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+      const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.24, depthWrite: false });
       mat._owned = true; // place.dispose() frees it with the rest of the sky
       for (let i = 0; i < clouds; i++) this.clouds.push(new Cloud(place, this.rng, mat));
     }
@@ -544,6 +560,13 @@ export class AmbientLife {
       : null;
   }
 
+  _visit(actors, active = true, dt, calm) {
+    for (const actor of actors) {
+      (actor.mesh || actor.sprite).visible = active && !calm;
+      if (active && !calm) actor.update(dt);
+    }
+  }
+
   _waterAnchor() {
     const anchors = this.place.water?.lifeAnchors || [];
     return anchors.length ? this.rng.pick(anchors) : null;
@@ -577,17 +600,27 @@ export class AmbientLife {
   }
 
   update(dtMs) {
-    for (const c of this.clouds) c.update(dtMs);
-    for (const b of this.butterflies) b.update(dtMs);
-    for (const w of this.wanderers) w.update(dtMs);
-    for (const f of this.fireflies) f.update(dtMs);
-    for (const m of this.motes) m.update(dtMs);
-    for (const b of this.bees) b.update(dtMs);
-    this._updateWater(dtMs);
+    const now = this.place.routine;
+    const calm = this.place.calm;
+    if (!calm) for (const c of this.clouds) c.update(dtMs * (now?.breeze ? 3 : 1));
+    for (const w of this.wanderers) w.update(dtMs, now, calm);
+    this._visit(this.butterflies, now?.butterflies, dtMs, calm);
+    this._visit(this.bees, now?.bees, dtMs, calm);
+    this._visit(this.fireflies, now?.fireflies, dtMs, calm);
+    if (!calm) for (const m of this.motes) m.update(dtMs);
+    if (!calm) this._updateWater(dtMs);
     for (let i = 0; i < this.birds.length; i++) {
       const bird = this.birds[i];
-      if (bird && !bird.done) { bird.update(dtMs); continue; }
-      this.birdTimers[i] -= dtMs;
+      if (bird && !bird.done) {
+        if (now && !now.birds) {
+          if (bird.state === 'ground') bird._takeOff();
+          else if (bird.landing) bird._takeOff();
+        }
+        bird.update(dtMs);
+        continue;
+      }
+      if (calm || now?.birds === 0) continue;
+      this.birdTimers[i] -= dtMs * (now?.birds ?? 1);
       if (this.birdTimers[i] <= 0) {
         this.birds[i] = new Bird(this.place, this.rng, this.openCells, this.playerPos);
         this.birdTimers[i] = 5000 + this.rng.float() * 14000;

@@ -6,9 +6,20 @@ import { languageButton } from '../langFlags.js';
 import { applyComfortSettings, reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
 import { settings, persist, persistNow, setActiveProfileLanguage } from '../state.js';
+import { seasons, phases, islandTime, weatherTypes, forecast } from '../seasons.js';
 import { GRAPHICS_SETTINGS, refreshGfx } from '../gfx.js';
 
-export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools }) {
+function skyPicker(s, key, values) {
+  const date = new Date();
+  const local = key === 'weather' ? forecast(date, islandTime(date, s).season) : islandTime(date)[key];
+  const items = ['auto', ...values].map((id) => {
+    const title = id === 'auto' ? t('sky.auto') + ' · ' + t('sky.' + local) : t('sky.' + id);
+    return `<option value="${id}" ${s[key] === id ? 'selected' : ''}>${title}</option>`;
+  });
+  return `<label>${t('sky.' + key)}<select id="sky-${key}">${items.join('')}</select></label>`;
+}
+
+export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck }) {
   const s = settings();
   const el = render(`
     ${backBtn()}
@@ -22,6 +33,7 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools }
             ${languageButton('nl', s.lang)}
           </div>
         </div>
+        <div class="sky-pickers">${skyPicker(s, 'season', seasons)}${skyPicker(s, 'phase', phases)}${skyPicker(s, 'weather', weatherTypes)}</div>
         <div class="menu-row">
           <button class="btn soft" id="tg-sfx">${s.sfx ? '🔊' : '🔇'} ${t('settings.sfx')}</button>
           <button class="btn soft" id="tg-music">${s.music ? '🎵' : '🚫'} ${t('settings.music')}</button>
@@ -40,61 +52,82 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools }
             ${GRAPHICS_SETTINGS.map((g) => `<button class="btn soft" data-graphics="${g}" aria-pressed="${(s.graphics || 'auto') === g}">${t('settings.graphics_' + g)}</button>`).join('')}
           </div>
         </div>
+        ${onEdit ? `<button class="btn soft" id="edit-explorer">✏️ ${t('start.edit')}</button>` : ''}
+        ${onStory ? `<button class="btn soft" id="watch-intro">🦀 ${t('start.story')}</button>` : ''}
+        ${onCheck ? `<button class="btn soft" id="check-now">🐒 ${t('checkup.title')}</button>` : ''}
         <button class="btn soft" id="switch-player">👥 ${t('settings.switch_player')}</button>
         ${devTools?.toggleHtml || ''}
       </div>
     </div>
     ${devTools?.panelHtml || ''}
   `);
+  for (const key of ['season', 'phase', 'weather']) {
+    el.querySelector('#sky-' + key).onchange = (e) => {
+      s[key] = e.target.value;
+      if (key === 'season') {
+        const date = new Date();
+        const local = forecast(date, islandTime(date, s).season);
+        el.querySelector('#sky-weather option').textContent = t('sky.auto') + ' · ' + t('sky.' + local);
+      }
+      persistNow();
+    };
+  }
   el.querySelector('#scr-back').addEventListener('click', onClose);
   for (const b of el.querySelectorAll('[data-lang]')) {
     b.addEventListener('click', () => {
-      setLang(b.dataset.lang); setActiveProfileLanguage(b.dataset.lang); persistNow(); onLangChange?.(); showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+      setLang(b.dataset.lang); setActiveProfileLanguage(b.dataset.lang); persistNow(); onLangChange?.(); showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
     });
   }
   el.querySelector('#tg-sfx').addEventListener('click', () => {
     s.sfx = !s.sfx; audio.setSfx(s.sfx); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-music').addEventListener('click', () => {
     s.music = !s.music; audio.setMusic(s.music); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-ambience').addEventListener('click', () => {
     s.ambience = s.ambience === false; audio.setAmbience(s.ambience); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-motion').addEventListener('click', () => {
     s.reduceMotion = !reducedMotion(); applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-font').addEventListener('click', () => {
     s.dyslexiaFont = !s.dyslexiaFont; applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-contrast').addEventListener('click', () => {
     s.highContrast = !s.highContrast; applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-colorblind').addEventListener('click', () => {
     s.colorblind = !s.colorblind; applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   el.querySelector('#tg-textsize').addEventListener('click', () => {
     const steps = [1, 1.15, 1.3];
     const i = steps.findIndex((v) => Math.abs(v - (s.textScale || 1)) < 0.01);
     s.textScale = steps[(i + 1) % steps.length];
     applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
   });
   for (const b of el.querySelectorAll('[data-graphics]')) {
     b.addEventListener('click', () => {
       s.graphics = GRAPHICS_SETTINGS.includes(b.dataset.graphics) ? b.dataset.graphics : 'auto';
       refreshGfx(); // live-flip density/ambient/sway; GL-state flags apply next launch
       persist();
-      showSettings({ onClose, onSwitchPlayer, onLangChange, devTools });
+      showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
     });
   }
+  wireExplorerActions(el, { onEdit, onStory, onCheck, onSwitchPlayer, devTools });
+}
+
+function wireExplorerActions(el, { onEdit, onStory, onCheck, onSwitchPlayer, devTools }) {
+  el.querySelector('#edit-explorer')?.addEventListener('click', onEdit);
+  el.querySelector('#watch-intro')?.addEventListener('click', onStory);
+  el.querySelector('#check-now')?.addEventListener('click', onCheck);
   el.querySelector('#switch-player').addEventListener('click', onSwitchPlayer);
   el.querySelector('#settings-extra-toggle')?.addEventListener('click', () => devTools?.onToggle?.(!devTools.open));
   el.querySelector('#settings-gfxdev-toggle')?.addEventListener('click', () => devTools?.onGfxDev?.());

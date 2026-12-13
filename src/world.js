@@ -43,33 +43,29 @@ const SCREEN_UP_GROUND = new THREE.Vector3()
   .setComponent(1, 0)
   .normalize();
 
-// The four cardinal grid hops ([dx, dz]) and where each one travels on screen
-// under the iso camera (screen x = right+, screen y = up+). The board is a
-// 45°-rotated diamond, so its rows/columns run diagonally and every single-cell
-// hop lands on a screen diagonal (≈±45°, ±135°) — there is no cell-to-cell move
-// that goes dead-straight up/down/left/right. Derived from the same basis as the
-// camera so they rotate with ISO_DIR instead of being hand-tuned magic numbers.
-const GRID_STEP_SCREEN = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => [
-  dx, dz,
-  dx * SCREEN_RIGHT_GROUND.x + dz * SCREEN_RIGHT_GROUND.z, // screen x (right+)
-  dx * SCREEN_UP_GROUND.x + dz * SCREEN_UP_GROUND.z,       // screen y (up+)
-]);
+// Project the four legal hops onto the current view. Undo the same orbit
+// that orbitIsoOffset applies to the camera. The projected lengths change
+// as it turns, so compare the angle of each hop with the requested direction.
+const GRID_STEPS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
-// Resolve a screen-space direction (sx = toward the right edge, sy = toward the
-// top edge) into the single grid hop whose on-screen travel points most nearly
-// the same way. This is the screen-relative input map: a swipe up-left always
-// steps up-left, a drag down-right always steps down-right. It is total and
-// gap-free — every non-zero direction picks exactly one of the four hops and
-// all four stay reachable, so there are no duplicate or dead buckets. A
-// perfectly diagonal input (a dead-straight vertical/horizontal swipe, equally
-// close to two hops) falls to a fixed first match, so it still resolves rather
-// than stalling. Returns null only for a zero vector.
-export function screenDirToGridStep(sx, sy) {
-  if (sx === 0 && sy === 0) return null;
+export function screenDirToGridStep(sx, sy, orbit = 0, previous = null) {
+  const length = Math.hypot(sx, sy);
+  if (!length) return null;
+  const c = Math.cos(orbit), s = Math.sin(orbit);
   let best = null, bestDot = -Infinity;
-  for (const [dx, dz, gx, gy] of GRID_STEP_SCREEN) {
-    const dot = gx * sx + gy * sy;
-    if (dot > bestDot) { bestDot = dot; best = [dx, dz]; }
+  for (const step of GRID_STEPS) {
+    const [dx, dz] = step;
+    const x = dx * c + dz * s, z = dz * c - dx * s;
+    const gx = x * SCREEN_RIGHT_GROUND.x + z * SCREEN_RIGHT_GROUND.z;
+    const gy = x * _upScr.x + z * _upScr.z;
+    let dot = (gx * sx + gy * sy) / (Math.hypot(gx, gy) * length);
+    // A held thumb can wobble a few degrees without turning. On an exact
+    // tie prefer clockwise, preserving the original arrow-key directions.
+    if (previous && dx === previous[0] && dz === previous[1]) dot += .14;
+    if (Math.abs(dot - bestDot) < 1e-9 ? sx * gy < sy * gx : dot > bestDot) {
+      bestDot = dot;
+      best = step;
+    }
   }
   return best;
 }
@@ -92,7 +88,7 @@ const PERSP_TAN = Math.tan((PERSP_FOV * Math.PI) / 360); // tan(fov/2)
 const DAYLIGHT = {
   noon:    { sun: 0xfff2d8, hemiSky: 0xeaf6ff, hemiGround: 0xcdeac0, sunMul: 1.00, waterMood: { r: 1, g: 1, b: 1 } },
   morning: { sun: 0xfff8ea, hemiSky: 0xe2f3ff, hemiGround: 0xd2ecc8, sunMul: 0.97, waterMood: { r: 0.97, g: 1.0, b: 1.04 } },
-  golden:  { sun: 0xffe2ae, hemiSky: 0xf4eefc, hemiGround: 0xdbe6b4, sunMul: 1.06, waterMood: { r: 1.05, g: 1.0, b: 0.95 } },
+  golden:  { sun: 0xffe2ae, hemiSky: 0xfff1d9, hemiGround: 0xdbe6b4, sunMul: 1.06, waterMood: { r: 1.05, g: 1.0, b: 0.95 } },
   breezy:  { sun: 0xfff6e0, hemiSky: 0xf0faff, hemiGround: 0xd6f0cc, sunMul: 1.03, waterMood: { r: 0.98, g: 1.02, b: 1.03 } },
 };
 
@@ -259,20 +255,21 @@ export class World {
   // The equation banner always pins to the top; on small screens the verb panel
   // stacks under it (its position turns static inside #top-stack — style.css),
   // so it joins the inset there and stays a bottom overlay everywhere else.
-  // The bubble is transient, so it never shifts the camera. Defensive: no DOM
+  // Include a mounted opening cue at board fit time. Defensive: no DOM
   // (tests) or hidden elements → no insets.
   _viewInsets(h) {
     let top = 0;
     try {
-      for (const id of ['banner', 'verb-panel']) {
+      for (const id of ['banner', 'verb-panel', 'bubble']) {
         const el = document.getElementById(id);
         if (!el || el.classList.contains('hidden')) continue;
-        if (id === 'verb-panel' && getComputedStyle(el).position !== 'static') continue;
+        if (id !== 'banner' && getComputedStyle(el).position !== 'static') continue;
         top = Math.max(top, el.getBoundingClientRect().bottom / (h || 1));
       }
       top = Math.min(0.4, Math.max(0, top));
     } catch { /* no DOM (tests) -> no insets */ }
-    return { top, bottom: 0 };
+    const playing = typeof document !== 'undefined' && document.getElementById('hud')?.dataset?.task;
+    return { top, bottom: playing && playing !== 'hub' ? Math.min(.206, 84 / h) : 0 };
   }
 
   // Rebuild the ortho frustum from span + aspect + user zoom. Split out from
@@ -311,13 +308,11 @@ export class World {
       this.camera.right = (vSpan * aspect) / 2;
       this.camera.updateProjectionMatrix();
     }
-    // Keep distance haze entirely behind the framed board. The whole board is always
-    // fit into ~baseVSpan, so its view-depth spread is < baseVSpan; starting the fog
-    // past camDist + baseVSpan guarantees no in-board prop, number, stone, or
-    // number-line end is ever hazed — only the ocean/horizon beyond it softens.
+    // Normal haze stays behind the framed board. In foggy outdoor
+    // weather, bring it closer until leaving the island or the fog lifts.
     if (this.fog) {
-      this.fog.near = camDist + baseVSpan * 1.1;
-      this.fog.far = camDist + baseVSpan * 3.2;
+      this.fog.near = camDist + baseVSpan * (this.mist ? -.36 : 1.1);
+      this.fog.far = camDist + baseVSpan * (this.mist ? 1.42 : 3.2);
     }
   }
 
@@ -336,6 +331,12 @@ export class World {
 
   // ---------- user camera control (pinch-zoom / two-finger pan) ----------
 
+  setMist(enabled) {
+    if (this.mist === enabled) return;
+    this.mist = enabled;
+    if (this.fog) this._applyProjection();
+  }
+
   setZoom(z) {
     this.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
     this._clampPan();           // zooming out shrinks how far you can pan
@@ -347,9 +348,12 @@ export class World {
   // Pan the look-at by a finger drag (screen pixels), so the world tracks the
   // fingers. Converted to a ground-plane offset via the iso screen basis.
   panByPixels(dxPx, dyPx) {
-    const wpp = (this.camera.top - this.camera.bottom) / (window.innerHeight || 1);
-    this.pan.addScaledVector(SCREEN_RIGHT_GROUND, -dxPx * wpp);
-    this.pan.addScaledVector(SCREEN_UP_GROUND, dyPx * wpp);
+    const wpp = this.baseVSpan / this.zoom / (window.innerHeight || 1);
+    const x = (-dxPx * SCREEN_RIGHT_GROUND.x + dyPx * SCREEN_UP_GROUND.x) * wpp;
+    const z = (-dxPx * SCREEN_RIGHT_GROUND.z + dyPx * SCREEN_UP_GROUND.z) * wpp;
+    const c = Math.cos(this.orbit), s = Math.sin(this.orbit);
+    this.pan.x += x * c - z * s;
+    this.pan.z += x * s + z * c;
     this._clampPan();
   }
 
@@ -432,8 +436,7 @@ export class World {
   }
 
   _place() {
-    // Same ISO_DIR angle for both cameras — only the distance differs, so the on-screen
-    // grid directions (and thus input mapping + picking) are identical either way.
+    // Both projections use the same orbit as the movement resolver.
     const off = this.camera.isPerspectiveCamera
       ? orbitIsoOffset(this.orbit, this.perspDist, this._perspOff)
       : (this.orbit ? orbitIsoOffset(this.orbit, CAM_DIST, this._orbitOff) : CAM_OFF);
@@ -451,7 +454,7 @@ export class World {
     // The shared skydome rides with the camera so it always surrounds the view.
     if (this.sky) this.sky.position.copy(this.camera.position);
     // Sun follows the action so the shadow camera stays tight.
-    this.sun.position.set(lx + 8, ly + 14, lz + 5);
+    this.sun.position.set(lx + (this.sunOffset ?? 8), ly + 14, lz + 5);
     this.sun.target.position.set(lx, ly, lz);
     if (this.sun.castShadow) {
       const s = (this.baseVSpan || this.span) * 0.9;
@@ -466,13 +469,10 @@ export class World {
     this.shakeAmp = Math.max(this.shakeAmp, amount);
   }
 
-  // Seeded per-chamber atmosphere: a SUBTLE retune of the sun/hemisphere colors
-  // so two visits to the same world never feel like the same hour of the day.
-  // Deliberately gentle — readability of numbers/props always wins over mood —
-  // and every preset stays bright and friendly (no dusk, no gloom). The hub
-  // resets to 'noon'. Returns the preset so callers can tint the water to match.
+  // The chamber preset supplies the base. The island clock then layers
+  // local lighting over it while the active scene is on screen.
   setDaylight(name = 'noon') {
-    const mood = DAYLIGHT[name] || DAYLIGHT.noon;
+    const mood = this.mood = DAYLIGHT[name] || DAYLIGHT.noon;
     this.sun.color.setHex(mood.sun);
     this.sun.intensity = GFX_TUNING.sunIntensity * mood.sunMul;
     this.hemi.color.setHex(mood.hemiSky);
@@ -510,7 +510,7 @@ export class World {
     this.shakeAmp *= Math.pow(0.0005, dtMs / 1000);
     // GPU field wind: one uniform write per frame for the whole scatter
     // field. Fully static under reduced-motion or low tier (amp 0).
-    const windAmp = 0.06 * ambientMotionScale(GFX, reducedMotion());
+    const windAmp = (this.gust ? .148 : .06) * ambientMotionScale(GFX, reducedMotion());
     setWind((this._windT = (this._windT || 0) + dtMs / 1000), windAmp);
     this._place();
     // High tier renders through the lazy selective-bloom composer (DoF only when the

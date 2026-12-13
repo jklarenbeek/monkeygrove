@@ -4,13 +4,13 @@
 // tile or the player's cell, never needy or scary, and tap-to-talk always wins.
 //
 // Tier (GFX.npcRoutines): 'limited' (low) = today's quiet bob in place, never wanders →
-// Low is byte-identical. 'full' (med/high) = wander within a small home radius + face
+// 'full' (med/high) = wander within a small home radius + face
 // the build + greet the player. Motion damps under reducedMotion(). A dedicated forked
 // Rng keeps cosmetic dice off the chamber/problem stream.
 import { FLOOR_CHARS, MARKERS, OCCUPIED_MARKERS } from './config.js';
 import { Rng } from './rng.js';
 import { GFX } from './gfx.js';
-import { reducedMotion } from './a11y.js';
+import { resting } from './seasons.js';
 
 // Pure steppability test (unit-tested): a cell an NPC may hop onto. Excludes anything
 // off-floor, raised, occupied/interactable, outside the home radius, or the player's
@@ -55,10 +55,17 @@ export class NpcRoutine {
   }
 
   update(dt) {
-    this.t += dt / 1000;
-    // 'limited' tier = exactly today's _bob: bob in place, never wander.
+    const now = this.place.routine;
+    const calm = this.place.calm;
+    const asleep = resting(this.entry?.id, now);
+    this.t += calm ? 0 : dt / 1000 * (now?.pace ?? 1);
+    const bob = calm || asleep ? 0 : Math.abs(Math.sin(this.t * 2)) * .04;
+    if (now) {
+      this.mesh.rotation.x = asleep || now.shelter ? .34 : now.phase === 'dawn' ? -.13 : 0;
+      this.mesh.rotation.z = now.breeze ? .26 : 0;
+    }
     if (this.tier === 'limited') {
-      this.mesh.position.y = this.baseY + Math.abs(Math.sin(this.t * 2)) * 0.04;
+      this.mesh.position.y = this.baseY + bob;
       return;
     }
     if (this.hop) {
@@ -66,11 +73,13 @@ export class NpcRoutine {
       const k = Math.min(1, this.hop.k);
       this.mesh.position.lerpVectors(this.hop.from, this.hop.to, k);
       this.mesh.position.y += Math.sin(k * Math.PI) * 0.22;
-      if (k >= 1) this.hop = null;
+      if (k >= 1) {
+        this.baseY = this.hop.to.y;
+        this.hop = null;
+      }
       return;
     }
-    const base = this.place.worldPos(this.pos.x, this.pos.z);
-    this.mesh.position.y = base.y + Math.abs(Math.sin(this.t * 2)) * 0.04;
+    this.mesh.position.y = this.baseY + bob;
     // approach reaction: face the child and hold still while they're close, so
     // tap-to-talk owns the moment (the NPC never wanders out from under a tap).
     const p = this.playerAt?.();
@@ -79,11 +88,22 @@ export class NpcRoutine {
       this.mesh.rotation.y += (want - this.mesh.rotation.y) * Math.min(1, dt / 160);
       return;
     }
-    this.wait -= dt;
+    if (calm || asleep) return;
+    if (now?.shelter || now?.weather === 'rain') {
+      // Return to the awning if the doorway is still clear. Never
+      // claim a player's tile, and keep conversations accessible.
+      const { x, z } = this.home;
+      const dx = x - this.pos.x, dz = z - this.pos.z;
+      if (Math.abs(dx) + Math.abs(dz) === 1 && npcSteppable(this.place, x, z, this.home, this.radius, p)) {
+        this._commit(x, z, dx, dz);
+      }
+      return;
+    }
+    this.wait -= dt * (now?.pace ?? 1);
     if (this.wait > 0) return;
-    this.wait = (2200 + this.rng.float() * 3800) * (reducedMotion() ? 2 : 1);
+    this.wait = 2200 + this.rng.float() * 3800;
     // sometimes just turn to tend the build ("work"); otherwise take one slow step.
-    if (this.rng.chance(0.4)) {
+    if (now?.phase === 'dusk' || this.rng.chance(now?.season === 'spring' ? .6 : .4)) {
       this.mesh.rotation.y = Math.atan2(this.anchor.x - this.pos.x, this.anchor.z - this.pos.z);
       return;
     }

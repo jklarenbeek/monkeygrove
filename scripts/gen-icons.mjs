@@ -1,4 +1,4 @@
-// Generates the PWA app icons (the 🐵 mascot on a warm grove gradient) by rendering
+// Generates the PWA app icons (the 🐵 mascot on flat bands of sunshine) by rendering
 // them in headless Chrome and screenshotting to PNG. Re-run if the branding changes.
 // Output lands in public/ so Vite copies them to the build root. Run: npm run gen:icons
 import { chromium } from 'playwright';
@@ -29,7 +29,7 @@ for (const { file, size, scale } of ICONS) {
   const sh = Math.max(2, Math.round(size * 0.018));
   await page.setContent(`<!doctype html><html><body style="margin:0">
     <div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;
-      background:radial-gradient(circle at 50% 40%, #fff3d6 0%, #ffd966 44%, #7ccf7c 100%);">
+      background:radial-gradient(circle at 50% 40%, #fff0ad 0 49%, #ffd563 49% 62%, #70d599 62%);">
       <div style="font-size:${monkey}px;line-height:1;
         font-family:'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif;
         filter:drop-shadow(0 ${sh}px ${sh * 1.6}px rgba(74,63,53,.38));">🐵</div>

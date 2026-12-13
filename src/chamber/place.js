@@ -75,7 +75,7 @@ export class Place {
     if (cell.ch === 'o') base = checker ? PALETTE.soil : PALETTE.soilDark;
     else if (theme.floor === 'sand') base = checker ? PALETTE.sand : PALETTE.sandDark;
     else if (theme.floor === 'soil') base = checker ? PALETTE.soil : PALETTE.soilDark;
-    else base = checker ? PALETTE.grass : PALETTE.grassDark;
+    else base = this.turf?.[checker ? 0 : 1] ?? (checker ? PALETTE.grass : PALETTE.grassDark);
     if (cell.h > 0) base = checker ? PALETTE.stone : PALETTE.sandDark;
     if (cell.alt) base = PALETTE.sandDark;
     return base;
@@ -87,7 +87,7 @@ export class Place {
     for (let z = 0; z < d; z++) {
       for (let x = 0; x < w; x++) {
         const c = this.cells[z][x];
-        if (!c || c.ch === 'V') continue; // bridge tiles get planks, not floor
+        if (!c || c.ch === 'V' || c.ch === 'X') continue; // planks and hex land supply their own floor
         list.push({ x, z, c });
       }
     }
@@ -128,8 +128,8 @@ export class Place {
       plank.position.set(p.x, -0.06, p.z);
       this.group.add(plank);
     }
-    if ((this.markers.V || []).length) {
-      const bridgeList = this.markers.V.slice();
+    const bridgeList = (this.markers.V || []).concat(this.markers.X || []);
+    if (bridgeList.length) {
       const pickGeo = new THREE.BoxGeometry(1, 1, 1);
       const pickMat = new THREE.MeshBasicMaterial({
         color: 0xffffff, transparent: true, opacity: 0, depthWrite: false,
@@ -203,10 +203,8 @@ export class Place {
       const cell = this.cellAt(spot.x, spot.z);
       if (key === 'palm' || key === 'rockA' || key === 'rockB') cell.walk = false;
     }
-    if (this.theme !== 'hub') {
-      this._landmark(rng);
-      this._islets(rng);
-    }
+    if (this.theme !== 'hub') this._landmark(rng);
+    this._islets(rng);
   }
 
   // Every walkable tile reachable from (any) start over the |dh|<=1 hop graph —

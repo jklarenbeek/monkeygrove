@@ -18,11 +18,16 @@
 export const BUILDS = [
   { id: 'lanterns', char: 'l', cost: 30, points: 0.25, emoji: '🏮' },
   {
-    id: 'fruitstand', char: 'f', cost: 60, points: 0.7, emoji: '🍉',
+    id: 'fruitstand', scene: 'villages', char: 'f', cost: 60, points: 0.7, emoji: '🍉',
     npc: { pet: 'redpanda', face: '🦊' },
     perk: { kind: 'bananas', n: 8 },
   },
   { id: 'garden', char: 'e', cost: 90, points: 1.2, emoji: '🌺' },
+  {
+    // The driftwood bridge: opens the west islet as a second explorable shore
+    // (template-level change like the east bridge — see applyIslandRows).
+    id: 'westbridge', char: 'r', cost: 80, points: 1.5, emoji: '🪵',
+  },
   {
     id: 'stage', char: 'h', cost: 120, points: 1.8, emoji: '🎵',
     npc: { pet: 'kitten', face: '🐱' },
@@ -141,10 +146,14 @@ export function grantDailyPerks(profile, today) {
     .map((b) => ({ id: b.id, ...b.perk }));
 }
 
-// Hub template transform: 'w' cells are the bridge gap — open water until
-// the bridge is built, plank tiles ('V') afterwards. Runs before parseLayout
-// so walkability and floor rendering stay honest.
+// Hub template transform: 'w'/'W' cells are the bridge gaps — open water until
+// their bridge is built, plank tiles ('V') afterwards ('w' east = bridge,
+// 'W' west = westbridge). Runs before parseLayout so walkability and floor
+// rendering stay honest.
 export function applyIslandRows(rows, built) {
-  const bridge = built.includes('bridge');
-  return rows.map((r) => r.replace(/w/g, bridge ? 'V' : '#'));
+  const east = built.includes('bridge');
+  const west = built.includes('westbridge');
+  return rows.map((r) => r
+    .replace(/w/g, east ? 'V' : '#')
+    .replace(/W/g, west ? 'V' : '#'));
 }

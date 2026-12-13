@@ -151,7 +151,7 @@ export function floatLabel(world, worldPos, text, color = '#2c6e49') {
 
 // ---------- particles ----------
 
-const CONFETTI_COLORS = [0xffd966, 0x7ccf7c, 0xffb3c6, 0x9bd6ff, 0xc9a6ff, 0xff9b85];
+const CONFETTI_COLORS = [0xffd966, 0x7ccf7c, 0xffb3c6, 0x9bd6ff, 0x6ce1ca, 0xff9b85];
 
 export class Particles {
   constructor(scene, max = 320) {
@@ -320,6 +320,7 @@ export class LivingPortal {
     this.labelText = text;
     const next = makeTextSprite(this.labelText, { bg: '#fff8ecdd', scale: 0.85, fontSize: 44 });
     next.position.copy(this.label.position);
+    next.visible = this.label.visible;
     this.group.add(next);
     this.group.remove(this.label);
     this.label.material?.map?.dispose?.();
@@ -396,7 +397,7 @@ export class LivingPortal {
     this.glowBoost = 0.9;
     this.bounce();
     this.place.fx?.emit(this._fxPos(), 42, {
-      colors: [this.accent, 0xffffff, 0xffd966, 0xc9a6ff],
+      colors: [this.accent, 0xffffff, 0xffd966, 0x6ce1ca],
       speed: 2.2,
       up: 2.0,
       life: 850,

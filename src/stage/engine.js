@@ -2,7 +2,7 @@
 // and per-song progress for Kiki's three songs. Difficulty is driven by the child's
 // curriculum stage (grade) plus a gentle per-song `level` that rises with each correct
 // round, so the stage grows with the player. Deterministic when handed a seeded Rng.
-import { getPack } from '../curriculum/index.js';
+import { curriculumStage } from '../curriculum/placement.js';
 import {
   BEAT_TILES,
   COUNT_STEPS,
@@ -34,12 +34,6 @@ export function ensureStageState(profile) {
   if (typeof profile.stage.level !== 'object' || profile.stage.level === null) profile.stage.level = {};
   if (!Array.isArray(profile.stage.seen)) profile.stage.seen = [];
   return profile.stage;
-}
-
-function curriculumStage(curriculum) {
-  const pack = getPack(curriculum?.packId);
-  const id = curriculum?.confirmedStage || curriculum?.estimatedStage || 'grade_4';
-  return pack.stages.some((stage) => stage.id === id) ? id : 'grade_4';
 }
 
 // The song list for the stage menu: every song, flagged unlocked/locked by the child's

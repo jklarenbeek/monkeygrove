@@ -18,9 +18,20 @@ screens may show curriculum, stage, and objective labels. Child UI vocabulary:
 worlds, quests, eggs, coins, gems, pets.
 
 ## Form
-3D voxel dioramas (Three.js from npm, bundled by Vite), orthographic isometric
-camera, chunky cute big-headed characters, pastel palette. All text is DOM
-overlay (crisp, localizable, ≥48px touch targets). EN/NL, auto-detect Dutch.
+Use one warm palette throughout. The playable world is a voxel diorama.
+The isometric view is for walking. At the shore an orthographic close-up
+brings faces and food within reach. Use the same palms, baskets, coconuts
+and lighthouse in both views.
+
+Frame the island in lagoon blue, teal, honey and warm cream. Keep purple
+out of overlays, controls and ambient light. Reserve it for a specific
+character, item or landscape feature when it helps a child recognise it,
+such as the grape island, or when they choose it, such as lilac dye.
+
+Keep the interface soft. The smiling monkey and banana frame the title.
+Use familiar faces, cream buttons with rounded edges, and readable type for
+numbers and words. Aim for 48 px targets. Three.js renders the world. The
+DOM handles the controls in Dutch and English.
 
 ## Structure
 - **Walkable hub island** with 4 regions = worlds, each initially gray/sleepy:
@@ -40,19 +51,63 @@ overlay (crisp, localizable, ≥48px touch targets). EN/NL, auto-detect Dutch.
 - Regions bloom (gray → color, props appear) as skill mastery rises — and so
   do their gates (see Hub island → Living gates).
 
+## The first trip
+
+On first Play, Dot needs a fair load. A child can try either basket, watch
+the deck lean and repair a full load by tapping the smaller group. The harbour
+light persists. Only a fair, complete load can light it. One uneven load is
+an experiment. This scene does not change ratings, unlock the bakery or spend
+currency. A spare-item trip needs an explicit choice to leave one ashore.
+
+At the picnic three plates replace the two baskets. Let the child try
+first. **Show me** marks a plate to try, follows the child's choices and
+steps back when the plates are level again. **My turn** hides the arrow
+sooner. Never move a roll on the child's behalf. A second picnic changes
+the quantity and starts without the arrow.
+
+The optional lantern festival takes equal groups in the other direction.
+What can twelve look like? Each plus on the right adds one light to every
+row. The left changes the number of rows. The objects stay countable even
+when the child hangs too many. On a turn the coloured lights travel together
+and the total stays still. Reduced motion shows the new pattern immediately.
+One star marks each arrangement in this visit. A saved design reopens
+with one star. Early years see a count out of twelve in place of a product.
+The illuminated harbour is decoration. The separate festival in the Crab
+King story still follows its original unlock rules.
+
+During island tasks, the helper, model and instructions take turns. Next
+advances one page, Try returns to the board. The visual help has no reading
+deadline. Tap the two corners of a garden to preview a bed, then plant.
+The original walking controls remain available by keyboard.
+
+## The southern villages
+
+The ferry opens a shortcut to three places on the walkable southern shore.
+Tuk finds a drawing, Pip finds a scrap of a request and Olli follows a light.
+Their three short chapters work in any village order. Each distinct activity
+lights a cottage. Nine clues open Kora’s cove. Children can give everyone
+fruit, make and echo a tune, or fly a kite. The cove stays open for return visits.
+
+Keep quick movement, quiet care, decoration and puzzles equally available to
+each child. Air mail waits for a decision before the plane banks. The garden
+needs no currency or real-world wait. Each plot and roof colour reappears
+on the island. No interest survey, new profile question or fixed play path.
+
+Letters ask what needs finding before offering operations. A child can
+highlight one sentence, hear it when a local voice is available and use
+a bar model. A correct answer goes back into the story. Treat a poor reading
+of the question and a calculation slip as different chances to help.
+[Teaching notes and examples](docs/verhaalsommen.md)
+
 ## Explorer placement & curriculum spine
-- New Explorers choose a country/curriculum pack and can enter an optional age
-  (4-13) or birthday. For the shipped `NL_PO` curriculum pack, current age
-  estimates a Dutch primary stage (`grade_1`...`grade_8` internally, shown to
-  parents as Grade 1...8).
-- **Mimi's Check** (docs/05-mimi-check.md) after the intro story: Mimi asks
-  which school group (groep) the child is in — the honest exposure prior; ~1 in
-  4 Dutch children is not in the groep their age predicts — then runs a short
-  adaptive probe (~12 confirm items, ~5 min): a band staircase that starts one
-  band below expectation (the first item is a near-guaranteed win), then a
-  bisection that pins the frontier step. Response time separates "can do" from
-  "fluent"; a miss earns one retry with the model visible before it counts as a
-  gap; three fast-wrong answers end the check gently with the streak discarded.
+- First play creates a local explorer with no inferred age or school group.
+  The parent view has a brief summary and a separate progress and settings
+  section with the optional birthday, curriculum and grade controls.
+- **Mimi’s Check** (docs/05-mimi-check.md) is available from the hub.
+  Children can answer a school group question and skip the optional
+  birthday. With no prior information or draft, answering “I don’t know”
+  and skipping the birthday returns to play. Eligible children can take
+  the adaptive placement check. Existing drafts and prior results survive.
 - The measured frontier drives the practice window. It may sit *below* the
   age/groep floor — that is the point for the children who need extra attention
   — while story access never shrinks; upward it is capped at groep + 2. Groep
@@ -206,15 +261,22 @@ her worktable.
   `screens.js`, flow in `main.js`.
 
 ## Bakery/Pizzeria business simulation
-The bakery and the pizzeria are **two separate shops** (each its own hub build,
-resident, 3D scene, and independent economy — coins, stock, upgrades, day).
-They are not the same room re-dressed: the **bakery is an octagonal cottage**
-(warm wheat floor, Mo the Piglet 🐷), the **pizzeria a wider trattoria** you
-enter through a street vestibule (terracotta floor, Olli the Owl 🦉). The existing
-helper animal models become customers: Tuk the Turtle, Pip the Bunny, Dot the
-Duckling, and Olli the Owl. Orders ask the child to prepare recipes, portion
-pizzas, measure ingredients, handle payment and change, watch stock, earn shop
-coins, and buy gentle upgrades. Ingredient sets are disjoint so each shop is a
+The village shopping street offers guest shifts at Mo’s bakery and Olli’s
+pizzeria from the first visit. Players earn each island building separately.
+The street and island doors lead to the same saved shift for that shop.
+Mo welcomes visitors to an octagonal cottage with a wheat-coloured floor.
+Olli greets them in a wider trattoria with a terracotta floor. Friends such
+as Tuk, Pip and Dot queue for orders. Olli can visit Mo as a customer.
+
+The first pizza is for sharing. Tapping the pizza cycles through equal cuts.
+Number buttons give another way to choose. The child sees the topping on
+the slices and can revise the order before baking. Later recipes introduce
+equal groups of basil leaves, spoonfuls of sauce, fractions of a batch and
+scaling the ingredients. A short question, picture and optional spoken
+prompt support reading. Children can take payment, give change and refill
+the pantry. The end-of-day review offers one question at a time.
+
+Ingredient sets are disjoint so each shop is a
 real, self-contained economy. The parent dashboard sums both shops for objective
 coverage and also shows a per-shop orders/profit breakdown. On the **hub** each
 shop's plot shows a distinct storefront building (voxel models in `models.js`):
@@ -309,8 +371,9 @@ the islet). The egg nest is a tappable spot that opens the pets screen.
 
 ## Controls
 - Keyboard: arrows/WASD hop, Space interact, E hint.
-- Mouse/touch: tap a tile → BFS auto-walk; tap object → walk + interact;
-  swipe = step. Everything ≥48px. No virtual joystick.
+- Tap a tile to walk there, tap an object to interact, or swipe for one hop.
+- The joystick follows the view as the camera turns. Press the ring or drag
+  the yellow handle to move. Lifting a thumb finishes the current hop.
 
 ## Anti-anxiety guarantees (non-negotiable)
 - Wrong answers cost nothing and always teach (model + one-line why).

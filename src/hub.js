@@ -6,10 +6,14 @@
 // through `this.game` for the shared scene (world/place/player/pet/particles/
 // rng/profile), the avatar/HUD helpers, and the chamber/business entry points.
 import * as THREE from 'three';
+import { settleCoast } from './villages/coast.js';
+import { villages } from './villages/atlas.js';
+import { readDesign } from './grove/lanterns.js';
+import { lanternFrame } from './grove/lantern-frame.js';
 import { HubPlace } from './chamber/index.js';
 import { Player, PetFollower } from './player.js';
-import { Particles, makeCharacter, floatLabel } from './entities.js';
-import { getCreature } from './models.js';
+import { Particles, makeCharacter, makeProp, floatLabel } from './entities.js';
+import { getCreature, PROPS } from './models.js';
 import { masteryReport } from './mathengine.js';
 import {
   addBananas, addEggPoints, touchDailyStreak, persist, persistNow, todayString, activeProfile,
@@ -32,6 +36,7 @@ import {
   refreshStoryLines, storyProgressReport, storyFinaleReady,
 } from './story/engine.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
+import { makeGlowSprite } from './glow.js';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
 import { landingReaction } from './reactive.js';
@@ -42,17 +47,26 @@ import { audio } from './audio.js';
 import { delay } from './anim.js';
 import { portalStage } from './config.js';
 
+// Start the title tour on the path in front of the shops. The normal
+// spawn sits behind the pizzeria when the village is fully built.
+function tourStart(place) {
+  const shop = place.buildSpots.bakery;
+  if (shop && place.cellAt(shop.x + 1, shop.z + 2)?.walk) {
+    return { x: shop.x + 1, z: shop.z + 2 };
+  }
+  return place.markers.P[0];
+}
+
 export class HubController {
   constructor(game) {
     this.game = game;
   }
 
-  // The attract diorama: the grove at its dreamiest — every build standing,
-  // festival lit, gates in full bloom — while a demo monkey (random outfit,
-  // pet in tow) explores it and little equations pop like treasure. This is
-  // the promise the title screen makes: "this place becomes yours."
+  // The title previews a restored island with the explorer and pet.
+  // Keep the playable hub's labels and progression separate.
   buildAttractIsland() {
     const g = this.game;
+    g.world.setDaylight('noon');
     const pct = { tide: 1, garden: 1, stump: 1, vines: 1 };
     g.place = new HubPlace(g.world, pct, {
       built: BUILDS.map((b) => b.id),
@@ -60,17 +74,22 @@ export class HubController {
       crabKing: true,
       festival: true,
     }, {});
+    for (const gate of Object.values(g.place.gates)) gate.label.visible = false;
+    if (g.place.mimiTag) g.place.mimiTag.visible = false;
+    g.place.group.add(new THREE.AmbientLight(0xfff2db, .62));
     g.particles = new Particles(g.place.group);
     g.place.fx = g.particles;
     // the demo hero is exactly the monkey the player knows: the last-played
     // profile's outfit, or the classic starter monkey — never a random
     // costume that could read as a stranger (or as a second Mimi)
     const known = activeProfile();
-    const mesh = g.avatar.makeAvatarMesh(known?.avatar);
+    const mesh = g.avatar.makeAvatarMesh(known?.avatar, known?.groveLand ?? null);
     g.player = new Player(mesh);
     g.player.headH = 0.95;
     g.player.sfx = false;
-    const spawn = (g.place.markers.P || [{ x: 11, z: 11 }])[0];
+    const spawn = tourStart(g.place);
+    g.player.face(1, 1);
+    mesh.rotation.y = g.player.facing;
     g.player.setPlace(g.place, spawn.x, spawn.z);
     g.player.onArrive = (x, z) => g.pet?.notePlayerAt(x, z);
     g.place.playerAt = () => (g.player ? { x: g.player.x, z: g.player.z } : null);
@@ -83,10 +102,9 @@ export class HubController {
       const petSpot = g.avatar.findFreeNear(spawn.x, spawn.z) || spawn;
       g.pet.setPlace(g.place, petSpot.x, petSpot.z);
     }
-    g.world.defaultZoom = 1; // the title shows the whole island, full bloom
-    g.world.follow(g.player.mesh, 10.5);
-    // the island at full life: butterflies, birds dropping in, clouds
-    // overhead — all the same AmbientLife the real hub runs
+    g.world.defaultZoom = 1;
+    g.world.follow(g.player.mesh, 6.6);
+    // Keep the close-up clear of foreground clouds.
     const attractGlow = Object.values(g.place.portals || {}).map((s) => g.place.worldPos(s.x, s.z, 0.5));
     const attractExtra = ambientExtras({
       mode: 'hub', avgPct: 1, garden: true, portalStages: 16, festival: true,
@@ -95,7 +113,6 @@ export class HubController {
     g.place.addEntity(new AmbientLife(g.place, g.rng, {
       butterflies: 7,
       birds: 3,
-      clouds: 4,
       pets: ['bunny', 'duckling', 'redpanda', 'kitten'],
       petCount: 3,
       playerPos: () => g.player?.mesh.position,
@@ -121,7 +138,7 @@ export class HubController {
       const near = g.avatar.findFreeNear(spot.x, spot.z);
       if (near) pois.push({ x: near.x, z: near.z });
     }
-    const demo = { wait: 1400, target: null, last: null };
+    const demo = { wait: 2700, target: null, last: null };
     g.place.addEntity({
       update: (dt) => {
         if (g.mode !== 'title' || !g.player) return;
@@ -161,6 +178,7 @@ export class HubController {
     this.buildHub();
     hud.showHud(true);
     hud.hideBanner();
+    hud.setCombo(0);
     hud.setAction(null);
     g.talkBtn = null;
     hud.setVerbPanel(null);
@@ -169,51 +187,27 @@ export class HubController {
     audio.music('island');
     audio.ambience('hub'); // generative shore + sparse birds ambience bed
     audio.attachEvents(g.place);
-    g.input.maybeGestureHint();
-    // daily streak
+    hud.hideBubble();
+    hud.hideModelPanel();
+    // Credit everything on arrival. No delayed callbacks can cross profiles.
     const res = touchDailyStreak(g.profile);
-    if (res.kind === 'extended') {
-      hud.toast(t('hub.streak_extended', { n: g.profile.streak.count }));
-      audio.sfx('streak');
-    } else if (res.kind === 'frozen') {
-      hud.toast(t('hub.streak_frozen', { n: g.profile.streak.count }));
-      audio.sfx('streak', { pitch: 0.86 }); // gentler, lower chime — the streak was rescued, not grown
-    }
     if (res.gift) {
-      delay(800, () => {
-        const gift = 6 + Math.min(14, g.profile.streak.count * 2);
-        hud.toast(`🎁 ${t('hub.daily_gift')} +${gift} 🍌`);
-        addBananas(g.profile, gift);
-        addEggPoints(g.profile, 2);
-        g.refreshHudCounts();
-        audio.sfx('chest');
-      });
+      addBananas(g.profile, 6 + Math.min(14, g.profile.streak.count * 2));
+      addEggPoints(g.profile, 2);
     }
-    // greeting pages, one confirm each: streak news (if any), a once-per-visit
-    // welcome, then Mimi's most useful advice — read at the child's own pace
-    const pages = [];
-    if (res.kind === 'reset' && g.profile.stats.days > 1) pages.push(t('hub.streak_reset'));
-    if (!g.hubWelcomed) {
-      g.hubWelcomed = true;
-      pages.push(t('hub.welcome', { name: screens.esc(g.profile.name) }));
-    }
-    pages.push(this.mimiLine());
-    hud.say(pages);
-    // island: daily perks from finished builds (granted now, toasted shortly)
     const perks = grantDailyPerks(g.profile, todayString());
     if (perks.length) {
       for (const perk of perks) {
         if (perk.kind === 'bananas') addBananas(g.profile, perk.n);
         else if (perk.kind === 'egg') addEggPoints(g.profile, perk.n);
       }
+    }
+    persist();
+    g.refreshHudCounts();
+    if (!g.atlas?.splashInvite?.(g.profile) && g.atlas?.ready(g.profile) && !g.profile.flags.starInvite) {
+      g.profile.flags.starInvite = true;
       persist();
-      g.refreshHudCounts();
-      perks.forEach((perk, i) => delay(1700 + i * 1100, () => {
-        hud.toast(perk.kind === 'bananas'
-          ? t('island.daily_fruit', { n: perk.n })
-          : t('island.daily_bread'));
-        audio.sfx('coin');
-      }));
+      hud.toast('⭐ ' + t('atlas.map') + ' → ' + t('atlas.academy'), 'gem');
     }
     // island: announce blueprints Mimi just dreamed up (once each)
     const { buildReport, finaleReady } = this.islandGatingInputs();
@@ -221,13 +215,7 @@ export class HubController {
     if (fresh.length) {
       markSeen(g.profile, fresh.map((b) => b.id));
       persist();
-      const tok = g.flowToken;
-      delay(2600, () => {
-        if (tok !== g.flowToken) return;
-        audio.sfx('sparkle');
-        for (const b of fresh) hud.toast(t('island.new_blueprint', { name: t('build.' + b.id) }), 'gem');
-        hud.say(`<b>Mimi:</b> ${t('island.mimi_worktable')}`);
-      });
+      hud.toast(t('island.new_blueprint', { name: t('build.' + fresh[0].id) }), 'gem');
     }
   }
 
@@ -253,6 +241,7 @@ export class HubController {
   buildHub() {
     const g = this.game;
     g.clearPlace();
+    hud.setTask('hub');
     const { report, buildReport, finaleReady, story } = this.islandGatingInputs();
     const pct = {};
     for (const [w, info] of Object.entries(report.worlds)) pct[w] = info.pct; // raw -> bloom + gates
@@ -261,14 +250,33 @@ export class HubController {
     // the previous visit can pop in before the player's eyes (never shrinks)
     const gateStages = g.profile.flags.portalStages || (g.profile.flags.portalStages = {});
     const storyBloom = islandBloom(story).wholeness;
+    const district = g.atlas?.district?.(g.profile);
     g.place = new HubPlace(g.world, pct, {
       built: status.filter((b) => b.state === 'built').map((b) => b.id),
       unlocked: status.filter((b) => b.state === 'unlocked').map((b) => b.id),
       crabKing: !!g.profile.flags.festivalDone,
       festival: !!g.profile.flags.festivalDone,
+      routes: g.atlas && (rows => g.atlas.archipelago(rows, district)),
     }, gateStages, storyBloom);
     g.particles = new Particles(g.place.group);
     g.place.fx = g.particles;
+    settleCoast(g.place, g.profile.post);
+    g.atlas?.furnish(g.place, g.profile, district);
+    if (g.profile.flags.harbour) this.addHarbourLight();
+    // At the back of the inlet, clear of the harbour light. Pure decoration with no new tile or hit box.
+    const design = readDesign(g.profile.workshop);
+    if (design) {
+      const dock = g.place.markers.P[0];
+      const scale = .24;
+      const base = g.place.worldPos(dock.x - 1, dock.z - 2);
+      base.y = g.place.worldPos(dock.x, dock.z - 2).y;
+      const { mesh, hang } = lanternFrame((base.y + .2) / scale);
+      hang(design, design.paint, true);
+      mesh.position.copy(base);
+      mesh.rotation.y = Math.PI / 4;
+      mesh.scale.setScalar(scale);
+      g.place.group.add(mesh);
+    }
     this.celebrateGateGrowth(pct, gateStages);
     g.avatar.spawnAvatar();
     const spawn = (g.place.markers.P || [{ x: 11, z: 11 }])[0];
@@ -277,7 +285,7 @@ export class HubController {
       g.avatar.spawnPet(spawn);
     }
     g.world.defaultZoom = g.input.sceneZoom('hub');
-    g.world.setDaylight('noon'); // home is always the same warm hour
+    g.world.setDaylight('noon'); // base light before the local clock is applied
     g.world.follow(g.player.mesh, 13, { x: g.place.size.w * 0.5, z: g.place.size.d * 0.5 });
     g.world.cameraShot({ fromSpanMul: 1.22, duration: 950 }); // gentle camera arrival settle (full tier only)
     g.player.onArrive = (x, z) => this.hubArrive(x, z);
@@ -305,7 +313,7 @@ export class HubController {
     g.place.addEntity(new AmbientLife(g.place, g.rng, {
       butterflies: 2 + Math.round(avgPct * 4) + (builtIds.includes('garden') ? 2 : 0),
       birds: 1 + (builtIds.length >= 3 ? 1 : 0) + (g.profile.flags.festivalDone ? 1 : 0),
-      clouds: 2, // same sky the title screen promises
+      clouds: 2,
       pets: wanderRoster,
       petCount: 1 + Math.round(avgPct * 2) + (builtIds.length >= 3 ? 1 : 0),
       playerPos: () => g.player?.mesh.position,
@@ -317,6 +325,25 @@ export class HubController {
   // Gates that crossed a mastery threshold since the last hub visit bloom one
   // by one: vines pop in, sparkles fall, a toast names the gate. The saved
   // stage only ever rises — a rating dip can never wilt a gate.
+  // The inlet immediately west of the home dock is water. This purely
+  // decorative landmark never changes a tile, build or bridge condition.
+  addHarbourLight() {
+    const place = this.game.place;
+    const spawn = place.markers.P[0];
+    const cell = place.harbour = { x: spawn.x - 1, z: spawn.z };
+    const tower = makeProp(PROPS.lighthouse, 1.8, 'prop:lighthouse');
+    tower.position.copy(place.worldPos(cell.x, cell.z));
+    tower.position.y -= .2;
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 3), new THREE.MeshBasicMaterial({ color: 0xffe569 }));
+    lamp.material._owned = true;
+    lamp.position.y = 7.5;
+    const glow = makeGlowSprite(0xffcd48, 4.2, .55);
+    glow.position.copy(lamp.position);
+    tower.add(lamp, glow);
+    place.group.add(tower);
+    place.registerPickable(tower, cell, { anchorY: .7, magnet: 20 });
+  }
+
   celebrateGateGrowth(pct, gateStages) {
     const g = this.game;
     const tok = g.flowToken;
@@ -338,7 +365,15 @@ export class HubController {
     const place = this.game.place;
     if (!place || !anchor) return null;
     let target = null;
-    if (anchor.type === 'portal') target = place.portals?.[anchor.worldId] ?? null;
+    if (anchor.type === 'landing' && place.cellAt(anchor.x, anchor.z)?.walk) {
+      return { x: anchor.x, z: anchor.z, face: { dx: 0, dz: 1 } };
+    }
+    if (anchor.type === 'portal' && place.landmarks && place.portals[anchor.worldId]) {
+      const door = place.portals[anchor.worldId];
+      return { x: door.x - 1, z: door.z, face: { dx: 0, dz: 1 } };
+    }
+    if (anchor.type === 'village') target = villages.find((v) => v.id === anchor.id);
+    else if (anchor.type === 'portal') target = place.portals?.[anchor.worldId] ?? null;
     else if (anchor.type === 'build') target = place.buildSpots?.[anchor.id] ?? null;
     if (!target) return null;
 
@@ -386,10 +421,20 @@ export class HubController {
     return null;
   }
 
+  openMap() {
+    const g = this.game;
+    if (g.mode !== 'hub' || g.transitioning) return;
+    g.player.stop();
+    hud.hideBubble();
+    g.atlas?.showMap(g);
+  }
+
   hubTap(x, z) {
     const g = this.game;
+    if (g.atlas?.tapLand(g, x, z)) return true;
     const m = g.place.markers;
     const at = (list) => (list || []).some((s) => s.x === x && s.z === z);
+    if (g.place.harbour?.x === x && g.place.harbour.z === z) { g.switchTo('ferry'); return true; }
     if (at(m.T)) { this.openGems(); return true; }
     if (at(m.O)) { this.openShop(); return true; }
     if (at(m.N)) { this.openPets(); return true; }
@@ -430,6 +475,8 @@ export class HubController {
   // build. includePrev also matches Mimi's previous cell (taps mid-hop).
   hubNpcAt(x, z, includePrev = false) {
     const place = this.game.place;
+    const villager = place.villageDoors?.get(x + ',' + z);
+    if (villager) return villager;
     const mp = place.mimiPos;
     if (mp && ((mp.x === x && mp.z === z)
       || (includePrev && place.mimiPrev?.x === x && place.mimiPrev?.z === z))) {
@@ -456,6 +503,10 @@ export class HubController {
   hubTalk(target) {
     const g = this.game;
     audio.sfx('click');
+    if (target.kind === 'village') {
+      g.switchTo('villages', { town: target.id });
+      return;
+    }
     const dx = target.x - g.player.x, dz = target.z - g.player.z;
     g.player.face(dx, dz);
     if (target.kind === 'mimi') {
@@ -489,7 +540,11 @@ export class HubController {
     } else {
       const npc = target.npc;
       if (dx || dz) npc.mesh.rotation.y = Math.atan2(-dx, -dz);
-      const line = t(`npc.${npc.id}.${1 + Math.floor(Math.random() * 2)}`);
+      const now = g.place.routine;
+      const turn = npc.lines || 0;
+      npc.lines = (turn + 1) % 4;
+      const line = now && turn % 2 === 0 ? t('chatter.' + (turn ? now.season : now.weather === 'clear' ? now.phase : now.weather))
+        : t(`npc.${npc.id}.${turn < 2 ? 1 : 2}`);
       hud.say(`<b>${t('npc.' + npc.id)}:</b> ${line}`, { face: npc.face });
     }
   }
@@ -498,6 +553,7 @@ export class HubController {
   hubAction() {
     const near = this.hubNpcNear();
     if (near) this.hubTalk(near);
+    else this.game.atlas?.nearby(this.game)?.run();
   }
 
   // ---------- scene contract (Game dispatch) ----------
@@ -538,7 +594,7 @@ export class HubController {
   controlPrompt() {
     if (this.game.mode !== 'hub') return undefined;
     const near = this.hubNpcNear();
-    return near ? { icon: '💬', label: t('controls.talk') } : null;
+    return near ? { icon: '💬', label: t('controls.talk') } : this.game.atlas?.nearby(this.game) || null;
   }
 
   refreshLanguage() {

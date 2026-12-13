@@ -1,5 +1,6 @@
+import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
-import { getPack } from '../curriculum/index.js';
+import { curriculumStage } from '../curriculum/placement.js';
 import {
   BUSINESS_MODES,
   CUSTOMER_IDS,
@@ -114,12 +115,6 @@ function stageOrder(stageId) {
   return STAGE_ORDER[stageId] ?? 4;
 }
 
-function curriculumStage(curriculum) {
-  const pack = getPack(curriculum?.packId);
-  const id = curriculum?.confirmedStage || curriculum?.estimatedStage || 'grade_4';
-  return pack.stages.some((stage) => stage.id === id) ? id : 'grade_4';
-}
-
 function allowedRecipes(curriculum, shopId) {
   const order = stageOrder(curriculumStage(curriculum));
   return recipesForShop(shopId).filter((recipe) => recipe.stages.some((stage) => stageOrder(stage) <= order));
@@ -140,8 +135,20 @@ function hasStock(state, recipe, quantity = 1) {
     .every(([id, n]) => (state.stock[id] ?? 0) >= n * quantity);
 }
 
+// A restock is paid for at the shelf. Reimburse that part of the recipe
+// on sale so it doesn't come out of the till twice.
 function consumeStock(state, recipe, quantity = 1) {
-  for (const [id, n] of Object.entries(recipe.ingredients)) state.stock[id] -= n * quantity;
+  let prepaid = 0;
+  for (const [id, n] of Object.entries(recipe.ingredients)) {
+    const used = n * quantity;
+    const paid = Math.min(used, state.bought?.[id] || 0);
+    state.stock[id] -= used;
+    if (paid) {
+      state.bought[id] -= paid;
+      prepaid += paid * INGREDIENTS[id].unitCostCents;
+    }
+  }
+  return prepaid;
 }
 
 function shortfallCostCents(state, recipe, quantity = 1) {
@@ -169,7 +176,7 @@ export function bakeDurationMs(state) {
 export function orderIsMakeable(state, order) {
   const recipe = RECIPES[order.recipeId];
   if (!recipe) return false;
-  return hasStock(state, recipe, order.quantity)
+  return order.tasks?.some(t => t.stockConsumed) || hasStock(state, recipe, order.quantity)
     || state.shopCoins >= shortfallCostCents(state, recipe, order.quantity);
 }
 
@@ -185,14 +192,34 @@ export function ensureOrderMakeable(state, order) {
   return true;
 }
 
-function taskForMode(mode, order, rng) {
+// The order card offers exactly the missing quantities, even on a saved order.
+export function refillCost(state, order) {
+  return order.tasks.some(t => t.stockConsumed) ? 0
+    : shortfallCostCents(state, RECIPES[order.recipeId], order.quantity);
+}
+
+export function refillOrder(state, order) {
+  if (state.activeOrder !== order || ensureOrderMakeable(state, order)) return;
+  if (!refillCost(state, order)) return;
+  for (const [id, n] of Object.entries(RECIPES[order.recipeId].ingredients)) {
+    const missing = n * order.quantity - (state.stock[id] ?? 0);
+    if (missing > 0) restockIngredient(state, id, missing);
+  }
+}
+
+// Pantry units are packs. On the pizza board children measure what is
+// inside each pack, e.g. two spoonfuls of sauce from one jar.
+function taskForMode(mode, order, rng, history = []) {
+  const pizza = RECIPES[order.recipeId].kind === 'pizza';
+  const previous = pizza && history.slice().reverse().find(row => row.prep === mode.id)?.portion;
+  const varied = choices => rng.pick(choices.filter(n => n !== previous));
   if (mode.id === 'portion_halves_quarters') {
     return {
       id: `${order.id}:prep:portion`,
       kind: 'prep',
       mode: mode.id,
       objectiveId: mode.objectiveId,
-      expected: { slices: rng.pick([2, 4]), topping: order.recipeId.includes('tomato') ? 'tomato' : 'cheese' },
+      expected: { slices: varied([2, 4]), topping: order.recipeId === 'berry_tart' ? 'berries' : order.recipeId.includes('tomato') ? 'tomato' : 'cheese' },
     };
   }
   if (mode.id === 'repeated_addition_orders') {
@@ -201,7 +228,7 @@ function taskForMode(mode, order, rng) {
       kind: 'prep',
       mode: mode.id,
       objectiveId: mode.objectiveId,
-      expected: { trays: order.quantity, perTray: order.recipeId.includes('pizza') ? 6 : 4 },
+      expected: { trays: pizza ? rng.pick([2, 4]) : Math.max(2, order.quantity), perTray: varied([2, 3, 4, 5]) },
     };
   }
   if (mode.id === 'recipe_measure_whole') {
@@ -210,16 +237,18 @@ function taskForMode(mode, order, rng) {
       kind: 'prep',
       mode: mode.id,
       objectiveId: mode.objectiveId,
-      expected: { ingredient: 'flour', amount: order.quantity * 2, unit: 'cups' },
+      expected: pizza ? { ingredient: 'sauce', amount: order.quantity * 2, unit: 'spoons' }
+        : { ingredient: 'flour', amount: order.quantity * 2, unit: 'cups' },
     };
   }
   if (mode.id === 'fraction_of_quantity_recipe') {
+    const quarters = pizza ? varied([1, 2, 3]) : 2;
     return {
       id: `${order.id}:prep:fraction`,
       kind: 'prep',
       mode: mode.id,
       objectiveId: mode.objectiveId,
-      expected: { numerator: 1, denominator: 2, of: order.quantity * 8 },
+      expected: { numerator: quarters === 2 ? 1 : quarters, denominator: quarters === 2 ? 2 : 4, of: order.quantity * 8 },
     };
   }
   if (mode.id === 'scale_recipe') {
@@ -228,7 +257,9 @@ function taskForMode(mode, order, rng) {
       kind: 'prep',
       mode: mode.id,
       objectiveId: mode.objectiveId,
-      expected: { factor: order.quantity, base: RECIPES[order.recipeId].ingredients },
+      expected: { factor: order.quantity, base: pizza
+        ? { ...RECIPES[order.recipeId].ingredients, sauce: 2, cheese: 3 }
+        : RECIPES[order.recipeId].ingredients },
     };
   }
   if (mode.id === 'percentage_discount') {
@@ -267,17 +298,20 @@ export function nextBusinessOrder(state, curriculum, opts = {}) {
   };
   const shopId = opts.shopId || state.id || 'bakery';
   const stage = stageOrder(curriculumStage(curriculum));
-  const quantity = stage >= 7 ? rng.pick([1, 2, 3]) : stage >= 5 ? rng.pick([1, 2]) : 1;
+  const previous = state.history.at(-1);
+  const quantity = stage >= 7 ? rng.pick([1, 2, 3]) : stage >= 5 ? rng.pick([1, 2])
+    : previous?.quantity === 1 ? 2 : 1;
   const allowed = allowedRecipes(curriculum, shopId);
   // A shop always has something to sell: if the child's stage predates every recipe
   // of this kind, fall back to the shop's earliest recipe (gentle, never an empty shop).
   const pool = allowed.length ? allowed : recipesForShop(shopId);
   const stocked = pool.filter((recipe) => hasStock(state, recipe, quantity));
   const recipes = stocked.length ? stocked : pool;
-  const recipe = rng.pick(recipes);
+  const fresh = recipes.filter(r => r.basePriceCents * quantity !== previous?.priceCents);
+  const recipe = rng.pick(fresh.length ? fresh : recipes);
   const order = {
     id: `biz-${Date.now().toString(36)}-${Math.floor(Math.random() * 10000).toString(36)}`,
-    customerId: rng.pick(CUSTOMER_IDS),
+    customerId: rng.pick(shopId === 'pizzeria' ? CUSTOMER_IDS.filter(id => id !== 'owl') : CUSTOMER_IDS),
     recipeId: recipe.id,
     quantity,
     priceCents: recipe.basePriceCents * quantity,
@@ -286,10 +320,23 @@ export function nextBusinessOrder(state, curriculum, opts = {}) {
     supplied: false,
   };
   const modes = allowedModes(curriculum);
-  const prepModes = modes.filter((mode) => mode.kind === 'prep');
-  const paymentModes = modes.filter((mode) => mode.kind === 'payment');
-  order.tasks.push(taskForMode(rng.pick(prepModes.length ? prepModes : [BUSINESS_MODES.portion_halves_quarters]), order, rng));
-  order.tasks.push(taskForMode(rng.pick(paymentModes.length ? paymentModes : [BUSINESS_MODES.money_make_amounts]), order, rng));
+  const pizza = shopId === 'pizzeria';
+  const prepModes = modes.filter(mode => mode.kind === 'prep'
+    && !(pizza && quantity === 1 && mode.id === 'scale_recipe'));
+  // Avoid half-cent answers when finding 10% of a price.
+  const paymentModes = modes.filter((mode) => mode.kind === 'payment'
+    && (mode.id !== 'percentage_discount' || order.priceCents % 10 === 0));
+  // Rotate through eligible skills before repeating the same exercise.
+  const nextMode = (pool, field, fallback) => {
+    if (pool.length < 2) return pool[0] || fallback;
+    const recent = state.history.slice(1 - pool.length).map(row => row[field]);
+    const choices = pool.filter(mode => !recent.includes(mode.id));
+    return rng.pick(choices.length ? choices : pool);
+  };
+  const firstCut = BUSINESS_MODES.portion_halves_quarters;
+  const prep = pizza && !previous ? firstCut : nextMode(prepModes, 'prep', firstCut);
+  order.tasks.push(taskForMode(prep, order, rng, state.history));
+  order.tasks.push(taskForMode(nextMode(paymentModes, 'payment', BUSINESS_MODES.money_make_amounts), order, rng));
   // Stock / upgrade / summary modes are not order steps — they surface as the
   // end-of-day shopkeeper review (see nextBusinessReview). An order only ever
   // carries the prep + payment steps the serve flow can actually complete.
@@ -350,9 +397,9 @@ export function applyPrepAction(state, order, task, action) {
   }
   if (correct && !task.stockConsumed) {
     if (!hasStock(state, recipe, order.quantity)) {
-      return recordBusinessAttempt(state, task.mode, false, { taskId: task.id, reason: 'stock' });
+      return { correct: false, taskId: task.id, reason: 'stock' };
     }
-    consumeStock(state, recipe, order.quantity);
+    order.prepaidCents = consumeStock(state, recipe, order.quantity);
     task.stockConsumed = true;
   }
   const tag = correct ? 'correct' : classifyBusinessMiss(task.mode, task.expected, action);
@@ -396,7 +443,7 @@ function uniq(values) {
 // could silently drift from rng.js.
 const shuffle = (values, rng) => rng.shuffle(values);
 
-function reviewTaskForMode(mode, day, rng) {
+function reviewTaskForMode(mode, day, rng, shopId) {
   const base = { id: `review:${mode.id}`, kind: 'review', mode: mode.id, objectiveId: mode.objectiveId };
   if (mode.id === 'profit_margin') {
     if (!day.ordersServed) return null; // no numbers to reflect on yet
@@ -410,15 +457,15 @@ function reviewTaskForMode(mode, day, rng) {
   if (mode.id === 'demand_chart') {
     const sold = Object.entries(day.demand || {}).sort((a, b) => b[1] - a[1]);
     if (!sold.length) return null;
-    const answer = sold[0][0];
-    const options = uniq([...sold.map(([id]) => id), ...Object.keys(RECIPES)]).slice(0, 4);
-    return { ...base, answer, options: shuffle(options, rng) };
+    const answer = sold[0][1] === sold[1]?.[1] ? 'tie' : sold[0][0];
+    const options = uniq([...sold.map(([id]) => id), ...recipesForShop(shopId).map(r => r.id), 'tie']);
+    return { ...base, counts: { ...day.demand }, answer, options: shuffle(options, rng) };
   }
   if (mode.id === 'unit_conversion_stock') {
     const kg = rng.int(1, 5);
     const answer = kg * 1000; // kg -> g
     const options = uniq([answer, kg * 100, answer + 1000, kg * 10000]).slice(0, 4);
-    return { ...base, kg, answer, options: shuffle(options, rng) };
+    return { ...base, shopId, kg, answer, options: shuffle(options, rng) };
   }
   if (mode.id === 'price_compare') {
     const a = { count: rng.int(2, 5), cents: 0 };
@@ -433,13 +480,10 @@ function reviewTaskForMode(mode, day, rng) {
 }
 
 export function nextBusinessReview(state, curriculum, opts = {}) {
-  const rng = opts.rng ?? {
-    pick: (xs) => xs[Math.floor(Math.random() * xs.length)],
-    int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
-  };
+  const rng = opts.rng ?? new Rng(`review:${state.id}:${state.currentDay}`);
   const day = state.day || freshBusinessDay();
   return reviewModes(curriculum)
-    .map((mode) => reviewTaskForMode(mode, day, rng))
+    .map((mode) => reviewTaskForMode(mode, day, rng, state.id))
     .filter(Boolean);
 }
 
@@ -465,18 +509,26 @@ export function completeOrder(state, order, result = {}) {
   // leaves for a dish served while golden. It's never negative, so a late serve simply
   // earns the base profit with no tip (see BusinessController.serveBusinessOrder).
   const tip = Math.max(0, Math.round(result.tipCents || 0));
-  const profit = Math.max(0, order.priceCents - order.costCents) + tip;
-  state.shopCoins += profit;
+  const priceCents = order.tasks.find(t => t.mode === 'percentage_discount')?.expected?.finalCents ?? order.priceCents;
+  const profit = Math.max(0, priceCents - order.costCents) + tip;
+  state.shopCoins += profit + (order.prepaidCents || 0);
   state.day.ordersServed += 1;
-  state.day.revenueCents += order.priceCents + tip;
+  state.day.revenueCents += priceCents + tip;
   state.day.costCents += order.costCents;
   state.day.profitCents += profit;
   state.day.demand[order.recipeId] = (state.day.demand[order.recipeId] || 0) + order.quantity;
+  const prep = order.tasks.find(t => t.kind === 'prep');
+  const e = prep?.expected;
+  const portion = e?.slices ?? e?.perTray ?? (e?.denominator && e.numerator * 4 / e.denominator);
   state.history.push({
     id: order.id,
     recipeId: order.recipeId,
     customerId: order.customerId,
-    priceCents: order.priceCents,
+    quantity: order.quantity,
+    prep: prep?.mode,
+    ...(state.id === 'pizzeria' && portion ? { portion } : {}),
+    payment: order.tasks.find(t => t.kind === 'payment')?.mode,
+    priceCents,
     costCents: order.costCents,
     profitCents: profit,
     tipCents: tip,
@@ -497,6 +549,8 @@ export function restockIngredient(state, ingredientId, units) {
   if (bought <= 0) return { ok: false, reason: 'price' };
   const spent = ingredient.unitCostCents * bought;
   state.shopCoins -= spent;
+  state.bought ??= {};
+  state.bought[ingredientId] = (state.bought[ingredientId] || 0) + bought;
   state.stock[ingredientId] = (state.stock[ingredientId] ?? 0) + bought;
   return { ok: true, bought, costCents: spent };
 }

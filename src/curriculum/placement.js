@@ -253,7 +253,7 @@ export function checkupTarget(curriculum = {}) {
   return {
     targetBand: Math.max(1, Math.min(7, order - 1)),
     ageBand: ageOrder != null ? ageOrder - 1 : null,
-    kleuter: (groep != null && groep <= 2) || (groep == null && age != null && age <= 5),
+    kleuter: parentStage ? order <= 2 : (groep != null && groep <= 2) || (groep == null && age != null && age <= 5),
   };
 }
 
@@ -311,6 +311,8 @@ export function functioneringsniveau(curriculum = null) {
   if (!ck?.completed || ck.mode !== 'probe') return null;
   if (ck.frontier == null) {
     const grade = (ck.ceilingBand ?? 7) + 1;
+    // A short legacy check cannot support a top-end estimate.
+    if (grade === 8 && (!ck.allClear || ck.itemsAsked < 13)) return null;
     return { label: `E${grade}+`, grade, top: true };
   }
   const grade = (ck.frontier >> 3) + 1;
@@ -341,6 +343,18 @@ function resolveLowerBoundOrder(pack, curriculum) {
   // The child-said groep beats the age estimate (docs/05 §3.2): a zittenblijver
   // who picked groep 4 gets a groep-4 floor, not the age-derived one.
   return groepOrder(pack, curriculum.groep) ?? estimated ?? confirmed;
+}
+
+// Shared school stage for shops, music, expeditions and the parent selector.
+// Choosing a school group never requires disclosing a date of birth.
+export function schoolStage(curriculum = {}) {
+  const pack = getPack(curriculum?.packId || DEFAULT_PACK);
+  const order = resolveLowerBoundOrder(pack, curriculum || {});
+  return pack.stages.find(s => s.order === order)?.id || null;
+}
+
+export function curriculumStage(curriculum) {
+  return schoolStage(curriculum) || 'grade_4';
 }
 
 export function eligibleObjectives(curriculum = null) {

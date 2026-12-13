@@ -13,6 +13,7 @@ import { attachBuildIdle, attachNestGlow } from '../reactive.js';
 import { attachNpcRoutine } from '../npc.js';
 import { Place } from './place.js';
 import { TEMPLATES, HUB_PORTALS } from './templates.js';
+import { beachRim } from './layout.js';
 
 // Builds the hub: portals, gem tree, shop stand, egg nest, mimi, bloom
 // tinting, and the island-restoration builds (plots, finished builds, NPCs).
@@ -27,7 +28,8 @@ export class HubPlace extends Place {
     // — including the village center far from any world portal — gently gains
     // colour as the founding hexagram is restored. 0 keeps the pre-story behaviour.
     this.storyBloom = storyBloom;
-    this.buildFrom(applyIslandRows(TEMPLATES.hub[0], this.island.built), { seed: 777 });
+    const rows = applyIslandRows(TEMPLATES.hub[0], this.island.built);
+    this.buildFrom(beachRim(island.routes ? island.routes(rows) : rows), { seed: 777 });
     this.portals = {};
     this.gates = {};
     for (const [ch, worldId] of Object.entries(HUB_PORTALS)) {
@@ -117,6 +119,7 @@ export class HubPlace extends Place {
   }
 
   refreshLanguage() {
+    for (const refresh of this.dockLabels || []) refresh();
     for (const [worldId, gate] of Object.entries(this.gates || {})) {
       const theme = WORLD_THEME[worldId];
       gate.updateLabel(`${theme.emoji} ${t('world.' + worldId)}`);
@@ -229,12 +232,12 @@ export class HubPlace extends Place {
   // what _placeBuilds() does for a single build on a fresh load so the
   // incremental and from-scratch hubs agree. Returns the build's spot, or null
   // when the build reshapes the whole island and the caller must fall back to a
-  // full rebuild: the bridge re-floors the water gap into plank tiles (a
+  // full rebuild: the bridges re-floor their water gaps into plank tiles (a
   // template-level change, see applyIslandRows) and the finale reblooms the
   // entire island, maxes the gates, and moves the Crab King in.
   addBuild(buildId) {
     const def = BUILDS.find((b) => b.id === buildId);
-    if (!def || def.finale || buildId === 'bridge') return null;
+    if (!def || def.finale || buildId === 'bridge' || buildId === 'westbridge') return null;
     const spot = (this.markers[def.char] || [])[0];
     if (!spot) return null;
     this._clearPlotSign(buildId); // the unlocked-plot sign + 🔨 tag give way
@@ -370,6 +373,7 @@ export class HubPlace extends Place {
   // masteryPct: {tide:0..1, garden:.., stump:.., vines:..} — desaturate regions by progress.
   // After the festival the whole island blooms for good.
   applyBloom(pct) {
+    this.bloomLevels = pct;
     const gray = new THREE.Color(PALETTE.gray);
     const color = new THREE.Color();
     // island-wide bloom floor from story progress (whole grove blooms together)
@@ -384,9 +388,9 @@ export class HubPlace extends Place {
       const regional = (best !== null && bestD <= 7)
         ? Math.min(1, (pct?.[best] ?? 0) * 1.15) : 0;
       const p = this.island.festival ? 1 : Math.max(regional, floor);
-      if (p <= 0) continue; // still pure gray — far from any world and no story bloom yet
+      // Unrestored tiles still show the season in their muted base colour.
       color.setHex(this._floorColors(it.c, it.x, it.z, {}));
-      color.lerpColors(gray, color, 0.25 + 0.75 * p);
+      color.lerpColors(gray, color, 0.68 + 0.32 * p);
       this.floor.setColorAt(it.c.instanceId, color);
     }
     if (this.floor.instanceColor) this.floor.instanceColor.needsUpdate = true;

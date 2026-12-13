@@ -1,0 +1,120 @@
+import { t } from '../i18n.js';
+import { activeProfile, persistNow } from '../state.js';
+import { closeScreen } from '../screens/core.js';
+import { audio } from '../audio.js';
+import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
+import { home } from './terrain.js';
+import { say as s, button as btn, choices, sheet, tip } from './paper.js';
+
+const label = id => id === 'home' ? s('Thuis', 'Home') : t('world.' + id);
+const price = n => n ? '🍌 ' + n : s('Gratis', 'Free');
+
+function pay(g, id, action, index, solution) {
+  const p = g.profile;
+  if (activeProfile() !== p || !transact(p, id, action, index, solution)) return false;
+  persistNow();
+  g.refreshHudCounts();
+  audio.sfx('sparkle');
+  return true;
+}
+
+function returnTo(g, id, back) {
+  const r = routes.find(row => row.id === id);
+  const target = r ? { x: r.x, z: 34 } : { x: home.x - 1, z: home.z };
+  g.lastHubEntry = { ...target, type: 'landing' };
+  g.hub.buildHub();
+  back();
+}
+
+function seeds(cash) {
+  return crops.map((c, i) => btn('plant-' + i,
+    `<b>${c.icon} ${s(...c.name)}</b><small>${c.count} × 🍌${c.price}</small><strong>${price(c.cost)}</strong>`,
+    cash < c.cost ? 'at-dim' : '')).join('');
+}
+
+function tending(plot, book) {
+  const c = crops[plot.crop - 1];
+  if (!c) return `<p>${s('Kies zaad. Wat levert de oogst op?', 'Choose seeds. What will your crop earn?')}</p>
+    <div class="at-seeds">${seeds(book.cash)}</div>`;
+  if (!plot.watered) return `<p>${c.icon} ${s(...c.name)} · ${s('Twee druppels per plant. Hoeveel voor', 'Two drops per plant. How many for')} ${c.count}?</p>
+    <div class="at-sprouts">${('🌱 ').repeat(c.count)}</div>
+    ${choices(c.count * 2, plot.harvests)}
+    ${book.water ? btn('water-1', '💧 ' + s('Gebruik 1 gieter', 'Use 1 watering can') + ' (' + book.water + ')') : ''}`;
+  return `<div class="at-sprouts">${(c.icon + ' ').repeat(c.count)}</div>
+    <p>${c.count} × 🍌${c.price} · ${s('Zaad kostte', 'Seeds cost')} 🍌${c.cost}</p>
+    <div class="at-list">${btn('trade-0', s('Alles verkopen', 'Sell all'), 'at-gold')}
+    ${btn('trade-1', s('Helft voor het dorp', 'Give half to the village'), 'at-mint')}</div>`;
+}
+
+function buildings(plot, cash) {
+  return builds.map((h, i) => {
+    const owned = plot.owned & (1 << i);
+    const verb = plot.house === i ? s('Opbergen', 'Store') : owned ? s('Plaats', 'Place') : price(h.price);
+    return btn('build-' + i, `<b>${h.icon} ${s(...h.name)}</b> <strong>${verb}</strong>`,
+      !owned && cash < h.price ? 'at-dim' : '');
+  }).join('');
+}
+
+function checkout(g, id, share, back) {
+  const plot = g.profile.groveLand.plots[id];
+  const c = crops[plot.crop - 1], { gift, profit, income } = bill(plot, share);
+  const sold = c.count - gift;
+  sheet(s('Naar de markt', 'Market day'), `<div class="at-card">
+    <div class="at-sprouts">${(c.icon + ' ').repeat(sold)}</div>
+    <p>${s('Je verkoopt', 'You sell')} ${sold} × 🍌${c.price}.</p>
+    ${gift ? `<p>🏘️ ${gift} ${s('voor het dorp. Elke twee geven een bloem langs de weg.', 'for the village. Each pair grows a roadside flower.')}</p>` : ''}
+    <p>${s('De zaden kostten', 'The seeds cost')} 🍌${c.cost}.</p>
+    <h3>${s('Wat is je winst?', 'What is your profit?')}</h3>
+    ${choices(profit, plot.harvests + share)}</div>`, key => {
+    if (Number(key.split('-')[1]) !== profit) {
+      return tip(s('Eerst de verkoop. Haal de kosten eraf.', 'Start with sales. Take away the costs.') + ' ' + income + ' − ' + c.cost);
+    }
+    if (!pay(g, id, 'sell', share, profit)) return;
+    back(s('Ontvangen', 'Received') + ' 🍌' + income + ' · ' + s('Winst', 'Profit') + ' 🍌' + profit
+      + (gift ? ' · ' + gift + ' 🎁' : ''));
+  }, () => back());
+}
+
+export async function openTown(root, g, p, back) {
+  const { build } = await import('../town/town.js');
+  if (root.isConnected && g.profile === p && activeProfile() === p) build(g, back);
+}
+
+export function estate(g, first, back) {
+  const p = g.profile;
+  let id = first, construction = false;
+  const exit = () => returnTo(g, id, back);
+  function show(message = '') {
+    const b = readGrove(p.groveLand), plot = b.plots[id];
+    const tabs = ['home', ...routes.filter(r => b.plots[r.id].flags).map(r => r.id)];
+    const menu = tabs.map(key => btn('lot-' + key, label(key), key === id ? 'at-mint' : '')).join('');
+    const root = sheet(s('Mijn tuin', 'My garden') + ' · 🍌' + p.bananas, `<div class="at-list at-tabs">${menu}</div>
+      <div class="at-card">
+        <div class="at-list">${btn('garden', '🌱 ' + s('Kweken', 'Grow'), construction ? '' : 'at-gold')}
+          ${btn('design', '🔨 ' + s('Bouwen', 'Build'), construction ? 'at-gold' : '')}</div>
+        ${message ? `<p role="status" class="at-receipt">${message}</p>` : ''}
+        ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
+          <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
+      </div>
+      ${btn('view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}
+      <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
+        <p>${s('Verkocht', 'Sales')} 🍌${b.sales} · ${s('Zaad', 'Seeds')} 🍌${b.costs}</p>
+        <p>${s('Saldo uit de tuin', 'Garden balance')} 🍌${b.sales - b.costs} · ${s('Gedeeld', 'Shared')} 🎁${b.shared}</p>
+        <p>${s('Je bloemen groeien op het pad tussen de dorpen. Elke kamer geeft een gieter.', 'Your flowers grow on the path between villages. Each chamber gives a watering can.')}</p>
+      </details>`, key => {
+      const [action, value] = key.split('-'), i = Number(value);
+      if (key === 'town-ferry') return openTown(root, g, p, () => show());
+      if (key === 'view') return returnTo(g, id, closeScreen);
+      if (action === 'lot') { id = value; return show(); }
+      if (key === 'garden' || key === 'design') { construction = key === 'design'; return show(); }
+      if (action === 'trade') return checkout(g, id, i, show);
+      if (action === 'answer') {
+        if (!pay(g, id, 'water', 0, i)) return tip('💧 ' + crops[plot.crop - 1].count + ' × 2');
+      } else if (!pay(g, id, action, i)) {
+        return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
+      }
+      show();
+    }, exit);
+  }
+  show();
+}

@@ -21,10 +21,12 @@ export const TRAIL_EMOJI = { sparkle: '✨', petal: '🌸', bubble: '🫧', star
 export const WORLD_EMOJI = { tide: '🌊', garden: '🌱', stump: '🥥', vines: '🍇' };
 
 export function closeScreen() {
+  for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = false;
   host().innerHTML = '';
 }
 
 export function render(html, extraClass = '') {
+  for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = true;
   const className = ['screen', extraClass].filter(Boolean).join(' ');
   host().innerHTML = `<div class="${className}">${html}</div>`;
   const el = host().firstElementChild;

@@ -1,0 +1,48 @@
+import { render } from '../screens/core.js';
+import { settings } from '../state.js';
+import { audio } from '../audio.js';
+
+export const say = (a, b) => settings().lang === 'nl' ? a : b;
+export const button = (key, text, cls = '') => `<button type="button" class="${cls}" id="${key}">${text}</button>`;
+
+export function sheet(title, content, act, back, cls = '') {
+  const close = back ? button('atlas-close', '‹', 'at-back') : '';
+  const root = render(`<section class="at-paper">
+    <header>${close}<h2>${title}</h2></header>${content}
+    <p class="at-note" role="status" hidden></p></section>`, 'at-screen ' + cls);
+  if (back) root.querySelector('#atlas-close').ariaLabel = say('Terug', 'Back');
+  // A canvas pointerup can open this sheet before Chrome sends the same
+  // finger's click. Only accept a touch that began on this sheet. Keyboard,
+  // assistive and programmatic clicks need no pointer.
+  let touched = false;
+  root.onpointerdown = () => { touched = true; };
+  root.onpointercancel = () => { touched = false; };
+  root.onclick = e => {
+    if (e.pointerType === 'touch' && e.detail && !touched) return;
+    touched = false;
+    const b = e.target.closest('button');
+    if (!b || b.disabled || !root.isConnected) return;
+    audio.sfx('click');
+    if (b.id === 'atlas-close') back();
+    else act(b.id, b);
+  };
+  return root;
+}
+
+export function tip(message) {
+  const note = document.querySelector('.at-note');
+  if (!note) return;
+  note.hidden = false;
+  note.textContent = message;
+  note.scrollIntoView({ block: 'nearest' });
+}
+
+export function choices(answer, salt) {
+  const answers = [answer, answer + 2, Math.max(0, answer - 1)];
+  if (answer === 0) answers[2] = 4;
+  const start = (answer * 13 + salt * 5) % 3;
+  return '<div class="at-answers">' + answers.map((_, i) => {
+    const n = answers[(start + i) % 3];
+    return button('answer-' + n, n);
+  }).join('') + '</div>';
+}

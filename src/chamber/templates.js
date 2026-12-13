@@ -11,9 +11,12 @@
 //   V  vine-bridge tile (numberline)   M  helper spot (mimi in the hub,
 //   a friendly pet NPC in chambers)
 //   hub only: T gem tree, O shop stand, N egg nest, t/g/u/y world portals,
-//   l/f/e/h/k/z/b/j island build plots (island.js BUILDS; k bakery, z pizzeria),
-//   w bridge-gap water
-//   (becomes 'V' planks once the bridge is built, '#' before — island.js)
+//   l/f/e/h/k/z/b/j/r island build plots (island.js BUILDS; k bakery, z pizzeria,
+//   r west bridge), X walkable hex terrain, w/W bridge-gap water
+//   ('w' east / 'W' west become 'V' planks once their bridge is built,
+//   '#' before — island.js applyIslandRows)
+
+import { southShore } from '../villages/atlas.js';
 
 export const TEMPLATES = {
   fetch: [
@@ -136,27 +139,35 @@ export const TEMPLATES = {
     ],
   ],
   hub: [
-    // East of the shore: the festival islet, reached over the 'w' bridge gap
-    // once the bridge build is funded (island.js applyIslandRows).
-    [
-      '################################',
-      '###,.....dd......d.,############',
-      '##..t...........g..f.###########',
-      '#..........d..........##########',
-      '#.d.....1111111......d.#########',
-      '#.......1,,,,,1........#########',
-      '#.h.d...1,,T,,1...N....#########',
-      '#.......1,,,,,1........###....##',
-      '#.......1111111.l..d...##......#',
-      '#..d.........M........bwww..j..#',
-      '#......................##......#',
-      '#...O.......P......d...###....##',
-      '#.......k.z.......e....#########',
-      '#.d..........,,....d...#########',
-      '##..u...........y....###########',
-      '###,....dd.....d..,#############',
-      '################################',
-    ],
+    // A 40×20 core plus southern villages (Q friend, H house). The beachRim
+    // pass sands the shore. A north-west mountain the player can actually climb
+    // ('1' slopes up to the '2' summit), a fjord cutting in from the north, a
+    // village pond by the bakery, and two outboard islets that open up with
+    // progress: the west islet over the 'WW' driftwood gap (westbridge build)
+    // and the festival islet in the east over the 'www' bridge gap (bridge
+    // build — island.js applyIslandRows).
+    southShore([
+      '########################################',
+      '####222211......#####........d....######',
+      '###1222211..d...###.....f.........g..###',
+      '###11111111.......##.......d.........###',
+      '##.1111111..1111111###.....N..........##',
+      '#.t.11111...1,,,,,1####....d..........##',
+      '#....d......1,,T,,1###..........d......#',
+      '#.h.........1,,,,,1......d...........###',
+      '#...d.......1111111......l........######',
+      '##........##.....M......d.....bwww..j..#',
+      '##........##P......d.......######.....d#',
+      '###.O.....k.z.....d....e....############',
+      '######..............d.......11....######',
+      '##...WWr......u..........y......d#######',
+      '#..d.#.......d............d....#########',
+      '##..######....d................#########',
+      '########......d.........################',
+      '##########......########################',
+      '############..##########################',
+      '########################################',
+    ]),
   ],
 };
 

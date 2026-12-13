@@ -27,11 +27,13 @@ import {
   nextBusinessOrder,
   nextBusinessReview,
   restockIngredient,
+  refillCost, refillOrder,
 } from './engine.js';
 
 export class BusinessController {
   // Each controller drives ONE shop (bakery or pizzeria) — its own independent economy.
-  constructor(game, shopId = 'bakery') {
+  constructor(game, shopId = 'bakery', fromVillage = false) {
+    this.fromVillage = fromVillage;
     this.game = game;
     this.shopId = shopById(shopId).id;
     this.businessAttempts = [];
@@ -56,10 +58,12 @@ export class BusinessController {
   // unfinished saved order alive across sessions.
   enter() {
     const g = this.game;
+    audio.ambience('bakery');
     g.business = this; // debug/e2e surface, like g.stage
     mountPlace(g, () => new BusinessPlace(g.world, { seed: 606, shopId: this.shopId }), {
       // Each shop has its own footprint, so it names its own spawn cell; fall back
       // to the generic bottom-left only if a scene ever omits one.
+      zoom: Math.max(g.input.sceneZoom('hub'), window.innerWidth < window.innerHeight ? 2.26 : 1),
       spawn: (place) => place.spawn || { x: 2, z: Math.max(1, place.size.d - 3) },
       onBump: (x, z) => this.businessTap(x, z),
     });
@@ -68,6 +72,15 @@ export class BusinessController {
     else this.startNextBusinessOrder();
     return true;
   }
+
+  controlPrompt() { return { icon: '🧾', label: t('business.order') }; }
+
+  onAction() {
+    this.showBusinessOrderPanel();
+    return true;
+  }
+
+  onHome() { return this.leaveBusiness(); }
 
   onTap(x, z) {
     if (this.game.mode !== 'business') return false;
@@ -159,6 +172,15 @@ export class BusinessController {
     this.freshMs = BALANCE.freshWindowMs;
     audio.sfx('coin');
     hud.toast(t('business.bake.ready'));
+    const order = this.shop().activeOrder;
+    if (order) {
+      order.baked = true;
+      persistNow();
+      if (this.game.mode === 'business' && document.getElementById('business-serve')) {
+        if (!this.nextOpenBusinessTask(order)) this.showBusinessOrderPanel();
+        else document.querySelector('.business-bake').textContent = t('business.bake.ready');
+      }
+    }
   }
 
   // The warm window ran out while the dish sat waiting. It's NOT ruined — no penalty,
@@ -184,14 +206,22 @@ export class BusinessController {
 
   resumeBusinessOrder(business) {
     const order = business.activeOrder;
+    // Early pizza orders used the bakery's cups of flour. Keep the saved
+    // quantity and order identity, only update unprepared ingredients.
+    const measure = order.tasks.find(task => task.mode === 'recipe_measure_whole');
+    if (this.shopId === 'pizzeria' && measure?.expected?.ingredient === 'flour'
+      && !measure.businessDone && !measure.stockConsumed) {
+      Object.assign(measure.expected, { ingredient: 'sauce', unit: 'spoons' });
+    }
     ensureOrderMakeable(business, order); // legacy/saved orders can't soft-lock either
     business.queue = [order];
     this.businessAttempts = [];
     this.resetBake();
+    if (order.baked && this.bakePrepDone(order)) this.bakeStatus = 'cooled';
     this.game.place?.clearCustomers?.();
     this.game.place?.setActiveRecipe?.(order.recipeId);
     this.businessCustomer = this.game.place?.spawnCustomer?.(order.customerId) || null;
-    persist();
+    persistNow();
     this.announceBusinessOrder(order);
   }
 
@@ -214,7 +244,7 @@ export class BusinessController {
     this.game.place?.clearCustomers?.();
     this.game.place?.setActiveRecipe?.(order.recipeId);
     this.businessCustomer = this.game.place?.spawnCustomer?.(order.customerId) || null;
-    persist();
+    persistNow();
     this.announceBusinessOrder(order);
   }
 
@@ -236,6 +266,19 @@ export class BusinessController {
       customerName: t(customer?.nameKey || 'business.order'),
       activeTask: this.nextOpenBusinessTask(order) || { kind: 'done', mode: 'ready' },
       bakeStatus: this.bakeStatus,
+      refill: refillCost(business, order),
+      onRefill: () => {
+        refillOrder(business, order);
+        persistNow();
+        audio.sfx('coin');
+        this.showBusinessOrderPanel();
+      },
+      onStock: () => this.openBusinessStock(),
+      onWalk: () => screens.closeScreen(),
+      onBake: () => {
+        this.tapOven();
+        this.showBusinessOrderPanel();
+      },
       onPrep: (task) => this.handleBusinessPrep(task),
       onPay: (task) => this.handleBusinessPayment(task),
       onServe: () => this.serveBusinessOrder(),
@@ -269,17 +312,17 @@ export class BusinessController {
   handleBusinessPrep(task) {
     if (!task || task.kind !== 'prep') return;
     screens.showBusinessPrep({
-      task,
+      task, order: this.shop().activeOrder,
       onClose: () => this.showBusinessOrderPanel(),
       onSubmit: (action) => {
         const business = this.shop();
         const order = business.activeOrder;
-        if (!order || task.kind !== 'prep') return { correct: false, handled: true };
+        if (!order || task !== this.nextOpenBusinessTask(order) || task.kind !== 'prep') return { correct: false, handled: true };
         const result = applyPrepAction(business, order, task, action);
-        this.businessAttempts.push(result);
-        persist();
+        if (result.recorded) this.businessAttempts.push(result);
+        if (result.correct) task.businessDone = true;
+        persistNow();
         if (result.correct) {
-          task.businessDone = true;
           audio.sfx('correct');
           hud.toast(t('business.done'));
           this.showBusinessOrderPanel();
@@ -305,12 +348,12 @@ export class BusinessController {
       onSubmit: (action) => {
         const business = this.shop();
         const order = business.activeOrder;
-        if (!order || task.kind !== 'payment') return { correct: false, handled: true };
+        if (!order || task !== this.nextOpenBusinessTask(order) || task.kind !== 'payment') return { correct: false, handled: true };
         const result = applyPaymentAction(business, order, task, action);
-        this.businessAttempts.push(result);
-        persist();
+        if (result.recorded) this.businessAttempts.push(result);
+        if (result.correct) task.businessDone = true;
+        persistNow();
         if (result.correct) {
-          task.businessDone = true;
           audio.sfx('correct');
           hud.toast(t('business.done'));
           this.showBusinessOrderPanel();
@@ -354,9 +397,11 @@ export class BusinessController {
     hud.toast(`+${bananas} 🍌 · ${t('business.profit')}: ${(result.profitCents / 100).toFixed(2)}`);
     if (fresh) this.celebrateFreshServe(result.tipCents);
     else hud.say(t('business.bake.cooled_coach'), { face: shopById(this.shopId).resident.face });
+    screens.closeScreen();
     this.maybeShopWonder();
     if ((business.day?.ordersServed || 0) >= BALANCE.businessOrdersPerDay) this.endBusinessDay();
     else this.startNextBusinessOrder();
+    persistNow();
   }
 
   // A gentle one-time reveal that the pie/pizza you cut IS a fraction (SUPER_PROMPT
@@ -404,13 +449,18 @@ export class BusinessController {
     });
   }
 
+  returnFromShop() {
+    if (this.fromVillage) this.game.switchTo('villages', { shops: true });
+    else this.game.startHub();
+  }
+
   leaveBusiness() {
     const business = this.shop();
     business.queue = business.activeOrder ? [business.activeOrder] : [];
     persistNow();
     this.businessAttempts = [];
     this.businessCustomer = null;
-    this.game.startHub();
+    this.returnFromShop();
     return true;
   }
 
@@ -461,7 +511,7 @@ export class BusinessController {
           demand: {},
         };
         persistNow();
-        this.game.startHub();
+        this.returnFromShop();
       },
     });
   }

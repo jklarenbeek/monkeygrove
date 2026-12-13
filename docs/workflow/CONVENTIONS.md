@@ -1,0 +1,119 @@
+# Monkey Grove conventions
+
+This is the common reference for work orders, health reviews and releases.
+Follow the operator’s current instructions. Use the files and a repeatable
+run to settle what the game does today. Repair stale instructions where you
+find them.
+
+## Game boundaries
+
+| Area | Preserve | Check first |
+|---|---|---|
+| Runtime | One private ESM game built with Vite and Three.js. GitHub Pages serves the installable game at `/monkeygrove/`. Play continues offline after installation. | [Manifest](../../package.json), [build and service worker](../../vite.config.js), [budget checks](../../scripts/check-budget.mjs) |
+| Scenes | The game owns the renderer. A scene releases its listeners, timers and resources on exit. Keep shared models alive and optional scenes lazy. | [Scene registry](../../src/scenes/registry.js), [architecture](../../ARCHITECTURE.md) |
+| Presentation | Voxel gameplay, legible rounded controls, one active overlay, nearby actions and room for thumbs. Preserve low graphics, reduced motion, large text and contrast. | [Design](../../DESIGN.md), [screen host](../../src/screens/core.js), [visual review](../visual-baseline.md) |
+| Learning | Keep Dutch and English prompts equivalent. Preserve the child’s own group, parent settings, placement rules and the distinction between assisted and independent work. Check a fresh task before claiming transfer. | [Placement](../../src/curriculum/placement.js), [Mimi’s Check](../05-mimi-check.md), [upper primary](../upper-primary.md) |
+| Progress | Browser-local saves belong to one explorer. Recheck the active profile before deferred writes. Keep old saves readable. Credit a completed action once, including after reload. | [State](../../src/state.js), [profile tests](../../tests/parent-curriculum.test.mjs) |
+| Teaching tools | JarenJS checks authored content and transitions. TangleAI helps store evidence and rank reviewed hints locally. Keep a working offline path. The normal build consumes the checked-in outputs. | [Authoring and pinned tools](../../src/grove/README.md), [verifier](../../scripts/grove.mjs) |
+| Privacy | Use synthetic profiles and invented examples. Keep child names, birthdays, identifiable homework, recordings and real saves out of tests, screenshots, logs and external services. | [Privacy](../../README.md#privacy), [playtest notes](PLAYTEST.md) |
+
+Keep the game free of new account or service requirements. Consult the
+existing owner of a behaviour before adding another copy. Separate
+arithmetic and save transitions from presentation where possible. Match
+the surrounding JavaScript. Keep the [vendored story engine](../../src/yijing/PROVENANCE.md)
+intact. Regenerate authored runtimes through their tools.
+
+## Change gate
+
+From the repository root, run **`npm run check`**. Each stage must exit
+successfully. It stops on the first failure. Save the command, runtime,
+counts, warnings, skips and failures. Compare to the starting tree.
+A focused test is useful while editing. Run the complete gate on the
+finished change. Investigate browser and test-environment exceptions
+even when the suite exits successfully.
+
+| Stage | What to record |
+|---|---|
+| `npm test` | Vitest file and test counts, failures and skips. Includes the workflow checks. |
+| `npm run lint` | Errors and warnings, with a reason for anything outstanding. The [ESLint configuration](../../eslint.config.js) permits warnings. |
+| `npm run build` | Entry gzip in kB, precache entries and KiB, and the budget and lazy-load results. Investigate regressions before proposing a budget change. |
+| `npm run test:e2e -- --require-browser` | The actual WebGL journey, transition samples and any page errors. This launches a Vite development server. Test the built PWA separately. |
+
+Without `--require-browser` the standalone browser smoke, memory and
+baseline scripts may skip successfully. A skip leaves that check open.
+Use [browser setup](../../README.md#end-to-end-browser-tests) when needed.
+Run `git diff --check` and review new files as well as tracked and staged
+changes. A passing command cannot prove an unmeasured learning outcome.
+
+## Additional checks
+
+Choose by the behaviour affected. Record the reason when a named check
+cannot run. Use the same build for related offline tests. Run browser
+suites sequentially when they share ports or output directories.
+
+| Change | Add to the gate |
+|---|---|
+| Hint order, recall, progress, save format or parent reporting | `npm run test:e2e:memory -- --require-browser` and a [save and upgrade check](RELEASE.md#upgrade-rehearsal) for persisted changes |
+| Ferry, picnic, workshop or village hints | `npm run test:phone -- --offline` and `npm run test:villages -- --offline` as applicable |
+| Authored quests, approved hints, ranking or generated teaching assets | `npm run grove:verify` with the tools pinned in the [authoring guide](../../src/grove/README.md). Set `GROVE_TOOLS` to the matching package tree. Compare generated bytes and licences. |
+| Arrival, audio, garden, styles, challenges or islands | `npm run test:atlas -- --offline`, `node scripts/atlas-crossing.mjs --offline` and `node scripts/atlas-layout.mjs` |
+| Bouwbaai, building plans or bridges | `npm run test:town -- --offline`, `npm run test:life -- --offline`, `node scripts/life-world.mjs` and the atlas checks above. Rehearse a returning explorer with a saved street. Include `town life` in public phone replays. |
+| Lichtbaai, hex terrain or custom floors | `npm run test:hex -- --offline`, `node scripts/hex-world.mjs` and the Bouwbaai checks above. Check a saved coast after undo and reload. Include `hex` in public phone replays. |
+| Operatie Plons, its grade gate or class album | `npm run test:splash -- --offline` and the map checks above. Include `splash` in the public phone replays. |
+| Wardrobe, shop cosmetics or favourite outfits | `npm run test:dress -- --offline` plus the map checks above. Try owned, affordable and unaffordable combinations. |
+| Touch movement or camera | `npm run test:joystick -- --offline`, including turns while holding the stick |
+| Group placement, word problems or Moon Bay | `node scripts/upper-check-phone.mjs --offline`, `npm run test:expeditions -- --offline`, `node scripts/expeditions-layout.mjs` or `npm run test:moon -- --offline` for the affected routes |
+| Seasons, dates, weather or daily rewards | `npm run test:seasons -- --offline`, `npm run test:daily -- --offline` and `npm run test:weather -- --offline` as applicable |
+| Shops, baking or pizza | `npm run test:shops -- --offline` and `npm run test:pizza -- --offline` as applicable |
+| Visuals, controls or wording | [Touch and readability checks](PLAYTEST.md#device-and-layout) in both languages and the relevant layout audit |
+| Distribution, offline caching or a portable copy | [Release preparation](RELEASE.md) and the affected offline or file replay |
+
+## Local and shared files
+
+| Item | Location | Lifetime |
+|---|---|---|
+| Open question | [Roadmap](../ROADMAP.md) | Shared until answered or withdrawn |
+| Campaign router | `TODO_<PROGRAM>.md` | Local decisions, dependencies and status |
+| Work order | `TODO_<PROGRAM>_NN.md` | Local instructions for one outcome |
+| Session record | `TODO_<PROGRAM>_NN_RECORD.md` | Local evidence, decisions, limitations and handoff |
+| Runs and captures | `tmp/`, `plans/` or the harness’s ignored output directory | Local evidence with synthetic data |
+| Game and process guides | Repository documentation and this folder | Shared, usable from the source checkout |
+
+[Ignore rules](../../.gitignore) already cover campaign files and evidence.
+Never force-add them. Use the filename convention in templates, and keep
+specific campaign IDs, decisions and scratch links out of shared prose,
+code and commit messages. Put durable decisions beside their implementation.
+Keep unresolved intent on the roadmap before retiring scratch. Record the
+source of a number, including costs and negative results. Date historical
+examples. Update instructions when controls or routes move.
+
+## Decisions and delivery
+
+- Start from `git status --short` and `git rev-parse HEAD`. Identify existing edits
+  and their ownership. Preserve them and isolate your work. Do not silently
+  stash, reset, stage unrelated paths or assume a clean clone matches a
+  modified checkout.
+- Honour fixed router decisions. If a premise fails, record the conflict
+  and evidence, continue independent work and use existing instructions
+  to resolve it. Ask the operator only for a material unresolved choice.
+- Leave work on the current checkout for review by default. When a source
+  commit is requested, inspect the scoped diff and index, stage only reviewed
+  paths or hunks, check the staged diff and record the commit. Push or tag
+  only within the authorized scope.
+- A Pages release includes the tested static game and one annotated
+  `v<package version>` tag on its verified deployment commit. Follow
+  [publishing](PUBLISHING.md) to check the remote tag before reporting
+  completion. Source publication, outreach to families and transferring
+  data are separate actions. Honour any narrower request.
+
+```json
+{
+  "$workflow": "check",
+  "stages": [
+    { "id": "test", "run": "npm test", "pass": "exit 0" },
+    { "id": "lint", "needs": ["test"], "run": "npm run lint", "pass": "exit 0" },
+    { "id": "build", "needs": ["lint"], "run": "npm run build", "pass": "exit 0" },
+    { "id": "browser", "needs": ["build"], "run": "npm run test:e2e -- --require-browser", "pass": "exit 0 with Chrome" }
+  ]
+}
+```

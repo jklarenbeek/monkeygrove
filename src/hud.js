@@ -13,6 +13,7 @@ export function initHud(h) {
   refreshLabels();
   $('btn-hint').addEventListener('click', () => { audio.sfx('click'); handlers.onHint?.(); });
   $('btn-action').addEventListener('click', () => { audio.sfx('click'); handlers.onAction?.(); });
+  $('btn-atlas')?.addEventListener('click', () => handlers.onMap?.());
   $('btn-home').addEventListener('click', () => { audio.sfx('click'); handlers.onHome?.(); });
   $('btn-settings').addEventListener('click', () => { audio.sfx('click'); handlers.onSettings?.(); });
   $('btn-camera-reset')?.addEventListener('click', () => { audio.sfx('click'); handlers.onResetCamera?.(); });
@@ -28,6 +29,7 @@ export function refreshLabels() {
   const label = (id, key) => { const b = $(id); if (b) { const s = t(key); b.setAttribute('aria-label', s); b.title = s; } };
   label('btn-hint', 'hud.hint');
   label('btn-action', 'hud.action');
+  if ($('btn-atlas')) $('btn-atlas').lastElementChild.textContent = t('atlas.map');
   label('btn-home', 'hud.home');
   label('btn-settings', 'settings.title');
   label('btn-camera-reset', 'hud.camera_reset');
@@ -36,6 +38,8 @@ export function refreshLabels() {
 export function showHud(on = true) {
   $('hud').classList.toggle('hidden', !on);
   if (!on) {
+    $('toasts').replaceChildren();
+    $('hud').removeAttribute('data-task');
     $('banner').classList.add('hidden');
     $('verb-panel').classList.add('hidden');
     setJoystickActive(false);
@@ -101,7 +105,8 @@ export function setAction(emoji, opts = {}) {
   const visible = !!emoji || opts.visibleWhenIdle;
   actionHasContext = !!emoji;
   if (visible) {
-    b.textContent = emoji || '✋';
+    const symbol = emoji || '✋';
+    if (b.textContent !== symbol) b.textContent = symbol;
     b.classList.remove('hidden');
     b.classList.toggle('idle', !emoji);
     if (opts.ready) b.classList.add('ready');
@@ -145,7 +150,7 @@ export function setProximityPrompt(text) {
 
 // ---------- model fallback panel (always-available visual model) ----------
 
-let modelTimer = null;
+
 
 export function showModelPanel(model) {
   if (!model || model.kind === 'none') return false;
@@ -157,27 +162,27 @@ export function showModelPanel(model) {
       // partial products breakdown for big columns (e.g. 4 × 21)
       const tens = Math.floor(cols / 10) * 10, ones = cols - tens;
       html = `<div class="mp-caption">${rows} × ${cols} = ${rows} × ${tens} + ${rows} × ${ones}
-        = ${rows * tens} + ${rows * ones} = <b>${rows * cols}</b></div>`;
+        = ${rows * tens} + ${rows * ones} = ?</div>`;
     } else {
       let cells = '';
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           cells += `<div class="mp-cell ${r % 2 ? 'alt' : ''}" style="animation-delay:${(r * cols + c) * 22}ms"></div>`;
         }
-        cells += `<div class="mp-rowlabel" style="grid-column:${cols + 1}">${(r + 1) * cols}</div>`;
+        cells += `<div class="mp-rowlabel" style="grid-column:${cols + 1}">${r === rows - 1 ? '?' : (r + 1) * cols}</div>`;
       }
       html = `<div class="mp-grid" style="grid-template-columns:repeat(${cols},16px) 30px">${cells}</div>
-        <div class="mp-caption">${rows} × ${cols} = <b>${rows * cols}</b></div>`;
+        <div class="mp-caption">${rows} × ${cols} = ?</div>`;
     }
   } else if (model.kind === 'baskets') {
-    const { total, baskets, quotient, remainder } = model.params;
+    const { total, baskets, remainder } = model.params;
     let bs = '';
     for (let b = 0; b < baskets; b++) {
-      bs += `<div class="mp-basket">🧺<br><b>${quotient}</b></div>`;
+      bs += `<div class="mp-basket">🧺<br><b>?</b></div>`;
     }
     if (remainder > 0) bs += `<div class="mp-basket" style="border-color:var(--pink)">🍓<br><b>+${remainder}</b></div>`;
     html = `<div class="mp-baskets">${bs}</div>
-      <div class="mp-caption">${total} ÷ ${baskets} = <b>${quotient}</b>${remainder ? ` <span style="color:#c2497a">rest ${remainder}</span>` : ''}</div>`;
+      <div class="mp-caption">${total} ÷ ${baskets} = ?${remainder ? ` <span style="color:#c2497a">rest ${remainder}</span>` : ''}</div>`;
   } else if (model.kind === 'numberline') {
     const { n, d, lo = 0, hi = 1 } = model.params;
     let ticks = '';
@@ -201,24 +206,26 @@ export function showModelPanel(model) {
       for (let i = 0; i < ones; i++) s += `<div class="mp-cell ${cls}" style="animation-delay:${(tens + i) * 60}ms"></div>`;
       return `<div class="mp-pv">${s}<div class="mp-rowlabel">${n}</div></div>`;
     };
-    const result = op === '+' ? a + b : a - b;
     html = numRow(a, '') +
       `<div class="mp-caption" style="margin:0">${op}</div>` +
       numRow(b, op === '+' ? 'alt' : 'b') +
-      `<div class="mp-caption">${a} ${op} ${b} = <b>${result}</b></div>`;
+      `<div class="mp-caption">${a} ${op} ${b} = ?</div>`;
   } else {
     return false;
   }
-  p.innerHTML = html;
+  hideBubble();
+  $('toasts').replaceChildren();
+  p.innerHTML = `<div class="model-art">${html}</div><button class="cue-button">${t('cue.try')}</button>`;
+  p.querySelector('button').onclick = hideModelPanel;
   p.classList.remove('hidden');
-  if (modelTimer) clearTimeout(modelTimer);
-  modelTimer = setTimeout(hideModelPanel, 7000);
+  announce(p.textContent);
   return true;
 }
 
 export function hideModelPanel() {
-  $('model-panel').classList.add('hidden');
-  if (modelTimer) { clearTimeout(modelTimer); modelTimer = null; }
+  const panel = $('model-panel');
+  if (panel.contains(document.activeElement)) $('btn-hint')?.focus();
+  panel.classList.add('hidden');
 }
 
 // ---------- Mimi bubble ----------
@@ -237,6 +244,7 @@ function renderBubblePage(html, face, caret) {
   $('bubble-face').textContent = face;
   $('bubble-text').innerHTML = html;
   announce(html);
+  $('bubble-next').textContent = t(bubbleState && bubbleState.i + 1 < bubbleState.pages.length ? 'cue.next' : 'cue.try');
   $('bubble-next').classList.toggle('hidden', !caret);
   b.classList.remove('hidden');
   b.style.animation = 'none';
@@ -249,7 +257,9 @@ export function say(htmlOrPages, { ms = 2400, face = '🐵', transient = false, 
     .filter(Boolean)
     .map((p) => (typeof p === 'string' ? { html: p } : p)); // pages may carry their own face
   if (!pages.length) return;
-  if (transient && bubbleState) return; // a reaction never replaces unread dialogue
+  if (transient && (bubbleState || !$('model-panel').classList.contains('hidden'))) return;
+  hideModelPanel();
+  $('toasts').replaceChildren(); // a reaction never replaces unread dialogue
   if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; }
   bubbleState = transient ? null : { pages, i: 0, face, onDone };
   renderBubblePage(pages[0].html, pages[0].face || face, !transient);
@@ -259,6 +269,7 @@ export function say(htmlOrPages, { ms = 2400, face = '🐵', transient = false, 
 // Returns true if a dialogue consumed the confirm (so Space/Enter can fall
 // through to the action button when no bubble is open).
 export function advanceBubble() {
+  if (!$('model-panel').classList.contains('hidden')) { hideModelPanel(); return true; }
   const st = bubbleState;
   if (!st) return false;
   audio.sfx('click');
@@ -273,6 +284,7 @@ export function advanceBubble() {
 export function bubbleOpen() { return !!bubbleState; }
 
 export function hideBubble() {
+  if ($('bubble-next') === document.activeElement) $('btn-hint')?.focus();
   $('bubble').classList.add('hidden');
   bubbleState = null;
   if (bubbleTimer) { clearTimeout(bubbleTimer); bubbleTimer = null; }
@@ -289,6 +301,9 @@ function announce(html) {
 }
 
 export function toast(text, cls = '') {
+  if (bubbleState || !$('model-panel').classList.contains('hidden')) return;
+  if (!$('bubble').classList.contains('hidden')) return;
+  $('toasts').replaceChildren();
   const el = document.createElement('div');
   el.className = 'toast ' + cls;
   el.innerHTML = text;
@@ -298,6 +313,11 @@ export function toast(text, cls = '') {
 }
 
 // ---------- verb panels ----------
+
+export function setTask(kind) {
+  if (kind) $('hud').dataset.task = kind;
+  else $('hud').removeAttribute('data-task');
+}
 
 export function setVerbPanel(data) {
   const p = $('verb-panel');

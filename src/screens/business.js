@@ -5,74 +5,65 @@
 // in sync with applyPrepAction / applyPaymentAction / applyReviewAction there.
 import { render, backBtn, esc } from './core.js';
 import { t } from '../i18n.js';
-import { settings } from '../state.js';
-import { getPack } from '../curriculum/index.js';
-import { BUSINESS_MODES, INGREDIENTS, RECIPES, UPGRADES, shopById } from '../business/data.js';
+import { hashString } from '../rng.js';
+import { INGREDIENTS, RECIPES, UPGRADES, shopById } from '../business/data.js';
+import { money } from './business-labels.js';
+import { pizzaPrep, pizzaDish, bindPizza } from './pizza.js';
 
-export function money(cents) {
-  const amount = (Number(cents || 0) / 100).toFixed(2);
-  // Dutch children write euros with a decimal comma (€4,50); English with a point.
-  return `€${(settings().lang || 'en') === 'en' ? amount : amount.replace('.', ',')}`;
-}
-
-function objectiveLabel(objectiveId) {
-  if (!objectiveId) return null;
-  const objective = getPack('NL_PO').objectives.find((o) => o.id === objectiveId);
-  return objective?.titleKey ? t(objective.titleKey) : null;
-}
-
-export function businessModeLabel(modeId) {
-  return objectiveLabel(BUSINESS_MODES[modeId]?.objectiveId);
-}
-
-function businessTaskLabel(task) {
-  return objectiveLabel(task?.objectiveId)
-    || businessModeLabel(task?.mode)
-    || (task?.kind === 'payment' ? t('business.pay') : null)
-    || (task?.kind === 'prep' ? t('business.prep') : null)
-    || t('business.order');
-}
+export { money, businessModeLabel } from './business-labels.js';
 
 export function showBusinessOrder({
   order, customerName, activeTask, bakeStatus = 'raw', onPrep, onPay, onServe, onExit,
+  refill, onRefill, onStock, onWalk, onBake,
 }) {
   const recipe = RECIPES[order.recipeId];
-  const titleKey = recipe.kind === 'pizza' ? 'business.zone.pizzeria' : 'business.zone.bakery';
-  const task = activeTask || order.tasks[0];
-  const canPrep = task && task.kind === 'prep';
-  const canPay = task && task.kind === 'payment';
+  const pizza = recipe.kind === 'pizza';
+  const discount = order.tasks.find(x => x.mode === 'percentage_discount' && x.businessDone);
+  const titleKey = pizza ? 'business.zone.pizzeria' : 'business.zone.bakery';
+  const task = activeTask || order.tasks[0] || { kind: 'done' };
+  const canPrep = task.kind === 'prep' && !refill;
+  const canBake = task.kind !== 'prep' && bakeStatus === 'raw';
+  const canPay = task.kind === 'payment' && !canBake;
+  const canServe = task.kind === 'done' && ['ready', 'cooled'].includes(bakeStatus);
   const el = render(`
     <div class="business-panel">
       <div class="business-head">
         <h2>${t(titleKey)}</h2>
-        <button class="round-btn" id="business-close" aria-label="${esc(t('nav.close'))}">x</button>
+        <button class="round-btn" id="business-close" aria-label="${esc(t('nav.close'))}">×</button>
       </div>
       <div class="card business-order-card">
+        ${pizza ? `<div class="pizza-dish">${pizzaDish(order)}</div>` : ''}
         <div class="chip">${esc(customerName)}</div>
-        <h3>${t('business.order')}: ${t(recipe.titleKey)}</h3>
-        <div class="business-price">${t('business.pay')}: ${money(order.priceCents)}</div>
-        <div class="business-bake business-bake-${bakeStatus}">${t('business.bake.' + bakeStatus)}</div>
-        <div class="menu-row">
-          <button class="btn green" id="business-prep" ${canPrep ? '' : 'disabled'}>${t('business.prep')}</button>
-          <button class="btn soft" id="business-pay" ${canPay ? '' : 'disabled'}>${t('business.pay')}</button>
-          <button class="btn green" id="business-serve">${t('business.serve')}</button>
+        <h3>${order.quantity} × ${t(recipe.titleKey)} · ${money(discount?.expected.finalCents ?? order.priceCents)}</h3>
+        <div class="business-bake business-bake-${bakeStatus}" role="status">${t(task.kind === 'prep' ? 'business.bake.prep_first' : 'business.bake.' + bakeStatus)}</div>
+        <div class="business-steps">
+          <button class="btn green" id="business-restock" ${refill ? '' : 'disabled hidden'}>📦 ${t('business.refill')} · ${money(refill)}</button>
+          <button class="btn green" id="business-prep" ${canPrep ? '' : 'disabled hidden'}>🥣 ${t('business.prep')}</button>
+          <button class="btn green" id="business-bake" ${canBake ? '' : 'disabled hidden'}>🔥 ${t('business.oven')}</button>
+          <button class="btn green" id="business-pay" ${canPay ? '' : 'disabled hidden'}>🪙 ${t('business.pay')}</button>
+          <button class="btn green" id="business-serve" ${canServe ? '' : 'disabled hidden'}>🛎️ ${t('business.serve')}</button>
+          <button class="btn soft" id="business-stock">${t('business.stock')}</button>
+          <button class="btn soft" id="business-walk">${t('business.walk')}</button>
         </div>
-        <div class="tagline">${esc(businessTaskLabel(task))}</div>
       </div>
     </div>
   `, 'business-screen');
+  el.querySelector('#business-restock').addEventListener('click', onRefill);
+  el.querySelector('#business-bake').addEventListener('click', onBake);
+  el.querySelector('#business-stock').addEventListener('click', onStock);
+  el.querySelector('#business-walk').addEventListener('click', onWalk);
   el.querySelector('#business-prep').addEventListener('click', () => { if (canPrep) onPrep?.(task); });
   el.querySelector('#business-pay').addEventListener('click', () => { if (canPay) onPay?.(task); });
   el.querySelector('#business-serve').addEventListener('click', onServe);
   el.querySelector('#business-close').addEventListener('click', onExit);
 }
 
-function choiceValues(expected, deltas, fallback) {
-  const base = Number(expected);
-  const values = Number.isFinite(base)
-    ? [base, ...deltas.map((delta) => base + delta)].filter((value) => value >= 0)
-    : fallback;
-  return [...new Set(values.map((value) => Number(value)))].sort((a, b) => a - b);
+// Keep number choices in order, but vary where the correct answer sits.
+// The same saved question keeps its choices when a child returns.
+function choiceValues(answer, id, count = 5, step = 1, limit = Infinity) {
+  const offset = Math.min(Math.floor(answer / step), hashString(String(id)) % count);
+  const start = Math.min(answer - step * offset, limit - step * (count - 1));
+  return Array.from({ length: count }, (_, i) => start + i * step);
 }
 
 function setSelected(button, selector) {
@@ -85,7 +76,7 @@ function setSelected(button, selector) {
 // these submit shapes in sync with src/business/engine.js applyPrepAction().
 function prepTile(attr, value, icon, name) {
   return `
-    <button class="tile pressable" data-${attr}="${esc(value)}">
+    <button class="tile pressable" data-${attr}="${esc(value)}" aria-label="${esc(typeof icon === 'number' ? icon + ' ' + name : name)}">
       <div class="t-icon">${esc(icon)}</div>
       ${name ? `<div class="t-name">${esc(name)}</div>` : ''}
     </button>`;
@@ -100,7 +91,7 @@ function pickOne(el, selector, onPick) {
 const PREP_VIEWS = {
   // Halves & quarters: how many equal pieces, and which topping.
   portion_halves_quarters: {
-    prompt: () => t('business.prep.portion'),
+    prompt: ({ expected: e }) => t('business.prep.portion', { n: e.slices, food: t('business.ingredient.' + e.topping).toLowerCase() }),
     controls(task) {
       const e = task.expected || {};
       const slices = [...new Set([2, 4, 6, 8, Number(e.slices)].filter(Number.isFinite))].sort((a, b) => a - b);
@@ -110,7 +101,7 @@ const PREP_VIEWS = {
           ${slices.map((n) => prepTile('slices', n, n, t('business.prep.pieces'))).join('')}
         </div>
         <div class="business-choice-grid">
-          ${toppings.map((top) => prepTile('topping', top, top === 'tomato' ? '🍅' : '🧀', t('business.ingredient.' + top))).join('')}
+          ${toppings.map((top) => prepTile('topping', top, top === 'tomato' ? '🍅' : top === 'berries' ? '🫐' : '🧀', t('business.ingredient.' + top))).join('')}
         </div>`;
     },
     bind(el, action) {
@@ -128,7 +119,7 @@ const PREP_VIEWS = {
     }),
     controls(task) {
       const e = task.expected || {};
-      const totals = choiceValues((e.trays || 0) * (e.perTray || 0), [-2, -1, 1, 2], [4, 6, 8, 12]);
+      const totals = choiceValues(e.trays * e.perTray, task.id);
       return `
         <div class="business-choice-grid">
           ${totals.map((n) => prepTile('total', n, n, t('business.prep.total'))).join('')}
@@ -142,15 +133,16 @@ const PREP_VIEWS = {
 
   // Measurement: pick the right ingredient and the whole amount to measure.
   recipe_measure_whole: {
-    prompt: () => t('business.prep.measure'),
+    prompt: ({ expected: e }) => t('business.prep.measure', { n: e.amount / 2, food: t('business.ingredient.' + e.ingredient).toLowerCase() }),
     controls(task) {
       const e = task.expected || {};
-      const ingredients = [...new Set(['flour', 'dough', 'milk', e.ingredient].filter(Boolean))];
-      const amounts = choiceValues(e.amount, [-2, -1, 1, 2], [1, 2, 3, 4]);
+      const ingredients = e.ingredient === 'sauce' ? ['cheese', 'sauce', 'tomato']
+        : [...new Set(['flour', 'dough', 'milk', e.ingredient].filter(Boolean))];
+      const amounts = choiceValues(e.amount, task.id);
       const unit = t('business.unit.' + (e.unit || 'amount'));
       return `
         <div class="business-choice-grid">
-          ${ingredients.map((id) => prepTile('ingredient', id, '🥣', t('business.ingredient.' + id))).join('')}
+          ${ingredients.map((id) => prepTile('ingredient', id, ({ cheese: '🧀', sauce: '🥫', tomato: '🍅' })[id] || '🥣', t('business.ingredient.' + id))).join('')}
         </div>
         <div class="business-choice-grid">
           ${amounts.map((n) => prepTile('amount', n, n, unit)).join('')}
@@ -173,7 +165,7 @@ const PREP_VIEWS = {
     controls(task) {
       const e = task.expected || {};
       const answer = ((e.of || 0) * (e.numerator || 0)) / (e.denominator || 1);
-      const amounts = choiceValues(answer, [-2, -1, 1, 2], [1, 2, 3, 4]);
+      const amounts = choiceValues(answer, task.id, 5, 1, e.of);
       return `
         <div class="business-choice-grid">
           ${amounts.map((n) => prepTile('amount', n, n, t('business.prep.total'))).join('')}
@@ -192,9 +184,9 @@ const PREP_VIEWS = {
       const e = task.expected || {};
       const factor = e.factor || 1;
       return Object.entries(e.base || {}).map(([id, n]) => `
-        <div class="tagline">${esc(t('business.ingredient.' + id))}</div>
+        <div class="business-base">${esc(t('business.ingredient.' + id))} <span>${n} × ${factor}</span></div>
         <div class="business-choice-grid">
-          ${choiceValues(n * factor, [-1, 1], [n]).map((choice) => `
+          ${choiceValues(n * factor, task.id + id, 3).map((choice) => `
             <button class="tile pressable" data-scale-ingredient="${esc(id)}" data-scale-amount="${choice}">
               <div class="t-icon">${choice}</div>
             </button>`).join('')}
@@ -218,37 +210,46 @@ const PREP_VIEWS = {
 // Shared wiring for the prep/payment panels: bind the view, the 💡 hint, and the
 // done button. A wrong answer keeps the panel open and reveals a mode-specific
 // nudge so the child can try again in place (onSubmit returns { correct }).
-function wireBusinessPanel(el, { task, view, action, doneId, onSubmit, onClose }) {
+function wireBusinessPanel(el, { task, view, action, doneId, onSubmit, onClose, pizza }) {
   el.querySelector('#scr-back').addEventListener('click', onClose);
   view.bind(el, action, task);
   const feedback = el.querySelector('#business-feedback');
   const reveal = (msg) => { feedback.textContent = msg; feedback.hidden = false; };
-  const hint = () => t('business.hint.' + task.mode);
+  const hint = () => pizza?.hint?.(action) || t('business.hint.' + task.mode);
   el.querySelector('#business-hint').addEventListener('click', () => reveal(hint()));
   el.querySelector('#' + doneId).addEventListener('click', () => {
     const res = onSubmit?.(view.submit(action));
-    if (res && res.correct === false && !res.handled) reveal(`${t('business.almost')} ${hint()}`);
+    if (res && res.correct === false && !res.handled) {
+      reveal(pizza ? hint() : `${t('business.almost')} ${hint()}`);
+      if (pizza) el.querySelector('#' + doneId).disabled = true;
+    }
   });
 }
 
-export function showBusinessPrep({ task, onSubmit, onClose }) {
+export function showBusinessPrep({ task, order, onSubmit, onClose }) {
+  const pizza = RECIPES[order?.recipeId]?.kind === 'pizza' && pizzaPrep(task);
   const view = PREP_VIEWS[task?.mode] || PREP_VIEWS.portion_halves_quarters;
   const action = {};
   const el = render(`
     ${backBtn(onClose, '←')}
-    <h2>${t('business.prep')}</h2>
-    <div class="tagline">${esc(businessTaskLabel(task))}</div>
+    ${pizza ? `<button class="round-btn pizza-read" aria-label="${esc(t('pizza.read'))}" hidden>🔊</button>` : ''}
+    <h2>${t(pizza ? 'business.zone.pizzeria' : 'business.prep')}</h2>
     <div class="card">
-      <p class="business-prompt">${esc(view.prompt(task))}</p>
-      ${view.controls(task)}
-      <div class="business-feedback" id="business-feedback" hidden></div>
+      <p class="business-prompt">${esc(pizza?.prompt || view.prompt(task))}</p>
+      <div class="business-model">
+        ${pizza?.cut ? `<button type="button" class="pizza-board" aria-label="${esc(t('pizza.slice'))}"></button>`
+          : pizza?.draw ? '<div class="pizza-board"></div>' : ''}
+        <div class="business-feedback" role="status" id="business-feedback" hidden></div>
+      </div>
+      <div class="business-choices">${view.controls(task)}</div>
       <div class="menu-row">
-        <button class="btn soft" id="business-hint">💡</button>
+        <button class="btn soft" id="business-hint" aria-label="${t('hud.hint')}">💡</button>
         <button class="btn green" id="business-prep-done">${t('business.done')}</button>
       </div>
     </div>
-  `);
-  wireBusinessPanel(el, { task, view, action, doneId: 'business-prep-done', onSubmit, onClose });
+  `, pizza ? 'business-task pizza-task' : 'business-task');
+  wireBusinessPanel(el, { task, view, action, doneId: 'business-prep-done', onSubmit, onClose, pizza });
+  if (pizza) bindPizza(el, pizza, action);
 }
 
 // Payment panels — one small view per task mode, mirroring PREP_VIEWS. Submit shapes
@@ -268,8 +269,6 @@ const PAYMENT_VIEWS = {
           <span id="pay-total">${money(0)}</span> / ${money(target)}</div>
         <div class="business-money-row">
           ${PAY_COINS.map((c) => `<button class="btn soft" data-money="${c}">${money(c)}</button>`).join('')}
-        </div>
-        <div class="menu-row">
           <button class="btn soft" id="pay-reset">${t('business.pay.reset')}</button>
         </div>`;
     },
@@ -290,7 +289,7 @@ const PAYMENT_VIEWS = {
     controls(task) {
       const e = task.expected || {};
       const price = (e.paidCents ?? 0) - (e.changeCents ?? 0);
-      const changes = choiceValues(e.changeCents, [-100, -50, 50, 100], [0, 50, 100, 250]);
+      const changes = choiceValues(e.changeCents, task.id, 5, 50);
       return `
         <div class="business-price">${t('business.order')}: ${money(price)}</div>
         <p class="business-prompt">${esc(t('business.pay.change', { paid: money(e.paidCents ?? 0) }))}</p>
@@ -309,7 +308,7 @@ const PAYMENT_VIEWS = {
   percentage_discount: {
     controls(task) {
       const e = task.expected || {};
-      const finals = choiceValues(e.finalCents, [-100, -50, 50, 100], [100, 250, 500, 1000]);
+      const finals = choiceValues(e.finalCents, task.id, 5, 50);
       return `
         <p class="business-prompt">${esc(t('business.pay.discount', {
           percent: e.percent ?? 10,
@@ -332,16 +331,15 @@ export function showBusinessPayment({ task, onSubmit, onClose }) {
   const el = render(`
     ${backBtn(onClose, '←')}
     <h2>${t('business.pay')}</h2>
-    <div class="tagline">${esc(businessTaskLabel(task))}</div>
     <div class="card">
       ${view.controls(task)}
       <div class="business-feedback" id="business-feedback" hidden></div>
       <div class="menu-row">
-        <button class="btn soft" id="business-hint">💡</button>
+        <button class="btn soft" id="business-hint" aria-label="${t('hud.hint')}">💡</button>
         <button class="btn green" id="business-payment-done">${t('business.done')}</button>
       </div>
     </div>
-  `);
+  `, 'business-task');
   wireBusinessPanel(el, { task, view, action, doneId: 'business-payment-done', onSubmit, onClose });
 }
 
@@ -352,20 +350,20 @@ export function showBusinessStock({ business, shopId, onRestock, onClose }) {
   const el = render(`
     ${backBtn()}
     <h2>${t('business.stock')}</h2>
-    <div class="chip">${t('business.profit')}: ${money(business.shopCoins)}</div>
+    <div class="chip">${t('business.balance')} · ${money(business.shopCoins)}</div>
     <div class="card">
       ${ingredients.map((ing) => {
         const count = business.stock[ing.id] || 0;
         return `
           <div class="skill-row">
-            <div class="s-name">${t(ing.titleKey)}</div>
+            <div class="s-name">${t(ing.titleKey)}<br> ${money(ing.unitCostCents)}</div>
             <div class="s-bar"><div class="s-fill" style="width:${Math.round((count / limit) * 100)}%"></div></div>
             <div class="curriculum-count">${count}/${limit}</div>
             <button class="btn soft" data-restock="${ing.id}">${t('business.restock')}</button>
           </div>`;
       }).join('')}
     </div>
-  `);
+  `, 'business-supply');
   el.querySelector('#scr-back').addEventListener('click', onClose);
   for (const btn of el.querySelectorAll('[data-restock]')) {
     btn.addEventListener('click', () => onRestock?.(btn.dataset.restock));
@@ -377,7 +375,7 @@ export function showBusinessUpgrades({ business, onBuy, onClose }) {
   const el = render(`
     ${backBtn()}
     <h2>${t('business.upgrades')}</h2>
-    <div class="chip">${t('business.profit')}: ${money(business.shopCoins)}</div>
+    <div class="chip">${t('business.balance')} · ${money(business.shopCoins)}</div>
     <div class="card">
       ${Object.values(UPGRADES).map((upgrade) => {
         const owned = ownedUpgrades.includes(upgrade.id);
@@ -389,12 +387,9 @@ export function showBusinessUpgrades({ business, onBuy, onClose }) {
           </div>`;
       }).join('')}
     </div>
-  `);
+  `, 'business-supply');
   el.querySelector('#scr-back').addEventListener('click', onClose);
   for (const btn of el.querySelectorAll('[data-upgrade]')) {
     btn.addEventListener('click', () => onBuy?.(btn.dataset.upgrade));
   }
 }
-
-// showBusinessDaySummary + its REVIEW_VIEWS live in ./business-summary.js (it imports
-// `money` from here) to keep this module under the size guardrail.

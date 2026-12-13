@@ -32,7 +32,10 @@ export async function runSceneTransition(swap, opts = {}) {
   const outMs = opts.outMs ?? DEFAULT_OUT_MS;
   showSceneTransition(opts.kind || 'portal');
   await wait(inMs);
-  await swap?.();
-  await wait(outMs);
-  await hideSceneTransition(0);
+  try {
+    await swap?.();
+    await wait(outMs);
+  } finally {
+    await hideSceneTransition(0);
+  }
 }

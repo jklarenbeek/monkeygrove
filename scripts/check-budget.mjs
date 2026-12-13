@@ -12,6 +12,7 @@
 // — and ARCHITECTURE.md's "Performance budget" — deliberately when the baseline moves.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 // --- Budgets ---------------------------------------------------------------
@@ -72,7 +73,27 @@ import { join } from 'node:path';
 // chunk (~11 KiB raw, guarded below) so first-load is untouched; only the offline
 // precache grew. Bumped DELIBERATELY with jitter room; the cap stays a guardrail.
 const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's report
-const PRECACHE_BUDGET_KIB = 1370;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-12: 1370 -> 1400 KiB for four seasonal voxel games, stories in
+// Dutch and English, hints, villagers and the star tree. Keep every activity
+// available offline and the first-load cap unchanged. The toys stay in villages.
+// 2026-12-13: 1400 -> 1420 KiB for seasonal weather, the village
+// supermarket and bakery fixes (1414 KiB total). No new media or fonts.
+// Leave the first-load JS limit at 300 kB.
+// Seven illustrated bilingual expeditions, graded activities and their
+// local guide ship offline. The new scene must stay off the initial load.
+// Four walkable challenge islands, garden accounts, dressing room and six
+// secondary maths activities are available after installation, even offline.
+// The offline wardrobe adds ~25 KiB of procedural gear, fitting room
+// controls and per-player checkout to the lazy map. No extra media.
+// Operatie Plons adds two on-demand files for the linked-raft game and
+// class photo. Cache them for offline school use. Keep the 300 kB entry cap.
+// Bouwbaai includes the reusable voxel plans, mobile editor and local
+// simulation. All 32 neighbourhoods use the same two offline files.
+// The east bridge, interactive buildings and three village trips reuse the
+// existing models. 20 KiB of extra offline space, same entry limit.
+// Lantern Coast adds a lazy editor and a shared 2D/3D terrain recipe.
+// Measured +19 KiB offline, including the two new files. No extra assets.
+const PRECACHE_BUDGET_KIB = 1660;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -86,6 +107,7 @@ if (!existsSync(ASSETS)) {
 }
 
 const assets = readdirSync(ASSETS);
+const indexHtml = existsSync(join(DIST, 'index.html')) ? readFileSync(join(DIST, 'index.html'), 'utf8') : '';
 const findAsset = (re) => {
   const name = assets.find((f) => re.test(f));
   return name ? join(ASSETS, name) : null;
@@ -141,16 +163,42 @@ if (!precache) {
     ? pass('no webfont in PWA precache')
     : fail(`webfont(s) in precache: ${fonts.map((e) => e.url).join(', ')}`));
 
-  // 3. Precache total. Sum unique URLs (matches workbox's reported KiB; the manifest
-  //    lists icons twice from includeAssets + manifest.icons).
+  // 3. A conflicting pair of revisions stops Workbox from installing.
   const seen = new Set();
   let bytes = 0;
-  for (const { url } of precache) {
-    if (seen.has(url)) continue;
+  for (const { url, revision } of precache) {
+    if (seen.has(url)) {
+      checks.push(fail('duplicate precache entry ' + url));
+      continue;
+    }
     seen.add(url);
     const f = join(DIST, url);
-    if (existsSync(f)) bytes += statSync(f).size;
+    if (!existsSync(f)) checks.push(fail('missing cached file ' + url));
+    else {
+      bytes += statSync(f).size;
+      if (url.endsWith('.png') && createHash('md5').update(readFileSync(f)).digest('hex') !== revision) {
+        checks.push(fail('stale icon revision ' + url));
+      }
+    }
   }
+  for (const name of readdirSync(DIST).filter((n) => n.endsWith('.png'))) {
+    if (!seen.has(name)) checks.push(fail('missing cached icon ' + name));
+  }
+  const splash = assets.filter(f => /^splash-.*\.(js|css)$/.test(f));
+  checks.push(splash.some(f => f.endsWith('.js')) && splash.some(f => f.endsWith('.css'))
+    && splash.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/splash-')
+    ? pass('Operatie Plons stays lazy and available offline')
+    : fail('Operatie Plons needs an offline, on-demand script and stylesheet'));
+  const town = assets.filter(f => /^town-.*\.(js|css)$/.test(f));
+  checks.push(town.some(f => f.endsWith('.js')) && town.some(f => f.endsWith('.css'))
+    && town.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/town-')
+    ? pass('Bouwbaai stays lazy and available offline')
+    : fail('Bouwbaai needs an offline, on-demand script and stylesheet'));
+  const shore = assets.filter(f => /^shore-.*\.(js|css)$/.test(f));
+  checks.push(shore.some(f => f.endsWith('.js')) && shore.some(f => f.endsWith('.css'))
+    && shore.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/shore-')
+    ? pass('Lantern Coast stays lazy and available offline')
+    : fail('Lantern Coast needs an offline, on-demand script and stylesheet'));
   const kib = bytes / 1024;
   const label = `PWA precache: ${precache.length} entries / ${kib.toFixed(2)} KiB (budget ${PRECACHE_BUDGET_KIB} KiB)`;
   checks.push(kib <= PRECACHE_BUDGET_KIB ? pass(label) : fail(label));
@@ -160,7 +208,6 @@ if (!precache) {
 //    `index`) and the entry never static-imports it (Vite would module-preload a
 //    static import into index.html). Either regression is what this budget guards.
 const businessChunk = assets.find((f) => /^business-.*\.js$/.test(f));
-const indexHtml = existsSync(join(DIST, 'index.html')) ? readFileSync(join(DIST, 'index.html'), 'utf8') : '';
 if (!businessChunk) {
   checks.push(fail('no business-*.js chunk — the bakery sim folded back into index'));
 } else if (indexHtml.includes('business-')) {
@@ -194,6 +241,14 @@ if (!cutsceneChunk) {
   checks.push(pass('story cutscene chunk stays lazy'));
 }
 
+// Only the saved lanterns belong to the initial island. The activities
+// should be available offline without being loaded by the welcome screen.
+for (const name of ['ferry', 'workshop', 'villages']) {
+  if (!assets.some((f) => f.startsWith(name + '-') && f.endsWith('.js')) || indexHtml.includes(name + '-')) {
+    checks.push(fail(name + ' must stay lazy'));
+  } else checks.push(pass(name + ' scene stays lazy'));
+}
+
 // 5. Selective bloom / DoF post-processing stays lazy: world.js reaches it only via a
 //    dynamic `import('./postfx.js')`, so the three.js postprocessing addons land in
 //    their own `postfx-*` chunk and NEVER in the first-load `index` (nor get
@@ -210,6 +265,13 @@ if (!postfxChunk) {
 } else {
   checks.push(pass('bloom/DoF postfx chunk stays lazy'));
 }
+
+const expedition = assets.find(f => /^expeditions-.*\.js$/.test(f));
+if (!expedition || indexHtml.includes('expeditions-')) checks.push(fail('expeditions must stay lazy'));
+else checks.push(pass('seven island expeditions stay lazy'));
+if (!readdirSync(join(DIST, 'assets')).some(n => /^map-.*\.js$/.test(n)) || indexHtml.includes('/map-')) {
+  checks.push(fail('archipelago must load on play'));
+} else checks.push(pass('archipelago loads on play'));
 
 if (checks.includes(false)) {
   console.error('\ncheck-budget: FAIL — first-load budget exceeded (see ✗ above).');

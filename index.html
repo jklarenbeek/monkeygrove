@@ -32,6 +32,7 @@
       <button class="round-btn big" id="btn-hint" title="Hint">💡</button>
       <button class="round-btn big hidden" id="btn-action" title="Action">✋</button>
     </div>
+    <button id="btn-atlas" class="round-btn"><span aria-hidden="true">🗺️</span><span></span></button>
     <div id="joystick" aria-hidden="true">
       <div id="joystick-base"><div id="joystick-knob"></div></div>
     </div>
@@ -50,12 +51,10 @@
     <!-- verb helper panel (share counts / array size) -->
     <div id="verb-panel" class="hidden"></div>
 
+    <div id="model-panel" class="hidden"></div>
     <!-- Mimi speech bubble (tap or Space/Enter to continue, Zelda-style) -->
-    <div id="bubble" class="hidden"><div id="bubble-face">🐵</div><div id="bubble-text"></div><div id="bubble-next" class="hidden">▼</div></div>
+    <div id="bubble" class="hidden"><div id="bubble-face">🐵</div><div id="bubble-text"></div><button id="bubble-next" class="hidden"></button></div>
   </div>
-
-  <!-- visual model fallback panel (when the floor can't host the model) -->
-  <div id="model-panel" class="hidden"></div>
 
   <!-- toasts (rewards, gems, streak) -->
   <div id="toasts"></div>

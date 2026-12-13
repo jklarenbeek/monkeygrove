@@ -7,21 +7,318 @@ The Crab King pinched all the island's numbers, and the grove faded to gray.
 Chamber by chamber, children bring the numbers home: the gates bloom, Mimi finds
 new blueprints, pets hatch, and the island comes back to life.
 
-Monkey Grove is built for children who find math stressful, especially Dutch
-primary-school learners working through the `NL_PO` arithmetic path. New
-Explorers choose a country/curriculum path; Mimi then asks which school group
-(groep) they are in — a better starting point than age alone, since roughly one
-in four Dutch children is not in the groep their birth date predicts — and runs
-**Mimi's Check**, a short adaptive placement probe (~12 items, ~5 minutes) that
-starts easy, staircases to the child's real edge, and can be re-invoked any time
-by talking to Mimi on the island. The child sees playful worlds and quests;
-parents can see and override the school-stage mapping and curriculum coverage.
+[Play Monkey Grove](https://jklarenbeek.github.io/monkeygrove/)
+
+## Your first trip
+
+Tap **Play**, pick a school group and tap an age. Both questions are
+optional. The answers stay with this explorer on the device. Skipping
+both opens Dot’s ferry. Answering either takes you straight to the island.
+To make a change later, open **Map → More on the island → Group and age**
+(**Kaart → Meer op het eiland → Groep en leeftijd**). A parent can
+use a birthday instead in **Progress and settings**.
+
+Walk south through the villages and follow the lights over four wooden
+bridges. You can also tap an island on the **Map** to start at its bridge.
+A red pin shows where you are. Enter the gate to play. Finish a chamber
+to raise the island’s flag and earn a watering can. The flag counts
+completed chambers. The first one opens a garden plot on that island.
+
+- **My garden** has a free home plot from the start. Plant tulips for free
+  or buy seeds. Work out how much water you need, or use a watering can.
+  Sell the harvest or give half to the village. Each pair you give grows a
+  flower along the village path until the path is full. Work out profit by
+  subtracting the cost of the seeds. Open the garden accounts to see totals.
+- **Build** in a garden lets you place a cottage, windmill or market stall.
+  A building you own can be stored and placed again for free on that plot.
+- **Build Bay** (**Kaart → Bouwbaai**) opens a town of your own. The
+  ferry from **Mijn tuin → Bouwen** goes there too. Connect the flags
+  with free roads and save to open the next neighbourhood. Choose
+  **Wandel** to cross into your street and meet the neighbours.
+- **Lantern Coast** (**Kaart → Lichtbaai**) lets you grow a hexagonal
+  island beside your street. Match the edges to light the beacon, then
+  walk across the bridge to visit the ducklings.
+- **Dress up** (**Kaart → Aankleden**) opens a 3D mirror. Tap a style
+  or mix clothes, headwear, glasses and wings on any animal. Swipe to
+  turn, tap to twirl or use the arrows. The dice only pick free or owned
+  items. A heart keeps up to six outfits for this explorer.
+  Trying things on is free. **Buy & wear** shows the total for missing
+  pieces. You need enough bananas to buy them. Each dye works on both
+  a scarf and face paint. The back arrow discards the preview.
+- **Year 1 +** (**Brugklas**) offers six rotating challenges in Dutch
+  and English. Work backwards from a boat fare, calculate a temperature
+  drop, navigate a grid, extend a growing pattern, measure a sail and
+  compare filling rates. Two independent chambers in a row, two independent
+  1S expeditions or an E8+ estimate spotlight the option. Anyone may try it.
+  The parent view counts independent and assisted attempts separately
+  from primary school practice.
+
+## Dot’s ferry and the villages
+
+On Dot’s ferry, share coconuts between friends. The next trip changes
+the number. A picnic with three friends asks for the same idea without a
+tilting boat. Tap a plate to give a friend a roll. **Show me** points to
+one of the smallest shares until everyone has the same amount. The child
+makes every move. After sharing twelve, **Try 9** starts a fresh picnic
+without the arrow. A harder voyage asks what to do with one coconut left over.
+
+Tap a basket to load it. When a full boat leans, tap the smaller pile to
+move one across. Use **Undo** to take a step back or **Help** to see a
+comparison, matching groups and a smaller example. Number keys 1–3,
+Backspace and E also work. Island takes you home. Use **Map → More on the island
+→ Dot’s ferry** to sail again. The longer story, name and character editor, and
+Mimi’s optional check are in the island settings.
+
+In **Island Workshop**, tap **Map → More on the island → Lantern festival** or choose
+**Lantern festival** after a picnic. Try lighting the bay with twelve
+lanterns. Change the rows or add a light to every row. **Help** points to
+one move. Turn a pattern with ↻ when it fits, or choose **Another way**.
+🎨 changes the colours. **On my island** hangs this design by the harbour.
+Reopen the workshop to change it or take it down. **Pass it on** gives
+a friend a new puzzle on the same device. **Give back** restores your design.
+
+In the **Bottle post** adventure, tap **Villages** after the
+first crossing or open **Map → Villages** on the island. Walk south from the dock to meet Tuk,
+Pip and Olli. Jump along a number line, balance fruit and mirror stars.
+Each village also has a riddle and a letter. Find all nine clues to meet
+the sender. Paint roofs, tend a garden or fly five letters through number
+rings whenever you like. Change the challenge size with the dots in a village.
+
+In **Bloom Vale → Medium → Letter**, play the first flower story and
+choose **Same numbers**. Watch how “more” changes the question. Use the
+book to follow one sentence at a time. The speaker appears if the device
+offers a local voice in the current language.
+
+Each step starts without a hint. Tap **Help** or try an answer. After a
+miss, Mimi can highlight a phrase, show how two quantities relate or work
+through a smaller example. Tap Mimi’s ↻ to try a different explanation, or
+**Hide** to continue on your own. The next letter can use the same numbers
+with a different question. See the [Dutch family guide](docs/verhaalsommen.md).
+
+## Moon Bay and the changing island
+
+Open **Villages → 🌙 Moon Bay** (in Dutch, **Dorpen → 🌙 Maanbaai**).
+Nori, a little whale, has lost sight of Mum. Set the harbour clock,
+light a fraction of the lighthouse windows and sail by coordinates.
+Send the three signals in any order. Hints still earn the story. Come
+back after the reunion to hear Nori’s next secret. Try **Splash!** for a
+seasonal surprise.
+
+The island follows the device’s local clock. A real hour is an hour on
+the island, including when you close the game. The northern island changes
+season at 05:00 on 25 February, 1 June, 1 September and 26 November.
+The light eases through dawn and dusk over 130 minutes each. These
+storybook hours change a little each day and use no location data.
+
+| Local date | Dawn to daylight | Dusk to night |
+|---|---|---|
+| 1 January | 06:00–08:10 | 15:50–18:00 |
+| 1 July | 04:00–06:10 | 17:50–20:00 |
+
+Try **⚙ Settings → Season** and **Light** to visit any of the 16
+combinations. Set either choice back to **Now** to follow the clock again.
+The Dutch controls are **Seizoen**, **Daglicht** and **Nu**. Moon Bay and
+the mirror puzzle keep their stars, and the lantern workshop stays at dusk.
+All activities are available at any hour. Reduced motion and high contrast
+turn off drifting petals, fireflies, leaves and snow.
+
+## Bouwbaai · Build Bay
+
+Try the two **+** plots on the first street. When the bus runs, press
+**Bewaar** to keep the new route. **Volgende wijk** goes across to the
+neighbouring island. The number in the header opens your district map.
+You can revisit every island by ferry, even after moving its road.
+
+- Pick a design, then tap free land. Tap an existing building for a larger
+  preview, new colours, styles, moving and removal. The dice recolour the
+  district and ↶ undoes a change in the current draft. On a keyboard use
+  the arrow keys between plots and Enter or Space to build.
+- Trying plans costs nothing. **Koop plan** shows the total for all new
+  designs in the draft. Buy a plan once with earned bananas and use it
+  anywhere in your town. A second hot tub is free. Leaving an unsaved
+  plan lets you go back to it or discard it.
+- Tap your animal’s message for three neighbourhood wishes. Try making
+  a fifth of the first island green. Completing all three starts a street
+  party when you tap the party button. You can connect all 32 districts
+  even with an empty wallet.
+- Put houses, a power station, an ice cream factory and two ice cream
+  shops along the same road from the blue flag. A station supplies four
+  units. A factory uses two and a hot tub uses one. What happens when
+  you add a third hot tub? Try switching a turbine to solar panels too.
+  The editor previews the number of sales. Earnings come from serving
+  an order in the street.
+
+### Visit your street
+
+Save a design, then tap **Wandel** (**Walk**). Your animal can walk
+between buildings and cross the eastern bridge to Sterrenkaap. Tap a
+connected building to invite a friend. Try a powered hot tub or Ferris
+wheel. Visitors use your roads, take shelter and follow the island clock.
+The sign and cottages in each village still open its story.
+
+At the bridge, tap the envelope or use Space. Tuk needs a bus route and
+homes for six. Pip wants five green plots including one beside a connected
+road. Olli needs two ice cream customers. Each friend has one order per
+district. Work out what is left after your partner takes their share.
+Try a different answer for free. Your share goes into your banana wallet.
+Their first orders give Rietdam a bus stop, Bloesemdal a flower stall
+and Sterrenkaap an ice cart. Pip also brings a watering can to **Mijn tuin**.
+
+Starting with zero bananas? Complete the first street and put a garden by
+the road. Tuk and Pip together can earn you seven bananas. The ice cream
+factory plan costs six. Open **Kaart** to see your designs, visit a different
+district through **Bouwbaai**, or take the yellow bus from the eastern end
+of a finished street. One district is attached to the main island at a time.
+
+## Lichtbaai · Lantern Coast
+
+Open **Kaart → Lichtbaai** or choose the coast in **Bouwbaai → Mijn wijken**
+for your active district. The landing has a lighthouse, a wood and a village.
+You can add 16 pieces here and start a different coast in every district.
+
+1. Choose a road, river, village, wood, bend or bridge. Tap the village
+   again to cycle through buildings on your own street. A change of paint
+   back in town will appear here too.
+2. **Draai** turns a piece by one sixth of a circle. A road meets a road,
+   a river meets a river, grass meets grass and the orange village edges
+   meet each other. Every touching side must fit. Tap **+** to place.
+   Each turn saves straight away. **↶** takes back a turn, even after a
+   reload. Both actions are free. The first placement opens a starter
+   district if this explorer has none.
+3. Tap **?** or a space beside the land for a fitting suggestion. When no
+   piece fits a gap, tap its star for a custom piece.
+4. Join two road edges, one river, one village and two grass edges in pairs.
+   Each new join counts once. The lighthouse brings the ducklings home and
+   the first rescue in each district supplies one watering can for **Mijn tuin**.
+   Extend the river from the central village across three pieces to see the
+   family swim. If the water is enclosed, finish the land for a duck pond.
+5. Tap a built tile to go there or choose **Wandel**. The wooden bridge
+   on the east side of town goes to the same place. Tap the lighthouse or
+   a coastal building to reopen your coast.
+
+## Operatie Plons · Groep 8
+
+Open **Kaart → Operatie Plons** (**Map → Operation Splash**). The ticket
+appears only for an explorer whose school group is set to 8. Age, advanced
+practice and the group picker inside the seven expeditions do not grant it.
+To correct a profile, use **Kaart → Meer op het eiland → Groep en leeftijd**.
+
+One tap moves Mimi and Dot on two rafts. Figure out which pair of numbers
+fits the Crab King’s clue. Use the edge of a raft or a gap to keep one
+friend still while the other hops. Land both at once to give the king a bath.
+There is no timer. Use the arrow buttons or keyboard, undo with ↶ or
+Backspace, and start over with ↻. **Hint** gives a maths clue. **Route**
+then highlights the next hop from wherever the pair is standing.
+
+Collect eight photos and eight bananas per first clear. Replay any photo
+to chase the shortest route (⚡). The finale unlocks a class photo and an
+encore that changes at 05:00 local island time. The pictures use the
+game’s voxel animals. This game uses no camera.
+
+## De zeven lichten · Groep 6–8
+
+A festival boat is lost in the fog. Help seven neighbours light the harbour.
+Open **Kaart → Groep 6–8** on the island. You can also start from
+Dot’s ferry or **Dorpen → 🧭 6–8**. Pick a school group if asked. A birthday is optional.
+Try **Restaurantchef** to work out how many pizzas Olli needs, then check
+the budget. Each job alternates between two stories at each level.
+
+In Dutch or English, read the story a sentence at a time, identify the
+question, choose a method, calculate and check what the answer means.
+Listening is available with a matching local device voice. The game saves
+each step and remembers which parts needed help. **Op maat** adapts per
+job. Tap it to pick **Basis** or **Extra** yourself. Parents can see
+independent and assisted work by domain in **Progress and settings**.
+
+See the [1F and 1S practice map](docs/upper-primary.md) for all seven
+adventures, examples, what the game records and how to interpret it.
+
+## Weather and the village shops
+
+The island makes its own weather offline. The forecast changes in
+three-hour windows from 05:00 local time. Reopening the game in the
+same window keeps the same weather. Expect spring showers, sunny
+summers with occasional thunderstorms, windy or foggy autumns and
+snow in winter. Try **Settings → Weather** or **Instellingen → Weer**
+to preview all six skies. **Now** or **Nu** restores automatic weather.
+
+Watch for the windmill speeding up, the ducks splashing and the
+villagers reaching for umbrellas or lamps. During a storm the animals
+settle down and the villagers take shelter. The distant lightning
+never flashes the screen. Reduced motion also quiets the thunder.
+Every shop stays open and dry.
+
+Open **Villages → 🛒 Shops** or **Dorpen → 🛒 Winkels**. The dots
+change the starting difficulty. The cart opens these activities
+even before an explorer can build a permanent island shop.
+
+- **Rin’s supermarket** has three levels. Fill the basket for a
+  picnic and take it to the till. Start with whole euros, then try
+  prices in cents and finally give change. Use Undo to put an item
+  back. Hints are available at every level. The receipt counts toward
+  the explorer’s activity record. Purchases use pretend euros.
+- **Mo’s bakery** lets visitors help out. Tap the receipt to open
+  the order, refill any missing ingredients, prepare the food and
+  put it in the oven. Take payment while it bakes and serve when
+  ready. The shop keeps the same stock, orders and takings when you
+  enter from the island. Four customers finish a shift.
+- **Olli’s pizzeria** welcomes visitors from their first trip to the shops.
+  Take an order and tap the pizza to change the number of equal slices,
+  or use the number buttons. Choose a topping and see it on each slice.
+  Other customers ask for groups of basil leaves, spoonfuls of sauce,
+  fractions of a batch or a bigger recipe. Try a hint or listen to the
+  order if the device has a matching local voice. A wrong answer lets
+  you change the pizza before you bake. You can still earn the island
+  building later and continue with the same pizzeria stock and takings.
+
+## Today at the star tree
+
+Choose **Villages → Today** or **Dorpen → Vandaag** on the map or
+in a village. Look for the work by the mailbox. Watch the early birds,
+see bees visit spring and summer flowers, and find Olli on watch after
+the lamps come on.
+
+| Season | Adventure | What to try |
+|---|---|---|
+| Spring | Bee trail · Bijenpad | Grow the next two pots in a repeating pattern. |
+| Summer | Splash pool · Spetterbad | Combine jugs to float a duck up to a given water level. |
+| Autumn | Nut stall · Notenkraam | Choose coins to pay the exact price. On the big level, combine two prices first. |
+| Winter | Mitten match · Wantenwas | Hang pairs of mittens whose numbers add up to the target. |
+
+Each win advances a three-part story for that season. Replay immediately
+or return another day. The first win of each island day adds a star to
+your explorer’s tree. Press **Dance!** or **Dans!** to see a trick from
+one of eight visiting animals. The island day begins at 05:00 local time.
+A puzzle you have already started belongs to its original day. Try other
+seasons in Settings without changing the daily visitor or earning extra
+stars. Even after a long break, the tree and stories are waiting where
+you left them.
+
+Only the latest rewarded island day and the star total are saved for
+the tree. Each game keeps its own progress in the local activity record.
+No account, network check, attendance history or daily streak is required.
+
+## What happens after a win?
+
+Each explorer has a separate local record. **For parents → Progress and
+settings → Island adventures** shows independent wins out of completed
+rounds. For example, 2/3 means a child finished three rounds and solved
+two independently. A hint or a corrected answer still earns the win.
+Reading one sentence at a time and listening to the story are always free.
+
+In the villages and Moon Bay, two different independent wins in a row
+raise the challenge for that activity by one step, up to the highest level.
+Two supported wins ease it by one step. The dots still let a child choose
+a level. The ferry varies the cargo and the workshop offers new arrangements.
+Chambers also look back at recently solved questions. Deliberate review
+and the paired flower stories can still revisit familiar numbers.
+
+Existing saves keep their stamps, gardens and skill ratings. The new
+independent counts start with the first round played in this version.
 
 ## Play
 
-Play the published build here:
-
-**https://jklarenbeek.github.io/monkeygrove/**
+**[Play Monkey Grove on GitHub Pages](https://jklarenbeek.github.io/monkeygrove/)**
 
 The game runs fully in the browser. There are no accounts, no ads, and no server
 backend. Progress is saved on the device in `localStorage` under
@@ -44,17 +341,17 @@ added to the home screen like a native app.
   - Stand on the correct point of a vine number line
   - Deal coconuts fairly into baskets
 - **Adaptive practice**
-  - 18 skill ladder with per-skill Elo-style ratings
+  - 28 rated skills with per-skill Elo-style ratings
   - Problems target roughly 65% expected success
   - Visual scaffolds fade as mastery grows and return when needed
   - Misconception-tagged wrong answers trigger targeted visual explanations
 - **Curriculum-aware progression**
-  - New Explorers can enter an optional age from 4-13 or a birthday
-  - The onboarding form also stores the selected country/curriculum pack
+  - A new explorer starts with a local nickname and duckling. No age or school group is guessed.
+  - Parents can set the stage, curriculum and optional birthday in **Progress and settings**.
   - The first shipped curriculum pack is `NL_PO` for Dutch primary arithmetic
-  - **Mimi's Check** (docs/05): a child-invocable adaptive placement probe —
-    asks the child's school group (groep), then staircases confirm items down
-    or up the 64-step ladder to find the real frontier in ~12 items
+  - Children can ask for **Mimi's Check** (docs/05). It starts from their
+    school group and uses up to 16 scored questions on the 64-step ladder.
+    A clear run from groep 8 needs 13 scored answers plus two unscored items.
   - The measured frontier drives practice: it may sit *below* the age floor for
     a child who needs it (story access never shrinks), and is capped at
     groep + 2 upward; groep 1-2 is never probed (play-based observation only)
@@ -67,7 +364,7 @@ added to the home screen like a native app.
     until their packs are defined
 - **Island progression**
   - Mastery unlocks Mimi's blueprints
-  - Bananas fund eight builds: lanterns, fruit stand, garden, music stage, bakery, pizzeria, bridge, and festival plaza
+  - Bananas fund nine builds, including two bridges and the festival plaza
   - Gates and island life bloom as skills improve
 - **A living island** (auto-tuned to the device)
   - Stylized shader water: a shallow-to-deep gradient, foam hugging the real
@@ -80,7 +377,9 @@ added to the home screen like a native app.
   - Graphics quality auto-detects by device capability (desktop high, capable
     phones and tablets medium, weak or tiny devices low) and can be overridden
     in Settings → Graphics
-- **Two shops** (each its own scene + economy)
+- **Village shops**
+  - Supermarket (Rin the Red Panda) with a shopping list and a till
+  - Each food shop below keeps its own stock and takings
   - Bakery (Mo the Piglet) — an octagonal cottage baking flatbread and berry tart
   - Pizzeria (Olli the Owl) — a wider trattoria serving margherita and tomato pizza
   - Serve a dish while it's golden for a fresh tip (a gentle reward, never a penalty)
@@ -105,11 +404,19 @@ added to the home screen like a native app.
 
 ## Controls
 
-- **Move:** arrow keys or WASD
+- **Moving** with the joystick, arrows or WASD follows the current view. Each hop goes to one of four neighbouring tiles. Release the stick to stop at the next landing.
 - **Act / talk / confirm:** Space, Enter, or the round action button
 - **Hint:** E or the lightbulb button
 - **Mouse / touch:** tap a tile to walk there, tap an object to interact, swipe to step
-- **Camera:** mouse wheel or trackpad pinch to zoom; on touch devices, pinch to zoom and drag with two fingers to pan
+- **Camera** controls include dragging on the right to turn, pinching or scrolling to zoom, and dragging with two fingers to pan. Tap the target to reset the view.
+
+## Working on Monkey Grove
+
+Start with the [contributor workflow](docs/workflow/README.md) for a
+[work order](docs/workflow/templates/work-order.md), a
+[playtest](docs/workflow/PLAYTEST.md) or a release. The
+[roadmap](docs/ROADMAP.md) lists open questions. To resume an assigned
+order, use [Bootstrap](docs/workflow/BOOTSTRAP.md).
 
 ## Run Locally
 
@@ -134,6 +441,8 @@ connection. Three.js is bundled by Vite.
 
 ```bash
 npm run dev         # Vite dev server with hot reload
+npm run workflow:check # Validate workflow links, commands and stages
+npm run check       # Vitest, lint, build and a required WebGL browser run
 npm test            # Vitest suites (simulated DOM — no browser needed)
 npm run test:watch  # Vitest in watch mode
 npm run test:e2e    # Headless-browser smoke test: boot -> profile -> hub -> kitchen
@@ -142,7 +451,7 @@ npm run lint        # ESLint (flat config): size + correctness guardrails
 npm run build       # Production build into dist/
 npm run preview     # Serve the production build locally
 npm run gen:icons   # Regenerate the PWA app icons into public/
-npm run deploy      # Build and publish dist/ to the gh-pages branch
+npm run deploy      # Build, publish, verify and tag the Pages game
 npm run debug       # Vite under the Node inspector (--inspect-brk)
 ```
 
@@ -160,7 +469,7 @@ npm run test:e2e
 ```
 
 It spawns its own Vite dev server, drives the real game through Playwright
-(title -> create profile -> hub -> bakery -> pizzeria -> music stage), asserts
+(title → two optional questions → ferry → hub → optional story and check → bakery → pizzeria → music stage), asserts
 there were no page errors, then tears everything down. It runs **headless with a software GL
 backend** (SwiftShader), so it works on machines without a real GPU.
 
@@ -174,7 +483,9 @@ Chrome/Chromium**, searching in this order:
 4. `/usr/bin/chromium-browser`
 
 If none is found it **skips cleanly** (exit 0), so CI and contributors without a
-browser are never blocked by it.
+browser are never blocked by it. The change gate uses `--require-browser`
+so a missing browser fails that check. The memory and baseline scripts
+accept the same flag.
 
 ### Fedora / RHEL-family hosts (incl. Nobara)
 
@@ -237,15 +548,16 @@ dev server, the test, and your files are still the shared host copies.
 
 ## Deploy To GitHub Pages
 
-This repository is configured for GitHub Pages at `/monkeygrove/` in
-`vite.config.js`.
+For an approved update, [test the offline build](docs/workflow/RELEASE.md)
+and [publish the verified files](docs/workflow/PUBLISHING.md). Use
+`npm run deploy:verified` to publish the exact directory that passed
+the phone tests. The `npm run deploy` shortcut builds first. Both
+verify the live game, run a phone replay and push an annotated
+`v<version>` tag on the deployed `gh-pages` commit. The tag matches
+the introduction screen. Source commits are handled separately.
 
-```bash
-npm install
-npm run deploy
-```
-
-Then, on GitHub, set:
+This repository uses `/monkeygrove/` in `vite.config.js`. For first-time
+setup on GitHub, select the following options.
 
 ```text
 Settings -> Pages -> Source: Deploy from a branch
@@ -348,7 +660,7 @@ Monkey Grove follows a few simple principles:
   control until the parent changes them again.
 - Long-term progress is visible through island restoration, pets, cosmetics, and the Gem Tree.
 
-The parent screen in the game shows the active profile's country, learning path,
+The parent summary shows the last completed sharing activity and a suggestion for home. Expand **Progress and settings** to see the profile’s country, learning path,
 estimated or confirmed school stage, the child-said groep, the measured
 functioneringsniveau (e.g. "≈ M5"), the last check date, misconception
 watch-outs spotted during the check, and curriculum coverage by domain and
@@ -359,8 +671,101 @@ queue a new check with Mimi for the child's next visit.
 ## Privacy
 
 All saves stay in the browser. The app stores profiles, settings, progress,
-cosmetics, streaks, and math history in `localStorage`. Nothing is uploaded
-because there is no backend.
+cosmetics, streaks and maths history in `localStorage`. Chamber submissions
+can include the attempted pattern. Each explorer keeps one latest sharing
+summary, including whether Help was opened. Keeping a lantern design saves
+only the puzzle version, row count, lights per row and colour choice. A
+friend’s turn stays in memory. Village progress keeps nine completion
+counters, a flight counter, three garden designs, the difficulty and last
+cove choice. After a complete letter, Mimi remembers which steps showed
+hints and 36 small numbers that help order future hints for that explorer.
+The parent screen shows the last letter summary. Under the detailed settings,
+**Reset hint preferences** clears both the summary and these numbers without
+removing stamps. No individual letter responses, songs, audio or voice
+selections are saved.
+The ferry, workshop and villages have no free-text
+chat, external inference service or analytics. Deleting a profile removes
+its sharing summary, activity record, design and village progress with it. If storage is unavailable, progress can be
+lost on reload.
+
+## Testing the islands and optional challenges
+
+After `npm run build`, run `npm run test:atlas -- --offline` and
+`node scripts/atlas-crossing.mjs --offline`. The first test blocks the
+initial audio start and samples the music signal after recovery. It also
+checks onboarding, changing group, clothing, money, gifts, all six challenges,
+saving and leaving an unfinished chamber. The second uses the map drawing,
+crosses a bridge, finishes a chamber, plants and reloads. Use `--pages`
+in place of `--offline` to verify the installed public build.
+`node scripts/atlas-layout.mjs` checks target sizes and horizontal overflow
+in both languages with regular and enlarged text.
+
+Run `npm run test:splash -- --offline` for the group restriction, the
+eight paired-raft puzzles, help, first-clear rewards, the album, class
+photo and encore. Include `splash` in the published phone checks.
+
+## Testing the ferry, workshop and villages
+
+Run `npm test`, `npm run build`, `npm run test:phone` and
+`npm run test:phone -- --offline`. The last two use Chrome with a temporary
+profile. The offline run reloads the built PWA after disabling networking.
+For a local playtest without a server, `node scripts/pilot-copy.mjs` writes
+`tmp/Monkey-Grove.html`. Open that copy in a browser with WebGL enabled.
+It has its own local progress. File previews and storage support vary between
+devices. `npm run test:phone -- --file` checks the standalone copy in Chrome.
+
+Run `npm run test:town -- --offline` for the editor and
+`npm run test:life -- --offline` for a walk from a fresh save, all three
+orders, the watering can, village projects, district travel and reload.
+`node scripts/life-world.mjs` checks the bridge in both directions, physical
+building taps, visiting friends, shelter, night shifts and both languages.
+
+Run `npm run test:hex -- --offline` for edge matching, design selection,
+the rescue, a swim, a reload and undo. `node scripts/hex-world.mjs` checks
+the actual crossing, taps on the floor and lighthouse, both languages and
+larger text. The installed journey also accepts `--file` and `--pages`.
+
+Run `npm run test:villages -- --layout` for the bilingual layout audit.
+After the build and pilot copy, `npm run test:villages -- --offline`
+and `npm run test:villages -- --file` exercise both offline routes.
+After publishing, `npm run test:villages -- --pages` checks that the public
+site has the local build’s entry script, then goes offline before the first
+move. These checks use a disposable profile with touch emulation and software WebGL.
+
+Run `npm run test:daily -- --offline` to play all four seasonal stories,
+cross the 05:00 boundary with a puzzle open and verify a single star per
+day after reloading. Use `--pages` for the installed release.
+
+Use `npm run test:joystick` to measure the monkey’s landings during
+portrait and landscape touch play, including camera turns with a thumb
+held down. Use `-- --offline` for the cached build or `-- --pages`
+for the published game. Both record screenshots of the bakery floor
+before and after each push in `tmp/steering-*/`.
+
+Use `npm run test:weather -- --offline` to check every sky, quiet
+play, persistence and a change of weather while visiting the mill.
+Use `npm run test:shops -- --offline` to shop at all three levels and
+complete a bakery shift with a reload before serving.
+Use `npm run test:pizza -- --offline` to enter Olli’s shop from the
+street, correct a cut, fill four orders and restock the next day.
+Run `npm run test:pizza -- --pages` to repeat this on the published
+build with a fresh browser profile. The weather and shop checks also
+accept `--pages`.
+
+Use `npm run test:expeditions -- --offline` for the seven adventures,
+an assisted retry, all three groups, two return trips and a parent report.
+Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --offline`
+to complete Mimi’s Check for a new groep 8 explorer without a birthday.
+Run `node scripts/expeditions-layout.mjs` to audit the bilingual layouts.
+
+Use `npm run test:moon -- --offline` for three chapters, level changes,
+reloading and the parent report. `npm run test:seasons -- --offline`
+visits all 16 combinations, restores the clock and checks automatic
+transitions using a disposable browser clock. Both also accept
+`--pages` for the installed release and `--file` for the pilot copy.
+
+See [quest authoring and provenance](src/grove/README.md) for JarenJS and
+TangleAI verification.
 
 ## Credits
 

@@ -5,15 +5,15 @@
 //
 //   node scripts/e2e-memory.mjs      (or: MG_CHROME=/path npm run test:e2e:memory)
 import { chromium } from 'playwright';
+import { findChrome } from './test-browser.mjs';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const PORT = Number(process.env.MG_E2E_PORT || 5192);
 const APP_URL = `http://localhost:${PORT}/monkeygrove/`;
-const CHROME = [process.env.MG_CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
-  .find((p) => p && existsSync(p));
+const CHROME = findChrome();
 const SHOTS = fileURLToPath(new URL('./screens-memory/', import.meta.url));
 
 if (!CHROME) {
@@ -49,7 +49,6 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
 
   const click = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) { e.click(); return true; } return false; }, sel);
-  const fill = (sel, v) => page.evaluate(({ s, v }) => { const e = document.querySelector(s); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }, { s: sel, v });
   const waitSel = (sel, t = 12000) => page.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: t });
   const present = (sel) => page.evaluate((s) => !!document.querySelector(s), sel);
   const evalp = (js) => page.evaluate(js);
@@ -60,26 +59,17 @@ try {
 
   await page.goto(APP_URL, { waitUntil: 'load', timeout: 30000 });
 
-  // 1. boot -> new explorer -> skip intro cutscene + checkup -> hub
+  // 1. Skip both questions for a visit to the boat, then home to the island.
   await waitSel('#attract-start');
   await click('#attract-start');
-  await waitSel('#tile-new'); await click('#tile-new');
-  await waitSel('#new-name'); await fill('#new-name', 'MemE2E');
-  await click('#wizard-next'); await waitSel('#new-go'); await click('#new-go');
-  await page.waitForFunction(() => {
-    const c = document.getElementById('cutscene-ui');
-    return (c && !c.classList.contains('hidden')) || !!document.querySelector('#story-next');
-  }, { timeout: 20000 });
-  if (await evalp('!!document.querySelector("#cutscene-ui:not(.hidden)")')) {
-    await waitSel('#cutscene-skip', 15000); await click('#cutscene-skip');
-  } else {
-    for (let i = 0; i < 15 && await present('#story-next'); i++) { await click('#story-next'); await pause(200); }
-  }
-  await page.waitForFunction(() => !document.getElementById('cutscene-ui')
-    || document.getElementById('cutscene-ui').classList.contains('hidden'), null, { timeout: 10000 });
-  await pause(700);
-  if (await present('#checkup-skip')) await click('#checkup-skip');
-  await pause(1200);
+  await waitSel('#group-skip');
+  await click('#group-skip');
+  await waitSel('#age-skip');
+  await click('#age-skip');
+  await waitSel('#trip-home');
+  await click('#trip-home');
+  await waitSel('#btn-atlas');
+  await pause(900);
   assert.ok(await present('#btn-settings'), 'landed in hub');
 
   // 2. jump to the Memory-Grove-ready state via the dev preset
@@ -167,6 +157,7 @@ try {
   await evalp(`import(new URL('src/appflow.js', document.baseURI).href)
     .then((m) => m.showParents(window.__game, window.__game.profile.id, () => window.__game.startHub()))`);
   await waitSel('#scr-back', 6000);
+  await click('.family-details summary');
   const parents = await txt();
   assert.ok(/Memory Grove/i.test(parents), 'parents screen shows the Memory Grove analytics block');
   // scroll the analytics card into view (it sits below the curriculum block)

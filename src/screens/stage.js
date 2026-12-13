@@ -57,7 +57,7 @@ function panelShell(mode, prompt, controls) {
       ${controls}
       <div class="stage-feedback business-feedback" id="stage-feedback" hidden></div>
       <div class="menu-row">
-        <button class="btn soft" id="stage-hint">💡</button>
+        <button class="btn soft" id="stage-hint" aria-label="${t('hud.hint')}">💡</button>
         <button class="btn green" id="stage-done">${t('stage.done')}</button>
       </div>
     </div>

@@ -94,7 +94,8 @@ export function createCheckup({ targetBand, ageBand = null } = {}) {
     v: 1,
     targetBand: target,
     ageBand: ageBand ?? null,
-    startBand: clampBand(target - 1 - (repeated ? 1 : 0)),
+    // Check the prerequisite number skills as well as late decimals.
+    startBand: clampBand(Math.min(5, target - 1) - (repeated ? 1 : 0)),
     ceilingBand: clampBand(target + 2),
     answers: [],
     flags: { rushed: false, quit: false },
@@ -137,7 +138,7 @@ function pointState(state, point) {
 }
 
 // A band's verdict from its points: any fail/retryable/model-only pass → gap;
-// two passes with at least one fluent → solid; two all-slow passes → gap
+// require the whole upper band for older children before advancing
 // (docs/05 §3.3: twice slow descends — "can do, not yet fluent" is not a solid
 // band); else pending.
 function bandVerdict(state, band) {
@@ -146,7 +147,8 @@ function bandVerdict(state, band) {
   if (states.some((s) => s.kind === 'fail' || s.kind === 'retryable'
     || (s.kind === 'pass' && s.supported))) return 'gap';
   const passes = states.filter((s) => s.kind === 'pass');
-  if (passes.length >= 2 || (passes.length && passes.length === points.length)) {
+  const needed = state.targetBand >= 5 && band >= 5 ? points.length : Math.min(2, points.length);
+  if (passes.length && passes.length >= needed) {
     return passes.some((s) => s.fluent) ? 'solid' : 'gap';
   }
   return passes.length ? 'pending' : 'unknown';
@@ -216,11 +218,9 @@ function firstPointId(band) {
 }
 
 // The next Phase-A probe for a band: the first point (in probe order) without
-// evidence. Two scored probes are enough for a verdict, so emission stops there.
+// evidence. bandVerdict controls how much evidence a band needs.
 function nextBandProbe(state, band) {
   const ordered = probeOrder(bandProbePoints(band));
-  const withEvidence = ordered.filter((p) => pointState(state, p).kind !== 'unknown');
-  if (withEvidence.length >= 2) return null;
   const next = ordered.find((p) => pointState(state, p).kind === 'unknown');
   return next ? probeRequest(next, 'probe') : null;
 }

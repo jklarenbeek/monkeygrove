@@ -63,8 +63,8 @@ test('parent entry asks which child to view before opening results', () => {
 
 test('task 7 i18n keys exist in english and dutch', () => {
   for (const key of [
-    'title.curriculum_prompt',
-    'title.curriculum_help',
+    'start.details',
+    'start.coconuts',
     'parents.choose_child',
     'parents.no_profiles',
     'parents.curriculum',
@@ -96,12 +96,10 @@ test('parent curriculum controls expose stage and strictness change wiring', () 
   assert.match(placementSource, /rest\.stageSource\s*=\s*patch\.confirmedStage === curriculum\?\.estimatedStage\s*\?\s*'auto'\s*:\s*'parent'/);
 });
 
-test('new explorer wizard sends trail placement and default curriculum pack into profile creation', () => {
-  assert.match(screensSource, /id="new-pack"/);
-  assert.doesNotMatch(screensSource, /id="new-birth-date"/);
-  assert.match(screensSource, /const trail = TRAIL_CHOICES\.find\(\(choice\) => choice\.id === selectedTrail\)/);
-  assert.match(screensSource, /const packId = el\.querySelector\('#new-pack'\)\.value/);
-  assert.match(screensSource, /createProfile\(name, \{ age, packId, avatarPet, avatarCreature, placementWarmup \}\)/);
+test('a new explorer goes straight to the ferry with no guessed age or setup questions', () => {
+  assert.doesNotMatch(screensSource, /id="new-pack"|id="new-birth-date"|id="wizard-next"/);
+  assert.match(screensSource, /createProfile\(t\('start.alias', \{ n \}\), \{ avatarPet: 'duckling' \}\)/);
+  assert.match(appflowSource, /game\.switchTo\('ferry'\)/);
 });
 
 test('showParents renders translated curriculum coverage without exposing internal ids', async () => {

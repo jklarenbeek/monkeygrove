@@ -3,11 +3,12 @@
 // under the effective rating (≈65% expected success), and hands off to the domain
 // generators. nextProblem is the engine's main entry point.
 import {
-  SKILLS, LADDER, WORLDS, COLD_N, TARGET_OFFSET, MASTERY_RATING,
+  SKILLS, LADDER, WORLDS, COLD_N, TARGET_OFFSET, MASTERY_RATING, DECAY_GRACE_DAYS,
 } from './config.js';
 import {
-  isMastered, effectiveRating, lastPracticed, offsetForSuccess, scaffoldFor,
+  isMastered, effectiveRating, lastPracticed, daysSincePractice, offsetForSuccess, scaffoldFor,
 } from './rating.js';
+import { freshProblem, readyForStretch } from './variety.js';
 import { GEN } from './generators/index.js';
 
 // ---------- kind capability ----------
@@ -101,7 +102,8 @@ function focusSkill(math, world, allowedSkills = null, now = 0) {
   const allowed = allowedSetForWorld(allowedSkills, world);
   const ids = LADDER[world].filter((id) => !allowed || allowed.has(id));
   for (const id of ids) if (!isMastered(math.skills[id], effectiveRating(math, id, now))) return id;
-  return ids[ids.length - 1] ?? LADDER[world][0];
+  // Once all eligible skills are solid, rotate review away from the latest.
+  return ids.sort((a, b) => lastPracticed(math, a) - lastPracticed(math, b))[0] ?? LADDER[world][0];
 }
 
 // Weakest stale skill: lowest *effective* (decay-adjusted) rating among practiced
@@ -171,6 +173,22 @@ function spreadFractionMagnitude(initial, math, rng, target, kind, scaffold, s) 
   return best;
 }
 
+// Decimal and percentage skills have ratings but no separate island gate.
+// Host one in every three ordinary questions, rotating the least recently
+// attempted eligible skill. Never interrupt a built sharing/number-line board,
+// an unplaced explorer, a placement probe, an echo, a duel or a targeted fact.
+function visitingSkill(math, opts) {
+  const allowed = opts.allowedSkills;
+  if (!opts.world || !allowed?.length || allowed.length >= Object.keys(SKILLS).length
+    || (opts.kind && opts.kind !== 'fetch')) return null;
+  const pool = allowed.filter(id => SKILLS[id]?.world === 'business');
+  if (!pool.length) return null;
+  const recent = math.log.filter(row => row.exercise != null && allowed.includes(row.skill));
+  if (recent.length < 2 || recent.slice(-2).some(row => pool.includes(row.skill))) return null;
+  const last = id => recent.findLastIndex(row => row.skill === id);
+  return pool.sort((a, b) => last(a) - last(b))[0];
+}
+
 // opts: { world?, kind?, echo?, rng?, skill?, now? } — skill is an extension used
 // by tests and duels to force a specific skill; the core game never passes it.
 // now (the caller's clock) drives the lazy forgetting decay; omit it (free-play
@@ -184,10 +202,13 @@ export function nextProblem(math, opts = {}) {
   // hand the exact factors to that generator below.
   const targetFact = opts.skill ? null : parseFact(opts.targetFact);
   let skillId;
+  const visit = !opts.skill && !opts.echo && !targetFact && !opts.probe && visitingSkill(math, opts);
   if (opts.skill && SKILLS[opts.skill]) {
     skillId = opts.skill;
   } else if (targetFact) {
     skillId = factSkillFor(targetFact.a, targetFact.b);
+  } else if (visit) {
+    skillId = visit;
   } else if (opts.echo) {
     skillId = echoSkill(math, opts.allowedSkills, now) ?? focusSkill(math, opts.world ?? rng.pick(WORLDS), opts.allowedSkills, now);
   } else {
@@ -223,15 +244,21 @@ export function nextProblem(math, opts = {}) {
   // to ability. probe.scaffold overrides for the ERWD drop-a-representation retry.
   const probe = opts.probe || null;
   const probeTarget = probe
-    ? MASTERY_RATING - offsetForSuccess(probe.targetSuccess ?? 0.87)
+    ? (probe.upper ? 950 : MASTERY_RATING - offsetForSuccess(probe.targetSuccess ?? 0.87))
     : 0;
   const scaffold = probe
     ? (probe.scaffold ?? scaffoldFor(probeTarget))
     : scaffoldFor(effR);
   const kind = chooseKind(skillId, s, opts.kind, rng);
-  const target = probe
+  let target = probe
     ? probeTarget + (rng.float() - 0.5) * 40
     : targetDifficulty(s, rng, effR);
+  // Three different recent, unassisted solves earn a harder example within
+  // the same eligible skill. Leave the Elo update and mastery gates untouched.
+  if (!probe && !opts.skill && !opts.echo && !targetFact && readyForStretch(math.log, skillId)
+    && daysSincePractice(math, skillId, now) <= DECAY_GRACE_DAYS) {
+    target = Math.max(target, effR);
+  }
   // Inject the exact factors only for a table skill serving a targeted fact; every
   // other generator ignores the 5th arg, so this stays backward-compatible.
   const genOpts = targetFact && TABLE_FACT_SKILLS.has(skillId)
@@ -240,12 +267,15 @@ export function nextProblem(math, opts = {}) {
   let inner = GEN[skillId](target, rng, kind, scaffold, genOpts);
   if (skillId === 'frac_magnitude') {
     inner = spreadFractionMagnitude(inner, math, rng, target, kind, scaffold, s);
+  } else if (!probe && !targetFact) {
+    inner = freshProblem(math.log, inner, () => GEN[skillId](target, rng, kind, scaffold, genOpts));
   }
   const id = `${skillId}-${Math.floor(rng.float() * 0xffffffff).toString(36)}${Math.floor(rng.float() * 0xffffffff).toString(36)}`;
   return {
     id,
     skillId,
-    world: SKILLS[skillId].world,
+    world: SKILLS[skillId].world === 'business' && !opts.skill
+      ? (WORLDS.includes(opts.world) ? opts.world : 'tide') : SKILLS[skillId].world,
     kind: inner.kind,
     equation: inner.equation,
     prompt: inner.prompt,

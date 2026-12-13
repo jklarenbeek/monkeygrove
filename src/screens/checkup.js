@@ -258,6 +258,8 @@ function promptVars(problem) {
 function checkupPromptKey(promptKey) {
   return ({
     'q.compare': 'warmup.q.compare',
+    'q.compare_dec': 'warmup.q.decimal',
+    'q.scale': 'q.scale',
     'q.equiv': 'warmup.q.equiv',
     'q.frac_of': 'warmup.q.frac_of',
     'q.missing': 'warmup.q.missing',

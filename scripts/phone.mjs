@@ -1,0 +1,120 @@
+// Use a clean Chrome profile and real touchscreen events. Run after npm run build
+// with --offline to test the production service worker without the DEV hook.
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+import { findChrome } from './test-browser.mjs';
+import { createServer, preview } from 'vite';
+
+export async function playFromFerry(name, play) {
+  return playFromStart(name, async phone => {
+    const { tap, page, shot, profile } = phone;
+    await tap('#group-skip');
+    await tap('#age-skip');
+    await page.locator('[data-load]').first().waitFor();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.ferry-screen')).opacity === '1');
+    await shot('ferry', 550);
+    assert.equal((await profile()).curriculum.ageAtStart, null);
+    await play(phone);
+  });
+}
+
+export async function playFromStart(name, play, init) {
+  const portable = process.argv.includes('--file');
+  const pages = process.argv.includes('--pages');
+  const production = portable || pages || process.argv.includes('--offline');
+  const host = { host: '127.0.0.1', port: 0, open: false };
+  const server = portable || pages ? null : production ? await preview({ preview: host }) : await createServer({ server: host });
+  if (!production) await server.listen();
+  const url = pages ? 'https://jklarenbeek.github.io/monkeygrove/' : portable ? pathToFileURL('tmp/Monkey-Grove.html').href : server.resolvedUrls.local[0];
+  const out = 'tmp/' + name + (pages ? '-pages' : portable ? '-file' : production ? '-offline' : '');
+  mkdirSync(out, { recursive: true });
+  const chrome = findChrome();
+  let browser;
+  const errors = [];
+  try {
+    browser = await chromium.launch({ executablePath: chrome, headless: true,
+      args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'] });
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, locale: 'nl-NL' });
+    page.setDefaultTimeout(12000);
+    page.on('pageerror', (err) => { console.error(err); errors.push(err.message); });
+    page.on('request', (r) => { if (!r.url().startsWith(url) && r.url().startsWith('http')) errors.push(r.url()); });
+    const shot = async (id, ms = 450) => {
+      await page.waitForTimeout(ms);
+      await page.screenshot({ path: `${out}/${id}.png` });
+      console.log(id);
+    };
+    if (init) await page.addInitScript(init);
+    const tap = async (sel) => {
+      if (['#btn-villages', '#btn-ferry', '#btn-workshop'].includes(sel) && !await page.locator(sel).isVisible()) {
+        await tap('#btn-atlas');
+        if (sel !== '#btn-villages') await tap('#more');
+      }
+      if (sel === '#btn-home' && await page.locator('#btn-atlas').isVisible()) {
+        await tap('#btn-atlas');
+        await tap('#more');
+        sel = '#title';
+      }
+      const target = page.locator(sel);
+      await target.waitFor();
+      await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+      await target.evaluate(el => { if (el.closest('.at-paper,.dr-cards')) el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); });
+      const box = await target.boundingBox();
+      assert.ok(box && box.width > 0 && box.height > 0, sel);
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    const profile = () => page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0]);
+    // The result opens immediately. The TangleAI slot publishes under a Web Lock.
+    const savedSharing = (total) => page.waitForFunction((n) =>
+      JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0].grove?.sharing?.total === n, total);
+    const load = async (s) => {
+      for (const i of s) await tap(`[data-load="${i}"]`);
+    };
+    const size = async (width, height) => {
+      await page.setViewportSize({ width, height });
+      await page.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [width, height]);
+      // A cold WebGL resize can span several frames on a software renderer.
+      await page.evaluate(() => new Promise((resolve) => {
+        const start = performance.now();
+        let frames = 5;
+        function settle() {
+          if (--frames > 0 || performance.now() - start < 200) requestAnimationFrame(settle);
+          else resolve();
+        }
+        requestAnimationFrame(settle);
+      }));
+    };
+    if (portable) await page.context().setOffline(true);
+    await page.goto(url);
+    if (pages) {
+      const expected = readFileSync('dist/index.html', 'utf8').match(/src="[^"]*\/(index-[\w-]+\.js)"/)?.[1];
+      assert(expected, 'Missing release entry');
+      assert(await page.locator(`script[src$="/${expected}"]`).count(), 'Wrong GitHub Pages build');
+      console.log('Verified GitHub Pages entry', expected);
+    }
+    await page.locator('#attract-start').waitFor();
+    await shot('title', 850);
+    if (production && !portable) {
+      await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+      await page.reload();
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await page.context().setOffline(true);
+      await page.reload();
+    }
+    const title = page.locator('.attract-logo');
+    await title.waitFor();
+    assert.equal(await title.textContent(), '🐵 Monkey Grove 🍌');
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+    const label = page.locator('.attract-version');
+    assert.equal(await label.innerText(), 'v' + version);
+    assert.ok(await label.isVisible(), 'show the installed version on the introduction');
+    assert.ok(await title.locator('.lw').evaluateAll((parts) =>
+      parts.every((el) => el.offsetWidth && el.offsetTop === parts[0].offsetTop)), 'keep both mascots on the title line');
+    await tap('#attract-start');
+    await play({ page, profile, size, tap, shot, load, savedSharing, production, portable, errors });
+  } finally {
+    await browser?.close();
+    await server?.close();
+  }
+}

@@ -11,7 +11,7 @@ import { audio } from '../audio.js';
 // makePlace is a factory (the old place must be disposed before the new one
 // attaches to the world). spawn is a function of the built place, so a scene
 // can honor its own named spawn cell or compute one from its footprint.
-export function mountPlace(game, makePlace, { spawn, onBump, music = 'island' } = {}) {
+export function mountPlace(game, makePlace, { spawn, onBump, music = 'island', zoom } = {}) {
   screens.closeScreen();
   game.clearPlace();
   const place = makePlace();
@@ -25,7 +25,7 @@ export function mountPlace(game, makePlace, { spawn, onBump, music = 'island' } 
   game.player.onArrive = (x, z) => game.pet?.notePlayerAt(x, z);
   if (onBump) game.player.onBump = onBump;
   place.playerAt = () => (game.player ? { x: game.player.x, z: game.player.z } : null);
-  game.world.defaultZoom = game.input.sceneZoom('hub');
+  game.world.defaultZoom = zoom ?? game.input.sceneZoom('hub');
   game.world.frameBoard(place.center(), place.size.w, place.size.d, game.player.mesh);
   hud.showHud(true);
   hud.hideBanner();

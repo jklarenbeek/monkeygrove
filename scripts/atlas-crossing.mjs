@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { playFromStart } from './phone.mjs';
+
+async function tapStone(page, which) {
+  // Read only the choice attached to the visible touch-board button. Use its
+  // screen position, so picking it, walking and delivering all go through play.
+  const pos = await page.locator('#touch-board button:visible').evaluateAll((buttons, kind) => {
+    const b = buttons.find(n => kind === 'stone' ? n.cell?.choice?.tag === 'correct' : n.innerText === '✨');
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  }, which);
+  if (!pos) return false;
+  await page.touchscreen.tap(...pos);
+  return true;
+}
+
+async function clear(page, shot) {
+  const end = Date.now() + 140000;
+  let last = '';
+  for (let tries = 0; Date.now() < end; tries++) {
+    if (await page.locator('#result-chest').isVisible()) return;
+    if (await page.locator('#bubble-next').isVisible()) {
+      await page.locator('#bubble-next').evaluate(e => e.click());
+      continue;
+    }
+    const eq = await page.locator('#banner-equation').textContent();
+    if (eq !== last) console.log('Chamber', eq);
+    last = eq;
+    if (!await tapStone(page, 'stone')) await tapStone(page, 'altar');
+    if (tries === 0) await shot('problem');
+    await page.waitForTimeout(1450);
+  }
+  await shot('stuck');
+  assert.fail('The chest did not open');
+}
+
+await playFromStart('crossing', async ({ page, tap, shot, profile, errors, production }) => {
+  page.setDefaultTimeout(25000);
+  await tap('#group-4');
+  await tap('#age-8');
+  await tap('#btn-atlas');
+  await tap('#wardrobe');
+  await tap('#looks-2');
+  await tap('#wear');
+  assert.equal((await profile()).avatar.creature, 'dragon');
+  await tap('#btn-atlas');
+  if (!production) {
+    const paths = await page.evaluate(() => {
+      const { player, place, world } = window.__game;
+      if (player.mesh !== world.followObj) throw new Error('Dressed player lost the camera');
+      return Object.values(place.portals).map(({ x, z }) => {
+        const path = player._findPathTo(x, z);
+        return path && path.filter(s => place.cellAt(s.x, s.z)?.ch === 'V').length;
+      });
+    });
+    console.log('Continuous paths from home, plank counts', paths);
+    assert.equal(paths.length, 4);
+    assert(paths.every(n => n >= 3));
+  }
+  await tap('[data-trip="sail-tide"]');
+  await shot('cross', 1250);
+  await page.locator('#btn-action').filter({ hasText: '🌊' }).waitFor();
+  await shot('gate', 1300);
+  await tap('#btn-action');
+  await page.locator('#hud[data-task="fetch"]').waitFor({ state: 'attached' });
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  await clear(page, shot);
+  await tap('#result-chest');
+  await shot('treasure');
+  assert.equal((await profile()).groveLand.plots.tide.flags, 1);
+  await tap('#res-home');
+  for (let n = 0; n < 20 && !await page.locator('#btn-atlas').isVisible(); n++) {
+    if (await page.locator('#story-next').isVisible()) await tap('#story-next');
+    else if (await page.locator('#cutscene-skip').isVisible()) await tap('#cutscene-skip');
+    else if (await page.locator('#hatch-egg').isVisible()) await tap('#hatch-egg');
+    await page.waitForTimeout(600);
+  }
+  await page.locator('#btn-action').filter({ hasText: '🌷' }).waitFor();
+  await shot('flag', 1200);
+  await tap('#btn-action');
+  await tap('#plant-0');
+  await tap('#water-1');
+  await tap('#view');
+  await shot('bloom', 1100);
+  await page.reload();
+  await tap('#attract-start');
+  await tap('#btn-atlas');
+  await shot('return');
+  const p = await profile();
+  assert.equal(p.groveLand.plots.tide.flags, 1);
+  assert.equal(p.groveLand.plots.tide.watered, true);
+  assert.equal(p.groveLand.water, 0);
+  assert.equal(p.stats.chambers, 1);
+  assert.deepEqual(errors, []);
+  console.log('Across the bridge, three problems, chest, flag, planting, watering and saved return passed');
+});

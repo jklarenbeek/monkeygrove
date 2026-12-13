@@ -1,4 +1,4 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -27,11 +27,11 @@ function stubCanvas() {
   };
 }
 
+// The lazy water chunk can take more than 50 timer turns during a parallel
+// run. Wait for the import itself and still assert that it installed the FX.
 async function waitForWaterFx(water) {
-  for (let i = 0; i < 50 && water.lifeAnchors.length === 0; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    water.update(16);
-  }
+  await vi.dynamicImportSettled();
+  water.update(16);
 }
 
 test('flat water reproduces today: exactly two planes in the base palette', () => {
@@ -108,6 +108,9 @@ test('animated water exposes safe shoreline anchors for ambient life', async () 
     assert.ok(water.lifeAnchors.every((a) => Number.isFinite(a.x) && Number.isFinite(a.z)), 'anchors have world positions');
     assert.ok(water.lifeAnchors.every((a) => Number.isFinite(a.outX) && Number.isFinite(a.outZ)), 'anchors include outward water direction');
     assert.ok(water.lifeAnchors.every((a) => a.kind === 'shore'), 'anchors are typed');
+    water.spawnBubble(water.lifeAnchors[0]);
+    assert.equal(water.group.children.at(-1).geometry.type, 'BoxGeometry');
+    water.dispose();
   } finally {
     if (prevDoc === undefined) delete globalThis.document; else globalThis.document = prevDoc;
   }

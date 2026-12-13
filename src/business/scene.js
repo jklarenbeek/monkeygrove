@@ -1,3 +1,4 @@
+import { furnish } from './furnish.js';
 import * as THREE from 'three';
 import { TILE } from '../config.js';
 import { Place } from '../chamber/index.js';
@@ -11,7 +12,7 @@ import { BUSINESS_CUSTOMERS, RECIPES, shopById } from './data.js';
 // child walked into. And they are no longer the SAME room with different props: each
 // shop has its own footprint so it reads as a distinct place the moment you walk in.
 // The bakery is a cozy octagonal cottage (its corners are cut off); the pizzeria is a
-// wider trattoria you enter through a narrow street-side vestibule. Everything that
+// wider trattoria you enter with a narrow street-side vestibule. Everything that
 // depends on the footprint — layout, station coords, queue, spawn — lives per-shop in
 // ZONES; only the prop + display height of each station is shop-agnostic.
 const STATION_DEFS = {
@@ -19,7 +20,7 @@ const STATION_DEFS = {
   coinTray: { prop: 'coinTray', height: 0.24, lift: 0.42 },
   orderBoard: { prop: 'orderBoard', height: 1.05 },
   prep: { prop: 'prepBoard', height: 0.18 },
-  oven: { prop: 'oven', height: 0.95 },
+  oven: { prop: 'oven', height: 1.19 },
   pantry: { prop: 'shopTable', height: 0.38 },
 };
 
@@ -78,7 +79,7 @@ const ZONES = {
       pantry: { x: 3, z: 3 },
     },
     queue: [{ x: 7, z: 10 }, { x: 6, z: 10 }, { x: 8, z: 10 }, { x: 5, z: 10 }],
-    spawn: { x: 2, z: 10 },
+    spawn: { x: 7, z: 6 },
     props: ['counter', 'prepBoard', 'doughBowl', 'basket', 'coinTray', 'orderBoard', 'shopTable', 'oven'],
     decor: [
       { key: 'doughBowl', x: 5, z: 5, targetH: 0.24, lift: 0.18 },
@@ -93,25 +94,26 @@ const ZONES = {
     // Terracotta floor + peachy sign — warm Italian trattoria, clearly not the bakery.
     floor: [0xe7c5a6, 0xd8b088],
     signBg: '#ffe9d6ee',
-    signAt: { x: 8, z: 1 },
+    signAt: { x: 6, z: 2, height: 2.45 },
     pantryProp: 'toppingCrate',
     stations: {
       counter: { x: 8, z: 2 },
       coinTray: { x: 11, z: 2 },
       orderBoard: { x: 12, z: 1 },
-      prep: { x: 4, z: 5 },
-      oven: { x: 8, z: 6 },
-      pantry: { x: 3, z: 2 },
+      prep: { x: 5, z: 6, lift: .55 },
+      oven: { x: 5, z: 3, height: 1.65, rotation: Math.PI + .48 },
+      pantry: { x: 2, z: 3 },
     },
     queue: [{ x: 8, z: 8 }, { x: 7, z: 8 }, { x: 9, z: 8 }, { x: 6, z: 8 }],
-    spawn: { x: 8, z: 10 },
+    spawn: { x: 8, z: 5 },
     props: ['counter', 'prepBoard', 'pizzaPan', 'toppingCrate', 'coinTray', 'orderBoard', 'shopTable', 'oven'],
     decor: [
-      { key: 'pizzaPan', x: 6, z: 4, targetH: 0.18, lift: 0.18 },
-      { key: 'toppingCrate', x: 3, z: 4, targetH: 0.34 },
-      { key: 'pizzaPan', x: 13, z: 4, targetH: 0.18, lift: 0.18 },
+      { key: 'shopTable', x: 5, z: 6, targetH: .55 },
+      { key: 'pizzaPan', x: 8, z: 2, targetH: .31, lift: .65 },
+      { key: 'shopTable', x: 11, z: 2, targetH: .42 },
+      { key: 'pizzaPan', x: 13, z: 4, targetH: .34 },
     ],
-    ambientPets: [{ id: 'owl', x: 2, z: 6 }, { id: 'turtle', x: 14, z: 6 }],
+    ambientPets: [{ id: 'owl', x: 7, z: 3 }],
   },
 };
 
@@ -133,6 +135,7 @@ export class BusinessPlace extends Place {
   constructor(world, opts = {}) {
     super(world, 'hub');
     this.shopId = shopById(opts.shopId).id;
+    this.indoors = true;
     this.zone = ZONES[this.shopId] || ZONES.bakery;
     this.buildFrom(this.zone.rows, { seed: opts.seed ?? 404 });
     this.stations = cloneStations(this.zone);
@@ -146,6 +149,7 @@ export class BusinessPlace extends Place {
     this.customers = [];
     this._customerEntities = new Set();
     this._textSprites = [];
+    furnish(this);
     this._placeShop();
     this.setActiveRecipe(opts.recipeId || null);
   }
@@ -186,7 +190,7 @@ export class BusinessPlace extends Place {
       record.sprite = next;
     }
     for (const customer of this.customers) {
-      const next = makeTextSprite(t(customer.nameKey), { bg: '#fff8ecdd', scale: 0.48, fontSize: 34 });
+      const next = makeTextSprite(t(customer.nameKey), { bg: '#fff8ecdd', scale: 0.92, fontSize: 34 });
       next.position.copy(customer.label.position);
       customer.group.add(next);
       customer.group.remove(customer.label);
@@ -199,7 +203,7 @@ export class BusinessPlace extends Place {
     // shop sign over the counter (its background tinted to the shop's palette)
     const sign = this.zone.signAt;
     const bg = this.zone.signBg || '#fff8ecdd';
-    this._textSprite('zone', t(this.zone.titleKey), { bg, scale: 0.6, fontSize: 42 }, this.worldPos(sign.x, sign.z, 1.2));
+    this._textSprite('zone', t(this.zone.titleKey), { bg, scale: 1.15, fontSize: 42 }, this.worldPos(sign.x, sign.z, sign.height ?? 1.2));
     for (const [name, def] of Object.entries(this.stations)) {
       this.stationHits.push({ name, x: def.x, z: def.z });
       this.stationMarkers[name] = { ...def };
@@ -208,9 +212,9 @@ export class BusinessPlace extends Place {
       // station prop + its floating name label both resolve taps to the
       // station's cell — a tap on the oven's body must open the oven, not
       // walk to the tile the iso ray reaches behind it
-      const prop = this._prop(def.prop, def.x, def.z, { targetH: propHeight(def.prop, def.height), lift: def.lift ?? 0 });
+      const prop = this._prop(def.prop, def.x, def.z, { targetH: propHeight(def.prop, def.height), lift: def.lift ?? 0, rotation: def.rotation });
       this.registerPickable(prop, def, { anchorY: (def.height ?? 0.5) * 0.5, magnet: 30 });
-      const label = this._textSprite('business.station.' + name, t('business.station.' + name), { bg, scale: 0.36, fontSize: 34 }, this.worldPos(def.x, def.z, 1.15));
+      const label = this._textSprite('business.station.' + name, t('business.station.' + name), { bg, scale: 0.86, fontSize: 36 }, this.worldPos(def.x, def.z, Math.max(1.15, def.height + .21)));
       this.registerPickable(label, def, { magnet: 0 });
     }
     for (const item of this.zone.decor) this._prop(item.key, item.x, item.z, item);
@@ -226,16 +230,18 @@ export class BusinessPlace extends Place {
       const cell = this.cellAt(def.x, def.z);
       if (!cell) continue;
       const creature = getCreature(def.id);
-      const mesh = makeCharacter(creature.full, 0.62, null, 'creature:' + creature.id + ':f');
+      const mesh = makeCharacter(creature.full, 0.84, null, 'creature:' + creature.id + ':f');
       const p = this.worldPos(def.x, def.z);
       mesh.position.copy(p);
-      mesh.rotation.y = Math.PI; // face out toward the counter/player
+      mesh.rotation.y = .58; // face out toward the counter/player
       this.group.add(mesh);
+      if (def.id === 'owl') this.registerPickable(mesh, def, { anchorY: .45 });
       cell.walk = false;
       const baseY = p.y;
       const bob = {
         t: Math.random() * 4,
         update: (dtMs) => {
+          if (this.calm) return;
           bob.t += dtMs / 1000;
           mesh.position.y = baseY + Math.abs(Math.sin(bob.t * 1.8)) * 0.05;
         },
@@ -255,6 +261,8 @@ export class BusinessPlace extends Place {
   }
 
   stationAt(x, z) {
+    if (this.shopId === 'pizzeria' && (this.customers.some(c => c.x === x && c.z === z)
+      || this.zone.ambientPets.some(c => c.x === x && c.z === z))) return 'counter';
     for (const { name, ...spot } of this.stationHits) {
       if (Math.abs(spot.x - x) + Math.abs(spot.z - z) <= 1) return name;
     }
@@ -277,13 +285,13 @@ export class BusinessPlace extends Place {
     if (!spot) return null;
 
     const group = new THREE.Group();
-    const mesh = makeCharacter(creature.full, 0.6, null, 'creature:' + creature.id + ':f');
+    const mesh = makeCharacter(creature.full, 0.92, null, 'creature:' + creature.id + ':f');
     group.add(mesh);
-    const label = makeTextSprite(t(customer.nameKey), { bg: '#fff8ecdd', scale: 0.48, fontSize: 34 });
-    label.position.y = 0.8;
+    const label = makeTextSprite(t(customer.nameKey), { bg: '#fff8ecdd', scale: 0.92, fontSize: 34 });
+    label.position.y = 1.22;
     group.add(label);
     group.position.copy(this.worldPos(spot.x, spot.z));
-    group.rotation.y = Math.PI;
+    group.rotation.y = .58;
     this.group.add(group);
 
     const record = {
@@ -297,17 +305,17 @@ export class BusinessPlace extends Place {
       group,
     };
     this.customers.push(record);
-    // tapping a queued customer (or their name tag) walks toward their spot,
-    // never to the floor tile behind them
+    // Resolve the customer's actual spot, including taps on their name tag.
     this.registerPickable(group, () => ({ x: record.x, z: record.z }), { anchorY: 0.35 });
 
     const baseY = group.position.y;
     const bob = {
       t: queueIndex * 0.7,
       update: (dtMs) => {
+        if (this.calm) return;
         bob.t += dtMs / 1000;
         group.position.y = baseY + Math.abs(Math.sin(bob.t * 2.1)) * 0.045;
-        label.position.y = 0.8 + Math.sin(bob.t * 1.7) * 0.035;
+        label.position.y = 1.22 + Math.sin(bob.t * 1.7) * 0.035;
       },
     };
     this._customerEntities.add(bob);

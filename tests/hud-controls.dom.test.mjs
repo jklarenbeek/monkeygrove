@@ -1,20 +1,12 @@
 // @vitest-environment happy-dom
 import { beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mountGameShell } from './game-shell.mjs';
 import { initHud, setAction, setJoystickActive, setJoystickVector, setProximityPrompt } from '../src/hud.js';
 import { setLang } from '../src/i18n.js';
 
-const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
-
-function bodyFromIndex() {
-  document.body.innerHTML = html.match(/<body>([\s\S]*)<\/body>/)[1]
-    .replace(/<script[\s\S]*?<\/script>/g, '');
-}
-
 beforeEach(() => {
-  bodyFromIndex();
+  mountGameShell();
   setLang('en');
 });
 

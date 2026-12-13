@@ -1,3 +1,4 @@
+import { Shares } from '../math/sharing.js';
 import { tween, ease } from '../anim.js';
 import { audio } from '../audio.js';
 import { makeProp, makeTextSprite } from '../entities.js';
@@ -12,7 +13,7 @@ export class ShareVerb extends VerbBase {
     const { place, problem, hud } = this.ctx;
     const { total, baskets } = problem.model.params;
     this.total = total;
-    this.pile = total;
+    this.shares = new Shares(total, baskets);
     const stump = (place.markers.m || [])[0];
     this.stumpPos = stump ? { x: stump.x, z: stump.z } : { x: 2, z: 2 };
     if (stump) {
@@ -23,7 +24,7 @@ export class ShareVerb extends VerbBase {
       place.cellAt(stump.x, stump.z).walk = false;
     }
     // pile display — tapping the floating 🥥 count means the stump (take-back)
-    this.pileSprite = makeTextSprite('🥥 ' + this.pile, { bg: '#fff8ec', scale: 0.8 });
+    this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 0.8 });
     this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });
@@ -43,7 +44,6 @@ export class ShareVerb extends VerbBase {
       place.registerPickable(label, b, { magnet: 0 });
       return { x: b.x, z: b.z, count: 0, mesh, label, order: [] };
     });
-    this.lastDrops = [];
     hud.setAction('✅');
     hud.setVerbPanel(this._panel());
   }
@@ -51,7 +51,7 @@ export class ShareVerb extends VerbBase {
   _panel() {
     return {
       kind: 'share',
-      pile: this.pile,
+      pile: this.shares.pile,
       remainder: this.ctx.problem.model.params.remainder,
       counts: this.baskets.map((b) => b.count),
     };
@@ -71,7 +71,7 @@ export class ShareVerb extends VerbBase {
     const { place } = this.ctx;
     place.unregisterPickable(this.pileSprite);
     place.group.remove(this.pileSprite);
-    this.pileSprite = makeTextSprite('🥥 ' + this.pile, { bg: '#fff8ec', scale: 0.8 });
+    this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 0.8 });
     this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });
@@ -81,11 +81,12 @@ export class ShareVerb extends VerbBase {
   _basketAt(x, z) { return this.baskets.find((b) => b.x === x && b.z === z); }
 
   _drop(b) {
-    if (this.pile <= 0) { audio.sfx('boop'); return; }
+    const index = this.baskets.indexOf(b);
+    if (this.done || !this.shares.deal(index)) return;
     const { place } = this.ctx;
-    this.pile -= 1;
-    b.count += 1;
-    this.lastDrops.push(b);
+    b.count = this.shares.counts[index];
+    this._updateLabel(b);
+    this._updatePile();
     // coconut arcs from stump to basket
     const coco = makeProp(PROPS.coconut, 0.22, 'prop:coconut');
     const from = place.worldPos(this.stumpPos.x, this.stumpPos.z, 0.6);
@@ -101,19 +102,19 @@ export class ShareVerb extends VerbBase {
       },
       onDone: () => {
         place.group.remove(coco);
+        if (this.destroyed) return;
         audio.sfx('drop');
         fxShareDeal(this.ctx, { basket: b, fair: false });
-        this._updateLabel(b);
-        this._updatePile();
       },
     });
   }
 
   _take() {
-    const b = this.lastDrops.pop();
-    if (!b || b.count <= 0) { audio.sfx('boop'); return; }
-    b.count -= 1;
-    this.pile += 1;
+    if (this.done) return;
+    const move = this.shares.undo();
+    if (!move) { audio.sfx('boop'); return; }
+    const b = this.baskets[move.to];
+    b.count = this.shares.counts[move.to];
     audio.sfx('swoosh');
     this._updateLabel(b);
     this._updatePile();
@@ -153,10 +154,9 @@ export class ShareVerb extends VerbBase {
   onAction() {
     if (this.done) return;
     const { problem } = this.ctx;
-    const { quotient, remainder } = problem.model.params;
-    const counts = this.baskets.map((b) => b.count);
-    const allEqual = counts.every((c) => c === counts[0]);
-    if (allEqual && counts[0] === quotient && this.pile === remainder) {
+    const { remainder } = problem.model.params;
+    const { counts, even, fair } = this.shares;
+    if (fair) {
       this.done = true;
       for (const b of this.baskets) {
         fxShareDeal(this.ctx, { basket: b, fair: true });
@@ -166,7 +166,7 @@ export class ShareVerb extends VerbBase {
         this.ctx.onTreat?.('berry', remainder, this.ctx.place.worldPos(this.stumpPos.x, this.stumpPos.z, 0.7));
       }
       this.ctx.resolve(true, { tag: 'correct', value: counts[0] });
-    } else if (!allEqual) {
+    } else if (!even) {
       // wobble unfair baskets
       const max = Math.max(...counts);
       for (const b of this.baskets) {
@@ -176,14 +176,15 @@ export class ShareVerb extends VerbBase {
         }
       }
       this.ctx.resolve(false, { tag: 'unfair_share', value: counts.join(',') });
-    } else if (this.pile > remainder) {
-      this.ctx.resolve(false, { tag: 'share_more', value: this.pile });
+    } else if (this.shares.pile > remainder) {
+      this.ctx.resolve(false, { tag: 'share_more', value: this.shares.pile });
     } else {
       this.ctx.resolve(false, { tag: 'remainder_ignored', value: counts[0] });
     }
   }
 
   destroy() {
+    this.destroyed = true;
     super.destroy();
     const { place } = this.ctx;
     if (this.stumpMesh) { place.unregisterPickable(this.stumpMesh); place.group.remove(this.stumpMesh); }

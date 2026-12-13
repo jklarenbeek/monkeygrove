@@ -9,8 +9,8 @@ export function prefersReducedMotionOS() {
 }
 
 // Tri-state: settings.reduceMotion null/undefined → follow the OS; otherwise explicit.
-export function reducedMotion() {
-  const pref = settings().reduceMotion;
+export function reducedMotion(s = settings()) {
+  const pref = s.reduceMotion;
   return pref === undefined || pref === null ? prefersReducedMotionOS() : !!pref;
 }
 

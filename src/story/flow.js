@@ -21,7 +21,7 @@ import { persist } from '../state.js';
 export function enterHub(game) {
   // 'cutscene' counts as bootstrap: the only cutscene->hub path is the intro
   // (via Mimi's Check), and the first arrival must stay pop-up-free.
-  const ceremonial = game.mode !== 'title' && game.mode !== 'hub' && game.mode !== 'cutscene';
+  const ceremonial = game.mode !== 'ferry' && game.mode !== 'title' && game.mode !== 'hub' && game.mode !== 'cutscene';
   const queue = advanceStory(game, ceremonial);
   if (queue.length) { runStoryQueue(queue, () => game.hub.startHub()); return; }
   game.hub.startHub();

@@ -1,8 +1,7 @@
 // Dictionary + t() helper. Per-language tables live in src/i18n/<lang>.js.
 // Keys with {vars} are interpolated.
 import { settings } from './state.js';
-import { en } from './i18n/en.js';
-import { nl } from './i18n/nl.js';
+import { en, nl } from './i18n/tables.js';
 
 const DICT = { en, nl };
 

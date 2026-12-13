@@ -5,14 +5,13 @@
 // down. Needs a Chrome/Chromium (skips cleanly if none is found, so CI without a
 // browser won't fail). Run with: npm run test:e2e
 import { chromium } from 'playwright';
+import { findChrome } from './test-browser.mjs';
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const PORT = Number(process.env.MG_E2E_PORT || 5191);
 const URL = `http://localhost:${PORT}/monkeygrove/`;
-const CHROME = [process.env.MG_CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
-  .find((p) => p && existsSync(p));
+const CHROME = findChrome();
 
 if (!CHROME) {
   console.log('e2e: no Chrome/Chromium found — skipping (set MG_CHROME to run).');
@@ -51,7 +50,6 @@ try {
 
   // helpers — overlays intercept real pointer events, so click/fill via JS
   const click = (sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) { e.click(); return true; } return false; }, sel);
-  const fill = (sel, v) => page.evaluate(({ s, v }) => { const e = document.querySelector(s); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }, { s: sel, v });
   const waitSel = (sel, t = 10000) => page.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: t });
   const present = (sel) => page.evaluate((s) => !!document.querySelector(s), sel);
   const evalp = (js) => page.evaluate(js);
@@ -65,23 +63,19 @@ try {
   assert.ok(await present('#game-canvas'), 'game canvas exists');
   assert.equal(await evalp('(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); })()'), true, 'WebGL is available');
 
-  // 2. title -> open the new-explorer wizard
+  // 2. Two optional choices. The longer story is available from the hub.
   await click('#attract-start');
-  await waitSel('#tile-new');
-  await click('#tile-new');
-  await waitSel('#new-name');
-
-  // 3. create a profile: name + default avatar (monkey) on step 1, then the
-  //    learning-trail step. The avatar-creature grid defaults to monkey.
-  await fill('#new-name', 'E2E');
-  await click('#wizard-next');
-  await waitSel('#new-go');
-  await click('#new-go');
-
-  // 4. the intro now plays as a 3D cutscene (lazy cutscene-* chunk): the dialog
-  //    bar rides over the live scene. Wait for it (or the DOM-card fallback),
-  //    tap one page onward to prove paging works, then Skip to keep the run
-  //    fast. Then skip Mimi's Check at its groep page.
+  await waitSel('#group-skip');
+  await click('#group-skip');
+  await waitSel('#age-skip');
+  await click('#age-skip');
+  await waitSel('#trip-home');
+  await click('#trip-home');
+  await waitSel('#btn-atlas');
+  await pause(900);
+  await click('#btn-settings');
+  await waitSel('#watch-intro');
+  await click('#watch-intro');
   await page.waitForFunction(() => {
     const c = document.getElementById('cutscene-ui');
     return (c && !c.classList.contains('hidden')) || !!document.querySelector('#story-next');
@@ -107,7 +101,11 @@ try {
   await page.waitForFunction(() => !document.getElementById('cutscene-ui')
     || document.getElementById('cutscene-ui').classList.contains('hidden'), null, { timeout: 10000 });
   await pause(800);
-  if (await present('#checkup-skip')) { await click('#checkup-skip'); }
+  await click('#btn-settings');
+  await waitSel('#check-now');
+  await click('#check-now');
+  await waitSel('#checkup-skip');
+  await click('#checkup-skip');
   await pause(1500);
 
   // 5. landed in the hub (no screen open, HUD live)
@@ -123,6 +121,34 @@ try {
   await waitSel('[data-settings-preset="festival_complete"]');
   await click('[data-settings-preset="festival_complete"]');
   await pause(1500);
+  // The resident's existing fruit stand remains the island entrance to
+  // the shopping street, including on an already completed island.
+  await page.waitForFunction(() => window.__game.mode === 'hub' && !window.__game.transitioning);
+  await click('#scr-back');
+  assert(await page.evaluate(() => {
+    const g = window.__game, spot = g.place.buildSpots.fruitstand;
+    return spot && g.scene.onTap(spot.x, spot.z);
+  }), 'Rin has a tappable stall');
+  await waitSel('[data-mode=shops] [data-do=supermarket]');
+  assert(await present('[data-do=bakery]') && await present('[data-do=pizzeria]'));
+  await click('[data-do=supermarket]');
+  await waitSel('[data-mode=basket]');
+  await click('[data-do=back]');
+  await click('[data-do=explore]');
+  await page.waitForFunction(() => !window.__game.transitioning);
+  await click('[data-do=home]');
+  // Full mastery may have earned a line ceremony on this return trip.
+  for (let i = 0; i < 18; i++) {
+    await page.waitForFunction(() => window.__game.mode === 'hub'
+      || document.querySelector('#story-next, #cutscene-ui:not(.hidden) #cutscene-skip'));
+    if (await evalp("window.__game.mode === 'hub'")) break;
+    console.log('Return from the shopping street', await evalp('window.__game.mode'));
+    if (!await click('#story-next')) await click('#cutscene-skip');
+    await pause(450);
+  }
+  await page.waitForFunction(() => window.__game.mode === 'hub' && !window.__game.transitioning);
+  console.log('Built fruit stand opened the supermarket, bakery and pizzeria street.');
+
   // switchTo() is async (it plays the portal transition and lazy-loads the
   // business-* chunk); await the promise so the assertion is real and
   // this.business exists before we use it.
@@ -175,12 +201,15 @@ try {
   await pause(500);
   const crabCount = await evalp('window.__game.crabs.length');
   assert.ok(crabCount > 0, `fetch chamber spawned crabs (got ${crabCount})`);
-  const snap = () => evalp('window.__game.crabs.map((c) => c.mesh.position.x.toFixed(2) + "," + c.mesh.position.z.toFixed(2))');
-  const before = await snap();
-  await pause(2500);
-  const after = await snap();
-  const moved = before.filter((b, i) => after[i] !== b).length;
-  assert.ok(moved > 0, `crabs roam over time (moved ${moved}/${crabCount})`);
+  // A crab can pause or return to its starting square between two samples.
+  // Observe actual horizontal travel on animation frames, even on software GL.
+  const before = await page.evaluate(() => window.__game.crabs.map(({ mesh }) =>
+    [mesh.position.x, mesh.position.z]));
+  await page.waitForFunction((start) => {
+    const { crabs } = window.__game;
+    return crabs.length === start.length && crabs.some(({ mesh }, i) =>
+      Math.hypot(mesh.position.x - start[i][0], mesh.position.z - start[i][1]) > 0.1);
+  }, before, { timeout: 12000 });
 
   // 9. disposal/leak guard: 10× hub<->chamber must not grow GL geometry
   //    unboundedly. Shared/cached geometry persists (fine); per-place geometry must be
@@ -201,7 +230,7 @@ try {
   assert.deepEqual(errors, [], `no page errors during the run`);
   console.log(`e2e: PASSED — boot -> profile -> hub -> bakery -> pizzeria -> music stage -> crabs roam -> 10× transitions bounded (${samples.join(',')}), no errors.`);
 } catch (e) {
-  console.error('e2e: FAILED —', e.message);
+  console.error('e2e: FAILED —', e.stack);
   code = 1;
 } finally {
   await browser?.close().catch(() => {});

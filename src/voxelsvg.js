@@ -34,8 +34,10 @@ export function voxelSvg(model, opts = {}) {
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const pt = (x, y, z) => {
-    const sx = (x - z) * (o.tw / 2);
-    const sy = (x + z) * (o.th / 2) - y * o.vh;
+    // A shallower turn keeps a small character's face readable on a grid.
+    const turn = o.turn ?? 1;
+    const sx = (x - z * turn) * (o.tw / 2);
+    const sy = (x * turn + z) * (o.th / 2) - y * o.vh;
     if (sx < minX) minX = sx; if (sx > maxX) maxX = sx;
     if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
     return `${sx.toFixed(1)},${sy.toFixed(1)}`;
@@ -49,7 +51,7 @@ export function voxelSvg(model, opts = {}) {
       polys.push(`<polygon points="${pt(x + 1, y, z)} ${pt(x + 1, y, z + 1)} ${pt(x + 1, y + 1, z + 1)} ${pt(x + 1, y + 1, z)}" fill="${shadeHex(hex, 0.8)}"/>`);
     }
     if (!has(x, y, z + 1)) { // front (+z), darkest
-      polys.push(`<polygon points="${pt(x, y, z + 1)} ${pt(x + 1, y, z + 1)} ${pt(x + 1, y + 1, z + 1)} ${pt(x, y + 1, z + 1)}" fill="${shadeHex(hex, 0.62)}"/>`);
+      polys.push(`<polygon points="${pt(x, y, z + 1)} ${pt(x + 1, y, z + 1)} ${pt(x + 1, y + 1, z + 1)} ${pt(x, y + 1, z + 1)}" fill="${shadeHex(hex, o.front ?? 0.62)}"/>`);
     }
   }
   const pad = 2;

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { playFromFerry } from './phone.mjs';
+
+await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) => {
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  await tap('#trip-upper');
+  await page.locator('.expedition-screen').waitFor();
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  const failures = [];
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [844, 390], [1280, 800]]) {
+    await size(width, height);
+    const results = await page.evaluate(async () => {
+      const { mission } = await import('./src/expeditions/cases.js');
+      const { roles } = await import('./src/expeditions/book.js');
+      const { views } = await import('./src/expeditions/views.js');
+      const v = window.__game.scene, root = v.root;
+      let total = 0;
+      const bad = [];
+      const review = (mode, key) => {
+        root.dataset.view = mode;
+        root.innerHTML = views[mode](v);
+        total++;
+        if (root.scrollWidth > root.clientWidth + 1) bad.push([key, 'width', root.scrollWidth]);
+        for (const button of root.querySelectorAll('button')) {
+          const r = button.getBoundingClientRect();
+          if (r.x < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
+            || button.scrollWidth > button.clientWidth + 2) {
+            bad.push([key, button.dataset.ex, r.x, r.width, r.height]);
+          }
+        }
+      };
+      for (const lang of ['nl', 'en']) {
+        v.t = (nl, en) => lang === 'nl' ? nl : en;
+        document.documentElement.style.setProperty('--text-scale', '1.3');
+        document.documentElement.classList.add('high-contrast');
+        v.grade = 8;
+        review('grades', lang);
+        review('harbour', lang);
+        for (const role of roles) for (const grade of [6, 7, 8]) for (const hard of [false, true]) for (const round of [0, 1]) {
+          v.quest = mission({ role, grade, hard, round }, lang);
+          v.line = -1;
+          const key = [lang, role, grade, hard, round].join('/');
+          for (let i = 0; i < v.quest.stages.length; i++) {
+            v.index = i;
+            v.value = '999';
+            review('puzzle', key + '/' + i);
+          }
+          review('win', key);
+        }
+      }
+      return { total, count: bad.length, examples: bad.slice(0, 5) };
+    });
+    console.log(width, height, JSON.stringify(results));
+    if (results.count) failures.push(width);
+  }
+  assert.deepEqual(failures, []);
+  assert.deepEqual(errors, []);
+});

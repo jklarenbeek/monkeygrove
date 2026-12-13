@@ -11,16 +11,16 @@
 // Capture on a fixed seed/profile + pinned viewports so diffs stay meaningful; only
 // re-baseline deliberately (see docs/visual-baseline.md).
 import { chromium } from 'playwright';
+import { findChrome } from './test-browser.mjs';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.MG_BASE_PORT || 5192);
-const URL = `http://localhost:${PORT}/monkeygrove/`;
+const GAME_URL = `http://localhost:${PORT}/monkeygrove/`;
 const OUT = fileURLToPath(new URL('../tmp/baseline/', import.meta.url));
 const GRAPHICS = process.env.MG_GRAPHICS || 'auto';
-const CHROME = [process.env.MG_CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
-  .find((p) => p && existsSync(p));
+const CHROME = findChrome();
 
 if (!CHROME) {
   console.log('baseline: no Chrome/Chromium found — skipping (set MG_CHROME to run).');
@@ -41,14 +41,13 @@ process.on('exit', () => server.kill('SIGTERM'));
 async function waitForServer(timeoutMs = 40000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    try { if ((await fetch(URL)).ok) return; } catch { /* not up yet */ }
+    try { if ((await fetch(GAME_URL)).ok) return; } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 400));
   }
   throw new Error('dev server did not come up');
 }
 
 const click = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); if (e) { e.click(); return true; } return false; }, sel);
-const fill = (page, sel, v) => page.evaluate(({ s, v }) => { const e = document.querySelector(s); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }, { s: sel, v });
 const present = (page, sel) => page.evaluate((s) => !!document.querySelector(s), sel);
 const waitSel = (page, sel, t = 10000) => page.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: t });
 const pause = (page, ms) => page.waitForTimeout(ms);
@@ -75,7 +74,7 @@ try {
         reducedMotion: reduced ? 'reduce' : 'no-preference',
       });
       const page = await ctx.newPage();
-      await page.goto(URL, { waitUntil: 'load', timeout: 30000 });
+      await page.goto(GAME_URL, { waitUntil: 'load', timeout: 30000 });
       // the dev tuning panel (gfxdev.js) mounts in dev mode — hide it so it never
       // pollutes a baseline screenshot.
       await page.addStyleTag({ content: '#gfxdev{display:none!important}' });
@@ -89,17 +88,14 @@ try {
 
       // 2. create a quick profile → hub
       await click(page, '#attract-start');
-      if (await present(page, '#tile-new')) {
-        await click(page, '#tile-new');
-        await waitSel(page, '#new-name');
-        await fill(page, '#new-name', 'Base');
-        await click(page, '#wizard-next');
-        if (await present(page, '#new-go')) await click(page, '#new-go');
-        await pause(page, 800);
-        for (let i = 0; i < 15 && await present(page, '#story-next'); i++) { await click(page, '#story-next'); await pause(page, 200); }
-        if (await present(page, '#checkup-skip')) await click(page, '#checkup-skip');
-        await pause(page, 1500);
-      }
+      await waitSel(page, '#group-skip');
+      await click(page, '#group-skip');
+      await waitSel(page, '#age-skip');
+      await click(page, '#age-skip');
+      await waitSel(page, '#trip-home');
+      await captureScene(page, `${base}-ferry`);
+      await click(page, '#trip-home');
+      await waitSel(page, '#btn-atlas');
       await captureScene(page, `${base}-hub`);
 
       // 3. build everything + bakery business scene via the dev preset

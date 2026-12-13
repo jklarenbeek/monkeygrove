@@ -1,0 +1,77 @@
+// These two helpers run inside the Vite test page.
+export function checkBounds(v, label, errors) {
+  const el = v.root;
+  const buttons = [...el.querySelectorAll('button')];
+  function fail(reason) { errors.push([v.lang, label, reason].join(' ')); }
+  for (const button of buttons) {
+    const r = button.getBoundingClientRect();
+    if (r.width < 47.99 || r.height < 47.99 || r.left < 0 || r.top < 0 ||
+      r.bottom > innerHeight || r.right > innerWidth || button.scrollWidth > button.clientWidth + 1) {
+      fail(button.dataset.do + ' bounds ' + [r.x, r.y, r.width, r.height].map(Math.round));
+    }
+    if (!button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) fail(button.dataset.do + ' covered');
+    if (!button.getAttribute('aria-label')) fail(button.dataset.do + ' missing label');
+  }
+  const rect = (sel) => el.querySelector(sel)?.getBoundingClientRect();
+  const header = rect('header'), bottom = rect('footer');
+  for (const sel of ['.v-bars', '.v-sky > div', '.v-tag', '.v-ring', '.v-beacon', '.v-chart', '.v-clock']) {
+    const r = rect(sel);
+    if (r && (r.top < header.bottom - 1 || (r.right > bottom.left && r.bottom > bottom.top + 1))) fail(sel + ' overlap');
+  }
+  if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) fail('scroll');
+}
+
+export function checkMoon(v, mission, signals, check) {
+  v.show('moon');
+  check('bay');
+  for (const id of signals) for (const base of [0, 1, 2]) {
+    const seen = new Set();
+    for (let i = 0; i < 10; i++) {
+      const b = mission({ trail: { [id]: { level: base, round: i, recent: [] } } }, id, base).value;
+      if (seen.has(b.size)) continue;
+      seen.add(b.size);
+      v.activity = id;
+      v.signal = b;
+      v.show('signal');
+      for (const help of [false, true]) {
+        v.help = help;
+        v.refresh();
+        check(id + base + '-' + b.size + '-' + help);
+      }
+    }
+  }
+  v.show('discovery');
+  check('discovery');
+  v.show('map');
+  v.town = null;
+}
+
+export function checkDaily(v, dailyRound, invitation, check) {
+  const saved = v.game.clock.today;
+  try {
+    for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+      const now = { ...saved, season, phase: 'dusk' };
+      v.game.clock.today = now;
+      v.show('today');
+      for (let chapter = 0; chapter < 3; chapter++) {
+        v.visit.chapter = chapter;
+        v.refresh();
+        check(season + chapter);
+      }
+      for (const level of [0, 1, 2]) {
+        const { value, attempt } = dailyRound({}, invitation({}, now), level);
+        v.task = value;
+        v.attempt = attempt;
+        v.show('task');
+        check(season + '-play-' + level);
+        v.act('help');
+        check(season + '-help-' + level);
+      }
+      v.show('gift');
+      check(season + '-guest');
+    }
+  } finally {
+    v.game.clock.today = saved;
+    v.show('map');
+  }
+}

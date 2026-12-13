@@ -1,0 +1,143 @@
+// The same cells as ray picking, with larger, keyboard-accessible labels
+// on small screens. No answer is inferred or submitted by the presenter.
+import { t } from './i18n.js';
+
+function markers(verb, kind) {
+  if (kind === 'share') {
+    const all = verb.baskets.map((cell, index) => ({
+      cell, text: String(cell.count), label: t('cue.bucket', { i: index + 1, n: cell.count }),
+    }));
+    const n = verb.shares.pile;
+    all.push({ cell: verb.stumpPos, text: '↶ 🥥 ' + n, label: t('cue.undo', { n }), undo: true });
+    return all;
+  }
+  if (kind !== 'fetch') return [];
+  const all = verb.stones.filter((s) => !s.taken).map((cell) => ({
+    cell, text: String(cell.choice.value), label: String(cell.choice.value),
+  }));
+  const altar = verb.ctx.place.markers.A?.[0];
+  if (altar && verb.ctx.player.carrying) all.push({ cell: altar, text: '✨', label: t('cue.altar') });
+  return all;
+}
+
+export class TouchBoard {
+  constructor(game) {
+    this.game = game;
+    const host = this.host = document.createElement('div');
+    host.id = 'touch-board';
+    document.getElementById('hud').prepend(host);
+    this.buttons = [];
+    const verb = game.verb;
+    if (game.problem.kind === 'array') {
+      const row = document.createElement('div');
+      row.className = 'bed-size';
+      this.axes = ['z', 'x'].map((axis) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.onclick = () => {
+          verb.ctx.hud.hideBubble();
+          verb.grow(axis);
+        };
+        row.append(button);
+        return button;
+      });
+      host.append(row);
+    }
+    if (game.problem.kind === 'numberline') {
+      const track = document.createElement('input');
+      track.type = 'range';
+      track.min = 0;
+      track.max = verb.n - 1;
+      track.value = 0;
+      track.setAttribute('aria-label', t('cue.vine'));
+      track.onchange = () => game.inputTapCell(verb.tiles[Number(track.value)]);
+      this.track = track;
+      const line = document.createElement('label');
+      line.className = 'vine-track';
+      line.append(String(verb.lo), track, String(verb.hi));
+      host.append(line);
+    }
+  }
+
+  update(dt) {
+    // Limit layout reads while the camera is following a moving avatar.
+    this.elapsed = (this.elapsed ?? 90) + dt;
+    if (this.elapsed < 58) return;
+    this.elapsed = 0;
+    const { game: g, host, buttons } = this;
+    if (!g.verb || !g.problem || g.mode !== 'chamber') return;
+    if (this.axes) {
+      const { rows, cols } = g.verb._panel();
+      for (const [i, n] of [rows || 1, cols || 1].entries()) {
+        const button = this.axes[i];
+        const text = (i === 0 ? '↕ ' : '↔ ') + n;
+        if (button.textContent !== text) {
+          button.textContent = text;
+          button.setAttribute('aria-label', t(i === 0 ? 'cue.rows' : 'cue.cols', { n }));
+        }
+      }
+      return;
+    }
+    if (this.track) {
+      if (!this.track.matches(':active')) {
+        const i = g.verb.tiles.findIndex((v) => v.x === g.player.x && v.z === g.player.z);
+        if (i >= 0) this.track.value = i;
+      }
+      return;
+    }
+    const items = markers(g.verb, g.problem.kind);
+    const points = [];
+    const h = window.innerHeight, w = window.innerWidth;
+    const mobile = w <= 760 || h <= 480;
+    const top = mobile ? document.getElementById('top-stack').getBoundingClientRect().bottom + 31 : 112;
+    const floor = mobile ? h - 102 : h - 148;
+    for (const [i, { cell, text, label, undo }] of items.entries()) {
+      if (!buttons[i]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.innerHTML = '<span></span>';
+        host.append(button);
+        buttons.push(button);
+      }
+      const btn = buttons[i];
+      if (btn.cell !== cell) {
+        btn.cell = cell;
+        btn.onclick = () => g.inputTapCell(cell);
+      }
+      if (btn.firstChild.textContent !== text) btn.firstChild.textContent = text;
+      if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+      btn.classList.toggle('undo-share', !!undo);
+      if (undo) continue;
+      const p = g.world.screenPos(g.place.worldPos(cell.x, cell.z, .83));
+      // Keep each 48px button clear of the others and of the cue. A small
+      // stem still points to the exact stone when a label needs offsetting.
+      const { x, y } = separate(points, p, w, top, floor);
+      points.push({ x, y });
+      btn.hidden = p.x < 0 || p.y < 0 || p.x > w || p.y > h;
+      btn.style.transform = `translate(${x - 24}px,${y - 24}px)`;
+      const dx = p.x - x, dy = p.y - y + 9;
+      btn.style.setProperty('--stem', Math.hypot(dx, dy) + 'px');
+      btn.style.setProperty('--angle', (Math.atan2(dy, dx) - Math.PI / 2) + 'rad');
+    }
+    while (buttons.length > items.length) buttons.pop().remove();
+  }
+
+  destroy() { this.host.remove(); }
+}
+
+function separate(points, p, w, top, floor) {
+  const x = Math.round(Math.max(28, Math.min(w - 28, p.x)));
+  const y = Math.round(Math.max(top, Math.min(floor, p.y - 14)));
+  const clear = (cx, cy) => !points.some((q) => Math.abs(q.x - cx) < 52 && Math.abs(q.y - cy) < 50);
+  if (clear(x, y)) return { x, y };
+  let best = { x, y }, cost = Infinity;
+  for (let cx = 28; cx <= w - 28; cx += 8) {
+    for (let cy = top; cy <= floor; cy += 8) {
+      const d = (cx - x) ** 2 + (cy - y) ** 2;
+      if (d >= cost || !clear(cx, cy)) continue;
+      cost = d;
+      best = { x: cx, y: cy };
+    }
+  }
+  return best;
+}

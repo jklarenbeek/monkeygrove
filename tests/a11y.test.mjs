@@ -195,7 +195,7 @@ test('toasts and Mimi dialogue are announced to screen readers', () => {
   assert.match(html, /id="sr-announce"[^>]*aria-live="polite"/, 'a polite live region exists');
   assert.match(hud, /function announce\(/, 'hud has an announce() helper');
   const toast = hud.slice(hud.indexOf('export function toast'));
-  assert.match(toast.slice(0, 260), /announce\(/, 'toasts are mirrored to the announcer');
+  assert.match(toast.slice(0, toast.indexOf('// ---------- verb panels')), /announce\(/, 'toasts are mirrored to the announcer');
   assert.match(hud, /\$\('bubble-text'\)\.innerHTML[\s\S]{0,40}announce\(/, 'Mimi dialogue is announced');
   assert.match(css, /\.sr-only\s*\{/, 'the .sr-only utility exists');
 });

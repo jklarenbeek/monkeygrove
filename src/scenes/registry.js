@@ -30,10 +30,32 @@
 import { isBuilt } from '../island.js';
 
 export const SCENES = {
+  expeditions: {
+    load: () => import('../expeditions/expeditions.js'),
+    canEnter: game => !!game.profile,
+    make: (mod, game, params) => new mod.Expeditions(game, !!params.fromFerry, !!params.fromMap),
+  },
+  villages: {
+    load: () => import('../villages/villages.js'),
+    canEnter: (game) => !!game.profile,
+    make: (mod, game, params) => new mod.VillageScene(game, params.town, params.shops || params.buildId === 'fruitstand'),
+  },
+  workshop: {
+    load: () => import('../grove/workshop.js'),
+    canEnter: (game) => !!game.profile,
+    make: (mod, game) => new mod.Workshop(game),
+  },
+  ferry: {
+    load: () => import('../grove/ferry.js'),
+    canEnter: (game) => !!game.profile,
+    make: (mod, game) => new mod.Ferry(game),
+  },
   business: {
     load: () => import('../business.js'),
-    canEnter: (game, params) => isBuilt(game.profile, params.buildId || 'bakery'),
-    make: (mod, game, params) => new mod.BusinessController(game, params.buildId || 'bakery'),
+    // Village shifts are open to visitors. Island doors still need the build.
+    canEnter: (game, params) => !!game.profile && (isBuilt(game.profile, params.buildId || 'bakery')
+      || (game.mode === 'villages' && params.fromVillage === true && ['bakery', 'pizzeria'].includes(params.buildId))),
+    make: (mod, game, params) => new mod.BusinessController(game, params.buildId || 'bakery', params.fromVillage),
   },
   stage: {
     load: () => import('../stage.js'),

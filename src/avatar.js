@@ -34,20 +34,22 @@ export class AvatarRig {
   }
 
   spawnAvatar() {
-    this.game.player = new Player(this.makeAvatarMesh(this.game.profile.avatar));
-    this.game.player.headH = 0.95;
+    const body = this.makeAvatarMesh(this.game.profile.avatar);
+    this.game.player = new Player(body);
+    this.game.player.headH = carryHeight(body);
   }
 
   // Build the player's full-size body for whichever creature they chose
   // (default monkey). Fur tints only fur-capable creatures (monkey/mimi share
   // the F/f slots); hats anchor only on hat-capable creatures (monkey). The
   // ':f' cache-key suffix keeps the full body distinct from the chibi (':s').
-  makeAvatarMesh(avatar) {
+  makeAvatarMesh(avatar, look = this.game.profile?.groveLand) {
     const creature = getCreature(avatar?.creature || DEFAULT_CREATURE_ID);
     const fur = creature.fur ? (FURS.find((f) => f.id === avatar?.fur) || FURS[0]) : null;
-    const g = makeCharacter(
-      creature.full, 0.85, fur?.palette || null, 'creature:' + creature.id + ':f',
-    );
+    const body = this.game.atlas?.dressed(creature.full, look) || creature.full;
+    // Dye combinations are personal and short lived in the mirror.
+    const cacheKey = body === creature.full ? 'creature:' + creature.id + ':f' : null;
+    const g = makeCharacter(body, 0.85, fur?.palette || null, cacheKey);
     const hat = creature.hat && avatar?.hat ? HATS.find((h) => h.id === avatar.hat) : null;
     if (hat) {
       const hm = buildVoxelMesh(hat.model, { cacheKey: 'hat:' + hat.id });
@@ -56,19 +58,24 @@ export class AvatarRig {
       hm.position.y = ((creature.hatY ?? MONKEY_HAT_Y) + (hat.dy || 0)) * vs;
       g.add(hm);
     }
+    this.game.atlas?.accessories(g, creature, avatar, look);
     return g;
   }
 
   refreshAvatar() {
     const game = this.game;
     if (!game.player || !game.place) return;
-    const { x, z } = game.player;
-    const old = game.player.mesh;
-    old.removeFromParent();
-    const mesh = this.makeAvatarMesh(game.profile.avatar);
-    game.player.mesh = mesh;
-    game.player.baseScale = mesh.scale.x || 1;
-    game.player.setPlace(game.place, x, z);
+    // The camera and active hops track the player's group by identity.
+    // Replace only the figure inside it, leaving its transform and cargo intact.
+    const { player } = game;
+    const body = this.makeAvatarMesh(game.profile.avatar);
+    player.headH = carryHeight(body);
+    const anchor = player.mesh;
+    for (const child of [...anchor.children]) {
+      if (child !== player.carrying) releaseBody(child);
+    }
+    anchor.add(...body.children);
+    Object.assign(anchor.userData, body.userData);
     this.respawnPet();
   }
 
@@ -88,7 +95,11 @@ export class AvatarRig {
 
   respawnPet() {
     const game = this.game;
-    if (game.pet) { game.pet.mesh.removeFromParent(); game.pet = null; }
+    if (game.pet) {
+      game.pet.mesh.removeFromParent();
+      game.pet.shadow?.removeFromParent();
+      game.pet = null;
+    }
     if (game.player) this.spawnPet({ x: game.player.x, z: game.player.z });
   }
 
@@ -99,4 +110,18 @@ export class AvatarRig {
     }
     return null;
   }
+}
+
+// Measure at the origin, before adding cargo or attaching to the island.
+function carryHeight(body) {
+  return Math.max(.95, new THREE.Box3().setFromObject(body).max.y);
+}
+
+// Shared body and shop hat geometry stay cached. Fitting room and worn
+// outfit batches belong to a single instance.
+export function releaseBody(mesh) {
+  mesh.removeFromParent();
+  mesh.traverse(o => {
+    if (o.geometry && !o.geometry._cached) o.geometry.dispose();
+  });
 }

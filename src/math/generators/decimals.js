@@ -44,21 +44,23 @@ DEC.dec_addsub = (target, rng) => {
   const scale = 10 ** tier.dp;
   const a = rng.int(11, 89) / scale;
   const b = rng.int(11, 89) / scale;
-  const answer = round3(a + b);
+  const subtract = rng.chance(.5) && a !== b;
+  const left = subtract ? Math.max(a, b) : a, right = subtract ? Math.min(a, b) : b;
+  const answer = round3(subtract ? left - right : left + right);
   const choices = buildDecimalChoices(rng, answer, [
-    { value: a * scale + b * scale, tag: 'comma_misalign' }, // ignored the comma entirely
-    { value: round3(a + b + 0.1), tag: 'near_miss' },
+    { value: Math.round(answer * scale), tag: 'comma_misalign' }, // ignored the comma entirely
+    { value: round3(answer + 0.1), tag: 'near_miss' },
   ], decFill(answer));
   return {
     kind: 'fetch',
-    equation: `${decStr(a)} + ${decStr(b)} = ?`,
-    prompt: { key: 'q.fetch', vars: { a: decStr(a), b: decStr(b) } },
+    equation: `${decStr(left)} ${subtract ? '−' : '+'} ${decStr(right)} = ?`,
+    prompt: { key: 'q.fetch', vars: { a: decStr(left), b: decStr(right) } },
     answer,
     choices,
     model: { kind: 'none', params: {} },
     explain: { key: 'ex.comma_misalign', vars: { answer: decStr(answer) } },
     difficulty: tier.d,
-    meta: { a, b },
+    meta: { a: left, b: right },
   };
 };
 
@@ -66,8 +68,10 @@ DEC.dec_addsub = (target, rng) => {
 // wrong way.
 DEC.dec_muldiv = (target, rng) => {
   const tier = pickTier([{ d: 860, pow: 10 }, { d: 980, pow: 100 }, { d: 1100, pow: 1000 }], target);
-  const base = rng.int(11, 99) / 100;
+  const digits = rng.int(11, 99);
   const mul = rng.chance(0.5);
+  // Choices show at most three decimals. Only ask divisions that fit exactly.
+  const base = mul ? digits / 100 : digits * tier.pow / 1000;
   const answer = round3(mul ? base * tier.pow : base / tier.pow);
   const wrong = round3(mul ? base / tier.pow : base * tier.pow); // moved the comma the wrong way
   const choices = buildDecimalChoices(rng, answer, [
@@ -91,14 +95,16 @@ DEC.dec_muldiv = (target, rng) => {
 DEC.frac_dec_pct = (target, rng) => {
   const tier = pickTier([{ d: 820 }, { d: 940 }, { d: 1060 }], target);
   const opts = [[1, 2, 0.5], [1, 4, 0.25], [3, 4, 0.75], [1, 5, 0.2], [2, 5, 0.4], [1, 10, 0.1], [3, 10, 0.3]];
-  const [n, d, answer] = rng.pick(opts);
+  const [n, d, value] = rng.pick(opts);
+  const percent = rng.chance(.5);
+  const answer = percent ? Math.round(100 * value) : value;
   const choices = buildDecimalChoices(rng, answer, [
-    { value: n / 100, tag: 'whole_number_bias' },
-    { value: round3(1 - answer), tag: 'near_miss' },
-  ], decFill(answer));
+    { value: percent ? n : n / 100, tag: 'whole_number_bias' },
+    { value: round3((percent ? 100 : 1) - answer), tag: 'near_miss' },
+  ], percent ? j => answer + j + 1 : decFill(answer));
   return {
     kind: 'fetch',
-    equation: `${n}/${d} = ⬚`,
+    equation: `${n}/${d} = ⬚${percent ? '%' : ''}`,
     prompt: { key: 'q.fetch', vars: {} },
     answer,
     choices,
@@ -167,8 +173,8 @@ DEC.scale = (target, rng) => {
   const answer = map * s;
   return {
     kind: 'fetch',
-    equation: `1 : ${s}, ${map} → ?`,
-    prompt: { key: 'q.fetch', vars: { s, map } },
+    equation: `1 : ${s} · ${map} cm → ? cm`,
+    prompt: { key: 'q.scale', vars: { s, map } },
     answer,
     choices: buildChoices(rng, answer, [
       { value: map + s, tag: 'addsub_confuse' }, // added the scale instead of multiplying

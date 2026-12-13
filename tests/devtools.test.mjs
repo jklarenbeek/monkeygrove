@@ -61,7 +61,7 @@ test('bakery_built makes the business playable and keeps later builds locked', (
   applyDevPreset(profile, 'bakery_built');
   const status = islandStatus(profile, masteryReport(profile.math));
 
-  assert.deepEqual(profile.island.built, ['lanterns', 'fruitstand', 'garden', 'stage', 'bakery']);
+  assert.deepEqual(profile.island.built, ['lanterns', 'fruitstand', 'garden', 'westbridge', 'stage', 'bakery']);
   assert.equal(status.find((build) => build.id === 'bakery').state, 'built');
   assert.equal(status.find((build) => build.id === 'bridge').state, 'locked');
   // both shops are independently stocked
@@ -106,7 +106,7 @@ test('developer tools render manual state controls from the current profile summ
   }
   assert.match(panelHtml, /value="42"/);
   assert.match(panelHtml, /value="grade_5" selected/);
-  assert.match(panelHtml, /value="5" selected/);
+  assert.match(panelHtml, /value="6" selected/);
 });
 
 test('applyManualDevState sets bananas stage builds and world mastery percentages', () => {
@@ -115,7 +115,7 @@ test('applyManualDevState sets bananas stage builds and world mastery percentage
   const result = applyManualDevState(profile, {
     bananas: '321',
     stage: 'grade_7',
-    buildCount: '5',
+    buildCount: '6',
     worlds: {
       tide: '100',
       garden: '60',
@@ -129,7 +129,7 @@ test('applyManualDevState sets bananas stage builds and world mastery percentage
   assert.equal(profile.bananas, 321);
   assert.equal(profile.curriculum.estimatedStage, 'grade_7');
   assert.equal(profile.curriculum.confirmedStage, 'grade_7');
-  assert.deepEqual(profile.island.built, ['lanterns', 'fruitstand', 'garden', 'stage', 'bakery']);
+  assert.deepEqual(profile.island.built, ['lanterns', 'fruitstand', 'garden', 'westbridge', 'stage', 'bakery']);
   assert.equal(profile.island.seen.includes('bakery'), true);
   assert.equal(Math.round(report.worlds.tide.pct * 100), 100);
   assert.equal(Math.round(report.worlds.garden.pct * 100), 60);
