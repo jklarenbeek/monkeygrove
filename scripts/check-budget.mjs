@@ -97,7 +97,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // languages. Keep those in the map and coast chunks and the entry at 300.
 // Linked buildings, districts and gardens add about 12 KiB to the offline
 // map and editors. The 300 kB entry cap and asset list stay the same.
-const PRECACHE_BUDGET_KIB = 1696;      // binary KiB (÷1024), matches workbox's report
+// 1699.70 KiB measured with the dynamic regional score (+10.54 KiB).
+// Keep the synth and themes off the critical path and in the installed game.
+const PRECACHE_BUDGET_KIB = 1704;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -188,6 +190,10 @@ if (!precache) {
   for (const name of readdirSync(DIST).filter((n) => n.endsWith('.png'))) {
     if (!seen.has(name)) checks.push(fail('missing cached icon ' + name));
   }
+  const score = assets.find(f => /^score-.*\.js$/.test(f));
+  checks.push(score && seen.has('assets/' + score) && !indexHtml.includes('/score-')
+    ? pass('regional score stays lazy and available offline')
+    : fail('regional score must load on demand, even offline'));
   const splash = assets.filter(f => /^splash-.*\.(js|css)$/.test(f));
   checks.push(splash.some(f => f.endsWith('.js')) && splash.some(f => f.endsWith('.css'))
     && splash.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/splash-')

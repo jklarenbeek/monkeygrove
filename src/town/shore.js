@@ -178,6 +178,7 @@ function act(a, id) {
   if (a.trading) return tradeAction(a, id, i => {
     if (i == null && a.direct) return leave(a);
     a.trading = a.direct = false;
+    audio.overlay('coast');
     a.root.innerHTML = editor(a.index);
     if (i == null) {
       draw(a);
@@ -199,6 +200,7 @@ function act(a, id) {
   if (id === 'hx-designs' || a.book || a.ref != null) return tileAction(a, id, n);
   if (id === 'hx-trade') {
     a.trading = true;
+    audio.overlay('market');
     return showMarket(a);
   }
   if (id === 'hx-back') return leave(a);
@@ -253,7 +255,7 @@ function editor(index) {
 export function shore(g, back, trade = false, ref) {
   const p = g.profile, town = readTown(p.town), index = town.current;
   g.player.stop();
-  const root = g.builder = render(trade ? '' : editor(index), 'hx-screen');
+  const root = g.builder = render(trade ? '' : editor(index), 'hx-screen', trade ? 'market' : 'coast');
   const homes = villageLots(town.districts[index]);
   const a = { root, p, g, back, index, homes, home: homes[0], state: chartFor(p, index, town.districts[index]), tiles: town.districts[index],
     plot: readGrove(p.groveLand).plots.home, source: p.coasts, previous: p.town, id: 0, rotation: 0 };

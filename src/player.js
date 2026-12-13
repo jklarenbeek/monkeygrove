@@ -147,7 +147,10 @@ export class Player {
     const start = m.position.clone();
     const end = this.place.worldPos(nx, nz);
     const hop = moveIntentHopTuning(this.moveIntent?.strength || 0);
-    if (this.sfx) audio.sfx('hop');
+    if (this.sfx) {
+      const sand = to.alt || ['tide', 'stump'].includes(this.place.theme);
+      audio.variation(to.ch === 'V' ? 'timber' : sand ? 'sand' : 'turf');
+    }
     tween({
       ms: hop.ms, ease: ease.linear,
       onUpdate: (v, k) => {

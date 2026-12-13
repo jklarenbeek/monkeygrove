@@ -20,6 +20,18 @@ import { ready, academy } from './academy.js';
 import { invited, album } from '../splash/album.js';
 import './map.css';
 
+// Coordinates on the promenade stay in world space even as the camera turns.
+export function walkingScore({ x, z }) {
+  if (x >= 55) return 'score:coast';
+  if (x >= pier.x - 2) return 'score:town';
+  if (z >= 30) {
+    const route = routes.find(r => Math.abs(r.x - x) <= 3);
+    if (route) return 'chamber:' + route.id;
+  }
+  if (z >= 20) return 'score:' + (x < 17 ? 'mill' : x < 28 ? 'bloom' : 'cape');
+  return 'score:island';
+}
+
 export function splashInvite(p) {
   if (!invited(p) || p.flags.splashInvite) return false;
   p.flags.splashInvite = true;

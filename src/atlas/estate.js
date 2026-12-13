@@ -79,7 +79,7 @@ function checkout(g, id, share, back) {
     if (!pay(g, id, 'sell', share, profit)) return;
     back(s('Ontvangen', 'Received') + ' 🍌' + income + ' · ' + s('Winst', 'Profit') + ' 🍌' + profit
       + (gift ? ' · ' + gift + ' 🎁' : ''));
-  }, () => back());
+  }, () => back(), '', 'market');
 }
 
 export async function openTown(root, g, p, back, ref, toCoast) {
@@ -133,7 +133,7 @@ export function estate(g, first, back, toCoast) {
         if (!result) return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
       }
       show();
-    }, exit);
+    }, exit, '', 'yard');
   }
   show();
 }

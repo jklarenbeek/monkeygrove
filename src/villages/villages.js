@@ -51,7 +51,6 @@ export class VillageScene {
     showHud(false);
     g.clearPlace();
     g.player = g.pet = g.duel = null;
-    audio.music('island');
     audio.ambience('hub');
     this.profile.flags.atFerry = false;
     persistNow();
@@ -104,12 +103,15 @@ export class VillageScene {
     utterance.lang = this.voice.lang;
     utterance.voice = this.voice;
     utterance.rate = .88;
-    utterance.onend = () => { if (this.speaking === utterance) this.speaking = null; };
+    audio.speaking(true);
+    utterance.onend = utterance.onerror = () => {
+      if (this.speaking === utterance) { this.speaking = null; audio.speaking(false); }
+    };
     window.speechSynthesis.speak(utterance);
   }
 
   stopVoice() {
-    if (this.speaking) window.speechSynthesis?.cancel();
+    if (this.speaking) { audio.speaking(false); window.speechSynthesis?.cancel(); }
     this.speaking = null;
   }
 
@@ -124,6 +126,10 @@ export class VillageScene {
     this.help = this.missed = false;
     this.sentence = -1;
     this.mode = mode;
+    const bay = ['moon', 'signal', 'discovery'].includes(mode);
+    const region = bay ? 'moon' : shopModes.includes(mode) ? 'market' :
+      ['party', 'gift'].includes(mode) ? 'fair' : this.town?.id || 'south';
+    audio.music('score:' + region);
     this.danced = false;
     if (!shopModes.includes(mode) || mode === 'shops') this.basket = null;
     if (mode !== 'task') this.task = null;

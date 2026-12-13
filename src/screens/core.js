@@ -3,6 +3,7 @@
 // button, the toast flash, HTML escaping, and the emoji lookup tables. Family
 // modules (intro, warmup, settings, cosmetics, gems, business, parents, result)
 // build on these; src/screens.js re-exports the public ones as a barrel.
+import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,11 +22,13 @@ export const TRAIL_EMOJI = { sparkle: '✨', petal: '🌸', bubble: '🫧', star
 export const WORLD_EMOJI = { tide: '🌊', garden: '🌱', stump: '🥥', vines: '🍇' };
 
 export function closeScreen() {
+  audio.overlay();
   for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = false;
   host().innerHTML = '';
 }
 
-export function render(html, extraClass = '') {
+export function render(html, extraClass = '', music = null) {
+  audio.overlay(music);
   for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = true;
   const className = ['screen', extraClass].filter(Boolean).join(' ');
   host().innerHTML = `<div class="${className}">${html}</div>`;

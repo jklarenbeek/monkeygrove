@@ -58,9 +58,10 @@ export class BusinessController {
   // unfinished saved order alive across sessions.
   enter() {
     const g = this.game;
-    audio.ambience('bakery');
+    audio.ambience(this.shopId);
     g.business = this; // debug/e2e surface, like g.stage
     mountPlace(g, () => new BusinessPlace(g.world, { seed: 606, shopId: this.shopId }), {
+      music: 'score:' + this.shopId,
       // Each shop has its own footprint, so it names its own spawn cell; fall back
       // to the generic bottom-left only if a scene ever omits one.
       zoom: Math.max(g.input.sceneZoom('hub'), window.innerWidth < window.innerHeight ? 2.26 : 1),

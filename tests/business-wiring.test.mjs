@@ -522,7 +522,7 @@ test('business order screen keeps the voxel shop visible behind the panel', () =
   const styles = styleSource();
   const orderScreen = screens.slice(screens.indexOf('export function showBusinessOrder'), screens.indexOf('function choiceValues'));
 
-  assert.match(screens, /function render\s*\(\s*html\s*,\s*extraClass\s*=\s*['"]['"]\s*\)/, 'screen renderer supports contextual classes');
+  assert.match(screens, /function render\s*\(\s*html\s*,\s*extraClass\s*=\s*['"]['"],\s*music\s*=\s*null\s*\)/, 'screen renderer supports contextual classes');
   assert.match(orderScreen, /render\([\s\S]*['"]business-screen['"]\)/, 'business order panel uses the business overlay class');
   assert.match(styles, /\.screen\.business-screen[\s\S]*backdrop-filter:\s*none/, 'business overlay does not blur the 3D shop');
 });

@@ -47,6 +47,7 @@ export class StageController {
     const g = this.game;
     g.stage = this; // debug/e2e surface, like g.business
     mountPlace(g, () => new StagePlace(g.world, { seed: 808 }), {
+      music: 'score:stage',
       spawn: (place) => ({ x: 6, z: Math.max(1, place.size.d - 2) }),
       onBump: (x, z) => this.stageTap(x, z),
     });
@@ -64,6 +65,7 @@ export class StageController {
   }
 
   showSongs() {
+    audio.music('score:stage');
     screens.showStageSongs({
       songs: stageSongs(this.game.profile.curriculum),
       gradeLabel: (stageId) => this.gradeLabel(stageId),
@@ -83,7 +85,9 @@ export class StageController {
 
   showRound() {
     if (!this.round) { this.showSongs(); return; }
+    audio.music(null);
     const shared = {
+      onBeat: (units, i) => { this.game.place?.pulseStage?.(); return audio.beat(units, i); },
       round: this.round,
       // each note sounds AND pulses the real 3D stage (gong lights, Kiki hops) —
       // so Echo playback and every tap are felt on stage, not only on the DOM pads

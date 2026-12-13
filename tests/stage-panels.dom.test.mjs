@@ -2,7 +2,7 @@
 // Real-DOM coverage of the music-stage panels: render each song panel, click through it,
 // and assert it submits the exact action the engine grades (gradeStageRound). Mirrors
 // tests/business-panels.dom.test.mjs — the DOM layer the source-based tests can't reach.
-import { test, beforeEach } from 'vitest';
+import { test, beforeEach, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { setLang } from '../src/i18n.js';
 import {
@@ -101,4 +101,27 @@ test('a wrong answer keeps the panel open and reveals a hint', () => {
   assert.equal(fb.hidden, false, 'feedback area is revealed');
   assert.ok(fb.textContent.trim().length, 'a hint message is shown');
   assert.ok(q('#stage-done'), 'the panel stays open for another try');
+});
+
+test('a half sounds twice as long as a quarter and leaving cancels the rest', () => {
+  vi.useFakeTimers();
+  try {
+    const beats = [];
+    showStageBeat({
+      round: { mode: 'beat', target: 24, tiles: ['half', 'quarter'] },
+      onBeat: units => { beats.push(units); },
+      onClose: () => { host().replaceChildren(); },
+    });
+    for (const id of ['half', 'quarter', 'quarter']) q('[data-note="' + id + '"]').click();
+    assert.deepEqual(beats, [12, 6, 6]);
+    beats.length = 0;
+    q('#stage-listen').click();
+    vi.advanceTimersByTime(1199);
+    assert.deepEqual(beats, [12]);
+    vi.advanceTimersByTime(1);
+    assert.deepEqual(beats, [12, 6]);
+    q('#scr-back').click();
+    vi.runAllTimers();
+    assert.deepEqual(beats, [12, 6]);
+  } finally { vi.useRealTimers(); }
 });

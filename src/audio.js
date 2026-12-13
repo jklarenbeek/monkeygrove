@@ -18,6 +18,34 @@ let ambienceTimer = null;   // self-scheduling bed runner handle
 let currentTrack = null;
 let requestedMusic = null; // last music() request, honored when (re)enabled
 
+let sceneMusic = null, overlayMusic = null, loading;
+const sky = { weather: 'clear', season: 'summer', phase: 'day' };
+
+// Honour only the most recent request, including a mute or a return home
+// while the instruments are still loading from the offline cache.
+function selectMusic(name) {
+  requestedMusic = name;
+  if (!ctx || !musicOn) return;
+  if (!name) return stopTrack();
+  if (name.startsWith('score:') && !TRACKS[name]) {
+    if (!loading) {
+      loading = import('./music/score.js').then(({ tracks }) => {
+        Object.assign(TRACKS, tracks(ctx, noiseBuf, sky));
+        if (requestedMusic?.startsWith('score:')) selectMusic(TRACKS[requestedMusic] ? requestedMusic : 'island');
+      }).catch(() => {
+        loading = null;
+        if (requestedMusic?.startsWith('score:')) selectMusic('island');
+      });
+    }
+    return;
+  }
+  if (TRACKS[name] && currentTrack?.name !== name) startTrack(name);
+}
+
+function resumeMusic() {
+  if (requestedMusic?.startsWith('score:') || TRACKS[requestedMusic]?.loop) selectMusic(requestedMusic);
+}
+
 // ---------------------------------------------------------------- voices ---
 
 function tone({ freq, type = 'sine', t, dur, gain, attack = 0.004, dest, ramps }) {
@@ -96,6 +124,22 @@ function pad(midis, t, dur, gain, dest) {
 // Each def: (t = start time, p = pitch multiplier, g = gain multiplier).
 
 const SFX = {
+  timber(t, p, g) {
+    tone({ freq: 286 * p, t, dur: .128, gain: .16 * g, ramps: [[201 * p, .09]] });
+    tone({ freq: 818 * p, t, dur: .064, gain: .068 * g });
+  },
+  turf(t, p, g) {
+    noise({ t, freq: 2700 * p, sweepTo: 1100, dur: .115, gain: .093 * g });
+    tone({ t, freq: 168, dur: .095, gain: .09 * g });
+  },
+  sand(t, p, g) {
+    noise({ t, freq: 1330 * p, sweepTo: 560, dur: .16, gain: .135 * g });
+    noise({ t: t + .04, freq: 4830 * p, dur: .08, gain: .058 * g });
+  },
+  sail(t, p, g) {
+    noise({ t, freq: 360, sweepTo: 1600, dur: .48, gain: .15 * g });
+    tone({ t: t + .16, freq: 310 * p, dur: .18, gain: .16 * g, ramps: [[830 * p, .11]] });
+  },
   hop(t, p, g) {
     tone({ freq: 170 * p * rcents(30), type: 'triangle', t, dur: 0.07, gain: 0.22 * g });
     noise({ t, dur: 0.03, gain: 0.05 * g, type: 'lowpass', freq: 700 });
@@ -482,10 +526,12 @@ const TRACKS = {
 
 function pump(tr) {
   if (!ctx || tr.done) return;
+  // A stalled frame must not unleash a backlog of overdue notes.
+  if (tr.nextTime < ctx.currentTime - .2) tr.nextTime = ctx.currentTime + .02;
   const ahead = ctx.currentTime + 0.2;
   while (tr.nextTime < ahead && !tr.done) {
-    tr.def.step(tr, tr.step, tr.nextTime);
-    tr.nextTime += tr.def.stepDur;
+    const duration = tr.def.step(tr, tr.step, tr.nextTime);
+    tr.nextTime += duration ?? tr.def.stepDur;
     tr.step += 1;
     if (tr.step >= tr.def.length) {
       if (tr.def.loop) {
@@ -545,13 +591,14 @@ function endTrack(tr) {
 // short one-shots only — no persistent oscillators — so a scene change just stops
 // rescheduling (nothing to leak). Cooldowns randomised so it never patterns; density
 // drops under reducedMotion(). Every cue is well below music/sfx level.
-let weather = 'clear';
+
 function bedTick() {
   ambienceTimer = null;
   if (!ctx || !ambienceOn || !ambienceKey) return;
   const t = ctx.currentTime + 0.05;
   const calm = reducedMotion();
   const key = ambienceKey;
+  const { weather, phase } = sky;
   if ((key === 'hub' || key === 'title') && ['storm', 'rain', 'wind'].includes(weather)) {
     const wind = weather === 'wind';
     noise({ t, dur: 2.8, gain: .064, type: wind ? 'lowpass' : 'bandpass',
@@ -561,11 +608,15 @@ function bedTick() {
     }
   } else if (key === 'hub' || key === 'title') {
     noise({ t, dur: 1.6, gain: 0.05, type: 'lowpass', freq: 600, dest: ambienceBus }); // shore swell
-    if (Math.random() < (calm ? 0.15 : 0.4)) {
+    if (phase === 'night') {
+      for (let i = 0; i < 3; i++) tone({ freq: 3140, t: t + i * .12, dur: .08, gain: .021, dest: ambienceBus });
+    } else if (Math.random() < (calm ? 0.15 : 0.4)) {
       tone({ freq: hz(84 + ((Math.random() * 5) | 0) * 2), type: 'triangle', t: t + Math.random() * 1.2, dur: 0.18, gain: 0.03, dest: ambienceBus });
     }
   } else if (key && key.startsWith('chamber')) {
     if (Math.random() < 0.4) tone({ freq: hz(79 + ((Math.random() * 4) | 0) * 2), type: 'triangle', t, dur: 0.16, gain: 0.022, dest: ambienceBus });
+  } else if (key === 'pizzeria') {
+    for (let i = 0; i < 6; i++) noise({ t: t + Math.random() * 1.8, freq: 1200 + i * 440, dur: .17, gain: .09, dest: ambienceBus });
   } else if (key === 'bakery') {
     tone({ freq: hz(40), type: 'sine', t, dur: 1.8, gain: 0.04, dest: ambienceBus }); // warm oven hum
     if (Math.random() < 0.25) noise({ t: t + 0.4, dur: 0.3, gain: 0.03, type: 'lowpass', freq: 400, dest: ambienceBus });
@@ -600,7 +651,16 @@ function resumeSound() {
 
 export const audio = {
   get running() { return ctx?.state === 'running'; },
-  weather(value) { weather = value; },
+  weather(value, phase = sky.phase, season = sky.season) {
+    Object.assign(sky, { weather: value, phase, season });
+  },
+  speaking(on) {
+    if (musicBus) musicBus.gain.setTargetAtTime(on ? .055 : .25, ctx.currentTime, .06);
+  },
+  walking(name) {
+    sceneMusic = name;
+    if (!overlayMusic && requestedMusic !== 'celebrate') selectMusic(name);
+  },
   init() {
     if (ctx) {
       resumeSound();
@@ -642,8 +702,7 @@ export const audio = {
       });
     }
     resumeSound();
-    if (musicOn && requestedMusic && TRACKS[requestedMusic]?.loop
-      && currentTrack?.name !== requestedMusic) startTrack(requestedMusic);
+    if (musicOn) resumeMusic();
     if (ambienceOn && ambienceKey) startBeds();
   },
 
@@ -686,15 +745,36 @@ export const audio = {
   },
 
   music(name) {
-    requestedMusic = name;
-    if (!ctx || !musicOn) return;
-    if (name === null) {
-      stopTrack();
-      return;
-    }
-    if (!TRACKS[name]) return;
-    if (currentTrack && currentTrack.name === name) return;
-    startTrack(name);
+    sceneMusic = name === 'island' ? 'score:island' : name;
+    overlayMusic = null;
+    selectMusic(sceneMusic);
+  },
+
+  // Editors and the market temporarily borrow the hub. Leaving their
+  // shared screen restores the underlying score, even via Escape.
+  overlay(name = null) {
+    if (overlayMusic === name) return;
+    overlayMusic = name;
+    selectMusic(name ? 'score:' + name : sceneMusic);
+  },
+
+  beat(units, index = 0) {
+    if (!ctx || !sfxOn) return;
+    const t = ctx.currentTime, d = units / 10;
+    const amp = ctx.createGain(), osc = ctx.createOscillator();
+    amp.gain.setValueAtTime(.0001, t);
+    amp.gain.linearRampToValueAtTime(.16, t + .014);
+    amp.gain.linearRampToValueAtTime(.118, t + d * .88);
+    amp.gain.linearRampToValueAtTime(.0001, t + d);
+    osc.frequency.value = hz([60, 64, 67, 72][index % 4]);
+    osc.connect(amp);
+    amp.connect(sfxBus);
+    osc.start(t);
+    osc.stop(t + d);
+    return () => {
+      amp.gain.cancelScheduledValues(ctx.currentTime);
+      amp.gain.setTargetAtTime(.0001, ctx.currentTime, .005);
+    };
   },
 
   // Like sfx(), but adds small bounded pitch/gain jitter so repeats breathe.
@@ -741,8 +821,7 @@ export const audio = {
   setMusic(on) {
     musicOn = !!on;
     if (!musicOn) stopTrack(0.3);
-    else if (ctx && requestedMusic && TRACKS[requestedMusic]?.loop
-      && currentTrack?.name !== requestedMusic) startTrack(requestedMusic);
+    else if (ctx) resumeMusic();
   },
 
   get ready() {

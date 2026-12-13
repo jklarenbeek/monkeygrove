@@ -22,7 +22,7 @@ function open(g, back) {
       <span role="status"></span><b></b></button>
     <div class="bt-options"></div>
   </section>
-  <section class="bt-page" hidden></section>`, 'bt-screen');
+  <section class="bt-page" hidden></section>`, 'bt-screen', 'town');
   return { p, root, g, back, town, previous: p.town, mode: 'play' };
 }
 
@@ -91,7 +91,7 @@ function edit(a, changes, at = null) {
     a.note = a.index === a.town.districts.length - 1 && a.index + 1 < limit ?
       s('De bus rijdt! Bewaar voor een nieuwe wijk.', 'Bus running! Save to open a new district.') :
       s('Allebei de vlaggen verbonden!', 'Both flags connected!');
-  } else audio.sfx('pop');
+  } else audio.variation('timber');
 }
 
 function touch(a, i) {

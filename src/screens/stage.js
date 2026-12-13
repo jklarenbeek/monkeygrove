@@ -89,15 +89,23 @@ export function showStageEcho({ round, onNote, onSubmit, onClose }) {
     setTimeout(() => pad.classList.remove('lit'), 240);
   };
   // Listen: play Kiki's sequence with light + sound, one note every 520ms.
+  let replay = 0;
   el.querySelector('#stage-listen').addEventListener('click', () => {
-    round.sequence.forEach((note, i) => setTimeout(() => { flash(note); onNote?.(note); }, 180 + i * 520));
+    const id = ++replay;
+    round.sequence.forEach((note, i) => setTimeout(() => {
+      if (id !== replay || !el.isConnected) return;
+      flash(note);
+      onNote?.(note);
+    }, 180 + i * 520));
   });
   el.querySelector('#stage-clear').addEventListener('click', () => {
+    replay++;
     action.sequence = [];
     countLabel.textContent = '0';
   });
   for (const pad of pads) {
     pad.addEventListener('click', () => {
+      replay++;
       const i = Number(pad.dataset.pad);
       action.sequence.push(i);
       countLabel.textContent = String(action.sequence.length);
@@ -170,13 +178,13 @@ function noteGlyph(num, den) {
 // A running units total (in 24ths) shown as a reduced fraction: 0, 1/2, 3/4, … , 1 (whole).
 function fractionLabel(units, whole) {
   if (units <= 0) return '0';
-  if (units >= whole) return t('stage.beat.whole');
+  if (units === whole) return t('stage.beat.whole');
   const g = ((a, b) => { while (b) { [a, b] = [b, a % b]; } return a; })(units, whole);
   return `${units / g}/${whole / g}`;
 }
 
 // Beat Bar: choose note values that add up to exactly one whole bar (fraction addition).
-export function showStageBeat({ round, onNote, onSubmit, onClose }) {
+export function showStageBeat({ round, onBeat, onSubmit, onClose }) {
   const action = { tiles: [] };
   const el = panelShell('beat', t('stage.beat.prompt'), `
     <div class="stage-bar"><div class="stage-bar-fill" id="stage-bar-fill" style="width:0%"></div></div>
@@ -188,7 +196,7 @@ export function showStageBeat({ round, onNote, onSubmit, onClose }) {
           <div class="t-name">${NOTE_TILES[id].num}/${NOTE_TILES[id].den}</div>
         </button>`).join('')}
     </div>
-    <div class="menu-row"><button class="btn soft" id="stage-clear">${t('stage.clear')}</button></div>
+    <div class="menu-row"><button class="btn soft" id="stage-listen">${t('stage.listen')}</button><button class="btn soft" id="stage-clear">${t('stage.clear')}</button></div>
   `);
   const totalLabel = el.querySelector('#stage-beat-total');
   const fill = el.querySelector('#stage-bar-fill');
@@ -197,8 +205,27 @@ export function showStageBeat({ round, onNote, onSubmit, onClose }) {
     totalLabel.textContent = fractionLabel(units, round.target);
     fill.style.width = `${Math.min(100, Math.round((units / round.target) * 100))}%`;
   };
+  let stop, timer;
+  function cancel() {
+    clearTimeout(timer);
+    stop?.();
+    stop = null;
+  }
+  function sound(i, playAll) {
+    if (!el.isConnected || i >= action.tiles.length) return;
+    const units = NOTE_TILES[action.tiles[i]].units;
+    stop = onBeat?.(units, i);
+    if (playAll) timer = setTimeout(() => sound(i + 1, true), units * 100);
+  }
+  el.addEventListener('click', cancel, true);
+  el.querySelector('#stage-listen').onclick = () => sound(0, true);
   for (const btn of el.querySelectorAll('[data-note]')) {
-    btn.addEventListener('click', () => { action.tiles.push(btn.dataset.note); refresh(); onNote?.(action.tiles.length); });
+    btn.addEventListener('click', () => {
+      if (action.tiles.reduce((n, id) => n + NOTE_TILES[id].units, 0) >= round.target) return;
+      action.tiles.push(btn.dataset.note);
+      refresh();
+      sound(action.tiles.length - 1, false);
+    });
   }
   el.querySelector('#stage-clear').addEventListener('click', () => { action.tiles = []; refresh(); });
   wireStagePanel(el, { round, action, submit: () => ({ tiles: [...action.tiles] }), onSubmit, onClose });

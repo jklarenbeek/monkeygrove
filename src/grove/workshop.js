@@ -48,7 +48,7 @@ export class Workshop {
     showHud(false);
     g.clearPlace();
     g.player = g.pet = g.duel = null;
-    audio.music('island');
+    audio.music('score:lanterns');
     audio.ambience('hub');
     this.world = new Twilight();
     this.profile.flags.atFerry = false;

@@ -8,6 +8,14 @@ phone replay and an annotated `v<version>` tag resolves to that exact Pages
 commit on GitHub. Source delivery stays separate.
 See [delivery scope](CONVENTIONS.md#decisions-and-delivery).
 
+## Release cadence
+
+For campaigns with regular releases authorized, give each independently
+playable milestone its own version, tested source commit, push and verified
+Pages release. Verify the deployment tag before replacing the build for
+the next milestone. Preserve a local copy for the upgrade rehearsal.
+Record an interrupted verification and resume that deployment by hash.
+
 ## Before publication
 
 Use the Bash session and `receipt` directory from release preparation.

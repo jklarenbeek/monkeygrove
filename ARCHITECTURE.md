@@ -679,7 +679,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 1696 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 1704 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -690,6 +690,11 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   checks for the scripts and stylesheets of all three recent games in
   the service worker cache. A further 16 KiB covers My tiles, live links
   and shared garden and district models on the map and in the world.
+  Eight more KiB of allowance cover the procedural score and sound effects.
+  The score is a separate offline chunk. It reads phase, season and weather
+  from IslandClock at bar boundaries. Audio owns a single transport, with
+  the walkable region underneath temporary editors. The three audio toggles
+  stay independent. Kiki's existing beat exercise uses 24 units per bar.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The

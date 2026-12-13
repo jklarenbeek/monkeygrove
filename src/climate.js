@@ -211,7 +211,7 @@ export class IslandClock {
     world.gust = sky.weather === 'wind' || sky.weather === 'storm';
     if (this.active !== host || this.applied !== sky || this.mood !== world.mood) {
       if (this.active !== host || this.applied?.season !== sky.season) colourPlants(root, sky);
-      audio.weather(sky.weather);
+      audio.weather(sky.weather, host.fixedLight || sky.phase, sky.season);
       game.canvas.dataset.weather = outside ? sky.weather : 'indoors';
       this.active = host;
       this.applied = sky;

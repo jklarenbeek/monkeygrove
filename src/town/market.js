@@ -163,7 +163,7 @@ export function tradeAction(a, id, leave) {
     note: icons[i] + s(' is vol. Verkoop eerst aan een buur.', ' is full. Sell to a neighbour first.') });
   const action = line.ship ? 'ship' : 'pick';
   if (!exchange(a.p, m, action, i, null, persistNow)) return fail();
-  audio.sfx(line.ship ? 'swoosh' : 'pop');
+  audio.sfx(line.ship ? 'sail' : 'timber');
   if (line.ship && !(m.book.yards[m.index].sent & (1 << i))) a.newRoute = true;
   showMarket(a, { sent: line.ship ? i : undefined, focus: id,
     note: line.ship ? s('Bezorgd! ', 'Delivered! ') + tip(market(a.p)) :

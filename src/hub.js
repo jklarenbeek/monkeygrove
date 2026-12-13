@@ -184,7 +184,8 @@ export class HubController {
     hud.setVerbPanel(null);
     hud.showHintButton(false);
     g.refreshHudCounts();
-    audio.music('island');
+    this.region = this.approach = g.atlas?.walkingScore?.(g.player) || 'score:island';
+    audio.music(this.region);
     audio.ambience('hub'); // generative shore + sparse birds ambience bed
     audio.attachEvents(g.place);
     hud.hideBubble();
@@ -585,6 +586,13 @@ export class HubController {
     this.talkBtnT = (this.talkBtnT || 0) + dt;
     if (this.talkBtnT > 140) {
       this.talkBtnT = 0;
+      const next = g.atlas?.walkingScore?.(g.player);
+      // Wait for a second reading to avoid retriggering on a quick crossing.
+      if (next && this.approach === next && next !== this.region) {
+        this.region = next;
+        audio.walking(next);
+      }
+      this.approach = next;
       const want = this.hubNpcNear() ? '💬' : null;
       if (want !== g.talkBtn) g.talkBtn = want;
     }
@@ -837,7 +845,7 @@ export class HubController {
         if (tok !== g.flowToken || !spot) return;
         g.particles?.confetti(g.place.worldPos(spot.x, spot.z, 1.5), 60);
       });
-      delay(4200, () => { if (tok === g.flowToken) audio.music('island'); });
+      delay(4200, () => { if (tok === g.flowToken) audio.music(this.region || 'island'); });
     } else {
       delay(1300, () => {
         if (tok !== g.flowToken) return;

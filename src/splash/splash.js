@@ -213,7 +213,7 @@ export function play(g, back) {
     <header><button id="sp-exit" aria-label="${s('Kaart', 'Map')}">‹</button>
       <h2>${title()}</h2><button id="sp-book"></button></header>
     ${pennants}<div class="sp-view"></div>
-    <small class="sp-save" role="alert"></small></section>`, 'sp-screen');
+    <small class="sp-save" role="alert"></small></section>`, 'sp-screen', 'fair');
   const view = root.querySelector('.sp-view');
   const live = () => root.isConnected && valid();
   function stop() {

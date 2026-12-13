@@ -5,11 +5,11 @@ import { audio } from '../audio.js';
 export const say = (a, b) => settings().lang === 'nl' ? a : b;
 export const button = (key, text, cls = '') => `<button type="button" class="${cls}" id="${key}">${text}</button>`;
 
-export function sheet(title, content, act, back, cls = '') {
+export function sheet(title, content, act, back, cls = '', music = null) {
   const close = back ? button('atlas-close', '‹', 'at-back') : '';
   const root = render(`<section class="at-paper">
     <header>${close}<h2>${title}</h2></header>${content}
-    <p class="at-note" role="status" hidden></p></section>`, 'at-screen ' + cls);
+    <p class="at-note" role="status" hidden></p></section>`, 'at-screen ' + cls, music);
   if (back) root.querySelector('#atlas-close').ariaLabel = say('Terug', 'Back');
   // A canvas pointerup can open this sheet before Chrome sends the same
   // finger's click. Only accept a touch that began on this sheet. Keyboard,

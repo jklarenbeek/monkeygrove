@@ -28,6 +28,8 @@ export class Expeditions {
 
   enter() {
     showHud(false);
+    audio.music('score:expedition');
+    audio.ambience('hub');
     this.game.clearPlace();
     this.game.player = this.game.pet = this.game.duel = null;
     this.profile.flags.atFerry = false;

@@ -27,7 +27,7 @@ export class Ferry {
     g.clearPlace();
     g.player = g.pet = null;
     g.duel = null;
-    audio.music('island');
+    audio.music('score:ferry');
     audio.ambience('hub');
     const resume = this.profile.flags.voyage;
     this.start(Number.isInteger(resume) && tasks[resume] ? resume : this.early ? 0 : 1);
