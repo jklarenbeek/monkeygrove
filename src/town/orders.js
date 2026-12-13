@@ -42,7 +42,7 @@ function task(d, who, young) {
   const share = s(`Ik krijg er ${cost} voor mijn ${project(who)}. Hoeveel krijg jij?`,
     'I get {0} for my {1}. How many do you get?', cost, project(who));
   const countable = '<div class="at-split">' + '🍌'.repeat(profit) + '<del>' + '🍌'.repeat(cost) + '</del></div>';
-  return `<p>${young ? s('Samen verdienen we ', 'Together we earn ') + total + s(' bananen.', ' bananas.') : sale}</p>
+  return `<p>${young ? s(`Samen verdienen we ${total} bananen.`, 'Together we earn {0} bananas.', total) : sale}</p>
     <p>${share}</p>${young ? countable : ''}${choices(profit, who + d.index)}`;
 }
 

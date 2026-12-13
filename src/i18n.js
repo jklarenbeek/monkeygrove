@@ -7,7 +7,7 @@ export { prepareLocale } from './i18n/tables.js';
 
 export function t(key, vars = null) {
   const lang = settings().lang || 'en';
-  let s = message(lang, key);
+  let s = message(lang, key, vars);
   if (vars) {
     s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
   }

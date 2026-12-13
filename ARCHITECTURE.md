@@ -422,7 +422,10 @@ and the English source phrase for paired activity text. Translate the whole
 sentence, including its slots, in `de.json` and `ru.json`. Named variables
 belong to the dictionary and JarenJS. Procedural challenges pass ordered
 values into numbered slots. Regional spelling runs before substitution so
-it cannot alter a player's name or a written answer. [The packer](scripts/pack-messages.mjs)
+it cannot alter a player's name or a written answer. Russian counters supply
+the forms for 1, 2 and 5 in context, as in `{n} [банан/банана/бананов]`.
+`Intl.PluralRules` selects the form before substitution. Only the resulting
+templates are cached by the narrator. [The packer](scripts/pack-messages.mjs)
 checks field parity and slots. German and Russian interfaces each have a
 separate compressed table loaded before rendering in that language.
 

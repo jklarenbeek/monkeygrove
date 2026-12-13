@@ -17,9 +17,24 @@ const regional = (text, lang) => !lang?.startsWith('en-') ? text : text.replace(
   return word[0] === word[0].toLowerCase() ? match : match[0].toUpperCase() + match.slice(1);
 });
 
-export function message(lang, key) {
+// Russian authors supply the forms for 1, 2 and 5 in context, for example
+// "{n} [яблоко/яблока/яблок]". Resolve only authored slots, before the
+// normal formatter inserts names or answers. A half takes the second form.
+let russianRules;
+export function countForms(lang, template, values) {
+  if (lang !== 'ru' || !values || !template.includes('[')) return template;
+  russianRules ||= new Intl.PluralRules('ru');
+  return template.replace(/\{(\w+)\} \[([^/\]]+)\/([^/\]]+)\/([^\]]+)\]/g, (_, key, one, few, many) => {
+    const n = String(values[key]).replace(',', '.').replace('½', '.5');
+    const form = russianRules.select(Number(n));
+    const word = form === 'one' ? one : form === 'many' ? many : few;
+    return '{' + key + '} ' + word;
+  });
+}
+
+export function message(lang, key, values) {
   const table = tables[baseLanguage(lang)] || en;
-  return regional(table[key] ?? key, lang);
+  return countForms(lang, regional(table[key] ?? key, lang), values);
 }
 
 // Activity pairs use the English source as a stable message identifier.
@@ -38,5 +53,5 @@ export function phrase(lang, dutch, english, ...slots) {
     }
   }
   text = regional(text, lang);
-  return slots.length ? text.replace(/\{(\d+)\}/g, (_, i) => slots[i]) : text;
+  return slots.length ? countForms(lang, text, slots).replace(/\{(\d+)\}/g, (_, i) => slots[i]) : text;
 }

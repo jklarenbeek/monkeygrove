@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { packMessages } from '../scripts/pack-messages.mjs';
 import { de, ru, en, nl } from '../src/i18n/tables.js';
-import { message, phrase } from '../src/i18n/text.js';
+import { countForms, message, phrase } from '../src/i18n/text.js';
 import { browserLanguage, languages, localSpeech, measure } from '../src/locales.js';
 import { migrate } from '../src/state.js';
 import { localVoice } from '../src/language/course.js';
@@ -46,6 +46,27 @@ test('the offline build loads complete German and Russian packs independently', 
   assert.throws(() => phrase('de', 'nieuw', 'unregistered'), /Untranslated/);
 });
 
+test('Russian counters inflect the authored nouns without modifying names, numbers or answers', () => {
+  const cue = narrator({ picnic: { nl: '', en: 'Picnic time! {n} rolls each.' } });
+  for (const [n, coin, roll] of [[1, 'банан', 'булочке'], [2, 'банана', 'булочки'], [4, 'банана', 'булочки'],
+    [5, 'бананов', 'булочек'], [11, 'бананов', 'булочек'], [12, 'бананов', 'булочек'],
+    [21, 'банан', 'булочке'], [22, 'банана', 'булочки'], [111, 'бананов', 'булочек']]) {
+    assert.equal(phrase('ru', '', 'Together we earn {0} bananas.', n), `Вместе заработаем ${n} ${coin}.`);
+    assert.equal(cue('picnic', 'ru', { n }), `Пора на пикник! Каждому по ${n} ${roll}.`);
+    assert(message('ru', 'start.rolls', { n }).includes(roll));
+  }
+  assert.equal(phrase('ru', '', '{0} beat', '½'), '½ доли');
+  assert.equal(phrase('ru', '', 'Still need {0} beats', '2½'), 'Осталось — 2½ доли');
+  assert.match(phrase('ru', '', 'Tap + for my bus! {0} road tiles left.', 2), /2 участка дороги/);
+  const name = '2 [a/b/c]';
+  assert.equal(phrase('ru', '', 'Still need {0} beat', name).includes(name), true);
+  for (const text of [...Object.values(ru.activities), ...Object.values(ru).filter(v => typeof v === 'string')]) {
+    if (!text.includes('[')) continue;
+    const values = Object.fromEntries([...text.matchAll(/\{(\w+)\}/g)].map(m => [m[1], 3]));
+    assert.doesNotMatch(countForms('ru', text, values), /\[/);
+  }
+});
+
 test('an old English save restores its library region even without a separate preference', () => {
   for (const [id, lang] of [['EN_US_MA', 'en-US'], ['EN_NZ', 'en-NZ']]) {
     const language = { v: 2, courses: { [id]: { v: 1, course: id } } };
@@ -81,7 +102,7 @@ test('every narrated activity, skill label and daily raft puzzle has text in eac
       const vars = Object.fromEntries([...cue.en.matchAll(/\{(\w+)\}/g)].map(m => [m[1], 3]));
       for (const lang of locales) {
         const line = say(id, lang, vars);
-        assert(line && !/undefined|\{\w+\}/.test(line), lang + ' ' + id);
+        assert(line && !/undefined|\{\w+\}|\[/.test(line), lang + ' ' + id);
         if (lang === 'ru') noLatinWords(line);
       }
     }

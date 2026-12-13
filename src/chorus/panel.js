@@ -36,12 +36,14 @@ function bridge(q) {
   const labels = q.input.map((n, i) =>
     `<span class="mc-length-${n}" style="width:${Math.abs(n)*12.5}%" data-tick="${i}">${text[n]}</span>`).join('');
   const left = 8 - length(q.input);
+  const remaining = left <= 2 ? s(`Nog ${num(left)} tel`, 'Still need {0} beat', num(left)) :
+    s(`Nog ${num(left)} tellen`, 'Still need {0} beats', num(left));
   const lengths = q.level === 1 ? [4, 2, 1] : [4, 2, 1, -2];
   return `<div class="mc-bridge">${labels}</div>
     <div class="mc-line">${[1, 2, 3, 4].map(v => `<small>${v}</small>`).join('')}</div>
-    <div class="mc-left">${left ? s('Nog ', 'Still need ') + num(left) + (left <= 2 ? s(' tel', ' beat') : s(' tellen', ' beats')) : s('Vier tellen!', 'Four beats!')}</div>
+    <div class="mc-left">${left ? remaining : s('Vier tellen!', 'Four beats!')}</div>
     <div class="mc-keys">${lengths.map(n => button('key-' + n, `<b>${n < 0 ? s('Rust', 'Rest') : text[n]}</b>
-      <small>${num(Math.abs(n))} ${n === 4 ? s('tellen', 'beats') : s('tel', 'beat')}</small>`,
+      <small>${n === 4 ? s('2 tellen', '2 beats') : s(`${num(Math.abs(n))} tel`, '{0} beat', num(Math.abs(n)))}</small>`,
     'mc-length-' + n)).join('')}</div>`;
 }
 

@@ -43,16 +43,17 @@ export function tip(state) {
     if ((id === 'shop' || id === 'factory') && info.ice) {
       if (!info.shops) return s('Zet een ijssalon langs de weg!', 'Put an ice shop by the road!');
       if (!info.people) return s('Geen klanten! Bouw een huis langs de weg.', 'No customers! Build a house by the road.');
-      return info.ice + s(' ijsjes gemaakt, ', ' ice creams made, ') + info.visitors +
-        s(' verkocht. Nog ', ' sold. ') + (info.ice - info.visitors) + s(' over.', ' left.');
+      const remaining = info.ice - info.visitors;
+      return s(`${info.ice} ijsjes gemaakt, ${info.visitors} verkocht. Nog ${remaining} over.`,
+        '{0} ice creams made, {1} sold. {2} left.', info.ice, info.visitors, remaining);
     }
     if (id !== 'road') return label(id) + ' · ' + effect(id, info);
   }
   if (brush !== 'road') return label(brush) + ' · ' + effect(brush, info);
   if (!info.route) {
     if (!hints) return s('Maak ruimte tussen de vlaggen. Tik om te verplaatsen.', 'Clear a path between the flags. Tap to move.');
-    return s('Tik op + voor mijn bus! Nog ', 'Tap + for my bus! ') + hints.length +
-      (hints.length === 1 ? s(' stukje weg.', ' road tile left.') : s(' stukjes weg.', ' road tiles left.'));
+    return hints.length === 1 ? s('Tik op + voor mijn bus! Nog 1 stukje weg.', 'Tap + for my bus! 1 road tile left.') :
+      s(`Tik op + voor mijn bus! Nog ${hints.length} stukjes weg.`, 'Tap + for my bus! {0} road tiles left.', hints.length);
   }
   return s('De bus rijdt! Tik op een gebouw om het te stylen.', 'Bus running! Tap a building to style it.');
 }
