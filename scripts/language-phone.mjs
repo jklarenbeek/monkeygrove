@@ -146,6 +146,14 @@ await playFromStart('language', async phone => {
   console.log('All books, replay, locked routes, visitors, concert, save/reload, practice, parent report and Dutch/English isolation passed.');
 });
 
+async function switchLanguage(page, lang) {
+  // The title menu reflows after the report closes, especially with large type.
+  // Wait for a stable touch target and for the newly rendered, selected flag.
+  const flag = `.attract-menu [data-lang="${lang}"]`;
+  await page.locator(flag).tap();
+  await page.locator(`html[lang="${lang}"] ${flag}.active`).waitFor();
+}
+
 async function checkFamily({ page, tap, size, shot, errors, profile }, { press, snap, act }) {
   const saved = (await profile()).language;
   await tap('#btn-parents');
@@ -153,7 +161,7 @@ async function checkFamily({ page, tap, size, shot, errors, profile }, { press, 
   assert.match(await page.locator('[data-language-report]').innerText(), /met hulp/);
   await shot('parents');
   await tap('#scr-back');
-  await tap('.attract-menu [data-lang=en]');
+  await switchLanguage(page, 'en');
   await tap('#start-settings');
   for (const id of ['tg-contrast', 'tg-textsize', 'tg-textsize', 'tg-motion']) await press('#' + id);
   await tap('#scr-back');
@@ -176,7 +184,7 @@ async function checkFamily({ page, tap, size, shot, errors, profile }, { press, 
   assert.match(await page.locator('[data-language-report]').innerText(), /assisted/);
   assert.doesNotMatch(await page.locator('[data-language-report]').innerText(), /met hulp|Nederlands|vaardigheid/);
   await tap('#scr-back');
-  await press('.attract-menu [data-lang=nl]');
+  await switchLanguage(page, 'nl');
   await tap('#attract-start');
   await tap('#btn-atlas');
   await tap('#language');
