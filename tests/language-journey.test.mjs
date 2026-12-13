@@ -1,12 +1,14 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
-import { answer, current, advance, start, commit, echoes, coda, tales, door, practise } from '../src/language/journey.js';
-import { createLanguageState, readLanguage, checkAnswer, SKILLS } from '../src/languageengine.js';
+import { door } from '../src/language/journey.js';
+import { loadCourse, courseFor, createLanguageState, readLanguage, checkAnswer, SKILLS } from '../src/languageengine.js';
 import { story, keep } from '../src/chorus/book.js';
 import { line } from '../src/chorus/story.js';
 import { melody } from '../src/chorus/games.js';
 
+const dutch = await loadCourse(courseFor('nl'));
+const { answer, current, advance, start, commit, echoes, coda, tales, practise } = dutch;
 const done = { done: 1 };
 const rng = new Rng(713);
 const visit = (p, i, act) => advance(p.language, i, act, story(p).paths[i], rng);
@@ -116,7 +118,7 @@ test('storage failure, a stale screen, switching books, help, incomplete answers
   assert(!p.language);
   assert(save(begin));
   const source = p.language;
-  const q = current(source, 1);
+  const q = current(dutch.state(source), 1);
   assert(!save(d => answer(d, 1, ' ', 42)));
   assert(!save(d => answer(d, 1, 'my private answer', 42)).correct);
   assert(!JSON.stringify(p).includes('private'));
@@ -124,15 +126,15 @@ test('storage failure, a stale screen, switching books, help, incomplete answers
   assert(save(d => start(d, 2, 6, rng)));
   assert(save(d => start(d, -1, 8, rng, 45, 'order')));
   assert(!save(d => start(d, -1, 6, rng)));
-  assert.deepEqual(current(p.language, 1), q);
-  assert(p.language.books[1].help && !p.language.books[2].help);
+  assert.deepEqual(current(dutch.state(p.language), 1), q);
+  assert(dutch.state(p.language).books[1].help && !dutch.state(p.language).books[2].help);
   const saved = p.language;
   const finish = d => answer(d, 1, q.answer, 45);
   assert(!commit(p, saved, finish, () => { throw Error('full'); }));
   assert.equal(p.language, saved);
   assert(save(finish).correct && !save(finish));
-  assert.equal(p.language.skills[q.skillId].solo, 0);
-  assert.equal(p.language.log.length, 1);
+  assert.equal(dutch.state(p.language).skills[q.skillId].solo, 0);
+  assert.equal(dutch.state(p.language).log.length, 1);
   assert.deepEqual(p.math, {});
   assert.equal(p.bananas, 13);
 });

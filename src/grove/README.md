@@ -185,8 +185,11 @@ signals and the lantern workshop each open a side entrance. A new explorer
 can still reach all six instruments and the final concert from the two
 starting paths. Returning villagers react to the music.
 
-Each visit to [the three Dutch books](../language/journey.js) takes the
-previous choices as inputs. This keeps the graph acyclic even when two
+Each visit to [the three books](../language/journey.js) takes the
+last chosen ending of each book as input, whichever course earned it.
+Both courses use the same event numbers. Each supplies its own prose,
+visitors, tasks, clues and concluding scenes. Choosing another ending can
+change the shared room. Replaying a page keeps its evidence in that course. This keeps the graph acyclic even when two
 books unlock paths in each other. The compiler compares every run with
 three compact lookup tables. `links` holds 1,024 music rows, `trails`
 has 256 rows of entrances, visitors and concert state, and `rooms` has 64

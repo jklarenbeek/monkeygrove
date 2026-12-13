@@ -1,6 +1,6 @@
 # Monkey Grove
 
-**A cozy 3D island adventure with arithmetic, Dutch and music.**
+**A cozy 3D island adventure with arithmetic, Dutch, New Zealand English and music.**
 *Een knus 3D-eilandavontuur vol rekenen, taal en muziek.*
 
 The Crab King pinched all the island's numbers, and the grove faded to gray.
@@ -57,25 +57,28 @@ completed chambers. The first one opens a garden plot on that island.
   The parent view counts independent and assisted attempts separately
   from primary school practice.
 
-## De achtste tik · Dutch adventures
+## The Eighth Tick · De achtste tik
 
-**Kaart → Taalavonturen** opens three illustrated mysteries. Start with
-any book. Choose group 6, 7 or 8 for new books and practice. Each open
-book remembers its own group and page. The books and lessons are available in Dutch only. Switching to
-English hides both entrances and keeps the player's progress. Switch
-back to Dutch at the title screen to continue.
+Use the title-screen language selector. In English open **Map → English adventures**
+for New Zealand English in Years 5–8. In Dutch open **Kaart → Taalavonturen**
+for groups 6–8. Both libraries are also accessible from the concert. Choose
+a year for new books and practice. An open book keeps its own year and page.
 
-Find a name in *Het bos zonder namen*, rescue a whale in *De zee op
-zolder* and negotiate with a runaway shadow in *De dertiende slag*.
-Take an ending back to another book to meet a visitor. After finishing
-all three, open **De achtste deur**. Try changing one ending or bringing
-along the tune you composed in **De zevende stem**.
+Help a post mole recover his name in *The Wood Without Names*, solve
+the mystery of *The Sea in the Attic* and bargain with a runaway shadow
+in *The Thirteenth Chime*. Every ending sends a visitor into the other
+two books. Three discoveries open the eighth door. Try changing an
+ending or bringing the tune you composed in **The seventh voice**.
 
-For short practice, choose **Taal oefenen**. Mix the ten skills or focus
-on one. The group 8 investigation **Waar vertrekt de feestboot?** pairs
-two sources and asks you to resolve a change of plans. See the
-[Dutch guide for families](docs/nederlands.md) for examples and the
-meaning of the progress counts.
+The island remembers discoveries across languages. Each course has its
+own questions, feedback, bookmarks, skill results and independent count.
+A child who found all the Dutch endings can still start the English
+books from page one. English practice includes two Year 8 investigations
+under **Who moved the marker?**. Dutch group 8 has its own cases under
+**Waar vertrekt de feestboot?**.
+
+Read the [English family guide](docs/english.md) or
+[Dutch family guide](docs/nederlands.md) for worked examples and reporting.
 
 ## Dot’s ferry and the villages
 
@@ -857,8 +860,8 @@ Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --of
 to complete Mimi’s Check for a new groep 8 explorer without a birthday.
 Run `node scripts/expeditions-layout.mjs` to audit the bilingual layouts.
 
-Use `npm run test:language -- --offline` to play all three books, carry
-choices through the concert, solve both group 8 source comparisons,
+Use `npm run test:language -- --offline` to play all three books in both languages, carry
+choices through the concert, solve the Dutch and English source comparisons,
 reload a bookmark and check the family report, language switching and accessibility settings. `npm run test:chorus -- --offline` checks the original music path.
 
 Use `npm run test:moon -- --offline` for three chapters, level changes,

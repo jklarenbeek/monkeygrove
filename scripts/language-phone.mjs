@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { current } from '../src/language/journey.js';
+import { courseFor, loadCourse } from '../src/languageengine.js';
 import { playFromStart } from './phone.mjs';
+
+const dutch = await loadCourse(courseFor('nl'));
+const english = await loadCourse(courseFor('en'));
 
 // Real touchscreen and keyboard, actual saves, no hooks or seeded profiles.
 // The practice engine is only used as an answer key by this player.
-function reader({ page, profile, tap, shot, errors }) {
+function reader({ page, profile, tap, shot, errors }, course = dutch) {
   page.setDefaultTimeout(18000);
   const target = key => '[data-lt="' + key + '"]';
   async function press(selector) {
@@ -15,13 +18,18 @@ function reader({ page, profile, tap, shot, errors }) {
     for (const key of keys) await press(target(key));
   }
   async function snap(name) {
+    await page.locator('.lt-wrap h2').waitFor();
     await shot(name);
+    assert.equal(await page.locator('.lt-screen').getAttribute('lang'), course.region.lang);
+    const text = await page.locator('.lt-screen').innerText();
+    assert.doesNotMatch(text, course === dutch ? /English practice|Read on|New Zealand|Put the pieces|All books/ :
+      /Taal oefenen|Groep |Lees verder|Geheim pad|Einde |Alle boeken|Vertel verder|De achtste|Zet de|Controleer/);
     assert.equal(await page.locator('#screens .screen').count(), 1);
     assert(await page.locator('.lt-screen').evaluate(el => el.scrollWidth <= el.clientWidth + 1), name);
     assert.deepEqual(errors, []);
   }
   async function solve(i) {
-    const q = current((await profile()).language, i);
+    const q = course.current(course.state((await profile()).language), i);
     assert.equal(await page.locator('#lt-prompt').innerText(), q.prompt);
     if (q.options) await act('opt' + q.options.indexOf(q.answer));
     else if (q.parts) {
@@ -39,7 +47,7 @@ function reader({ page, profile, tap, shot, errors }) {
       await page.keyboard.press('Enter');
     }
     await page.locator('.lt-task [role=status]').waitFor();
-    assert.equal((await profile()).language.log.at(-1).id, q.id);
+    assert.equal(course.state((await profile()).language).log.at(-1).id, q.id);
   }
 
   return { press, snap, act, solve, target };
@@ -57,19 +65,19 @@ await playFromStart('language', async phone => {
   assert.equal(await page.locator(target('grade8')).getAttribute('aria-pressed'), 'true');
   await act('book0');
   await snap('forest');
-  const first = current((await profile()).language, 0);
+  const first = dutch.current(dutch.state((await profile()).language), 0);
   await act('opt' + ((first.options.indexOf(first.answer) + 1) % 3));
-  assert.equal((await profile()).language.log.length, 0);
+  assert.equal(dutch.state((await profile()).language).log.length, 0);
   await snap('retry');
   await page.reload();
   await tap('#attract-start');
   await tap('#btn-atlas');
   await tap('#language');
   await act('book0');
-  assert.deepEqual(current((await profile()).language, 0), first);
+  assert.deepEqual(dutch.current(dutch.state((await profile()).language), 0), first);
   assert.equal(await page.locator('.lt-hint').innerText(), first.hint);
   await solve(0);
-  assert.equal((await profile()).language.skills.read.solo, 0);
+  assert.equal(dutch.state((await profile()).language).skills.read.solo, 0);
   await snap('found');
   await act('next');
   for (const i of [0, 1, 2]) {
@@ -131,9 +139,9 @@ await playFromStart('language', async phone => {
     if (k !== 8) await act('next');
   }
   const after = await profile();
-  assert.deepEqual(after.language.books.map(b => b.seen), [5, 4, 2]);
-  assert.equal(after.language.grade, 6);
-  assert.equal(after.language.log.length, 28);
+  assert.deepEqual(after.language.courses.NL_NL.books.map(b => b.seen), [5, 4, 2]);
+  assert.equal(after.language.courses.NL_NL.grade, 6);
+  assert.equal(after.language.courses.NL_NL.log.length, 28);
   assert(!JSON.stringify(after).includes('onbewaarde'));
   assert.equal(after.bananas, before.bananas);
   assert.deepEqual(after.math, before.math);
@@ -154,8 +162,9 @@ async function switchLanguage(page, lang) {
   await page.locator(`html[lang="${lang}"] ${flag}.active`).waitFor();
 }
 
-async function checkFamily({ page, tap, size, shot, errors, profile }, { press, snap, act }) {
-  const saved = (await profile()).language;
+async function checkFamily(phone, { press, snap, act }) {
+  const { page, tap, size, shot, errors, profile } = phone;
+  const saved = (await profile()).language.courses.NL_NL;
   await tap('#btn-parents');
   await press('[data-language-report] summary');
   assert.match(await page.locator('[data-language-report]').innerText(), /met hulp/);
@@ -169,21 +178,29 @@ async function checkFamily({ page, tap, size, shot, errors, profile }, { press, 
   await tap('#btn-atlas');
   await size(320, 568);
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-  assert.equal(await page.locator('#language').count(), 0);
+  assert.match(await page.locator('#language').innerText(), /English adventures · 0\/3/);
   await shot('english-map');
   await tap('#chorus');
   await page.locator('.mc-list').waitFor();
-  assert.equal(await page.locator('[data-song-act=tales]').count(), 0);
+  assert.match(await page.locator('[data-song-act=tales]').innerText(), /The Eighth Tick/);
   await shot('english-concert');
+  await press('[data-song-act=tales]');
+  await readEnglish(phone);
+  assert.deepEqual((await profile()).language.courses.NL_NL, saved);
   await press('[data-song-act=back]');
   await tap('#more');
   await tap('#title');
   await size(390, 844);
   await press('#btn-parents');
-  await press('[data-language-report] summary');
-  assert.match(await page.locator('[data-language-report]').innerText(), /assisted/);
+  for (const id of ['NL_NL', 'EN_NZ']) {
+    await press('[data-course=' + id + '] summary');
+    assert.match(await page.locator('[data-course=' + id + ']').innerText(), /assisted/);
+  }
+  assert.match(await page.locator('[data-course=EN_NZ]').innerText(), /New Zealand English · 3\/3/);
+  await page.locator('[data-course=EN_NZ]').evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await shot('english-parents');
   assert.doesNotMatch(await page.locator('[data-language-report]').innerText(), /met hulp|Nederlands|vaardigheid/);
-  await tap('#scr-back');
+  await press('#scr-back');
   await switchLanguage(page, 'nl');
   await tap('#attract-start');
   await tap('#btn-atlas');
@@ -191,7 +208,7 @@ async function checkFamily({ page, tap, size, shot, errors, profile }, { press, 
   await size(320, 568);
   await snap('dutch-restored');
   assert.equal(await page.locator('.lt-wrap h2').innerText(), 'De achtste tik');
-  assert.deepEqual((await profile()).language, saved);
+  assert.deepEqual((await profile()).language.courses.NL_NL, saved);
   await act('book2', 'replay');
   await snap('dutch-tower');
   assert.equal(await page.locator('.lt-screen').getAttribute('lang'), 'nl');
@@ -220,4 +237,56 @@ async function concert({ page, profile }, { act, press, snap }) {
   await song('tales');
   await act('coda', 'song');
   await snap('song');
+}
+
+async function readEnglish(phone) {
+  const { page, profile, size } = phone;
+  const { act, snap, solve, press } = reader(phone, english);
+  await snap('english-shelf');
+  assert.match(await page.locator('.lt-wrap header').innerText(), /0\/3/);
+  await act('coda');
+  await snap('english-shared-door');
+  await act('home', 'grade5', 'book0', 'hint');
+  await snap('english-forest');
+  const first = english.current(english.state((await profile()).language), 0);
+  assert.equal(first.grade, 5);
+  await act('back', 'grade6', 'book0');
+  assert.equal(await page.locator('.lt-hint').innerText(), first.hint);
+  for (const i of [0, 1, 2]) {
+    if (i) {
+      await size(i === 1 ? 740 : 390, i === 1 ? 360 : 844);
+      await act('home', 'grade' + (i + 6), 'book' + i);
+      await snap('english-book-' + i);
+    }
+    for (let k = 0; k < 4; k++) {
+      await solve(i);
+      await act('next');
+    }
+    await act('secret');
+    await snap('english-path-' + i);
+    await solve(i);
+    await act('next', i === 1 ? 'end2' : 'end1');
+    await snap('english-end-' + i);
+  }
+  await act('coda');
+  await snap('english-coda');
+  await act('song', 'home', 'grade6', 'studio', 'skill-verb');
+  await solve(-1);
+  await act('studio', 'skill-harbour');
+  for (let k = 0; k < 9; k++) {
+    if (!k || k === 7) await snap('english-sources-' + k);
+    await solve(-1);
+    if (k < 8) await act('next');
+  }
+  const done = english.state((await profile()).language);
+  assert.deepEqual(done.books.map(b => b.level), [5, 7, 8]);
+  assert.equal(done.log.length, 25);
+  await act('back', 'back', 'back');
+  await page.locator('.mc-list').waitFor();
+  await press('[data-song-act=back]');
+  await phone.tap('#language');
+  await snap('english-return');
+  assert.match(await page.locator('.lt-wrap header').innerText(), /3\/3/);
+  await act('music');
+  await page.locator('.mc-list').waitFor();
 }

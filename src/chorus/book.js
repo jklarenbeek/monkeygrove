@@ -1,5 +1,5 @@
 import { voices, links, trails, rooms } from '../grove/vendor/chorus.js';
-import { readLanguage } from '../language/state.js';
+import { readLibrary } from '../language/state.js';
 import { readAlbum } from './album.js';
 
 export function story(profile) {
@@ -10,7 +10,7 @@ export function story(profile) {
   const ferry = !!trail.sharing?.done;
   const lights = !!(profile.workshop || trail.lanterns?.done);
   const memories = [letter, ferry, moon, lights];
-  const gifts = readLanguage(profile.language).books.map(b => b.last);
+  const { gifts } = readLibrary(profile.language);
   const index = [...memories, ...gifts, album.tune].reduce((n, v, i) => v ? n | (1 << i) : n, 0);
   const row = trails[index];
   const room = rooms[gifts[0] | (gifts[1] << 2) | (gifts[2] << 4)];

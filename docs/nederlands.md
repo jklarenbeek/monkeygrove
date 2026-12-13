@@ -2,7 +2,7 @@
 
 **Voor ouders en leerkrachten** · [Speluitleg](../README.md) · [De zeven lichten](upper-primary.md) · [Verhaalsommen](verhaalsommen.md)
 
-Kies op het beginscherm Nederlands en open **Kaart → Taalavonturen**. In de Engelse spelstand verdwijnen de Nederlandse lessen. Bij terugschakelen kun je gewoon verder. Kies bovenaan de groep voor nieuwe boeken en losse oefenvragen. Een open boek onthoudt de groep waarin het is begonnen. Je kunt tussendoor overstappen naar een ander boek. Wie via Kiki speelt, vindt de bibliotheek onderaan **De zevende stem**.
+Kies op het beginscherm Nederlands en open **Kaart → Taalavonturen**. De Engelse spelstand heeft een [eigen cursus Engels voor Nieuw-Zeeland](english.md). Bij terugschakelen kun je gewoon verder met je Nederlandse boeken. Kies bovenaan de groep voor nieuwe boeken en losse oefenvragen. Een open boek onthoudt de groep waarin het is begonnen. Je kunt tussendoor overstappen naar een ander boek. Wie via Kiki speelt, vindt de bibliotheek onderaan **De zevende stem**.
 
 ## Drie mysteries voor dezelfde lezer
 
@@ -49,6 +49,8 @@ Open bij de schrijfopdracht **Vertel verder**. Laat het kind een berichtje maken
 
 In **Voor ouders → Nederlands → Taal per vaardigheid** telt elke afgeronde opgave één keer mee. Een goed eerste antwoord telt als zelfstandig. Een hint of herkansing telt als hulp. Een nieuwe speelronde telt opnieuw. De vermelde groep is de gekozen oefengroep bij het laatste antwoord. De taalkeuze verandert de rekenvoortgang en de schoolgroep van het profiel niet.
 
-De voortgang staat lokaal per speler. Getypte antwoorden en eigen verhalen worden niet in het profiel bewaard. Als het apparaat een lokale Nederlandse voorleesstem aanbiedt, verschijnt **Lees voor**. Ook zonder geluid zijn alle opdrachten speelbaar.
+De voortgang staat lokaal per speler en per cursus. Wie een geheime route opent, kan die in beide talen gebruiken. Je laatste keuze voor een einde bepaalt welk bezoek je in de andere boeken krijgt. De getoonde bezoeker spreekt de taal van het geopende boek. De boekenteller, hints en oefeningen blijven apart. Zo kan het achtste deurtje al open zijn terwijl je aan je eerste boek in een andere taal begint.
+
+In **Voor ouders** zie je voor elke gespeelde cursus een eigen overzicht in de gekozen schermtaal. Getypte antwoorden en eigen verhalen worden niet in het profiel bewaard. Als het apparaat een lokale Nederlandse voorleesstem aanbiedt, verschijnt **Lees voor**. Ook zonder geluid zijn alle opdrachten speelbaar.
 
 De 144 losse oefeningen, 45 verhaalopgaven over de drie groepen en 9 bronopdrachten bieden gerichte oefening. Vrij schrijven, voorlezen, gesprekken en argumentatie vragen om een gesprek met een lezer of luisteraar. De tellers geven geen officieel referentieniveau, toetsuitslag of schooladvies. Zie ook [SLO over de referentieniveaus voor taal](https://www.slo.nl/thema/vakspecifieke-thema/nederlands/referentiekader-taal/).

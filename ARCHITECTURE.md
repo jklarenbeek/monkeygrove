@@ -84,7 +84,7 @@ src/
   mathengine.js         pure logic: 18-skill ladder, Elo-lite ratings, misconception
                         distractors, times-table fact gems, mastery report, review mix,
                         curriculum-constrained selection via allowedSkills
-  languageengine.js     public companion to mathengine.js for Dutch in groups 6–8
+  languageengine.js     language course loader and exercise API
   language/             selection, results, item sets, books, illustrations and practice
   curriculum/
     nl_po.js            first curriculum pack: Dutch primary arithmetic objectives
@@ -394,30 +394,40 @@ The math state lives at `profile.math` and is owned by `state.js`; the engine mu
 it only through these functions. `island.js` is pure in the same way: gating reads the
 mastery report, funding mutates `profile.island` and bananas via small exported fns.
 
-## Dutch language engine
+## Language engine
 
-[`languageengine.js`](src/languageengine.js) exports `createLanguageState`,
-`nextProblem`, `present`, `checkAnswer`, `recordResult` and `masteryReport`.
-The map, music menu and course controller share a Dutch-only entry check.
-The course has a single instruction language. The family report follows the
-interface language and labels the subject. Switching languages preserves evidence.
-Selection uses an injected RNG and timestamp, the same rating and decay
-functions as maths, a group prior and a recency penalty per skill. Practice
-can move between groups. Each book keeps its chosen group throughout a
-reading. Answer checks normalise spaces, Unicode and apostrophe variants.
-Capitalisation matters in proofreading. A hint or retry switches that
-attempt to assisted. Only finishing the card updates the skill.
+The [catalogue](src/language/curricula.js) maps a menu language, subject,
+course type and optional regional ID to one of two first-language packs.
+NL_NL serves Dutch groups 6–8. EN_NZ follows New Zealand English Years
+5–8. Unknown combinations have no entrance. The suggested year uses
+the existing group or age only on entry. The player can set the year
+independently. Maths placement stays untouched.
 
-`profile.language` is optional in v3. Its own version 1 holds the group
-override, ten independent skills, ten recent results per skill, up to 200
-log entries, a practice card and three bookmarks. Each bookmark keeps an
-item or page, seed, support level, assistance and a scored flag. Story
-bookmarks also record the last ending and a bit per ending found. The
-[journey](src/language/journey.js) commits a copy against the active
-profile. A failed write restores the previous object. No typed answers,
-personal writing, derived gates, or duplicate concert data are saved.
-The [compiled story graph](src/grove/README.md#the-seventh-voice)
-resolves the next paths from the current profile on every visit.
+[languageengine.js](src/languageengine.js) exposes the original Dutch
+practice API and `loadCourse(courseFor('en'))` for the separate English
+engine. Each course binds the [same journey](src/language/journey.js)
+to its own lesson bank, year goals, text, source pairs and three illustrated
+books. Call `course.nextProblem(state, options)` for practice or
+`course.current(state, index)` to re-open a saved challenge. Both paths tag
+the selected question with its course, level and goal. The skill selector
+uses injected time, randomness, rating decay, year and recent questions.
+Normalisation handles Unicode, spaces and apostrophe variants. Native
+[English](src/language/en/rules.js) and [Dutch](src/language/nl/rules.js)
+feedback handles other errors. Scoring rejects a foreign course. Only a
+completed item updates the skill. Retries or hints count as assisted.
+
+The optional `profile.language` library has version 2 inside the v3 save.
+[Migration](src/language/state.js) assigns old v1 work to NL_NL.
+Each course owns its year, ten skills with bounded histories, up to 200
+log entries, an open practice card and three page bookmarks. Each bookmark
+holds the shuffle seed, support level, assistance and scored flag. Each book
+keeps its own year, last ending and ending mask. A single atomic save
+commits the changed course and any new island choice together. A failed
+write restores the previous object. The three shared ending numbers drive
+the existing [JarenJS graph](src/grove/README.md#the-seventh-voice).
+The graph grants paths without granting another course's learning credit.
+The family view translates the reports, keeping evidence per course.
+Typed answers, recordings and free writing are never stored.
 
 ## Curriculum contract
 The curriculum layer is deliberately separate from the math engine. It maps
@@ -725,8 +735,11 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   The seventh voice adds a 40 KiB allowance for seven activities, pixel
   art, bilingual stories, a sequencer and a finite JarenJS table. Its script
   and styles are lazy and precached. See [authoring](src/grove/README.md).
-  Dutch practice and the three linked books add about 74 KiB offline.
-  The build also verifies the language script and styles are lazy and cached.
+  The [course packer](scripts/pack-courses.mjs) compresses each immutable
+  library separately. The service worker installs both hashed binary assets.
+  The reader decompresses the chosen pack on demand with the browser's
+  DecompressionStream. The standalone HTML uses the same sources inline.
+  The build checks both packs, their loaders and the shared script and styles.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The

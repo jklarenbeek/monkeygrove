@@ -5,6 +5,7 @@ import { ids } from './state.js';
 // Only first-try, independent answers count toward mastery. A corrected
 // item still earns partial credit and can lead to easier practice.
 export function recordResult(state, q, { correct, usedHint = false }, { now = 0 } = {}) {
+  if (q.course !== state.course) throw new RangeError('Result belongs to another course');
   const skill = state.skills[q.skillId];
   const r = effectiveRating(state, q.skillId, now);
   const solo = !!correct && !usedHint;

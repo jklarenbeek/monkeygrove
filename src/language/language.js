@@ -1,24 +1,24 @@
-import { canStudyDutch } from './course.js';
+import { loadCourse, localVoice } from './course.js';
+import { courseFor, initialYear } from './curricula.js';
+import { say } from '../atlas/paper.js';
 import { render, closeScreen } from '../screens/core.js';
-import { activeProfile, persistNow } from '../state.js';
-import { schoolStage } from '../curriculum/placement.js';
+import { activeProfile, persistNow, settings } from '../state.js';
+import { schoolStage, currentCurriculumAge } from '../curriculum/placement.js';
 import { audio } from '../audio.js';
 import { Rng } from '../rng.js';
 import { story } from '../chorus/book.js';
 import { soundtrack } from '../chorus/music.js';
-import { readLanguage } from './state.js';
-import { answer, current, commit, start, practise, advance } from './journey.js';
 import { home, studio, reading, feedback, lastDoor } from './views.js';
 import './language.css';
 
-function narrator() {
+function narrator(region) {
   let speaking = false;
   const synth = window.speechSynthesis;
   const stop = () => {
     if (speaking) synth.cancel();
     speaking = false;
   };
-  const voice = () => synth?.getVoices().find(v => v.localService && /^nl([-_]|$)/i.test(v.lang));
+  const voice = () => localVoice(synth?.getVoices() || [], region);
   function read(q) {
     if (speaking) return stop();
     const local = voice();
@@ -35,28 +35,47 @@ function narrator() {
   return { read, stop, voice };
 }
 
-export function language(game, back, fromConcert = false) {
-  if (!canStudyDutch()) return;
+export async function language(game, back, fromConcert = false) {
+  const region = courseFor(settings().lang);
   const { profile, mode } = game;
+  if (!region || !profile || profile !== activeProfile()) return;
   const root = render('', 'lt-screen', 'moon');
-  root.lang = 'nl';
+  root.lang = region.lang;
+  const valid = () => root.isConnected && courseFor(settings().lang) === region &&
+    game.profile === profile && game.mode === mode && activeProfile() === profile;
+  root.textContent = say('De boeken gaan open…', 'Opening the books…');
+  let course;
+  try {
+    course = await loadCourse(region);
+  } catch {
+    if (!valid()) return;
+    root.innerHTML = `<section class="lt-wrap" role="alert">${say('Je boeken konden niet laden.', 'Your books could not load.')}
+      <button>${say('Terug', 'Back')}</button></section>`;
+    root.querySelector('button').onclick = back;
+    return;
+  }
+  if (valid()) mount({ game, course, profile, valid, root, back, fromConcert });
+}
+
+function mount({ game, course, profile, valid, root, back, fromConcert }) {
+  const { region, words: w, answer, current, commit, start, practise, advance } = course;
   const get = selector => root.querySelector(selector);
-  const valid = () => root.isConnected && canStudyDutch() && game.profile === profile && game.mode === mode && activeProfile() === profile;
-  const rng = new Rng(Date.now()), speech = narrator();
-  let source = profile.language, state = readLanguage(source);
+  const rng = new Rng(Date.now()), speech = narrator(region);
+  let source = profile.language, state = course.state(source);
   const group = profile.curriculum?.groep || Number(schoolStage(profile.curriculum)?.split('_').at(-1)) || 6;
-  let grade = state.grade || Math.min(8, Math.max(6, group));
+  let grade = state.grade || initialYear(region, group, currentCurriculumAge(profile.curriculum));
   let view, i = -1, q, handle, song;
   const mark = () => i < 0 ? state.practice : state.books[i];
   const edit = update => {
     const result = valid() && commit(profile, source, update, persistNow);
     if (!result) {
       const error = get('.lt-error');
-      error.textContent = 'Opslaan lukt niet. Controleer je opslag of herlaad dit spel.';
+      error.textContent = w.save;
       error.scrollIntoView({ block: 'nearest' });
       return false;
     }
-    source = state = profile.language;
+    source = profile.language;
+    state = source.courses[region.id];
     return result;
   };
 
@@ -67,10 +86,10 @@ export function language(game, back, fromConcert = false) {
     q = view === 'read' && current(state, i);
     const graph = story(profile);
     audio.overlay(['bloom', 'coast', 'lanterns'][i] || 'moon');
-    root.innerHTML = view === 'home' ? home(state, graph, grade) :
-      view === 'studio' ? studio(state, grade) :
-        view === 'coda' ? lastDoor(graph) : reading(state, graph, i, q, grade, speech.voice());
-    handle = q && question({ q, get, mark, edit, i, show });
+    root.innerHTML = view === 'home' ? home(course, state, graph, grade) :
+      view === 'studio' ? studio(course, state, grade) :
+        view === 'coda' ? lastDoor(course, graph) : reading(course, state, graph, i, q, grade, speech.voice());
+    handle = q && question({ answer, w, q, get, mark, edit, i, show });
     root.scrollTop = 0;
     const target = answered && get('[role=status]') || root;
     target.focus({ preventScroll: true });
@@ -91,7 +110,7 @@ export function language(game, back, fromConcert = false) {
   function act(key) {
     song?.stop();
     song = null;
-    if (!valid()) { speech.stop(); if (root.isConnected) closeScreen(); return; }
+    if (!valid() || profile.language !== source) { speech.stop(); if (root.isConnected) closeScreen(); return; }
     if (key === 'song') {
       const { album } = story(profile);
       if (album.tune) song = soundtrack({ id: 6, input: album.tune }, album, true);
@@ -113,7 +132,7 @@ export function language(game, back, fromConcert = false) {
     if (['studio', 'home', 'coda'].includes(key)) return show(key);
     if (key.startsWith('grade')) {
       const n = Number(key.at(-1));
-      if (grade === n || !edit(data => { data.grade = n; return true; })) return;
+      if (!region.years.includes(n) || grade === n || !edit(data => { data.grade = n; return true; })) return;
       grade = n;
       return show('home');
     }
@@ -133,17 +152,17 @@ export function language(game, back, fromConcert = false) {
   show('home');
 }
 
-function question({ q, get, mark, edit, i, show }) {
+function question({ answer, w, q, get, mark, edit, i, show }) {
   const tiles = [];
   function hint(message) {
     const note = get('.lt-hint');
-    note.innerHTML = feedback(q, mark(), message);
+    note.innerHTML = feedback(w, q, mark(), message);
     note.scrollIntoView({ block: 'nearest' });
   }
 
   function check(value) {
     if (!q || mark().solved) return;
-    if (!value?.trim()) return hint('Vul eerst je antwoord in.');
+    if (!value?.trim()) return hint(w.empty);
     const result = edit(data => answer(data, i, value, Date.now()));
     if (!result) return;
     if (!result.correct) {
@@ -175,7 +194,7 @@ function question({ q, get, mark, edit, i, show }) {
     if (key.startsWith('tile')) return tile(Number(key.at(-1)));
     if (key === 'undo') return tile(-1);
     if (key === 'submit') {
-      if (q.parts && tiles.length < q.parts.length) return hint('Gebruik alle stukjes.');
+      if (q.parts && tiles.length < q.parts.length) return hint(w.all);
       return check(q.parts ? get('output').textContent : get('input').value);
     }
   };

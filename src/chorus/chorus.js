@@ -1,4 +1,4 @@
-import { canStudyDutch } from '../language/course.js';
+import { courseFor } from '../language/curricula.js';
 import { render, closeScreen } from '../screens/core.js';
 import { say as s } from '../atlas/paper.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -84,7 +84,7 @@ function response(q) {
 }
 
 export function chorus(game, back) {
-  const { profile, mode } = game;
+  const { profile, mode } = game, course = courseFor(settings().lang);
   const root = render('', 'mc-screen', 'stage');
   const get = selector => root.querySelector(selector);
   const local = window.speechSynthesis?.getVoices().find(v => v.localService && v.lang.split(/[-_]/)[0] === settings().lang);
@@ -111,7 +111,7 @@ export function chorus(game, back) {
     const title = s('De zevende stem', 'The seventh voice');
     root.innerHTML = !q ? shell(title, `<span class="mc-count">${book.found}/7</span>`,
       `<p>${prologue(s, book)}</p><div class="mc-list">${menu(book)}</div>
-      ${canStudyDutch() ? button('tales', '📖 De achtste tik · Taal', 'mc-primary') : ''}`) :
+      ${course ? button('tales', '📖 ' + s('De achtste tik · Taal', 'The Eighth Tick · English'), 'mc-primary') : ''}`) :
       won ? ending(q, book) : view(q, book, local);
     draw = theatre(get('canvas'), game.canvas.dataset, reducedMotion());
     draw(q || { id: 7 }, -1, won);
@@ -148,8 +148,8 @@ export function chorus(game, back) {
     if (!valid()) { stop(); if (root.isConnected) closeScreen(); return; }
     const playing = !!frame;
     stop();
-    if (key === 'tales' && !q && canStudyDutch()) return import('../language/language.js').then(({ language }) => {
-      if (valid() && !q) language(game, () => chorus(game, back), true);
+    if (key === 'tales' && !q && course) return import('../language/language.js').then(({ language }) => {
+      if (valid() && !q && courseFor(settings().lang) === course) language(game, () => chorus(game, back), true);
     });
     if (key === 'back' || key === 'next') {
       if (!q) return back();

@@ -1,5 +1,19 @@
-import { settings } from '../state.js';
+import { NL, NZ } from './curricula.js';
+import { createCourse } from './journey.js';
 
-// Only offer a course with complete instruction, activities and feedback
-// in the selected language. A switch never resets a saved Dutch book.
-export const canStudyDutch = () => settings().lang === 'nl';
+const loaders = new Map([
+  [NL, () => import('./dutch.js')],
+  [NZ, () => import('./english.js')],
+]);
+
+export async function loadCourse(region) {
+  const load = loaders.get(region);
+  if (!load) throw new RangeError('Unknown course');
+  const { pack } = await load();
+  return createCourse(region, pack);
+}
+
+export function localVoice(voices, region) {
+  const local = voices.filter(v => v.localService && v.lang.split(/[-_]/)[0].toLowerCase() === region.lang);
+  return local.find(v => v.lang.replace('_', '-').toLowerCase() === region.locale.toLowerCase()) || local[0];
+}

@@ -1,3 +1,7 @@
+import { curricula, NL } from './curricula.js';
+import { hint as dutch } from './nl/rules.js';
+import { hint as english } from './en/rules.js';
+
 export function present(item, rng) {
   const q = { ...item };
   if (q.options) q.options = rng.shuffle(q.options);
@@ -10,15 +14,14 @@ export function present(item, rng) {
 
 const normalize = s => String(s ?? '').normalize('NFC').trim().replace(/\s+/gu, ' ').replace(/[’‘]/gu, "'");
 
+const feedback = new Map([['nl', dutch], ['en', english]]);
 export function checkAnswer(q, value) {
+  const region = curricula.find(c => c.id === (q.course ?? NL.id));
+  const hint = feedback.get(region?.lang);
+  if (!hint) throw new RangeError('Unknown course');
   const actual = normalize(value), expected = normalize(q.answer);
   if (!actual) return { empty: true, correct: false };
-  if (actual === expected || (q.skillId === 'syntax' && !q.options &&
-      actual.toLowerCase() === expected.toLowerCase())) return { correct: true, message: q.why };
-  let message = q.hint;
-  if (actual.toLowerCase() === expected.toLowerCase()) message = 'Kijk nog eens naar de hoofdletters.';
-  else if (q.skillId === 'verb' && actual.replace(/[dt]+$/, '') === expected.replace(/[dt]+$/, '')) {
-    message = 'Kijk naar de uitgang. ' + q.hint;
-  } else if (actual.replaceAll("'", '') === expected.replaceAll("'", '')) message = 'Waar hoort de apostrof?';
-  return { correct: false, message };
+  const fold = q.skillId === 'syntax' && !q.options;
+  const correct = expected === actual || (fold && expected.toLowerCase() === actual.toLowerCase());
+  return { correct, message: correct ? q.why : hint(q, actual, expected) };
 }

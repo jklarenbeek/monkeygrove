@@ -103,6 +103,7 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // complete JarenJS path table. The first-load cap stays unchanged.
 // Three illustrated Dutch books, the linked graph, ten practice skills and
 // the family report add ~78 KiB offline. Keep the 300 kB entry limit.
+// The Dutch and New Zealand books use separately compressed offline packs.
 const PRECACHE_BUDGET_KIB = 1822;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
@@ -194,11 +195,18 @@ if (!precache) {
   for (const name of readdirSync(DIST).filter((n) => n.endsWith('.png'))) {
     if (!seen.has(name)) checks.push(fail('missing cached icon ' + name));
   }
+  for (const name of ['english', 'dutch']) {
+    const pack = assets.filter(f => f.startsWith(name + '-'));
+    checks.push(['.bin', '.js'].every(ext => pack.some(f => f.endsWith(ext)))
+      && pack.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/' + name + '-')
+      ? pass(name + ' course data loads on demand and works offline')
+      : fail(name + ' curriculum requires a cached reader and data'));
+  }
   const language = assets.filter(f => /^language-.*\.(js|css)$/.test(f));
   checks.push(language.some(f => f.endsWith('.js')) && language.some(f => f.endsWith('.css'))
     && language.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/language-')
-    ? pass('Dutch books and practice stay lazy and available offline')
-    : fail('Dutch books need an offline, on-demand script and stylesheet'));
+    ? pass('Language books and practice stay lazy and available offline')
+    : fail('Language books need an offline, on-demand script and stylesheet'));
   const chorus = assets.filter(f => /^chorus-.*\.(js|css)$/.test(f));
   checks.push(chorus.some(f => f.endsWith('.js')) && chorus.some(f => f.endsWith('.css'))
     && chorus.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/chorus-')
