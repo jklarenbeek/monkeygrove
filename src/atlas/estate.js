@@ -4,6 +4,7 @@ import { closeScreen } from '../screens/core.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
 import { home } from './terrain.js';
+import { tradeTotals } from '../town/freight.js';
 import { say as s, button as btn, choices, sheet, tip } from './paper.js';
 
 const label = id => id === 'home' ? s('Thuis', 'Home') : t('world.' + id);
@@ -86,6 +87,7 @@ export function estate(g, first, back) {
   const exit = () => returnTo(g, id, back);
   function show(message = '') {
     const b = readGrove(p.groveLand), plot = b.plots[id];
+    const freight = tradeTotals(p);
     const tabs = ['home', ...routes.filter(r => b.plots[r.id].flags).map(r => r.id)];
     const menu = tabs.map(key => btn('lot-' + key, label(key), key === id ? 'at-mint' : '')).join('');
     const root = sheet(s('Mijn tuin', 'My garden') + ' · 🍌' + p.bananas, `<div class="at-list at-tabs">${menu}</div>
@@ -100,6 +102,7 @@ export function estate(g, first, back) {
       <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
         <p>${s('Verkocht', 'Sales')} 🍌${b.sales} · ${s('Zaad', 'Seeds')} 🍌${b.costs}</p>
         <p>${s('Saldo uit de tuin', 'Garden balance')} 🍌${b.sales - b.costs} · ${s('Gedeeld', 'Shared')} 🎁${b.shared}</p>
+        ${freight ? `<p class="at-market-account">${s('Havenmarkt', 'Harbour market')} · ${s('Jij', 'You')} 🍌${freight.income} · ${s('Buren', 'Neighbours')} 🍌${freight.shared}</p>` : ''}
         <p>${s('Je bloemen groeien op het pad tussen de dorpen. Elke kamer geeft een gieter.', 'Your flowers grow on the path between villages. Each chamber gives a watering can.')}</p>
       </details>`, key => {
       const [action, value] = key.split('-'), i = Number(value);

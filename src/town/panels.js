@@ -1,8 +1,7 @@
 import { name, label, effect } from './names.js';
 export { name };
 import { say as s } from '../atlas/paper.js';
-import { getCreature } from '../models.js';
-import { voxelSvg } from '../voxelsvg.js';
+export { face } from './portrait.js';
 import { colours, kits, limit, tabs, neighbours, lot, survey } from './plan.js';
 import { postcard } from './bay.js';
 import { thumbnail } from './models.js';
@@ -12,8 +11,6 @@ export const icon = (id, value, title, attrs = '') =>
   btn(id, value, `aria-label="${title}" title="${title}" ${attrs}`);
 const pressed = yes => `aria-pressed="${yes}"`;
 export const bay = () => s('Bouwbaai', 'Build Bay');
-export const face = id => voxelSvg(getCreature(id).small, { turn: .23, tw: 22, th: 6, vh: 10, front: .97 })
-  .replace('mg-dev-voxel', 'bt-animal');
 
 export function wishes({ tiles, index, info: r }) {
   const wants = [

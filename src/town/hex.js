@@ -48,19 +48,23 @@ export function infill(board, i) {
   return border.map(side => side || 'g').join('');
 }
 
-// Measure from the village spring. A road crossing the water never turns
-// into a river link. Keep a shortest path to the furthest reachable tile.
-export function stream(board) {
+// Stay on one network, even on a bridge. First visits are shortest paths.
+// Only the two original road tiles are ineligible as a child's destination.
+export function route(board, edge) {
   const paths = [[9]], seen = new Set([9]);
   for (const path of paths) {
     const i = path.at(-1);
     around[i].forEach((j, k) => {
-      if (seen.has(j) || board[i][k] !== 'w' || board[j]?.[(k + 3) % 6] !== 'w') return;
+      if (seen.has(j) || board[i][k] !== edge || board[j]?.[(k + 3) % 6] !== edge) return;
       seen.add(j);
       paths.push([...path, j]);
     });
   }
-  return paths.at(-1);
+  return paths.findLast(path => !fixed[path.at(-1)]) || [9];
+}
+
+export function stream(board) {
+  return route(board, 'w');
 }
 
 function place(board, move) {

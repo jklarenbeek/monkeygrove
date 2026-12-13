@@ -42,26 +42,33 @@ function describe(edges) {
 const plus = '<circle r="13" fill="#fffabd" stroke="#fff" stroke-width="2"/><path d="M-6 0H6M0 -6V6" stroke="#0a615e" stroke-width="4" stroke-linecap="round"/>';
 const star = '<path fill="#fff493" stroke="#fff" d="M0 -15L4 -4L14 0L4 4L0 15L-4 4L-14 0L-4 -4Z"/>';
 
-export function ocean(a) {
+export function point(i) {
+  const { q, r } = hexes[i];
+  return [160 + 60*q + 30*r, 144 + 51.96*r];
+}
+
+export function ocean(a, freight = '') {
   const { board } = a.state;
   let shadows = '', cells = '', buttons = '', duck = '';
   const waves = Array.from({ length: 28 }, (_, j) =>
     `<path transform="translate(${(j*83+11)%300} ${(j*57+15)%275})" d="M0 0h8m3 0h4m-9 4h6"/>`).join('');
   const swimmer = a.state.swim ? a.state.river.at(-1) : 7;
   const shape = turn(patterns[a.id], a.rotation);
-  hexes.forEach(({ q, r }, i) => {
-    const x = 160 + 60*q + 30*r, y = 144 + 51.96*r;
+  hexes.forEach((_, i) => {
+    const [x,y] = point(i);
     const g = body => `<g transform="translate(${x} ${y})">${body}</g>`;
+    if (board[i]) {
+      shadows += g(slot('hx-earth', 6) + slot('hx-sand', 3));
+      const body = land(a, i);
+      cells += g(i === a.newest ? `<g class="hx-pop">${body}</g>` : body);
+    }
+    if (freight) return;
     if (a.state.lit && i === swimmer) duck = g(`<g transform="translate(12 13)">${scout}</g>`);
     const valid = fits(board, i, shape);
     const patch = !valid && infill(board, i);
     const near = around[i].some(j => board[j]);
     const cls = board[i] ? 'built' : valid ? 'fit' : patch ? 'patch' : near ? 'near' : 'far';
-    if (board[i]) {
-      shadows += g(slot('hx-earth', 6) + slot('hx-sand', 3));
-      const body = land(a, i);
-      cells += g(i === a.newest ? `<g class="hx-pop">${body}</g>` : body);
-    } else {
+    if (!board[i]) {
       shadows += g(slot('hx-' + cls));
       if (valid || patch) cells += g(`<g opacity=".58">${paint(patch || shape)}</g>` + (valid ? plus : star));
     }
@@ -71,6 +78,13 @@ export function ocean(a) {
     buttons += `<button type="button" class="hx-cell" data-slot="${cls}" id="hx-cell-${i}"
       style="left:${x/3.2}%;top:${y/2.94}%" aria-label="${action} · ${i+1} · ${info}"></button>`;
   });
+  if (freight) {
+    const coords = hexes.flatMap((_, i) => board[i] ? [point(i)] : []);
+    const bounds = k => [Math.min(...coords.map(p => p[k])), Math.max(...coords.map(p => p[k]))];
+    const [l,r] = bounds(0), [t,b] = bounds(1);
+    return `<svg aria-hidden="true" viewBox="${l-40} ${t-51} ${r-l+80} ${b-t+100}">
+      <g stroke="#ecffff69" stroke-width="2">${waves}</g>${shadows}${cells}${freight}</svg>`;
+  }
   return `<svg aria-hidden="true" viewBox="0 0 320 294">
     <g stroke="#ecffff69" stroke-width="2">${waves}</g>
     ${shadows}${cells}${duck || '<g transform="translate(42 46)">' + scout + '</g>'}</svg>${buttons}`;

@@ -1,3 +1,4 @@
+import { haul } from './haul.js';
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
 import { voxelMaterial } from '../voxel.js';
 import { makeCharacter } from '../entities.js';
@@ -37,7 +38,7 @@ function surface(place, board) {
   place.group.add(new Mesh(geo, voxelMaterial()));
 }
 
-function scenery(place, art, cell, tile, { lit, river, swim }) {
+function scenery(place, art, cell, tile, { lit, river, swim }, market) {
   const g = art.group(place.group);
   g.position.copy(place.worldPos(cell.x, cell.z));
   const body = art.batch(g);
@@ -47,10 +48,20 @@ function scenery(place, art, cell, tile, { lit, river, swim }) {
   };
   if (tile) model(tile, true, { b, top: (x,z,y,w,d,c) => b(x,z,y,w,d,.3,c) });
   else beacon(lit, b);
+  if (market) {
+    // A striped awning and a counter on the village's own chosen house.
+    b(9,49,1,42,10,9,'#b36327');
+    b(7,48,10,46,12,2,'#ffb638');
+    for (let j = 0; j < 5; j++) {
+      b(10 + j*8,51,12,7,8,6,j < 3 ? '#f74d45' : '#67e7ff');
+      b(5 + j*10,41,26,10,21,5,j%2 ? '#fff4d8' : '#fa5044');
+    }
+    for (const x of [8,49]) b(x,54,10,3,3,17,'#7c4835');
+  }
   body.finish();
   place.cellAt(cell.x, cell.z).walk = false;
   place.addGroundShadow(cell.x, cell.z, { radius: .96, opacity: .21 });
-  place.landmarks.set(cell.x + ',' + cell.z, { ...cell, kind: 'hex' });
+  place.landmarks.set(cell.x + ',' + cell.z, { ...cell, kind: 'hex', market });
   place.registerPickable(g, cell, { anchorY: tile ? .6 : 1.65, magnet: 14 });
   if (tile || !lit) return;
   const light = art.batch(g, true);
@@ -85,10 +96,11 @@ function scenery(place, art, cell, tile, { lit, river, swim }) {
   if (!reducedMotion()) place.addEntity({ update(dt) { if (!place.routine?.shelter) waddle(dt); } });
 }
 
-export function settleHexes(place, art, d) {
+export function settleHexes(place, art, d, profile) {
   if (!d.coast) return;
   const { board } = d.coast;
   surface(place, board);
+  haul(place, art, d, profile);
   const b = art.batch(place.group);
   const start = place.worldPos(57, 24);
   b.box(0xb87544, start.x - .72, -.14, start.z, 3.62, .13, 1.18);
@@ -97,7 +109,7 @@ export function settleHexes(place, art, d) {
     if (!sides) return;
     const cell = centre(i);
     const tile = landmark(d.tiles, board, i, d.coast.moves);
-    if (tile || i === 7) scenery(place, art, cell, tile, d.coast);
+    if (tile || i === 7) scenery(place, art, cell, tile, d.coast, i === 9);
     const p = place.worldPos(cell.x, cell.z);
     for (const [k, edge] of [...sides].entries()) {
       if (edge !== 'g') continue;

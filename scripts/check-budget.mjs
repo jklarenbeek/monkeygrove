@@ -93,7 +93,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // existing models. 20 KiB of extra offline space, same entry limit.
 // Lantern Coast adds a lazy editor and a shared 2D/3D terrain recipe.
 // Measured +19 KiB offline, including the two new files. No extra assets.
-const PRECACHE_BUDGET_KIB = 1660;      // binary KiB (÷1024), matches workbox's report
+// Harbour market adds offline route animation, traffic and trade in both
+// languages. Keep those in the map and coast chunks and the entry at 300.
+const PRECACHE_BUDGET_KIB = 1680;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

@@ -80,3 +80,68 @@ test('a paint change saved in Build Bay reaches the walk even without placing an
   assert.equal(g.place.district.tiles[5].paint, 3);
   assert.equal(g.player.setPlace.mock.calls.length, 1);
 });
+
+test('a trade cannot land in a sibling profile or carry over a touch', () => {
+  const g = open(), p = g.profile;
+  tap('cell-10', 'trade');
+  const button = document.getElementById('fr-load-0');
+  button.dispatchEvent(new PointerEvent('click', { bubbles: true, detail: 1, pointerType: 'touch' }));
+  assert(!p.freight);
+  button.click();
+  const packed = p.freight;
+  const other = createProfile('Second child');
+  document.getElementById('fr-load-0').click();
+  assert(get('reload'));
+  assert.equal(p.freight, packed);
+  assert(!other.freight);
+  assert.deepEqual(packed.stock, [0,0]);
+});
+
+test('a full store or stale save cannot clear the market load', () => {
+  const g = open(), p = g.profile;
+  tap('cell-10', 'trade');
+  document.getElementById('fr-load-0').click();
+  const before = p.freight;
+  const store = localStorage;
+  vi.stubGlobal('localStorage', { getItem: key => store.getItem(key), setItem() { throw Error('full'); } });
+  try { document.getElementById('fr-load-0').click(); } finally { vi.unstubAllGlobals(); }
+  assert.match(document.querySelector('.fr-note').textContent, /Save failed/);
+  assert.equal(p.freight, before);
+  localStorage.setItem('monkeygrove.save', '{}');
+  document.getElementById('fr-load-0').click();
+  assert(get('reload'));
+  assert.equal(p.freight, before);
+  assert.deepEqual(before.yards[0].crates, [2,0]);
+});
+
+test('calm mode skips travel animation and keeps a countable early trade and an older ratio story', () => {
+  const g = open(), p = g.profile;
+  settings().reduceMotion = true;
+  p.curriculum.groep = 2;
+  tap('cell-10', 'cell-11', 'trade');
+  const click = id => document.getElementById('fr-' + id).click();
+  click('load-0');
+  click('load-0');
+  assert(!document.querySelector('.fr-trip'));
+  click('friend-0');
+  assert(document.querySelector('.fr-count del'));
+  click('back');
+  p.curriculum.groep = 7;
+  click('friend-0');
+  assert.match(document.querySelector('.fr-bill').textContent, /5 berry baskets cost 10/);
+  assert.equal(document.querySelectorAll('.screen').length, 1);
+});
+
+test('opening the market after choosing another street never leaves the player over water', () => {
+  const g = open(), p = g.profile;
+  tap('cell-10', 'back');
+  g.place.district = district(p);
+  const updated = structuredClone(p.town);
+  updated.current = 1;
+  updated.districts.push(updated.districts[0].slice());
+  p.town = updated;
+  persistNow();
+  shore(g, closeScreen);
+  tap('trade', 'back', 'back');
+  assert.deepEqual(g.lastHubEntry, { x: 54, z: 24, type: 'landing' });
+});

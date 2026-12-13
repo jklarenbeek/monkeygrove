@@ -178,6 +178,6 @@ export function settleStreet(place, p, d) {
     if (tile && tile.id !== 'road') premises(place, art, d, tile, i);
   });
   keepsakes(place, art, p);
-  settleHexes(place, art, d);
+  settleHexes(place, art, d, p);
   commute(place, d);
 }

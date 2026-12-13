@@ -679,11 +679,14 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 1660 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 1680 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
-  The next 20 KiB covers hex land and its on-demand editor. The build
+  Hex land and its on-demand editor added 20 KiB. Harbour market
+  brought the measured offline total to about 1673 KiB. A further 20 KiB
+  allowance keeps its local economy, portraits and vehicles available
+  without a connection. They share the map and coast chunks. The build
   checks for the scripts and stylesheets of all three recent games in
   the service worker cache.
   First-load JS remains capped at 300 kB. The build
@@ -784,6 +787,32 @@ falls on an integer footstep. Custom floor cells use the existing pick
 mesh and four-way movement. A shared mesh draws terrain in one call.
 The same east bridge lets the explorer return after leaving the map.
 No migration changes street indices or the original island.
+
+### Harbour market
+
+The [trade rules](src/town/freight.js) take a snapshot of the active town,
+coast and market. From the central village, breadth-first searches follow
+matching edges of a single type. They select a shortest path to the
+most distant player-built stop on each network, breaking ties in clockwise
+search order. Road and water can cross without exchanging cargo. Production
+requires at least one player-built link. A connected garden or fountain
+adds one unit to its route up to four per trip. Working ice shops use
+the same customer and power survey as the street.
+
+An optional v1 `freight` book stores two load counts and a two-bit traffic
+flag per district, two shared stock counts, net earnings, neighbours'
+shares and the three daily order counts. Reading a legacy save writes
+nothing. Order counts refresh on a later local date. Packing, dispatch
+and settlement each verify the current profile references, routes, date
+and capacity. Dispatch credits the store synchronously. Settlement checks
+the maths again and writes stock, the receipt, spendable bananas and any
+garden water together. A failed write restores all original fields.
+The questions give practice without changing placement or mastery.
+
+[Map deliveries](src/town/port.js) and [3D traffic](src/town/haul.js)
+share vehicle shapes. The island rebuilds active routes from the current
+coast. No clock tick, scene change or animation callback can pay a player.
+Reduced motion keeps the vehicles parked and skips animated trips.
 
 ## Operatie Plons
 

@@ -104,6 +104,10 @@ function intro(g, i) {
   if (!info.connected.has(i)) return s('Mijn bezoekers komen via de weg vanaf de brug.', 'Visitors follow the road from the bridge.');
   if (!working(tiles, info, i) && info.used > info.power) return '⚡ ' + info.used + ' / ' + info.power + ' · ' +
     s('Zet Energie langs de weg.', 'Add Power by the road.');
+  if (id === 'garden') return s('Een extra aardbei per oogst aan de kust. Er passen er 4 in de kar.',
+    'One extra berry per harvest on the coast. The cart holds 4.');
+  if (id === 'fountain') return s('Een extra emmer per keer aan de kust. De boot kan er 4 mee.',
+    'One extra bucket at the coast. The boat carries up to 4.');
   if (id === 'shop') return s('IJsjes verkocht', 'Ice creams sold') + ' · ' + (info.sales.get(i) || 0) + '/2';
   const names = g.place.residents.flatMap((v, j) => v.away && v.stop?.i === i ? [partners[j]] : []);
   return effect(id, info) + (names.length ? ' ' + s('Op bezoek', 'Visiting') + ' · ' + names.join(', ') : '');
@@ -133,6 +137,7 @@ export function orders(g, { who, i, paid } = {}) {
     i == null ? name(d.index) : label(d.tiles[i].id);
   const body = who == null ? overview(g, i) : activities(g, d, who, paid);
   const root = sheet(title, `<div class="at-card">${body}</div>
+    ${btn('to-market', '🍓 ' + s('Handelen met de buren', 'Trade with neighbours'), 'at-mint')}
     ${btn('walk-back', s('Verder lopen', 'Keep walking'), 'at-link')}`, key => {
     if (!valid()) return closeScreen();
     if (key === 'next-bus' && d.info.route) {
@@ -150,6 +155,7 @@ export function orders(g, { who, i, paid } = {}) {
       closeScreen();
       return audio.sfx('swoosh');
     }
+    if (key === 'to-market') return g.atlas.openCoast(g, root, back, true);
     if (key === 'improve') return openTown(root, g, p, closeScreen);
     if (key === 'walk-back') return closeScreen();
     if (key === 'go-village' && who != null) return move(g, { x: villages[who].x + 1, z: 24 });

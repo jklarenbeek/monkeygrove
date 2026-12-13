@@ -85,11 +85,11 @@ export function welcome(p, done, edit = false) {
 const total = book => routes.reduce((sum, r) => sum + Number(!!book.plots[r.id].flags), 0);
 const islandName = r => t('world.' + r.id);
 
-export async function openCoast(g, root, back) {
+export async function openCoast(g, root, back, trade = false) {
   const p = g.profile, place = g.place;
   const { shore } = await import('../town/shore.js');
   if (g.profile !== p || p !== activeProfile() || g.mode !== 'hub' || place !== g.place) return;
-  if (root ? root.isConnected : !document.querySelector('#screens .screen')) shore(g, back);
+  if (root ? root.isConnected : !document.querySelector('#screens .screen')) shore(g, back, trade);
 }
 
 export function showMap(g) {
@@ -187,7 +187,7 @@ async function travel(g, r) {
 }
 
 function visit(g, mark) {
-  if (mark.kind === 'hex') return openCoast(g, null, closeScreen);
+  if (mark.kind === 'hex') return openCoast(g, null, closeScreen, !!mark.market);
   if (townPrompt(mark, g.place.district)) return orders(g, mark);
   const r = routes.find(item => item.id === mark.id);
   if (mark.kind === 'dock') return travel(g, r);
@@ -227,6 +227,7 @@ export function nearby(g) {
   for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
     const mark = g.place.landmarks?.get((x + dx) + ',' + (z + dz)) || guestAt(g.place, x + dx, z + dz);
     if (!mark || (mark.kind === 'plot' && mark.id !== 'home' && !g.profile.groveLand.plots[mark.id].flags)) continue;
+    if (mark.market) return { icon: '🍓', label: s('Havenmarkt', 'Harbour market'), run: () => visit(g, mark) };
     if (mark.kind === 'hex') return { icon: '🏝️', label: s('Lichtbaai', 'Lantern Coast'), run: () => visit(g, mark) };
     const prompt = townPrompt(mark, g.place.district);
     if (prompt) return { ...prompt, run: () => visit(g, mark) };

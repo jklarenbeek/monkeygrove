@@ -7,6 +7,7 @@ import { label, name } from './names.js';
 import { around, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, target, villageLots } from './hex.js';
 import { ocean, tray, tally, title } from './hex-paper.js';
 import './shore.css';
+import { showMarket, tradeAction } from './market.js';
 
 function draw(a, note = '') {
   const { root, state } = a;
@@ -43,8 +44,9 @@ function leave(a, visit) {
   const { g } = a;
   // A freshly painted district may have opened this coast directly from
   // the editor, before the editor had a chance to refresh the live island.
-  if (a.changed || (a.p.town && a.p.town !== g.place.district?.source)) {
-    const { x, z } = g.player.x < 55 ? g.player :
+  const landChanged = a.changed || (a.p.town && a.p.town !== g.place.district?.source);
+  if (landChanged || a.newRoute) {
+    const { x, z } = g.player.x < 55 || !landChanged ? g.player :
       a.state.moves.length || a.state.lit ? { x: centre(7).x, z: centre(7).z + 1 } : { x: 54, z: 24 };
     g.lastHubEntry = { x, z, type: 'landing' };
     g.hub.buildHub();
@@ -111,9 +113,31 @@ function act(a, id) {
     return a.root.querySelector('#hx-reload').focus();
   }
   if (p.town !== a.previous || p.coasts !== a.source) return a.back();
+  if (a.trading) return tradeAction(a, id, i => {
+    if (i == null && a.direct) return leave(a);
+    a.trading = a.direct = false;
+    a.root.innerHTML = editor(a.index);
+    if (i == null) {
+      draw(a);
+      return a.root.querySelector('#hx-trade').focus({ preventScroll: true });
+    }
+    // Point out the matching exit. Only the child's next tap lays land.
+    const dest = i ? 5 : 10;
+    a.id = i;
+    a.rotation = 0;
+    hint(a, dest);
+    const cell = a.root.querySelector('#hx-cell-' + dest);
+    cell.classList.add('hx-aim');
+    cell.focus({ preventScroll: true });
+    a.root.querySelector('.hx-hint').textContent = s('Tik op de ring en dan op Handel.', 'Tap the ring, then Trade.');
+  });
   const n = Number(id.split('-')[2]);
   a.newest = null;
   a.gift = false;
+  if (id === 'hx-trade') {
+    a.trading = true;
+    return showMarket(a);
+  }
   if (id === 'hx-back') return leave(a);
   if (id === 'hx-walk') return leave(a, state.lit && state.swim ? state.river.at(-1) : 7);
   if (id === 'hx-undo') return change(a, null);
@@ -144,12 +168,11 @@ function act(a, id) {
   draw(a);
 }
 
-export function shore(g, back) {
-  const p = g.profile, town = readTown(p.town), index = town.current;
-  g.player.stop();
-  const root = g.builder = render(`<section class="hx-land">
+function editor(index) {
+  return `<section class="hx-land">
     <header><button id="hx-back" aria-label="${s('Terug', 'Back')}">‹</button>
     <div><h2>${s('Lichtbaai', 'Lantern Coast')}</h2><small>${name(index)}</small></div>
+    <button id="hx-trade">${s('Handel', 'Trade')}</button>
     <button id="hx-help" aria-label="${s('Help mij', 'Help me')}">?</button></header>
     <div class="hx-sea"></div></section>
     <section class="hx-shelf">
@@ -158,11 +181,19 @@ export function shore(g, back) {
       <div class="hx-tools"><button id="hx-undo" aria-label="${s('Stap terug', 'Undo')}">↶</button>
       <button id="hx-turn">↻ ${s('Draai', 'Turn')}</button>
       <button id="hx-walk">${s('Wandel', 'Walk')} ›</button></div>
-    </section>`, 'hx-screen');
+    </section>`;
+}
+
+export function shore(g, back, trade = false) {
+  const p = g.profile, town = readTown(p.town), index = town.current;
+  g.player.stop();
+  const root = g.builder = render(trade ? '' : editor(index), 'hx-screen');
   const homes = villageLots(town.districts[index]);
   const a = { root, p, g, back, index, homes, home: homes[0], state: chartFor(p, index), tiles: town.districts[index],
     source: p.coasts, previous: p.town, id: 0, rotation: 0 };
-  draw(a);
+  a.direct = a.trading = trade;
+  if (trade) showMarket(a);
+  else draw(a);
   let touched = false;
   root.onpointerdown = () => { touched = true; };
   root.onpointercancel = () => { touched = false; };

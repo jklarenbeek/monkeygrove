@@ -38,6 +38,9 @@ completed chambers. The first one opens a garden plot on that island.
 - **Lantern Coast** (**Kaart → Lichtbaai**) lets you grow a hexagonal
   island beside your street. Match the edges to light the beacon, then
   walk across the bridge to visit the ducklings.
+- **Harbour market** (**Kaart → Lichtbaai → Handel**) lets you pick
+  strawberries, pump spring water and deliver them along your own roads
+  and rivers. Sell with a neighbour and spend the bananas anywhere.
 - **Dress up** (**Kaart → Aankleden**) opens a 3D mirror. Tap a style
   or mix clothes, headwear, glasses and wings on any animal. Swipe to
   turn, tap to twirl or use the arrows. The dice only pick free or owned
@@ -195,6 +198,30 @@ You can add 16 pieces here and start a different coast in every district.
 5. Tap a built tile to go there or choose **Wandel**. The wooden bridge
    on the east side of town goes to the same place. Tap the lighthouse or
    a coastal building to reopen your coast.
+
+### Havenmarkt · Harbour market
+
+Choose **Handel** in Lichtbaai, visit the striped counter in the middle
+of the coast or follow the trade button when you meet a neighbour.
+
+1. Choose **Bouw weg** or **Bouw rivier**. Tap the ring to place the
+   matching tile. Go back to **Handel**. Both routes start at the village.
+   Your first new link carries two units. Longer routes carry up to four.
+   A garden or fountain connected to Bouwbaai's street adds one strawberry
+   or bucket to a small load, up to that same limit.
+2. **Pluk aardbeien** fills the cart. **Pomp water** fills the boat.
+   Tap again to deliver. Each district keeps its own packed cargo.
+   The shared market holds eight of each item. A shorter route can take
+   part of a load. The rest waits for the next trip.
+3. Pick a neighbour. **Tuk** wants berries for the walkers. **Pip**
+   needs water and also gives you a watering can for **Mijn tuin**.
+   **Olli** mixes both into lemonade. Supply a working ice shop with a
+   powered ice plant and customers to make higher-priced ice lollies.
+4. Work out how much you keep after the neighbour's share. A wrong
+   answer keeps your stock safe. The bananas go straight into your
+   regular purse. Each friend takes two orders per local day across
+   all districts. Leftovers keep overnight. Check **Mijn tuin → Mijn kasboek**
+   for your earnings and the neighbours’ shares alongside your garden totals.
 
 ## Operatie Plons · Groep 8
 
@@ -724,6 +751,11 @@ Run `npm run test:hex -- --offline` for edge matching, design selection,
 the rescue, a swim, a reload and undo. `node scripts/hex-world.mjs` checks
 the actual crossing, taps on the floor and lighthouse, both languages and
 larger text. The installed journey also accepts `--file` and `--pages`.
+
+Run `npm run test:freight -- --offline` to build both routes from scratch,
+reload a packed cart, trade with all three neighbours and use the proceeds
+and watering can in the garden. It also accepts `--file` and `--pages`.
+The coast world check measures vehicle movement on both paths.
 
 Run `npm run test:villages -- --layout` for the bilingual layout audit.
 After the build and pilot copy, `npm run test:villages -- --offline`

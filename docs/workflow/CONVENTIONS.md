@@ -59,6 +59,7 @@ suites sequentially when they share ports or output directories.
 | Arrival, audio, garden, styles, challenges or islands | `npm run test:atlas -- --offline`, `node scripts/atlas-crossing.mjs --offline` and `node scripts/atlas-layout.mjs` |
 | Bouwbaai, building plans or bridges | `npm run test:town -- --offline`, `npm run test:life -- --offline`, `node scripts/life-world.mjs` and the atlas checks above. Rehearse a returning explorer with a saved street. Include `town life` in public phone replays. |
 | Lichtbaai, hex terrain or custom floors | `npm run test:hex -- --offline`, `node scripts/hex-world.mjs` and the Bouwbaai checks above. Check a saved coast after undo and reload. Include `hex` in public phone replays. |
+| Havenmarkt, cargo, trade or shared proceeds | `npm run test:freight -- --offline` and the Lichtbaai checks. Check stored loads across an upgrade and verify spending in the garden. Include `freight` in public phone replays. |
 | Operatie Plons, its grade gate or class album | `npm run test:splash -- --offline` and the map checks above. Include `splash` in the public phone replays. |
 | Wardrobe, shop cosmetics or favourite outfits | `npm run test:dress -- --offline` plus the map checks above. Try owned, affordable and unaffordable combinations. |
 | Touch movement or camera | `npm run test:joystick -- --offline`, including turns while holding the stick |

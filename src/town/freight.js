@@ -1,0 +1,129 @@
+import { readGrove } from '../atlas/grove.js';
+import { todayString } from '../state.js';
+import { readTown, survey, limit, area } from './plan.js';
+import { chartFor, route } from './hex.js';
+
+export const capacity = 8;
+export const daily = 2;
+const bounded = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
+const pair = (a, max) => Array.isArray(a) && a.length === 2 && bounded(a[0], max) && bounded(a[1], max);
+const validDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) &&
+  Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+
+// Crates wait in the district that grew them. The market store, cash book
+// and today's demand follow the player, even on the bus to another district.
+function readBook(raw, day) {
+  if (raw === undefined) {
+    return { v: 1, day, deals: [0,0,0], stock: [0,0], yards: [], income: 0, shared: 0 };
+  }
+  if (raw?.v !== 1 || !validDay(raw.day) || !pair(raw.stock, capacity) ||
+      !Array.isArray(raw.deals) || raw.deals.length !== 3 || ![...raw.deals].every(n => bounded(n, daily)) ||
+      !bounded(raw.income, Number.MAX_SAFE_INTEGER) || !bounded(raw.shared, Number.MAX_SAFE_INTEGER) ||
+      !Array.isArray(raw.yards) || raw.yards.length > limit) return null;
+  const yards = [];
+  for (const yard of raw.yards) {
+    if (!pair(yard?.crates, 4) || !bounded(yard.sent, 3)) return null;
+    yards.push({ crates: [...yard.crates], sent: yard.sent });
+  }
+  // Turning back the clock cannot refill orders.
+  const fresh = day > raw.day;
+  return { v: 1, day: fresh ? day : raw.day, deals: fresh ? [0,0,0] : [...raw.deals],
+    stock: [...raw.stock], yards, income: raw.income, shared: raw.shared };
+}
+
+// The garden account shows these separately from seed costs and crop sales.
+export function tradeTotals(p) {
+  if (!p.freight) return;
+  const book = readBook(p.freight, todayString());
+  if (book?.shared) return { income: book.income, shared: book.shared };
+}
+
+// Traffic is decorative. Recompute the route against the current coast after
+// every rebuild. An old trip cannot put a boat on grass or pay twice.
+export function traffic(p, index, board) {
+  const sent = p.freight?.v === 1 && p.freight.yards?.[index]?.sent;
+  if (!bounded(sent, 3)) return [];
+  return ['r', 'w'].flatMap((edge, i) => {
+    if (!(sent & (1 << i))) return [];
+    const path = route(board, edge);
+    return path.length > 1 ? [{ path, boat: !!i }] : [];
+  });
+}
+
+function order(book, who, ice) {
+  const sold = book.deals[who];
+  const count = 2 + (Number(book.day.slice(-2)) + sold + who) % 2;
+  const frozen = who === 2 && ice;
+  const need = [who === 1 ? 0 : count, who === 0 ? 0 : count];
+  const unit = who === 2 ? frozen ? 4 : 3 : 2;
+  const total = count * unit;
+  // A banana goes to the stallholder. Pip also returns a can for the garden.
+  const share = 1;
+  return { count, need, unit, total, share, net: total - share, frozen, sold,
+    open: sold < daily, ready: sold < daily && need.every((n, i) => book.stock[i] >= n) };
+}
+
+export function market(p, day = todayString()) {
+  const book = readBook(p.freight, day);
+  if (!book) return null;
+  const town = readTown(p.town), index = town.current;
+  const built = Array.isArray(p.town?.districts?.[index]) && p.town.districts[index].length === area;
+  const { board, river } = chartFor(p, index);
+  const tiles = town.districts[index], info = survey(tiles, index);
+  const ice = built && info.visitors > 0;
+  const connected = new Set(Array.from(info.connected, j => tiles[j].id));
+  while (book.yards.length <= index) book.yards.push({ crates: [0,0], sent: 0 });
+  const yard = book.yards[index];
+  const lines = [route(board, 'r'), river].map((path, i) => {
+    const load = yard.crates[i];
+    const space = capacity - book.stock[i];
+    const bonus = built && connected.has(i ? 'fountain' : 'garden');
+    const size = built && path.length > 1 ? Math.min(4, path.length + Number(bonus), space) : 0;
+    return { path, load, bonus: bonus && size > path.length, pick: load ? 0 : size, ship: Math.min(load, size) };
+  });
+  const offers = book.deals.map((_, who) => order(book, who, ice));
+  return { p, day, source: p.freight, town: p.town, coasts: p.coasts, index, lines, offers, book };
+}
+
+// Use references as revision tokens. Never trust a displayed price, load,
+// destination or balance. A failed write restores all original references.
+export function exchange(p, shown, action, id, answer, save, day = todayString()) {
+  if (!p || shown?.p !== p || shown.source !== p.freight || shown.town !== p.town ||
+      shown.coasts !== p.coasts || shown.day !== day || !bounded(id, 2)) return false;
+  const quote = market(p, day);
+  if (!quote || quote.index !== shown.index) return false;
+  const { book, lines, offers, index } = quote;
+  const yard = book.yards[index], line = lines[id];
+  const before = { ...p };
+  if (action === 'pick' && line?.pick) {
+    yard.crates[id] = line.pick;
+  } else if (action === 'ship' && line?.ship) {
+    yard.crates[id] -= line.ship;
+    yard.sent |= 1 << id;
+    book.stock[id] += line.ship;
+  } else if (action === 'sell') {
+    const { need, net, ready, share } = offers[id];
+    if (!ready || answer !== net || !bounded(p.bananas, Number.MAX_SAFE_INTEGER - net) ||
+        !Number.isSafeInteger(book.income + net) || !Number.isSafeInteger(book.shared + share)) return false;
+    if (id === 1) {
+      const garden = readGrove(p.groveLand);
+      if (garden.water >= 1e8) return false;
+      garden.water++;
+      p.groveLand = garden;
+    }
+    book.deals[id]++;
+    book.income += net;
+    book.shared += share;
+    book.stock = book.stock.map((n, i) => n - need[i]);
+    p.bananas += net;
+  } else return false;
+  p.freight = book;
+  try {
+    if (save()) return true;
+  } catch { /* Restore the whole transaction below. */ }
+  for (const key of ['freight', 'groveLand', 'bananas']) {
+    if (Object.hasOwn(before, key)) p[key] = before[key];
+    else delete p[key];
+  }
+  return false;
+}
