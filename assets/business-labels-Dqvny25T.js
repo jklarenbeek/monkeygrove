@@ -1,0 +1,1 @@
+import{J as i,b_ as s,bT as o,h as r}from"./index-DEETNFu4.js";function b(e){const t=(Number(e||0)/100).toFixed(2);return`€${(i().lang||"en").startsWith("en")?t:t.replace(".",",")}`}function a(e){if(!e)return null;const t=o("NL_PO").objectives.find(n=>n.id===e);return t?.titleKey?r(t.titleKey):null}function c(e){return a(s[e]?.objectiveId)}export{c as b,b as m};

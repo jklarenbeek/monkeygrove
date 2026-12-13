@@ -1,7 +1,0 @@
-import{s as e}from"./paper-BKDGUu7i.js";import{bH as h,bI as f,bJ as l,bK as o,bL as i}from"./index-D6gLkuEY.js";import{S as g}from"./items-CBCh7cOT.js";function E(a){const{courses:n}=h(a);return f.filter(s=>n[s.id]?.log.length).map(s=>$(s,n[s.id])).join("")}function $(a,{skills:n,books:s,log:c}){const p=a===l?e("Duits · Beieren","German · Bavaria"):a===o?e("Nederlands","Dutch"):a===i?e("Amerikaans Engels · Massachusetts","US English · Massachusetts"):e("Engels · Nieuw-Zeeland","New Zealand English"),u=a===o?e("Laatste oefengroep","Last practice group"):a===l||a===i?e("Laatste oefenklas","Last practice grade"):e("Laatste oefenjaar","Last practice year"),d=s.filter(t=>t.last).length,m=Object.entries(n).filter(([,t])=>t.n).map(([t,r])=>`<p><b>${e(...g[t])}</b> · ${r.solo} ${e("zelfstandig","independent")} · ${r.n-r.solo} ${e("met hulp","assisted")}</p>`);return`<section class="card family-summary" data-course="${a.id}">
-    <h3>${p} · ${d}/3 ${e("verhalen","stories")}</h3>
-    <p>${u} ${c.at(-1).grade}</p>
-    <details><summary class="btn soft">${e("Taal per vaardigheid","Language by skill")}</summary>
-    ${m.join("")}
-    <p>${e("Elk afgerond raadsel telt één keer. Een hint of herkansing telt als hulp. Deze oefengegevens geven geen schooladvies.","Each completed puzzle counts once. Hints and retries count as help. These are practice results only.")}</p>
-    </details></section>`}export{E as languageReport};
