@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findChrome } from '../scripts/test-browser.mjs';
+import { languages } from '../src/locales.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const folder = join(root, 'docs/workflow');
@@ -12,10 +13,12 @@ const { scripts } = JSON.parse(read(join(root, 'package.json')));
 const pages = readdirSync(folder, { recursive: true })
   .filter(name => name.endsWith('.md')).map(name => join(folder, name));
 const index = read(join(folder, 'README.md'));
-const guides = [...pages, join(root, 'docs/ROADMAP.md')];
+const development = join(root, 'DEVELOPMENT.md');
+const guides = [...pages, development, join(root, 'docs/ROADMAP.md')];
+const editions = Object.keys(languages).map(locale => 'README.' + locale + '.md');
 
 function checkLink(file, link) {
-  if (/^https?:\/\//.test(link)) return;
+  if (/^(?:https?:\/\/|mailto:)/.test(link)) return;
   const [path, anchor] = link.split('#');
   const target = path ? resolve(dirname(file), path) : file;
   const context = relative(root, file) + ' links to ' + link;
@@ -29,13 +32,31 @@ function checkLink(file, link) {
   assert(headings.includes(anchor), context);
 }
 
-test('the game guide leads to the workflow and every playbook is reachable', () => {
-  assert(read(join(root, 'README.md')).includes('](docs/workflow/README.md)'));
+test('every language has an illustrated player guide linked from the English introduction', () => {
+  const intro = read(join(root, 'README.md')).split('\n## ')[0];
+  for (const edition of editions) assert(intro.includes('](' + edition + ')'), edition);
+  for (const name of ['README.md', ...editions]) {
+    const file = join(root, name);
+    const body = read(file);
+    assert(body.includes('](https://jklarenbeek.github.io/monkeygrove/)'), name);
+    assert(body.includes('](DEVELOPMENT.md)'), name);
+    assert(!/\bnpm (run|test|ci|install)\b/.test(body), name);
+    const images = [...body.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)];
+    assert(images.length >= 2, name);
+    for (const [, alt, path] of images) {
+      assert(alt.trim() && path.startsWith('docs/images/'), name + ' image ' + path);
+    }
+  }
+});
+
+test('player guides lead through development to the workflow and every playbook is reachable', () => {
+  assert(read(development).includes('](docs/workflow/README.md)'));
   for (const file of pages) {
     const name = relative(folder, file).replaceAll('\\', '/');
     if (name !== 'README.md') assert(index.includes('](' + name + ')'), name);
   }
-  for (const file of guides) {
+  const playerGuides = ['README.md', ...editions, 'docs/island-guide.md'].map(name => join(root, name));
+  for (const file of [...guides, ...playerGuides]) {
     for (const [, link] of read(file).matchAll(/\]\(([^)\s]+)\)/g)) checkLink(file, link);
   }
 });

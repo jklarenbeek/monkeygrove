@@ -1,6 +1,6 @@
 # De achtste tik · Nederlands voor groep 6, 7 en 8
 
-**Voor ouders en leerkrachten** · [Speluitleg](../README.md) · [De zeven lichten](upper-primary.md) · [Verhaalsommen](verhaalsommen.md)
+**Voor ouders en leerkrachten** · [Speluitleg](../README.nl.md) · [De zeven lichten](upper-primary.md) · [Verhaalsommen](verhaalsommen.md)
 
 Kies op het beginscherm Nederlands en open **Kaart → Taalavonturen**. De Engelse spelstand heeft aparte cursussen voor [Nieuw-Zeeland](english.md) en [Massachusetts in de VS](american-english.md). Bij terugschakelen kun je gewoon verder met je Nederlandse boeken. Kies bovenaan de groep voor nieuwe boeken en losse oefenvragen. Een open boek onthoudt de groep waarin het is begonnen. Je kunt tussendoor overstappen naar een ander boek. Wie via Kiki speelt, vindt de bibliotheek onderaan **De zevende stem**.
 

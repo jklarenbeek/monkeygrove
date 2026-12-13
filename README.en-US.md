@@ -1,0 +1,47 @@
+# Monkey Grove
+
+[English](README.md) · [English (UK)](README.en-GB.md) · **English (US)** · [English (NZ)](README.en-NZ.md) · [Dutch](README.nl.md) · [German](README.de.md) · [Russian](README.ru.md) · [Spanish](README.es.md) · [Portuguese](README.pt.md) · [French](README.fr.md)
+
+**[Play Monkey Grove](https://jklarenbeek.github.io/monkeygrove/)** · [Island guide](docs/island-guide.md)
+
+*A 3D island adventure where children practice math, reading, spelling and music.*
+
+The Crab King stole the island’s numbers. Help two ducklings balance their ferry, light the harbor and follow a trail of clues through three books. On the way you can grow a garden, run a pizzeria and write a tune that opens a secret path.
+
+**Can you level the ferry in one move?** Four coconuts are on the left and two are on the right. Tap the smaller pile to move one across. Now each duckling has three.
+
+| Share | Explore | Multiply |
+| :---: | :---: | :---: |
+| ![The ferry tips toward the duckling carrying four coconuts. The other has two.](docs/images/ferry-en.png) | ![The map shows four bridges and buttons for the books, garden and villages.](docs/images/map-en.png) | ![Three rows of four glowing lanterns make twelve lights.](docs/images/lanterns-en.png) |
+
+## Your first trip
+
+1. **Choose a language.** The game starts in your browser’s language. Tap the flag to change it, then choose **Play**.
+2. **Pick a starting point.** Skip both the grade and age questions to board the ferry. Answer either one to start on the island.
+3. **Open the map.** Choose an island and cross its bridge. Finish a puzzle room to raise a flag and open a garden plot. At **Map → More on the island → Lantern festival**, can you arrange twelve lights another way?
+
+Tap a tile to walk or use the joystick, arrow keys or **WASD**. Tap an object or press **Space** to interact. The light bulb or **E** gives a hint. You can still finish the puzzle and earn the reward.
+
+## Three books, one mystery
+
+Open 📖 on the title screen or choose **Map → English adventures**. In *The Eighth Tick*, a name escapes, a sea turns up in the attic and a shadow leaves for tomorrow. Read closely, fix a spelling mistake or pick the sentence that fits the clue.
+
+![The Wood Without Names, The Sea in the Attic and The Thirteenth Chime. The second book has a secret path.](docs/images/books-en-US.png)
+
+Each ending sends a visitor into the other two books. Try a different ending and look for a new path. Your bookmark keeps your page and reading level.
+
+## For families
+
+Choose **English · USA** for American spelling. New players start with the Massachusetts math curriculum, from pre-K through Grade 6.
+
+- **Math.** The game adapts practice across 31 skills, from counting to fractions and percentages. Choose one of nine school programs under **Map → More on the island → Group and age → Math curriculum**. Changing the screen language later keeps that choice.
+- **Reading.** The [Massachusetts reading course](docs/american-english.md) covers Grades 4–8. UK and New Zealand English share [a separate reading course](docs/english.md).
+- **Progress.** Open **For parents** to see which puzzles your child solved independently and where a hint helped. Mimi’s optional check suggests what to practice next. It does not give a school grade.
+
+## Privacy
+
+Play for free, without ads or an account. Each player’s progress stays in this browser on this device. Clearing site data removes it. Let the game load fully once before playing offline.
+
+Made by Johannes Klarenbeek for his daughter and for every child who thinks math is out of reach.
+
+[License](LICENSE) · [Development guide](DEVELOPMENT.md)

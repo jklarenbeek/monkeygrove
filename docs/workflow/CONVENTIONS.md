@@ -41,7 +41,7 @@ even when the suite exits successfully.
 
 Without `--require-browser` the standalone browser smoke, memory and
 baseline scripts may skip successfully. A skip leaves that check open.
-Use [browser setup](../../README.md#end-to-end-browser-tests) when needed.
+Use [browser setup](../../DEVELOPMENT.md#end-to-end-browser-tests) when needed.
 Run `git diff --check` and review new files as well as tracked and staged
 changes. A passing command cannot prove an unmeasured learning outcome.
 

@@ -999,7 +999,7 @@ Playwright's launcher at a **system** Chrome/Chromium via `executablePath`, reso
 with a software GL backend (`--use-angle=swiftshader`, `--no-sandbox`) so it needs no GPU.
 Standalone runs may skip with exit 0 if no browser is found. The change gate
 passes `--require-browser` to make that condition an error. On Fedora-family
-hosts use system Chromium or the [distrobox fallback](README.md#fedora--rhel-family-hosts-incl-nobara).
+hosts use system Chromium or the [Distrobox fallback](DEVELOPMENT.md#ubuntu-container-fallback-with-distrobox).
 
 ## Linting
 `npm run lint` runs ESLint (flat config in `eslint.config.js`), kept intentionally

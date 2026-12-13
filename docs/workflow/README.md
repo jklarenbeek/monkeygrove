@@ -22,7 +22,7 @@ can work without the chat history.
 Use the repository root, a current Node 24 installation, npm and a system
 Chrome or Chromium. Run `npm ci` in a fresh checkout. For a nonstandard
 browser location, set `MG_CHROME` to the executable. See the
-[local setup and browser notes](../../README.md#run-locally).
+[local setup and browser notes](../../DEVELOPMENT.md#run-locally).
 
 ```sh
 git status --short
