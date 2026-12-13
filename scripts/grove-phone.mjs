@@ -148,6 +148,8 @@ async function matrix(page, shot, size, tap) {
   await page.locator('#switch-explorer').tap();
   await shot('picker', 400);
   await page.locator('#tile-new').tap();
+  await tap('#group-skip');
+  await tap('#age-skip');
   await page.locator('[data-load]').first().waitFor();
   await shot('english-large', 950);
   const old = await page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')));
@@ -305,7 +307,8 @@ async function checkWorkshop(page) {
 }
 
 async function workshopComfort({ page, shot, size, tap }) {
-  for (const lang of ['en', 'nl']) {
+  // The returning explorer gets a fresh arrangement after completing 3 × 4.
+  for (const [lang, rows] of [['en', 3], ['nl', 2]]) {
     await page.evaluate(async (locale) => {
       const { setLang } = await import('./src/i18n.js');
       setLang(locale);
@@ -313,15 +316,16 @@ async function workshopComfort({ page, shot, size, tap }) {
     await tap('#btn-workshop');
     await page.locator('#fest-help').waitFor();
     await page.keyboard.press('e');
-    assert(await page.locator('#fest-addLight').evaluate((el) => el.classList.contains('suggested')));
+    assert.equal(await page.locator('.suggested').getAttribute('id'), rows === 3 ? 'fest-addLight' : 'fest-removeRow');
     for (const [w, h] of [[320, 568], [360, 640], [390, 844], [568, 320], [640, 360], [1280, 800]]) {
       await size(w, h);
       await checkWorkshop(page);
       if (w === 320 || w === 568) await shot(`festival-${lang}-${w}`);
     }
+    if (rows === 2) await page.locator('#fest-removeRow').press('Enter');
     await page.locator('#fest-addLight').focus();
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Space');
+    for (let each = 2; each < 12 / rows; each++) await page.keyboard.press(each % 2 ? 'Space' : 'Enter');
+    assert.equal(await page.locator('#fest-fact').textContent(), `${rows} × ${12 / rows} = 12`);
     await page.locator('#fest-share').waitFor();
     await size(320, 568);
     await checkWorkshop(page);

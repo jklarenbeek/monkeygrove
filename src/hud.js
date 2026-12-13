@@ -58,10 +58,17 @@ export function formatEquation(eq) {
   return html;
 }
 
+export function setInstruction(text) {
+  const cue = $('banner-instruction');
+  if (cue.textContent === text) return;
+  cue.textContent = text;
+  if ($('hud').dataset.task === 'share') announce(text);
+}
+
 export function setBanner(instruction, equation) {
   const b = $('banner');
   b.classList.remove('hidden', 'solved');
-  $('banner-instruction').textContent = instruction || '';
+  setInstruction(instruction || '');
   $('banner-equation').innerHTML = formatEquation(equation || '');
 }
 
@@ -334,10 +341,5 @@ export function setVerbPanel(data) {
       <div>${nums}
         <div class="sub">${t(subKey)}</div>
       </div>`;
-  } else if (data.kind === 'share') {
-    const subKey = data.remainder > 0 ? 'verb.share_remainder_sub' : 'verb.share_sub';
-    p.innerHTML = `
-      <div>🥥 ${data.pile} &nbsp;→&nbsp; 🧺 ${data.counts.join(' · ')}</div>
-      <div class="sub">${t(subKey, { remainder: data.remainder })}</div>`;
   }
 }

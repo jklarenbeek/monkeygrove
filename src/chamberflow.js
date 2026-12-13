@@ -350,13 +350,14 @@ export class ChamberFlow {
     });
     g.verb.begin();
     const vars = this.promptVars(problem);
-    hud.setBanner(t(problem.prompt.key, vars), problem.equation);
     hud.setTask(problem.kind);
+    hud.setBanner(t(problem.prompt.key, vars), problem.equation);
     g.touchBoard?.destroy();
     g.touchBoard = new TouchBoard(g);
     if (g.helper && problem.kind !== g.helpKind) {
       g.helpKind = problem.kind;
-      this.helperSay(t('helper.' + problem.kind).split('|'));
+      const key = g.verb.shares?.remainder ? 'helper.share_remainder' : 'helper.' + problem.kind;
+      this.helperSay(t(key).split('|'));
     }
     g.world.resize();
     if (problem.scaffold === 0) g.verb.showModel();
@@ -415,7 +416,7 @@ export class ChamberFlow {
     g.pauseUntil = performance.now() + 110;
     audio.sfx('correct');
     audio.comboTone(g.combo);
-    hud.solveBanner(g.problem.equation.replace(/[?⬚]/, String(g.problem.answer)));
+    hud.solveBanner(g.verb.solvedEquation?.() ?? g.problem.equation.replace(/[?⬚]/, String(g.problem.answer)));
     hud.setCombo(g.combo);
     g.pet?.celebrate();
     // "local glow" beat: a short theme wash on the model (altar/player), a
@@ -501,8 +502,8 @@ export class ChamberFlow {
     audio.sfx('boop');
     hud.wiggleBanner();
     const vars = this.promptVars(g.problem);
-    if (info.tag === 'unfair_share') {
-      this.helperSay([t('ex.unfair_share'), t('cue.take')]);
+    if (g.verb?.shares) {
+      this.helperSay(g.verb.guide().hint);
     } else if (info.arrayInfo) {
       const a = info.arrayInfo;
       const key = a.tag === 'shape' ? 'ex.array_shape' : 'ex.array_count';
@@ -616,7 +617,7 @@ export class ChamberFlow {
 
   useHint() {
     const g = this.game;
-    if (!g.verb || !g.problem) return;
+    if (!g.verb || g.verb.done || !g.problem) return;
     g.usedHint = true;
     g.lastHint = g.problem.kind;
     g.verb.hintShown = true;
@@ -642,9 +643,9 @@ export class ChamberFlow {
       return;
     }
     if (g.verb.shares) {
-      const b = g.verb.shares;
-      g.lastHint = b.even ? 'share_more' : 'compare';
-      this.helperSay(b.even ? t('ex.share_more') : [t('ex.unfair_share'), t('cue.take')]);
+      const guide = g.verb.guide();
+      g.lastHint = guide.id;
+      this.helperSay(guide.hint);
       g.verb.showModel();
       return;
     }

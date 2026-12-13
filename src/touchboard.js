@@ -89,7 +89,9 @@ export class TouchBoard {
     const points = [];
     const h = window.innerHeight, w = window.innerWidth;
     const mobile = w <= 760 || h <= 480;
-    const top = mobile ? document.getElementById('top-stack').getBoundingClientRect().bottom + 31 : 112;
+    // A wrapped sharing instruction can also extend into the board on a tablet.
+    const header = mobile ? 'top-stack' : 'banner';
+    const top = mobile || g.verb.shares ? document.getElementById(header).getBoundingClientRect().bottom + 31 : 112;
     const floor = mobile ? h - 102 : h - 148;
     for (const [i, { cell, text, label, undo }] of items.entries()) {
       if (!buttons[i]) {

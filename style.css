@@ -1092,8 +1092,7 @@ html.reduce-motion #scene-transition .scene-transition-core {
 #hud[data-task="share"] :is(#joystick,#hud-bottom-left,#chip-streak),
 #hud[data-task]:not([data-task="hub"]) :is(#chip-egg,#chip-streak),
 #top-stack:has(#bubble:not(.hidden),#model-panel:not(.hidden)) :is(#banner-instruction,#verb-panel),
-#top-stack:has(#model-panel:not(.hidden)) #banner,
-#hud[data-task="share"] ~ #top-stack #verb-panel { display:none; }
+#top-stack:has(#model-panel:not(.hidden)) #banner { display:none; }
 #bubble-next, .cue-button {
   position:static; flex:none; min-height:48px; min-width:52px; padding:6px 10px;
   font:inherit; font-size:calc(15px * var(--text-scale)); font-weight:900; animation:none;

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 import { Shares } from '../math/sharing.js';
 import { tween, ease } from '../anim.js';
 import { audio } from '../audio.js';
@@ -6,7 +7,7 @@ import { PROPS } from '../models.js';
 import { VerbBase } from './VerbBase.js';
 import { fxShareDeal } from './verbfx.js';
 
-// ---------- SHARE: deal coconuts into baskets, pocket the remainder ----------
+// Whole coconuts are dealt in rounds. The remainder stays on the stump.
 
 export class ShareVerb extends VerbBase {
   begin() {
@@ -44,17 +45,43 @@ export class ShareVerb extends VerbBase {
       place.registerPickable(label, b, { magnet: 0 });
       return { x: b.x, z: b.z, count: 0, mesh, label, order: [] };
     });
-    hud.setAction('✅');
-    hud.setVerbPanel(this._panel());
+    hud.setAction('✅', { label: t('cue.check_share') });
   }
 
-  _panel() {
-    return {
-      kind: 'share',
-      pile: this.shares.pile,
-      remainder: this.ctx.problem.model.params.remainder,
-      counts: this.baskets.map((b) => b.count),
-    };
+  // Guide, hint and check all read the same live pile. A final incomplete
+  // round belongs on the stump, even when there are still coconuts to tap.
+  guide() {
+    const b = this.shares;
+    const prompt = this.ctx.problem.prompt;
+    const task = t(prompt.key, prompt.vars);
+    if (b.fair) {
+      const result = t(b.remainder ? 'cue.share_rest' : 'cue.share_each', { each: b.counts[0], left: b.pile });
+      const ready = result + ' ' + t('cue.check_now');
+      return { id: 'share_ready', text: ready, hint: ready, result };
+    }
+    if (b.pile < b.remainder) {
+      const take = t('cue.leave_rest');
+      return { id: 'take_back', text: take, hint: take };
+    }
+    if (b.even) return { id: 'share_more', text: task, hint: t('ex.share_more') };
+    // Undo is only needed if a basket already holds more than its fair
+    // share. Halfway through a round the smaller baskets can still catch up.
+    const extra = Math.max(...b.counts) * b.counts.length > b.total;
+    return { id: 'compare', text: task, hint: extra ? [t('ex.unfair_share'), t('cue.take')] : t('cue.fewest') };
+  }
+
+  refreshLanguage() {
+    const { hud } = this.ctx;
+    const guide = this.guide();
+    hud.setInstruction(this.done ? guide.result : guide.text);
+    hud.setAction('✅', { label: t('cue.check_share'), ready: this.shares.fair && !this.done });
+    if (this.done) hud.solveBanner(this.solvedEquation());
+  }
+
+  solvedEquation() {
+    const { total, counts, pile } = this.shares;
+    return pile ? `${total} = ${counts.length} × ${counts[0]} + ${pile}` :
+      `${total} ÷ ${counts.length} = ${counts[0]}`;
   }
 
   _updateLabel(b) {
@@ -75,7 +102,7 @@ export class ShareVerb extends VerbBase {
     this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });
-    this.ctx.hud.setVerbPanel(this._panel());
+    this.refreshLanguage();
   }
 
   _basketAt(x, z) { return this.baskets.find((b) => b.x === x && b.z === z); }
@@ -158,6 +185,8 @@ export class ShareVerb extends VerbBase {
     const { counts, even, fair } = this.shares;
     if (fair) {
       this.done = true;
+      this.ctx.hud.setActionReady(false);
+      this.ctx.hud.setInstruction(this.guide().result);
       for (const b of this.baskets) {
         fxShareDeal(this.ctx, { basket: b, fair: true });
         this.ctx.particles.confetti(this.ctx.place.worldPos(b.x, b.z, 0.5), 12);
@@ -196,7 +225,6 @@ export class ShareVerb extends VerbBase {
       place.group.remove(b.mesh);
       place.group.remove(b.label);
     }
-    this.ctx.hud.setVerbPanel(null);
     this.ctx.hud.setAction(null);
   }
 }

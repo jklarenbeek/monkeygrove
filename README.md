@@ -72,6 +72,11 @@ Backspace and E also work. Island takes you home. Use **Map → More on the isla
 → Dot’s ferry** to sail again. The longer story, name and character editor, and
 Mimi’s optional check are in the island settings.
 
+At the **Sharing Stump**, tap each basket once per round. If there are
+too few whole coconuts for another round, leave the rest on the stump.
+For **7 ÷ 3**, give each basket two and leave one. Tap **↶** to undo
+a move or **✅** to check. The result shows **7 = 3 × 2 + 1**.
+
 In **Island Workshop**, tap **Map → More on the island → Lantern festival** or choose
 **Lantern festival** after a picnic. Try lighting the bay with twelve
 lanterns. Change the rows or add a light to every row. **Help** points to
@@ -740,6 +745,10 @@ For a local playtest without a server, `node scripts/pilot-copy.mjs` writes
 `tmp/Monkey-Grove.html`. Open that copy in a browser with WebGL enabled.
 It has its own local progress. File previews and storage support vary between
 devices. `npm run test:phone -- --file` checks the standalone copy in Chrome.
+
+Run `npm run test:share` for the 7 ÷ 3 example, larger remainders and
+exact division. Run `npm run test:share -- --offline` to reach the Sharing
+Stump from the map and check hints, undo and rewards in the installed game.
 
 Run `npm run test:town -- --offline` for the editor and
 `npm run test:life -- --offline` for a walk from a fresh save, all three

@@ -1,4 +1,5 @@
 import { nl as pizza } from './pizza.js';
+import { nl as sharingCues } from './sharing.js';
 // Dutch (nl) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const nl = {
   'title.tagline': 'Breng de getallen thuis!',
@@ -310,7 +311,7 @@ export const nl = {
   'q.array_rows': 'Plant {total} plantjes in {rows} eerlijke rijen!',
   'q.array_total': 'Maak een bedje met precies {total} plantjes!',
   'q.share': 'Verdeel {total} kokosnoten eerlijk over {baskets} mandjes!',
-  'q.share_remainder': 'Verdeel {total} kokosnoten eerlijk over {baskets} mandjes. Laat restjes op de stronk liggen!',
+  'q.share_remainder': 'Deel eerlijk. Laat de rest op de stronk.',
   'q.share_fetch': '{total} kokosnoten, {baskets} mandjes — hoeveel in elk mandje? Haal die steen!',
   'q.numberline': 'Ga staan waar {frac} woont en luid de bel!',
   'q.compare': 'Haal de GROOTSTE breuk!',
@@ -348,8 +349,6 @@ export const nl = {
   'verb.array_offsoil': 'bedjes groeien alleen op aarde — spring er weer op!',
   'verb.array_need_soil': 'Ga eerst op de bruine aarde staan!',
   'verb.array_unplant': 'Vlaggetje opgepakt — plant het waar je wilt!',
-  'verb.share_sub': 'tik op een mandje om te delen · tik op de stronk om terug te pakken',
-  'verb.share_remainder_sub': 'deel eerlijk · restjes blijven op de stronk',
 
   // kamerhelpers (vriendelijke dieren-gidsen — tik voor een aanmoediging)
   'helper.turtle': 'Tuk de Schildpad',
@@ -357,8 +356,7 @@ export const nl = {
   'helper.duckling': 'Dot het Eendje',
   'helper.owl': 'Olli de Uil',
   'cue.next': 'Volgende',
-  'cue.bucket': 'Mandje {i}, {n}',
-  'cue.undo': 'Terug, nog {n}',
+  ...sharingCues,
   'cue.vine': 'Loop over de lijn',
   'cue.altar': 'Altaar',
   'cue.rows': 'Rijen aanpassen, nu {n}',
@@ -367,6 +365,7 @@ export const nl = {
   'helper.fetch': 'Breng de juiste steen naar ✨.',
   'helper.array': 'Tik op de eerste hoek in de aarde.|Tik op de andere hoek. Druk op 🌱.',
   'helper.numberline': 'Zoek je plek op de lijn. Luid de 🔔.',
+  'helper.share_remainder': 'Tik op elk mandje voor één kokosnoot.|Geen hele ronde meer? Laat de rest liggen en tik op ✅.',
   'helper.share': 'Tik op de mandjes. Geef elk evenveel.|Tik op de stronk voor terug. Klaar? Druk op ✅.',
   'helper.cheer.1': 'Jij kan dit! 🌟',
   'helper.cheer.2': 'Van foutjes leer je — probeer gewoon iets!',

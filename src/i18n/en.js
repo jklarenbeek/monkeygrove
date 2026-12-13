@@ -1,4 +1,5 @@
 import { en as pizza } from './pizza.js';
+import { en as sharingCues } from './sharing.js';
 // English (en) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const en = {
   // title & menus
@@ -315,7 +316,7 @@ export const en = {
   'q.array_rows': 'Plant {total} sprouts in {rows} fair rows!',
   'q.array_total': 'Grow a bed with exactly {total} sprouts!',
   'q.share': 'Share {total} coconuts fairly over {baskets} baskets!',
-  'q.share_remainder': 'Share {total} coconuts fairly over {baskets} baskets. Leave leftovers on the stump!',
+  'q.share_remainder': 'Share equally. Leave the rest on the stump.',
   'q.share_fetch': '{total} coconuts, {baskets} baskets — how many in each? Fetch that stone!',
   'q.numberline': 'Stand where {frac} lives and ring the bell!',
   'q.compare': 'Fetch the LARGEST fraction!',
@@ -354,8 +355,6 @@ export const en = {
   'verb.array_offsoil': 'beds only grow on the soil — hop back on!',
   'verb.array_need_soil': 'Stand on the brown soil first!',
   'verb.array_unplant': 'Flag picked up — plant it anywhere!',
-  'verb.share_sub': 'tap a basket to share · tap the stump to take back',
-  'verb.share_remainder_sub': 'share equally · leftovers stay on the stump',
 
   // chamber helpers (friendly pet guides — tap them for a cheer)
   'helper.turtle': 'Tuk the Turtle',
@@ -363,8 +362,7 @@ export const en = {
   'helper.duckling': 'Dot the Duckling',
   'helper.owl': 'Olli the Owl',
   'cue.next': 'Next',
-  'cue.bucket': 'Basket {i}, {n}',
-  'cue.undo': 'Undo, {n} left',
+  ...sharingCues,
   'cue.vine': 'Move along the vine',
   'cue.altar': 'Altar',
   'cue.rows': 'Change rows, now {n}',
@@ -373,6 +371,7 @@ export const en = {
   'helper.fetch': 'Take the answer stone to ✨.',
   'helper.array': 'Tap the first corner in the soil.|Tap the other corner. Press 🌱.',
   'helper.numberline': 'Find your spot on the vine. Ring 🔔.',
+  'helper.share_remainder': 'Tap each basket to give it one coconut.|Not enough for another round? Leave the rest and tap ✅.',
   'helper.share': 'Tap the baskets. Give each the same.|Tap the stump to undo. Press ✅ to check.',
   'helper.cheer.1': 'You can do this! 🌟',
   'helper.cheer.2': 'Mistakes are how we learn — just try something!',
