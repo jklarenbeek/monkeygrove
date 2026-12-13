@@ -5,7 +5,11 @@ export const NZ = { id: 'EN_NZ', locale: 'en-NZ', lang: 'en', type: 'first', yea
 export const MA = { id: 'EN_US_MA', locale: 'en-US', lang: 'en', type: 'first', years: [4, 5, 6, 7, 8], edition: 'MA ELA 2017' };
 export const BY = { id: 'DE_BY', locale: 'de-DE', lang: 'de', type: 'first', years: [3, 4, 5, 6, 7], edition: 'LehrplanPLUS Bayern' };
 export const RU = { id: 'RU_RU', locale: 'ru-RU', lang: 'ru', type: 'first', years: [3, 4, 5, 6, 7], edition: 'ФРП 2025' };
-export const curricula = [NL, NZ, MA, BY, RU];
+const ordinal = { 4: '4.º', 5: '5.º', 6: '6.º' };
+export const ES = { id: 'ES_ES', locale: 'es-ES', lang: 'es', type: 'first', years: [4, 5, 6], grades: ordinal, edition: 'Primaria · RD 157/2022' };
+export const PT = { id: 'PT_PT', locale: 'pt-PT', lang: 'pt', type: 'first', years: [4, 5, 6], grades: ordinal, edition: 'Aprendizagens Essenciais' };
+export const FR = { id: 'FR_FR', locale: 'fr-FR', lang: 'fr', type: 'first', years: [4, 5, 6], grades: { 4: 'CM1', 5: 'CM2', 6: '6e' }, edition: 'Cycle 3 · 2025' };
+export const curricula = [NL, NZ, MA, BY, RU, ES, PT, FR];
 
 export function courseFor(ui, { subject = ui, type = 'first', id } = {}) {
   return curricula.find(c => c.lang === ui && c.lang === subject && c.type === type && (id === undefined || id === c.id));

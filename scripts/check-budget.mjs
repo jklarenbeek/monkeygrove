@@ -10,6 +10,7 @@
 //      into `index` nor static-imported / module-preloaded from the entry).
 // Re-run standalone (no rebuild) with `npm run build:check`. Update the budgets below
 // — and ARCHITECTURE.md's "Performance budget" — deliberately when the baseline moves.
+import { libraries } from './pack-courses.mjs';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -110,7 +111,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // reader labels. Preserve the entry limit and include all five packs offline.
 // The compressed German and Russian interfaces include the entire island,
 // including procedural activities. Both must remain usable without a network.
-const PRECACHE_BUDGET_KIB = 2048;      // binary KiB (÷1024), matches workbox's report
+// Three additional UI and course pairs add ~120 KiB after sharing the
+// activity key column across five locales. Keep the 300 kB startup limit.
+const PRECACHE_BUDGET_KIB = 2176;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -206,14 +209,14 @@ if (!precache) {
   checks.push(fallback && seen.has('assets/' + fallback) && !indexHtml.includes(fallback)
     ? pass('Fallback language decoder is available offline and loaded only if needed')
     : fail('Missing or eager fallback language decoder'));
-  for (const name of ['english', 'dutch', 'american', 'german', 'russian']) {
+  for (const name of libraries) {
     const pack = assets.filter(f => f.startsWith(name + '-'));
     checks.push(['.bin', '.js'].every(ext => pack.some(f => f.endsWith(ext)))
       && pack.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/' + name + '-')
       ? pass(name + ' course data loads on demand and works offline')
       : fail(name + ' curriculum requires a cached reader and data'));
   }
-  for (const name of ['messages', 'ui-de', 'ui-ru']) {
+  for (const name of ['messages', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
     const file = assets.find(f => f.startsWith(name + '-') && f.endsWith('.bin'));
     checks.push(file && seen.has('assets/' + file)
       ? pass(name + ' interface available offline') : fail('Missing interface ' + name));

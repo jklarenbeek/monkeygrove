@@ -1,6 +1,6 @@
 # Monkey Grove
 
-**A cozy 3D island adventure with arithmetic, Dutch, English, German, Russian and music.**
+**A cozy 3D island adventure with arithmetic, Dutch, English, German, Russian, Spanish, Portuguese, French and music.**
 *Een knus 3D-eilandavontuur vol rekenen, taal en muziek.*
 
 The Crab King pinched all the island's numbers, and the grove faded to gray.
@@ -77,6 +77,15 @@ or grade for new books and practice. An open book keeps its level and page.
 | English · New Zealand | New Zealand, Years 5–8 |
 | Deutsch | Bavaria, classes 3–7 |
 | Русский | Russia, classes 3–7 |
+| Español | Spain, 4.º–6.º de Primaria |
+| Português | Portugal, 4.º–6.º ano |
+| Français | France, CM1, CM2 and 6e |
+
+In [Spanish, European Portuguese and French](docs/spanish-portuguese-french.md)
+each year includes 40 practice cards in ten skills, two investigations and
+15 challenges in the three mysteries. Open the accent keys below a typed
+answer for letters such as ñ, ã, ç and é. The language changes the words
+in the arithmetic activities. Their progression still follows Dutch primary maths.
 
 **Deutsch üben** and **Мастерская слов** each offer ten skills and two
 investigations per class. German includes keys for ä, ö, ü and ß. Russian
@@ -467,7 +476,7 @@ added to the home screen like a native app.
     cruising or grinding, or a parent request — and the child can simply ask her
   - Birthday-based profiles automatically re-check the age floor over time
   - Parents can override the lower bound by changing the profile's stage/group
-  - All six interface choices use the Dutch arithmetic curriculum
+  - All nine interface choices use the Dutch arithmetic curriculum
   - Generic fallback labels exist, but other country mappings are not claimed
     until their packs are defined
 - **Island progression**
@@ -508,7 +517,7 @@ added to the home screen like a native app.
 - **Friendly by design**
   - No countdown timers in core play
   - No lives, Game Over, penalties, ads, or accounts
-  - Dutch, English (UK, US and New Zealand), German and Russian, selectable from one dialog
+  - Dutch, English (UK, US and New Zealand), German, Russian, Spanish, Portuguese and French in one dialog
 
 ## Controls
 
@@ -846,7 +855,7 @@ reload a packed cart, trade with all three neighbours and use the proceeds
 and watering can in the garden. It also accepts `--file` and `--pages`.
 The coast world check measures vehicle movement on both paths.
 
-Run `npm run test:villages -- --layout` for the six-locale layout audit.
+Run `npm run test:villages -- --layout` for the nine-locale layout audit.
 After the build and pilot copy, `npm run test:villages -- --offline`
 and `npm run test:villages -- --file` exercise both offline routes.
 After publishing, `npm run test:villages -- --pages` checks that the public
@@ -880,7 +889,7 @@ Use `npm run test:expeditions -- --offline` for the seven adventures,
 an assisted retry, all three groups, two return trips and a parent report.
 Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --offline`
 to complete Mimi’s Check for a new groep 8 explorer without a birthday.
-Run `node scripts/expeditions-layout.mjs` to audit layouts in all six locales.
+Run `node scripts/expeditions-layout.mjs` to audit layouts in all nine locales.
 
 Use `npm run test:language -- --offline` to play all three books in the Dutch, NZ and US curricula, carry
 choices through the concert, solve the Dutch and English source comparisons,
@@ -891,7 +900,8 @@ Use `npm run test:german -- --offline` to play the German books, follow their
 secret paths and check the journal, source cases and language switches.
 Use `npm run test:russian -- --offline` to play the Russian versions, enter
 Cyrillic characters and verify the journal, bookmarks, reports and profile switch.
-All three reading tests also support `--file` and `--pages`.
+Use `npm run test:romance -- --offline` to play the Spanish, Portuguese and French books,
+check accents and replay their interlinked endings. All four reading tests also support `--file` and `--pages`.
 `npm run test:chorus -- --offline` checks the original music path.
 
 Use `npm run test:moon -- --offline` for three chapters, level changes,

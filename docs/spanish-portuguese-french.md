@@ -1,0 +1,13 @@
+# Reading in Spanish, Portuguese and French
+
+The three routes are for children who already use the language at school. Each has three starting points, recommended from age nine, with a manual choice. The school year is a starting point for the adaptive workshop and a fixed level for a new book. The child's arithmetic placement stays independent.
+
+| Route | School reference | Practice progression |
+| --- | --- | --- |
+| Español · España | [Real Decreto 157/2022, Annex II, Lengua Castellana y Literatura](https://www.boe.es/buscar/act.php?id=BOE-A-2022-3296) | 4.º de Primaria closes the second cycle. 5.º and 6.º share the third. The game progresses from word families and agreement to accentuation, contrasting tenses and reviewing a text for its audience. |
+| Português · Portugal | Direção-Geral da Educação, Aprendizagens Essenciais de Português for [4.º](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/1_ciclo/portugues_1c_4a_ff.pdf), [5.º](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/2_ciclo/5_portugues.pdf) and [6.º](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/2_ciclo/6_portugues.pdf) | From spelling, verb inflection and subject identification to the pluperfect, complements, conjunctions and the conjunctive. European Portuguese conventions. |
+| Français · France | [Programme de français, cycle 3](https://www.education.gouv.fr/sites/default/files/programme-de-fran-ais-pour-le-cycle-3-439824.pdf), [2025 order and implementation dates](https://www.education.gouv.fr/bo/2025/Hebdo16/MENE2504620A) | CM1, CM2 and 6e. Agreement in a noun phrase, tense and person, past participles with être, sentence analysis, and evidence for a reading. The last stage of the rollout applies to CM2 in 2026–27. |
+
+Yearly targets in the books are the game's interpretation of these sources. Spain's cycle criteria cover reading (4.1), text production (5.1), comparing sources (6.1), language analysis and revision (9.1 and 9.2). The Portuguese and French cards show the relevant area. These are selected practice goals. A full school programme includes oral interaction and extended writing assessed by a teacher. The game never grades or saves a child's open writing.
+
+A browser speaking a different regional variety initially selects the corresponding language above. The dialog lets a family choose another language. Each course has separate spelling checks, practice history, source investigations, and book progress. Each of the three visitors can unlock a path across languages through the existing island story graph. Changing the language never awards a visitor or records a completed exercise.

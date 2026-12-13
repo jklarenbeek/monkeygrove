@@ -6,7 +6,12 @@ import { icons, names, instruments, lock } from './story.js';
 export function button(key, text, cls = '', extra = '') {
   return `<button type="button" class="${cls}" data-song-act="${key}" ${extra}>${text}</button>`;
 }
-const note = v => (settings().lang === 'ru' ? ['до', 'ре', 'ми', 'соль', 'ля'] : ['do', 're', 'mi', 'sol', 'la'])[v];
+const solfege = {
+  ru: ['до', 'ре', 'ми', 'соль', 'ля'],
+  pt: ['dó', 'ré', 'mi', 'sol', 'lá'],
+  fr: ['do', 'ré', 'mi', 'sol', 'la'],
+};
+const note = v => (solfege[settings().lang] || ['do', 're', 'mi', 'sol', 'la'])[v];
 const slot = (i, label, cls = '') => `<span class="${cls}" data-tick="${i}">${label}</span>`;
 const num = n => ['0', '½', '1', '1½', '2', '2½', '3', '3½', '4'][n];
 const choice = (q, v, label) => button('key-' + v, label, '', `aria-pressed="${q.input.includes(v)}"`);

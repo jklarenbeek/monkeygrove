@@ -1,0 +1,47 @@
+import { pick, write } from '../items.js';
+import { build } from './standards.js';
+
+export const sentences = [
+  [ // 4
+    pick('class', '¿Qué clase de palabra es «ola» en «la ola»?', 'Sustantivo', 'Adjetivo', 'Verbo', '¿Nombra algo?', 'Ola nombra una parte del mar.'),
+    pick('class', '¿Qué clase de palabra es «verde» en «hoja verde»?', 'Adjetivo', 'Verbo', 'Artículo', 'Describe la hoja.', 'Verde expresa una cualidad.'),
+    pick('class', '¿Qué clase de palabra es «brilla» en «El faro brilla»?', 'Verbo', 'Sustantivo', 'Adjetivo', 'Pásalo al pasado.', 'Brilla puede cambiar a brilló.'),
+    pick('class', '¿Qué clase de palabra es «las» en «las islas»?', 'Artículo', 'Verbo', 'Sustantivo', 'Acompaña a un nombre.', 'Las es un artículo femenino plural.'),
+    write('syntax', 'Copia el sujeto. La ballena duerme.', 'La ballena', '¿Quién duerme?', 'El sujeto incluye el artículo.'),
+    write('syntax', 'Copia el sujeto. Dos peces saltan.', 'Dos peces', '¿Quiénes saltan?', 'Dos peces concuerda con saltan.'),
+    write('syntax', 'Copia el sujeto. Hoy llega Mimi.', 'Mimi', 'El sujeto puede ir al final.', 'Mimi realiza la acción.'),
+    write('syntax', 'Copia el sujeto. Los barcos de papel flotan.', 'Los barcos de papel', 'Incluye de qué están hechos.', 'El núcleo barcos lleva un complemento.'),
+    build(['La niña', 'abre', 'la caja.'], '¿Quién lo hace?', 'El sujeto va antes del verbo abrir.'),
+    build(['Dos plumas', 'caen', 'al río.'], 'Cuenta las plumas.', 'El verbo en plural concuerda con dos plumas.'),
+    build(['El cangrejo', 'toca', 'la campana.'], 'Busca el sonido final.', 'La campana recibe la acción.'),
+    build(['Mi amigo', 'guarda', 'un secreto.'], 'Busca quién guarda algo.', 'Un secreto completa el verbo.'),
+  ],
+  [ // 5
+    pick('class', '¿Qué clase de palabra es «ellas» en «Ellas cantan»?', 'Pronombre', 'Artículo', 'Adverbio', 'Sustituye a dos personas.', 'Ellas es un pronombre personal.'),
+    pick('class', '¿Qué clase de palabra es «ayer» en «Llegó ayer»?', 'Adverbio', 'Verbo', 'Adjetivo', '¿Cuándo llegó?', 'Ayer indica tiempo.'),
+    pick('class', '¿Qué clase de palabra es «mi» en «mi barco»?', 'Determinante posesivo', 'Pronombre personal', 'Artículo', 'Indica de quién es.', 'Mi acompaña al sustantivo barco.'),
+    pick('class', '¿Qué clase de palabra es «tres» en «tres velas»?', 'Numeral', 'Verbo', 'Preposición', 'Da una cantidad exacta.', 'Tres indica cuántas velas hay.'),
+    write('syntax', 'Copia el predicado. Mi hermana busca el mapa.', 'busca el mapa', 'Empieza por el verbo.', 'El predicado dice lo que hace mi hermana.'),
+    write('syntax', 'Copia el predicado. Los gatos duermen aquí.', 'duermen aquí', 'Incluye el lugar.', 'Aquí forma parte del predicado.'),
+    write('syntax', 'Copia el sujeto. En el puerto cantan tres niños.', 'tres niños', '¿Quiénes cantan?', 'El verbo concuerda con tres niños.'),
+    write('syntax', 'Copia el predicado. El día parece corto.', 'parece corto', '¿Qué decimos del día?', 'Parece une el sujeto con su cualidad.'),
+    build(['Primero,', 'la barca', 'cruzó el canal.'], 'Empieza por la indicación de orden.', 'La coma separa la palabra inicial.'),
+    build(['Aunque llueve,', 'los gatos', 'salen al jardín.'], 'Empieza con el obstáculo.', 'Aunque presenta una dificultad.'),
+    build(['Al llegar,', 'Pip', 'cerró la puerta.'], '¿Qué hizo Pip?', 'La acción principal va tras la coma.'),
+    build(['El faro', 'se apagó', 'y todos callaron.'], 'Une dos hechos con y.', 'El segundo hecho aparece al final.'),
+  ],
+  [ // 6
+    pick('class', '¿Qué clase de palabra es «entre» en «entre dos rocas»?', 'Preposición', 'Verbo', 'Pronombre', 'Relaciona un lugar con dos rocas.', 'Entre introduce el grupo dos rocas.'),
+    pick('class', '¿Qué clase de palabra es «pero» en «Corre pero no gana»?', 'Conjunción', 'Adverbio', 'Determinante', 'Une dos ideas opuestas.', 'Pero es una conjunción adversativa.'),
+    pick('class', '¿Qué clase de palabra es «nadie» en «Nadie vino»?', 'Pronombre', 'Adjetivo', 'Artículo', 'No acompaña a un nombre.', 'Nadie es un pronombre indefinido.'),
+    pick('class', '¿Qué clase de palabra es «porque» en «Canta porque quiere»?', 'Conjunción', 'Preposición', 'Pronombre', 'Introducimos una causa.', 'Porque une la acción con su motivo.'),
+    write('syntax', 'Copia el complemento directo. Tinta guarda la llave.', 'la llave', 'Tinta la guarda.', 'La sustituye a la llave.'),
+    write('syntax', 'Copia el complemento de lugar. Pip vive en la torre.', 'en la torre', '¿Dónde vive?', 'El grupo empieza con la preposición en.'),
+    write('syntax', '¿Qué pronombre masculino de primera persona plural se omite en «Llegamos tarde»?', 'nosotros', 'Nos incluimos en el grupo.', 'La terminación -mos indica primera persona plural.'),
+    write('syntax', 'Copia el atributo. Las botas están mojadas.', 'mojadas', 'Busca la cualidad tras estar.', 'Mojadas concuerda con las botas.'),
+    build(['Si sale el sol,', 'la niebla', 'desaparecerá.'], 'Empieza con la condición.', 'El resultado está en futuro.'),
+    build(['Como hacía frío,', 'la ballena', 'pidió una manta.'], 'Empieza con la causa.', 'Como introduce la causa.'),
+    build(['La carta', 'que enviaste', 'llegó ayer.'], '¿Qué carta llegó?', 'Que enviaste concreta qué carta era.'),
+    build(['Cuando amanezca,', 'la sombra', 'se irá contigo.'], 'La primera parte indica tiempo.', 'El futuro completa la oración principal.'),
+  ],
+];

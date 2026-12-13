@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { packMessages } from '../scripts/pack-messages.mjs';
-import { de, ru, en, nl } from '../src/i18n/tables.js';
+import { de, ru, en, nl, es, pt, fr } from '../src/i18n/tables.js';
 import { countForms, message, phrase } from '../src/i18n/text.js';
 import { browserLanguage, languages, localSpeech, measure } from '../src/locales.js';
 import { migrate } from '../src/state.js';
@@ -26,7 +26,7 @@ import { puzzle } from '../src/splash/pool.js';
 const locales = Object.keys(languages);
 const noLatinWords = s => assert.doesNotMatch(s.replace(/\{\w+\}|<[^>]*>/g, ''), /[A-Za-z]{2,}/);
 
-test('the offline build loads complete German and Russian packs independently', async () => {
+test('the offline build loads complete additional language packs independently', async () => {
   const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(packMessages()));
   assert.deepEqual(packed.ru, {});
   await packed.prepareLocale('de');
@@ -34,11 +34,21 @@ test('the offline build loads complete German and Russian packs independently', 
   assert.deepEqual(packed.ru, {});
   await packed.prepareLocale('ru');
   assert.deepEqual(packed.ru, ru);
-  for (const table of [de, ru, nl]) {
+  for (const [lang, table] of Object.entries({ es, pt, fr })) {
+    assert.deepEqual(packed[lang], {});
+    await packed.prepareLocale(lang);
+    assert.deepEqual(packed[lang], table);
+    assert.throws(() => phrase(lang, 'nieuw', 'unregistered'), /Untranslated/);
+  }
+  for (const table of [de, ru, es, pt, fr, nl]) {
     const { activities, ...core } = table;
     assert.deepEqual(Object.keys(core).sort(), Object.keys(en).sort());
     for (const [k, text] of Object.entries(core)) {
       assert.equal(text.split('|').length, en[k].split('|').length, k);
+      if ([es, pt, fr].includes(table)) {
+        assert.deepEqual(text.match(/<[^>]+>/g), en[k].match(/<[^>]+>/g), k);
+        assert.doesNotMatch(text, /▁|875[1-9]|undefined/);
+      }
       if (table === ru) noLatinWords(text);
     }
     if (table === ru) Object.values(activities).forEach(noLatinWords);
@@ -67,6 +77,22 @@ test('Russian counters inflect the authored nouns without modifying names, numbe
   }
 });
 
+test('authored quantities agree with the regional number, including zero and two variables', () => {
+  const cue = narrator(cues), festival = narrator(festivalCues);
+  for (const [lang, singular, plural] of [['es', 'panecillo', 'panecillos'], ['pt', 'pão', 'pães'], ['fr', 'petit pain', 'petits pains']]) {
+    for (const n of [0, 1, 2, 11]) {
+      const expected = n + ' ' + (n === 1 || (lang === 'fr' && n === 0) ? singular : plural) + ' ';
+      assert(cue('picnicWin', lang, { n }).includes(expected));
+      assert(message(lang, 'start.rolls', { n }).includes(expected.slice(String(n).length)));
+    }
+  }
+  assert.equal(phrase('pt', '', 'Together we earn {0} bananas.', 1), 'Juntos ganhamos 1 banana.');
+  assert.equal(phrase('fr', '', 'Together we earn {0} bananas.', 2), 'À nous deux, on gagne 2 bananes.');
+  assert.match(festival('count', 'es', { r: 1, n: 12, total: 12 }), /1 fila de 12 luces/);
+  assert.match(festival('count', 'pt', { r: 12, n: 1, total: 12 }), /12 filas de 1 luz,/);
+  assert.equal(phrase('xx', '', 'Unknown'), 'Unknown');
+});
+
 test('an old English save restores its library region even without a separate preference', () => {
   for (const [id, lang] of [['EN_US_MA', 'en-US'], ['EN_NZ', 'en-NZ']]) {
     const language = { v: 2, courses: { [id]: { v: 1, course: id } } };
@@ -78,7 +104,7 @@ test('an old English save restores its library region even without a separate pr
 });
 
 test('locale selection and read-aloud stay regional and local', () => {
-  assert.deepEqual(['nl-BE', 'en', 'en_US', 'en-NZ', 'de-AT', 'ru-RU'].map(browserLanguage), locales);
+  assert.deepEqual(['nl-BE', 'en', 'en_US', 'en-NZ', 'de-AT', 'ru-RU', 'es-MX', 'pt-BR', 'fr-CA'].map(browserLanguage), locales);
   const voices = ['en-US', 'en-NZ', 'en-GB', 'ru_RU'].map(lang => ({ localService: true, lang }));
   assert.equal(localVoice(voices, NZ, 'en-GB'), voices[2]);
   assert.equal(localSpeech(voices, 'ru'), voices[3]);

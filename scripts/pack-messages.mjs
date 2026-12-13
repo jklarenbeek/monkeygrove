@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { en, nl, de, ru } from '../src/i18n/tables.js';
+import { en, nl, de, ru, es, pt, fr } from '../src/i18n/tables.js';
 
 const slots = s => s.match(/\{\w+\}/g)?.sort().join() || '';
 
@@ -10,25 +10,39 @@ export function packMessages(reader = new URL('../src/language/unpack.js', impor
     const ref = plugin.emitFile({ type: 'asset', name: name + '.bin', source });
     return `unpack(import.meta.ROLLUP_FILE_URL_${ref})`;
   }
+  const translations = { de, ru, es, pt, fr };
+  const tables = Object.values(translations);
   const keys = [...new Set([...Object.keys(en), ...Object.keys(nl)])];
   for (const k of keys) {
-    if (!en[k] || !nl[k] || !de[k] || !ru[k]) throw new Error('Untranslated message ' + k);
-    if ([ru, de].some(table => slots(en[k]) !== slots(table[k]))) throw new Error('Missing variable ' + k);
+    if (!en[k] || !nl[k] || tables.some(table => !table[k])) throw new Error('Untranslated message ' + k);
+    if (tables.some(table => slots(en[k]) !== slots(table[k]))) throw new Error('Missing variable ' + k);
   }
-  for (const k of new Set([...Object.keys(de.activities), ...Object.keys(ru.activities)])) {
-    if ([ru, de].some(table => !table.activities[k] || slots(k) !== slots(table.activities[k]))) {
+  // Ship the 1,600+ activity identifiers once. Freeze their order together
+  // with the columns in this build. No saved game contains a column index.
+  const activities = [...new Set(tables.flatMap(table => Object.keys(table.activities)))];
+  for (const k of activities) {
+    if (tables.some(table => !table.activities[k] || slots(k) !== slots(table.activities[k]))) {
       throw new Error('Invalid activity translation ' + k);
     }
   }
   const columns = [keys, keys.map(k => en[k]), keys.map(k => nl[k])];
-  // The service worker caches all three tables. Only read an additional
-  // table when a player needs it. A failed transfer can be retried.
+  const loaders = Object.entries(translations).map(([lang, table]) => {
+    const rows = [keys.map(k => table[k]), activities.map(k => table.activities[k])];
+    return `${lang}: () => ${packed('ui-' + lang, rows)}`;
+  });
   return `import { ${plugin ? 'unpack' : 'readPack'} } from ${JSON.stringify(reader)};
-    export const en = {}, nl = {}, de = {}, ru = {};
+    export const en = {}, nl = {}, ${Object.keys(translations).map(k => k + ' = {}').join(', ')};
     const [keys, a, b] = await ${packed('messages', columns)};
     keys.forEach((k,i) => { en[k] = a[i]; nl[k] = b[i]; });
+    const tables = { ${Object.keys(translations).join(', ')} };
+    const load = { ${loaders.join(', ')} };
+    let ids;
     export async function prepareLocale(lang) {
-      if (lang === 'de' && !de.activities) Object.assign(de, await ${packed('ui-de', de)});
-      if (lang === 'ru' && !ru.activities) Object.assign(ru, await ${packed('ui-ru', ru)});
+      if (!Object.hasOwn(load, lang) || tables[lang].activities) return;
+      const [names, [labels, phrases]] = await Promise.all([ids || ${packed('ui-keys', activities)}, load[lang]()]);
+      ids = names;
+      const table = tables[lang];
+      keys.forEach((k, i) => { table[k] = labels[i]; });
+      table.activities = Object.fromEntries(names.map((k, i) => [k, phrases[i]]));
     }`;
 }

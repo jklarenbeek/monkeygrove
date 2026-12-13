@@ -1,0 +1,47 @@
+import { pick, write } from '../items.js';
+import { build } from './standards.js';
+
+export const sentences = [
+  [ // 4
+    pick('class', 'Quelle est la classe de « île » dans « une île »?', 'Nom', 'Verbe', 'Adjectif', 'Ce mot nomme un lieu.', 'Île est un nom commun.'),
+    pick('class', 'Quelle est la classe de « douce » dans « la brise douce »?', 'Adjectif', 'Verbe', 'Nom', 'Ce mot décrit la brise.', 'Douce indique une qualité de la brise.'),
+    pick('class', 'Quelle est la classe de « brille » dans « Le phare brille »?', 'Verbe', 'Nom', 'Déterminant', 'Essaie de changer le temps.', 'Brille devient brillait à l’imparfait.'),
+    pick('class', 'Quelle est la classe de « les » dans « les voiles »?', 'Déterminant', 'Nom', 'Adjectif', 'Ce mot accompagne un nom.', 'Les est un article défini au pluriel.'),
+    write('syntax', 'Recopie le sujet. La baleine chante.', 'La baleine', 'Qui chante ?', 'Le sujet comprend le déterminant.'),
+    write('syntax', 'Recopie le sujet. Deux poissons sautent.', 'Deux poissons', 'Qui saute ?', 'Le verbe s’accorde avec deux poissons.'),
+    write('syntax', 'Recopie le sujet. Au loin arrive Mimi.', 'Mimi', 'Qui arrive ?', 'Le sujet est après le verbe.'),
+    write('syntax', 'Recopie le sujet. Les chats de l’île dorment.', 'Les chats de l’île', 'Garde la précision de l’île.', 'Le groupe entier est sujet de dorment.'),
+    build(['La fillette', 'ouvre', 'la boîte.'], 'Qui fait l’action ?', 'Le sujet précède le verbe.'),
+    build(['Deux plumes', 'tombent', 'dans la mer.'], 'Combien de plumes ?', 'Tombent s’accorde avec le sujet pluriel.'),
+    build(['Le crabe', 'fait sonner', 'la cloche.'], 'Que fait le crabe ?', 'La cloche est ce qui sonne.'),
+    build(['Mon ami', 'garde', 'un secret.'], 'Qui garde quelque chose ?', 'Un secret complète le verbe.'),
+  ],
+  [ // 5
+    pick('class', 'Quelle est la classe de « elles » dans « Elles chantent »?', 'Pronom', 'Article', 'Adverbe', 'Ce mot remplace un groupe nominal.', 'Elles est un pronom personnel.'),
+    pick('class', 'Quelle est la classe de « hier » dans « Il est venu hier »?', 'Adverbe', 'Verbe', 'Nom', 'Quand est-il venu ?', 'Hier apporte une précision de temps.'),
+    pick('class', 'Quelle est la classe de « mon » dans « mon bateau »?', 'Déterminant', 'Pronom', 'Nom', 'Ce mot accompagne bateau.', 'Mon est un déterminant possessif.'),
+    pick('class', 'Quelle est la classe de « le » dans « Je le vois »?', 'Pronom', 'Article', 'Adjectif', 'Ce mot est devant un verbe.', 'Le remplace la personne ou la chose vue.'),
+    write('syntax', 'Recopie le complément d’objet direct. Pip lit une lettre.', 'une lettre', 'Pip lit quoi ?', 'On peut dire Pip la lit.'),
+    write('syntax', 'Recopie le complément d’objet indirect. Dot parle à son frère.', 'à son frère', 'À qui parle Dot ?', 'On peut dire Dot lui parle.'),
+    write('syntax', 'Recopie le complément de temps. Le bateau part demain.', 'demain', 'Quand part le bateau ?', 'Demain situe le départ dans le temps.'),
+    write('syntax', 'Recopie le sujet. La fille des gardiens veille.', 'La fille des gardiens', 'Ne t’arrête pas au nom noyau.', 'Fille commande l’accord au singulier.'),
+    build(['D’abord,', 'la barque', 'traverse le canal.'], 'Repère le premier mot de la suite.', 'Le sujet vient après la virgule.'),
+    build(['À la tombée du jour,', 'Mimi', 'allume le phare.'], 'Commence par le moment du jour.', 'Mimi fait l’action.'),
+    build(['La carte', 'tombe', 'et tout le monde s’arrête.'], 'Cherche le lien entre les deux actions.', 'Et relie deux propositions.'),
+    build(['Après le repas,', 'Dot', 'lit le billet.'], 'Trouve ce qui indique le moment.', 'Le sujet précède le verbe lit.'),
+  ],
+  [ // 6
+    pick('class', 'Quelle est la classe de « sous » dans « sous la mer »?', 'Préposition', 'Verbe', 'Pronom', 'Ce mot introduit un groupe de lieu.', 'Sous est une préposition invariable.'),
+    pick('class', 'Quelle est la classe de « mais » dans « Il court mais il tombe »?', 'Conjonction de coordination', 'Adverbe', 'Déterminant', 'Ce mot relie deux propositions.', 'Mais marque une opposition.'),
+    pick('class', 'Quelle est la classe de « qui » dans « le chat qui dort »?', 'Pronom relatif', 'Préposition', 'Article', 'Ce mot reprend le chat.', 'Qui introduit une proposition relative.'),
+    pick('class', 'Quelle est la classe de « quand » dans « Je souris quand tu arrives »?', 'Conjonction de subordination', 'Adjectif', 'Pronom personnel', 'Ce mot introduit un événement qui donne le moment.', 'Quand introduit la subordonnée de temps.'),
+    write('syntax', 'Recopie l’attribut du sujet. Les vagues semblent calmes.', 'calmes', 'Quel mot décrit les vagues après semblent ?', 'L’attribut calmes s’accorde avec les vagues.'),
+    write('syntax', 'Recopie le complément du nom. Le toit de la tour penche.', 'de la tour', 'Quel toit ?', 'De la tour complète le nom toit.'),
+    write('syntax', 'Recopie le complément de cause. Le bac reste au port à cause du vent.', 'à cause du vent', 'Pourquoi le bac reste-t-il au port ?', 'Le groupe explique la cause de l’arrêt.'),
+    write('syntax', 'Recopie la proposition introduite par quand. Quand la nuit tombe, le phare brille.', 'Quand la nuit tombe', 'Cherche le premier verbe conjugué.', 'Cette proposition situe l’action dans le temps.'),
+    build(['Si le soleil revient,', 'le brouillard', 'disparaîtra.'], 'Commence par la condition.', 'Le résultat est exprimé au futur.'),
+    build(['La lettre', 'que tu as écrite', 'est arrivée hier.'], 'Quelle lettre est arrivée ?', 'Le groupe du milieu précise le nom lettre.'),
+    build(['Pip', 'voulait courir,', 'mais il a trébuché.'], 'Cherche ce qui marque le contraste.', 'Mais introduit l’obstacle.'),
+    build(['Comme il faisait froid,', 'la baleine', 'a demandé une couverture.'], 'Commence par la cause.', 'La deuxième partie exprime la conséquence.'),
+  ],
+];

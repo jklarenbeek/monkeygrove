@@ -1,7 +1,5 @@
-import { en, nl, de, ru } from './tables.js';
-import { baseLanguage } from '../locales.js';
-
-const tables = { en, nl, de, ru };
+import * as tables from './tables.js';
+import { baseLanguage, documentLanguage } from '../locales.js';
 
 // Only apply spelling differences to authored UI text, before filling slots.
 // School work in the two English language courses has its own vocabulary.
@@ -17,23 +15,22 @@ const regional = (text, lang) => !lang?.startsWith('en-') ? text : text.replace(
   return word[0] === word[0].toLowerCase() ? match : match[0].toUpperCase() + match.slice(1);
 });
 
-// Russian authors supply the forms for 1, 2 and 5 in context, for example
-// "{n} [яблоко/яблока/яблок]". Resolve only authored slots, before the
-// normal formatter inserts names or answers. A half takes the second form.
-let russianRules;
+// Only select forms in authored templates. Player names and answers are
+// interpolated afterwards. Russian distinguishes one, few and many and
+// uses the second form for fractions. The other tables use singular/plural.
+const rules = new Map();
 export function countForms(lang, template, values) {
-  if (lang !== 'ru' || !values || !template.includes('[')) return template;
-  russianRules ||= new Intl.PluralRules('ru');
-  return template.replace(/\{(\w+)\} \[([^/\]]+)\/([^/\]]+)\/([^\]]+)\]/g, (_, key, one, few, many) => {
+  if (!values || !template.includes('[')) return template;
+  if (!rules.has(lang)) rules.set(lang, new Intl.PluralRules(documentLanguage(lang)));
+  return template.replace(/\{(\w+)\} \[([^/\]]+)\/([^/\]]+)(?:\/([^\]]+))?\]/g, (_, key, one, few, many) => {
     const n = String(values[key]).replace(',', '.').replace('½', '.5');
-    const form = russianRules.select(Number(n));
-    const word = form === 'one' ? one : form === 'many' ? many : few;
-    return '{' + key + '} ' + word;
+    const form = rules.get(lang).select(Number(n));
+    return '{' + key + '} ' + (form === 'one' ? one : form === 'many' && many ? many : few);
   });
 }
 
 export function message(lang, key, values) {
-  const table = tables[baseLanguage(lang)] || en;
+  const table = tables[baseLanguage(lang)] || tables.en;
   return countForms(lang, regional(table[key] ?? key, lang), values);
 }
 
@@ -45,7 +42,7 @@ export function phrase(lang, dutch, english, ...slots) {
   if (typeof english !== 'string') return english;
   if (english === '.' && dutch === ',' && !lang?.startsWith('en')) return ',';
   let text = english;
-  if (lang === 'de' || lang === 'ru') {
+  if (Object.hasOwn(tables, lang) && lang !== 'en') {
     text = tables[lang].activities[english];
     if (text == null) {
       if (!/[a-zA-Z]/.test(english)) return english;

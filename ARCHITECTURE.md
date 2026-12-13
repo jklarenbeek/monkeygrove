@@ -19,7 +19,7 @@
 - **Targets:** mid-range laptop (Chrome/Firefox/Safari) and tablet/phone browsers. 60fps desktop, 30fps+ mobile.
 - **Inputs** include keyboard (arrows/WASD hop, Space/Enter act, E hint), mouse on tiles and touch (joystick, taps, swipes and camera gestures).
 - **Six interface locales** share Dutch primary arithmetic (`NL_PO`).
-  The interface and the five first-language courses have different scopes.
+  The interface and the eight first-language courses have different scopes.
   [Locale definitions](src/locales.js) own the browser default, page language,
   local speech voices and regional codes. [One dialog](src/langFlags.js) is
   reused on the title, profile, settings and library screens.
@@ -81,7 +81,7 @@ src/
                         single place renderer/scene features read instead of QUALITY
   gfxdev.js             DEV-only graphics tuning panel + perf overlay (lazy, never shipped)
   i18n.js               t(key, vars), localised names, units and document language
-  langFlags.js          one accessible dialog for six language and region choices
+  langFlags.js          one accessible dialog for nine language and region choices
   a11y.js               comfort/accessibility: reduced motion, dyslexia font (lazy-loaded),
                         high contrast, colorblind palette, text scale
   state.js              save/load/migrate localStorage; profiles; settings; streak; economy
@@ -401,7 +401,7 @@ mastery report, funding mutates `profile.island` and bananas via small exported 
 ## Language engine
 
 The [catalogue](src/language/curricula.js) maps a menu language, subject,
-course type and optional regional ID to one of five first-language packs.
+course type and optional regional ID to one of eight first-language packs.
 NL_NL serves Dutch groups 6–8. EN_NZ follows New Zealand English Years
 5–8. EN_US_MA serves [US English](docs/american-english.md) Grades 4–8
 using the Massachusetts 2017 ELA framework. US questions carry a standard
@@ -410,8 +410,10 @@ DE_BY serves [German](docs/deutsch.md) classes 3–7. Its LehrplanPLUS
 references use the combined Grundschule block 3/4 and the Mittelschule
 sequence from class 5. RU_RU serves [Russian](docs/russian.md) classes 3–7,
 using selected material from the 2025 federal programmes for classes 1–4
-and 5–9. The references give the class and topic. The US, German and Russian
-courses share [grade and bookmark indexing](src/language/graded.js) and
+and 5–9. The references give the class and topic. [Spain, Portugal and France](docs/spanish-portuguese-french.md)
+use ES_ES, PT_PT and FR_FR. Their years 4–6 include French CM1, CM2 and 6e.
+The [accent feedback](src/language/accents.js) keeps spelling strict for
+ñ, ç, nasal vowels and other marks. The six graded courses share [grade and bookmark indexing](src/language/graded.js) and
 provide their own content and alignment functions.
 The browser suggests the language on first use. A manual selection wins.
 When several profiles share a device, `settings.nextLanguage` applies once
@@ -422,21 +424,22 @@ level from age or group at entry. Changing it leaves maths placement intact.
 
 [Interface copy](src/i18n/text.js) uses stable keys for the main dictionary
 and the English source phrase for paired activity text. Translate the whole
-sentence, including its slots, in `de.json` and `ru.json`. Named variables
+sentence, including its slots, in `de.json`, `ru.json`, `es.json`, `pt.json` and `fr.json`. Named variables
 belong to the dictionary and JarenJS. Procedural challenges pass ordered
 values into numbered slots. Regional spelling runs before substitution so
 it cannot alter a player's name or a written answer. Russian counters supply
 the forms for 1, 2 and 5 in context, as in `{n} [банан/банана/бананов]`.
-`Intl.PluralRules` selects the form before substitution. Only the resulting
+Spanish, Portuguese and French counters use two forms such as `{n} [pão/pães]`.
+`Intl.PluralRules` selects the form for the active regional locale before substitution. Only the resulting
 templates are cached by the narrator. [The packer](scripts/pack-messages.mjs)
-checks field parity and slots. German and Russian interfaces each have a
-separate compressed table loaded before rendering in that language.
+checks field parity and slots. The five additional interfaces each have a
+separate compressed column loaded before rendering in that language.
 
 [languageengine.js](src/languageengine.js) exposes the original Dutch
 practice API. English defaults to `loadCourse(courseFor('en'))` for
 New Zealand. Use `loadCourse(courseFor('en', { id: 'EN_US_MA' }))` for
 Massachusetts, `loadCourse(courseFor('de'))` for Bavaria and
-`loadCourse(courseFor('ru'))` for Russia. The map, concert and library use `playerCourse` to honor
+`loadCourse(courseFor('ru'))` for Russia. Spain, Portugal and France use `es`, `pt` and `fr`. The map, concert and library use `playerCourse` to honor
 the explorer's English region. US English selects Massachusetts. UK and
 New Zealand English share the New Zealand course and bookmarks. Old English
 saves retain their course choice. Each course binds the [same journey](src/language/journey.js)
@@ -756,7 +759,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2048 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2176 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -776,17 +779,21 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   art, localised stories, a sequencer and a finite JarenJS table. Its script
   and styles are lazy and precached. See [authoring](src/grove/README.md).
   The [course packer](scripts/pack-courses.mjs) compresses each immutable
-  library separately. The service worker installs all five hashed binary assets.
+  library separately. The service worker installs all eight hashed course assets.
   The Bavarian course adds about 33 KiB of content within a 38 KiB
   increase from 1822 KiB, including its offline picker, feedback and journal.
   The Russian course adds about 41 KiB of content within a 46 KiB increase
   from 1860 KiB for the pack, reader, keyboard and feedback.
   Full island translations raise the offline limit from 1906 to 2048 KiB.
+  Spanish, European Portuguese and French add three independent course
+  packs and interfaces. The shared compressed activity identifiers replace
+  five copies of the same keys. After that saving the offline installation
+  grows by about 120 KiB, within a 128 KiB increase to 2176 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
   ([fflate](assets/fflate.LICENSE)). The standalone HTML uses the same sources inline.
-  The build checks all five packs, their loaders, the fallback decoder and the shared script and styles.
+  The build checks all eight packs, their loaders, the fallback decoder and the shared script and styles.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The

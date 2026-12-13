@@ -13,7 +13,7 @@ await playFromStart('locales', async ({ page, tap, profile, size, shot, errors }
     console.log(id, words.trim().replace(/\s+/g, ' ').slice(0, 175));
     assert(!/undefined|NaN|\{\w+\}/.test(words));
     if (lang === 'ru') assert.doesNotMatch(words.replaceAll('Monkey Grove', ''), /[A-Za-z]{2,}/);
-    if (lang === 'de') assert.doesNotMatch(words, /\b(English|adventures|Terug|Winkel|Groep|Verhalen|Group|Next|Spelen|Kaart|Check|Back|New|Your|islands|Eilanden|Choose|Leeftijd|Listen)\b/);
+    if (['de', 'es', 'pt', 'fr'].includes(lang)) assert.doesNotMatch(words, /\b(English|adventures|Terug|Winkel|Groep|Verhalen|Group|Next|Spelen|Kaart|Check|Back|New|Your|islands|Eilanden|Choose|Leeftijd|Listen)\b/);
     const spill = await el.evaluate(root => root.scrollWidth <= root.clientWidth + 1 ? [] :
       [...root.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)
         .map(e => e.tagName + '.' + e.className + ' ' + e.offsetWidth).slice(0, 5));
@@ -25,7 +25,10 @@ await playFromStart('locales', async ({ page, tap, profile, size, shot, errors }
   await size(320, 568);
   await tap('.language-picker');
   const dialog = page.getByRole('dialog');
+  const visibleChoices = () => dialog.evaluate(root => root.scrollHeight <= root.clientHeight + 1 &&
+    root.scrollWidth <= root.clientWidth + 1 && [...root.querySelectorAll('[data-lang]')].every(b => b.clientHeight >= 44));
   assert.equal(await dialog.locator('[aria-pressed=true]').count(), 1);
+  assert(await visibleChoices(), 'All choices should be visible in portrait');
   assert.deepEqual(await dialog.locator('[data-lang]').evaluateAll(nodes => nodes.map(n => n.dataset.lang)), Object.keys(languages));
   await shot('languages');
   await page.keyboard.press('Escape');
@@ -38,6 +41,7 @@ await playFromStart('locales', async ({ page, tap, profile, size, shot, errors }
   await size(720, 340);
   await tap('.language-picker');
   await shot('wide');
+  assert(await visibleChoices(), 'All choices should be visible in landscape');
   await tap('.language-close');
   await size(360, 640);
   for (const lang of ['en-GB', 'en-NZ', 'en-US', 'nl', 'ru']) await chooseLanguage(page, lang);
@@ -60,6 +64,16 @@ await playFromStart('locales', async ({ page, tap, profile, size, shot, errors }
   assert.equal((await profile()).lang, 'de');
   await tap('[data-lt=back]');
   await see('map-de', 'de', '#language');
+  for (const lang of ['es', 'pt', 'fr']) {
+    await tap('#atlas-close');
+    await tap('#btn-settings');
+    await chooseLanguage(page, lang);
+    await see('settings-' + lang, lang, '#tg-sfx');
+    await tap('#scr-back');
+    await tap('#btn-atlas');
+    await see('map-' + lang, lang, '#language');
+    assert.equal((await profile()).lang, lang);
+  }
   await tap('#atlas-close');
   await tap('#btn-settings');
   await chooseLanguage(page, 'ru');
@@ -90,5 +104,5 @@ await playFromStart('locales', async ({ page, tap, profile, size, shot, errors }
   await tap('#age-skip');
   await see('ferry', 'de', '[data-load="0"]');
   assert.deepEqual(errors, []);
-  console.log('Six locale choices, compact controls, accessible dialog, profile, settings, books, map and reload passed.');
+  console.log('Nine locale choices, compact controls, accessible dialog, profile, settings, books, map and reload passed.');
 }, undefined, '#start-settings');

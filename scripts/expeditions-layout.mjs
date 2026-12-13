@@ -30,7 +30,8 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
         }
       };
       const { setLang } = await import('./src/i18n.js');
-      for (const lang of ['nl', 'en-GB', 'en-US', 'en-NZ', 'de', 'ru']) {
+      const { languages } = await import('./src/locales.js');
+      for (const lang of Object.keys(languages)) {
         setLang(lang);
         v.lang = lang;
         document.documentElement.style.setProperty('--text-scale', '1.3');

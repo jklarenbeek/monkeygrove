@@ -6,6 +6,8 @@ import { chooseLanguage, playFromStart } from './phone.mjs';
 export async function playLibrary({ id, lang, reference, trySpelling, draft, assisted, report }) {
   const course = await loadCourse(courseFor(lang));
   const tag = course.region.id;
+  const years = course.region.years;
+  const levels = [4, years.at(-2), years.at(-1)];
   return playFromStart(id, async phone => {
     const { page, tap, profile, errors } = phone;
     const player = reader(phone, course);
@@ -27,17 +29,17 @@ export async function playLibrary({ id, lang, reference, trySpelling, draft, ass
     await act('book0');
     assert.equal(await page.locator('.lt-hint').innerText(), first.hint);
     assert.deepEqual(course.current(await state(), 0), first);
-    await finishBooks(phone, player, reference, draft);
+    await finishBooks(phone, player, reference, draft, levels);
     await act('journal');
     await snap('journal');
     assert.match(await page.locator('[data-course=' + tag + ']').innerText(), assisted);
-    await act('home', 'grade3', 'studio');
+    await act('home', 'grade' + years[0], 'studio');
     await snap('studio');
     await act('skill-spell', 'hint');
     await page.keyboard.press('Escape');
     await act('resume');
     await solve(-1);
-    await act('studio', 'back', 'grade7', 'studio', 'skill-harbour');
+    await act('studio', 'back', 'grade' + years.at(-1), 'studio', 'skill-harbour');
     for (let n = 0; n < 6; n++) {
       if (n === 0 || n === 3) await snap('sources-' + n);
       await solve(-1);
@@ -46,7 +48,7 @@ export async function playLibrary({ id, lang, reference, trySpelling, draft, ass
     await act('studio', 'back', 'back');
     const done = await profile(), book = await state();
     assert.deepEqual(book.books.map(b => b.seen), [5, 4, 2]);
-    assert.deepEqual(book.books.map(b => b.level), [4, 6, 7]);
+    assert.deepEqual(book.books.map(b => b.level), levels);
     assert.equal(book.log.length, 22);
     assert.equal(book.log[0].solo, false);
     assert(!JSON.stringify(done).includes(draft));
@@ -88,11 +90,11 @@ export async function playLibrary({ id, lang, reference, trySpelling, draft, ass
   }, undefined, '#start-books');
 }
 
-async function finishBooks({ page, size }, { press, snap, act, solve, target }, reference, draft) {
+async function finishBooks({ page, size }, { press, snap, act, solve, target }, reference, draft, levels) {
   for (const i of [0, 1, 2]) {
     if (i) {
       await size(...(i === 1 ? [320, 568] : [740, 360]));
-      await act('grade' + (i === 1 ? 6 : 7), 'book' + i);
+      await act('grade' + levels[i], 'book' + i);
       await snap('book-' + i);
     }
     for (let n = 0; n < 4; n++) {

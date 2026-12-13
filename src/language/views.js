@@ -10,7 +10,8 @@ import { door } from './journey.js';
 const b = (act, body, cls = '', attrs = '') =>
   `<button type="button" class="${cls}" data-lt="${act}" ${attrs}>${body}</button>`;
 const paragraph = text => `<p>${esc(text)}</p>`;
-const year = (w, n) => w.year + ' ' + n;
+const schoolYear = (w, n) => w.grades?.[n] ?? n;
+const year = (w, n) => w.year + ' ' + schoolYear(w, n);
 const library = w => b('home', w.shelf);
 const musicButton = (w, region) => (readers[region.lang] ? b('journal', w.music) : '') + b('music', readers[region.lang]?.concert || w.music, 'lt-night');
 const count = n => [1, 2, 4].filter(k => k & n).length;
@@ -39,7 +40,7 @@ export function home({ words: w, region, tales }, state, graph, grade) {
   const found = graph.gifts.filter(Boolean).length;
   return frame(w, w.title, `<div class="lt-tools">${languagePicker()}
     <div class="lt-row lt-years" role="group" aria-label="${w.year}"><span>${w.year}</span>
-    ${region.years.map(n => b('grade' + n, n, '', `aria-pressed="${grade === n}"`)).join('')}</div>
+    ${region.years.map(n => b('grade' + n, schoolYear(w, n), '', `aria-pressed="${grade === n}"`)).join('')}</div>
     ${b('studio', '✎ ' + w.studio, 'lt-gold')}</div>
     <p>${w.welcome}</p>
     <div class="lt-covers">${tales.map((t, i) => cover(w, t, i, state.books[i], graph)).join('')}</div>
@@ -106,8 +107,9 @@ function finale(course, tale, d, graph, i) {
     ${library(w)}</div>`;
 }
 
-function keyboard(lang) {
+function keyboard(lang, w) {
   const keys = letters => [...letters].map(ch => b('letter', ch)).join('');
+  if (w.letters) return `<details><summary>${w.accents}</summary><div class="lt-row" data-letters>${keys(w.letters)}</div></details>`;
   if (lang === BY.locale) return `<div class="lt-row" data-letters>${keys('äöüß')}</div>`;
   if (lang !== RU.locale) return '';
   return `<details><summary>Русская клавиатура</summary><div class="lt-row" data-letters>
@@ -123,7 +125,7 @@ function controls(q, w, lang) {
       </div>${b('undo', '↶ ' + w.undo)}` :
     `<input type="text" aria-labelledby="lt-prompt" maxlength="140" autocomplete="off" lang="${lang}"
        autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${w.placeholder}">`;
-  const letters = q.parts ? '' : keyboard(lang);
+  const letters = q.parts ? '' : keyboard(lang, w);
   return `<form>${input}${letters}<button type="submit" class="lt-gold">${w.check}</button></form>`;
 }
 
@@ -194,7 +196,7 @@ export function journal(course, state, graph) {
     ${graph.coda ? b('coda', w.door, 'lt-gold') : paragraph(r.unlock)}
     ${library(w)}</div>
     <div class="lt-paper" data-course="${region.id}"><strong>${r.journal}</strong>
-    ${rows.length ? (state.log.length ? paragraph(r.last + state.log.at(-1).grade) : '') + rows.join('') +
+    ${rows.length ? (state.log.length ? paragraph(r.last + schoolYear(w, state.log.at(-1).grade)) : '') + rows.join('') +
       paragraph(r.help) :
     paragraph(r.empty)}
     ${b('studio', w.studio, 'lt-mint')}</div>`);

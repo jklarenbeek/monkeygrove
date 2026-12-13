@@ -6,6 +6,9 @@ export const languages = {
   'en-NZ': ['English · New Zealand', 'nz', 'en-NZ'],
   de: ['Deutsch', 'de', 'de-DE'],
   ru: ['Русский', 'ru', 'ru-RU'],
+  es: ['Español', 'es', 'es-ES'],
+  pt: ['Português', 'pt', 'pt-PT'],
+  fr: ['Français', 'fr', 'fr-FR'],
 };
 
 export const supported = lang => lang === 'en' || Object.hasOwn(languages, lang);
@@ -15,7 +18,7 @@ export const documentLanguage = lang => languages[lang]?.[2] || 'en';
 export function browserLanguage(locale = globalThis.navigator?.language) {
   const [base, region] = String(locale).toLowerCase().split(/[-_]/);
   if (base === 'en') return region === 'us' ? 'en-US' : region === 'nz' ? 'en-NZ' : 'en-GB';
-  return ['nl', 'de', 'ru'].includes(base) ? base : 'en-GB';
+  return Object.hasOwn(languages, base) ? base : 'en-GB';
 }
 
 export function localSpeech(voices, lang) {

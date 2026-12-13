@@ -9,6 +9,7 @@ export async function inspectVillages(page, size, shot) {
     await size(width, height);
     const result = await page.evaluate(async () => {
       const { setLang } = await import('./src/i18n.js');
+      const { languages } = await import('./src/locales.js');
       const { readPost, villages } = await import('./src/villages/atlas.js');
       const { mission, signals } = await import('./src/villages/moon.js');
       const { quiz } = await import('./src/villages/quiz.js');
@@ -26,7 +27,7 @@ export async function inspectVillages(page, size, shot) {
       v.calm = true;
       document.documentElement.style.setProperty('--text-scale', '1.3');
       document.documentElement.classList.add('high-contrast');
-      for (const lang of ['en-GB', 'en-US', 'en-NZ', 'de', 'ru', 'nl']) {
+      for (const lang of Object.keys(languages)) {
         // Reserve space for a matching device voice, even on headless Chrome.
         v.voice = { localService: true, lang };
         v.lang = lang;

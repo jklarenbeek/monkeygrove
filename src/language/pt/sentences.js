@@ -1,0 +1,47 @@
+import { pick, write } from '../items.js';
+import { build } from './standards.js';
+
+export const sentences = [
+  [ // 4
+    pick('class', 'Qual é a classe de «ilha» em «a ilha»?', 'Nome', 'Verbo', 'Adjetivo', 'Dá nome a um lugar.', 'Ilha é um nome comum.'),
+    pick('class', 'Qual é a classe de «doce» em «bolo doce»?', 'Adjetivo', 'Verbo', 'Determinante', 'Descreve o bolo.', 'Doce indica uma qualidade.'),
+    pick('class', 'Qual é a classe de «salta» em «A rã salta»?', 'Verbo', 'Nome', 'Adjetivo', 'Muda para o passado.', 'Salta pode passar a saltou.'),
+    pick('class', 'Qual é a classe de «os» em «os barcos»?', 'Determinante', 'Verbo', 'Nome', 'Acompanha barcos.', 'Os é um determinante artigo definido.'),
+    write('syntax', 'Copia o sujeito. A baleia canta.', 'A baleia', 'Quem canta?', 'O sujeito inclui o artigo.'),
+    write('syntax', 'Copia o sujeito. Dois peixes saltam.', 'Dois peixes', 'Quem salta?', 'O verbo concorda com dois peixes.'),
+    write('syntax', 'Copia o sujeito. Chegou a Dot.', 'a Dot', 'Quem chegou?', 'O sujeito está depois do verbo.'),
+    write('syntax', 'Copia o sujeito. Os gatos da ilha dormem.', 'Os gatos da ilha', 'Inclui o grupo da ilha.', 'Da ilha especifica quais são os gatos.'),
+    build(['A menina', 'abre', 'a janela.'], 'Quem faz a ação?', 'O sujeito vem antes de abre.'),
+    build(['Duas penas', 'caem', 'no rio.'], 'Conta as penas.', 'Caem concorda com duas penas.'),
+    build(['O caranguejo', 'toca', 'o sino.'], 'O que faz o caranguejo?', 'O sino completa a ação.'),
+    build(['O meu amigo', 'guarda', 'um segredo.'], 'Procura quem guarda algo.', 'Um segredo é o que ele guarda.'),
+  ],
+  [ // 5
+    pick('class', 'Qual é a classe de «elas» em «Elas nadam»?', 'Pronome', 'Adjetivo', 'Advérbio', 'Substitui um grupo nominal.', 'Elas é um pronome pessoal.'),
+    pick('class', 'Qual é a classe de «cedo» em «Saiu cedo»?', 'Advérbio', 'Verbo', 'Nome', 'Quando saiu?', 'Cedo é um advérbio de tempo.'),
+    pick('class', 'Qual é a classe de «sem» em «sem luz»?', 'Preposição', 'Nome', 'Pronome', 'É uma palavra invariável.', 'Sem introduz o grupo preposicional.'),
+    pick('class', 'Qual é a classe de «tinham» em «Já tinham saído»?', 'Verbo auxiliar', 'Pronome', 'Adjetivo', 'Ajuda a formar um tempo composto.', 'Tinham junta-se ao particípio saído.'),
+    write('syntax', 'Copia o predicado. A minha irmã abre a caixa.', 'abre a caixa', 'Começa pelo verbo.', 'O predicado diz o que faz a minha irmã.'),
+    write('syntax', 'Copia o complemento direto. A Mimi lê a carta.', 'a carta', 'A Mimi lê-a.', 'O pronome a substitui a carta.'),
+    write('syntax', 'Copia o complemento indireto. O Pip deu pão à Rita.', 'à Rita', 'O Pip deu-lhe pão.', 'Lhe substitui à Rita.'),
+    write('syntax', 'Copia o sujeito composto. A Dot e o Pip riem.', 'A Dot e o Pip', 'Há duas personagens.', 'O sujeito tem dois grupos ligados por e.'),
+    build(['Primeiro,', 'o barco', 'atravessou o canal.'], 'Procura a indicação de ordem.', 'Primeiro inicia a sequência.'),
+    build(['No fim da tarde,', 'a Mimi', 'acendeu o farol.'], 'Começa pelo momento do dia.', 'A ação vem depois da vírgula.'),
+    build(['O mapa', 'caiu', 'e todos pararam.'], 'Liga dois acontecimentos.', 'A palavra e liga as ações.'),
+    build(['Depois do jantar,', 'a Dot', 'leu o bilhete.'], 'Começa pela indicação de tempo.', 'A personagem pratica a ação.'),
+  ],
+  [ // 6
+    pick('class', 'Qual é a classe de «mas» em «Chove mas vou»?', 'Conjunção', 'Nome', 'Pronome', 'Liga ideias opostas.', 'Mas é uma conjunção adversativa.'),
+    pick('class', 'Qual é a classe de «alguns» em «alguns barcos»?', 'Determinante indefinido', 'Pronome pessoal', 'Verbo', 'Acompanha o nome barcos.', 'Indica uma quantidade imprecisa.'),
+    pick('class', 'Qual é a classe de «quando» em «Sorri quando te vi»?', 'Conjunção', 'Preposição', 'Nome', 'Introduz o momento da ação.', 'Quando liga uma oração temporal à principal.'),
+    pick('class', 'Qual é a classe de «alguém» em «Alguém chamou»?', 'Pronome indefinido', 'Determinante', 'Adjetivo', 'Não acompanha um nome.', 'Alguém refere uma pessoa sem a identificar.'),
+    write('syntax', 'Copia o predicativo do sujeito. A lua parece redonda.', 'redonda', 'Que característica se atribui à lua?', 'Redonda liga-se ao sujeito através de parece.'),
+    write('syntax', 'Copia o agente da passiva. A porta foi aberta pela Mimi.', 'pela Mimi', 'Quem abriu a porta?', 'Pela Mimi indica quem praticou a ação.'),
+    write('syntax', 'Copia o complemento oblíquo. A Dot gosta de livros.', 'de livros', 'O verbo gostar pede a preposição de.', 'De livros completa o sentido de gosta.'),
+    write('syntax', 'Copia a oração temporal. Quando amanheceu, saímos.', 'Quando amanheceu', 'Indica em que momento saímos.', 'Quando introduz a subordinada temporal.'),
+    build(['Se o sol voltar,', 'o nevoeiro', 'desaparecerá.'], 'Começa pela condição.', 'O resultado fica no futuro.'),
+    build(['Quando a noite cai,', 'as luzes', 'acendem-se.'], 'O que acontece primeiro?', 'Quando introduz a oração temporal.'),
+    build(['O Pip', 'quis correr,', 'mas tropeçou.'], 'Procura o contraste.', 'Mas introduz uma ideia contrária.'),
+    build(['Como estava frio,', 'a baleia', 'pediu uma manta.'], 'Começa pela causa.', 'A segunda parte mostra a consequência.'),
+  ],
+];

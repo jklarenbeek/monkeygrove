@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
 import { story } from '../src/chorus/book.js';
 import { courseFor, loadCourse, nextProblem, checkAnswer, readLibrary, readLanguage, recordResult, present, SKILLS } from '../src/languageengine.js';
-import { NL, NZ, MA, BY, RU, initialYear, playerCourse } from '../src/language/curricula.js';
+import { NL, NZ, MA, BY, RU, ES, PT, FR, initialYear, playerCourse } from '../src/language/curricula.js';
 import { localVoice } from '../src/language/course.js';
 import { createCourse } from '../src/language/journey.js';
 
@@ -16,13 +16,14 @@ const en = await loadCourse(NZ);
 const us = await loadCourse(MA);
 const de = await loadCourse(BY);
 const ru = await loadCourse(RU);
+const [es, pt, fr] = await Promise.all([ES, PT, FR].map(loadCourse));
 const rng = new Rng(1045);
 const save = (p, c, update) => c.commit(p, p.language, update, () => true);
 
 test('only matching first-language courses open, and age or school group only suggests the first year', async () => {
   assert.equal(courseFor('en'), NZ);
   assert.equal(courseFor('nl'), NL);
-  assert.equal(courseFor('fr'), undefined);
+  assert.equal(courseFor('it'), undefined);
   assert.equal(courseFor('en', { subject: 'nl' }), undefined);
   assert.equal(courseFor('en', { id: NL.id }), undefined);
   assert.equal(courseFor('en', { type: 'second' }), undefined);
@@ -151,7 +152,7 @@ function finish(p, course, i, grade, ending) {
   assert(save(p, course, (d, g) => course.advance(d, i, 'end' + ending, g.paths[i], rng)));
 }
 
-for (const course of [en, us, de, ru]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
+for (const course of [en, us, de, ru, es, pt, fr]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
   for (const grade of course.region.years) {
     const p = { trail: { sharing: { done: 1 }, millletter: { done: 1 }, lanterns: { done: 1 } } };
     const rooms = new Set();
@@ -443,11 +444,11 @@ test('German guests cross an existing English and Dutch graph without transferri
   assert.equal(p.language, before);
 });
 
-for (const course of [de, ru]) test(course.region.id + ' paired texts keep the original level on resume even across a grade change', () => {
+for (const course of [de, ru, es, pt, fr]) test(course.region.id + ' paired texts keep the original level on resume even across a grade change', () => {
   for (const grade of course.region.years) {
     const p = {};
     for (let step = 0; step < 6; step++) {
-      assert(save(p, course, d => course.practise(d, step ? 7 : grade, rng, step, step ? 'next' : 'harbour')));
+      assert(save(p, course, d => course.practise(d, step ? course.region.years.at(-1) : grade, rng, step, step ? 'next' : 'harbour')));
       p.language = readLibrary(structuredClone(p.language));
       const q = course.current(course.state(p.language), -1);
       assert.equal(q.grade, grade);
@@ -568,4 +569,75 @@ test('Russian choices cross the island in both directions without changing other
   const before = p.language;
   assert(!ru.commit(p, before, d => ru.start(d, 0, 3, rng), () => false));
   assert.equal(p.language, before);
+});
+
+for (const course of [es, pt, fr]) {
+  const { region, words } = course;
+
+  test(region.id + ' provides 40 independent cards, 6 source tasks and 15 book pages per year', () => {
+    assert.equal(playerCourse(region.lang, {}, 'en-US'), region);
+    assert.deepEqual([9, 10, 11, 12].map(age => initialYear(region, 8, age)), [4, 5, 6, 6]);
+    assert.deepEqual([6, 7, 8].map(group => initialYear(region, group, null)), [4, 5, 6]);
+    assert.equal(courseFor(region.lang, { subject: 'nl' }), undefined);
+    const voice = { lang: region.locale, localService: true };
+    assert.equal(localVoice([{ ...voice, localService: false }, voice], region), voice);
+    assert.equal(new Set([...course.bank, ...course.harbour].map(q => q.id)).size, 138);
+    const unique = new Set();
+    for (const [tier, grade] of region.years.entries()) {
+      assert(words.grades[grade]);
+      const pool = course.bank.filter(q => q.level === grade);
+      for (const skill of Object.keys(SKILLS)) {
+        assert.equal(pool.filter(q => q.skillId === skill).length, 4);
+        assert.equal(course.nextProblem(course.state(), { grade, skill, rng }).level, grade);
+        assert(course.goal(grade, skill).length > 8);
+      }
+      const cases = course.harbour.filter(q => q.level === grade);
+      assert.deepEqual(cases.map(q => q.caseIndex), [0, 0, 0, 1, 1, 1]);
+      assert(cases[2].tell && cases[5].tell);
+      const pages = course.tales.flatMap(t => t.pages.map(p => p.tasks[tier]));
+      assert.equal(pages.length, 15);
+      for (const q of [...pool, ...cases, ...pages]) {
+        assert(q.prompt && q.answer && q.hint && q.why && q.standard);
+        assert.equal(q.course, region.id);
+        assert.equal(q.level, grade);
+        assert(checkAnswer(q, q.answer.normalize('NFD')).correct);
+        assert(!checkAnswer(q, '').correct);
+        if (q.options) {
+          assert.equal(new Set(q.options).size, 3);
+          assert.equal(q.options.filter(a => checkAnswer(q, a).correct).length, 1);
+        }
+        if (q.parts) assert.equal(q.parts.join(' '), q.answer);
+        unique.add(q.prompt + q.answer);
+      }
+    }
+    assert.equal(unique.size, 183);
+    const first = course.tales[0].pages[0].tasks[0];
+    const plain = first.answer.normalize('NFD').replace(/\p{M}/gu, '');
+    const response = checkAnswer(first, plain);
+    assert(!response.correct && response.message !== first.hint);
+    assert(!checkAnswer(first, first.answer.toUpperCase()).correct);
+    assert.doesNotMatch(JSON.stringify(course.tales), /De achtste|Your turn|Next page|Check your|Bouw de zin|Geheim pad/);
+  });
+}
+
+test('a Spanish discovery opens the Portuguese trail and all three visitors speak French at the door', () => {
+  const p = {};
+  assert(save(p, us, d => us.start(d, 1, 6, rng)));
+  const existing = us.state(p.language);
+  finish(p, es, 0, 4, 0);
+  assert(pt.echoes(story(p), 1).includes(pt.tales[0].endings[0].gift));
+  assert.equal(pt.state(p.language).books[0].level, 0);
+  finish(p, pt, 1, 5, 2);
+  finish(p, fr, 2, 6, 1);
+  assert.equal(story(p).coda, 1);
+  for (const [i, ending] of [0, 2, 1].entries()) {
+    assert(fr.coda(story(p)).includes(fr.tales[i].endings[ending].gift));
+  }
+  assert.deepEqual([es, pt, fr].map(c => c.state(p.language).log.length), [4, 5, 5]);
+  assert.deepEqual(us.state(p.language), existing);
+  assert.equal(playerCourse('en', p.language), MA);
+  assert.equal(es.current(fr.state(p.language), 2), null);
+  const old = p.language;
+  assert(!es.commit(p, old, d => es.start(d, 0, 5, rng), () => false));
+  assert.equal(p.language, old);
 });

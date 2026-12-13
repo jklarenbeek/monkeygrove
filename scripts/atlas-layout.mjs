@@ -11,11 +11,12 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
     await size(width, height);
     const results = await page.evaluate(async () => {
       const { setLang } = await import('./src/i18n.js');
+      const { languages } = await import('./src/locales.js');
       const g = window.__game, bad = [];
       // Check the fully unlocked garden too, with all island tabs in view.
       for (const id of ['tide', 'garden', 'stump', 'vines']) g.profile.groveLand.plots[id].flags = 12;
       let count = 0;
-      for (const lang of ['nl', 'en-GB', 'en-US', 'en-NZ', 'de', 'ru']) for (const scale of [1, 1.3]) {
+      for (const lang of Object.keys(languages)) for (const scale of [1, 1.3]) {
         setLang(lang);
         document.documentElement.style.setProperty('--text-scale', scale);
         document.documentElement.classList.toggle('high-contrast', scale > 1);

@@ -1,4 +1,5 @@
 import { curricula, NL, BY, RU } from './curricula.js';
+import { hint as accents } from './accents.js';
 import { hint as dutch } from './nl/rules.js';
 import { hint as russian, matches } from './ru/rules.js';
 import { hint as german } from './de/rules.js';
@@ -16,7 +17,8 @@ export function present(item, rng) {
 
 const normalize = s => String(s ?? '').normalize('NFC').trim().replace(/\s+/gu, ' ').replace(/[’‘]/gu, "'");
 
-const feedback = new Map([['nl', dutch], ['en', english], ['de', german], ['ru', russian]]);
+const feedback = new Map([['nl', dutch], ['en', english], ['de', german], ['ru', russian],
+  ['es', accents], ['pt', accents], ['fr', accents]]);
 export function checkAnswer(q, value) {
   const region = curricula.find(c => c.id === (q.course ?? NL.id));
   const hint = feedback.get(region?.lang);
