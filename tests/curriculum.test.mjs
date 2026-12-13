@@ -90,13 +90,14 @@ test('coverageForReport tolerates partial reports and unknown pack ids', () => {
   assert.equal(coverageForReport('UNKNOWN', null).packId, 'NL_PO');
 });
 
-test('registry exposes NL_PO only for now', () => {
-  assert.deepEqual(Object.keys(CURRICULUM_PACKS), ['NL_PO']);
+test('registry exposes all nine school routes', () => {
+  assert.deepEqual(Object.keys(CURRICULUM_PACKS).sort(),
+    ['DE_BY', 'ES_ES', 'FR_FR', 'GB_ENG', 'NL_PO', 'NZ_NZ', 'PT_PT', 'RU_RU', 'US_MA']);
 });
 
 test('registered packs expose country metadata for selection', () => {
-  assert.deepEqual(listPacks().map((p) => p.id), ['NL_PO']);
-  const pack = listPacks()[0];
+  assert.equal(new Set(listPacks().map(p => p.countryCode)).size, 9);
+  const pack = getPack('NL_PO');
   assert.equal(pack.countryCode, 'NL');
   assert.equal(pack.countryKey, 'curriculum.country.nl');
 });

@@ -74,7 +74,7 @@ function map(v) {
   const actions = button('shops', say('shops'), '🛒 <span>' + say('shops') + '</span>')
     + button('flight', say('flight'), '🛩️ <span>' + say('flight') + '</span>')
     + button('moon', say('moonBay'), '🌙 <span>' + say('moonBay') + '</span>')
-    + button('expeditions', t('expeditions'), '🧭 <span>6–8</span>')
+    + button('expeditions', t('math.trips'), '🧭 <span>' + t('math.trips') + '</span>')
     + (allFound(post) ? button('ending', say(post.gift ? 'againEnd' : 'meet'), '🎁 <span>' + say(post.gift ? 'againEnd' : 'meet') + '</span>') : '');
   return { top: nav(v, say('title'), 'home', 'count') + prompt(v, say(text), '🐥'), world, actions };
 }

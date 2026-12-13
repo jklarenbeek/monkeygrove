@@ -1,3 +1,4 @@
+import { stageLabel, topicLabel } from './school.js';
 import { expeditionReport } from './expedition-report.js';
 // Parents dashboard overlay: pedagogy blurb, curriculum coverage (with optional
 // pack/birthday/stage/strictness controls), business coverage, and the per-skill
@@ -30,6 +31,7 @@ function wondersHtml() {
 }
 
 export function curriculumPackLabel(pack) {
+  if (pack.titleKey === pack.countryKey) return t(pack.titleKey);
   const country = pack.countryKey ? t(pack.countryKey) : pack.countryCode || pack.id;
   return `${country} - ${t(pack.titleKey)}`;
 }
@@ -64,11 +66,6 @@ export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
   });
 }
 
-function stageLabel(pack, stageId) {
-  const stage = pack.stages.find((s) => s.id === stageId);
-  return stage ? t(stage.labelKey) : t(pack.fallbackStagePrefixKey || 'curriculum.stage', { n: '?' });
-}
-
 // The stage to display: parent/age stage when known, else the child-said groep
 // (an unsure-trail profile has no age estimate, but after Mimi's Check it does
 // have a groep — better than "Stage ?").
@@ -86,18 +83,21 @@ function curriculumStatusHtml(profile, report) {
   const stage = displayStage(pack, profile.curriculum);
   const checkup = profile.curriculum.checkup;
   const level = functioneringsniveau(profile.curriculum);
+  const topics = pack.stages.find(s => s.id === stage)?.skills;
   return `
     <div class="card">
       <h3>${esc(t('parents.curriculum'))}</h3>
       <div class="curriculum-meta">
-        <div class="chip">${esc(t('parents.country'))}: ${esc(pack.countryKey ? t(pack.countryKey) : pack.countryCode || pack.id)}</div>
+        ${pack.locale ? '' : `<div class="chip">${esc(t('parents.country'))}: ${esc(pack.countryKey ? t(pack.countryKey) : pack.countryCode || pack.id)}</div>`}
         <div class="chip">${esc(t('parents.curriculum_pack'))}: ${esc(t(pack.titleKey))}</div>
         ${profile.curriculum.birthDate ? `<div class="chip">${esc(t('parents.birthday'))}: ${esc(profile.curriculum.birthDate)}</div>` : ''}
         <div class="chip">${esc(t('parents.stage'))}: ${esc(stageLabel(pack, stage))}</div>
-        ${profile.curriculum.groep ? `<div class="chip">${esc(t('parents.groep'))}: ${esc(t('checkup.groep_n', { n: profile.curriculum.groep }))}</div>` : ''}
-        ${level ? `<div class="chip">${esc(t('parents.level'))}: ≈ ${esc(level.label)}</div>` : ''}
+        ${profile.curriculum.groep ? `<div class="chip">${esc(t('parents.groep'))}: ${esc(stageLabel(pack, 'grade_' + profile.curriculum.groep))}</div>` : ''}
+        ${level ? `<div class="chip">${esc(t('parents.level'))}: ≈ ${esc(pack.locale ? stageLabel(pack, 'grade_' + level.grade) + (level.top ? '+' : '') : level.label)}</div>` : ''}
         ${checkup?.completed && checkup.on ? `<div class="chip">${esc(t('parents.last_check'))}: ${esc(checkup.on)}</div>` : ''}
       </div>
+      ${topics ? `<p class="parent-note"><strong>${t('math.topics')}</strong> · ${topics.map(skill =>
+        esc(topicLabel(pack, stage, skill))).join(' · ')}</p>` : ''}
       ${checkup?.misconceptions?.length ? `
       <div class="parent-note">${esc(t('parents.misconceptions'))}</div>
       <div class="curriculum-objectives">
@@ -147,7 +147,7 @@ function curriculumSettingsHtml(profile) {
   return `
     <div class="card">
       <h3>${esc(t('parents.settings_title'))}</h3>
-      <div class="parent-note">${esc(t('parents.settings_intro'))}</div>
+      <div class="parent-note">${esc(t('parents.settings_intro'))} ${esc(t('math.hint'))}</div>
       <div class="curriculum-controls">
         <label>
           <span>${esc(t('parents.curriculum_pack'))}</span>
@@ -163,7 +163,7 @@ function curriculumSettingsHtml(profile) {
           <span>${esc(t('parents.stage'))}</span>
           <select data-stage>
             ${!stage ? '<option value="" selected disabled>—</option>' : ''}
-            ${pack.stages.map((s) => `<option value="${esc(s.id)}" ${s.id === stage ? 'selected' : ''}>${esc(t(s.labelKey))}</option>`).join('')}
+            ${pack.stages.map((s) => `<option value="${esc(s.id)}" ${s.id === stage ? 'selected' : ''}>${esc(stageLabel(pack, s.id))}</option>`).join('')}
           </select>
         </label>
         <label>
@@ -190,7 +190,7 @@ function curriculumSettingsHtml(profile) {
     </div>`;
 }
 
-function parentBusinessHtml(businessReport) {
+function parentBusinessHtml(businessReport, packId) {
   if (!businessReport) return '';
   const modes = Object.entries(businessReport.modes || {});
   const shops = Object.entries(businessReport.shops || {});
@@ -214,7 +214,7 @@ function parentBusinessHtml(businessReport) {
       <div class="curriculum-objectives">
         ${modes.map(([id, mode]) => {
           const coverage = mode?.coverage || 'partial';
-          const label = businessModeLabel(id) || t('parents.business');
+          const label = businessModeLabel(id, packId) || t('parents.business');
           return `<span class="curriculum-pill ${esc(coverage)}">${esc(label)} · ${esc(t(`parents.${coverage}`))}</span>`;
         }).join('')}
       </div>
@@ -333,10 +333,10 @@ export function showParents({ report, details = false, profile, businessReport =
     ${trailReport(profile?.trail)}
     ${profile && report ? `
     ${curriculumStatusHtml(profile, report)}
+    ${onCurriculumChange ? curriculumSettingsHtml(profile) : ''}
     ${expeditionReport(profile)}
     ${curriculumCoverageHtml(profile, report, businessReport, stageReport)}
-    ${onCurriculumChange ? curriculumSettingsHtml(profile) : ''}
-    ${parentBusinessHtml(businessReport)}
+    ${parentBusinessHtml(businessReport, profile.curriculum?.packId)}
     ${parentStageHtml(stageReport)}
     ${parentMemoryHtml(profile)}
     <div class="card">

@@ -3,6 +3,8 @@
 // mounts the stage via mountPlace, then the songs run. Like the BusinessController it
 // reaches the Game only through a small surface: profile, place, rng, mode, startHub(),
 // afterResult(), and refreshHudCounts().
+import { stageLabel } from '../screens/school.js';
+import { getPack } from '../curriculum/index.js';
 import { t } from '../i18n.js';
 import * as hud from '../hud.js';
 import * as screens from '../screens.js';
@@ -36,7 +38,7 @@ export class StageController {
   }
 
   gradeLabel(stageId) {
-    return t('curriculum.nl_po.stage.' + stageId);
+    return stageLabel(getPack(this.game.profile.curriculum?.packId), stageId);
   }
 
   // ---------- scene contract (Game.switchTo dispatch) ----------

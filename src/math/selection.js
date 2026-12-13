@@ -9,11 +9,15 @@ import {
   isMastered, effectiveRating, lastPracticed, daysSincePractice, offsetForSuccess, scaffoldFor,
 } from './rating.js';
 import { freshProblem, readyForStretch } from './variety.js';
+import { getPack } from '../curriculum/index.js';
+import { eligibleObjectives } from '../curriculum/placement.js';
+import { schoolOptions } from './school.js';
 import { GEN } from './generators/index.js';
 
 // ---------- kind capability ----------
 
 const NATURAL_KIND = {
+  frac_decimal: 'fetch', frac_addsub: 'fetch', signed_order: 'fetch',
   dec_compare: 'fetch', dec_addsub: 'fetch', dec_muldiv: 'fetch', frac_dec_pct: 'fetch',
   percent_of: 'fetch', percent_adv: 'fetch', scale: 'fetch',
   counting: 'fetch', number_bonds: 'fetch', big_numbers: 'fetch',
@@ -24,6 +28,7 @@ const NATURAL_KIND = {
 };
 
 const KINDS_SUPPORTED = {
+  frac_decimal: ['fetch'], frac_addsub: ['fetch'], signed_order: ['fetch'],
   dec_compare: ['fetch'], dec_addsub: ['fetch'], dec_muldiv: ['fetch'], frac_dec_pct: ['fetch'],
   percent_of: ['fetch'], percent_adv: ['fetch'], scale: ['fetch'],
   counting: ['fetch'], number_bonds: ['fetch'], big_numbers: ['fetch'],
@@ -157,13 +162,13 @@ function fractionSpreadScore(problem, recent, s) {
   return score;
 }
 
-function spreadFractionMagnitude(initial, math, rng, target, kind, scaffold, s) {
+function spreadFractionMagnitude(initial, math, draw, s) {
   const recent = recentFractionMagnitude(math);
   if (!recent.length) return initial;
   let best = initial;
   let bestScore = fractionSpreadScore(best, recent, s);
   for (let i = 0; i < 12 && bestScore > 0; i++) {
-    const candidate = GEN.frac_magnitude(target, rng, kind, scaffold);
+    const candidate = draw();
     const score = fractionSpreadScore(candidate, recent, s);
     if (score < bestScore) {
       best = candidate;
@@ -173,7 +178,7 @@ function spreadFractionMagnitude(initial, math, rng, target, kind, scaffold, s) 
   return best;
 }
 
-// Decimal and percentage skills have ratings but no separate island gate.
+// Visiting skills have their own ratings but no separate island gate.
 // Host one in every three ordinary questions, rotating the least recently
 // attempted eligible skill. Never interrupt a built sharing/number-line board,
 // an unplaced explorer, a placement probe, an echo, a duel or a targeted fact.
@@ -185,6 +190,10 @@ function visitingSkill(math, opts) {
   if (!pool.length) return null;
   const recent = math.log.filter(row => row.exercise != null && allowed.includes(row.skill));
   if (recent.length < 2 || recent.slice(-2).some(row => pool.includes(row.skill))) return null;
+  // Three questions share a board. If every third draw opens a room, a
+  // visiting fetch can otherwise occupy every chance to build a number line.
+  if (!opts.kind && opts.world === 'vines' && allowed.includes('frac_magnitude')
+    && !recent.slice(-6).some(row => row.skill === 'frac_magnitude')) return null;
   const last = id => recent.findLastIndex(row => row.skill === id);
   return pool.sort((a, b) => last(a) - last(b))[0];
 }
@@ -197,10 +206,22 @@ export function nextProblem(math, opts = {}) {
   const rng = opts.rng;
   if (!rng) throw new Error('nextProblem requires opts.rng — the engine sources no entropy of its own.');
   const now = opts.now ?? 0;
+  const curriculum = opts.curriculum;
+  const pack = getPack(curriculum?.packId);
+  const goals = curriculum && !opts.probe ? eligibleObjectives(curriculum) : [];
+  if (goals.length && !opts.allowedSkills) {
+    const pool = [...new Set(goals.flatMap(o => o.gameSkills))];
+    // An existing number line / plot / set of baskets can only host its
+    // own interaction. Never send incompatible maths to a constructed board.
+    const compatible = opts.kind && pool.filter(id => skillSupportsKind(id, opts.kind));
+    opts = { ...opts, allowedSkills: compatible?.length ? compatible : pool };
+  }
   // A targeted fact (docs/06 §4.5) overrides skill selection but never a hard
   // opts.skill (tests/duels): route the fact to the table skill that owns it and
   // hand the exact factors to that generator below.
-  const targetFact = opts.skill ? null : parseFact(opts.targetFact);
+  let targetFact = opts.skill ? null : parseFact(opts.targetFact);
+  if (targetFact && curriculum?.strictness === 'strict' && opts.allowedSkills?.length
+    && !opts.allowedSkills.includes(factSkillFor(targetFact.a, targetFact.b))) targetFact = null;
   let skillId;
   const visit = !opts.skill && !opts.echo && !targetFact && !opts.probe && visitingSkill(math, opts);
   if (opts.skill && SKILLS[opts.skill]) {
@@ -210,7 +231,9 @@ export function nextProblem(math, opts = {}) {
   } else if (visit) {
     skillId = visit;
   } else if (opts.echo) {
-    skillId = echoSkill(math, opts.allowedSkills, now) ?? focusSkill(math, opts.world ?? rng.pick(WORLDS), opts.allowedSkills, now);
+    const worlds = allowedWorlds(opts.allowedSkills);
+    skillId = echoSkill(math, opts.allowedSkills, now) ?? focusSkill(math,
+      worlds ? rng.pick(worlds) : opts.world ?? rng.pick(WORLDS), opts.allowedSkills, now);
   } else {
     const wantedWorld = opts.world && WORLDS.includes(opts.world) ? opts.world : rng.pick(WORLDS);
     const allowedInWantedWorld = allowedSetForWorld(opts.allowedSkills, wantedWorld);
@@ -259,16 +282,23 @@ export function nextProblem(math, opts = {}) {
     && daysSincePractice(math, skillId, now) <= DECAY_GRACE_DAYS) {
     target = Math.max(target, effR);
   }
-  // Inject the exact factors only for a table skill serving a targeted fact; every
-  // other generator ignores the 5th arg, so this stays backward-compatible.
-  const genOpts = targetFact && TABLE_FACT_SKILLS.has(skillId)
-    ? { fact: [targetFact.a, targetFact.b] }
-    : null;
-  let inner = GEN[skillId](target, rng, kind, scaffold, genOpts);
+  const stage = goals.find(o => o.gameSkills.includes(skillId))?.stage;
+  const order = probe?.order ?? pack.stages.find(s => s.id === stage)?.order;
+  const draw = () => {
+    const rules = targetFact && TABLE_FACT_SKILLS.has(skillId)
+      ? { fact: [targetFact.a, targetFact.b] }
+      : order ? schoolOptions(pack, order, skillId, rng, probe) : null;
+    // 12 × 12 exceeds both the planting plot and the sharing mat.
+    if (rules?.extended && (kind === 'array' || kind === 'share') && opts.kind) {
+      return GEN[skillId](target, rng, kind, scaffold);
+    }
+    return GEN[skillId](target, rng, rules?.extended ? 'fetch' : kind, scaffold, rules);
+  };
+  let inner = draw();
   if (skillId === 'frac_magnitude') {
-    inner = spreadFractionMagnitude(inner, math, rng, target, kind, scaffold, s);
+    inner = spreadFractionMagnitude(inner, math, draw, s);
   } else if (!probe && !targetFact) {
-    inner = freshProblem(math.log, inner, () => GEN[skillId](target, rng, kind, scaffold, genOpts));
+    inner = freshProblem(math.log, inner, draw);
   }
   const id = `${skillId}-${Math.floor(rng.float() * 0xffffffff).toString(36)}${Math.floor(rng.float() * 0xffffffff).toString(36)}`;
   return {

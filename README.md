@@ -458,14 +458,15 @@ added to the home screen like a native app.
   - Stand on the correct point of a vine number line
   - Deal coconuts fairly into baskets
 - **Adaptive practice**
-  - 28 rated skills with per-skill Elo-style ratings
+  - 31 rated skills with per-skill Elo-style ratings
   - Problems target roughly 65% expected success
   - Visual scaffolds fade as mastery grows and return when needed
   - Misconception-tagged wrong answers trigger targeted visual explanations
 - **Curriculum-aware progression**
   - A new explorer starts with a local nickname and duckling. No age or school group is guessed.
   - Parents can set the stage, curriculum and optional birthday in **Progress and settings**.
-  - The first shipped curriculum pack is `NL_PO` for Dutch primary arithmetic
+  - [Nine school routes](docs/regional-maths.md) cover the Netherlands, England, Massachusetts, New Zealand, Bavaria, Russia, Spain, Portugal and France.
+  - The school selector starts with a suggestion based on the new explorer’s language. Change it in **Map → More on the island → Group and age** or the parent dashboard.
   - Children can ask for **Mimi's Check** (docs/05). It starts from their
     school group and uses up to 16 scored questions on the 64-step ladder.
     A clear run from groep 8 needs 13 scored answers plus two unscored items.
@@ -476,9 +477,8 @@ added to the home screen like a native app.
     cruising or grinding, or a parent request — and the child can simply ask her
   - Birthday-based profiles automatically re-check the age floor over time
   - Parents can override the lower bound by changing the profile's stage/group
-  - All nine interface choices use the Dutch arithmetic curriculum
-  - Generic fallback labels exist, but other country mappings are not claimed
-    until their packs are defined
+  - Screen language and school are independent. Shared skill ratings travel with the child. Each programme keeps its own placement and unfinished check.
+  - Try `npm run test:maths -- --offline` after a build to replay the touch journey, including a Massachusetts check in French.
 - **Island progression**
   - Mastery unlocks Mimi's blueprints
   - Bananas fund nine builds, including two bridges and the festival plaza

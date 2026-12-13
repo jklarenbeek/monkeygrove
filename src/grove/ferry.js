@@ -49,7 +49,7 @@ export class Ferry {
       <div class="trip-top">
         <nav>
           <button id="trip-home" aria-label="${this.text('home')}">🏝️ <span>${this.text('home')}</span></button>
-          <button id="trip-upper" aria-label="${t('expeditions')}">🧭 ${t('expeditions.short')}</button>
+          <button id="trip-upper" aria-label="${t('math.trips')}">🧭 ${t('math.trips')}</button>
           <button id="trip-level" aria-label="${this.text(index >= 3 ? 'easier' : 'harder')}">
             <span>${this.text(index >= 3 ? 'easier' : 'harder')}</span> ${index >= 3 ? '−' : '+'}
           </button>

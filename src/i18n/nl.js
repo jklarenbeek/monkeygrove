@@ -1,3 +1,4 @@
+import { nl as school } from './school.js';
 import { nl as pizza } from './pizza.js';
 import { nl as sharingCues } from './sharing.js';
 // Dutch (nl) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
@@ -624,17 +625,10 @@ export const nl = {
   'misconception.remainder_ignored': 'Vergeet de rest bij het delen',
   'misconception.reversed': 'Draait cijfers om (26 ↔ 62)',
   'misconception.whole_number_bias': 'Grotere noemer lijkt een grotere breuk',
+  ...school,
   'curriculum.country.nl': 'Nederland',
   'curriculum.nl_po.title': 'Nederlands basisschoolrekenen (NL_PO)',
   'curriculum.stage': 'Fase {n}',
-  'curriculum.nl_po.stage.grade_1': 'Groep 1',
-  'curriculum.nl_po.stage.grade_2': 'Groep 2',
-  'curriculum.nl_po.stage.grade_3': 'Groep 3',
-  'curriculum.nl_po.stage.grade_4': 'Groep 4',
-  'curriculum.nl_po.stage.grade_5': 'Groep 5',
-  'curriculum.nl_po.stage.grade_6': 'Groep 6',
-  'curriculum.nl_po.stage.grade_7': 'Groep 7',
-  'curriculum.nl_po.stage.grade_8': 'Groep 8',
   'curriculum.domain.numbers': 'Getallen',
   'curriculum.domain.operations': 'Bewerkingen',
   'curriculum.domain.ratios': 'Verhoudingen en breuken',
@@ -744,7 +738,6 @@ export const nl = {
   'memory.hint_recall': 'Zie eerst je anker voor je — waar had je deze ook alweer geschilderd? 🧠',
   'mimi.memory_offer': 'Psst — het eiland onthoudt dingen als je er gekke plaatjes op schildert. Zal ik het je laten zien bij de Edelsteenboom? 🧠🌳',
   'parents.memory': 'Geheugenbos',
-  'parents.memory_hint': 'Een optioneel geheugenplaatje-trucje (de loci-methode) voor de hardnekkige tafelsommen. Komt vrij rond groep 6 / 9 jaar; het komt ná begrip, nooit in plaats daarvan.',
   'parents.memory_on': 'Aan',
   'parents.memory_off': 'Uit',
   'memory.anchor.7x8': 'Fluister het op volgorde — vijf, zes, zeven, acht — en de edelstenen klimmen vanzelf de banyan op: <b>56 = 7×8</b>. 🌳💎',

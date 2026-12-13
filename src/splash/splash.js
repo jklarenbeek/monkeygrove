@@ -1,3 +1,4 @@
+import { yearLabel } from '../screens/school.js';
 import { character, quantity, t } from '../i18n.js';
 import { localSpeech } from '../locales.js';
 import { render } from '../screens/core.js';
@@ -33,7 +34,7 @@ function voice() {
 
 function classPhoto(p) {
   return `<div class="sp-party">
-    <h3>${s('Groep 8', 'Group 8')} · ${photoTitle()}</h3>
+    <h3>${yearLabel(p.curriculum, 8)} · ${photoTitle()}</h3>
     <div class="sp-plank" aria-hidden="true">${classmates(p.avatar.creature)}</div>
     <div class="sp-tub">${king()}${spray()}</div>
     ${button('sp-chaos', s('NIET DRUKKEN', 'DO NOT PRESS'))}

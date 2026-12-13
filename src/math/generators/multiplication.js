@@ -50,7 +50,7 @@ function tableGen(tiers) {
     // opts.fact (docs/06 §4.5): serve this exact fact — the Echo Doors re-serving a
     // wobbly anchored fact — keeping the tier's difficulty for the Elo bookkeeping.
     const [a, b] = opts?.fact ? opts.fact : tier.gen(rng);
-    return tableProblem(rng, kind, scaffold, a, b, tier.d);
+    return tableProblem(rng, kind, scaffold, a, b, opts?.extended ? 850 : tier.d);
   };
 }
 

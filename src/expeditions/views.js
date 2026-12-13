@@ -1,3 +1,4 @@
+import { yearLabel } from '../screens/school.js';
 import { getCreature } from '../mesh/creatures.js';
 import { voxelSvg } from '../voxelsvg.js';
 import { esc } from '../screens/core.js';
@@ -22,7 +23,7 @@ function grades(v) {
     ${island('light', true)}<h2>${t('De zeven lichten', 'The seven lights')}</h2>
     <p>${t('Mist op zee! Help zeven dorpsgenoten de haven te verlichten voor het feest.', 'Fog at sea! Help seven neighbours light the harbour for the festival.')}</p>
     <h3>${v.registering ? t('In welke groep zit je?', 'Which school group are you in?') : t('Waar wil je oefenen?', 'Choose a practice group')}</h3>
-    <div class="ex-flex">${[6, 7, 8].map(n => btn('grade' + n, t('Groep ', 'Group ') + n, 'ex-gold')).join('')}</div>
+    <div class="ex-flex">${[6, 7, 8].map(n => btn('grade' + n, yearLabel(v.profile?.curriculum, n), 'ex-gold')).join('')}</div>
     </section>`;
 }
 
@@ -42,7 +43,7 @@ function harbour(v) {
     const flag = id === next ? ' recommended' : '';
     return btn('job-' + id, `${island(id, lit)}<span>${t(...jobs[id])}<small>${status}</small></span>`, 'ex-job' + flag);
   }).join('');
-  return bar(v, title, btn('grades', t('Groep ', 'Group ') + grade, 'ex-grade'))
+  return bar(v, title, btn('grades', yearLabel(v.profile?.curriculum, grade), 'ex-grade'))
     + `<section class="ex-harbour"><div class="ex-brief"><div>${lanterns(v)}<b>${won.length === 7
     ? t('De feestboot is veilig thuis!', 'The festival boat is home!')
     : t('Help de feestboot door de mist.', 'Guide the festival boat through fog.')}</b></div>

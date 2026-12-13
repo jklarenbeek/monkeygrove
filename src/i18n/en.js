@@ -1,3 +1,4 @@
+import { en as school } from './school.js';
 import { en as pizza } from './pizza.js';
 import { en as sharingCues } from './sharing.js';
 // English (en) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
@@ -636,17 +637,10 @@ export const en = {
   'misconception.reversed': 'Swaps digits (26 ↔ 62)',
   'misconception.whole_number_bias': 'Reads the bigger denominator as the bigger fraction',
   'parents.mastered': 'mastered',
+  ...school,
   'curriculum.country.nl': 'Netherlands',
   'curriculum.nl_po.title': 'Dutch primary math (NL_PO)',
   'curriculum.stage': 'Stage {n}',
-  'curriculum.nl_po.stage.grade_1': 'Grade 1',
-  'curriculum.nl_po.stage.grade_2': 'Grade 2',
-  'curriculum.nl_po.stage.grade_3': 'Grade 3',
-  'curriculum.nl_po.stage.grade_4': 'Grade 4',
-  'curriculum.nl_po.stage.grade_5': 'Grade 5',
-  'curriculum.nl_po.stage.grade_6': 'Grade 6',
-  'curriculum.nl_po.stage.grade_7': 'Grade 7',
-  'curriculum.nl_po.stage.grade_8': 'Grade 8',
   'curriculum.domain.numbers': 'Numbers',
   'curriculum.domain.operations': 'Operations',
   'curriculum.domain.ratios': 'Ratios and fractions',
@@ -758,7 +752,6 @@ export const en = {
   'memory.hint_recall': 'Picture your anchor first — where did you paint this one? 🧠',
   'mimi.memory_offer': 'Psst — the island remembers things if you paint funny pictures on its places. Shall I show you at the Gem Tree? 🧠🌳',
   'parents.memory': 'Memory Grove',
-  'parents.memory_hint': 'An optional memory-picture trick (the method of loci) for the stubborn table facts. Unlocks around group 6 / age 9; it comes after understanding, never instead of it.',
   'parents.memory_on': 'On',
   'parents.memory_off': 'Off',
   'memory.anchor.7x8': 'Whisper it in order — five, six, seven, eight — and the gems climb the Banyan on their own: <b>56 = 7×8</b>. 🌳💎',

@@ -1,5 +1,5 @@
 // DOM HUD: equation banner, chips, Mimi bubble, toasts, verb panels.
-import { quantity, t } from './i18n.js';
+import { mathText, t } from './i18n.js';
 import { audio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,7 +51,7 @@ export function showHud(on = true) {
 
 // Renders '3/4' as a stacked fraction, '?' and '⬚' as a pulsing slot.
 export function formatEquation(eq) {
-  let html = quantity(String(eq))
+  let html = mathText(eq)
     .replace(/(\d+)\s*\/\s*(\d+)/g, '<span class="frac"><span class="n">$1</span><span class="d">$2</span></span>')
     .replace(/\?/g, '<span class="slot">?</span>')
     .replace(/⬚/g, '<span class="slot">◯</span>');

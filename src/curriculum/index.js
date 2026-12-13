@@ -1,9 +1,14 @@
 import { NL_PO } from './nl_po.js';
+import { regionalPacks } from './regional.js';
 
-export const CURRICULUM_PACKS = { NL_PO };
+export const CURRICULUM_PACKS = { NL_PO, ...regionalPacks };
+
+export function suggestedPack(lang) {
+  return Object.values(regionalPacks).find(pack => pack.locale === lang)?.id || 'NL_PO';
+}
 
 export function getPack(packId = 'NL_PO') {
-  return CURRICULUM_PACKS[packId] || CURRICULUM_PACKS.NL_PO;
+  return Object.hasOwn(CURRICULUM_PACKS, packId) ? CURRICULUM_PACKS[packId] : NL_PO;
 }
 
 export function listPacks() {
@@ -15,7 +20,7 @@ export function listObjectives(packId = 'NL_PO', filters = {}) {
   const pack = getPack(packId);
   return pack.objectives.filter((o) => {
     if (filters.status && o.status !== filters.status) return false;
-    if (filters.stage && o.stage !== filters.stage) return false;
+    if (filters.stage && o.stage !== filters.stage && !o.practice?.includes(filters.stage)) return false;
     if (filters.domain && o.domain !== filters.domain) return false;
     return true;
   });

@@ -6,12 +6,12 @@
 import { nextProblem, recordCalibration } from './mathengine.js';
 import {
   applyCheckupResult, checkupTarget, setCurriculumGroep, CONFIRM_TARGET,
-  refreshCurriculumForDate,
+  refreshCurriculumForDate, stepForPack,
 } from './curriculum/placement.js';
 import {
   createCheckup, checkupNext, checkupRecord, checkupAbort, checkupResult,
 } from './curriculum/checkup.js';
-import { ladderStep } from './curriculum/ladder.js';
+import { showCheckup } from './screens/checkup.js';
 import * as screens from './screens.js';
 import { persist, persistNow, todayString, addBananas } from './state.js';
 import { Rng } from './rng.js';
@@ -40,7 +40,8 @@ export function runCheckup(game, { onDone }) {
     fn?.();
   };
 
-  const screen = screens.showCheckup({
+  const screen = showCheckup({
+    packId: profile.curriculum.packId,
     onSkip: () => settleOnce(() => {
       // Skipped at the setup pages: mark the check handled (Mimi keeps
       // offering later), exactly like the old warm-up skip.
@@ -65,8 +66,9 @@ export function runCheckup(game, { onDone }) {
     }
     const problem = nextProblem(profile.math, {
       skill: req.skillId,
+      curriculum: profile.curriculum,
       kind: 'fetch',
-      probe: { targetSuccess: CONFIRM_TARGET, scaffold: req.scaffold ?? undefined,
+      probe: { order: (req.stepId >> 3) + 1, targetSuccess: CONFIRM_TARGET, scaffold: req.scaffold ?? undefined,
         // A scored upper check needs representative numbers, not the
         // generator's lowest tier. Keep the warm-up and supported retry easy.
         upper: machine.targetBand >= 5 && req.stepId >= 40 && !req.unscored && req.scaffold !== 0 },
@@ -101,9 +103,10 @@ export function runCheckup(game, { onDone }) {
       return;
     }
     const draft = profile.curriculum.checkupDraft;
-    machine = draft?.v === 1 && draft.targetBand === targetBand
+    const packId = profile.curriculum.packId;
+    machine = draft?.v === 1 && draft.targetBand === targetBand && (draft.packId || 'NL_PO') === packId
       ? draft
-      : Object.assign(createCheckup({ targetBand, ageBand }), { runId: Date.now().toString(36) });
+      : Object.assign(createCheckup({ targetBand, ageBand, packId }), { runId: Date.now().toString(36) });
     stepLoop();
   };
 
@@ -168,7 +171,7 @@ function settleCheckup(game, machine, screen, onDone, { quit = false } = {}) {
       onDone();
       return;
     }
-    const world = result.frontier != null ? ladderStep(result.frontier)?.world : null;
+    const world = result.frontier != null ? stepForPack(result.frontier, machine.packId)?.world : null;
     const worldEmoji = { ...screens.WORLD_EMOJI, business: '🥐', hub: '🌴' }[world] || '🌈';
     screen.showDone({ reward: 10, worldEmoji }, () => onDone());
     return;

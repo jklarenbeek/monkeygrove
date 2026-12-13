@@ -5,16 +5,47 @@ import { pickTier, buildChoices, buildFracChoices, coprimes, gcd } from '../choi
 
 export const FRAC = {};
 
-FRAC.frac_magnitude = (target, rng, kind, scaffold) => {
+// A denominator progression that schools can cap by year. Keep the sum
+// or positive difference within one whole, with exact integer arithmetic.
+FRAC.frac_addsub = (target, rng, kind, scaffold, opts) => {
+  const tiers = [
+    { d: 680, pairs: [[4, 4], [6, 6], [8, 8], [10, 10]] },
+    { d: 850, pairs: [[2, 4], [2, 6], [3, 6], [4, 8], [5, 10]] },
+    { d: 1020, pairs: [[2, 3], [3, 4], [2, 5], [4, 6]] },
+  ];
+  const tier = pickTier(tiers.slice(0, opts?.levels ?? 3), target);
+  const [b, d] = rng.pick(tier.pairs);
+  const common = b * d / gcd(b, d);
+  const a = rng.int(1, b - 1);
+  const left = a * common / b;
+  const c = rng.int(1, Math.floor((common - left) * d / common));
+  const right = c * common / d;
+  const minus = left > right && rng.chance(0.5);
+  const n = minus ? left - right : left + right;
+  const answer = `${n}/${common}`;
+  const choices = buildFracChoices(rng, answer, [
+    { value: `${a + c}/${b + d}`, tag: 'add_tops_bottoms' },
+    { value: `${n + 1}/${common}`, tag: 'near_miss' },
+    { value: `${n - 1}/${common}`, tag: 'near_miss' },
+  ], j => `${j + 1}/${common}`);
+  return {
+    kind: 'fetch', equation: `${a}/${b} ${minus ? '−' : '+'} ${c}/${d} = ?`,
+    prompt: { key: 'q.fetch', vars: {} }, choices, answer, difficulty: tier.d,
+    model: { kind: 'numberline', params: { n, d: common, lo: 0, hi: 1, ticks: common } },
+    explain: { key: 'ex.frac_addsub', vars: { common } }, meta: { a, b, c, d, minus },
+  };
+};
+
+FRAC.frac_magnitude = (target, rng, kind, scaffold, opts) => {
   const tier = pickTier([
     { d: 520, denoms: [2, 4], hi: 1 },
     { d: 700, denoms: [3, 6, 8], hi: 1 },
     { d: 880, denoms: [5, 10, 12], hi: 1 },
     { d: 1040, denoms: [3, 4, 5, 6, 8], hi: 2 },
   ], target);
-  const d = rng.pick(tier.denoms);
-  const hi = tier.hi;
-  let n = hi === 1 ? rng.int(1, d - 1) : rng.int(1, 2 * d - 1);
+  const d = rng.pick(opts?.denominators || tier.denoms);
+  const hi = opts?.denominators ? 1 : tier.hi;
+  let n = opts?.unit ? 1 : hi === 1 ? rng.int(1, d - 1) : rng.int(1, 2 * d - 1);
   if (n % d === 0) n += 1; // never an integer position
   const tol = [0.05, 0.03, 0.02][scaffold];
   const ticks = d * hi; // segment count (the bridge derives its scaffold from `scaffold`)
@@ -32,7 +63,7 @@ FRAC.frac_magnitude = (target, rng, kind, scaffold) => {
   };
 };
 
-FRAC.frac_compare = (target, rng) => {
+FRAC.frac_compare = (target, rng, kind, scaffold, opts) => {
   const tier = pickTier([
     { d: 620, denoms: [2, 3, 4] },
     { d: 760, denoms: [2, 3, 4, 6, 8] },
@@ -48,6 +79,11 @@ FRAC.frac_compare = (target, rng) => {
     seen.add(key);
     pool.push({ n, d, v: n / d });
   };
+  if (opts?.sameDenominator) {
+    const d = rng.pick([6, 8]);
+    const numerators = rng.shuffle(Array.from({ length: d - 1 }, (_, i) => i + 1));
+    for (const n of numerators.slice(0, 4)) tryAdd(n, d);
+  }
   let guard = 0;
   while (pool.length < 4 && guard++ < 200) {
     const d = rng.pick(tier.denoms);
@@ -113,14 +149,14 @@ FRAC.frac_equiv = (target, rng) => {
   };
 };
 
-FRAC.frac_of_n = (target, rng) => {
+FRAC.frac_of_n = (target, rng, kind, scaffold, opts) => {
   const tier = pickTier([
     { d: 720, denoms: [2, 4], mMin: 2, mMax: 6 },
     { d: 880, denoms: [3, 4, 6, 8], mMin: 3, mMax: 8 },
     { d: 1040, denoms: [5, 8, 10, 12], mMin: 4, mMax: 10 },
   ], target);
-  const d = rng.pick(tier.denoms);
-  const n = rng.pick(coprimes(d));
+  const d = rng.pick(opts?.simpleParts ? [2, 4] : tier.denoms);
+  const n = opts?.simpleParts ? 1 : rng.pick(coprimes(d));
   const whole = d * rng.int(tier.mMin, tier.mMax);
   const unit = whole / d;
   const answer = unit * n;

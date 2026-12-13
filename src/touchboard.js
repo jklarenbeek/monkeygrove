@@ -1,6 +1,6 @@
 // The same cells as ray picking, with larger, keyboard-accessible labels
 // on small screens. No answer is inferred or submitted by the presenter.
-import { t } from './i18n.js';
+import { mathText, t } from './i18n.js';
 
 function markers(verb, kind) {
   if (kind === 'share') {
@@ -13,7 +13,7 @@ function markers(verb, kind) {
   }
   if (kind !== 'fetch') return [];
   const all = verb.stones.filter((s) => !s.taken).map((cell) => ({
-    cell, text: String(cell.choice.value), label: String(cell.choice.value),
+    cell, text: mathText(cell.choice.value), label: mathText(cell.choice.value),
   }));
   const altar = verb.ctx.place.markers.A?.[0];
   if (altar && verb.ctx.player.carrying) all.push({ cell: altar, text: '✨', label: t('cue.altar') });

@@ -12,7 +12,7 @@ import { freshIsland } from './island.js';
 import { freshStory } from './story/engine.js';
 import { BALANCE, RARITY_WEIGHTS } from './config.js';
 import { createCurriculumState, estimateStageFromAge, refreshCurriculumForDate } from './curriculum/placement.js';
-import { getPack } from './curriculum/index.js';
+import { getPack, suggestedPack } from './curriculum/index.js';
 import { createBusinessState, createShopState, ensureBusinessState } from './business/engine.js';
 import { createStageState, ensureStageState } from './stage/engine.js';
 import { createMemoryState, ensureMemory } from './memory/engine.js';
@@ -51,7 +51,7 @@ function freshProfile(name, opts = {}) {
     curriculum: createCurriculumState({
       age: opts.age,
       birthDate: opts.birthDate,
-      packId: opts.packId,
+      packId: opts.packId ?? suggestedPack(lang),
       today: opts.today || dayString(),
     }),
     business: createBusinessState(),

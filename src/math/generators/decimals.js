@@ -92,11 +92,19 @@ DEC.dec_muldiv = (target, rng) => {
 
 // frac_dec_pct — convert between fraction, decimal and percent. The `whole_number_bias`
 // distractor reads the numerator as the answer (1/4 -> 0,1 / "1").
-DEC.frac_dec_pct = (target, rng) => {
+// Keep decimal-only work separate from evidence of percentage knowledge.
+DEC.frac_decimal = (target, rng) => DEC.frac_dec_pct(target, rng, 'fetch', null, { decimalOnly: true });
+
+DEC.frac_dec_pct = (target, rng, kind, scaffold, rules) => {
   const tier = pickTier([{ d: 820 }, { d: 940 }, { d: 1060 }], target);
   const opts = [[1, 2, 0.5], [1, 4, 0.25], [3, 4, 0.75], [1, 5, 0.2], [2, 5, 0.4], [1, 10, 0.1], [3, 10, 0.3]];
-  const [n, d, value] = rng.pick(opts);
-  const percent = rng.chance(.5);
+  let [n, d, value] = rng.pick(rules?.common ? [opts[0], opts[1], opts[5]] : opts);
+  if (rules?.decimalOnly || rules?.hundredths) {
+    d = rules.hundredths ? 100 : rng.pick([10, 100]);
+    n = rng.int(1, d - 1);
+    value = n / d;
+  }
+  const percent = rules?.hundredths || (!rules?.decimalOnly && rng.chance(.5));
   const answer = percent ? Math.round(100 * value) : value;
   const choices = buildDecimalChoices(rng, answer, [
     { value: percent ? n : n / 100, tag: 'whole_number_bias' },
@@ -117,28 +125,29 @@ DEC.frac_dec_pct = (target, rng) => {
 
 // percent_of — % of a quantity (groep 7). Integer answers, so buildChoices fits. The
 // `whole_number_bias` distractor returns the whole instead of the part.
-DEC.percent_of = (target, rng) => {
+DEC.percent_of = (target, rng, kind, scaffold, rules) => {
   const tier = pickTier([
     { d: 800, pcts: [50, 25, 10], maxMul: 6 },
     { d: 920, pcts: [25, 20, 75], maxMul: 8 },
     { d: 1040, pcts: [20, 30, 15], maxMul: 10 },
   ], target);
-  const pct = rng.pick(tier.pcts);
+  const pct = rng.pick(rules?.percentages || tier.pcts);
   const base = (100 / gcd(pct, 100)) * rng.int(2, tier.maxMul);
-  const answer = base * pct / 100;
+  const part = base * pct / 100;
+  const answer = rules?.inverse ? base : part;
   return {
     kind: 'fetch',
-    equation: `${pct}% × ${base} = ?`,
+    equation: rules?.inverse ? `${pct}% × ? = ${part}` : `${pct}% × ${base} = ?`,
     prompt: { key: 'q.fetch', vars: { pct, base } },
     answer,
     choices: buildChoices(rng, answer, [
-      { value: base, tag: 'whole_number_bias' },
+      { value: rules?.inverse ? part : base, tag: 'whole_number_bias' },
       { value: reverseDigits(answer), tag: 'reversed' },
     ]),
     model: { kind: 'none', params: {} },
     explain: { key: 'ex.near_miss', vars: { answer } },
     difficulty: tier.d,
-    meta: { pct, base },
+    meta: rules?.inverse ? { pct, base, part } : { pct, base },
   };
 };
 

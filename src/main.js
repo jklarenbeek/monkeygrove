@@ -12,7 +12,6 @@ import {
 import { SCENES } from './scenes/registry.js';
 import { enterScene, loadActivity } from './scenes/load.js';
 import { enterHub } from './story/flow.js';
-import { runCheckup } from './checkupflow.js';
 import * as appflow from './appflow.js';
 import * as hud from './hud.js';
 import { audio } from './audio.js';
@@ -161,7 +160,13 @@ class Game {
   openSettings(devOpen = false) { return appflow.openSettings(this, devOpen); }
 
   // The check is optional, via Mimi or the hub settings.
-  startCheckupFromHub() { runCheckup(this, { onDone: () => this.startHub() }); }
+  async startCheckupFromHub() {
+    const token = ++this.flowToken;
+    const profile = this.profile;
+    const check = await loadActivity(import('./checkupflow.js'),
+      () => token === this.flowToken && profile === this.profile && this.mode === 'hub');
+    check?.runCheckup(this, { onDone: () => this.startHub() });
+  }
 
   // Hub entry routes through the story flow: newly earned hexagram lines play
   // their ceremonies (and the one-shot narrative beats) before the hub builds.

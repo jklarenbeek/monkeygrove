@@ -31,7 +31,7 @@ beforeEach(() => {
 test('createProfile accepts age and creates curriculum state', async () => {
   const state = await freshStateModule();
   const p = state.createProfile('Ari', { age: 8, today: '2026-06-15' });
-  assert.equal(p.curriculum.packId, 'NL_PO');
+  assert.equal(p.curriculum.packId, 'US_MA');
   assert.equal(p.curriculum.ageAtStart, 8);
   assert.equal(p.curriculum.ageCapturedOn, '2026-06-15');
   assert.equal(p.curriculum.estimatedStage, 'grade_5');
@@ -362,4 +362,20 @@ test('loadSave never throws even when storage itself is unavailable', async () =
   let save;
   assert.doesNotThrow(() => { save = state.loadSave(); }, 'boot survives unreadable storage');
   assert.ok(Array.isArray(save.profiles), 'falls back to a clean in-memory save');
+});
+
+test('the first language suggests a school once, and changing the UI keeps each explorer’s choice', async () => {
+  const state = await freshStateModule();
+  const a = state.createProfile('Ana', { lang: 'pt', age: 9 });
+  const b = state.createProfile('Luc', { lang: 'fr', packId: 'DE_BY' });
+  state.setActiveProfileLanguage('es');
+  assert.equal(b.lang, 'es');
+  assert.equal(b.curriculum.packId, 'DE_BY');
+  state.selectProfile(a.id);
+  assert.equal(a.curriculum.packId, 'PT_PT');
+  assert.equal(a.lang, 'pt');
+  const restored = await freshStateModule();
+  assert.equal(restored.activeProfile().curriculum.packId, 'PT_PT');
+  restored.selectProfile(b.id);
+  assert.equal(restored.activeProfile().curriculum.packId, 'DE_BY');
 });

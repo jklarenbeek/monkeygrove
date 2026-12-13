@@ -22,6 +22,8 @@
 // 3D verb scenes (frac_magnitude is numberline-only and sits this one out; its
 // fraction thread is probed in band 5 via frac_compare instead).
 import { LADDER_STEPS } from './ladder.js';
+import { stepForPack } from './placement.js';
+import { getPack } from './index.js';
 import { skillSupportsKind } from '../mathengine.js';
 
 export const CHECKUP_MAX_ITEMS = 16;   // scored budget (~5 min; docs/05 §3.5)
@@ -65,7 +67,16 @@ const FIRST_APPEARANCE = (() => {
   return [...first.values()].sort((a, b) => a.id - b.id);
 })();
 
-export function bandProbePoints(band) {
+export function bandProbePoints(band, packId) {
+  const skills = getPack(packId).stages[band]?.skills;
+  if (skills) {
+    // Limit the three upper bands to 4 + 4 + 5 representatives. This leaves
+    // room in the 16-item budget for a lower band and a supported retry.
+    return skills.map((skillId, i) => {
+      const stepId = band * 8 + i;
+      return { stepId, skillId, world: stepForPack(stepId, packId).world };
+    }).filter(p => skillSupportsKind(p.skillId, 'fetch')).slice(0, band === 7 ? 5 : 4);
+  }
   return FIRST_APPEARANCE.filter((s) => s.band === band)
     .map((s) => ({ stepId: s.id, skillId: s.legacyGroup, world: s.world }));
 }
@@ -87,11 +98,12 @@ function probeOrder(points) {
 // targetBand: the band of the child's groep/stage (1..7 — band 0 is [obs], never
 // probed). ageBand: the age-derived band, or null; a child older than their groep
 // (a zittenblijver) starts one band gentler (docs/05 §3.2).
-export function createCheckup({ targetBand, ageBand = null } = {}) {
+export function createCheckup({ targetBand, ageBand = null, packId } = {}) {
   const target = clampBand(targetBand ?? 1);
   const repeated = ageBand != null && ageBand > target;
   return {
     v: 1,
+    packId: getPack(packId).id,
     targetBand: target,
     ageBand: ageBand ?? null,
     // Check the prerequisite number skills as well as late decimals.
@@ -142,7 +154,7 @@ function pointState(state, point) {
 // (docs/05 §3.3: twice slow descends — "can do, not yet fluent" is not a solid
 // band); else pending.
 function bandVerdict(state, band) {
-  const points = bandProbePoints(band);
+  const points = bandProbePoints(band, state.packId);
   const states = points.map((p) => pointState(state, p));
   if (states.some((s) => s.kind === 'fail' || s.kind === 'retryable'
     || (s.kind === 'pass' && s.supported))) return 'gap';
@@ -182,12 +194,12 @@ function derivePlan(state) {
       // (docs/05 §3.5 hard stop: better to under-place and let compaction climb).
       const evidence = bandsWithEvidence(state);
       if (!budgetLeft() || (!evidence.has(band) && evidence.size >= MAX_BANDS_PROBED)) {
-        return { type: 'exhausted', frontier: firstPointId(band) };
+        return { type: 'exhausted', frontier: firstPointId(state, band) };
       }
       const next = nextBandProbe(state, band);
       if (next) return { type: 'emit', request: next };
       // no probe points at all (cannot happen for bands 1-7, but stay safe)
-      return { type: 'exhausted', frontier: firstPointId(band) };
+      return { type: 'exhausted', frontier: firstPointId(state, band) };
     }
     if (v === 'solid') {
       if (band + 1 > state.ceilingBand) return { type: 'allClear' };
@@ -212,15 +224,15 @@ function derivePlan(state) {
   return refineBand(state, band, false);
 }
 
-function firstPointId(band) {
-  const points = bandProbePoints(clampBand(band));
+function firstPointId(state, band) {
+  const points = bandProbePoints(clampBand(band), state.packId);
   return points.length ? points[0].stepId : clampBand(band) * 8;
 }
 
 // The next Phase-A probe for a band: the first point (in probe order) without
 // evidence. bandVerdict controls how much evidence a band needs.
 function nextBandProbe(state, band) {
-  const ordered = probeOrder(bandProbePoints(band));
+  const ordered = probeOrder(bandProbePoints(band, state.packId));
   const next = ordered.find((p) => pointState(state, p).kind === 'unknown');
   return next ? probeRequest(next, 'probe') : null;
 }
@@ -231,7 +243,7 @@ function nextBandProbe(state, band) {
 // contradicts, trust the miss (conservative placement).
 function refineBand(state, boundary, budgetLeft) {
   const b = clampBand(boundary);
-  const points = bandProbePoints(b);
+  const points = bandProbePoints(b, state.packId);
   const states = points.map((p) => pointState(state, p));
   const blocks = (s) => s.kind === 'fail' || s.kind === 'retryable'
     || (s.kind === 'pass' && s.supported);
@@ -271,7 +283,7 @@ function refineBand(state, boundary, budgetLeft) {
   if (b + 1 > state.ceilingBand) return { type: 'allClear' };
   const above = bandVerdict(state, b + 1);
   if (above === 'gap') return refineBand(state, b + 1, budgetLeft);
-  return { type: 'frontier', frontier: firstPointId(b + 1), boundary: b + 1 };
+  return { type: 'frontier', frontier: firstPointId(state, b + 1), boundary: b + 1 };
 }
 
 function probeRequest(point, purpose, scaffold = null) {
@@ -298,7 +310,7 @@ export function checkupNext(state) {
   }
   if (!state.answers.length) {
     const band = clampBand(state.startBand - 1);
-    const point = probeOrder(bandProbePoints(band))[0];
+    const point = probeOrder(bandProbePoints(band, state.packId))[0];
     state.current = { ...probeRequest(point, 'warmin', 0), unscored: true };
     return state.current;
   }
@@ -311,7 +323,7 @@ export function checkupNext(state) {
   if (!state.answers.some((a) => a.purpose === 'bookend')) {
     const solid = solidBands(state);
     const band = solid.length ? Math.max(...solid) : clampBand(bandOfPlan(plan, state) - 1);
-    const point = probeOrder(bandProbePoints(clampBand(band)))[0];
+    const point = probeOrder(bandProbePoints(clampBand(band), state.packId))[0];
     state.current = { ...probeRequest(point, 'bookend', 0), unscored: true };
     return state.current;
   }
@@ -384,7 +396,7 @@ export function checkupResult(state) {
   const notFluent = [];
   const supported = [];
   for (const band of bandsWithEvidence(state)) {
-    for (const point of bandProbePoints(band)) {
+    for (const point of bandProbePoints(band, state.packId)) {
       const s = pointState(state, point);
       if (s.kind !== 'pass') continue;
       if (!s.fluent) notFluent.push(point.stepId);

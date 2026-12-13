@@ -90,9 +90,10 @@ Monkey Grove currently uses the recommended hybrid approach:
   by per-skill rating.
 - **Spaced review with the same gate**: Echo Door review filters stale skills
   through the curriculum eligibility before choosing a review target.
-- **Future curriculum packs**: other countries should be added as separate packs
-  with their own age bands, stages, objectives, and skill mappings rather than
-  by reusing `NL_PO` labels.
+- **Regional arithmetic** uses [nine school routes](regional-maths.md). Each
+  supplies its own school years, practice and initial check priorities. Pack
+  changes retain ratings and store the prior check separately. A measured
+  frontier can move practice below the school year.
 
 **Practical Implementation Notes**:
 - **Metrics**: Accuracy (primary), response time (fluency), hints/scaffolds used, specific misconceptions (e.g., whole-number bias in fractions), engagement (session length, retries, completion).

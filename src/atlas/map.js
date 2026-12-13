@@ -1,6 +1,8 @@
 import { playerCourse } from '../language/curricula.js';
 import { persistNow, todayString, activeProfile, settings } from '../state.js';
-import { setCurriculumGroep, refreshCurriculumForDate } from '../curriculum/placement.js';
+import { getPack, listPacks } from '../curriculum/index.js';
+import { stageLabel, yearLabel } from '../screens/school.js';
+import { setCurriculumGroep, refreshCurriculumForDate, retargetCurriculumPack } from '../curriculum/placement.js';
 import { closeScreen } from '../screens/core.js';
 import { loadActivity } from '../scenes/load.js';
 import { island } from '../expeditions/art.js';
@@ -46,7 +48,7 @@ function ticket(p) {
   if (!invited(p)) return '';
   const count = album(p.splash).best.length;
   return btn('splash', s('Operatie Plons', 'Operation Splash') +
-    `<small>💦 ${count < 8 ? s('Groep 8', 'Group 8') + ' · ' + count + '/8' : s('Toegift', 'Encore')}</small>`);
+    `<small>💦 ${count < 8 ? yearLabel(p.curriculum, 8) + ' · ' + count + '/8' : s('Toegift', 'Encore')}</small>`);
 }
 
 
@@ -66,23 +68,30 @@ export function furnish(place, p, d) {
 }
 
 export function welcome(p, done, edit = false) {
-  let group = p.curriculum.groep;
+  let draft = p.curriculum;
+  let group = draft.groep;
   const pick = step => {
     const age = step === 'age';
-    const prompt = age ? s('Hoe oud ben je?', 'How old are you?') : s('In welke groep zit je?', 'Which school group are you in?');
+    const pack = getPack(draft.packId);
+    const prompt = age ? s('Hoe oud ben je?', 'How old are you?') : t('math.prompt');
     const numbers = Array.from({ length: age ? 12 : 8 }, (_, i) => i + (age ? 4 : 1));
+    const school = age ? '' : `<label class="at-school">${t('math.school')}
+      <select id="math-school">${listPacks().map(item =>
+        `<option value="${item.id}"${item.id === pack.id ? ' selected' : ''}>${t(item.countryKey)}</option>`).join('')}</select>
+    </label>`;
     const content = `<div class="at-welcome">${island(age ? 'trade' : 'light', true)}
-      <small>${age ? '2' : '1'} / 2</small><h2>${prompt}</h2>
-      <div class="at-digits">${numbers.map(n => btn(step + '-' + n, n, 'at-cream')).join('')}</div>
+      <small>${age ? '2' : '1'} / 2</small>${school}<h2>${prompt}</h2>
+      <div class="at-digits${!age && pack.locale ? ' at-years' : ''}">${numbers.map(n =>
+        btn(step + '-' + n, age || !pack.locale ? n : stageLabel(pack, 'grade_' + n), 'at-cream')).join('')}</div>
       ${btn(step + '-skip', s('Liever overslaan', 'Skip this question'), 'at-link')}</div>`;
-    sheet('', content, id => {
+    const root = sheet('', content, id => {
       const n = Number(id.split('-')[1]) || null;
       if (!age) {
-        group = n || (edit ? p.curriculum.groep : null);
+        group = n || (edit ? draft.groep : null);
         if (!p.curriculum.birthDate) return pick('age');
       }
       if (p !== activeProfile()) return;
-      let c = setCurriculumGroep(p.curriculum, group);
+      let c = group === draft.groep ? draft : setCurriculumGroep(draft, group);
       if (age && n && !c.birthDate) {
         c = refreshCurriculumForDate({ ...c, ageAtStart: n, ageCapturedOn: todayString(),
           estimatedStage: null, confirmedStage: c.stageSource === 'parent' ? c.confirmedStage : null });
@@ -93,6 +102,10 @@ export function welcome(p, done, edit = false) {
       persistNow();
       done();
     }, age ? () => pick('group') : edit ? done : null, 'at-arrive');
+    root.querySelector('#math-school')?.addEventListener('change', e => {
+      draft = retargetCurriculumPack(p.curriculum, e.target.value);
+      pick('group');
+    });
   };
   pick('group');
 }
@@ -131,7 +144,7 @@ export function showMap(g) {
       ${btn('coast', '🏝️ ' + s('Lichtbaai', 'Lantern Coast'), 'at-mint')}
       ${g.place.district ? btn('town-walk', '👣 ' + s('Wandel in wijk ', 'Walk district ') + (g.place.district.index + 1), 'at-mint') : ''}
       ${btn('btn-villages', '🏡 ' + t('village.map'))}
-      ${btn('btn-upper', '🧭 ' + t('expeditions.short'))}
+      ${btn('btn-upper', '🧭 ' + t('math.trips'))}
       ${atHome ? '' : btn('back-home', '🏝️ ' + s('Naar huis', 'Go home'))}
       ${btn('academy', (star ? '⭐ ' : '🔭 ') + s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
       ${ticket(p)}

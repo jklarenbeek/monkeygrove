@@ -8,12 +8,13 @@
 // progress, every answer gets the same warm nod, and stopping is always a
 // visible, shame-free button.
 import { render, esc, flash } from './core.js';
-import { quantity, t } from '../i18n.js';
+import { yearLabel } from './school.js';
+import { mathText, t } from '../i18n.js';
 
 const GROEP_ICONS = ['🌱', '🌼', '🐣', '🪁', '🛶', '🌿', '🪶', '🌳'];
 const PRAISE_KEYS = ['checkup.praise_1', 'checkup.praise_2', 'checkup.praise_3', 'checkup.praise_4'];
 
-export function showCheckup({ onSkip = null, onStop = null } = {}) {
+export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
   let finished = false;
   let praiseI = 0;
 
@@ -54,13 +55,13 @@ export function showCheckup({ onSkip = null, onStop = null } = {}) {
       if (finished) return;
       const pick = once(onPick);
       const tiles = Array.from({ length: 8 }, (_, i) => `
-        <button class="tile pressable checkup-groep" data-groep="${i + 1}" aria-label="${esc(t('checkup.groep_n', { n: i + 1 }))}">
+        <button class="tile pressable checkup-groep" data-groep="${i + 1}" aria-label="${esc(yearLabel({ packId }, i + 1))}">
           <div class="t-icon">${GROEP_ICONS[i]}</div>
-          <div class="t-name">${esc(t('checkup.groep_n', { n: i + 1 }))}</div>
+          <div class="t-name">${esc(yearLabel({ packId }, i + 1))}</div>
         </button>`).join('');
       const el = shell(`
         <div class="card placement-card">
-          <div class="placement-task">${esc(t('checkup.groep_title'))}</div>
+          <div class="placement-task">${esc(t('math.prompt'))}</div>
           <div class="tile-grid checkup-groep-grid">
             ${tiles}
             <button class="tile pressable checkup-groep" data-groep="none">
@@ -215,9 +216,9 @@ function tilesHtml(problem, instruction) {
   return `
     <div class="tile-grid">
       ${choices.map((choice) => `
-        <button class="tile pressable warmup-choice" data-value="${esc(String(choice.value))}" aria-label="${esc(instruction)} ${esc(String(choice.value))}">
+        <button class="tile pressable warmup-choice" data-value="${esc(String(choice.value))}" aria-label="${esc(instruction)} ${esc(mathText(choice.value))}">
           <div class="t-icon">✨</div>
-          <div class="t-name">${esc(String(choice.value))}</div>
+          <div class="t-name">${esc(mathText(choice.value))}</div>
           <div class="t-price">${t('placement.answer')}</div>
         </button>
       `).join('')}
@@ -243,7 +244,7 @@ function tagForValue(problem, value) {
 }
 
 function formatEquation(equation) {
-  return esc(quantity(equation))
+  return esc(mathText(equation))
     .replace(/(\d+)\s*\/\s*(\d+)/g, '<span class="frac"><span class="n">$1</span><span class="d">$2</span></span>')
     .replace(/\?/g, '<span class="slot">?</span>');
 }
@@ -257,6 +258,7 @@ function promptVars(problem) {
 
 function checkupPromptKey(promptKey) {
   return ({
+    'q.signed_order': 'q.signed_order',
     'q.compare': 'warmup.q.compare',
     'q.compare_dec': 'warmup.q.decimal',
     'q.scale': 'q.scale',

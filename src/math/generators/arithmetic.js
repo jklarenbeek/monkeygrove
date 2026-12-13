@@ -5,6 +5,22 @@ import { pickTier, buildChoices, reverseDigits } from '../choices.js';
 
 export const ARITH = {};
 
+// Even at entry, all four values are below zero. Choosing the largest
+// numeral while ignoring the sign will always yield a different answer.
+ARITH.signed_order = (target, rng) => {
+  const tier = pickTier([{ d: 675, limit: 9 }, { d: 830, limit: 30 }, { d: 980, limit: 100 }], target);
+  const a = rng.int(1, tier.limit - 4);
+  const values = [a, a + 1, a + 2, rng.int(a + 3, tier.limit)].map(n => -n);
+  const answer = values[0];
+  const choices = rng.shuffle(values.map(value => ({ value, tag: value === answer ? 'correct' : 'near_miss' })));
+  return {
+    kind: 'fetch', equation: choices.map(c => c.value).join(' · ') + ' → ?',
+    prompt: { key: 'q.signed_order', vars: {} }, answer, choices,
+    model: { kind: 'none', params: {} }, explain: { key: 'ex.signed_order', vars: { answer } },
+    difficulty: tier.d, meta: { values },
+  };
+};
+
 ARITH.add_20 = (target, rng) => {
   const tier = pickTier([
     { d: 420, gen: () => { const a = rng.int(1, 9); return [a, rng.int(1, Math.max(1, 10 - a))]; } },
@@ -209,13 +225,19 @@ ARITH.number_bonds = (target, rng) => {
 // big numbers (grade 8): +/- in the hundreds, thousands, and ten-thousands — place
 // value reused at scale (docs/04 steps 40/48/56). Reuses the carry-slip distractor
 // shape of add_100; the magnitude is the only thing that grows.
-ARITH.big_numbers = (target, rng) => {
+ARITH.big_numbers = (target, rng, kind, scaffold, opts) => {
   const tier = pickTier([
     { d: 820, gen: () => [rng.int(2, 8) * 100 + rng.int(0, 9) * 10, rng.int(1, 8) * 100 + rng.int(0, 9) * 10] },
     { d: 960, gen: () => [rng.int(11, 89) * 100, rng.int(11, 89) * 100] },
     { d: 1100, gen: () => [rng.int(12, 90) * 1000, rng.int(1, 9) * 1100 + rng.int(0, 9) * 100] },
   ], target);
-  const [a, b] = tier.gen();
+  let [a, b] = tier.gen();
+  if (opts?.digits) {
+    const digits = opts.upper ? opts.digits : Math.min(opts.digits, tier.d === 820 ? 3 : tier.d === 960 ? 4 : 6);
+    const unit = 10 ** (digits - 2);
+    a = rng.int(12, 78) * unit;
+    b = rng.int(2, 19) * unit;
+  }
   const answer = a + b;
   return {
     kind: 'fetch',

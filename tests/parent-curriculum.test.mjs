@@ -39,7 +39,7 @@ test('task 7 wiring exists for curriculum coverage on the parent screen', () => 
 test('task 8 parent business reporting is wired and translated', () => {
   assert.match(screensSource, /businessReport/);
   assert.match(screensSource, /parentBusinessHtml/);
-  assert.match(screensSource, /parentBusinessHtml\(businessReport\)/);
+  assert.match(screensSource, /parentBusinessHtml\(businessReport, profile\.curriculum\?\.packId\)/);
   assert.match(appflowSource, /aggregateBusinessReport/);
   assert.match(appflowSource, /businessReport:\s*p\?\.business\s*\?\s*aggregateBusinessReport\(p\)\s*:\s*null/);
 
@@ -93,7 +93,7 @@ test('parent curriculum controls expose stage and strictness change wiring', () 
   assert.match(screensSource, /data-strictness/);
   assert.match(screensSource, /onCurriculumChange/);
   assert.match(appflowSource, /applyParentPatch\(p\.curriculum, patch/);
-  assert.match(placementSource, /rest\.stageSource\s*=\s*patch\.confirmedStage === curriculum\?\.estimatedStage\s*\?\s*'auto'\s*:\s*'parent'/);
+  assert.match(placementSource, /rest\.stageSource\s*=\s*patch\.confirmedStage === auto\s*\?\s*'auto'\s*:\s*'parent'/);
 });
 
 test('a new explorer goes straight to the ferry with no guessed age or setup questions', async () => {

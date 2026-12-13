@@ -1,4 +1,5 @@
 import { getPack, listObjectives } from './index.js';
+import { SKILLS } from '../math/config.js';
 import { LADDER_STEPS } from './ladder.js';
 
 const DEFAULT_PACK = 'NL_PO';
@@ -133,23 +134,42 @@ function emptyCheckup() {
   };
 }
 
-export function retargetCurriculumPack(curriculum = {}, packId = DEFAULT_PACK) {
+// Probe positions name different skills in different systems. Archive just the
+// placement, never a copy of the player's ratings or another nested archive.
+export function retargetCurriculumPack(curriculum = {}, packId = DEFAULT_PACK, on = todayString()) {
+  const pack = getPack(packId);
+  if (pack.id === curriculum.packId) return curriculum;
+  const previous = getPack(curriculum.packId);
+  const fields = ['groep', 'groepCapturedOn', 'groepSource', 'confirmedStage', 'stageSource',
+    'placementBand', 'warmup', 'checkup', 'checkupDraft'];
+  const snapshot = Object.fromEntries(fields.map(k => [k, curriculum[k]]));
+  const placements = { ...curriculum.placements, [previous.id]: snapshot };
+  const saved = placements[pack.id];
+  delete placements[pack.id];
   const base = createCurriculumState({
-    packId,
-    age: currentCurriculumAge(curriculum),
-    birthDate: curriculum.birthDate,
-    today: todayString(),
+    packId: pack.id, age: currentCurriculumAge(curriculum, on), birthDate: curriculum.birthDate, today: on,
   });
-  return {
-    ...curriculum,
-    ...base,
+  // Map a stated school year by the starting age of the old class. This
+  // matters for NZ, where the game's first slot is Year 1 at age five.
+  const old = previous.stages.find(s => s.order === curriculum.groep);
+  const mapped = old && estimateStageFromAge(pack.id, old.minAge);
+  const next = {
+    ...curriculum, ...base, placements,
     strictness: curriculum.strictness || base.strictness,
-    // A pack change invalidates the measured placement (base resets checkup),
-    // but the child's stated groep survives — it's a fact about the child.
-    groep: curriculum.groep ?? null,
+    ageAtStart: curriculum.ageAtStart ?? base.ageAtStart,
+    ageCapturedOn: curriculum.ageCapturedOn ?? base.ageCapturedOn,
+    groep: stageOrder(pack, mapped),
     groepCapturedOn: curriculum.groepCapturedOn ?? null,
     groepSource: curriculum.groepSource ?? null,
+    ...saved,
   };
+  if (next.stageSource !== 'parent') next.confirmedStage = base.estimatedStage;
+  return next;
+}
+
+function resetProbe(curriculum) {
+  return { ...curriculum, placementBand: 'unknown', checkup: emptyCheckup(), checkupDraft: null,
+    warmup: { completed: false, results: [], skillIds: [] } };
 }
 
 function validStageId(pack, stageId) {
@@ -205,7 +225,8 @@ export function setCurriculumGroep(curriculum = {}, groep, { on = todayString() 
   const n = Number(groep);
   const valid = Number.isInteger(n) && n >= 1 && n <= pack.stages.length;
   return {
-    ...curriculum,
+    ...((curriculum.groep ?? null) !== (valid ? n : null) && curriculum.stageSource !== 'parent'
+      ? resetProbe(curriculum) : curriculum),
     groep: valid ? n : null,
     groepCapturedOn: valid ? (ymdString(on) || todayString()) : null,
     groepSource: valid ? 'child' : null,
@@ -224,13 +245,17 @@ function groepOrder(pack, groep) {
 export function applyParentPatch(curriculum = {}, patch = {}, { on = todayString() } = {}) {
   const { birthDate, packId, ...rest } = patch;
   let base = packId && packId !== curriculum?.packId
-    ? retargetCurriculumPack(curriculum, packId)
+    ? retargetCurriculumPack(curriculum, packId, on)
     : curriculum;
   if (birthDate !== undefined) {
     base = refreshCurriculumForDate({ ...base, birthDate: birthDate || null }, on);
   }
   if (patch.confirmedStage !== undefined) {
-    rest.stageSource = patch.confirmedStage === curriculum?.estimatedStage ? 'auto' : 'parent';
+    if (!validStageId(getPack(base.packId), patch.confirmedStage)) return base;
+    if (patch.confirmedStage !== schoolStage(base)) base = resetProbe(base);
+    const auto = base.groep ? 'grade_' + base.groep : base.estimatedStage;
+    rest.stageSource = patch.confirmedStage === auto ? 'auto' : 'parent';
+    if (rest.stageSource === 'auto') rest.confirmedStage = base.estimatedStage;
   }
   return { ...base, ...rest };
 }
@@ -251,6 +276,7 @@ export function checkupTarget(curriculum = {}) {
   // the staircase walk both ways — better than defaulting to either end.
   const order = stageOrderOf ?? ageOrder ?? 4;
   return {
+    ...(pack.locale ? { packId: pack.id } : {}),
     targetBand: Math.max(1, Math.min(7, order - 1)),
     ageBand: ageOrder != null ? ageOrder - 1 : null,
     kleuter: parentStage ? order <= 2 : (groep != null && groep <= 2) || (groep == null && age != null && age <= 5),
@@ -357,6 +383,14 @@ export function curriculumStage(curriculum) {
   return schoolStage(curriculum) || 'grade_4';
 }
 
+function objectivesForWindow(pack, allowed) {
+  return listObjectives(pack.id, { status: 'playable' }).flatMap(o => {
+    const stage = (o.practice || [o.stage]).find(id => allowed.has(stageOrder(pack, id)));
+    if (!stage) return [];
+    return stage === o.stage ? o : { ...o, stage };
+  });
+}
+
 export function eligibleObjectives(curriculum = null) {
   if (!curriculum?.packId) return [];
   const pack = getPack(curriculum.packId);
@@ -376,8 +410,7 @@ export function eligibleObjectives(curriculum = null) {
     const allowed = new Set(curriculum.strictness === 'strict'
       ? [frontierStage]
       : Array.from({ length: hiStage - loStage + 1 }, (_, i) => loStage + i));
-    return listObjectives(pack.id, { status: 'playable' })
-      .filter((o) => allowed.has(stageOrder(pack, o.stage)));
+    return objectivesForWindow(pack, allowed);
   }
 
   const lowerBound = resolveLowerBoundOrder(pack, curriculum);
@@ -391,8 +424,7 @@ export function eligibleObjectives(curriculum = null) {
     : Array.from({ length: (center + 1) - lowerBound + 1 }, (_, i) => lowerBound + i);
   const allowed = new Set(stageWindow.filter((n) => n >= 1 && n <= pack.stages.length));
 
-  return listObjectives(pack.id, { status: 'playable' })
-    .filter((o) => allowed.has(stageOrder(pack, o.stage)));
+  return objectivesForWindow(pack, allowed);
 }
 
 export function eligibleSkillIds(curriculum = null) {
@@ -434,12 +466,20 @@ function stepSolid(step, skills) {
 // single breeze at the confirm target); genuine gaps stay `active` (real ~65% practice).
 // Steps between the frontier and the target are visible `goal`s; above target is `locked`
 // future. This is the grade-8-starter answer: identical ladder, different entry.
-export function placeOnLadder(report, { targetStep = LADDER_STEPS.length - 1 } = {}) {
+export function stepForPack(id, packId) {
+  const step = LADDER_STEPS[id];
+  const skills = getPack(packId).stages[id >> 3]?.skills;
+  if (!skills) return step;
+  const legacyGroup = skills[id & 7] ?? null;
+  return { id, band: id >> 3, legacyGroup, world: SKILLS[legacyGroup]?.world || 'hub' };
+}
+
+export function placeOnLadder(report, { targetStep = LADDER_STEPS.length - 1, packId } = {}) {
   const skills = skillStatesFromReport(report);
   const ceiling = Math.max(0, Math.min(targetStep, LADDER_STEPS.length - 1));
   let frontier = null;
   for (let id = ceiling; id >= 0; id--) {
-    if (!stepSolid(LADDER_STEPS[id], skills)) { frontier = id; break; }
+    if (!stepSolid(stepForPack(id, packId), skills)) { frontier = id; break; }
   }
   const perStep = {};
   for (const step of LADDER_STEPS) {
@@ -447,7 +487,7 @@ export function placeOnLadder(report, { targetStep = LADDER_STEPS.length - 1 } =
     else if (frontier === null) perStep[step.id] = 'compacted'; // solid all the way to the ceiling
     else if (step.id > frontier) perStep[step.id] = 'goal';
     else if (step.id === frontier) perStep[step.id] = 'active';
-    else perStep[step.id] = stepSolid(step, skills) ? 'compacted' : 'active';
+    else perStep[step.id] = stepSolid(stepForPack(step.id, packId), skills) ? 'compacted' : 'active';
   }
   return placementLists({ frontier, targetStep: ceiling, perStep });
 }
@@ -463,8 +503,9 @@ function placementLists(p) {
 // Place using the child's confirmed (parent override) or estimated age stage.
 export function placeForCurriculum(curriculum = null, report = null) {
   if (!report) return null;
-  const stage = curriculum?.confirmedStage || curriculum?.estimatedStage;
+  const stage = schoolStage(curriculum);
   return placeOnLadder(report, {
+    packId: curriculum?.packId,
     targetStep: targetStepForStage(curriculum?.packId || DEFAULT_PACK, stage),
   });
 }

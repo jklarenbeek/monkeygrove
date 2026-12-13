@@ -5,6 +5,7 @@ import { buildVoxelMesh, withPalette } from './voxel.js';
 import { CHARS, PROPS } from './models.js';
 import { tween, ease } from './anim.js';
 import { audio } from './audio.js';
+import { mathText } from './i18n.js';
 import { Rng } from './rng.js';
 import { SOLID_MARKERS } from './config.js';
 import { GFX } from './gfx.js';
@@ -500,8 +501,8 @@ export class NumberStone {
     // a stone the altar already handed back gets a sleepy, dimmed label —
     // "tried that one" at a glance, with zero scolding
     this.label = opts.tried
-      ? makeTextSprite(String(choice.value), { bg: '#ece2d0', color: '#9a8b7a', scale: 0.95 })
-      : makeTextSprite(String(choice.value), { bg: '#fff8ec', scale: 0.95 });
+      ? makeTextSprite(mathText(choice.value), { bg: '#ece2d0', color: '#9a8b7a', scale: 0.95 })
+      : makeTextSprite(mathText(choice.value), { bg: '#fff8ec', scale: 0.95 });
     this.label.position.y = 0.95;
     this.group.add(this.label);
     addBlob(this.group, 0.3); // grounded on the chamber floor
@@ -521,7 +522,7 @@ export class NumberStone {
     const g = new THREE.Group();
     const s = makeProp(PROPS.stone, 0.5, 'prop:stone');
     g.add(s);
-    const l = makeTextSprite(String(this.choice.value), { bg: '#fff8ec', scale: 0.7 });
+    const l = makeTextSprite(mathText(this.choice.value), { bg: '#fff8ec', scale: 0.7 });
     l.position.y = 0.62;
     g.add(l);
     return g;

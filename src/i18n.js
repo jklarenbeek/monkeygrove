@@ -43,3 +43,10 @@ export function explorerName(profile) {
 const russianNames = { Pip: 'Пип', Mimi: 'Мими', Tuk: 'Тук', Dot: 'Дот', Olli: 'Олли' };
 export const character = name => settings().lang === 'ru' ? russianNames[name] || name : name;
 export const quantity = value => measure(settings().lang, value);
+
+// Only for arithmetic displays. Keep canonical values for scoring, saved
+// answers, and the touch controls' data attributes.
+export function mathText(value) {
+  const point = settings().lang?.startsWith('en') ? '.' : ',';
+  return quantity(String(value)).replace(/(\d)[.,](?=\d)/g, '$1' + point);
+}

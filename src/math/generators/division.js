@@ -64,7 +64,7 @@ DIV.div_facts = (target, rng, kind, scaffold, opts = null) => {
   const [a, b] = opts?.fact ? opts.fact : tier.gen(); // c ÷ a = b, underlying fact a×b
   const c = a * b;
   return shareProblem(rng, kind, {
-    total: c, baskets: a, quotient: b, remainder: 0, d: tier.d,
+    total: c, baskets: a, quotient: b, remainder: 0, d: opts?.extended ? 850 : tier.d,
     meta: { a, b, c },
     explain: { key: 'ex.div_fact', vars: { a, b, c, answer: b } },
   });

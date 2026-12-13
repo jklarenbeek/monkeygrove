@@ -1,5 +1,6 @@
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
+import { getPack } from '../curriculum/index.js';
 import { curriculumStage } from '../curriculum/placement.js';
 import {
   BUSINESS_MODES,
@@ -122,7 +123,12 @@ function allowedRecipes(curriculum, shopId) {
 
 function allowedModes(curriculum) {
   const order = stageOrder(curriculumStage(curriculum));
-  return Object.values(BUSINESS_MODES).filter((mode) => stageOrder(mode.minStage) <= order);
+  const pack = getPack(curriculum?.packId);
+  return Object.values(BUSINESS_MODES).filter(mode => {
+    if (!pack.locale) return stageOrder(mode.minStage) <= order;
+    const objective = pack.objectives.find(o => o.businessModes?.includes(mode.id));
+    return objective && stageOrder(objective.stage) <= order;
+  });
 }
 
 function recipeCostCents(recipe, quantity = 1) {
@@ -429,9 +435,7 @@ export function applyPaymentAction(state, order, task, action) {
 const REVIEW_KINDS = ['stock', 'upgrade', 'summary'];
 
 function reviewModes(curriculum) {
-  const order = stageOrder(curriculumStage(curriculum));
-  return Object.values(BUSINESS_MODES)
-    .filter((mode) => REVIEW_KINDS.includes(mode.kind) && stageOrder(mode.minStage) <= order);
+  return allowedModes(curriculum).filter(mode => REVIEW_KINDS.includes(mode.kind));
 }
 
 function uniq(values) {

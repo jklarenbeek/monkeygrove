@@ -18,7 +18,6 @@ import { playTrigger, nextWonderFor } from './story/wonders.js';
 import { ensureStory, markBeat } from './story/engine.js';
 import { tween, ease, wobble } from './anim.js';
 import { fxCorrectGlow, fxThemeAmbience, fxChamberBloom } from './verbs/verbfx.js';
-import { eligibleSkillIds } from './curriculum/placement.js';
 import {
   anchorForProblem, recordAnchorRecall, echoTargetFact, pickHintArm, recordHintArm,
 } from './memory/engine.js';
@@ -80,12 +79,12 @@ export class ChamberFlow {
     if (g.duel) {
       problem = g.duel.nextProblem();
     } else {
-      const allowedSkills = eligibleSkillIds(g.profile.curriculum);
+      const { curriculum } = g.profile;
       // An Echo Door with a wobbly *anchored* fact re-serves that exact fact
       // (docs/06 §4.5), so the child's memory image gets a spaced retrieval.
       const opts = g.isEcho
-        ? { echo: true, allowedSkills, rng: g.rng, now: Date.now(), targetFact: echoTargetFact(g.profile, g.rng) }
-        : { world: g.currentWorld, allowedSkills, rng: g.rng, now: Date.now() };
+        ? { echo: true, curriculum, rng: g.rng, now: Date.now(), targetFact: echoTargetFact(g.profile, g.rng) }
+        : { world: g.currentWorld, curriculum, rng: g.rng, now: Date.now() };
       problem = ensureHostable(nextProblem(g.profile.math, opts), g.profile.math, opts);
       if (problem?.world) g.currentWorld = problem.world;
     }
@@ -456,10 +455,10 @@ export class ChamberFlow {
         if (g.duel) {
           next = g.duel.nextProblem();
         } else {
-          const allowedSkills = eligibleSkillIds(g.profile.curriculum);
+          const { curriculum } = g.profile;
           const opts = g.isEcho
-            ? { echo: true, kind: g.problem.kind, allowedSkills, rng: g.rng, now: Date.now() }
-            : { world: g.currentWorld, kind: g.problem.kind, allowedSkills, rng: g.rng, now: Date.now() };
+            ? { echo: true, kind: g.problem.kind, curriculum, rng: g.rng, now: Date.now() }
+            : { world: g.currentWorld, kind: g.problem.kind, curriculum, rng: g.rng, now: Date.now() };
           next = ensureHostable(nextProblem(g.profile.math, opts), g.profile.math, opts);
         }
         this.presentProblem(this.pickNextHostableProblem(next));
@@ -480,17 +479,17 @@ export class ChamberFlow {
     if (next.kind === g.problem.kind || this.canHost(next.kind)) return next;
     if (!this.canHost('fetch')) return { ...next, kind: g.problem.kind };
     if (next.choices) return { ...next, kind: 'fetch' };
-    const allowedSkills = eligibleSkillIds(g.profile.curriculum);
+    const { curriculum } = g.profile;
     return ensureHostable(
       nextProblem(g.profile.math, {
         world: next.world,
         skill: next.skillId,
         kind: 'fetch',
-        allowedSkills,
+        curriculum,
         rng: g.rng,
         now: Date.now(),
       }),
-      g.profile.math, { world: next.world, allowedSkills, rng: g.rng, now: Date.now() },
+      g.profile.math, { world: next.world, curriculum, rng: g.rng, now: Date.now() },
     );
   }
 
@@ -513,7 +512,8 @@ export class ChamberFlow {
       // ex.off_by_table states a multiplication fact ("{a} rows of {b} makes
       // {answer}") that is FALSE for division-family problems where answer is
       // the quotient — those carry their own truthful line in explain.key.
-      if (key === 'ex.off_by_table' && g.problem.explain?.key !== 'ex.off_by_table') {
+      if (['signed_order', 'frac_addsub'].includes(g.problem.skillId)
+        || (key === 'ex.off_by_table' && g.problem.explain?.key !== 'ex.off_by_table')) {
         key = g.problem.explain.key;
       }
       const line = t(key, { ...vars, ...(g.problem.explain?.vars || {}) });
