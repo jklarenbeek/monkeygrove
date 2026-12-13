@@ -93,7 +93,9 @@ export function footer(state) {
     ${icon('undo', '↶', s('Stap terug', 'Undo'), history.length ? '' : 'disabled')}
     ${icon('dice', '🎲', s('Verras me met kleuren', 'Surprise colours'))}
     ${p.town && !dirty ? btn('walk', s('Wandel', 'Walk')) : ''}
-    ${btn('save', accept, 'class="bt-yellow"' + (short > 0 ? ' disabled' : ''))}</footer>`;
+    ${!dirty && state.selected != null && !state.moving ?
+      btn('link', s('Naar Lichtbaai', 'To the coast') + ' ›', 'class="bt-yellow"') :
+      btn('save', accept, 'class="bt-yellow"' + (short > 0 ? ' disabled' : ''))}</footer>`;
 }
 
 export function stats({ info: r, index }) {
@@ -120,7 +122,8 @@ export function districts({ town, index }) {
       s('Verbind de vlaggen in wijk ', 'Join the flags in district ') + count +
       s(' en bewaar je weg. De boot brengt je altijd terug.', ' and save. The ferry always takes you back.')}</p>
     ${btn('close', s('Verder bouwen', 'Keep building'), 'class="bt-yellow"')}
-    ${town.current === index ? btn('coast', '🏝️ ' + s('Lichtbaai', 'Lantern Coast') + ' · ' + name(index)) : ''}
+    ${btn('link', s('Hele wijk naar Lichtbaai', 'Take district to the coast') + ' ›')}
+    ${btn('coast', '🏝️ ' + s('Lichtbaai', 'Lantern Coast') + ' · ' + name(index))}
     <div class="bt-ports">${list.join('')}</div>`;
 }
 

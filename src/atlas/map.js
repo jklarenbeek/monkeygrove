@@ -6,6 +6,7 @@ import { t } from '../i18n.js';
 import * as hud from '../hud.js';
 import { audio } from '../audio.js';
 import { say as s, sheet, button as btn } from './paper.js';
+import { label } from '../town/names.js';
 import { join, pier } from '../town/life.js';
 import { settleStreet } from '../town/street.js';
 import { guestAt, orders, townPrompt, walk } from '../town/orders.js';
@@ -85,11 +86,11 @@ export function welcome(p, done, edit = false) {
 const total = book => routes.reduce((sum, r) => sum + Number(!!book.plots[r.id].flags), 0);
 const islandName = r => t('world.' + r.id);
 
-export async function openCoast(g, root, back, trade = false) {
+export async function openCoast(g, root, back, trade = false, ref) {
   const p = g.profile, place = g.place;
   const { shore } = await import('../town/shore.js');
   if (g.profile !== p || p !== activeProfile() || g.mode !== 'hub' || place !== g.place) return;
-  if (root ? root.isConnected : !document.querySelector('#screens .screen')) shore(g, back, trade);
+  if (root ? root.isConnected : !document.querySelector('#screens .screen')) shore(g, back, trade, ref);
 }
 
 export function showMap(g) {
@@ -187,7 +188,7 @@ async function travel(g, r) {
 }
 
 function visit(g, mark) {
-  if (mark.kind === 'hex') return openCoast(g, null, closeScreen, !!mark.market);
+  if (mark.kind === 'hex') return openCoast(g, null, closeScreen, !!mark.market, mark.ref);
   if (townPrompt(mark, g.place.district)) return orders(g, mark);
   const r = routes.find(item => item.id === mark.id);
   if (mark.kind === 'dock') return travel(g, r);
@@ -228,6 +229,9 @@ export function nearby(g) {
     const mark = g.place.landmarks?.get((x + dx) + ',' + (z + dz)) || guestAt(g.place, x + dx, z + dz);
     if (!mark || (mark.kind === 'plot' && mark.id !== 'home' && !g.profile.groveLand.plots[mark.id].flags)) continue;
     if (mark.market) return { icon: '🍓', label: s('Havenmarkt', 'Harbour market'), run: () => visit(g, mark) };
+    if (mark.ref === 'garden') return { icon: '🌷', label: s('Mijn tuin', 'My garden'), run: () => visit(g, mark) };
+    if (mark.ref != null) return { icon: '🏗️', label: mark.ref === 'district' ? s('Mijn wijk', 'My district') :
+      label(g.place.district.tiles[mark.ref].id), run: () => visit(g, mark) };
     if (mark.kind === 'hex') return { icon: '🏝️', label: s('Lichtbaai', 'Lantern Coast'), run: () => visit(g, mark) };
     const prompt = townPrompt(mark, g.place.district);
     if (prompt) return { ...prompt, run: () => visit(g, mark) };

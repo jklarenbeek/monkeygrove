@@ -145,3 +145,66 @@ test('opening the market after choosing another street never leaves the player o
   tap('trade', 'back', 'back');
   assert.deepEqual(g.lastHubEntry, { x: 54, z: 24, type: 'landing' });
 });
+
+test('a live tile follows move and paint, undo and removal on a reused square', async () => {
+  const g = open(), p = g.profile, cash = p.bananas;
+  g.refreshHudCounts = vi.fn();
+  const town = (...keys) => keys.forEach(id => document.getElementById('bt-' + id).click());
+  tap('designs', 'pick-5', 'cell-10', 'designs', 'pick-district', 'cell-4', 'back');
+  const before = document.querySelector('.hx-sea svg').innerHTML;
+  tap('cell-10', 'edit');
+  await vi.waitFor(() => assert(document.getElementById('bt-link')));
+  town('move', 'lot-18', 'tint-4', 'cycle');
+  assert(!document.getElementById('bt-link'));
+  town('undo', 'lot-18', 'save', 'link');
+  assert.deepEqual(p.town.districts[0][18], lot('home', 4));
+  assert.deepEqual(p.coasts[0].links, [[10,18],[4,'district']]);
+  assert.match(get('cell-10').getAttribute('aria-label'), /House · D4/);
+  tap('back');
+  assert.notEqual(document.querySelector('.hx-sea svg').innerHTML, before);
+  tap('cell-10', 'edit');
+  await vi.waitFor(() => assert(document.getElementById('bt-erase')));
+  town('erase','lot-18','save');
+  assert.deepEqual(p.coasts[0].links, [[4,'district']]);
+  assert.equal(p.coasts[0].moves.length, 2);
+  assert.equal(p.town.districts[0][18].id, 'road');
+  assert.equal(p.bananas, cash);
+});
+
+test('one choice screen at a time, no charges for previews and no writes to another explorer', () => {
+  const g = open();
+  tap('designs','pick-0');
+  assert.equal(document.querySelectorAll('.screen').length, 1);
+  assert(!get('cell-9') && !get('cell-11'));
+  get('cell-10').dispatchEvent(new PointerEvent('click', { bubbles: true, detail: 1, pointerType: 'touch' }));
+  assert(!g.profile.coasts);
+  get('cell-10').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }));
+  assert(get('designs') && !get('cancel') && !g.profile.town);
+  tap('designs','pick-garden');
+  const other = createProfile('Sibling');
+  tap('cell-4');
+  assert(get('reload') && !other.coasts && !g.profile.coasts);
+});
+
+test('a garden pin and a paid planting both fail cleanly if the device fills up', () => {
+  const g = open(), p = g.profile;
+  p.bananas = 8;
+  persistNow();
+  const store = localStorage;
+  const full = () => vi.stubGlobal('localStorage', {
+    getItem: key => store.getItem(key), setItem() { throw Error('full'); },
+  });
+  tap('designs','pick-garden');
+  full();
+  try { tap('cell-4'); } finally { vi.unstubAllGlobals(); }
+  assert(!p.coasts && !p.town && get('cancel'));
+  assert.match(document.querySelector('.hx-hint').textContent, /Save failed/);
+  tap('cell-4','edit');
+  const { groveLand, bananas } = p;
+  full();
+  try { document.getElementById('plant-1').click(); } finally { vi.unstubAllGlobals(); }
+  assert.equal(p.groveLand, groveLand);
+  assert.equal(p.bananas, bananas);
+  assert.match(document.querySelector('.at-note').textContent, /Save failed/);
+  assert.deepEqual(p.coasts[0].links, [[4,'garden']]);
+});

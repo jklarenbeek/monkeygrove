@@ -6,7 +6,9 @@ import { getCreature } from '../models.js';
 import { reducedMotion } from '../a11y.js';
 import { centre, landmark } from './hex.js';
 import { beacon, corners, landscape } from './hex-art.js';
-import { model } from './models.js';
+import { design, siteModel, verge } from './sites.js';
+import { rotor } from './rotor.js';
+import { readGrove } from '../atlas/grove.js';
 
 // All of the flat paint, coast and stone faces share a single draw.
 function surface(place, board) {
@@ -38,16 +40,23 @@ function surface(place, board) {
   place.group.add(new Mesh(geo, voxelMaterial()));
 }
 
-function scenery(place, art, cell, tile, { lit, river, swim }, market) {
+function scenery(place, art, cell, tile, { lit, river, swim }, market, ref, scale = 1) {
   const g = art.group(place.group);
   g.position.copy(place.worldPos(cell.x, cell.z));
+  if (scale > 1.5) g.position.z -= .35;
+  g.scale.setScalar(scale);
   const body = art.batch(g);
   const b = (x, z, y, w, d, h, c) => {
     body.box(c, (x + w/2 - 30)/32, (y + h/2)/32, (z + d/2 - 30)/32, w/32, h/32, d/32);
     return '';
   };
-  if (tile) model(tile, true, { b, top: (x,z,y,w,d,c) => b(x,z,y,w,d,.3,c) });
+  if (tile) siteModel(tile, { b, top: (x,z,y,w,d,c) => b(x,z,y,w,d,.3,c) });
   else beacon(lit, b);
+  if (tile?.id === 'wheel' || (tile?.id === 'wind' && tile.style !== 1)) {
+    const base = art.group(g, -30/32, 0, -30/32);
+    base.scale.setScalar(1/32);
+    rotor(place, art, base, tile, true);
+  }
   if (market) {
     // A striped awning and a counter on the village's own chosen house.
     b(9,49,1,42,10,9,'#b36327');
@@ -59,9 +68,9 @@ function scenery(place, art, cell, tile, { lit, river, swim }, market) {
     for (const x of [8,49]) b(x,54,10,3,3,17,'#7c4835');
   }
   body.finish();
-  place.cellAt(cell.x, cell.z).walk = false;
+  if (tile?.id !== 'road') place.cellAt(cell.x, cell.z).walk = false;
   place.addGroundShadow(cell.x, cell.z, { radius: .96, opacity: .21 });
-  place.landmarks.set(cell.x + ',' + cell.z, { ...cell, kind: 'hex', market });
+  place.landmarks.set(cell.x + ',' + cell.z, { ...cell, kind: 'hex', market, ref });
   place.registerPickable(g, cell, { anchorY: tile ? .6 : 1.65, magnet: 14 });
   if (tile || !lit) return;
   const light = art.batch(g, true);
@@ -98,7 +107,8 @@ function scenery(place, art, cell, tile, { lit, river, swim }, market) {
 
 export function settleHexes(place, art, d, profile) {
   if (!d.coast) return;
-  const { board } = d.coast;
+  const { board, links } = d.coast;
+  const plot = readGrove(profile.groveLand).plots.home;
   surface(place, board);
   haul(place, art, d, profile);
   const b = art.batch(place.group);
@@ -108,8 +118,15 @@ export function settleHexes(place, art, d, profile) {
   board.forEach((sides, i) => {
     if (!sides) return;
     const cell = centre(i);
-    const tile = landmark(d.tiles, board, i, d.coast.moves);
-    if (tile || i === 7) scenery(place, art, cell, tile, d.coast, i === 9);
+    const ref = links.find(([j]) => j === i)?.[1];
+    if (ref != null) {
+      const tile = design(ref, d.tiles, plot), { x, z } = verge(sides);
+      const scale = x || z ? .9 : typeof ref === 'string' ? 1.8 : 1.3;
+      scenery(place, art, { x: cell.x + x, z: cell.z + z }, tile, d.coast, false, ref, scale);
+    } else {
+      const tile = landmark(d.tiles, board, i, d.coast.moves);
+      if (tile || i === 7) scenery(place, art, cell, tile, d.coast, i === 9);
+    }
     const p = place.worldPos(cell.x, cell.z);
     for (const [k, edge] of [...sides].entries()) {
       if (edge !== 'g') continue;

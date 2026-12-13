@@ -71,7 +71,7 @@ body:has(.screen.bt-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 }
 .bt-options footer button { background:#d8fff9; box-shadow:inset 0 -3px #85d9d4,0 4px #11435a66; }
 #bt-undo,#bt-dice { font-size:1.4em; }
-#bt-save { flex:1; }
+#bt-save,.bt-options #bt-link { flex:1; }
 .bt-paints { flex-wrap:wrap; gap:3px; }
 .bt-paints i { display:grid; place-items:center; font-style:normal; font-size:1.4em; line-height:1; border-radius:50%;
   margin:auto; width:35px; height:35px; color:white; text-shadow:0 1px 2px #19415a; }

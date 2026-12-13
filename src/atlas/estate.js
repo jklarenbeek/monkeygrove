@@ -12,8 +12,13 @@ const price = n => n ? '🍌 ' + n : s('Gratis', 'Free');
 
 function pay(g, id, action, index, solution) {
   const p = g.profile;
+  const { groveLand, bananas } = p;
   if (activeProfile() !== p || !transact(p, id, action, index, solution)) return false;
-  persistNow();
+  if (!persistNow()) {
+    Object.assign(p, { groveLand, bananas });
+    tip(s('Niet bewaard. Open je tuin opnieuw.', 'Save failed. Reopen your garden.'));
+    return null;
+  }
   g.refreshHudCounts();
   audio.sfx('sparkle');
   return true;
@@ -57,7 +62,7 @@ function buildings(plot, cash) {
 }
 
 function checkout(g, id, share, back) {
-  const plot = g.profile.groveLand.plots[id];
+  const p = g.profile, plot = p.groveLand.plots[id];
   const c = crops[plot.crop - 1], { gift, profit, income } = bill(plot, share);
   const sold = c.count - gift;
   sheet(s('Naar de markt', 'Market day'), `<div class="at-card">
@@ -67,6 +72,7 @@ function checkout(g, id, share, back) {
     <p>${s('De zaden kostten', 'The seeds cost')} 🍌${c.cost}.</p>
     <h3>${s('Wat is je winst?', 'What is your profit?')}</h3>
     ${choices(profit, plot.harvests + share)}</div>`, key => {
+    if (p !== g.profile || p !== activeProfile()) return closeScreen();
     if (Number(key.split('-')[1]) !== profit) {
       return tip(s('Eerst de verkoop. Haal de kosten eraf.', 'Start with sales. Take away the costs.') + ' ' + income + ' − ' + c.cost);
     }
@@ -76,15 +82,15 @@ function checkout(g, id, share, back) {
   }, () => back());
 }
 
-export async function openTown(root, g, p, back) {
+export async function openTown(root, g, p, back, ref, toCoast) {
   const { build } = await import('../town/town.js');
-  if (root.isConnected && g.profile === p && activeProfile() === p) build(g, back);
+  if (root.isConnected && g.profile === p && activeProfile() === p) build(g, back, ref, toCoast);
 }
 
-export function estate(g, first, back) {
+export function estate(g, first, back, toCoast) {
   const p = g.profile;
   let id = first, construction = false;
-  const exit = () => returnTo(g, id, back);
+  const exit = () => toCoast ? toCoast() : returnTo(g, id, back);
   function show(message = '') {
     const b = readGrove(p.groveLand), plot = b.plots[id];
     const freight = tradeTotals(p);
@@ -98,6 +104,7 @@ export function estate(g, first, back) {
         ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
+      ${id === 'home' ? btn('coast-garden', '🌷 ' + s('Mijn tuin in Lichtbaai', 'My garden on the coast') + ' ›', 'at-gold at-wide') : ''}
       ${btn('view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}
       <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
         <p>${s('Verkocht', 'Sales')} 🍌${b.sales} · ${s('Zaad', 'Seeds')} 🍌${b.costs}</p>
@@ -105,16 +112,25 @@ export function estate(g, first, back) {
         ${freight ? `<p class="at-market-account">${s('Havenmarkt', 'Harbour market')} · ${s('Jij', 'You')} 🍌${freight.income} · ${s('Buren', 'Neighbours')} 🍌${freight.shared}</p>` : ''}
         <p>${s('Je bloemen groeien op het pad tussen de dorpen. Elke kamer geeft een gieter.', 'Your flowers grow on the path between villages. Each chamber gives a watering can.')}</p>
       </details>`, key => {
+      if (p !== g.profile || p !== activeProfile()) return closeScreen();
       const [action, value] = key.split('-'), i = Number(value);
       if (key === 'town-ferry') return openTown(root, g, p, () => show());
+      if (key === 'coast-garden') {
+        if (toCoast) return toCoast('garden');
+        return g.atlas.openCoast(g, root, () => show(), false, 'garden');
+      }
       if (key === 'view') return returnTo(g, id, closeScreen);
       if (action === 'lot') { id = value; return show(); }
       if (key === 'garden' || key === 'design') { construction = key === 'design'; return show(); }
       if (action === 'trade') return checkout(g, id, i, show);
       if (action === 'answer') {
-        if (!pay(g, id, 'water', 0, i)) return tip('💧 ' + crops[plot.crop - 1].count + ' × 2');
-      } else if (!pay(g, id, action, i)) {
-        return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
+        const result = pay(g, id, 'water', 0, i);
+        if (result === null) return;
+        if (!result) return tip('💧 ' + crops[plot.crop - 1].count + ' × 2');
+      } else {
+        const result = pay(g, id, action, i);
+        if (result === null) return;
+        if (!result) return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
       }
       show();
     }, exit);

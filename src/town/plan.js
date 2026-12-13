@@ -149,7 +149,24 @@ export function price(town, tiles) {
   return { plans: needed.map(k => k.id), total: needed.reduce((n, k) => n + k.price, 0) };
 }
 
-export function saveDistrict(p, previous, index, tiles, expected, save) {
+// Edits keep a lot's original address in the draft only. Move the pins
+// with that lot on checkout, including after repaint, undo and reuse of
+// the old square. Erasing a building never erases the coastal ground.
+function relocate(raw, tiles, origins) {
+  const links = [];
+  for (const pair of raw.links.slice(0, 16)) {
+    if (!Array.isArray(pair) || pair.length !== 2) continue;
+    const [cell, ref] = pair;
+    if (ref === 'garden' || ref === 'district') links.push(pair);
+    else if (integer(ref, area)) {
+      const to = origins ? tiles.findIndex(t => t && origins.get(t) === ref) : ref;
+      if (tiles[to]) links.push([cell, to]);
+    }
+  }
+  return { ...raw, links };
+}
+
+export function saveDistrict(p, previous, index, tiles, expected, save, origins) {
   if (p.town !== previous || !Number.isSafeInteger(expected)) return false;
   const town = readTown(previous);
   if (!integer(index, town.districts.length)) return false;
@@ -164,11 +181,17 @@ export function saveDistrict(p, previous, index, tiles, expected, save) {
     town.districts.push(starter(index + 1));
   }
   const had = Object.hasOwn(p, 'town'), before = p.bananas;
+  const coasts = p.coasts;
+  if (Array.isArray(coasts) && Array.isArray(coasts[index]?.links)) {
+    p.coasts = coasts.slice(0, limit);
+    p.coasts[index] = relocate(coasts[index], tiles, origins);
+  }
   p.town = town;
   p.bananas -= q.total;
   try {
     if (save()) return true;
   } catch { /* The draft stays editable when storage is unavailable. */ }
+  if (coasts !== p.coasts) p.coasts = coasts;
   p.bananas = before;
   if (had) p.town = previous;
   else delete p.town;

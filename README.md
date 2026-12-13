@@ -37,7 +37,8 @@ completed chambers. The first one opens a garden plot on that island.
   **Wandel** to cross into your street and meet the neighbours.
 - **Lantern Coast** (**Kaart → Lichtbaai**) lets you grow a hexagonal
   island beside your street. Match the edges to light the beacon, then
-  walk across the bridge to visit the ducklings.
+  walk across the bridge to visit the ducklings. Choose **Mijn tegels**
+  to give a saved creation, your neighbourhood or your garden its own hex.
 - **Harbour market** (**Kaart → Lichtbaai → Handel**) lets you pick
   strawberries, pump spring water and deliver them along your own roads
   and rivers. Sell with a neighbour and spend the bananas anywhere.
@@ -200,9 +201,35 @@ You can add 16 pieces here and start a different coast in every district.
    the first rescue in each district supplies one watering can for **Mijn tuin**.
    Extend the river from the central village across three pieces to see the
    family swim. If the water is enclosed, finish the land for a duck pond.
-5. Tap a built tile to go there or choose **Wandel**. The wooden bridge
+5. Tap a built tile to visit it. On a personal tile choose **Wandel**. The wooden bridge
    on the east side of town goes to the same place. Tap the lighthouse or
    a coastal building to reopen your coast.
+
+### Mijn tegels · My tiles
+
+Save your design in **Bouwbaai**, tap the building and choose **Naar
+Lichtbaai**. Tap **+** on the coast. New land fits its neighbours
+automatically. You can also use a piece of land you already built, even
+on a full board. Your roads and rivers keep their connections. Tap the
+small coast in the top right of the island map to return to your tiles.
+
+**Lichtbaai → Mijn tegels** shows the places in your active district.
+Try these three ways to use the map.
+
+- Pick a building by its picture and square address. Change its colour,
+  style or location in **Bouwbaai** and save. Find it again on the same
+  hex. Removing the building frees the hex for another design.
+- Pick **Mijn wijk** to see your whole street in miniature. You can also
+  take a district to its own coast from **Bouwbaai → Mijn wijken**.
+- Pick **Mijn tuin** for a whole tile devoted to the garden at home.
+  Choose **Tuinieren** to plant, water or sell. Try growing six carrots
+  here and harvesting them at home. The beds show the same six carrots.
+  There is one harvest and one balance. The decorative flowerbed in Build
+  Bay is a separate design.
+
+Tap your tile to walk there, edit it or move it. **Verplaats → Alleen van
+de kaart halen** keeps the land, buildings, plants and purchases. The
+**↶** arrow on the coast takes back the last piece of land you added.
 
 ### Havenmarkt · Harbour market
 
@@ -764,6 +791,10 @@ Run `npm run test:hex -- --offline` for edge matching, design selection,
 the rescue, a swim, a reload and undo. `node scripts/hex-world.mjs` checks
 the actual crossing, taps on the floor and lighthouse, both languages and
 larger text. The installed journey also accepts `--file` and `--pages`.
+
+Run `npm run test:weave -- --offline` to buy, repaint and move a building,
+place a whole district, visit the garden on foot and sell one harvest
+after reloading. Use `--pages` for the installed public version.
 
 Run `npm run test:freight -- --offline` to build both routes from scratch,
 reload a packed cart, trade with all three neighbours and use the proceeds

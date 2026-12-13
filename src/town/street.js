@@ -1,10 +1,10 @@
 import { settleHexes } from './hex-world.js';
 import { sculptor } from '../grove/sculptor.js';
 import { makeTextSprite } from '../entities.js';
-import { reducedMotion } from '../a11y.js';
+import { rotor } from './rotor.js';
 import { model, asphalt } from './models.js';
 import { linksAt, address, board, pier, working } from './life.js';
-import { colours, east } from './plan.js';
+import { east } from './plan.js';
 import { name } from './names.js';
 import { commute, keepsakes } from './visitors.js';
 
@@ -39,34 +39,6 @@ function street(art, place, d) {
   }
   finish();
   road.finish();
-}
-
-// One merged mesh per building. All dimensions below are the editor's block
-// coordinates. The rotating parts are mounted on separate local axles.
-function rotor(place, art, group, t, live) {
-  const wheel = t.id === 'wheel';
-  const hub = art.group(group, 30, wheel ? 34 : 40, wheel ? 34 : 39);
-  const b = art.batch(hub), c = colours[t.paint];
-  const n = wheel ? 8 : t.style === 2 ? 4 : 3;
-  b.box(0x19526a, 0, 0, 1, 8, 8, 5);
-  for (let i = 0; i < n; i++) {
-    const a = i * 2 * Math.PI / n;
-    const x = Math.sin(a), y = Math.cos(a);
-    for (let r = 2; r <= 22; r += 2) b.box(0xfff7ce, x * r, y * r, 0, wheel ? 2 : 5, wheel ? 2 : 5, 2);
-    b.box(i % 2 || !wheel ? c : 0xff6147, x * 22, y * 22, 1, wheel ? 10 : 6, wheel ? 10 : 6, 6);
-    if (wheel) {
-      for (let j = 0; j < 5; j++) {
-        const angle = a + j * Math.PI / 20;
-        b.box(0xffea7a, Math.sin(angle) * 22, Math.cos(angle) * 22, -1, 4, 4, 3);
-      }
-    }
-  }
-  b.finish();
-  hub.rotation.z = .3;
-  if (live && !reducedMotion()) place.addEntity({ update(dt) {
-    if (!place.routine?.shelter) hub.rotation.z -= dt * (wheel ? .00055 : place.routine?.breeze ? .003 : .0012);
-  } });
-  return hub;
 }
 
 function premises(place, art, d, tile, i) {
@@ -168,7 +140,11 @@ function notice(place, art, d) {
 export function settleStreet(place, p, d) {
   if (!d) return;
   const art = sculptor();
+  // The island normalises its garden while furnishing the home plots.
+  // Remember the records we actually rendered, after that step.
   place.district = d;
+  d.garden = p.groveLand;
+  d.freight = p.freight;
   place.gondolas = new Map();
   street(art, place, d);
   rim(place, art, d);

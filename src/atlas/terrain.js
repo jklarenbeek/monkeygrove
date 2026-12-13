@@ -56,7 +56,9 @@ function bed(art, parent, plot) {
     box(0xf6ae65, 0, .14, i * .43, .95, .15, .09);
   }
   const crop = crops[plot.crop - 1];
-  if (crop) for (const x of [-.26, 0, .26]) for (const z of [-.2, .2]) {
+  const count = crop ? crop.count / 2 : 0;
+  for (let i = 0; i < count; i++) for (const z of [-.2, .2]) {
+    const x = (i / (count - 1) - .5) * .58;
     box(0x61b64a, x, .24, z, .068, plot.watered ? .38 : .16, .063);
     box(0x95d345, x - .05, .26, z, .13, .06, .12);
     if (plot.watered) box(crop.colour, x, .44, z, .17, .18, .17);

@@ -183,3 +183,14 @@ test('outings follow the local clock, weather and the actual facilities on each 
   assert(!document.querySelector('.at-split'));
   assert.match(document.querySelector('.at-card').textContent, /3 bunches/);
 });
+
+test('the district menu always sends the whole district, even with one square selected', () => {
+  const g = game(0);
+  const links = [];
+  g.atlas = { openCoast(_g, _root, _back, _trade, ref) { links.push(ref); } };
+  build(g, closeScreen);
+  tap('lot-5','link','map','link');
+  assert.deepEqual(links, [5, 'district']);
+  assert.equal(g.profile.town, undefined);
+  assert.equal(g.profile.bananas, 0);
+});

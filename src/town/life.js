@@ -22,8 +22,8 @@ export function district(p) {
     const path = neighbours(i).map(j => info.roads.get(j)).filter(Boolean).sort((a, b) => a.length - b.length)[0];
     return [{ id: t.id, i, path }];
   });
-  const shore = chartFor(p, index);
-  return { index, tiles, info, stops, source: p.town,
+  const shore = chartFor(p, index, tiles);
+  return { index, tiles, info, stops, source: p.town, coasts: p.coasts,
     coast: shore.moves.length || shore.lit ? shore : null };
 }
 

@@ -176,8 +176,8 @@ export const asphalt = ['#546978', '#b5683b', '#22958e'];
 
 export function model({ id, paint, style }, live = true, art = paper) {
   const c = colours[paint];
-  if (id === 'road') return top(4, 12, 0, 52, 36, cream) + top(4, 15, 0, 52, 30, asphalt[style]) +
-    top(7, 28, 0, 17, 4, gold) + top(34, 28, 0, 18, 4, gold);
+  if (id === 'road') return art.top(4, 12, 0, 52, 36, cream) + art.top(4, 15, 1, 52, 30, asphalt[style]) +
+    art.top(7, 28, 2, 17, 4, gold) + art.top(34, 28, 2, 18, 4, gold);
   if (id === 'wind') return power(c, style, live, art);
   if (id === 'factory') return factory(c, live, art);
   if (id === 'wheel') return wheel(c, live, art);

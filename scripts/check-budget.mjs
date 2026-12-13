@@ -95,7 +95,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // Measured +19 KiB offline, including the two new files. No extra assets.
 // Harbour market adds offline route animation, traffic and trade in both
 // languages. Keep those in the map and coast chunks and the entry at 300.
-const PRECACHE_BUDGET_KIB = 1680;      // binary KiB (÷1024), matches workbox's report
+// Linked buildings, districts and gardens add about 12 KiB to the offline
+// map and editors. The 300 kB entry cap and asset list stay the same.
+const PRECACHE_BUDGET_KIB = 1696;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

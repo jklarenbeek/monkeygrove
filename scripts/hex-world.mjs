@@ -18,11 +18,16 @@ await playFromStart('hex-world', async ({ page, tap, size, errors, shot }) => {
     Object.assign(settings(), { reduceMotion: false, phase: 'day', season: 'summer', weather: 'clear' });
     p.town = readTown();
     p.town.districts[0][7] = lot('shop', 3, 1);
+    p.town.plans.push('wheel');
+    p.town.districts[0][18] = lot('wheel', 1);
     for (const move of [[10,0,0],[5,1,0],[13,2,5,7],[11,0,0],[6,1,3]]) {
       if (!saveCoast(p, p.town, p.coasts, move, persistNow)) throw Error('Bad fixture');
     }
     for (const i of [0,1]) for (const action of ['pick','ship']) {
       if (!exchange(p, market(p), action, i, null, persistNow)) throw Error('Bad cargo');
+    }
+    for (const [cell, ref] of [[10,18],[5,6],[11,'garden'],[13,'district']]) {
+      if (!saveCoast(p, p.town, p.coasts, undefined, persistNow, { cell, ref })) throw Error('Bad site');
     }
     g.lastHubEntry = { x: 54, z: 24, type: 'landing' };
     g.hub.buildHub();
@@ -57,6 +62,9 @@ await playFromStart('hex-world', async ({ page, tap, size, errors, shot }) => {
   await walk(72,25);
   await shot('town', 500);
   await traffic(page);
+  const destinations = await page.evaluate(() => [...window.__game.place.landmarks.values()]
+    .filter(mark => mark.ref != null).map(mark => mark.ref));
+  assert.deepEqual(destinations, [6, 18, 'garden', 'district']);
   await tap('#btn-atlas');
   await tap('#coast');
   await tap('#hx-trade');
@@ -119,17 +127,17 @@ async function layouts(page, size) {
         document.documentElement.classList.toggle('high-contrast', scale > 1);
         g.profile.coasts = loaded ? saved : undefined;
         shore(g, closeScreen);
-        for (const step of ['open', 'piece-2', 'trade', ...(loaded ? ['offer'] : [])]) {
-          if (step === 'piece-2') document.querySelector('#hx-piece-2').click();
-          if (step === 'trade') document.querySelector('#hx-trade').click();
+        for (const step of ['open', 'piece-2', 'designs', 'pick-garden', ...(loaded ? ['move'] : []),
+          'back', 'trade', ...(loaded ? ['offer'] : [])]) {
           if (step === 'offer') document.querySelector('#fr-friend-2').click();
+          else if (step !== 'open') document.querySelector('#hx-' + step).click();
           const root = document.querySelector('.hx-screen');
           count++;
           if (root.scrollWidth > root.clientWidth + 1) bad.push([lang,scale,'width']);
           for (const b of root.querySelectorAll('button')) {
             const r = b.getBoundingClientRect();
             if (r.x < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99 ||
-              b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) bad.push([innerWidth,lang,scale,b.id]);
+              b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) bad.push([innerWidth,lang,scale,step,b.id]);
           }
         }
         closeScreen();

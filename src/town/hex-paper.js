@@ -1,6 +1,9 @@
 import { say as s } from '../atlas/paper.js';
 import { around, hexes, patterns, fits, turn, target, landmark, infill, shores } from './hex.js';
 import { beacon, corners, landscape } from './hex-art.js';
+import { design, siteModel, verge } from './sites.js';
+import { label } from './names.js';
+import { row, col } from './plan.js';
 import { model, block } from './models.js';
 
 const side = k => ({ g: s('Gras', 'Grass'), r: s('Weg', 'Road'), v: s('Dorp', 'Village'), w: s('Rivier', 'River') })[k];
@@ -24,10 +27,28 @@ const scout = `<g class="hx-duck"><ellipse cy="7" rx="14" ry="3" fill="#d2fffa" 
   <path fill="#ffe238" d="M-9 -10H1V-2H8V-5H11V2H8V5H-8V-1H-9Z"/>
   <path fill="#fff794" d="M0 -1H8V2H0ZM-8 -10H0V-8H-8Z"/><path fill="#163448" d="M-7 -7H-4V-4H-7Z"/></g>`;
 
-function land(a, i) {
+export function siteName(a, ref) {
+  if (ref === 'garden') return s('Mijn tuin', 'My garden');
+  if (ref === 'district') return s('Mijn wijk', 'My district');
+  return label(a.tiles[ref].id) + ' · ' + 'ABCDE'[col(ref)] + (row(ref)+1);
+}
+
+export function preview(a, ref) {
+  return `<svg aria-hidden="true" viewBox="-35 -41 70 84">
+    ${slot('hx-earth', 5)}${slot('hx-sand', 3)}${paint('gggggg')}
+    ${mini(siteModel(design(ref, a.tiles, a.plot)), .68)}</svg>`;
+}
+
+function land(a, i, ref) {
   const { board, lit } = a.state;
-  const tile = landmark(a.tiles, board, i, a.state.moves);
   let art = paint(board[i]);
+  if (ref != null) {
+    const { x, z } = verge(board[i]);
+    const tile = design(ref, a.tiles, a.plot);
+    return art + slot(ref === a.ref ? 'hx-here' : 'hx-owned') +
+      `<g transform="translate(${x*8} ${z*8})">${mini(siteModel(tile), x || z ? .47 : .68)}</g>`;
+  }
+  const tile = landmark(a.tiles, board, i, a.state.moves);
   if (tile) art += mini(model(tile), .59);
   if (i === 7) art += (lit ? '<circle cy="-20" r="20" fill="#ffe451aa"/>' : '') + mini(beacon(lit, block), .5);
   return art;
@@ -57,23 +78,29 @@ export function ocean(a, freight = '') {
   hexes.forEach((_, i) => {
     const [x,y] = point(i);
     const g = body => `<g transform="translate(${x} ${y})">${body}</g>`;
+    const ref = a.state.links.find(([j]) => j === i)?.[1];
     if (board[i]) {
       shadows += g(slot('hx-earth', 6) + slot('hx-sand', 3));
-      const body = land(a, i);
+      const body = land(a, i, ref);
       cells += g(i === a.newest ? `<g class="hx-pop">${body}</g>` : body);
     }
     if (freight) return;
-    if (a.state.lit && i === swimmer) duck = g(`<g transform="translate(12 13)">${scout}</g>`);
-    const valid = fits(board, i, shape);
-    const patch = !valid && infill(board, i);
+    if (!a.placing && a.state.lit && i === swimmer) duck = g(`<g transform="translate(12 13)">${scout}</g>`);
+    const choose = a.ref != null;
+    const available = a.placing && a.sites.get(i);
+    const valid = choose ? !!available : fits(board, i, shape);
+    const patch = !choose && !valid && infill(board, i);
     const near = around[i].some(j => board[j]);
-    const cls = board[i] ? 'built' : valid ? 'fit' : patch ? 'patch' : near ? 'near' : 'far';
+    const cls = valid ? 'fit' : board[i] ? 'built' : patch ? 'patch' : near ? 'near' : 'far';
     if (!board[i]) {
       shadows += g(slot('hx-' + cls));
-      if (valid || patch) cells += g(`<g opacity=".58">${paint(patch || shape)}</g>` + (valid ? plus : star));
+      if (valid || patch) cells += g(`<g opacity=".68">${paint(available?.sides || patch || shape)}</g>` + (valid ? plus : star));
     }
-    const action = board[i] ? s('Bezoek', 'Visit') : valid ? s('Leg', 'Place') + ' ' + title(a.id) :
-      patch ? s('Passtuk', 'Fit gap') : s('Hulp', 'Hint');
+    if (available && board[i]) cells += g(plus);
+    const visit = s('Bezoek', 'Visit') + (ref != null ? ' ' + siteName(a, ref) : '');
+    const action = valid ? s('Leg', 'Place') + ' ' + (choose ? siteName(a, a.ref) : title(a.id)) :
+      board[i] ? visit : patch ? s('Passtuk', 'Fit gap') : s('Hulp', 'Hint');
+    if (choose && !valid && (a.placing || ref !== a.ref)) return;
     const info = (a.state.lit && i === swimmer ? s('Eendjes', 'Ducklings') + ' · ' : '') + describe(board[i] ? [...board[i]] : shores(board, i));
     buttons += `<button type="button" class="hx-cell" data-slot="${cls}" id="hx-cell-${i}"
       style="left:${x/3.2}%;top:${y/2.94}%" aria-label="${action} · ${i+1} · ${info}"></button>`;
@@ -87,7 +114,7 @@ export function ocean(a, freight = '') {
   }
   return `<svg aria-hidden="true" viewBox="0 0 320 294">
     <g stroke="#ecffff69" stroke-width="2">${waves}</g>
-    ${shadows}${cells}${duck || '<g transform="translate(42 46)">' + scout + '</g>'}</svg>${buttons}`;
+    ${shadows}${cells}${duck || (!a.placing ? '<g transform="translate(42 46)">' + scout + '</g>' : '')}</svg>${buttons}`;
 }
 
 export function tray(a) {

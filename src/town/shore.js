@@ -2,9 +2,13 @@ import { render, closeScreen } from '../screens/core.js';
 import { say as s } from '../atlas/paper.js';
 import { audio } from '../audio.js';
 import { activeProfile, persistNow } from '../state.js';
+import { estate, openTown } from '../atlas/estate.js';
+import { readGrove } from '../atlas/grove.js';
+import { collection, focusSite, siteAt } from './tiles.js';
+import { verge } from './sites.js';
 import { readTown } from './plan.js';
 import { label, name } from './names.js';
-import { around, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, target, villageLots } from './hex.js';
+import { around, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
 import { ocean, tray, tally, title } from './hex-paper.js';
 import './shore.css';
 import { showMarket, tradeAction } from './market.js';
@@ -44,8 +48,11 @@ function leave(a, visit) {
   const { g } = a;
   // A freshly painted district may have opened this coast directly from
   // the editor, before the editor had a chance to refresh the live island.
-  const landChanged = a.changed || (a.p.town && a.p.town !== g.place.district?.source);
-  if (landChanged || a.newRoute) {
+  const d = g.place.district;
+  const landChanged = a.changed || a.p.town !== d?.source || a.p.coasts !== d?.coasts;
+  // A fresh harvest or a new cart only changes the scenery. Keep the
+  // explorer on the same footstep when they return from those screens.
+  if (landChanged || a.newRoute || d && (d.freight !== a.p.freight || d.garden !== a.p.groveLand)) {
     const { x, z } = g.player.x < 55 || !landChanged ? g.player :
       a.state.moves.length || a.state.lit ? { x: centre(7).x, z: centre(7).z + 1 } : { x: 54, z: 24 };
     g.lastHubEntry = { x, z, type: 'landing' };
@@ -55,7 +62,8 @@ function leave(a, visit) {
   const { x, z } = centre(visit);
   closeScreen();
   g.player.stop();
-  g.player.setPlace(g.place, x, z + 1);
+  const offset = a.state.links.some(([i]) => i === visit) ? verge(a.state.board[visit]) : { x: 0, z: 0 };
+  g.player.setPlace(g.place, x + offset.x, z + offset.z + 1);
   g.avatar.respawnPet();
   g.world.resetCamera();
   audio.sfx('swoosh');
@@ -85,21 +93,75 @@ function hint(a, goal) {
   }
 }
 
-function change(a, move) {
+function panel(a, ref, placing = false, note = '') {
+  a.ref = ref;
+  a.placing = placing;
+  a.sites = placing ? sitesFor(a.state, a.tiles[ref]?.id === 'road') : null;
+  a.book = false;
+  a.root.scrollTop = 0;
+  a.root.innerHTML = ref != null ? focusSite(a, note) : editor(a.index);
+  if (ref == null) draw(a, note);
+  a.root.focus({ preventScroll: true });
+}
+
+function pick(a, ref) {
+  if (ref !== 'district' && ref !== 'garden' && !a.tiles[ref]) return panel(a);
+  panel(a, ref, siteAt(a, ref) == null);
+}
+
+function change(a, move, site) {
   const { p, state } = a;
-  if (!saveCoast(p, a.previous, a.source, move, persistNow)) {
-    return draw(a, s('Niet bewaard. Open de kaart opnieuw.', 'Save failed. Reopen the map.'));
+  if (!saveCoast(p, a.previous, a.source, move, persistNow, site)) {
+    const error = s('Niet bewaard. Open de kaart opnieuw.', 'Save failed. Reopen the map.');
+    if (site) return panel(a, a.ref, true, error);
+    return draw(a, error);
   }
   a.source = p.coasts;
   a.previous = p.town;
   a.changed = true;
-  a.state = chartFor(p, a.index);
-  a.newest = move?.[0];
+  a.state = chartFor(p, a.index, a.tiles);
+  a.newest = site?.cell ?? move?.[0];
   const won = !state.lit && a.state.lit;
   a.gift = won;
   audio.sfx(won ? 'chest' : move ? 'pop' : 'boop');
+  if (site) {
+    if (site.ref == null) return panel(a, null, false, s('Van de kaart gehaald. Je land blijft.', 'Off the map. Your land stays.'));
+    return panel(a, site.ref, false, won ? s('Het licht brandt! 💧 +1 voor je tuin', 'Beacon lit! 💧 +1 for your garden') :
+      s('Gelukt! Wandel erheen.', 'Placed! Take a walk.'));
+  }
   if (won) return draw(a, s('Het licht brandt! Tik op Wandel.', 'The beacon is lit! Tap Walk.'));
   draw(a);
+}
+
+function tileAction(a, id, n) {
+  const { g, p, root, ref, back } = a;
+  if (id === 'hx-designs') {
+    a.book = true;
+    root.innerHTML = collection(a);
+    root.scrollTop = 0;
+    return root.querySelector('#hx-back').focus({ preventScroll: true });
+  }
+  if (id === 'hx-back' || id === 'hx-cancel') {
+    if (a.book && ref != null || id === 'hx-cancel' && siteAt(a, ref) != null) return pick(a, ref);
+    return panel(a);
+  }
+  if (id.startsWith('hx-pick-')) return pick(a, Number.isInteger(n) ? n : id.slice(8));
+  if (id === 'hx-edit' || id === 'hx-build') {
+    // Reopen against the current profile, even after moving a building,
+    // changing district or selling a harvest. No stack of editors.
+    const resume = next => {
+      if (p === g.profile && p === activeProfile() && g.mode === 'hub') shore(g, back, false, next);
+    };
+    if (id === 'hx-edit' && ref === 'garden') return estate(g, 'home', resume, resume);
+    return openTown(root, g, p, resume, id === 'hx-build' ? null : ref, resume);
+  }
+  const cell = siteAt(a, ref);
+  if (id === 'hx-visit' || !a.placing && n === cell) return leave(a, cell);
+  if (id === 'hx-move') return panel(a, ref, true);
+  if (id === 'hx-unlink') return change(a, undefined, { cell, ref: null });
+  if (id.startsWith('hx-cell-') && a.sites?.has(n)) {
+    return change(a, a.sites.get(n).move, { cell: n, ref });
+  }
 }
 
 function act(a, id) {
@@ -134,6 +196,7 @@ function act(a, id) {
   const n = Number(id.split('-')[2]);
   a.newest = null;
   a.gift = false;
+  if (id === 'hx-designs' || a.book || a.ref != null) return tileAction(a, id, n);
   if (id === 'hx-trade') {
     a.trading = true;
     return showMarket(a);
@@ -144,6 +207,8 @@ function act(a, id) {
   if (id === 'hx-help') return hint(a);
   if (id.startsWith('hx-cell-')) {
     if (state.board[n]) {
+      const ref = state.links.find(([j]) => j === n)?.[1];
+      if (ref != null) return pick(a, ref);
       if (state.lit || state.moves.length) return leave(a, n);
       return draw(a, s('Leg eerst een stuk land bij de +.', 'Place some land at + first.'));
     }
@@ -178,21 +243,23 @@ function editor(index) {
     <section class="hx-shelf">
       <div class="hx-quest"><strong id="hx-goal"></strong><div class="hx-stock"></div></div>
       <div class="hx-hint" role="status"></div><div class="hx-tray"></div>
-      <div class="hx-tools"><button id="hx-undo" aria-label="${s('Stap terug', 'Undo')}">↶</button>
+      <div class="hx-tools"><button id="hx-undo" aria-label="${s('Laatste stuk land weghalen', 'Undo last land tile')}">↶</button>
       <button id="hx-turn">↻ ${s('Draai', 'Turn')}</button>
+      <button id="hx-designs">${s('Mijn tegels', 'My tiles')}</button>
       <button id="hx-walk">${s('Wandel', 'Walk')} ›</button></div>
     </section>`;
 }
 
-export function shore(g, back, trade = false) {
+export function shore(g, back, trade = false, ref) {
   const p = g.profile, town = readTown(p.town), index = town.current;
   g.player.stop();
   const root = g.builder = render(trade ? '' : editor(index), 'hx-screen');
   const homes = villageLots(town.districts[index]);
-  const a = { root, p, g, back, index, homes, home: homes[0], state: chartFor(p, index), tiles: town.districts[index],
-    source: p.coasts, previous: p.town, id: 0, rotation: 0 };
+  const a = { root, p, g, back, index, homes, home: homes[0], state: chartFor(p, index, town.districts[index]), tiles: town.districts[index],
+    plot: readGrove(p.groveLand).plots.home, source: p.coasts, previous: p.town, id: 0, rotation: 0 };
   a.direct = a.trading = trade;
   if (trade) showMarket(a);
+  else if (ref != null) pick(a, ref);
   else draw(a);
   let touched = false;
   root.onpointerdown = () => { touched = true; };

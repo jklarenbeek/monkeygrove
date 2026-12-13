@@ -29,6 +29,8 @@ function open(g, back) {
 function enter(a, index) {
   a.index = index;
   a.tiles = a.town.districts[index];
+  a.origins = new WeakMap();
+  a.tiles.forEach((t, i) => { if (t) a.origins.set(t, i); });
   a.selected = a.raised = null;
   a.mode = 'play';
   a.moving = false;
@@ -78,6 +80,9 @@ function edit(a, changes, at = null) {
   const next = Object.assign([...a.tiles], changes);
   if (encode(a.tiles) === encode(next)) return;
   if (a.history.length >= 100) a.history.shift();
+  for (const i of Object.keys(changes)) {
+    if (next[i] && a.tiles[i] && a.origins.has(a.tiles[i])) a.origins.set(next[i], a.origins.get(a.tiles[i]));
+  }
   a.history.push(a.tiles);
   a.tiles = next;
   a.raised = at;
@@ -114,18 +119,20 @@ function checkout(a) {
     a.mode = 'districts';
     return;
   }
-  if (!saveDistrict(p, a.previous, index, tiles, quote.total, persistNow)) {
+  if (!saveDistrict(p, a.previous, index, tiles, quote.total, persistNow, a.origins)) {
     a.note = s('Niet bewaard. Je bananen zijn veilig.', 'Could not save. You kept your bananas.');
     return;
   }
   a.previous = p.town;
   a.town = readTown(p.town);
   a.g.refreshHudCounts();
+  const selected = a.selected;
   enter(a, index);
+  a.selected = selected;
   const next = a.town.districts.length > town.districts.length;
   a.note = next ? s('Wandel naar je buren of neem de bus naar ', 'Walk to your neighbours or ride to ') + name(index + 1) + '!' :
-    quote.total ? s('Bewaard! Je plan kun je overal gebruiken.', 'Saved! Reuse your plan anywhere.') :
-      s('Tik op Wandel en ontmoet je buren!', 'Tap Walk to meet your neighbours!');
+    selected == null ? s('Bewaard! Tik op je bouwwerk voor Lichtbaai.', 'Saved! Tap your build for the coast.') :
+      s('Bewaard! Zet je tegel in Lichtbaai.', 'Saved! Place your tile on the coast.');
   audio.sfx(next ? 'chest' : 'sparkle');
 }
 
@@ -216,8 +223,15 @@ function act(a, id) {
     return update(a);
   }
   if (id === 'back' && !a.dirty || id === 'discard') return leaveTown(a, false);
-  if (id === 'coast' && !a.dirty && a.index === a.town.current) {
-    return g.atlas.openCoast(g, root, () => build(g, a.back));
+  if ((id === 'link' || id === 'coast') && !a.dirty) {
+    if (a.index !== a.town.current && !chooseDistrict(p, a.previous, a.index, persistNow)) {
+      a.note = s('Niet bewaard. Open de wijk opnieuw.', 'Could not save. Reopen this district.');
+      a.mode = 'play';
+      return update(a);
+    }
+    const ref = id === 'coast' ? undefined : a.mode === 'districts' ? 'district' : a.selected;
+    if (a.toCoast) return a.toCoast(ref);
+    return g.atlas.openCoast(g, root, () => build(g, a.back, ref), false, ref);
   }
   if (id === 'walk' && !a.dirty && p.town) return leaveTown(a, true);
   if (id === 'back' || id === 'map' && a.dirty) {
@@ -245,10 +259,12 @@ function act(a, id) {
   update(a);
 }
 
-export function build(g, back) {
+export function build(g, back, ref, toCoast) {
   if (!g.profile || g.profile !== activeProfile()) return;
   const a = open(g, back);
   enter(a, a.town.current);
+  a.toCoast = toCoast;
+  if (Number.isInteger(ref) && a.tiles[ref]) a.selected = ref;
   update(a);
   const root = a.root;
   root.onclick = e => {

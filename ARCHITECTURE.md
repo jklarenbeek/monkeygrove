@@ -679,7 +679,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 1680 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 1696 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -688,7 +688,8 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   allowance keeps its local economy, portraits and vehicles available
   without a connection. They share the map and coast chunks. The build
   checks for the scripts and stylesheets of all three recent games in
-  the service worker cache.
+  the service worker cache. A further 16 KiB covers My tiles, live links
+  and shared garden and district models on the map and in the world.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The
@@ -779,6 +780,22 @@ home. Replaying a damaged entry stops at the last legal turn. Placement
 and undo check both saved records and persist synchronously. The lamp
 and garden gift are one transaction. Undo cannot issue another gift.
 There is no second sale, change to building rights or mastery update.
+
+The optional `links` field stores up to 16 unique `[cell, ref]` pairs.
+A reference is an occupied index in the same district, `district` for the
+whole street or `garden` for `groveLand.plots.home`. Only legal, player-built
+cells can host a link. The [picker](src/town/tiles.js) uses the normalised
+town so a preview can never grant a plan. The same [models](src/town/sites.js)
+draw the selected place on the coast, the trade map and the island.
+A cart or a boat can still follow the centre of its route. Garden beds
+use the planting, watering and harvest state from the existing accounts.
+
+A link can travel to another cell without rewriting the terrain turns.
+Undoing land drops its link. The town draft tracks the original square
+of each object in memory across colour changes, moves and undo. On
+checkout, links follow the moved objects and disappear for erased ones.
+A failed write restores the previous coast alongside the town and wallet.
+These addresses stay out of exported district designs.
 
 The [editor](src/town/shore.js) and [3D shore](src/town/hex-world.js)
 reuse [the terrain polygons](src/town/hex-art.js). Only a visited district

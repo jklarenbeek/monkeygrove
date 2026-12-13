@@ -81,7 +81,7 @@ function place(board, move) {
 
 // Stop at the first unreadable turn rather than moving later land to a new
 // address. A gift receipt survives undo, even after the last tile is gone.
-export function coast(raw) {
+export function coast(raw, tiles) {
   const board = Object.assign(Array(hexes.length).fill(null), fixed);
   const moves = [], stock = { r: 0, w: 0, v: 0, g: 0 };
   if (raw?.v === 1 && Array.isArray(raw.moves)) {
@@ -97,11 +97,24 @@ export function coast(raw) {
   // lets the family swim there too, without making a child tear down land.
   const pond = river.length === 2 && !around[end].some((j, k) => j >= 0 && !board[j] && board[end][k] === 'w');
   const swim = river.length >= 3 || pond && board.every(Boolean);
-  return { board, moves, stock, lit, river, pond, swim, ready: Object.keys(target).every(k => stock[k] >= target[k]) };
+  // Only the child's own land can host a live address. One place per
+  // address in this district. Never infer ownership from a coastal save.
+  const links = [];
+  if (Array.isArray(raw?.links)) {
+    for (const pair of raw.links.slice(0, moves.length)) {
+      if (!Array.isArray(pair) || pair.length !== 2) continue;
+      const [cell, ref] = pair;
+      if (!moves.some(m => m[0] === cell) || links.some(([i, r]) => i === cell || r === ref)) continue;
+      if (ref === 'garden' || ref === 'district' ||
+          (Number.isInteger(ref) && ref >= 0 && ref < area && (!tiles || tiles[ref]))) links.push([cell, ref]);
+    }
+  }
+  return { board, moves, links, stock, lit, river, pond, swim, ready: Object.keys(target).every(k => stock[k] >= target[k]) };
 }
 
-export function chartFor(p, index) {
-  return coast(Array.isArray(p.coasts) && p.coasts[index]);
+export function chartFor(p, index, tiles) {
+  const raw = Array.isArray(p.coasts) && p.coasts[index];
+  return coast(raw, tiles || (raw?.links && (readTown(p.town).districts[index] || [])));
 }
 
 // The player's own street supplies the buildings, including paint and style.
@@ -120,22 +133,65 @@ export function landmark(tiles, board, i, moves = []) {
   }
 }
 
-// Save one legal turn or one undo against exactly the plan that was opened.
-// The first placement can open the same free starter district as the editor.
-export function saveCoast(p, previous, source, move, persist) {
+// Pick a legal base for a personal tile. A meadow leaves space for a
+// garden. A street or stream that reaches this spot always takes priority.
+export function foundation(board, cell, road = false) {
+  if (!hexes[cell] || board[cell] || !around[cell].some(j => board[j])) return;
+  for (const id of road ? [0,4,5,3,2,1] : [3,0,4,2,1,5]) {
+    for (let n = 0; n < 6; n++) {
+      if (fits(board, cell, turn(patterns[id], n))) return [cell, id, n];
+    }
+  }
+  return [cell, patterns.length, 0];
+}
+
+// A personal tile can use unclaimed land, including on a completed
+// board, or extend the coast. A missing entry cannot be selected.
+export function sitesFor({ board, moves, links }, road) {
+  const sites = new Map();
+  board.forEach((sides, i) => {
+    if (sides) {
+      if (moves.some(m => m[0] === i) && !links.some(([j]) => j === i)) sites.set(i, { sides });
+    } else {
+      const move = foundation(board, i, road);
+      if (!move) return;
+      const [, id, n] = move;
+      sites.set(i, { move, sides: id === patterns.length ? infill(board, i) : turn(patterns[id], n) });
+    }
+  });
+  return sites;
+}
+
+// A link on existing land changes no edges or receipts. When extending
+// the coast, save both the new ground and its address in the same write.
+export function saveCoast(p, previous, source, move, persist, site) {
   if (!p || p.town !== previous || p.coasts !== source) return false;
   const town = readTown(previous), i = town.current;
-  const { moves, lit } = chartFor(p, i);
-  if (move === null && !moves.length) return false;
-  const next = { v: 1, moves: move === null ? moves.slice(0, -1) : moves.concat([move]), lit };
-  const state = coast(next);
-  if (state.moves.length !== next.moves.length ||
+  const { moves, links, lit } = chartFor(p, i, town.districts[i]);
+  const next = { v: 1, moves, lit };
+  if (move === null) {
+    if (!moves.length || site) return false;
+    moves.pop();
+  } else if (move !== undefined) moves.push(move);
+  else if (!site) return false;
+  if (site) {
+    const { cell, ref } = site;
+    if (!moves.some(m => m?.[0] === cell) || (move && cell !== move[0])) return false;
+    const occupied = links.some(([j]) => j === cell);
+    if (ref === null && (!occupied || move)) return false;
+    if (ref !== null && occupied) return false;
+    next.links = links.filter(([j, r]) => j !== cell && r !== ref);
+    if (ref !== null) next.links.push([cell, ref]);
+  } else next.links = links.filter(([cell]) => moves.some(m => m[0] === cell));
+  const state = coast(next, town.districts[i]);
+  if (state.moves.length !== moves.length || state.links.length !== next.links.length ||
       (move?.length === 4 && !villageLots(town.districts[i]).includes(move[3]))) return false;
+  if (!next.links.length) delete next.links;
   const before = { ...p };
   if (!previous) p.town = town;
   p.coasts = Array.isArray(source) ? source.slice(0, limit) : [];
   p.coasts[i] = next;
-  if (state.ready && !lit) {
+  if (move && state.ready && !lit) {
     next.lit = true;
     p.groveLand = readGrove(p.groveLand);
     p.groveLand.water++;
