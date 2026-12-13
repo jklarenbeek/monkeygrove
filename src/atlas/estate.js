@@ -1,6 +1,7 @@
 import { t } from '../i18n.js';
 import { activeProfile, persistNow } from '../state.js';
 import { closeScreen } from '../screens/core.js';
+import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
 import { home } from './terrain.js';
@@ -83,8 +84,9 @@ function checkout(g, id, share, back) {
 }
 
 export async function openTown(root, g, p, back, ref, toCoast) {
-  const { build } = await import('../town/town.js');
-  if (root.isConnected && g.profile === p && activeProfile() === p) build(g, back, ref, toCoast);
+  const mod = await loadActivity(import('../town/town.js'), () =>
+    root.isConnected && g.profile === p && activeProfile() === p);
+  mod?.build(g, back, ref, toCoast);
 }
 
 export function estate(g, first, back, toCoast) {

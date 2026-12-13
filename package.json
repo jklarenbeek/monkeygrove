@@ -1,7 +1,7 @@
 {
   "name": "monkeygrove",
   "private": true,
-  "version": "1.13.1",
+  "version": "1.13.2",
   "type": "module",
   "description": "Monkey Grove — a cozy island adventure that secretly teaches arithmetic",
   "author": "Johannes Klarenbeek <jklarenbeek@gmail.com>",

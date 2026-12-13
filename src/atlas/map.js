@@ -2,6 +2,7 @@ import { playerCourse } from '../language/curricula.js';
 import { persistNow, todayString, activeProfile, settings } from '../state.js';
 import { setCurriculumGroep, refreshCurriculumForDate } from '../curriculum/placement.js';
 import { closeScreen } from '../screens/core.js';
+import { loadActivity } from '../scenes/load.js';
 import { island } from '../expeditions/art.js';
 import { t } from '../i18n.js';
 import * as hud from '../hud.js';
@@ -101,9 +102,10 @@ const islandName = r => t('world.' + r.id);
 
 export async function openCoast(g, root, back, trade = false, ref) {
   const p = g.profile, place = g.place;
-  const { shore } = await import('../town/shore.js');
-  if (g.profile !== p || p !== activeProfile() || g.mode !== 'hub' || place !== g.place) return;
-  if (root ? root.isConnected : !document.querySelector('#screens .screen')) shore(g, back, trade, ref);
+  const mod = await loadActivity(import('../town/shore.js'), () =>
+    g.profile === p && p === activeProfile() && g.mode === 'hub' && place === g.place &&
+    (root ? root.isConnected : !document.querySelector('#screens .screen')));
+  mod?.shore(g, back, trade, ref);
 }
 
 export function showMap(g) {
@@ -134,25 +136,25 @@ export function showMap(g) {
       ${btn('academy', (star ? '⭐ ' : '🔭 ') + s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
       ${ticket(p)}
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
-    </div>`, id => {
+    </div>`, async id => {
       const r = routes.find(x => id === 'sail-' + x.id);
       if (r) return travel(g, r);
       const back = () => showMap(g);
-      if (id === 'chorus') return import('../chorus/chorus.js').then(({ chorus }) => {
-        if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p) chorus(g, back);
-      });
-      if (id === 'language' && course) return import('../language/language.js').then(({ language }) => {
-        if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p && playerCourse(settings().lang, p.language) === course) language(g, back);
-      });
+      const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
+      if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
+      if (id === 'language' && course) {
+        const mod = await loadActivity(import('../language/language.js'), () =>
+          current() && playerCourse(settings().lang, p.language) === course);
+        return mod?.language(g, back);
+      }
       if (id === 'my-plot') return estate(g, 'home', back);
       if (id === 'town-walk') return walk(g);
       if (id === 'coast') return openCoast(g, root, back);
       if (id === 'town') return openTown(root, g, p, back);
       if (id === 'wardrobe') return wardrobe(g, back);
       if (id === 'splash' && invited(p)) {
-        return import('../splash/splash.js').then(({ play }) => {
-          if (root.isConnected && g.profile === p && activeProfile() === p && invited(p)) play(g, back);
-        });
+        const mod = await loadActivity(import('../splash/splash.js'), () => current() && invited(p));
+        return mod?.play(g, back);
       }
       if (id === 'academy') return academy(g, back);
       if (id === 'more') return more(g, back);

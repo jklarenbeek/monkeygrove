@@ -10,6 +10,7 @@ import {
   loadSave, activeProfile, settings, persist, persistNow,
 } from './state.js';
 import { SCENES } from './scenes/registry.js';
+import { enterScene, loadActivity } from './scenes/load.js';
 import { enterHub } from './story/flow.js';
 import { runCheckup } from './checkupflow.js';
 import * as appflow from './appflow.js';
@@ -98,7 +99,7 @@ class Game {
     const known = activeProfile();
     if (known?.avatar.coat || known?.avatar.hat || known?.avatar.face || known?.avatar.back ||
         known?.groveLand?.scarf != null || known?.groveLand?.paint != null) {
-      this.atlas = await import('./atlas/map.js');
+      this.atlas = await loadActivity(import('./atlas/map.js'), () => true);
     }
     applyComfortSettings();
     hud.initHud({
@@ -198,22 +199,9 @@ class Game {
     this.scene = scene;
   }
 
-  // Switch to a registered activity scene behind the portal transition. The
-  // guard/mode/token/lazy-load choreography mirrors what the shop entry always
-  // did: guard first (mode untouched when refused), then flip the mode, then
-  // fetch the chunk — bailing if the child navigated away mid-load.
+  // Keep the current mode until the requested activity is ready.
   switchTo(id, params = {}, { kind = 'portal' } = {}) {
-    return this.transitionTo(() => this._enterScene(SCENES[id], id, params), { kind });
-  }
-
-  async _enterScene(entry, id, params) {
-    if (entry.canEnter && !entry.canEnter(this, params)) return false;
-    this.mode = id;
-    const token = ++this.flowToken;
-    const mod = entry.load ? await entry.load() : null;
-    if (token !== this.flowToken) return false;
-    this.setScene(entry.make(mod, this, params));
-    return this.scene.enter();
+    return this.transitionTo(() => enterScene(this, SCENES[id], id, params), { kind });
   }
 
   refreshHudCounts() {

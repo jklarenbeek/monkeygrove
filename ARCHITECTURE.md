@@ -40,6 +40,9 @@ src/
     registry.js         the scene registry + contract: every switchable activity is
                         one entry (lazy chunk import, canEnter gate, make). Adding an
                         activity (garden, memory walk, …) never edits main.js.
+    load.js             keep the current scene and map usable until the next activity
+                        loads. If an open tab loses an old module after a cache update,
+                        the player can go back or explicitly reload. Ignore stale loads.
     mount.js            mountPlace(): the shared stand-up choreography for walkable
                         scenes (place, avatar+pet, camera framing, HUD reset, music)
   seasons.js            Local month, light phase and transition fraction

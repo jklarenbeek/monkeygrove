@@ -78,6 +78,20 @@ async function sky({ tap, shot, profile, page }) {
   await tap('#atlas-close');
 }
 
+// A pressed button may look different, but it must stay under the pointer.
+// Check the top border separately from the regular centre taps below.
+async function mapEdge(page, tap) {
+  const map = page.locator('#btn-atlas');
+  const { x, y, width } = await map.boundingBox();
+  await page.mouse.move(x + width / 2, y + 1);
+  await page.mouse.down();
+  await page.waitForTimeout(180);
+  assert.equal((await map.boundingBox()).y, y);
+  await page.mouse.up();
+  await page.locator('.at-map').waitFor();
+  await tap('#atlas-close');
+}
+
 await playFromStart('atlas', async phone => {
   const { page, tap, profile, shot, size, errors } = phone;
   page.setDefaultTimeout(25000);
@@ -95,6 +109,7 @@ await playFromStart('atlas', async phone => {
   assert.equal(p.curriculum.birthDate, null);
   assert.deepEqual(await page.locator('#hud button:visible').evaluateAll(nodes => nodes.map(n => n.id)),
     ['btn-settings', 'btn-atlas']);
+  await mapEdge(page, tap);
   await tap('#btn-atlas');
   await shot('map');
   await tap('#more');

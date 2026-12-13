@@ -1,5 +1,7 @@
 {
   "ui.library": "Geschichten",
+  "ui.activity_error": "Das Spiel konnte nicht geladen werden. Wähle etwas anderes oder lade das Spiel neu.",
+  "ui.reload_game": "Spiel neu laden",
   "ui.load_language": "Die Sprache konnte nicht geladen werden. Versuch es noch einmal.",
   "title.tagline": "Bring die Zahlen zurück!",
   "attract.tagline": "Der Krabbenkönig hat die Zahlen gestohlen. Weck die Insel!",

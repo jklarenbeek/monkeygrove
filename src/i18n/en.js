@@ -2,7 +2,8 @@ import { en as pizza } from './pizza.js';
 import { en as sharingCues } from './sharing.js';
 // English (en) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const en = {
-  'ui.library': 'Storybooks',
+  'ui.library': 'Storybooks', 'ui.reload_game': 'Reload game',
+  'ui.activity_error': 'This activity didn’t load. Choose something else or reload the game.',
   'ui.load_language': 'Could not open this language. Please try again.',
   // title & menus
   'title.tagline': 'Bring the numbers home!',

@@ -13,6 +13,7 @@ import { stageReport } from './stage/engine.js';
 import * as screens from './screens.js';
 import * as hud from './hud.js';
 import { audio } from './audio.js';
+import { loadActivity } from './scenes/load.js';
 
 export function showTitle(game, books = false) {
   game.mode = 'title';
@@ -127,8 +128,12 @@ async function playAs(game, pid) {
   hud.refreshLabels();
   const p = game.profile, token = ++game.flowToken;
   game.lastHubEntry = null;
-  game.atlas = await import('./atlas/map.js');
-  if (game.profile !== p || game.flowToken !== token) return;
+  const current = () => game.profile === p && game.flowToken === token;
+  const atlas = await loadActivity(import('./atlas/map.js'), current);
+  if (!current()) return;
+  // The start button has already been consumed. Restore it on load failure.
+  if (!atlas) return showTitle(game);
+  game.atlas = atlas;
   if (p.flags.needsWelcome) return game.atlas.welcome(p, () => arrive(game));
   arrive(game);
 }
