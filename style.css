@@ -937,6 +937,7 @@ html.reduce-motion #cutscene-next { animation: none; }
   display: inline-block; border: 2px solid rgba(74, 63, 53, .2);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45);
 }
+.flag-de { background:linear-gradient(#131313 0 33.33%, #df1429 33.33% 66.66%, #ffce00 66.66%); }
 .flag-nl {
   background: linear-gradient(
     #ae1c28 0 33.333%,

@@ -9,18 +9,18 @@ import { audio } from '../audio.js';
 import { profiles, settings, createProfile, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
 
-export function newExplorer() {
+export function newExplorer(alias = n => t('start.alias', { n })) {
   let n = 1;
   const taken = new Set(profiles().map((p) => p.name));
-  while (taken.has(t('start.alias', { n }))) n++;
-  const p = createProfile(t('start.alias', { n }), { avatarPet: 'duckling' });
+  while (taken.has(alias(n))) n++;
+  const p = createProfile(alias(n), { avatarPet: 'duckling' });
   p.flags.atFerry = true;
   p.flags.needsWelcome = true;
   persistNow();
   return p;
 }
 
-export function showAttract({ onStart, onParents, onDuel, onLangChange, onSwitch, onSettings }) {
+export function showAttract({ onGerman, onStart, onParents, onDuel, onLangChange, onSwitch, onSettings }) {
   const ps = profiles();
   const s = settings();
   const play = ps.length === 1 ? t('start.continue', { name: esc(ps[0].name) }) : t('title.play');
@@ -41,6 +41,7 @@ export function showAttract({ onStart, onParents, onDuel, onLangChange, onSwitch
           <div class="lang-toggle">
             ${languageButton('en', s.lang)}
             ${languageButton('nl', s.lang)}
+            <button type="button" class="round-btn" lang="de" id="start-german" aria-label="Deutsch · Lesen und Schreiben" title="Deutsch · Lesen und Schreiben"><span class="flag-icon flag-de"></span></button>
           </div>
           ${ps.length >= 2 ? `<button class="btn soft" id="btn-duel">⚔️ ${t('title.duel')}</button>` : ''}
           <button class="btn soft" id="btn-parents">${t('title.parents')}</button>
@@ -105,10 +106,11 @@ export function showAttract({ onStart, onParents, onDuel, onLangChange, onSwitch
       persistNow();
       onLangChange?.();
       stop();
-      showAttract({ onStart, onParents, onDuel, onLangChange, onSwitch, onSettings });
+      showAttract({ onGerman, onStart, onParents, onDuel, onLangChange, onSwitch, onSettings });
     });
   }
   el.querySelector('#switch-explorer')?.addEventListener('click', () => { stop(); onSwitch(); });
+  el.querySelector('#start-german').onclick = () => { stop(); onGerman(); };
   el.querySelector('#start-settings').addEventListener('click', () => { stop(); onSettings(); });
   el.querySelector('#btn-parents')?.addEventListener('click', () => {
     audio.sfx('click');

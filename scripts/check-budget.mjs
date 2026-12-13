@@ -104,7 +104,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // Three illustrated Dutch books, the linked graph, ten practice skills and
 // the family report add ~78 KiB offline. Keep the 300 kB entry limit.
 // The Dutch, New Zealand and Massachusetts books use separately compressed offline packs.
-const PRECACHE_BUDGET_KIB = 1822;      // binary KiB (÷1024), matches workbox's report
+// Bavaria adds 33 KiB of original German books and puzzles plus the reader
+// picker and journal. Cache these for first use offline. Keep entry <= 300 kB.
+const PRECACHE_BUDGET_KIB = 1860;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -199,13 +201,17 @@ if (!precache) {
   checks.push(fallback && seen.has('assets/' + fallback) && !indexHtml.includes(fallback)
     ? pass('Fallback language decoder is available offline and loaded only if needed')
     : fail('Missing or eager fallback language decoder'));
-  for (const name of ['english', 'dutch', 'american']) {
+  for (const name of ['english', 'dutch', 'american', 'german']) {
     const pack = assets.filter(f => f.startsWith(name + '-'));
     checks.push(['.bin', '.js'].every(ext => pack.some(f => f.endsWith(ext)))
       && pack.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/' + name + '-')
       ? pass(name + ' course data loads on demand and works offline')
       : fail(name + ' curriculum requires a cached reader and data'));
   }
+  const library = assets.find(f => /^library-.*\.js$/.test(f));
+  checks.push(library && seen.has('assets/' + library) && !indexHtml.includes(library)
+    ? pass('German bookshelf opens on demand and works offline')
+    : fail('Missing or eager German bookshelf'));
   const language = assets.filter(f => /^language-.*\.(js|css)$/.test(f));
   checks.push(language.some(f => f.endsWith('.js')) && language.some(f => f.endsWith('.css'))
     && language.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/language-')

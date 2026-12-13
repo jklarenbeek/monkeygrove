@@ -108,7 +108,8 @@ class Game {
       onResetCamera: () => this.world.resetCamera(),
     });
     this.input.bind();
-    this.showTitle();
+    const books = settings().germanLibrary ?? (!known && /^de\b/i.test(navigator.language));
+    appflow.showTitle(this, books);
     // A mobile browser may only allow playback at the end of the tap.
     // Keep retrying on genuine gestures if it rejected or interrupted audio.
     const unlock = () => {

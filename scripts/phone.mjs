@@ -20,7 +20,7 @@ export async function playFromFerry(name, play) {
   });
 }
 
-export async function playFromStart(name, play, init) {
+export async function playFromStart(name, play, init, firstButton = '#attract-start') {
   const portable = process.argv.includes('--file');
   const pages = process.argv.includes('--pages');
   const production = portable || pages || process.argv.includes('--offline');
@@ -111,7 +111,7 @@ export async function playFromStart(name, play, init) {
     assert.ok(await label.isVisible(), 'show the installed version on the introduction');
     assert.ok(await title.locator('.lw').evaluateAll((parts) =>
       parts.every((el) => el.offsetWidth && el.offsetTop === parts[0].offsetTop)), 'keep both mascots on the title line');
-    await tap('#attract-start');
+    await tap(firstButton);
     await play({ page, profile, size, tap, shot, load, savedSharing, production, portable, errors });
   } finally {
     await browser?.close();

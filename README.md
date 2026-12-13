@@ -57,13 +57,21 @@ completed chambers. The first one opens a garden plot on that island.
   The parent view counts independent and assisted attempts separately
   from primary school practice.
 
-## The Eighth Tick · De achtste tik
+## The Eighth Tick · De achtste tik · Das achte Ticken
 
 Use the title-screen language selector. In English open **Map → English adventures**
 and select **New Zealand** (Years 5–8) or **US · Massachusetts** (Grades 4–8).
-In Dutch open **Kaart → Taalavonturen** for groups 6–8. All three courses
+In Dutch open **Kaart → Taalavonturen** for groups 6–8. These three courses
 are also accessible from the concert. Choose a year or grade for new books
 and practice. An open book keeps its own level and page.
+
+Choose the **German flag** on the title screen to open **Die Bücherinsel**
+for German classes 3–7 in Bavaria. A new player with a German browser
+starts here automatically. Choose a reader or start with **Abenteuer beginnen**.
+**Deutsch üben** includes ten skills and two investigations in each class.
+**Meine Inselspuren** shows guests and progress. To read with your existing
+island profile, you can also select **German** or **Duits** from a bookshelf.
+The island game outside the books remains available in English and Dutch.
 
 Help a post mole recover his name in *The Wood Without Names*, solve
 the mystery of *The Sea in the Attic* and bargain with a runaway shadow
@@ -79,7 +87,7 @@ under **Investigate two reports**. New Zealand has two Year 8 investigations
 under **Who moved the marker?**. Dutch group 8 has its own cases under
 **Waar vertrekt de feestboot?**.
 
-Read the [US family guide](docs/american-english.md),
+Read the [German family guide](docs/deutsch.md), [US family guide](docs/american-english.md),
 [New Zealand family guide](docs/english.md) or
 [Dutch family guide](docs/nederlands.md) for worked examples and reporting.
 
@@ -863,9 +871,13 @@ Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --of
 to complete Mimi’s Check for a new groep 8 explorer without a birthday.
 Run `node scripts/expeditions-layout.mjs` to audit the bilingual layouts.
 
-Use `npm run test:language -- --offline` to play all three books in all three curricula, carry
+Use `npm run test:language -- --offline` to play all three books in the Dutch, NZ and US curricula, carry
 choices through the concert, solve the Dutch and English source comparisons,
-reload a bookmark and check the family report, language switching and accessibility settings. `npm run test:chorus -- --offline` checks the original music path.
+reload a bookmark and check the family report, language switching and accessibility settings.
+Use `npm run test:german -- --offline` to play the German books, follow their
+secret paths and check the journal, source cases and language switches.
+Both reading tests also support `--file` and `--pages`.
+`npm run test:chorus -- --offline` checks the original music path.
 
 Use `npm run test:moon -- --offline` for three chapters, level changes,
 reloading and the parent report. `npm run test:seasons -- --offline`

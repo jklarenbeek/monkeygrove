@@ -14,7 +14,7 @@ import * as screens from './screens.js';
 import * as hud from './hud.js';
 import { audio } from './audio.js';
 
-export function showTitle(game) {
+export function showTitle(game, german = false) {
   game.mode = 'title';
   game.setScene(null);
   game.flowToken++;
@@ -23,10 +23,19 @@ export function showTitle(game) {
   game.player = null;
   game.pet = null;
   audio.music(null);
+  if (german) {
+    // Keep the title tour and its floating equations out of the reader.
+    screens.closeScreen();
+    const token = game.flowToken;
+    return import('./language/library.js').then(({ library }) => {
+      if (token === game.flowToken) library(game, () => showTitle(game));
+    }, () => showTitle(game));
+  }
   // the island itself is the title screen: a fully bloomed grove, alive
   // behind the logo — the game advertising the game
   game.hub.buildAttractIsland();
   screens.showAttract({
+    onGerman: () => showTitle(game, true),
     onStart: () => {
       const ps = profiles();
       if (ps.length > 1) showPlayerSelect(game);

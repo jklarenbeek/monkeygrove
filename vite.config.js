@@ -51,7 +51,7 @@ export default defineConfig({
         // Precache the app shell. The OpenDyslexic woff2 (235 KB) is deliberately excluded —
         // it's an opt-in font most kids never enable, lazy-loaded by src/a11y.js. The three.js
         // chunk is large, so lift the cap.
-        globPatterns: ['**/*.{js,css,html,png,svg}', 'assets/{english,dutch,american}-*.bin'],
+        globPatterns: ['**/*.{js,css,html,png,svg}', 'assets/{english,dutch,american,german}-*.bin'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Runtime-cache the dyslexia font on first use so it still works offline once enabled.
         runtimeCaching: [

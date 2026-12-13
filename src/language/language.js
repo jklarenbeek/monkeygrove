@@ -1,5 +1,5 @@
 import { loadCourse, localVoice } from './course.js';
-import { courseFor, playerCourse, initialYear } from './curricula.js';
+import { BY, courseFor, playerCourse, initialYear } from './curricula.js';
 import { say } from '../atlas/paper.js';
 import { render, closeScreen } from '../screens/core.js';
 import { activeProfile, persistNow, settings } from '../state.js';
@@ -8,7 +8,7 @@ import { audio } from '../audio.js';
 import { Rng } from '../rng.js';
 import { story } from '../chorus/book.js';
 import { soundtrack } from '../chorus/music.js';
-import { home, studio, reading, feedback, lastDoor } from './views.js';
+import { home, studio, reading, feedback, lastDoor, journal } from './views.js';
 import './language.css';
 
 function narrator(region) {
@@ -35,26 +35,46 @@ function narrator(region) {
   return { read, stop, voice };
 }
 
-export async function language(game, back, fromConcert = false) {
+export async function language(game, back, fromConcert = false, german = false) {
   const { profile, mode } = game;
-  const region = playerCourse(settings().lang, profile?.language);
+  const selected = () => german ? BY : playerCourse(settings().lang, profile?.language);
+  const region = selected();
   if (!region || !profile || profile !== activeProfile()) return;
   const root = render('', 'lt-screen', 'moon');
-  root.lang = region.lang === 'en' ? region.locale : region.lang;
-  const valid = () => root.isConnected && playerCourse(settings().lang, profile.language) === region &&
+  root.lang = region.lang === 'nl' ? region.lang : region.locale;
+  const valid = () => root.isConnected && selected() === region &&
     game.profile === profile && game.mode === mode && activeProfile() === profile;
-  root.textContent = say('De boeken gaan open…', 'Opening the books…');
+  root.textContent = german ? 'Die Bücher öffnen sich …' : say('De boeken gaan open…', 'Opening the books…');
   let course;
   try {
     course = await loadCourse(region);
   } catch {
     if (!valid()) return;
-    root.innerHTML = `<section class="lt-wrap" role="alert">${say('Je boeken konden niet laden.', 'Your books could not load.')}
-      <button>${say('Terug', 'Back')}</button></section>`;
+    root.innerHTML = `<section class="lt-wrap" role="alert">${german ? 'Die Bücher konnten nicht geladen werden.' : say('Je boeken konden niet laden.', 'Your books could not load.')}
+      <button>${german ? 'Zurück' : say('Terug', 'Back')}</button></section>`;
     root.querySelector('button').onclick = back;
     return;
   }
   if (valid()) mount({ game, course, profile, valid, root, back, fromConcert });
+}
+
+async function switchCourse(id, { game, back, fromConcert, profile, source, valid, region, w, get }) {
+  const next = courseFor(region.lang, { id });
+  if (!next || next === region) return;
+  const page = get('section');
+  let target;
+  try {
+    target = await loadCourse(next);
+  } catch {
+    if (valid() && page.isConnected) get('.lt-error').textContent = 'Could not open this library. Try again.';
+    return;
+  }
+  if (!valid() || !page.isConnected) return;
+  if (!target.commit(profile, source, () => true, persistNow)) {
+    get('.lt-error').textContent = w.save;
+    return;
+  }
+  return language(game, back, fromConcert);
 }
 
 function mount({ game, course, profile, valid, root, back, fromConcert }) {
@@ -87,8 +107,9 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
     const graph = story(profile);
     audio.overlay(['bloom', 'coast', 'lanterns'][i] || 'moon');
     root.innerHTML = view === 'home' ? home(course, state, graph, grade) :
-      view === 'studio' ? studio(course, state, grade) :
-        view === 'coda' ? lastDoor(course, graph) : reading(course, state, graph, i, q, grade, speech.voice());
+      view === 'journal' ? journal(course, state, graph) :
+        view === 'studio' ? studio(course, state, grade) :
+          view === 'coda' ? lastDoor(course, graph) : reading(course, state, graph, i, q, grade, speech.voice());
     handle = q && question({ answer, w, q, get, mark, edit, i, show });
     root.scrollTop = 0;
     const target = answered && get('[role=status]') || root;
@@ -107,29 +128,17 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
     show('read');
   }
 
-  async function switchCourse(id) {
-    const next = courseFor(region.lang, { id });
-    if (!next || next === region || view !== 'home') return;
-    const page = get('section');
-    let target;
-    try {
-      target = await loadCourse(next);
-    } catch {
-      if (valid() && page.isConnected) get('.lt-error').textContent = 'Could not open this library. Try again.';
-      return;
-    }
-    if (!valid() || !page.isConnected) return;
-    if (!target.commit(profile, source, () => true, persistNow)) {
-      get('.lt-error').textContent = w.save;
-      return;
-    }
-    return language(game, back, fromConcert);
-  }
-
   function act(key) {
     song?.stop();
     song = null;
-    if (!valid() || profile.language !== source) { speech.stop(); if (root.isConnected) closeScreen(); return; }
+    if (!valid() || profile.language !== source) {
+      speech.stop();
+      if (root.isConnected) {
+        if (region === BY && game.mode === 'title') back();
+        else closeScreen();
+      }
+      return;
+    }
     if (key === 'song') {
       const { album } = story(profile);
       if (album.tune) song = soundtrack({ id: 6, input: album.tune }, album, true);
@@ -137,12 +146,18 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
     }
     if (key === 'speak') return speech.read(q);
     speech.stop();
-    if (key.startsWith('region-')) return switchCourse(key.slice(7));
+    if (key.startsWith('region-') && view === 'home') {
+      return switchCourse(key.slice(7), { game, back, fromConcert, profile, source, valid, region, w, get });
+    }
     if (key === 'back') {
       if (view === 'home') return back();
       return show(view === 'read' && i < 0 ? 'studio' : 'home');
     }
+    if (key === 'german' && region !== BY && view === 'home') {
+      return language(game, () => language(game, back, fromConcert), false, true);
+    }
     if (key === 'music') {
+      if (region === BY) return show('journal');
       if (fromConcert) return back();
       const page = get('section');
       return import('../chorus/chorus.js').then(({ chorus }) => {
@@ -225,6 +240,14 @@ function bind(root, act) {
     const button = e.target.closest('button[data-lt]');
     if (!button || !root.contains(button)) return;
     audio.sfx('click');
+    if (button.dataset.lt === 'letter') {
+      const field = root.querySelector('input');
+      if (field && field.value.length < field.maxLength) {
+        field.setRangeText(button.textContent, field.selectionStart, field.selectionEnd, 'end');
+        field.focus();
+      }
+      return;
+    }
     act(button.dataset.lt);
   };
   root.onsubmit = e => { e.preventDefault(); act('submit'); };

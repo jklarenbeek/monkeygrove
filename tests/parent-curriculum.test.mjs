@@ -1,4 +1,4 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -96,9 +96,29 @@ test('parent curriculum controls expose stage and strictness change wiring', () 
   assert.match(placementSource, /rest\.stageSource\s*=\s*patch\.confirmedStage === curriculum\?\.estimatedStage\s*\?\s*'auto'\s*:\s*'parent'/);
 });
 
-test('a new explorer goes straight to the ferry with no guessed age or setup questions', () => {
+test('a new explorer goes straight to the ferry with no guessed age or setup questions', async () => {
   assert.doesNotMatch(screensSource, /id="new-pack"|id="new-birth-date"|id="wizard-next"/);
-  assert.match(screensSource, /createProfile\(t\('start.alias', \{ n \}\), \{ avatarPet: 'duckling' \}\)/);
+  vi.stubGlobal('localStorage', mockStorage());
+  vi.stubGlobal('navigator', { language: 'en-US' });
+  try {
+    const { newExplorer } = await import('../src/screens/intro.js');
+    const { setLang } = await import('../src/i18n.js');
+    const first = newExplorer();
+    assert.equal(first.name, 'Explorer 1');
+    setLang('nl');
+    const second = newExplorer();
+    assert.equal(second.name, 'Ontdekker 1');
+    const reader = newExplorer(n => 'Lesefuchs ' + n);
+    assert.equal(reader.name, 'Lesefuchs 1');
+    assert.equal(reader.lang, 'nl');
+    for (const p of [first, second, reader]) {
+      assert.equal(p.avatar.pet, 'duckling');
+      assert(p.flags.atFerry && p.flags.needsWelcome);
+      assert.equal(p.curriculum.ageAtStart, null);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
   assert.match(appflowSource, /game\.switchTo\('ferry'\)/);
 });
 

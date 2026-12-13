@@ -397,19 +397,26 @@ mastery report, funding mutates `profile.island` and bananas via small exported 
 ## Language engine
 
 The [catalogue](src/language/curricula.js) maps a menu language, subject,
-course type and optional regional ID to one of three first-language packs.
+course type and optional regional ID to one of four first-language packs.
 NL_NL serves Dutch groups 6–8. EN_NZ follows New Zealand English Years
 5–8. EN_US_MA serves [US English](docs/american-english.md) Grades 4–8
 using the Massachusetts 2017 ELA framework. US questions carry a standard
 code for the item's own grade. Each grade has two paired-source investigations.
-Unknown combinations have no entrance. The suggested year uses
+DE_BY serves [German](docs/deutsch.md) classes 3–7. Its LehrplanPLUS
+references use the combined Grundschule block 3/4 and the Mittelschule
+sequence from class 5. A fresh German browser opens the standalone
+[reader picker](src/language/library.js). The device remembers this
+choice in `settings.germanLibrary` until the reader returns to the island.
+The island UI and each existing player's English region remain independent.
+A German reader can also enter from another course's shelf and return
+to that shelf. Unknown combinations have no entrance. The suggested year uses
 the existing group or age only on entry. The player can set the year
 independently. Maths placement stays untouched.
 
 [languageengine.js](src/languageengine.js) exposes the original Dutch
 practice API. English defaults to `loadCourse(courseFor('en'))` for
 New Zealand. Use `loadCourse(courseFor('en', { id: 'EN_US_MA' }))` for
-Massachusetts. The map, concert and library use `playerCourse` to honor
+Massachusetts and `loadCourse(courseFor('de'))` for Bavaria. The map, concert and library use `playerCourse` to honor
 the explorer's English region. The browser locale suggests Massachusetts
 only for new en-US readers. Saved NZ work from 1.10.0 keeps that region.
 The home screen permits explicit changes. Each course binds the [same journey](src/language/journey.js)
@@ -419,7 +426,7 @@ books. Call `course.nextProblem(state, options)` for practice or
 the selected question with its course, level and goal. The skill selector
 uses injected time, randomness, rating decay, year and recent questions.
 Normalisation handles Unicode, spaces and apostrophe variants. Native
-[English](src/language/en/rules.js) and [Dutch](src/language/nl/rules.js)
+[English](src/language/en/rules.js), [German](src/language/de/rules.js) and [Dutch](src/language/nl/rules.js)
 feedback handles other errors. Scoring rejects a foreign course. Only a
 completed item updates the skill. Retries or hints count as assisted.
 
@@ -726,7 +733,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 1822 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 1860 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -746,11 +753,13 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   art, bilingual stories, a sequencer and a finite JarenJS table. Its script
   and styles are lazy and precached. See [authoring](src/grove/README.md).
   The [course packer](scripts/pack-courses.mjs) compresses each immutable
-  library separately. The service worker installs all three hashed binary assets.
+  library separately. The service worker installs all four hashed binary assets.
+  The Bavarian course adds about 33 KiB of content within a 38 KiB
+  increase from 1822 KiB, including its offline picker, feedback and journal.
   The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
   ([fflate](assets/fflate.LICENSE)). The standalone HTML uses the same sources inline.
-  The build checks the three packs, their loaders, the fallback decoder and the shared script and styles.
+  The build checks all four packs, their loaders, the fallback decoder and the shared script and styles.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The

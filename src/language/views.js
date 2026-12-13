@@ -1,6 +1,6 @@
 import { esc } from '../screens/core.js';
 import { names as music } from '../chorus/story.js';
-import { MA, NZ } from './curricula.js';
+import { BY, MA, NZ } from './curricula.js';
 import { SKILLS } from './items.js';
 import { illustration } from './art.js';
 import { door } from './journey.js';
@@ -12,7 +12,13 @@ const year = (w, n) => w.year + ' ' + n;
 const library = w => b('home', w.shelf);
 const musicButton = w => b('music', w.music, 'lt-night');
 const count = n => [1, 2, 4].filter(k => k & n).length;
-const label = (course, pair) => pair[course.region.lang === 'nl' ? 0 : 1];
+const skills = {
+  spell: 'Rechtschreibung', verb: 'Verben', marks: 'Satzzeichen', class: 'Wortarten', syntax: 'Satzglieder',
+  meaning: 'Wortschatz', read: 'Textverständnis', source: 'Quellen', order: 'Sätze bauen', edit: 'Überarbeiten',
+};
+const label = ({ region }, id) => region === BY ? skills[id] : SKILLS[id][region.lang === 'nl' ? 0 : 1];
+const concert = ({ region }, i) => region === BY ? ['Singende Mühlen', 'Pizzapolka', 'Sternenorgel'][i] :
+  music[i + 2][region.lang === 'nl' ? 0 : 1];
 
 function frame(w, heading, body, badge = '') {
   return `<section class="lt-wrap">
@@ -48,19 +54,19 @@ export function home({ words: w, region, tales }, state, graph, grade) {
     <div class="lt-covers">${tales.map((t, i) => cover(w, t, i, state.books[i], graph)).join('')}</div>
     ${found > total ? `<small>${w.island} · ${found}/3</small>` : ''}
     <div class="lt-row">${graph.coda ? b('coda', w.door, 'lt-gold') : ''}
-    ${musicButton(w)}</div>
+    ${musicButton(w)}${region === BY ? '' : b('german', '<span class="flag-icon flag-de"></span>' + (region.lang === 'nl' ? 'Duits' : 'German'), 'lt-night')}</div>
     <small>${w.yearNote}</small>`, total + '/3');
 }
 
 export function studio(course, state, grade) {
   const { words: w } = course;
   const resume = course.current(state, -1);
-  const rows = Object.entries(SKILLS).map(([id, name]) => {
+  const rows = Object.keys(SKILLS).map(id => {
     const k = state.skills[id];
-    return b('skill-' + id, `${label(course, name)}<small>${k.n ? k.solo + ' / ' + k.n : w.fresh}</small>`);
+    return b('skill-' + id, `${label(course, id)}<small>${k.n ? k.solo + ' / ' + k.n : w.fresh}</small>`);
   });
   return frame(w, w.studio, `<div class="lt-paper">
-    ${resume ? b('resume', '▶ ' + w.continue + ' ' + label(course, SKILLS[resume.skillId]) +
+    ${resume ? b('resume', '▶ ' + w.continue + ' ' + label(course, resume.skillId) +
       ' · ' + year(w, state.practice.level), 'lt-gold') : ''}
     <p>${w.practice}</p>
     ${b('mix', w.mix, 'lt-mint')}
@@ -83,7 +89,7 @@ function finish(course, tale, d, graph, i, grade) {
   return `<div class="lt-paper"><strong>✧ ${w.relics[i]} · ${count(d.seen)}/3 ${w.endings}</strong>
     ${paragraph(e.text)}
     <div class="lt-callout">${paragraph(e.gift)}
-    ${w.names[i]} ${w.visitor} · ${label(course, music[i + 2])}</div>
+    ${w.names[i]} ${w.visitor} · ${concert(course, i)}</div>
     ${graph.coda ? b('coda', w.unlock, 'lt-gold') : ''}
     ${writing(w, tale)}
     ${b('home', w.follow, 'lt-mint')}
@@ -117,7 +123,9 @@ function controls(q, w, lang) {
       </div>${b('undo', '↶ ' + w.undo)}` :
     `<input type="text" aria-labelledby="lt-prompt" maxlength="140" autocomplete="off" lang="${lang}"
        autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${w.placeholder}">`;
-  return `<form>${input}<button type="submit" class="lt-gold">${w.check}</button></form>`;
+  const letters = lang === BY.locale && !q.parts ?
+    `<div class="lt-row" data-letters>${[...'äöüß'].map(ch => b('letter', ch)).join('')}</div>` : '';
+  return `<form>${input}${letters}<button type="submit" class="lt-gold">${w.check}</button></form>`;
 }
 
 export function feedback(w, q, d, msg = '') {
@@ -129,9 +137,9 @@ export function feedback(w, q, d, msg = '') {
 function task(course, q, d, voice) {
   const { words: w, region, harbour } = course;
   const next = q.page ? w.next : w.another;
-  const lang = region.lang === 'en' ? region.locale : region.lang;
+  const lang = region.lang === 'nl' ? region.lang : region.locale;
   return `<div class="lt-paper lt-task">
-    <small>${label(course, SKILLS[q.skillId])} ${voice ? b('speak', '▷ ' + w.speak) : ''}</small>
+    <small>${label(course, q.skillId)} ${voice ? b('speak', '▷ ' + w.speak) : ''}</small>
     <strong id="lt-prompt" lang="${lang}">${esc(q.prompt)}</strong>
     ${d.solved ? `<div class="lt-callout" role="status" tabindex="-1">
       <strong>✓ ${esc(q.answer)}</strong>${paragraph(q.why)}<small>${esc(q.goal)}${q.standard ? ' · ' + esc(q.standard) : ''}</small></div>
@@ -171,4 +179,23 @@ export function lastDoor(course, graph) {
     ${graph.coda === 2 ? b('song', '♫ ' + w.song, 'lt-gold') : ''}
     <small>${w.turn}</small>
     <div class="lt-row">${library(w)}${musicButton(w)}</div></div>`, '3/3');
+}
+
+export function journal(course, state, graph) {
+  const { words: w, tales } = course;
+  const found = graph.gifts.map((n, i) => n ? paragraph(tales[i].endings[n - 1].gift) : '');
+  const memories = [...w.arrivals, w.lights].filter((_, i) => graph.memories[i]);
+  const rows = Object.entries(state.skills).filter(([, k]) => k.n).map(([id, k]) =>
+    `<p><b>${label(course, id)}</b> · ${k.solo} allein · ${k.n - k.solo} mit Hilfe</p>`);
+  return frame(w, w.music, `<div class="lt-paper">
+    <strong>Gäste aus den Büchern · ${found.filter(Boolean).length}/3</strong>
+    ${found.join('')}${memories.map(paragraph).join('')}
+    ${graph.album.tune ? paragraph(w.tune) + b('song', '♫ ' + w.song) : ''}
+    ${graph.coda ? b('coda', w.door, 'lt-gold') : paragraph('Lies alle drei Bücher zu Ende, um die achte Tür zu öffnen. Gäste aus anderen Büchern kennen Geheimpfade. Auch Funde aus dem Inselspiel helfen dir.')}
+    ${library(w)}</div>
+    <div class="lt-paper" data-course="DE_BY"><strong>Mein Lesetagebuch · Deutsch</strong>
+    ${rows.length ? (state.log.length ? paragraph('Zuletzt geübt in Klasse ' + state.log.at(-1).grade) : '') + rows.join('') +
+      paragraph('Ein Tipp oder ein zweiter Versuch zählt als Hilfe. Jede gelöste Aufgabe zählt einmal. Das ist keine Schulempfehlung.') :
+    paragraph('Hier siehst du nach dem ersten gelösten Rätsel deinen Fortschritt.')}
+    ${b('studio', w.studio, 'lt-mint')}</div>`);
 }

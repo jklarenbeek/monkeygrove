@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
 import { story } from '../src/chorus/book.js';
 import { courseFor, loadCourse, nextProblem, checkAnswer, readLibrary, readLanguage, recordResult, present, SKILLS } from '../src/languageengine.js';
-import { NL, NZ, MA, initialYear, playerCourse } from '../src/language/curricula.js';
+import { NL, NZ, MA, BY, initialYear, playerCourse } from '../src/language/curricula.js';
 import { localVoice } from '../src/language/course.js';
 import { createCourse } from '../src/language/journey.js';
 
 const nl = await loadCourse(NL);
 const en = await loadCourse(NZ);
 const us = await loadCourse(MA);
+const de = await loadCourse(BY);
 const rng = new Rng(1045);
 const save = (p, c, update) => c.commit(p, p.language, update, () => true);
 
@@ -147,7 +148,7 @@ function finish(p, course, i, grade, ending) {
   assert(save(p, course, (d, g) => course.advance(d, i, 'end' + ending, g.paths[i], rng)));
 }
 
-for (const course of [en, us]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
+for (const course of [en, us, de]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
   for (const grade of course.region.years) {
     const p = { trail: { sharing: { done: 1 }, millletter: { done: 1 }, lanterns: { done: 1 } } };
     const rooms = new Set();
@@ -357,4 +358,103 @@ test('the offline decoder reads the same multilingual records without native gzi
     assert.deepEqual(await readPack(new Response(bytes)), values);
     await assert.rejects(readPack(new Response(null, { status: 404 })));
   } finally { vi.unstubAllGlobals(); }
+});
+
+test('Bayern has a native first-language course with five age suggestions and no English fallback', () => {
+  assert.equal(courseFor('de'), BY);
+  assert.equal(courseFor('de', { subject: 'en' }), undefined);
+  assert.equal(courseFor('de', { id: MA.id }), undefined);
+  assert.equal(courseFor('nl', { id: BY.id }), undefined);
+  assert.equal(courseFor('en', { id: BY.id }), undefined);
+  assert.deepEqual([8, 9, 10, 11, 12].map(age => initialYear(BY, 8, age)), BY.years);
+  assert.equal(initialYear(BY, 6, null), 4);
+  const local = lang => ({ lang, localService: true });
+  assert.equal(localVoice([local('nl'), local('en-US'), { lang: 'de-DE', localService: false }], BY), undefined);
+  assert.equal(localVoice([local('de-AT'), local('de-DE')], BY).lang, 'de-DE');
+  assert.equal(playerCourse('de', { english: MA.id }, 'en-NZ'), BY);
+});
+
+test('each Bavarian level has 40 exercises, two investigations and 15 story tasks with curriculum references', () => {
+  assert.deepEqual(Object.keys(de.words).sort(), Object.keys(nl.words).sort());
+  assert.equal(new Set([...de.bank, ...de.harbour].map(q => q.id)).size, 230);
+  const all = new Set();
+  for (const [tier, grade] of BY.years.entries()) {
+    const pool = de.bank.filter(q => q.level === grade);
+    for (const skill of Object.keys(SKILLS)) {
+      assert.equal(pool.filter(q => q.skillId === skill).length, 4);
+      assert(de.goal(grade, skill).length > 8);
+    }
+    const cases = de.harbour.filter(q => q.level === grade);
+    assert.deepEqual(cases.map(q => q.caseIndex), [0, 0, 0, 1, 1, 1]);
+    const pages = de.tales.flatMap(t => t.pages.map(p => p.tasks[tier]));
+    assert.equal(pages.length, 15);
+    for (const q of [...pool, ...cases, ...pages]) {
+      assert(q.prompt && q.answer && q.hint && q.why);
+      assert.equal(q.course, BY.id);
+      assert.equal(q.level, grade);
+      if (grade < 5 && q.skillId === 'marks') assert.equal(q.standard, 'D3/4 4.3');
+      if (grade < 6) assert.doesNotMatch([q.why, q.prompt].join(' '), /Futur|Plusquamperfekt/);
+      assert(q.standard.startsWith(grade < 5 ? 'D3/4 ' : 'D' + grade + ' '));
+      assert(checkAnswer(q, q.answer).correct);
+      if (q.options) {
+        assert.equal(new Set(q.options).size, 3);
+        assert.equal(q.options.filter(a => checkAnswer(q, a).correct).length, 1);
+      }
+      if (q.parts) assert.equal(q.parts.join(' '), q.answer);
+      all.add(q.prompt + q.answer);
+    }
+  }
+  assert.equal(all.size, 305);
+  assert.doesNotMatch(JSON.stringify([de.words, de.tales, de.bank, de.harbour]),
+    /\b(?:Bouw de zin|Begin met|Write the|Grade|Continue with|Jouw|Kies het|Check the|Try again|Owl|The Eighth Tick|Geheim pad)\b/);
+});
+
+test('German spelling keeps capitals, umlauts and ß meaningful and accepts decomposed Unicode', () => {
+  const card = answer => de.bank.find(q => q.answer === answer);
+  assert.match(checkAnswer(card('Hund'), 'hund').message, /Groß-/);
+  assert.match(checkAnswer(card('Floß'), 'Floss').message, /ß/);
+  assert.match(checkAnswer(card('Kälte'), 'Kalte').message, /Umlaut/);
+  assert.match(checkAnswer(card('dass'), 'das').message, /welches/);
+  assert(checkAnswer(card('Bäume'), ' Bäume '.normalize('NFD')).correct);
+  assert(!checkAnswer({ ...card('Hund'), skillId: 'syntax' }, 'hund').correct);
+  assert(!checkAnswer(card('Kälte'), 'Kaelte').correct);
+});
+
+test('German guests cross an existing English and Dutch graph without transferring bookmarks or changing US preference', () => {
+  const p = {};
+  finish(p, en, 0, 8, 0);
+  finish(p, nl, 1, 7, 2);
+  assert(save(p, us, d => us.start(d, 1, 4, rng)));
+  const old = structuredClone(p.language);
+  assert(de.echoes(story(p), 2).includes(de.tales[0].endings[0].gift));
+  finish(p, de, 2, 6, 1);
+  assert.equal(story(p).coda, 1);
+  assert(us.coda(story(p)).includes(us.tales[2].endings[1].gift));
+  assert(de.coda(story(p)).includes(de.tales[2].endings[1].gift));
+  assert.equal(playerCourse('en', p.language, 'en-NZ'), MA);
+  for (const c of [nl, en, us]) assert.deepEqual(c.state(p.language), c.state(old));
+  assert.equal(de.state(p.language).log.length, 5);
+  assert.equal(de.current(us.state(p.language), 1), null);
+  const before = p.language;
+  assert(!de.commit(p, before, d => de.start(d, 0, 3, rng), () => false));
+  assert.equal(p.language, before);
+});
+
+test('Bavarian paired texts keep the original level on resume even across a grade change', () => {
+  for (const grade of BY.years) {
+    const p = {};
+    for (let step = 0; step < 6; step++) {
+      assert(save(p, de, d => de.practise(d, step ? 7 : grade, rng, step, step ? 'next' : 'harbour')));
+      p.language = readLibrary(structuredClone(p.language));
+      const q = de.current(de.state(p.language), -1);
+      assert.equal(q.grade, grade);
+      assert.equal(q.step, step);
+      assert.equal(q.sources.length, 2);
+      assert.equal(!!q.tell, step % 3 === 2);
+      assert(save(p, de, d => de.answer(d, -1, q.answer, step)).correct);
+      assert(!save(p, de, d => de.answer(d, -1, q.answer, step)));
+    }
+    assert(!save(p, de, d => de.practise(d, grade, rng, 7, 'next')));
+    assert.equal(de.state(p.language).log.length, 6);
+  }
 });
