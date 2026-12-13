@@ -1,0 +1,1 @@
+import{K as i,c0 as s,bV as o,h as r}from"./index-RzKCSRZi.js";function c(e){const t=(Number(e||0)/100).toFixed(2);return`€${(i().lang||"en").startsWith("en")?t:t.replace(".",",")}`}function a(e){if(!e)return null;const t=o("NL_PO").objectives.find(n=>n.id===e);return t?.titleKey?r(t.titleKey):null}function l(e){return a(s[e]?.objectiveId)}export{l as b,c as m};
