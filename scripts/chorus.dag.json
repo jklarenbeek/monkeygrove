@@ -9,6 +9,11 @@
     "stars": { "kind": "task", "run": "path" },
     "train": { "kind": "task", "run": "path" },
     "concert": { "kind": "task", "run": "reunion" },
+    "gifts": { "kind": "task", "run": "gifts" },
+    "ink": { "kind": "task", "run": "tale" },
+    "deep": { "kind": "task", "run": "tale" },
+    "dawn": { "kind": "task", "run": "tale" },
+    "crossroads": { "kind": "task", "run": "join" },
     "book": { "kind": "output" }
   },
   "edges": [
@@ -16,20 +21,20 @@
     { "from": "memory", "to": "bridge", "select": "$.bridge" },
 
     { "from": "memory", "to": "mill", "port": "heard", "select": "$.mill" },
-    { "from": "memory", "to": "mill", "port": "clue", "select": "$.letter" },
+    { "from": "gifts", "to": "mill", "port": "clue", "select": "$.letter" },
     { "from": "frogs", "to": "mill", "port": "first" },
 
     { "from": "memory", "to": "pizza", "port": "heard", "select": "$.pizza" },
-    { "from": "memory", "to": "pizza", "port": "clue", "select": "$.ferry" },
+    { "from": "gifts", "to": "pizza", "port": "clue", "select": "$.ferry" },
     { "from": "bridge", "to": "pizza", "port": "first" },
 
     { "from": "memory", "to": "stars", "port": "heard", "select": "$.stars" },
-    { "from": "memory", "to": "stars", "port": "clue", "select": "$.moon" },
+    { "from": "gifts", "to": "stars", "port": "clue", "select": "$.moon" },
     { "from": "frogs", "to": "stars", "port": "first" },
     { "from": "bridge", "to": "stars", "port": "second" },
 
     { "from": "memory", "to": "train", "port": "heard", "select": "$.train" },
-    { "from": "memory", "to": "train", "port": "clue", "select": "$.lights" },
+    { "from": "gifts", "to": "train", "port": "clue", "select": "$.lights" },
     { "from": "mill", "to": "train", "port": "first" },
     { "from": "pizza", "to": "train", "port": "second" },
 
@@ -39,6 +44,29 @@
     { "from": "pizza", "to": "concert", "port": "pizza" },
     { "from": "stars", "to": "concert", "port": "stars" },
     { "from": "train", "to": "concert", "port": "train" },
-    { "from": "concert", "to": "book" }
+    { "from": "memory", "to": "gifts" },
+
+    { "from": "memory", "to": "ink", "port": "old", "select": "$.letter" },
+    { "from": "memory", "to": "ink", "port": "first", "select": "$.whale" },
+    { "from": "memory", "to": "ink", "port": "second", "select": "$.tower" },
+    { "from": "memory", "to": "ink", "port": "song", "select": "$.song" },
+
+    { "from": "memory", "to": "deep", "port": "old", "select": "$.ferry" },
+    { "from": "memory", "to": "deep", "port": "first", "select": "$.tower" },
+    { "from": "memory", "to": "deep", "port": "second", "select": "$.moth" },
+    { "from": "memory", "to": "deep", "port": "song", "select": "$.song" },
+
+    { "from": "memory", "to": "dawn", "port": "old", "select": "$.moon" },
+    { "from": "memory", "to": "dawn", "port": "lantern", "select": "$.lights" },
+    { "from": "memory", "to": "dawn", "port": "first", "select": "$.moth" },
+    { "from": "memory", "to": "dawn", "port": "second", "select": "$.whale" },
+    { "from": "memory", "to": "dawn", "port": "song", "select": "$.song" },
+
+    { "from": "concert", "to": "crossroads", "port": "music" },
+    { "from": "ink", "to": "crossroads", "port": "ink" },
+    { "from": "deep", "to": "crossroads", "port": "deep" },
+    { "from": "dawn", "to": "crossroads", "port": "dawn" },
+    { "from": "gifts", "to": "crossroads", "port": "gifts" },
+    { "from": "crossroads", "to": "book" }
   ]
 }

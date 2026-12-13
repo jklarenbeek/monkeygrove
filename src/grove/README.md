@@ -177,12 +177,24 @@ village hints are authored locally in [content.js](content.js),
 From My islands or Kiki’s song list, open the music mystery. Its
 [authored DAG](../../scripts/chorus.dag.json) feeds JarenJS `compileDag`
 through [the chorus builder](../../scripts/grove-chorus.mjs). The verifier
-evaluates all 1,024 combinations of six instruments and four island
-memories. The resulting [offline table](vendor/chorus.js) gives a seven-bit
+evaluates 131,072 combinations of six instruments, four island memories,
+four states per book (unread or one of three endings) and the presence
+of a saved composition. The resulting [offline table](vendor/chorus.js) gives a seven-bit
 set of playable chapters. A village letter, a sharing round, three Moon Bay
 signals and the lantern workshop each open a side entrance. A new explorer
 can still reach all six instruments and the final concert from the two
 starting paths. Returning villagers react to the music.
+
+Each visit to [the three Dutch books](../language/journey.js) takes the
+previous choices as inputs. This keeps the graph acyclic even when two
+books unlock paths in each other. The compiler compares every run with
+three compact lookup tables. `links` holds 1,024 music rows, `trails`
+has 256 rows of entrances, visitors and concert state, and `rooms` has 64
+rows for the three gears of the shared door. An ending opens one music
+entrance without awarding an instrument or inventing an island memory.
+The two visitors come from the other books and carry their chosen gifts.
+Each ending turns a gear. A changed choice moves the dial to a different
+room. A saved song changes the final scene and can be played there.
 
 The profile owns a [versioned album](../chorus/album.js). It stores bounded
 completion counts, first-try wins, a bar in eighths and an eight-step tune

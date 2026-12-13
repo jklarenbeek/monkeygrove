@@ -101,7 +101,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's re
 // Keep the synth and themes off the critical path and in the installed game.
 // The seventh voice adds ~35 KiB of lazy puzzles, pixel art and the
 // complete JarenJS path table. The first-load cap stays unchanged.
-const PRECACHE_BUDGET_KIB = 1744;      // binary KiB (÷1024), matches workbox's report
+// Three illustrated Dutch books, the linked graph, ten practice skills and
+// the family report add ~78 KiB offline. Keep the 300 kB entry limit.
+const PRECACHE_BUDGET_KIB = 1822;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -192,6 +194,11 @@ if (!precache) {
   for (const name of readdirSync(DIST).filter((n) => n.endsWith('.png'))) {
     if (!seen.has(name)) checks.push(fail('missing cached icon ' + name));
   }
+  const language = assets.filter(f => /^language-.*\.(js|css)$/.test(f));
+  checks.push(language.some(f => f.endsWith('.js')) && language.some(f => f.endsWith('.css'))
+    && language.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/language-')
+    ? pass('Dutch books and practice stay lazy and available offline')
+    : fail('Dutch books need an offline, on-demand script and stylesheet'));
   const chorus = assets.filter(f => /^chorus-.*\.(js|css)$/.test(f));
   checks.push(chorus.some(f => f.endsWith('.js')) && chorus.some(f => f.endsWith('.css'))
     && chorus.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/chorus-')

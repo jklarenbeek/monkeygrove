@@ -1,4 +1,5 @@
-import { voices, links } from '../grove/vendor/chorus.js';
+import { voices, links, trails, rooms } from '../grove/vendor/chorus.js';
+import { readLanguage } from '../language/state.js';
 import { readAlbum } from './album.js';
 
 export function story(profile) {
@@ -8,10 +9,16 @@ export function story(profile) {
   const moon = ['tide', 'beam', 'pilot'].every(id => trail[id]?.done);
   const ferry = !!trail.sharing?.done;
   const lights = !!(profile.workshop || trail.lanterns?.done);
-  const clues = [letter, ferry, moon, lights];
+  const memories = [letter, ferry, moon, lights];
+  const gifts = readLanguage(profile.language).books.map(b => b.last);
+  const index = [...memories, ...gifts, album.tune].reduce((n, v, i) => v ? n | (1 << i) : n, 0);
+  const row = trails[index];
+  const room = rooms[gifts[0] | (gifts[1] << 2) | (gifts[2] << 4)];
+  const clues = memories.map((_, i) => !!(row & (1 << i)));
+  const paths = gifts.map((_, i) => (row >> (4 + 4 * i)) & 15);
   const bits = [...album.plays.slice(0, 6), ...clues].reduce((n, v, i) => v ? n | (1 << i) : n, 0);
   const open = voices.map((_, i) => !!(links[bits] & (1 << i)));
-  return { album, open, clues, found: album.plays.filter(Boolean).length };
+  return { album, open, clues, memories, paths, gifts, room, coda: row >> 16, found: album.plays.filter(Boolean).length };
 }
 
 // Failure to write rolls the entire edit back. A stale round cannot replace

@@ -291,7 +291,7 @@ function shortReport(profile) {
     n: Math.floor(Number(last.total) / Number(last.groups)), k: Number(last.groups),
     how: t(last.aided ? 'start.helped' : 'start.alone'),
     spare: Number(last.total) % Number(last.groups) ? t('start.spare') : '',
-  }) : t(profile.math?.log?.length ? 'start.played' : 'start.empty');
+  }) : t(profile.math?.log?.length || profile.language?.log.length ? 'start.played' : 'start.empty');
   return `<section class="card family-summary">
     <h3>${esc(profile.name)}</h3><p>${esc(did)}</p>
     ${profile.post?.mimi ? letterReport(profile.post.mimi)
@@ -316,6 +316,7 @@ export function showParents({ report, details = false, profile, businessReport =
     ${backBtn()}
     <h2>${t('parents.title')}</h2>
     ${profile ? shortReport(profile) : ''}
+    ${profile?.language?.log.length ? '<div data-language-report></div>' : ''}
     <details class="family-details" ${details ? 'open' : ''}>
     <summary class="btn soft">${t('start.details')}</summary>
     <div class="card"><p style="margin:0;font-size:15px;line-height:1.5">${t('parents.body')}</p></div>
@@ -349,6 +350,10 @@ export function showParents({ report, details = false, profile, businessReport =
     </details>
   `);
   el.querySelector('#scr-back').addEventListener('click', onClose);
+  const language = el.querySelector('[data-language-report]');
+  if (language) import('../language/report.js').then(({ languageReport }) => {
+    if (language.isConnected) language.innerHTML = languageReport(profile.language);
+  });
   el.querySelector('[data-pack]')?.addEventListener('change', (e) => {
     onCurriculumChange?.({ packId: e.target.value });
   });

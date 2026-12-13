@@ -1,7 +1,7 @@
 # Monkey Grove
 
-**A cozy 3D island adventure that secretly teaches arithmetic.**
-*Een knus 3D eiland-avontuur dat stiekem rekenen leert.*
+**A cozy 3D island adventure with arithmetic, Dutch and music.**
+*Een knus 3D-eilandavontuur vol rekenen, taal en muziek.*
 
 The Crab King pinched all the island's numbers, and the grove faded to gray.
 Chamber by chamber, children bring the numbers home: the gates bloom, Mimi finds
@@ -56,6 +56,26 @@ completed chambers. The first one opens a garden plot on that island.
   1S expeditions or an E8+ estimate spotlight the option. Anyone may try it.
   The parent view counts independent and assisted attempts separately
   from primary school practice.
+
+## De achtste tik · Dutch adventures
+
+**Kaart → Taalavonturen** opens three illustrated mysteries. Start with
+any book. Choose group 6, 7 or 8 for new books and practice. Each open
+book remembers its own group and page. The books and lessons are available in Dutch only. Switching to
+English hides both entrances and keeps the player's progress. Switch
+back to Dutch at the title screen to continue.
+
+Find a name in *Het bos zonder namen*, rescue a whale in *De zee op
+zolder* and negotiate with a runaway shadow in *De dertiende slag*.
+Take an ending back to another book to meet a visitor. After finishing
+all three, open **De achtste deur**. Try changing one ending or bringing
+along the tune you composed in **De zevende stem**.
+
+For short practice, choose **Taal oefenen**. Mix the ten skills or focus
+on one. The group 8 investigation **Waar vertrekt de feestboot?** pairs
+two sources and asks you to resolve a change of plans. See the
+[Dutch guide for families](docs/nederlands.md) for examples and the
+meaning of the progress counts.
 
 ## Dot’s ferry and the villages
 
@@ -836,6 +856,10 @@ an assisted retry, all three groups, two return trips and a parent report.
 Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --offline`
 to complete Mimi’s Check for a new groep 8 explorer without a birthday.
 Run `node scripts/expeditions-layout.mjs` to audit the bilingual layouts.
+
+Use `npm run test:language -- --offline` to play all three books, carry
+choices through the concert, solve both group 8 source comparisons,
+reload a bookmark and check the family report, language switching and accessibility settings. `npm run test:chorus -- --offline` checks the original music path.
 
 Use `npm run test:moon -- --offline` for three chapters, level changes,
 reloading and the parent report. `npm run test:seasons -- --offline`

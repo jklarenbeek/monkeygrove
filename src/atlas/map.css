@@ -36,7 +36,8 @@
 .at-sea { background:linear-gradient(155deg,#159ba9,#2179a2); border:2px solid #d6fff5; border-radius:21px; padding:6px 6px 9px; }
 .at-chart { display:block; width:100%; height:clamp(115px,23dvh,190px); margin:-5px 0 0; }
 .at-chart [data-trip] { cursor:pointer; }
-.at-map .at-list #chorus { grid-column:1/-1; }
+.at-map .at-list:not(:has(#language)) #chorus { grid-column:1/-1; }
+.at-map .at-list #language { color:#fff6d7; background:linear-gradient(145deg,#344778,#143350); border-color:#ffdf86; }
 .at-map .at-list #splash {
   background:linear-gradient(145deg,#117283,#074b65); color:white;
   border:2px solid #ffdc65; padding:4px; font-size:.94em;

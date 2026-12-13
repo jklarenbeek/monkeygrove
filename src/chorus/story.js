@@ -40,9 +40,22 @@ const ending = [
   ['De ster is een belletje. Olli leest de inscriptie. “Voor wie geen stem meer heeft.”', 'The star is a bell. Olli reads the inscription. “For the one who lost their voice.”'],
   ['Het spoor eindigt bij een lege schelp. De trein bromt nog zachtjes door als bas.', 'The track ends at an empty shell. The train keeps humming a soft bass line.'],
 ];
-export function line(s, id, clues, won) {
+const visitors = [
+  ['Een inktmot vouwt zich tot een wiek. De molen antwoordt in jouw handschrift.', 'An ink moth folds into a sail. The mill replies in your handwriting.'],
+  ['Uit de oven klinkt een nies. De walvis heeft een pizza zo groot als een eiland besteld!', 'A sneeze from the oven. The whale ordered an island-sized pizza!'],
+  ['De klok van de scheve toren wijst naar beneden. Daar twinkelt een verdwaalde ster.', 'The crooked tower clock points down. A lost star twinkles there.'],
+];
+
+export function line(s, id, clues, won, memories = clues) {
+  if (!won && clues[id - 2] && !memories[id - 2]) return s(...visitors[id - 2]);
   if (!won) return s(...(clues[id - 2] ? bridges[id - 2] : start[id]));
   if (id !== 6) return s(...ending[id]);
+  if (clues[0] && clues[2] && !(memories[0] && memories[2])) return s(
+    'De kleine krab wordt wakker. Ze schrijft jouw lied op de maan. Heel even hoor je een achtste tik.',
+    'The little crab wakes. She writes your song on the moon. For an instant you hear an eighth tap.');
+  if (!(clues[0] && clues[2]) && clues[1] && clues[3] && !memories[1]) return s(
+    'De kleine krab danst. Onder de lampionnen draagt een walvis het hele orkest op zijn rug.',
+    'The little crab dances. Under the lanterns a whale carries the whole band on his back.');
   if (clues[0] && clues[2]) return s('Een kleine krab wordt wakker! Nori zingt je lied. Je brief spelt ineens “volg de maan”.',
     'A little crab wakes up! Nori sings your song. Your letter now reads “follow the moon”.');
   if (clues[1] && clues[3]) return s('Een kleine krab danst in het licht van je lampionnen. Onder Dots boot zingt een eiland terug.',

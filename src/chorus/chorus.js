@@ -1,3 +1,4 @@
+import { canStudyDutch } from '../language/course.js';
 import { render, closeScreen } from '../screens/core.js';
 import { say as s } from '../atlas/paper.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -24,7 +25,7 @@ function view(q, book, voice) {
   const spoken = voice ? button('read', '🔊', '', `aria-label="${s('Lees voor', 'Read aloud')}"`) : '';
   const undo = [0, 1, 4].includes(q.id) ? button('undo', '↶', '', `aria-label="${s('Terug', 'Undo')}"`) : '';
   return shell(s(...names[q.id]), button('help', s('Hulp', 'Help')), `
-    <p class="mc-clue">${line(s, q.id, book.clues, false)}</p>
+    <p class="mc-clue">${line(s, q.id, book.clues, false, book.memories)}</p>
     <div class="mc-row"><p class="mc-action">${question(s, q)}</p>${spoken}</div>
     <div class="mc-panel"></div>
     <div class="mc-progress" aria-hidden="true"><div style="width:0"></div></div>
@@ -38,7 +39,7 @@ function ending(q, book) {
   const reveal = q.id === 6 ? `<p>${s('“Mijn kleintje zit in die schelp”, snikt de koning. “Ik stal de muziek om haar te wekken.”',
     '“My little one is in that shell,” sobs the king. “I stole the music to wake her.”')}</p>` : '';
   return shell(s(...instruments[q.id]), `<span class="mc-count">${book.found}/7</span>`, `
-    ${reveal}<p role="status">${line(s, q.id, book.clues, true)}</p>
+    ${reveal}<p role="status">${line(s, q.id, book.clues, true, book.memories)}</p>
     ${q.id === 6 ? `<p class="mc-clue">${s('Je lied klinkt nu ook op het hoofdeiland.', 'Your song now plays on the main island too.')}</p>` : ''}
     <div class="mc-row">${button('listen', '▶ ' + s('Luister', 'Listen'), 'mc-action')}
     ${button('next', s('Verder', 'Continue'), 'mc-action mc-primary')}</div>`);
@@ -109,7 +110,8 @@ export function chorus(game, back) {
     audio.overlay(q ? 'quiet' : 'stage');
     const title = s('De zevende stem', 'The seventh voice');
     root.innerHTML = !q ? shell(title, `<span class="mc-count">${book.found}/7</span>`,
-      `<p>${prologue(s, book)}</p><div class="mc-list">${menu(book)}</div>`) :
+      `<p>${prologue(s, book)}</p><div class="mc-list">${menu(book)}</div>
+      ${canStudyDutch() ? button('tales', '📖 De achtste tik · Taal', 'mc-primary') : ''}`) :
       won ? ending(q, book) : view(q, book, local);
     draw = theatre(get('canvas'), game.canvas.dataset, reducedMotion());
     draw(q || { id: 7 }, -1, won);
@@ -141,15 +143,14 @@ export function chorus(game, back) {
     }
     tick();
   }
-  const refresh = (message = '') => {
-    get('.mc-panel').innerHTML = controls(q);
-    get('.mc-note').textContent = message;
-    draw(q);
-  };
+  const refresh = (message = '') => redraw(get, q, draw, message);
   function act(key) {
     if (!valid()) { stop(); if (root.isConnected) closeScreen(); return; }
     const playing = !!frame;
     stop();
+    if (key === 'tales' && !q && canStudyDutch()) return import('../language/language.js').then(({ language }) => {
+      if (valid() && !q) language(game, () => chorus(game, back), true);
+    });
     if (key === 'back' || key === 'next') {
       if (!q) return back();
       q = null;
@@ -189,6 +190,12 @@ export function chorus(game, back) {
   }
   bind(root, act);
   show();
+}
+
+function redraw(get, q, draw, message) {
+  get('.mc-panel').innerHTML = controls(q);
+  get('.mc-note').textContent = message;
+  draw(q);
 }
 
 function focus(root) {

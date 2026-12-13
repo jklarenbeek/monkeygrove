@@ -84,6 +84,8 @@ src/
   mathengine.js         pure logic: 18-skill ladder, Elo-lite ratings, misconception
                         distractors, times-table fact gems, mastery report, review mix,
                         curriculum-constrained selection via allowedSkills
+  languageengine.js     public companion to mathengine.js for Dutch in groups 6–8
+  language/             selection, results, item sets, books, illustrations and practice
   curriculum/
     nl_po.js            first curriculum pack: Dutch primary arithmetic objectives
     placement.js        age-to-stage estimate, groep prior, pack retargeting, checkup
@@ -392,6 +394,31 @@ The math state lives at `profile.math` and is owned by `state.js`; the engine mu
 it only through these functions. `island.js` is pure in the same way: gating reads the
 mastery report, funding mutates `profile.island` and bananas via small exported fns.
 
+## Dutch language engine
+
+[`languageengine.js`](src/languageengine.js) exports `createLanguageState`,
+`nextProblem`, `present`, `checkAnswer`, `recordResult` and `masteryReport`.
+The map, music menu and course controller share a Dutch-only entry check.
+The course has a single instruction language. The family report follows the
+interface language and labels the subject. Switching languages preserves evidence.
+Selection uses an injected RNG and timestamp, the same rating and decay
+functions as maths, a group prior and a recency penalty per skill. Practice
+can move between groups. Each book keeps its chosen group throughout a
+reading. Answer checks normalise spaces, Unicode and apostrophe variants.
+Capitalisation matters in proofreading. A hint or retry switches that
+attempt to assisted. Only finishing the card updates the skill.
+
+`profile.language` is optional in v3. Its own version 1 holds the group
+override, ten independent skills, ten recent results per skill, up to 200
+log entries, a practice card and three bookmarks. Each bookmark keeps an
+item or page, seed, support level, assistance and a scored flag. Story
+bookmarks also record the last ending and a bit per ending found. The
+[journey](src/language/journey.js) commits a copy against the active
+profile. A failed write restores the previous object. No typed answers,
+personal writing, derived gates, or duplicate concert data are saved.
+The [compiled story graph](src/grove/README.md#the-seventh-voice)
+resolves the next paths from the current profile on every visit.
+
 ## Curriculum contract
 The curriculum layer is deliberately separate from the math engine. It maps
 school-facing requirements to existing game skills, while child-facing play
@@ -492,11 +519,11 @@ monkeygrove.save = {
       placementBand,                        // unknown | below | on_track | ahead
       strictness,                           // soft by default
       warmup: { completed, results, skillIds, scored? },   // legacy 3-item probe
-      groep, groepCapturedOn, groepSource,  // child-said school group (docs/05 §3.2)
+      groep, groepCapturedOn, groepSource,  // child-said school group (docs/05 `3.2)
       checkup: { completed, on, mode,       // mode: probe | kleuter | skipped
                  frontier, allClear, targetBand, ceilingBand,
                  bands, notFluent, supported, misconceptions,
-                 itemsAsked, flags },       // the measured placement (docs/05 §3.6)
+                 itemsAsked, flags },       // the measured placement (docs/05 `3.6)
       checkupDraft,                         // resumable mid-check machine snapshot | null
     },
     business: {
@@ -679,7 +706,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 1744 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 1822 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -698,6 +725,8 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   The seventh voice adds a 40 KiB allowance for seven activities, pixel
   art, bilingual stories, a sequencer and a finite JarenJS table. Its script
   and styles are lazy and precached. See [authoring](src/grove/README.md).
+  Dutch practice and the three linked books add about 74 KiB offline.
+  The build also verifies the language script and styles are lazy and cached.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The

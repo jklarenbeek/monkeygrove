@@ -1,3 +1,4 @@
+import { canStudyDutch } from '../language/course.js';
 import { persistNow, todayString, activeProfile } from '../state.js';
 import { setCurriculumGroep, refreshCurriculumForDate } from '../curriculum/placement.js';
 import { closeScreen } from '../screens/core.js';
@@ -120,6 +121,7 @@ export function showMap(g) {
     <div class="at-sea">${chart(g, book)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
+      ${canStudyDutch() ? btn('language', '📖 Taalavonturen · ' + (p.language?.books.filter(b => b.last).length || 0) + '/3') : ''}
       ${btn('my-plot', '🌷 ' + s('Mijn tuin', 'My garden'), 'at-gold')}
       ${btn('wardrobe', '🧣 ' + s('Aankleden', 'Dress up'), 'at-gold')}
       ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
@@ -137,6 +139,9 @@ export function showMap(g) {
       const back = () => showMap(g);
       if (id === 'chorus') return import('../chorus/chorus.js').then(({ chorus }) => {
         if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p) chorus(g, back);
+      });
+      if (id === 'language' && canStudyDutch()) return import('../language/language.js').then(({ language }) => {
+        if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p) language(g, back);
       });
       if (id === 'my-plot') return estate(g, 'home', back);
       if (id === 'town-walk') return walk(g);
