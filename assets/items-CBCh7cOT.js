@@ -1,0 +1,1 @@
+const e={spell:["Woordspelling","Spelling"],verb:["Werkwoorden","Verbs"],marks:["Leestekens","Punctuation"],class:["Woordsoorten","Word classes"],syntax:["Zinsdelen","Sentence parts"],meaning:["Woordenschat","Vocabulary"],read:["Tekstbegrip","Reading"],source:["Bronnen","Sources"],order:["Zinnen bouwen","Build a sentence"],edit:["Schrijven","Editing"]};export{e as S};
