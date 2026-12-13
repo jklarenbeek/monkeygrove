@@ -1,15 +1,26 @@
 // The menu language alone never identifies an overseas school system.
-// These are the two supported first-language routes. Do not silently substitute one.
+// These are the supported first-language routes. Do not silently substitute one.
 export const NL = { id: 'NL_NL', locale: 'nl-NL', lang: 'nl', type: 'first', years: [6, 7, 8], edition: 'PO' };
 export const NZ = { id: 'EN_NZ', locale: 'en-NZ', lang: 'en', type: 'first', years: [5, 6, 7, 8], edition: 'NZC 2026' };
-export const curricula = [NL, NZ];
+export const MA = { id: 'EN_US_MA', locale: 'en-US', lang: 'en', type: 'first', years: [4, 5, 6, 7, 8], edition: 'MA ELA 2017' };
+export const curricula = [NL, NZ, MA];
 
 export function courseFor(ui, { subject = ui, type = 'first', id } = {}) {
   return curricula.find(c => c.lang === ui && c.lang === subject && c.type === type && (id === undefined || id === c.id));
 }
 
+// The browser suggests a starting region only for a new English reader.
+// Returning players already have a library, even before a region was selectable.
+export function playerCourse(ui, library, locale = globalThis.navigator?.language) {
+  if (ui !== 'en') return courseFor(ui);
+  if (library?.english === MA.id) return MA;
+  if (library?.english === NZ.id || library?.courses?.[NZ.id]) return NZ;
+  return library?.courses?.[MA.id] || /^en[-_]US\b/i.test(locale) ? MA : NZ;
+}
+
 export function initialYear(region, group, age) {
   const { years } = region;
-  const estimate = region === NL ? group : Number.isInteger(age) ? age - 4 : group - 1;
+  const first = years[0];
+  const estimate = region === NL ? group : first + (Number.isInteger(age) ? age - 9 : group - 6);
   return Math.max(years[0], Math.min(years.at(-1), estimate || years[0]));
 }

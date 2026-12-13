@@ -1,9 +1,10 @@
-import { NL, NZ } from './curricula.js';
+import { NL, NZ, MA } from './curricula.js';
 import { createCourse } from './journey.js';
 
 const loaders = new Map([
   [NL, () => import('./dutch.js')],
   [NZ, () => import('./english.js')],
+  [MA, () => import('./american.js')],
 ]);
 
 export async function loadCourse(region) {

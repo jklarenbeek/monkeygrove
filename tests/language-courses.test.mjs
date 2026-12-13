@@ -1,14 +1,17 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
+import { gzipSync } from 'node:zlib';
+import { readPack } from '../src/language/unpack.js';
 import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
 import { story } from '../src/chorus/book.js';
 import { courseFor, loadCourse, nextProblem, checkAnswer, readLibrary, readLanguage, recordResult, present, SKILLS } from '../src/languageengine.js';
-import { NL, NZ, initialYear } from '../src/language/curricula.js';
+import { NL, NZ, MA, initialYear, playerCourse } from '../src/language/curricula.js';
 import { localVoice } from '../src/language/course.js';
 import { createCourse } from '../src/language/journey.js';
 
 const nl = await loadCourse(NL);
 const en = await loadCourse(NZ);
+const us = await loadCourse(MA);
 const rng = new Rng(1045);
 const save = (p, c, update) => c.commit(p, p.language, update, () => true);
 
@@ -144,22 +147,22 @@ function finish(p, course, i, grade, ending) {
   assert(save(p, course, (d, g) => course.advance(d, i, 'end' + ending, g.paths[i], rng)));
 }
 
-test('every English year can reach every page, ending, gift, room and music route', () => {
-  for (const grade of NZ.years) {
+for (const course of [en, us]) test(course.region.id + ' reaches every page, ending, gift, room and music route', () => {
+  for (const grade of course.region.years) {
     const p = { trail: { sharing: { done: 1 }, millletter: { done: 1 }, lanterns: { done: 1 } } };
     const rooms = new Set();
-    for (let i = 0; i < 3; i++) finish(p, en, i, grade, 0);
+    for (let i = 0; i < 3; i++) finish(p, course, i, grade, 0);
     for (let i = 0; i < 3; i++) for (const choice of [0, 1, 2]) {
-      finish(p, en, i, grade, choice);
+      finish(p, course, i, grade, choice);
       const g = story(p);
-      const gift = en.tales[i].endings[choice].gift;
+      const gift = course.tales[i].endings[choice].gift;
       assert(g.open[i + 2]);
-      assert(en.coda(g).includes(gift));
-      assert(en.echoes(g, (i + 1) % 3).includes(gift));
+      assert(course.coda(g).includes(gift));
+      assert(course.echoes(g, (i + 1) % 3).includes(gift));
       rooms.add(g.room);
     }
     assert.equal(rooms.size, 3);
-    assert.deepEqual(en.state(p.language).books.map(b => b.seen), [7, 7, 7]);
+    assert.deepEqual(course.state(p.language).books.map(b => b.seen), [7, 7, 7]);
     assert.deepEqual(nl.state(p.language), nl.state());
   }
 });
@@ -217,4 +220,141 @@ test('read-aloud uses only a local voice in the current language, with a matchin
   assert.equal(localVoice([nl, cloud, uk, nz], NZ), nz);
   assert.equal(localVoice([nz, uk, nl], NL), nl);
   assert.equal(localVoice([nz, uk], NL), undefined);
+});
+
+test('English curriculum choice is local to a player, survives Dutch and respects pre-selector NZ saves', () => {
+  assert.equal(courseFor('en', { id: 'EN_US_MA' }), MA);
+  assert.equal(courseFor('nl', { id: MA.id }), undefined);
+  assert.equal(courseFor('en', { id: 'EN_US' }), undefined);
+  assert.equal(playerCourse('en', null, 'en-US'), MA);
+  assert.equal(playerCourse('en', null, 'en-NZ'), NZ);
+  assert.equal(playerCourse('en', null, 'en-GB'), NZ);
+  assert.equal(playerCourse('nl', null, 'en-US'), NL);
+  assert.deepEqual([9, 10, 11, 12, 13].map(age => initialYear(MA, 8, age)), MA.years);
+  assert.equal(initialYear(MA, 8, null), 6);
+  assert.equal(initialYear(MA, 8, 15), 8);
+  const p = {};
+  assert(save(p, en, d => en.start(d, 1, 5, rng)));
+  delete p.language.english;
+  const before = structuredClone(p.language);
+  assert.equal(playerCourse('en', readLibrary(before), 'en-US'), NZ);
+  assert(!us.commit(p, p.language, () => true, () => false));
+  assert.deepEqual(p.language, before);
+  assert(save(p, us, d => us.start(d, 1, 5, rng)));
+  const old = p.language;
+  assert(save(p, nl, d => nl.start(d, 0, 7, rng)));
+  assert(!us.commit(p, old, () => true, () => true));
+  assert.equal(playerCourse('en', readLibrary(p.language), 'en-NZ'), MA);
+  assert.deepEqual(en.state(p.language), before.courses.EN_NZ);
+  assert(save(p, en, () => true));
+  assert.equal(playerCourse('en', readLibrary(p.language), 'en-US'), NZ);
+  assert.deepEqual(us.state(p.language), old.courses.EN_US_MA);
+  const damaged = { ...p.language, english: 'fake' };
+  assert(!readLibrary(damaged).english);
+  assert.equal(playerCourse('en', readLibrary(damaged), 'en-US'), NZ);
+});
+
+test('each Massachusetts grade has distinct original cards, pages, sources, goals and valid answer choices', () => {
+  assert.deepEqual(Object.keys(us.words).sort(), Object.keys(en.words).sort());
+  assert.equal(us.bank.length, 200);
+  assert.equal(us.harbour.length, 30);
+  assert.equal(new Set([...us.bank, ...us.harbour].map(q => q.id)).size, 230);
+  const nz = new Set([...en.bank, ...en.harbour, ...en.tales.flatMap(t => t.pages.flatMap(p => p.tasks))].map(q => q.answer + q.prompt));
+  assert.doesNotMatch(JSON.stringify(us.tales), /letterbox|pyjama|moustache|Mum|practise|harbour(?!")|colours/i);
+  for (const [tier, grade] of MA.years.entries()) {
+    const pool = us.bank.filter(q => q.level === grade);
+    assert.equal(pool.length, 40);
+    for (const skill of Object.keys(SKILLS)) {
+      const tasks = pool.filter(q => q.skillId === skill);
+      assert.equal(tasks.length, 4);
+      assert.equal(new Set(tasks.map(q => q.parts?.join(' ') || q.prompt)).size, 4);
+      const q = us.nextProblem(us.state(), { grade, skill, rng });
+      assert.equal(q.level, grade);
+      assert.equal(q.goal, us.goal(grade, skill));
+    }
+    const pages = us.tales.flatMap(t => t.pages.map(p => p.tasks[tier]));
+    const all = [...pool, ...pages, ...us.harbour.filter(q => q.level === grade)];
+    assert.equal(all.length, 61);
+    for (const card of all) {
+      assert(!nz.has(card.answer + card.prompt), card.prompt);
+      assert(card.answer && card.prompt && card.hint && card.why && us.goal(grade, card.skillId));
+      assert.equal(card.course, MA.id);
+      assert.equal(card.level, grade);
+      assert.match(card.standard, /^(L|RI|RL|W)\.[4-8]\.[1-9]$/);
+      assert.equal(Number(card.standard.split('.')[1]), grade);
+      assert.doesNotMatch(card.prompt + card.why + card.hint, /New Zealand|practise|Taal oefenen|Vul |Gebruik alle/);
+      const q = present(card, rng);
+      assert(checkAnswer(q, q.answer).correct);
+      if (q.parts) assert(!checkAnswer(q, q.parts.join(' ')).correct);
+      if (q.options) {
+        assert.equal(new Set(q.options).size, 3);
+        assert.equal(q.options.filter(s => checkAnswer(q, s).correct).length, 1);
+      }
+    }
+  }
+});
+
+test('US and NZ spelling, voice selection, scoring and simultaneous bookmarks remain regional', () => {
+  const color = us.bank.find(q => q.answer === 'color');
+  assert.match(checkAnswer(color, 'colour').message, /US spelling/);
+  assert(checkAnswer(color, 'color').correct);
+  const voice = { localService: true, lang: 'en-US' }, kiwi = { localService: true, lang: 'en-NZ' };
+  assert.equal(localVoice([kiwi, voice], MA), voice);
+  assert.equal(localVoice([voice, kiwi], NZ), kiwi);
+  assert.equal(localVoice([{ ...voice, localService: false }, { lang: 'nl', localService: true }], MA), undefined);
+  const d = us.state(), n = en.state();
+  assert(us.start(d, 0, 5, rng));
+  assert(en.start(n, 0, 5, rng));
+  assert.notEqual(us.current(d, 0).prompt, en.current(n, 0).prompt);
+  assert(!us.current(n, 0));
+  assert(!en.practise(d, 5, rng, 0, 'read'));
+  assert.throws(() => us.nextProblem(n, { grade: 5, rng }));
+  assert.throws(() => recordResult(n, color, { correct: true }));
+  assert.deepEqual(readLanguage(n, MA), us.state());
+  assert.deepEqual(readLibrary({ v: 2, courses: { EN_US_MA: n }, english: MA.id }), readLibrary());
+});
+
+test('the two US investigations resume at the chosen grade even if the next practice grade changes', () => {
+  for (const grade of MA.years) {
+    let d = us.state();
+    assert(us.practise(d, grade, rng, 0, 'harbour'));
+    for (let step = 0; step < 6; step++) {
+      const q = us.current(d, -1);
+      assert.equal(q.grade, grade);
+      assert.equal(q.caseIndex, Math.floor(step / 3));
+      assert.equal(q.step, step);
+      assert.equal(q.sources.length, 2);
+      assert(us.answer(d, -1, q.answer, step).correct);
+      assert(!us.answer(d, -1, q.answer, step));
+      d = readLanguage(JSON.parse(JSON.stringify(d)));
+      assert.deepEqual(us.current(d, -1), q);
+      assert.equal(us.practise(d, 4, rng, 0, 'next'), step < 5);
+    }
+    assert.equal(d.log.length, 6);
+  }
+});
+
+test('a shared choice crosses three courses without transferring a single score', () => {
+  const p = {};
+  finish(p, nl, 0, 6, 0);
+  finish(p, en, 1, 6, 2);
+  finish(p, us, 2, 6, 1);
+  assert(story(p).coda);
+  for (const [i, c] of [nl, en, us].entries()) {
+    const state = c.state(p.language);
+    assert.equal(state.books.filter(b => b.last).length, 1);
+    assert.equal(state.log.length, i === 0 ? 4 : 5);
+    assert(c.coda(story(p)).includes(c.tales[2].endings[1].gift));
+  }
+});
+
+test('the offline decoder reads the same multilingual records without native gzip support', async () => {
+  const values = [nl.words, en.words, us.words, us.harbour];
+  const bytes = gzipSync(JSON.stringify(values));
+  assert.deepEqual(await readPack(new Response(bytes)), values);
+  vi.stubGlobal('DecompressionStream', undefined);
+  try {
+    assert.deepEqual(await readPack(new Response(bytes)), values);
+    await assert.rejects(readPack(new Response(null, { status: 404 })));
+  } finally { vi.unstubAllGlobals(); }
 });

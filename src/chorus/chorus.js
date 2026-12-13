@@ -1,4 +1,4 @@
-import { courseFor } from '../language/curricula.js';
+import { playerCourse } from '../language/curricula.js';
 import { render, closeScreen } from '../screens/core.js';
 import { say as s } from '../atlas/paper.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -84,7 +84,7 @@ function response(q) {
 }
 
 export function chorus(game, back) {
-  const { profile, mode } = game, course = courseFor(settings().lang);
+  const { profile, mode } = game, course = playerCourse(settings().lang, profile.language);
   const root = render('', 'mc-screen', 'stage');
   const get = selector => root.querySelector(selector);
   const local = window.speechSynthesis?.getVoices().find(v => v.localService && v.lang.split(/[-_]/)[0] === settings().lang);
@@ -149,7 +149,7 @@ export function chorus(game, back) {
     const playing = !!frame;
     stop();
     if (key === 'tales' && !q && course) return import('../language/language.js').then(({ language }) => {
-      if (valid() && !q && courseFor(settings().lang) === course) language(game, () => chorus(game, back), true);
+      if (valid() && !q && playerCourse(settings().lang, profile.language) === course) language(game, () => chorus(game, back), true);
     });
     if (key === 'back' || key === 'next') {
       if (!q) return back();

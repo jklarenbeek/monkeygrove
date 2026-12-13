@@ -1,6 +1,6 @@
 # Monkey Grove
 
-**A cozy 3D island adventure with arithmetic, Dutch, New Zealand English and music.**
+**A cozy 3D island adventure with arithmetic, Dutch, New Zealand English, US English and music.**
 *Een knus 3D-eilandavontuur vol rekenen, taal en muziek.*
 
 The Crab King pinched all the island's numbers, and the grove faded to gray.
@@ -60,9 +60,10 @@ completed chambers. The first one opens a garden plot on that island.
 ## The Eighth Tick · De achtste tik
 
 Use the title-screen language selector. In English open **Map → English adventures**
-for New Zealand English in Years 5–8. In Dutch open **Kaart → Taalavonturen**
-for groups 6–8. Both libraries are also accessible from the concert. Choose
-a year for new books and practice. An open book keeps its own year and page.
+and select **New Zealand** (Years 5–8) or **US · Massachusetts** (Grades 4–8).
+In Dutch open **Kaart → Taalavonturen** for groups 6–8. All three courses
+are also accessible from the concert. Choose a year or grade for new books
+and practice. An open book keeps its own level and page.
 
 Help a post mole recover his name in *The Wood Without Names*, solve
 the mystery of *The Sea in the Attic* and bargain with a runaway shadow
@@ -73,11 +74,13 @@ ending or bringing the tune you composed in **The seventh voice**.
 The island remembers discoveries across languages. Each course has its
 own questions, feedback, bookmarks, skill results and independent count.
 A child who found all the Dutch endings can still start the English
-books from page one. English practice includes two Year 8 investigations
+books from page one. The US library includes two investigations in each grade
+under **Investigate two reports**. New Zealand has two Year 8 investigations
 under **Who moved the marker?**. Dutch group 8 has its own cases under
 **Waar vertrekt de feestboot?**.
 
-Read the [English family guide](docs/english.md) or
+Read the [US family guide](docs/american-english.md),
+[New Zealand family guide](docs/english.md) or
 [Dutch family guide](docs/nederlands.md) for worked examples and reporting.
 
 ## Dot’s ferry and the villages
@@ -860,7 +863,7 @@ Use `--pages` for the live release. Run `node scripts/upper-check-phone.mjs --of
 to complete Mimi’s Check for a new groep 8 explorer without a birthday.
 Run `node scripts/expeditions-layout.mjs` to audit the bilingual layouts.
 
-Use `npm run test:language -- --offline` to play all three books in both languages, carry
+Use `npm run test:language -- --offline` to play all three books in all three curricula, carry
 choices through the concert, solve the Dutch and English source comparisons,
 reload a bookmark and check the family report, language switching and accessibility settings. `npm run test:chorus -- --offline` checks the original music path.
 

@@ -1,0 +1,26 @@
+// The books share a map and the same visitors. Each region supplies its own lessons.
+export const common = {
+  names: ['Midge', 'Hum', 'Owl'],
+  relics: ['Inkwing', 'Sea drop', 'Clock chime'],
+  arrivals: [
+    'Light shines through the back of your village letter. A path runs straight through the paper.',
+    'Dot remembers how you balanced the ferry. Two waves of equal weight hold the passage open.',
+    'Your three signals from Moon Bay flash on the clock face. A tiny drawer slides out.',
+  ],
+  lights: 'Your lanterns make a bridge between the hands of the clock.',
+  tune: 'Your tune from The seventh voice makes the lock hum.',
+  title: 'The Eighth Tick', back: 'Back', shelf: 'All books', music: '♫ The seventh voice',
+  door: 'The eighth door', fresh: 'New', continue: 'Continue with', mix: 'Surprise me',
+  page: 'Page', last: 'Finale', song: 'Play my tune', hint: 'Hint',
+  end: 'Ending', resume: 'Continue', open: 'Open book', secret: 'Secret path', studio: 'English practice',
+  welcome: 'Follow the ticking. Each book hides something you can use in another.',
+  privacy: 'Talk it over or write here. Your writing disappears when you move on.',
+  endings: 'endings', visitor: 'can visit both other books. Also open', unlock: 'Open the eighth door',
+  follow: 'Follow the ticking to another book', choose: 'Change ending', replay: 'Play again',
+  ending: 'How does it end?', path: 'Follow the secret path', keys: 'Keys to other endings',
+  undo: 'Undo', placeholder: 'Type here', check: 'Check', example: 'Try this', next: 'Read on',
+  another: 'Next puzzle', speak: 'Read aloud', done: 'Done · Back to practice', other: 'Change skill',
+  turn: 'Change an ending in any book to move the hand.',
+  save: 'Couldn’t save. Check the storage on this device or reload the game.',
+  empty: 'Type your answer first.', all: 'Use all the pieces.', island: 'Found on the island',
+};

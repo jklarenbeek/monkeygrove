@@ -1,6 +1,7 @@
 # The Eighth Tick · New Zealand English, Years 5–8
 
-Pick English on the title screen, then open **Map → English adventures**.
+Pick English on the title screen, then open **Map → English adventures → New Zealand**.
+Use **US · Massachusetts** for the [American English course](american-english.md).
 You can also enter from **The seventh voice**. Choose a year and open
 any book, or select **English practice** for a short puzzle. Your choice
 applies to new books and practice. An open book keeps its original year.

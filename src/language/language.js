@@ -1,5 +1,5 @@
 import { loadCourse, localVoice } from './course.js';
-import { courseFor, initialYear } from './curricula.js';
+import { courseFor, playerCourse, initialYear } from './curricula.js';
 import { say } from '../atlas/paper.js';
 import { render, closeScreen } from '../screens/core.js';
 import { activeProfile, persistNow, settings } from '../state.js';
@@ -36,12 +36,12 @@ function narrator(region) {
 }
 
 export async function language(game, back, fromConcert = false) {
-  const region = courseFor(settings().lang);
   const { profile, mode } = game;
+  const region = playerCourse(settings().lang, profile?.language);
   if (!region || !profile || profile !== activeProfile()) return;
   const root = render('', 'lt-screen', 'moon');
-  root.lang = region.lang;
-  const valid = () => root.isConnected && courseFor(settings().lang) === region &&
+  root.lang = region.lang === 'en' ? region.locale : region.lang;
+  const valid = () => root.isConnected && playerCourse(settings().lang, profile.language) === region &&
     game.profile === profile && game.mode === mode && activeProfile() === profile;
   root.textContent = say('De boeken gaan open…', 'Opening the books…');
   let course;
@@ -107,6 +107,25 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
     show('read');
   }
 
+  async function switchCourse(id) {
+    const next = courseFor(region.lang, { id });
+    if (!next || next === region || view !== 'home') return;
+    const page = get('section');
+    let target;
+    try {
+      target = await loadCourse(next);
+    } catch {
+      if (valid() && page.isConnected) get('.lt-error').textContent = 'Could not open this library. Try again.';
+      return;
+    }
+    if (!valid() || !page.isConnected) return;
+    if (!target.commit(profile, source, () => true, persistNow)) {
+      get('.lt-error').textContent = w.save;
+      return;
+    }
+    return language(game, back, fromConcert);
+  }
+
   function act(key) {
     song?.stop();
     song = null;
@@ -118,6 +137,7 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
     }
     if (key === 'speak') return speech.read(q);
     speech.stop();
+    if (key.startsWith('region-')) return switchCourse(key.slice(7));
     if (key === 'back') {
       if (view === 'home') return back();
       return show(view === 'read' && i < 0 ? 'studio' : 'home');

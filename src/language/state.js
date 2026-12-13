@@ -1,6 +1,6 @@
 // Only small numeric bookmarks and practice evidence live on a v3 profile.
 // No answers, prompts, arbitrary strings, derived paths or free writing.
-import { NL, curricula } from './curricula.js';
+import { NL, NZ, MA, curricula } from './curricula.js';
 import { START_RATING, LOG_MAX, HIST_MAX } from '../math/config.js';
 
 export const ids = ['spell', 'verb', 'marks', 'class', 'syntax', 'meaning', 'read', 'source', 'order', 'edit'];
@@ -61,5 +61,8 @@ export function readLibrary(value) {
     const chosen = value?.v === 2 ? value.gifts?.[i] : 0;
     return latest.includes(chosen) ? chosen : latest[0] || 0;
   });
-  return { v: 2, courses, gifts };
+  const library = { v: 2, courses, gifts };
+  const id = value?.english;
+  if ((id === NZ.id || id === MA.id) && courses[id]) library.english = id;
+  return library;
 }

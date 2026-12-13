@@ -19,6 +19,7 @@ export function createCourse(region, pack) {
     harbour: pack.harbour.map(tag),
     tales: pack.tales.map(t => ({ ...t, pages: t.pages.map(p => ({ ...p, tasks: p.tasks.map(tag) })) })),
     state: raw => readLibrary(raw).courses[region.id] ?? readLanguage(null, region),
+    sourcesFor: grade => course.harbour.find(card => card.level === grade) ?? course.harbour[0],
     goal: (year, id) => pack.goals[year][id],
     nextProblem(state, options) {
       const q = selectProblem(region, course.bank, state, options);
@@ -66,7 +67,7 @@ function current(course, state, i) {
   const tier = region.years.indexOf(d?.level);
   if (tier < 0) return null;
   let q;
-  if (i < 0) q = d.id >= 800 ? harbour[d.id - 800] : bank.find(p => p.id === d.id);
+  if (i < 0) q = d.id >= 800 ? harbour.find(p => p.id === d.id) : bank.find(p => p.id === d.id);
   else {
     const page = tales[i].pages[d.at === 5 ? 4 : d.at];
     if (d.at === 4 || !page) return null;
@@ -109,7 +110,8 @@ function practise(course, state, grade, rng, now, skill) {
   const next = skill === 'next';
   if (next && (!q || !state.practice.solved)) return false;
   if (skill === 'harbour' || (next && q.sources)) {
-    const card = course.harbour[next ? q.step + 1 : 0];
+    if (next && q.step + 1 === (q.total ?? course.harbour.length)) return false;
+    const card = next ? course.harbour.find(card => card.id === q.id + 1) : course.sourcesFor(grade);
     if (!card) return false;
     state.practice = { id: card.id, focus: false };
     reset(state.practice, 0, card.level, rng, scaffoldFor(state.skills[card.skillId].r));
@@ -165,6 +167,7 @@ function commit(region, profile, source, update, save) {
   const result = update(copy, story(profile));
   if (!result || copy.course !== region.id) return false;
   library.courses[region.id] = copy;
+  if (region.lang === 'en') library.english = region.id;
   copy.books.forEach((b, i) => {
     if (b.at === 7 && before[i] !== 7) library.gifts[i] = b.last;
   });

@@ -397,15 +397,22 @@ mastery report, funding mutates `profile.island` and bananas via small exported 
 ## Language engine
 
 The [catalogue](src/language/curricula.js) maps a menu language, subject,
-course type and optional regional ID to one of two first-language packs.
+course type and optional regional ID to one of three first-language packs.
 NL_NL serves Dutch groups 6–8. EN_NZ follows New Zealand English Years
-5–8. Unknown combinations have no entrance. The suggested year uses
+5–8. EN_US_MA serves [US English](docs/american-english.md) Grades 4–8
+using the Massachusetts 2017 ELA framework. US questions carry a standard
+code for the item's own grade. Each grade has two paired-source investigations.
+Unknown combinations have no entrance. The suggested year uses
 the existing group or age only on entry. The player can set the year
 independently. Maths placement stays untouched.
 
 [languageengine.js](src/languageengine.js) exposes the original Dutch
-practice API and `loadCourse(courseFor('en'))` for the separate English
-engine. Each course binds the [same journey](src/language/journey.js)
+practice API. English defaults to `loadCourse(courseFor('en'))` for
+New Zealand. Use `loadCourse(courseFor('en', { id: 'EN_US_MA' }))` for
+Massachusetts. The map, concert and library use `playerCourse` to honor
+the explorer's English region. The browser locale suggests Massachusetts
+only for new en-US readers. Saved NZ work from 1.10.0 keeps that region.
+The home screen permits explicit changes. Each course binds the [same journey](src/language/journey.js)
 to its own lesson bank, year goals, text, source pairs and three illustrated
 books. Call `course.nextProblem(state, options)` for practice or
 `course.current(state, index)` to re-open a saved challenge. Both paths tag
@@ -418,7 +425,9 @@ completed item updates the skill. Retries or hints count as assisted.
 
 The optional `profile.language` library has version 2 inside the v3 save.
 [Migration](src/language/state.js) assigns old v1 work to NL_NL.
-Each course owns its year, ten skills with bounded histories, up to 200
+An optional `english` field identifies the player's chosen English course.
+The switch first loads the new pack and checks the active profile and
+the page before committing the preference. Each course owns its year, ten skills with bounded histories, up to 200
 log entries, an open practice card and three page bookmarks. Each bookmark
 holds the shuffle seed, support level, assistance and scored flag. Each book
 keeps its own year, last ending and ending mask. A single atomic save
@@ -633,8 +642,9 @@ choices changes how Elo ratings or curriculum placement are scored.
   the result. A reload can resume the same baked order before serving.
 - `screens/business-labels.js` keeps shared price and objective labels
   independent of the shop panels. For production, `scripts/pack-messages.mjs`
-  combines the two message tables into rows keyed by message ID. Both
-  languages remain available offline. Tests compare every restored entry
+  packs each dictionary in a separate column alongside a shared key list.
+  A single gzip stream is embedded in the entry module. Both languages
+  remain available offline without an additional dictionary request. Tests compare every restored entry
   with the source dictionaries.
 
 ## Determinism
@@ -736,10 +746,11 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   art, bilingual stories, a sequencer and a finite JarenJS table. Its script
   and styles are lazy and precached. See [authoring](src/grove/README.md).
   The [course packer](scripts/pack-courses.mjs) compresses each immutable
-  library separately. The service worker installs both hashed binary assets.
-  The reader decompresses the chosen pack on demand with the browser's
-  DecompressionStream. The standalone HTML uses the same sources inline.
-  The build checks both packs, their loaders and the shared script and styles.
+  library separately. The service worker installs all three hashed binary assets.
+  The reader decompresses the chosen pack on demand. Menu and course data
+  both use DecompressionStream with a lazy offline fallback from Three.js
+  ([fflate](assets/fflate.LICENSE)). The standalone HTML uses the same sources inline.
+  The build checks the three packs, their loaders, the fallback decoder and the shared script and styles.
   First-load JS remains capped at 300 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The

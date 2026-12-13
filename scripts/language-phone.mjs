@@ -4,6 +4,7 @@ import { playFromStart } from './phone.mjs';
 
 const dutch = await loadCourse(courseFor('nl'));
 const english = await loadCourse(courseFor('en'));
+const american = await loadCourse(courseFor('en', { id: 'EN_US_MA' }));
 
 // Real touchscreen and keyboard, actual saves, no hooks or seeded profiles.
 // The practice engine is only used as an answer key by this player.
@@ -20,7 +21,7 @@ function reader({ page, profile, tap, shot, errors }, course = dutch) {
   async function snap(name) {
     await page.locator('.lt-wrap h2').waitFor();
     await shot(name);
-    assert.equal(await page.locator('.lt-screen').getAttribute('lang'), course.region.lang);
+    assert.equal(await page.locator('.lt-screen').getAttribute('lang'), course === dutch ? 'nl' : course.region.locale);
     const text = await page.locator('.lt-screen').innerText();
     assert.doesNotMatch(text, course === dutch ? /English practice|Read on|New Zealand|Put the pieces|All books/ :
       /Taal oefenen|Groep |Lees verder|Geheim pad|Einde |Alle boeken|Vertel verder|De achtste|Zet de|Controleer/);
@@ -151,7 +152,7 @@ await playFromStart('language', async phone => {
   await tap('#more');
   await tap('#title');
   await checkFamily(phone, { press, snap, act });
-  console.log('All books, replay, locked routes, visitors, concert, save/reload, practice, parent report and Dutch/English isolation passed.');
+  console.log('All books, replay, locked routes, visitors, concert, save/reload, practice, parent report and Dutch/NZ/US isolation passed.');
 });
 
 async function switchLanguage(page, lang) {
@@ -192,12 +193,13 @@ async function checkFamily(phone, { press, snap, act }) {
   await tap('#title');
   await size(390, 844);
   await press('#btn-parents');
-  for (const id of ['NL_NL', 'EN_NZ']) {
+  for (const id of ['NL_NL', 'EN_NZ', 'EN_US_MA']) {
     await press('[data-course=' + id + '] summary');
     assert.match(await page.locator('[data-course=' + id + ']').innerText(), /assisted/);
   }
   assert.match(await page.locator('[data-course=EN_NZ]').innerText(), /New Zealand English · 3\/3/);
-  await page.locator('[data-course=EN_NZ]').evaluate(el => el.scrollIntoView({ block: 'start' }));
+  assert.match(await page.locator('[data-course=EN_US_MA]').innerText(), /US English · Massachusetts · 3\/3/);
+  await page.locator('[data-course=EN_US_MA]').evaluate(el => el.scrollIntoView({ block: 'start' }));
   await shot('english-parents');
   assert.doesNotMatch(await page.locator('[data-language-report]').innerText(), /met hulp|Nederlands|vaardigheid/);
   await press('#scr-back');
@@ -287,6 +289,69 @@ async function readEnglish(phone) {
   await phone.tap('#language');
   await snap('english-return');
   assert.match(await page.locator('.lt-wrap header').innerText(), /3\/3/);
+  await readAmerica(phone);
   await act('music');
   await page.locator('.mc-list').waitFor();
+}
+
+async function readAmerica(phone) {
+  const { page, profile, size, tap } = phone;
+  const { act, snap, solve, target } = reader(phone, american);
+  const old = await profile();
+  await size(320, 568);
+  await act('region-EN_US_MA');
+  await page.locator('.lt-screen[lang="en-US"] h2').waitFor();
+  await snap('us-shelf');
+  const line = await page.locator('.lt-years button').evaluateAll(nodes => nodes.map(n => n.offsetTop));
+  assert.equal(line.length, 5);
+  assert.equal(new Set(line).size, 1, 'keep five grades together on a small screen');
+  assert.match(await page.locator('.lt-wrap header').innerText(), /0\/3/);
+  assert.equal(await page.locator(target('grade7')).getAttribute('aria-pressed'), 'true');
+  await act('coda', 'home', 'grade4', 'book0', 'hint');
+  await snap('us-forest-help');
+  await page.reload();
+  await tap('#attract-start');
+  await tap('#btn-atlas');
+  await tap('#language');
+  await act('book0');
+  assert.equal(await page.locator('.lt-hint').innerText(), american.tales[0].pages[0].tasks[0].hint);
+  for (const i of [0, 1, 2]) {
+    if (i) {
+      await size(i === 1 ? 740 : 390, i === 1 ? 360 : 844);
+      await act('home', 'grade' + (i + 5), 'book' + i);
+      await snap('us-book-' + i);
+    }
+    for (let k = 0; k < 4; k++) {
+      await solve(i);
+      await page.locator('.lt-task [role=status] small').waitFor();
+      assert.match(await page.locator('.lt-task [role=status]').innerText(), /[A-Z]+\.[4-8]\.\d/);
+      await act('next');
+    }
+    await act('secret');
+    await solve(i);
+    await act('next', i === 1 ? 'end2' : 'end1');
+    await snap('us-end-' + i);
+  }
+  await act('coda');
+  await snap('us-coda');
+  await act('home', 'grade5', 'studio', 'skill-verb');
+  await solve(-1);
+  await act('studio', 'back', 'grade8', 'studio', 'skill-harbour');
+  for (let n = 0; n < 6; n++) {
+    if (n === 0 || n === 3) await snap('us-sources-' + n);
+    await solve(-1);
+    if (n < 5) await act('next');
+  }
+  await act('studio', 'back');
+  const done = await profile();
+  assert.deepEqual(done.language.courses.NL_NL, old.language.courses.NL_NL);
+  assert.deepEqual(done.language.courses.EN_NZ, old.language.courses.EN_NZ);
+  assert.deepEqual(done.language.courses.EN_US_MA.books.map(b => b.level), [4, 6, 7]);
+  assert.equal(done.language.courses.EN_US_MA.log.length, 22);
+  assert.deepEqual(done.math, old.math);
+  assert.deepEqual(done.curriculum, old.curriculum);
+  await act('region-EN_NZ');
+  await page.locator('.lt-screen[lang="en-NZ"] h2').waitFor();
+  await reader(phone, english).snap('nz-restored');
+  assert.deepEqual((await profile()).language.courses, done.language.courses);
 }

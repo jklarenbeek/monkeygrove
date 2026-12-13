@@ -6,7 +6,7 @@ import { bank } from './language/bank.js';
 
 export { createLanguageState, readLanguage, readLibrary } from './language/state.js';
 export { SKILLS } from './language/items.js';
-export { courseFor, curricula } from './language/curricula.js';
+export { courseFor, playerCourse, curricula } from './language/curricula.js';
 export { loadCourse } from './language/course.js';
 export { expectedSuccess } from './math/rating.js';
 export { checkAnswer, present } from './language/answers.js';

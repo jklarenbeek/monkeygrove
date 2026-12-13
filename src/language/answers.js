@@ -23,5 +23,5 @@ export function checkAnswer(q, value) {
   if (!actual) return { empty: true, correct: false };
   const fold = q.skillId === 'syntax' && !q.options;
   const correct = expected === actual || (fold && expected.toLowerCase() === actual.toLowerCase());
-  return { correct, message: correct ? q.why : hint(q, actual, expected) };
+  return { correct, message: correct ? q.why : hint(q, actual, expected, region) };
 }

@@ -1,6 +1,6 @@
 import { say as s } from '../atlas/paper.js';
 import { readLibrary } from './state.js';
-import { NL, curricula } from './curricula.js';
+import { NL, MA, curricula } from './curricula.js';
 import { SKILLS } from './items.js';
 
 export function languageReport(raw) {
@@ -9,8 +9,10 @@ export function languageReport(raw) {
 }
 
 function section(region, { skills, books, log }) {
-  const name = region === NL ? s('Nederlands', 'Dutch') : s('Engels · Nieuw-Zeeland', 'New Zealand English');
-  const label = region === NL ? s('Laatste oefengroep', 'Last practice group') : s('Laatste oefenjaar', 'Last practice year');
+  const name = region === NL ? s('Nederlands', 'Dutch') :
+    region === MA ? s('Amerikaans Engels · Massachusetts', 'US English · Massachusetts') : s('Engels · Nieuw-Zeeland', 'New Zealand English');
+  const label = region === NL ? s('Laatste oefengroep', 'Last practice group') :
+    region === MA ? s('Laatste oefenklas', 'Last practice grade') : s('Laatste oefenjaar', 'Last practice year');
   const count = books.filter(b => b.last).length;
   const rows = Object.entries(skills).filter(([, k]) => k.n).map(([id, k]) =>
     `<p><b>${s(...SKILLS[id])}</b> · ${k.solo} ${s('zelfstandig', 'independent')} · ${k.n - k.solo} ${s('met hulp', 'assisted')}</p>`);

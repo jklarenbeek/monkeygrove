@@ -1,5 +1,6 @@
 import { esc } from '../screens/core.js';
 import { names as music } from '../chorus/story.js';
+import { MA, NZ } from './curricula.js';
 import { SKILLS } from './items.js';
 import { illustration } from './art.js';
 import { door } from './journey.js';
@@ -29,11 +30,18 @@ function cover(w, tale, i, d, graph) {
     <small>${hint} ${extra}</small></span>`, 'lt-cover');
 }
 
+function regions(region) {
+  if (region.lang !== 'en') return '';
+  const tab = (c, name) => b('region-' + c.id, name, '', `aria-pressed="${c === region}"`);
+  return `<div class="lt-regions" role="group" aria-label="English curriculum">
+    ${tab(NZ, 'New Zealand')}${tab(MA, 'US · Massachusetts')}</div>`;
+}
+
 export function home({ words: w, region, tales }, state, graph, grade) {
   const total = state.books.filter(d => d.last).length;
   const found = graph.gifts.filter(Boolean).length;
-  return frame(w, w.title, `<div class="lt-tools">
-    <div class="lt-row">${w.year}
+  return frame(w, w.title, `${regions(region)}<div class="lt-tools">
+    <div class="lt-row lt-years" role="group" aria-label="${w.year}"><span>${w.year}</span>
     ${region.years.map(n => b('grade' + n, n, '', `aria-pressed="${grade === n}"`)).join('')}</div>
     ${b('studio', '✎ ' + w.studio, 'lt-gold')}</div>
     <p>${w.welcome}</p>
@@ -45,7 +53,7 @@ export function home({ words: w, region, tales }, state, graph, grade) {
 }
 
 export function studio(course, state, grade) {
-  const { words: w, harbour } = course;
+  const { words: w } = course;
   const resume = course.current(state, -1);
   const rows = Object.entries(SKILLS).map(([id, name]) => {
     const k = state.skills[id];
@@ -56,7 +64,7 @@ export function studio(course, state, grade) {
       ' · ' + year(w, state.practice.level), 'lt-gold') : ''}
     <p>${w.practice}</p>
     ${b('mix', w.mix, 'lt-mint')}
-    ${b('skill-harbour', w.source + ' · ' + year(w, harbour[0].level))}
+    ${b('skill-harbour', w.source + ' · ' + year(w, course.sourcesFor(grade).level))}
     <div class="lt-skills">${rows.join('')}</div>
     ${resume && !state.practice.solved ? `<small>${w.replace}</small>` : ''}
     </div>`, year(w, grade));
@@ -121,15 +129,16 @@ export function feedback(w, q, d, msg = '') {
 function task(course, q, d, voice) {
   const { words: w, region, harbour } = course;
   const next = q.page ? w.next : w.another;
+  const lang = region.lang === 'en' ? region.locale : region.lang;
   return `<div class="lt-paper lt-task">
     <small>${label(course, SKILLS[q.skillId])} ${voice ? b('speak', '▷ ' + w.speak) : ''}</small>
-    <strong id="lt-prompt" lang="${region.lang}">${esc(q.prompt)}</strong>
+    <strong id="lt-prompt" lang="${lang}">${esc(q.prompt)}</strong>
     ${d.solved ? `<div class="lt-callout" role="status" tabindex="-1">
-      <strong>✓ ${esc(q.answer)}</strong>${paragraph(q.why)}<small>${esc(q.goal)}</small></div>
+      <strong>✓ ${esc(q.answer)}</strong>${paragraph(q.why)}<small>${esc(q.goal)}${q.standard ? ' · ' + esc(q.standard) : ''}</small></div>
       ${q.page ? paragraph(q.page.reveal) : ''}${q.tell ? writing(w, q) : ''}
-      ${q.step === harbour.length - 1 ? b('studio', w.done, 'lt-gold') :
+      ${q.step === (q.total ?? harbour.length) - 1 ? b('studio', w.done, 'lt-gold') :
     b('next', next + ' ›', 'lt-gold') + (q.page ? '' : b('studio', w.other))}` :
-    `${controls(q, w, region.lang)}<div class="lt-row">${b('hint', w.hint)}
+    `${controls(q, w, lang)}<div class="lt-row">${b('hint', w.hint)}
       <div class="lt-hint" role="status">${feedback(w, q, d)}</div></div>`}
     </div>`;
 }
@@ -138,9 +147,9 @@ export function reading(course, state, graph, i, q, grade, voice) {
   const w = course.words;
   if (q?.sources) {
     const texts = q.sources.map(([head, body]) => `<div><strong>${esc(head)}</strong>${paragraph(body)}</div>`);
-    return frame(w, w.cases[q.step < 7 ? 0 : 1],
+    return frame(w, w.cases[q.caseIndex ?? (q.step < 7 ? 0 : 1)],
       `<div class="lt-spread"><article class="lt-paper">${texts.join('')}</article>
-        ${task(course, q, state.practice, voice)}</div>`, (q.step + 1) + '/' + course.harbour.length);
+        ${task(course, q, state.practice, voice)}</div>`, (q.step + 1) + '/' + (q.total ?? course.harbour.length));
   }
   if (i < 0) return frame(w, w.studio, task(course, q, state.practice, voice), year(w, q.grade));
   const d = state.books[i], tale = course.tales[i];

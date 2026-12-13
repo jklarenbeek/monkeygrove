@@ -1,4 +1,4 @@
-import { courseFor } from '../language/curricula.js';
+import { playerCourse } from '../language/curricula.js';
 import { persistNow, todayString, activeProfile, settings } from '../state.js';
 import { setCurriculumGroep, refreshCurriculumForDate } from '../curriculum/placement.js';
 import { closeScreen } from '../screens/core.js';
@@ -108,7 +108,7 @@ export async function openCoast(g, root, back, trade = false, ref) {
 
 export function showMap(g) {
   const p = g.profile, book = readGrove(p.groveLand);
-  const course = courseFor(settings().lang);
+  const course = playerCourse(settings().lang, p.language);
   const title = s('Mijn eilanden', 'My islands');
   const routeButtons = routes.map(r => {
     const count = book.plots[r.id].flags;
@@ -142,7 +142,7 @@ export function showMap(g) {
         if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p) chorus(g, back);
       });
       if (id === 'language' && course) return import('../language/language.js').then(({ language }) => {
-        if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p && courseFor(settings().lang) === course) language(g, back);
+        if (root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p && playerCourse(settings().lang, p.language) === course) language(g, back);
       });
       if (id === 'my-plot') return estate(g, 'home', back);
       if (id === 'town-walk') return walk(g);
