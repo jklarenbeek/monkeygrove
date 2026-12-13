@@ -1,4 +1,4 @@
-import{r as P,k as c,a3 as f,bq as q,br as p,b0 as L,P as E,h as x,b5 as $,b6 as k,g as _,m as z,b as w,bs as M,bt as C,a5 as A,bu as T,bv as B,bw as R,bx as W,by as G,bf as m,a as h,J as I,a8 as S,au as N,bz as K,bh as O,bg as j,p as D}from"./index-DW2nQq5k.js";import{m as F}from"./mount-Dz5P9-9i.js";function H({songs:o,gradeLabel:t,onPlay:s,onExit:i}){const n=P(`
+import{r as P,k as c,a3 as f,bq as q,br as p,b0 as L,P as E,h as x,b5 as $,b6 as k,g as _,m as z,b as w,bs as M,bt as C,a5 as A,bu as T,bv as B,bw as R,bx as W,by as G,bf as m,a as h,J as I,a8 as S,au as N,bz as K,bh as O,bg as j,p as D}from"./index-CRyE_xaX.js";import{m as F}from"./mount-BHo1YlI9.js";function H({songs:o,gradeLabel:t,onPlay:s,onExit:i}){const n=P(`
     <div class="business-panel">
       <div class="business-head">
         <h2>${c("stage.songs")}</h2>
