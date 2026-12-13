@@ -1,4 +1,4 @@
-import{C as T,V as u,bg as d,bh as g,bf as b,be as f,as as h,A as M,M as C}from"./index-WXulsGQm.js";import{P as S,F as _}from"./Pass-C-fr9gAU.js";import{C as p}from"./CopyShader-BzTUYzf6.js";const w={uniforms:{tDiffuse:{value:null},luminosityThreshold:{value:1},smoothWidth:{value:1},defaultColor:{value:new T(0)},defaultOpacity:{value:0}},vertexShader:`
+import{C as T,V as u,bu as d,bv as g,bt as b,bs as f,aH as h,A as M,M as C}from"./index-1LgsaQ60.js";import{P as S,F as _}from"./Pass-vrw9uOqN.js";import{C as p}from"./CopyShader-BzTUYzf6.js";const w={uniforms:{tDiffuse:{value:null},luminosityThreshold:{value:1},smoothWidth:{value:1},defaultColor:{value:new T(0)},defaultOpacity:{value:0}},vertexShader:`
 
 		varying vec2 vUv;
 
