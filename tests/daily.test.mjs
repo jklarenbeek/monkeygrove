@@ -10,6 +10,8 @@ import { seasonalScene } from '../src/villages/season-art.js';
 import { sculptor } from '../src/grove/sculptor.js';
 import { finishRound, readTrail, setLevel } from '../src/math/trail.js';
 import { invitation, dailyRound, nextPiece, tryPiece, amount, completeTask, awardStar } from '../src/villages/daily.js';
+import { panels } from '../src/villages/panels.js';
+import { story } from '../src/villages/story.js';
 import { dailyLines } from '../src/villages/daily-lines.js';
 import { narrator } from '../src/grove/words.js';
 
@@ -172,5 +174,62 @@ test('all eight daily surprises work without motion and reuse the same meshes ac
     gift.animate(1, 0, true);
     assert(hidden[0].position.equals(before));
     art.dispose();
+  }
+});
+
+const words = narrator({ ...story, ...dailyLines });
+function winterPanel(task, lang, state = {}) {
+  const view = panels.task({ task, say: (id, vars) => words(id, lang, vars), ...state });
+  assert.doesNotMatch(view.top + view.note + view.spoken, /undefined|NaN|\{\w+\}/);
+  assert.doesNotMatch(view.spoken, /[+=✓★]/);
+  return view;
+}
+
+test('winter pairs explain the held number, either miss and a correction without changing the picks', () => {
+  const task = { id: 'mittens', goal: 17, options: [6, 3, 14, 5, 12, 11], picks: [], pairs: [] };
+  const show = state => winterPanel(task, 'nl', state);
+  assert.match(show().top, /Tik op twee getallen die samen 17 zijn/);
+  assert.match(show({ help: true }).note, /gele rand/);
+  assert.equal(tryPiece(task, 0), 'move');
+  assert.equal(tryPiece(task, 5), 'pair');
+  assert.match(show().note, /6 \+ 11 = 17.+1 van de 3/);
+  assert.equal(tryPiece(task, 0), undefined);
+  tryPiece(task, 2);
+  assert.equal(show().note, '14 + ? = 17');
+  assert.match(show().spoken, /Je hebt 14.+17/);
+  assert.equal(tryPiece(task, 4), 'miss');
+  const miss = show({ missed: true, last: 4 });
+  assert.match(miss.note, /14 \+ 12 = 26.+kleiner dan 12/);
+  assert.match(miss.spoken, /14 plus 12 is 26/);
+  assert.match(show({ help: true }).note, /Tel van 14 door tot 17/);
+  assert.deepEqual(task.picks, [2]);
+  assert.equal(nextPiece(task), 1);
+  assert.equal(tryPiece(task, 2), 'move');
+  assert.deepEqual(task.picks, []);
+  assert.match(show().top, /Tik op twee getallen/);
+  tryPiece(task, 1);
+  assert.equal(tryPiece(task, 3), 'miss');
+  assert.match(show({ missed: true, last: 3 }).note, /3 \+ 5 = 8.+groter dan 5/);
+  assert.equal(tryPiece(task, 2), 'pair');
+  assert.match(show().spoken, /3 plus 14 is 17/);
+  tryPiece(task, 3);
+  assert.equal(tryPiece(task, 4), 'pair');
+  assert(completeTask(task));
+});
+
+test('both languages use the current target and first pick for every winter difficulty', () => {
+  for (const level of [0, 1, 2]) for (const day of [20799, 20800, 20801]) {
+    const { value: b } = dailyRound({}, { id: 'mittens', day }, level);
+    for (const lang of ['nl', 'en']) {
+      assert(winterPanel(b, lang).top.includes(String(b.goal)));
+      for (let i = 0; i < b.options.length; i++) {
+        tryPiece(b, i);
+        const { note, spoken } = winterPanel(b, lang, { help: true });
+        assert(note.includes(`${b.options[i]} + ? = ${b.goal}`));
+        assert(spoken.includes(String(b.options[i])) && spoken.includes(String(b.goal)));
+        assert.match(spoken, lang === 'nl' ? /Hoeveel stapjes/ : /How many steps/);
+        tryPiece(b, i);
+      }
+    }
   }
 });

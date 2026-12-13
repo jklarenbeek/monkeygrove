@@ -4,6 +4,7 @@
 // into the shell only through its public surface (startHub, playCutscene,
 // startCheckupFromHub, startDuelSetup, afterLanguageChange, refreshHudCounts).
 import { profiles, activeProfile, selectProfile, persist, persistNow, todayString } from './state.js';
+import { setPageLanguage } from './i18n.js';
 import { masteryReport } from './mathengine.js';
 import { applyParentPatch } from './curriculum/placement.js';
 import { setMemoryEnabled } from './memory/engine.js';
@@ -102,6 +103,7 @@ async function playAs(game, pid) {
   game.profile = selectProfile(pid);
   if (!game.profile) return;
   // The chosen explorer can use a different language from the title screen.
+  setPageLanguage(game.profile.lang);
   hud.refreshLabels();
   const p = game.profile, token = ++game.flowToken;
   game.lastHubEntry = null;

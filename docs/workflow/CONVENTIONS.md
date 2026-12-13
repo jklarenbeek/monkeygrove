@@ -65,6 +65,7 @@ suites sequentially when they share ports or output directories.
 | Wardrobe, shop cosmetics or favourite outfits | `npm run test:dress -- --offline` plus the map checks above. Try owned, affordable and unaffordable combinations. |
 | Touch movement or camera | `npm run test:joystick -- --offline`, including turns while holding the stick |
 | Group placement, word problems or Moon Bay | `node scripts/upper-check-phone.mjs --offline`, `npm run test:expeditions -- --offline`, `node scripts/expeditions-layout.mjs` or `npm run test:moon -- --offline` for the affected routes |
+| Page language or winter number pairs | `npm run test:mittens -- --offline` checks the language switch, number choices and spoken prompts. Include `mittens` in the public phone replays. |
 | Seasons, dates, weather or daily rewards | `npm run test:seasons -- --offline`, `npm run test:daily -- --offline` and `npm run test:weather -- --offline` as applicable |
 | Shops, baking or pizza | `npm run test:shops -- --offline` and `npm run test:pizza -- --offline` as applicable |
 | Visuals, controls or wording | [Touch and readability checks](PLAYTEST.md#device-and-layout) in both languages and the relevant layout audit |

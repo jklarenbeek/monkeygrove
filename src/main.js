@@ -3,6 +3,7 @@
 // The flows live beside it: appflow.js (title/parents/settings screens),
 // checkupflow.js (Mimi's Check), story/flow.js (hub-entry ceremonies), and the
 // controllers it constructs (hub, chamber, input, avatar, rewards).
+import { setPageLanguage } from './i18n.js';
 import { IslandClock } from './climate.js';
 import { World } from './world.js';
 import {
@@ -91,7 +92,7 @@ class Game {
   // ---------- boot ----------
 
   async boot() {
-    loadSave();
+    setPageLanguage(loadSave().settings.lang);
     const known = activeProfile();
     if (known?.avatar.coat || known?.avatar.hat || known?.avatar.face || known?.avatar.back ||
         known?.groveLand?.scarf != null || known?.groveLand?.paint != null) {

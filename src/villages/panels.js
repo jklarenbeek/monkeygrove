@@ -338,7 +338,8 @@ function today(v) {
   const story = say(id + (won ? 'Win' : '') + chapter);
   const sky = v.visit.weather;
   const call = sky && sky !== 'clear' ? t('chatter.' + sky) : say('call' + phase[0].toUpperCase() + phase.slice(1));
-  const note = v.danced ? say('trick' + guest)
+  const mittens = id === 'mittens' && !won;
+  const note = mittens ? say('mittensIntro') : v.danced ? say('trick' + guest)
     : won ? say(v.newStar ? 'plantStar' : 'meetGuest', { guest: t('pet.' + guest) })
     : profile.starTree?.last >= v.visit.day ? say('dailyStar') : call;
   const actions = won ? button('daily', say('again')) + button('dance', say('stir'))
@@ -346,17 +347,38 @@ function today(v) {
   const stars = profile.starTree?.stars || 0;
   return {
     top: nav(v, won ? say('starTree') : say(id), 'back', won ? 'home' : 'level') + prompt(v, story, null),
-    actions, note: `★ ${stars} · ${note}`,
+    actions, note: `★ ${stars} · ${note}`, spoken: mittens ? `${story} ${note}` : undefined,
   };
 }
 
-function jobProgress(b, say) {
-  const { id, picks, pairs, goal, unit, options } = b;
-  if (unit) return [...unit, ...unit, ...[0, 1].map((i) => options[picks[i]] ?? '?')].join(' · ');
-  if (id === 'mittens') {
-    const progress = say('mittensNow', { n: pairs.length / 2, goal: options.length / 2 });
-    return picks.length ? `${amount(b)} + ? = ${goal}` : progress;
+// The first mitten stays selected after a miss. Keep the missing addend
+// visible and give the reader words instead of making it guess what '?' means.
+function mittenClue({ task, say, help, missed, last }) {
+  const { picks, pairs, goal, options } = task;
+  const a = options[picks[0]];
+  const question = picks.length ? say('mittensPicked', { a, goal }) : say('mittensAsk', { goal });
+  const progress = say('mittensNow', { n: pairs.length / 2, total: options.length / 2 });
+  const gap = picks.length ? `${a} + ? = ${goal}` : '';
+  if (help) {
+    const tip = picks.length ? say('mittensCount', { a, goal }) : say('mittensTip');
+    return { question, note: picks.length ? `${gap} · ${tip}` : tip, spoken: `${question} ${tip}` };
   }
+  if (missed) {
+    const b = options[last], sum = a + b;
+    const tip = say(sum > goal ? 'mittensHigh' : 'mittensLow', { b });
+    return { question, note: `${a} + ${b} = ${sum}. ${tip}`,
+      spoken: `${say('mittensSum', { a, b, sum })} ${tip} ${question}` };
+  }
+  if (picks.length) return { question, note: gap, spoken: question };
+  if (!pairs.length) return { question, note: progress, spoken: `${question} ${progress}.` };
+  const [x, y] = pairs.slice(-2).map(i => options[i]);
+  return { question, note: `✓ ${x} + ${y} = ${goal} · ${progress}`,
+    spoken: `${say('mittensSum', { a: x, b: y, sum: goal })} ${progress}. ${question}` };
+}
+
+function jobProgress(b, say) {
+  const { id, picks, goal, unit, options } = b;
+  if (unit) return [...unit, ...unit, ...[0, 1].map((i) => options[picks[i]] ?? '?')].join(' · ');
   const numbers = picks.map((i) => options[i]);
   const sum = say(id + 'Now', { n: amount(b), goal });
   return numbers.length > 1 ? numbers.join(' + ') + ' = ' + (id === 'pool' ? amount(b) + ' L' : amount(b) + '¢') : sum;
@@ -371,12 +393,16 @@ function jobFeedback(v, hint) {
   }
   if (!v.missed) return '';
   if (b.unit) return say('budsMiss');
-  if (b.id === 'mittens') {
-    const a = amount(b), n = b.options[v.last];
-    return say('mittensMiss', { a, b: n, sum: a + n, goal: b.goal });
-  }
   return say(amount(b) < b.goal ? 'jobLow' : 'jobHigh');
 }
+
+// All unpaired mittens look alike. Only the numbers tell which ones match.
+const mitten = `<svg class="v-mitten" aria-hidden="true" viewBox="0 0 16 18">
+  <path fill="#ad3941" d="M5 0h7v2h2v10h-2v5H3v-6H1V6h2V2h2z"/>
+  <path fill="#ff685c" d="M5 1h6v2h1v7H4V9H2V7h2V3h1z"/>
+  <path fill="#fff5bb" d="M7 4h2v2h2v1H9v2H7V7H5V6h2z"/>
+  <path fill="#ffd65e" d="M3 12h10v4H3z"/>
+</svg>`;
 
 function task(v) {
   const { say, task: b } = v;
@@ -388,24 +414,30 @@ function task(v) {
     const suffix = { buds: '', pool: ' L', market: '¢', mittens: '' }[id];
     const pressed = id === 'market' || id === 'mittens' ? `aria-pressed="${picks.includes(i)}"` : '';
     const locked = pairs.includes(i) || (unit && picks.length === 2) || (id === 'pool' && amount(b) >= goal);
-    return button('pick' + i, label, pairs.includes(i) ? '✓' : n + suffix,
-      `${attr(i)} ${pressed} ${locked ? 'disabled' : ''}`);
+    const icon = id !== 'mittens' ? '' : locked ? '✓ ' : mitten;
+    return button('pick' + i, label, icon + n + suffix, `${attr(i)} ${pressed} ${locked ? 'disabled' : ''}`);
   };
+  const header = question => nav(v, say(id), 'back', 'help') + prompt(v, question, null);
+  let actions = options.map(pick).join('');
+  if (id === 'mittens') {
+    const { question, note, spoken } = mittenClue(v);
+    return { top: header(question), note, spoken, actions };
+  }
   const hard = id === 'market' && v.attempt.level === 2;
   const a = b.price;
   const question = hard ? say('marketSum', { a, b: goal - a }) : say(id + 'Ask', { goal });
   const progress = jobProgress(b, say);
   const tip = jobFeedback(v, hint);
-  let world = '', actions = options.map(pick).join('');
+  let world = '';
   if (unit) {
     world = progress.split(' · ').map((n, i) =>
       `<b aria-hidden="true" class="v-tag ${i >= unit.length * 2 ? 'at' : ''}" style="--dx:${potX(i, unit)}">${esc(n)}</b>`).join('');
   }
   if (unit || id === 'pool') actions += button('undo', say('undoJob'), '↶', attr('undo') + (picks.length ? '' : ' disabled'));
-  if (id !== 'mittens') actions += button('check', say('checkJob'), '✓', attr('check') + (picks.length < (unit ? 2 : 1) ? ' disabled' : ''));
-  const note = tip && (unit || (id === 'mittens' && v.missed)) ? tip
+  actions += button('check', say('checkJob'), '✓', attr('check') + (picks.length < (unit ? 2 : 1) ? ' disabled' : ''));
+  const note = tip && unit ? tip
     : tip ? progress + ' · ' + tip : progress;
-  return { top: nav(v, say(id), 'back', 'help') + prompt(v, question, null), world, note, actions };
+  return { top: header(question), world, note, actions };
 }
 
 export const panels = { today, task, gift: today, moon: bay, discovery, signal, map, flight, delivered: flight, town: townHome, garden, quiz: quizPanel, play: gamePanel, won, ending, party };

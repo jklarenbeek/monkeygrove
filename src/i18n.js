@@ -19,6 +19,13 @@ export function pickCorrectLine() {
   return t(`play.correct.${n}`);
 }
 
+// The game supplies its own translations. Match the document language to
+// the active explorer for screen readers, including on shared devices.
+export function setPageLanguage(lang) {
+  if (globalThis.document?.documentElement) document.documentElement.lang = lang === 'nl' ? 'nl' : 'en';
+}
+
 export function setLang(lang) {
   settings().lang = lang;
+  setPageLanguage(lang);
 }

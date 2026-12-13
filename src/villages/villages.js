@@ -97,9 +97,9 @@ export class VillageScene {
     const active = cue.querySelector('mark');
     const options = this.quiz?.stages[this.quiz.index].meaning
       ? Array.from(this.root.querySelectorAll('footer .v-actions button'), (b) => b.textContent).join('. ') : '';
-    const text = active && this.sentence >= 0 ? active.textContent : [active?.textContent || cue.textContent,
+    const text = this.spoken ?? (active && this.sentence >= 0 ? active.textContent : [active?.textContent || cue.textContent,
       this.root.querySelector('.v-note .v-words, .v-note:not(button)')?.textContent,
-      options].filter(Boolean).join('. ');
+      options].filter(Boolean).join('. '));
     const utterance = this.speaking = new SpeechSynthesisUtterance(text);
     utterance.lang = this.voice.lang;
     utterance.voice = this.voice;
@@ -149,7 +149,8 @@ export class VillageScene {
   refresh() {
     const root = this.root;
     const focused = document.activeElement?.dataset?.do;
-    const { top, world, note, actions } = panels[this.mode](this);
+    const { top, world, note, actions, spoken } = panels[this.mode](this);
+    this.spoken = spoken;
     root.dataset.mode = this.mode;
     root.dataset.toy = this.board?.type || this.signal?.id || this.visit?.id || '';
     root.classList.toggle('has-letter', !!this.quiz?.steps);
@@ -170,7 +171,7 @@ export class VillageScene {
     }
     const feedback = this.missed ? this.say('retry') : '';
     const cue = root.querySelector('.v-cue > div');
-    root.querySelector('[role=status]').textContent = [cue.querySelector('mark')?.textContent || cue.textContent, feedback, msg]
+    root.querySelector('[role=status]').textContent = spoken ?? [cue.querySelector('mark')?.textContent || cue.textContent, feedback, msg]
       .filter(Boolean).join('. ');
     this.resize();
   }

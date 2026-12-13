@@ -315,7 +315,11 @@ the lamps come on.
 | Spring | Bee trail · Bijenpad | Grow the next two pots in a repeating pattern. |
 | Summer | Splash pool · Spetterbad | Combine jugs to float a duck up to a given water level. |
 | Autumn | Nut stall · Notenkraam | Choose coins to pay the exact price. On the big level, combine two prices first. |
-| Winter | Mitten match · Wantenwas | Hang pairs of mittens whose numbers add up to the target. |
+| Winter | Mitten match · Wantenwas | Tap two numbers that add up to the target. Each match hangs a pair of mittens on the line. |
+
+For example, to make **17**, tap **14** and then **3**. After the first
+tap, Olli asks how many more you need. A miss keeps your first number
+selected. Tap it again to start a different pair.
 
 Each win advances a three-part story for that season. Replay immediately
 or return another day. The first win of each island day adds a star to
@@ -772,6 +776,9 @@ and `npm run test:villages -- --file` exercise both offline routes.
 After publishing, `npm run test:villages -- --pages` checks that the public
 site has the local build’s entry script, then goes offline before the first
 move. These checks use a disposable profile with touch emulation and software WebGL.
+
+Run `npm run test:mittens -- --offline` to play the winter number pairs in Dutch
+and English and check the page language and the words sent to a simulated local voice.
 
 Run `npm run test:daily -- --offline` to play all four seasonal stories,
 cross the 05:00 boundary with a puzzle open and verify a single star per

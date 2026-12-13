@@ -319,7 +319,10 @@
 }
 .village-screen[data-mode=task][data-toy=mittens] button[data-do^=pick] {
   flex:0 1 21%; border-radius:24px 24px 10px 10px; border-bottom-width:7px;
+  display:flex; gap:4px; justify-content:center; align-items:center;
 }
+.village-screen[data-toy=mittens] :is(.v-cue > div,.v-note) { text-wrap:balance; }
+.v-mitten { width:clamp(16px,5.6vw,23px); min-width:0; transform:rotate(-12deg); }
 .village-screen[data-toy=market] button[data-do^=pick] { background:#ffe5a0; border-radius:50px; border-color:#fff1b7; }
 .village-screen[data-mode=task] .v-tag {
   top:min(calc(100% - 17px),calc(50% + 2.64 * var(--u)));

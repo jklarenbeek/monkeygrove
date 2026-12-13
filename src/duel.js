@@ -5,7 +5,7 @@
 import { createMathState, nextProblem, recordResult } from './mathengine.js';
 import { ensureHostable } from './chamber/index.js';
 import { profiles, selectProfile } from './state.js';
-import { t } from './i18n.js';
+import { setPageLanguage, t } from './i18n.js';
 import { Rng } from './rng.js';
 import { audio } from './audio.js';
 import { BALANCE } from './config.js';
@@ -91,6 +91,7 @@ export class Duel {
     this.queue = this.roundsProblems[this.round].slice();
     const g = this.game;
     g.profile = selectProfile(pl.id);
+    setPageLanguage(g.profile.lang);
     g.duel = this;
     g.currentWorld = this.world;
     g.combo = 0;
