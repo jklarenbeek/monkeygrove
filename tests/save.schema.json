@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A saved game after migration, version 3",
+  "type": "object",
+  "required": ["v", "profiles", "activeProfile", "settings"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 3 },
+    "profiles": { "type": "array", "items": { "$ref": "#/$defs/profile" } },
+    "activeProfile": { "type": ["string", "null"] },
+    "settings": { "$ref": "#/$defs/settings" }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "weight": { "type": "integer", "minimum": 2, "maximum": 20 },
+    "lang": { "enum": ["nl", "en-GB", "en-US", "en-NZ", "de", "ru", "es", "pt", "fr"] },
+    "settings": {
+      "type": "object",
+      "required": ["lang", "sfx", "music", "reduceMotion", "dyslexiaFont", "highContrast", "colorblind", "textScale",
+        "season", "phase", "weather", "graphics", "ambience"],
+      "additionalProperties": false,
+      "properties": {
+        "lang": { "$ref": "#/$defs/lang" },
+        "nextLanguage": { "$ref": "#/$defs/lang" },
+        "sfx": { "type": "boolean" },
+        "music": { "type": "boolean" },
+        "ambience": { "type": "boolean" },
+        "reduceMotion": { "type": ["boolean", "null"] },
+        "dyslexiaFont": { "type": "boolean" },
+        "highContrast": { "type": "boolean" },
+        "colorblind": { "type": "boolean" },
+        "retro": { "type": "boolean" },
+        "textScale": { "enum": [1, 1.15, 1.3] },
+        "season": { "enum": ["auto", "spring", "summer", "autumn", "winter"] },
+        "phase": { "enum": ["auto", "dawn", "day", "dusk", "night"] },
+        "weather": { "enum": ["auto", "clear", "rain", "snow", "wind", "fog", "storm"] },
+        "graphics": { "enum": ["auto", "low", "medium", "high"] }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "name", "lang", "avatar", "bananas", "egg", "pets", "owned", "streak", "island", "story", "curriculum",
+        "business", "stage", "memory", "math", "stats", "flags", "created"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "lang": { "$ref": "#/$defs/lang" },
+        "bananas": { "$ref": "#/$defs/count" },
+        "pets": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "math": { "type": "object", "required": ["skills"], "properties": { "skills": { "type": "object" } } },
+        "business": {
+          "type": "object", "required": ["bakery", "pizzeria"],
+          "properties": { "bakery": { "type": "object" }, "pizzeria": { "type": "object" } }
+        },
+        "grove": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "sharing": { "$ref": "#/$defs/sharing" } }
+        },
+        "post": {
+          "type": "object",
+          "required": ["plays", "flights", "level", "gift", "yards"],
+          "properties": { "mimi": { "$ref": "#/$defs/mimi" } }
+        },
+        "expeditions": {
+          "type": "object",
+          "required": ["rows", "bookmarks", "weights"],
+          "properties": {
+            "weights": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "$ref": "#/$defs/weight" } }
+          }
+        }
+      }
+    },
+    "sharing": {
+      "type": "object",
+      "required": ["total", "groups", "scene", "completed", "aided", "hint", "firstFull", "matchedFirst"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "integer", "minimum": 1 },
+        "groups": { "enum": [2, 3] },
+        "scene": { "enum": ["ferry", "picnic"] },
+        "completed": { "const": true },
+        "aided": { "type": "boolean" },
+        "hint": { "enum": ["compare", "pair", "small", null] },
+        "firstFull": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "$ref": "#/$defs/count" } },
+        "matchedFirst": { "type": "boolean" }
+      }
+    },
+    "mimi": {
+      "type": "object",
+      "required": ["v", "weights", "used"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "weights": { "type": "array", "minItems": 36, "maxItems": 36, "items": { "$ref": "#/$defs/weight" } },
+        "used": { "type": "integer", "minimum": 0, "maximum": 7 }
+      }
+    }
+  }
+}
