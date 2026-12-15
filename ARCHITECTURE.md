@@ -745,8 +745,8 @@ One full-screen panel is open at a time, inside `#screens`. There are two ways t
   everything else in the first download use it, and so do activities that draw their own
   scene. Escape names with `esc`.
 - `open(view, actions, options)` in `ui.js` draws nodes with the `@jarenjs/view` renderer.
-  Settings, the wardrobe, pets, gems, story, memory, the stage, the shops, Mimi's check and
-  the family report use it:
+  Settings, the wardrobe, pets, gems, story, memory, the stage, the shops, Mimi's check,
+  the family report and the duel setup use it:
   `['button', { id, on: { click: 'next' } }, label]`. After every action it draws the view
   again on the same elements, so the player keeps the focus and the scroll position. Keep
   state in local variables, and use the returned `draw` for a change that arrives later.
@@ -765,7 +765,9 @@ The first download has to stay light for kids on slow school Wi-Fi / cheap Andro
 so `npm run build` runs `scripts/check-budget.mjs` after `vite build` and **fails the
 build** if the first load re-bloats (re-run alone with `npm run build:check`). The
 guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
-- **First-load `index` JS plus compressed base messages ≤ 300 kB gzip — a HARD cap.** Story mode pulls in the
+- **First-load `index` JS plus compressed base messages ≤ 280 kB gzip — a HARD cap.** Lowered 300 → 280 on
+  2026-12-16, when Settings and the island panels left the first download (274.58 kB).
+  Earlier steps, for the record: story mode pulls in the
   `@yijingjs/core` engine and per-chapter content (raised 217 → 235 on 2026-06-27); the
   SUPER_PROMPT curriculum build-out added 10 first-load adaptive skills + the 64-step
   ladder + the Mimi-arc/wonder copy (235 → 242 on 2026-06-30); the Phase-6 wonder
@@ -778,7 +780,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   engine/data are eager (`state.js` heals shop + stage state; curriculum/parents read the
   reports), so first-load grew ~2 kB gzip; the cap was raised generously at the author's
   request. Raised *deliberately*, not removed: the target is kids on slow school Wi-Fi /
-  cheap Android, so the guardrail stays. When the entry approaches 300, **code-split the
+  cheap Android, so the guardrail stays. When the entry approaches the cap, **code-split the
   story screens/prose (and the ladder/wonder metadata) into a lazy chunk** (like the
   `business-*`, `stage-*`, and `duel-*` chunks) rather than bumping the number again.
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
@@ -822,7 +824,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   both use DecompressionStream with a lazy offline fallback from Three.js
   ([fflate](assets/fflate.LICENSE)). The standalone HTML uses the same sources inline.
   The build checks all eight packs, their loaders, the fallback decoder and the shared script and styles.
-  First-load JS remains capped at 300 kB. The build
+  First-load JS is capped at 280 kB. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The
   build rejects duplicate URLs and missing or stale icon revisions. See [the authoring checks](src/grove/README.md).

@@ -279,7 +279,8 @@ src/
   rng.js            seeded PRNG
 
 tests/              Vitest suites for math, curriculum, state, UI wiring, chambers,
-                    island, Mimi, models, portals
+                    island, Mimi, models, portals. setup.mjs keeps a failed comparison
+                    of page elements from printing, and filling memory with, the whole page
 scripts/            e2e smoke test, PWA icon generation, playtest driver
 docs/               research notes and retro-game inspiration
 DESIGN.md           canonical game design document

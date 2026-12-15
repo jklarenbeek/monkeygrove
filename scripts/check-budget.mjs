@@ -73,7 +73,9 @@ import { join } from 'node:path';
 // gray↔bloom dial) instead of emoji cards. All of it lives in the lazy `cutscene-*`
 // chunk (~11 KiB raw, guarded below) so first-load is untouched; only the offline
 // precache grew. Bumped DELIBERATELY with jitter room; the cap stays a guardrail.
-const INDEX_JS_GZIP_BUDGET_KB = 300;   // decimal kB (÷1000), matches Vite's report
+// 2026-12-16: 300 -> 280 (first-load). Settings and the island panels moved out of the
+// startup chunk, which brought it to 274.58 kB. The lower cap keeps that gain.
+const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's report
 // 2026-12-12: 1370 -> 1400 KiB for four seasonal voxel games, stories in
 // Dutch and English, hints, villagers and the star tree. Keep every activity
 // available offline and the first-load cap unchanged. The toys stay in villages.
