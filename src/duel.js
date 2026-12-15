@@ -11,6 +11,7 @@ import { refreshLabels } from './hud.js';
 import { audio } from './audio.js';
 import { BALANCE } from './config.js';
 import { esc, render as screen, WORLD_EMOJI } from './screens/core.js';
+import { button, heading, open } from './ui.js';
 
 const ROUNDS = 3;
 const render = html => screen(html, 'opaque');
@@ -193,75 +194,53 @@ export function parseCode(code) {
 
 export function showDuelSetup(game) {
   const ps = profiles();
-  let picked = [];
-  let world = 'garden';
-  const draw = () => {
-    const el = render(`
-      <button class="round-btn screen-close" id="duel-back">✖️</button>
-      <h2>⚔️ ${t('duel.title')}</h2>
-      <div class="tagline">${t('duel.sub')}</div>
-      <div class="card">
-        <h3>${t('duel.pick2')}</h3>
-        <div class="tile-grid">
-          ${ps.map((p) => `
-            <div class="tile pressable ${picked.includes(p.id) ? 'equipped' : ''}" data-pid="${p.id}">
-              <div class="t-icon">🐵</div><div class="t-name">${esc(explorerName(p))}</div>
-            </div>`).join('')}
-        </div>
-      </div>
-      <div class="card">
-        <div class="menu-row">
-          ${Object.entries(WORLD_EMOJI).map(([w, e]) =>
-            `<button class="btn soft" data-world="${w}" ${w === world ? 'style="outline:4px solid var(--sun)"' : ''}>${e} ${t('world.' + w)}</button>`).join('')}
-        </div>
-      </div>
-      <div class="menu-row">
-        <button class="btn green" id="duel-start" ${picked.length === 2 ? '' : 'disabled'}>⚔️ ${t('title.start')}</button>
-      </div>
-      <div class="card">
-        <h3>🔗 ${t('duel.code')}</h3>
-        <div style="font-size:14px;color:var(--ink-soft);font-weight:700;margin-bottom:8px">${t('duel.code_desc')}</div>
-        <div class="menu-row">
-          <button class="btn soft" id="code-make">✨ ${t('duel.code')}</button>
-          <input id="code-in" placeholder="${t('duel.enter_code')}" maxlength="12"
-            style="font-family:inherit;font-size:17px;font-weight:800;padding:10px 14px;border-radius:14px;border:3px solid var(--cream-2);pointer-events:auto;user-select:text;width:170px;text-transform:uppercase">
-          <button class="btn soft" id="code-play">▶️ ${t('duel.play_code')}</button>
-        </div>
-        <div id="code-out" style="margin-top:10px;font-size:24px;font-weight:900;text-align:center"></div>
-      </div>
-    `);
-    el.querySelector('#duel-back').addEventListener('click', () => game.showTitle());
-    for (const tile of el.querySelectorAll('[data-pid]')) {
-      tile.addEventListener('click', () => {
-        const id = tile.dataset.pid;
-        picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-2);
-        audio.sfx('click');
-        draw();
-      });
-    }
-    for (const b of el.querySelectorAll('[data-world]')) {
-      b.addEventListener('click', () => { world = b.dataset.world; audio.sfx('click'); draw(); });
-    }
-    el.querySelector('#duel-start').addEventListener('click', () => {
-      const seed = (Math.random() * 2 ** 30) >>> 0;
-      new Duel(game, picked, world, seed).start();
-    });
-    el.querySelector('#code-make').addEventListener('click', () => {
-      const seed = (Math.random() * 2 ** 30) >>> 0;
-      const code = makeCode(world, seed);
-      el.querySelector('#code-out').textContent = code;
-      el.querySelector('#code-in').value = code;
+  let picked = [], world = 'garden', typed = '', code = '';
+  const newSeed = () => (Math.random() * 2 ** 30) >>> 0;
+  open(() => [
+    ['button', { class: 'round-btn screen-close', id: 'duel-back', on: { click: 'close' } }, '✖️'],
+    heading(`⚔️ ${t('duel.title')}`),
+    ['div', { class: 'tagline' }, t('duel.sub')],
+    ['div', { class: 'card' },
+      ['h3', {}, t('duel.pick2')],
+      ['div', { class: 'tile-grid' }, ps.map(p => ['div', {
+        class: 'tile pressable ' + (picked.includes(p.id) ? 'equipped' : ''), 'data-pid': p.id, on: { click: { action: 'pick', with: p.id } },
+      }, ['div', { class: 't-icon' }, '🐵'], ['div', { class: 't-name' }, explorerName(p)]])]],
+    ['div', { class: 'card' },
+      ['div', { class: 'menu-row' }, Object.entries(WORLD_EMOJI).map(([w, emoji]) =>
+        button(undefined, 'soft', { action: 'world', with: w }, `${emoji} ${t('world.' + w)}`,
+          { 'data-world': w, style: w === world ? 'outline:4px solid var(--sun)' : null }))]],
+    ['div', { class: 'menu-row' }, button('duel-start', 'green', 'start', `⚔️ ${t('title.start')}`, { disabled: picked.length !== 2 })],
+    ['div', { class: 'card' },
+      ['h3', {}, `🔗 ${t('duel.code')}`],
+      ['div', { style: 'font-size:14px;color:var(--ink-soft);font-weight:700;margin-bottom:8px' }, t('duel.code_desc')],
+      ['div', { class: 'menu-row' },
+        button('code-make', 'soft', 'make', `✨ ${t('duel.code')}`),
+        ['input', {
+          id: 'code-in', placeholder: t('duel.enter_code'), maxlength: 12, value: typed, on: { input: 'type' },
+          style: 'font-family:inherit;font-size:17px;font-weight:800;padding:10px 14px;border-radius:14px;border:3px solid var(--cream-2);pointer-events:auto;user-select:text;width:170px;text-transform:uppercase',
+        }],
+        button('code-play', 'soft', 'play', `▶️ ${t('duel.play_code')}`)],
+      ['div', { id: 'code-out', style: 'margin-top:10px;font-size:24px;font-weight:900;text-align:center' }, code]],
+  ], {
+    close: () => game.showTitle(),
+    pick(id) {
+      picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(-2);
+      audio.sfx('click');
+    },
+    world(w) { world = w; audio.sfx('click'); },
+    start: () => new Duel(game, picked, world, newSeed()).start(),
+    make() {
+      typed = code = makeCode(world, newSeed());
       audio.sfx('sparkle');
-    });
-    el.querySelector('#code-play').addEventListener('click', () => {
-      const parsed = parseCode(el.querySelector('#code-in').value);
-      if (!parsed) { audio.sfx('boop'); return; }
+    },
+    type: (_, e) => { typed = e.currentTarget.value; },
+    play() {
+      const parsed = parseCode(typed);
+      if (!parsed) return audio.sfx('boop');
       const me = picked[0] || game.profile?.id || ps[0]?.id;
-      if (!me) return;
-      new Duel(game, [me], parsed.world, parsed.seed, {
+      if (me) new Duel(game, [me], parsed.world, parsed.seed, {
         soloChallenge: true, code: makeCode(parsed.world, parsed.seed),
       }).start();
-    });
-  };
-  draw();
+    },
+  }, { className: 'opaque' });
 }
