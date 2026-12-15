@@ -1,7 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { en } from '../src/i18n/en.js';
-import { nl } from '../src/i18n/nl.js';
+import { compileMessageTemplate } from '@jarenjs/core/message';
+import { de, en, es, fr, nl, pt, ru } from '../src/i18n/tables.js';
+import { fill } from '../src/i18n/text.js';
 
 test('every key exists in both English and Dutch — no half-translated strings', () => {
   const enKeys = new Set(Object.keys(en));
@@ -17,12 +18,34 @@ test('no translation is blank', () => {
   for (const [k, v] of Object.entries(nl)) assert.ok(String(v).trim().length, `nl '${k}' is blank`);
 });
 
-test('interpolation placeholders match between locales', () => {
-  const vars = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
-  for (const k of Object.keys(en)) {
-    if (k in nl) {
-      assert.equal(vars(nl[k]), vars(en[k]),
-        `'${k}' uses different {placeholders} in en ("${en[k]}") vs nl ("${nl[k]}")`);
+// Ask the formatter itself which slots a message has. A second expression
+// could accept a slot that the game never fills.
+const slots = (text) => [...compileMessageTemplate(text).parameters].sort();
+
+test('every translation of a message and an activity keeps the slots of its source', () => {
+  for (const [lang, table] of Object.entries({ nl, de, ru, es, pt, fr })) {
+    const { activities = {}, ...core } = table;
+    for (const [key, text] of Object.entries(core)) assert.deepEqual(slots(text), slots(en[key]), `${lang} ${key}`);
+    for (const [source, text] of Object.entries(activities)) assert.deepEqual(slots(text), slots(source), `${lang} ${source}`);
+  }
+});
+
+test('messages use only the slot spelling that every formatter agrees on', () => {
+  for (const [lang, table] of Object.entries({ en, nl, de, ru, es, pt, fr })) {
+    const { activities = {}, ...core } = table;
+    for (const text of [...Object.values(core), ...Object.keys(activities), ...Object.values(activities)]) {
+      assert.doesNotMatch(text, /\{\{/, lang);
+      for (const slot of slots(text)) assert.match(slot, /^\w+$/, `${lang} ${text}`);
     }
   }
+});
+
+test('values enter a message as text, and never become part of its template', () => {
+  assert.equal(fill('{a} and {b}', { a: '{b}', b: '$& {{x' }), '{b} and $& {{x');
+  assert.equal(fill('{a} and {b}', { a: 0 }), '0 and {b}');
+  assert.equal(fill('{0} + {1} = {0}', [1, null]), '1 + null = 1');
+  assert.equal(fill('{n}', {}), '{n}');
+  // The same template serves another explorer.
+  assert.equal(fill('Hi {name}', { name: 'Bo & <Li>' }), 'Hi Bo & <Li>');
+  assert.equal(fill('Hi {name}', { name: 'Pim' }), 'Hi Pim');
 });

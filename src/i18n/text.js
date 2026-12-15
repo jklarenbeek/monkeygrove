@@ -1,3 +1,4 @@
+import { compileMessageTemplate } from '@jarenjs/core/message';
 import * as tables from './tables.js';
 import { baseLanguage, documentLanguage } from '../locales.js';
 
@@ -30,13 +31,22 @@ export function countForms(lang, template, values) {
   });
 }
 
+// The one place where values enter a message. Keep compiled templates only: a
+// filled message can contain a child's name.
+const compiled = new Map();
+export function fill(template, values) {
+  let write = compiled.get(template);
+  if (!write) compiled.set(template, write = compileMessageTemplate(template));
+  return write(values);
+}
+
 export function message(lang, key, values) {
   const table = tables[baseLanguage(lang)] || tables.en;
   return countForms(lang, regional(table[key] ?? key, lang), values);
 }
 
 // Activity pairs use the English source as a stable message identifier.
-// Named slots are compiled by JarenJS. Numeric slots belong to procedural tasks.
+// Named slots are filled later. Numbered slots belong to procedural tasks.
 export function phrase(lang, dutch, english, ...slots) {
   if (lang === 'nl') return dutch;
   if (Array.isArray(english)) return english.map((word, i) => phrase(lang, dutch[i], word));
@@ -51,5 +61,5 @@ export function phrase(lang, dutch, english, ...slots) {
     }
   }
   text = regional(text, lang);
-  return slots.length ? countForms(lang, text, slots).replace(/\{(\d+)\}/g, (_, i) => slots[i]) : text;
+  return slots.length ? fill(countForms(lang, text, slots), slots) : text;
 }

@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { compileMessageTemplate } from '@jarenjs/core/message';
 import { compileFsm, compileDag } from '@jarenjs/flow';
 import { JarenValidator } from '@jarenjs/validate';
 import { buildSea } from './grove-voyage.mjs';
@@ -19,6 +20,8 @@ import { clues } from '../src/villages/riddles.js';
 import { story } from '../src/villages/story.js';
 import { festivalCues } from '../src/grove/festival-cues.js';
 import { cues, tasks } from '../src/grove/content.js';
+import { languages } from '../src/locales.js';
+import { phrase } from '../src/i18n/text.js';
 
 // The suite releases in lockstep. The generated headers carry this version,
 // so an upgrade stays stale until the tables are regenerated.
@@ -28,12 +31,16 @@ for (const name of ['core', 'json', 'validate']) assert.equal(installed(`@jarenj
 
 const object = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const validator = new JarenValidator();
+// The slots as the game reads them, in all nine language settings.
+const slots = (text) => [...compileMessageTemplate(text).parameters].sort();
+const sameSlots = ({ nl, en }, id) => {
+  for (const lang of Object.keys(languages)) assert.deepEqual(slots(phrase(lang, nl, en)), slots(en), `${id} in ${lang}`);
+};
 const short = { type: 'string', minLength: 1, maxLength: 100, pattern: '^[^<>]+$' };
 const cue = validator.compile(object({ en: short, nl: short }));
 for (const [id, messages] of Object.entries({ ...cues, ...festivalCues })) {
   assert(cue(messages), id);
-  const vars = (s) => (s.match(/\{\w+\}/g) || []).sort();
-  assert.deepEqual(vars(messages.nl), vars(messages.en), id);
+  sameSlots(messages, id);
 }
 const villageLine = { ...short, maxLength: 180 };
 const villageCue = validator.compile(object({ en: villageLine, nl: villageLine }));
@@ -42,10 +49,9 @@ assert.equal(Object.keys(villageMessages).length,
   [mail, clues, story, reading, notes, moonLines, dailyLines, grocerLines].reduce((n, table) => n + Object.keys(table).length, 0), 'duplicate village cue');
 for (const [id, messages] of Object.entries(villageMessages)) {
   assert(villageCue(messages), id);
-  const vars = (s) => (s.match(/\{\w+\}/g) || []).sort();
-  assert.deepEqual(vars(messages.nl), vars(messages.en), id);
+  sameSlots(messages, id);
 }
-console.log('Verified village messages in both languages', Object.keys(villageMessages).length);
+console.log('Verified village messages in', Object.keys(languages).length, 'language settings', Object.keys(villageMessages).length);
 const task = validator.compile(object({
   total: { type: 'integer', minimum: 2, maximum: 12 }, groups: { enum: [2, 3] },
   scene: { enum: ['ferry', 'picnic'] },

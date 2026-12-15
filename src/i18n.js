@@ -1,17 +1,13 @@
 // Dictionary + t() helper. Per-language tables live in src/i18n/<lang>.js.
 // Keys with {vars} are interpolated.
 import { settings } from './state.js';
-import { message } from './i18n/text.js';
+import { fill, message } from './i18n/text.js';
 import { documentLanguage, measure } from './locales.js';
 export { prepareLocale } from './i18n/tables.js';
 
 export function t(key, vars = null) {
-  const lang = settings().lang || 'en';
-  let s = message(lang, key, vars);
-  if (vars) {
-    s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m));
-  }
-  return s;
+  const s = message(settings().lang || 'en', key, vars);
+  return vars ? fill(s, vars) : s;
 }
 
 export function pickCorrectLine() {
