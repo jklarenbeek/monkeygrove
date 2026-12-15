@@ -2,120 +2,93 @@
 // Song, Beat Bar). Like the business panels, these only build prompts + controls and
 // submit the exact `action` shape the engine grades — grading lives in src/stage/engine.js
 // (gradeStageRound). A wrong answer keeps the panel open and reveals a gentle hint.
-import { render, backBtn, esc } from './core.js';
+import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { ECHO_PADS, NOTE_TILES } from '../stage/data.js';
 
 // The song menu: every song, playable ones tappable, locked ones showing their grade.
 export function showStageSongs({ songs, gradeLabel, onPlay, onExit, onStory }) {
-  const el = render(`
-    <div class="business-panel stage-menu">
-      <div class="business-head">
-        <h2>${t('stage.songs')}</h2>
-        <button class="round-btn" id="stage-close" aria-label="${esc(t('nav.close'))}">✖️</button>
-      </div>
-      <div class="card">
-        ${onStory ? `<button type="button" class="btn green" id="stage-story">🎵 ${t('stage.story')}</button>` : ''}
-        ${songs.map((song) => `
-          <div class="skill-row">
-            <div class="t-icon">${esc(song.face)}</div>
-            <div class="s-name">${t(song.titleKey)}<div class="stage-desc">${t(song.titleKey + '.desc')}</div></div>
-            ${song.unlocked
-              ? `<button class="btn green" data-song="${esc(song.id)}">${t('stage.play')}</button>`
-              : `<div class="curriculum-count">🔒 ${t('stage.locked', { grade: gradeLabel(song.unlocksStage) })}</div>`}
-          </div>`).join('')}
-      </div>
-    </div>
-  `, 'business-screen');
-  for (const btn of el.querySelectorAll('[data-song]')) {
-    btn.addEventListener('click', () => onPlay?.(btn.dataset.song));
-  }
-  el.querySelector('#stage-story')?.addEventListener('click', () => onStory(el));
-  el.querySelector('#stage-close').addEventListener('click', onExit);
+  const draw = open(() => [['div', { class: 'business-panel stage-menu' },
+    ['div', { class: 'business-head' },
+      heading(t('stage.songs')),
+      ['button', { class: 'round-btn', id: 'stage-close', 'aria-label': t('nav.close'), on: { click: 'exit' } }, '✖️']],
+    ['div', { class: 'card' },
+      onStory && button('stage-story', 'green', 'story', `🎵 ${t('stage.story')}`, { type: 'button' }),
+      songs.map(song => ['div', { class: 'skill-row' },
+        ['div', { class: 't-icon' }, song.face],
+        ['div', { class: 's-name' }, t(song.titleKey), ['div', { class: 'stage-desc' }, t(song.titleKey + '.desc')]],
+        song.unlocked
+          ? button(undefined, 'green', { action: 'play', with: song.id }, t('stage.play'), { 'data-song': song.id })
+          : ['div', { class: 'curriculum-count' }, `🔒 ${t('stage.locked', { grade: gradeLabel(song.unlocksStage) })}`]])]]], {
+    play: id => onPlay?.(id),
+    story: () => onStory(draw()),
+    exit: onExit,
+  }, { className: 'business-screen' });
 }
 
-// Shared wiring: the 💡 hint + Done button, with a wrong answer keeping the panel open
-// and revealing a mode-specific nudge (onSubmit returns { correct }). Mirrors the business
-// panels so the two minigames feel the same.
-function wireStagePanel(el, { round, action, submit, onSubmit, onClose }) {
-  el.querySelector('#scr-back').addEventListener('click', onClose);
-  const feedback = el.querySelector('#stage-feedback');
-  const reveal = (msg) => { feedback.textContent = msg; feedback.hidden = false; };
+// The frame of a song: the prompt, the song's own controls, the 💡 hint and the Done
+// button. A wrong answer keeps the panel open and shows a nudge for this song (onSubmit
+// returns { correct }), as the business panels do, so the two minigames feel the same.
+function song({ round, prompt, controls, answer, actions, onSubmit, onClose }) {
   const hint = () => t('stage.hint.' + round.mode);
-  el.querySelector('#stage-hint').addEventListener('click', () => reveal(hint()));
-  el.querySelector('#stage-done').addEventListener('click', () => {
-    const res = onSubmit?.(submit());
-    if (res && res.correct === false && !res.handled) reveal(`${t('stage.almost')} ${hint()}`);
+  let feedback = '';
+  return open(() => [
+    closeButton('←'),
+    heading(t('stage.song.' + round.mode)),
+    ['div', { class: 'card' },
+      ['p', { class: 'business-prompt' }, prompt],
+      controls(),
+      ['div', { class: 'stage-feedback business-feedback', id: 'stage-feedback', hidden: !feedback }, feedback],
+      ['div', { class: 'menu-row' },
+        button('stage-hint', 'soft', 'hint', '💡', { 'aria-label': t('hud.hint') }),
+        button('stage-done', 'green', 'done', t('stage.done'))]],
+  ], {
+    ...actions,
+    close: onClose,
+    hint() { feedback = hint(); },
+    done() {
+      const result = onSubmit?.(answer());
+      if (result && result.correct === false && !result.handled) feedback = `${t('stage.almost')} ${hint()}`;
+    },
   });
-  return { reveal };
 }
 
-function panelShell(mode, prompt, controls) {
-  return render(`
-    ${backBtn(null, '←')}
-    <h2>${t('stage.song.' + mode)}</h2>
-    <div class="card">
-      <p class="business-prompt">${esc(prompt)}</p>
-      ${controls}
-      <div class="stage-feedback business-feedback" id="stage-feedback" hidden></div>
-      <div class="menu-row">
-        <button class="btn soft" id="stage-hint" aria-label="${t('hud.hint')}">💡</button>
-        <button class="btn green" id="stage-done">${t('stage.done')}</button>
-      </div>
-    </div>
-  `);
-}
+const listen = () => button('stage-listen', 'soft', 'listen', t('stage.listen'));
+const clear = () => button('stage-clear', 'soft', 'clear', t('stage.clear'));
 
 // Echo Song: watch Kiki's pattern (Listen), then tap the pads back in order.
 export function showStageEcho({ round, onNote, onSubmit, onClose }) {
-  const action = { sequence: [] };
-  const el = panelShell('echo', t('stage.echo.prompt'), `
-    <div class="menu-row">
-      <button class="btn soft" id="stage-listen">${t('stage.listen')}</button>
-      <button class="btn soft" id="stage-clear">${t('stage.clear')}</button>
-    </div>
-    <div class="stage-pads">
-      ${ECHO_PADS.map((pad) => `
-        <button class="stage-pad" data-pad="${pad.id}" style="--pad:${pad.color}" aria-label="${t('stage.pad', { n: pad.id + 1 })}">
-          <span class="stage-pad-label">${pad.id + 1}</span>
-        </button>`).join('')}
-    </div>
-    <div class="business-prompt"><span id="stage-echo-count">0</span> / ${round.length}</div>
-  `);
-  const pads = [...el.querySelectorAll('[data-pad]')];
-  const countLabel = el.querySelector('#stage-echo-count');
-  const flash = (i) => {
-    const pad = pads[i];
-    if (!pad) return;
-    pad.classList.add('lit');
-    setTimeout(() => pad.classList.remove('lit'), 240);
+  let sequence = [], replay = 0;
+  const lit = new Set();
+  const flash = (pad) => {
+    lit.add(pad);
+    draw();
+    setTimeout(() => { lit.delete(pad); draw(); }, 240);
+    onNote?.(pad);
   };
-  // Listen: play Kiki's sequence with light + sound, one note every 520ms.
-  let replay = 0;
-  el.querySelector('#stage-listen').addEventListener('click', () => {
-    const id = ++replay;
-    round.sequence.forEach((note, i) => setTimeout(() => {
-      if (id !== replay || !el.isConnected) return;
-      flash(note);
-      onNote?.(note);
-    }, 180 + i * 520));
+  const draw = song({
+    round, prompt: t('stage.echo.prompt'), onSubmit, onClose,
+    answer: () => ({ sequence: [...sequence] }),
+    controls: () => [
+      ['div', { class: 'menu-row' }, listen(), clear()],
+      ['div', { class: 'stage-pads' }, ECHO_PADS.map(({ id, color }) => ['button', {
+        class: lit.has(id) ? 'stage-pad lit' : 'stage-pad', 'data-pad': id, style: '--pad:' + color,
+        'aria-label': t('stage.pad', { n: id + 1 }), on: { click: { action: 'pad', with: id } },
+      }, ['span', { class: 'stage-pad-label' }, id + 1]])],
+      ['div', { class: 'business-prompt' }, ['span', { id: 'stage-echo-count' }, sequence.length], ` / ${round.length}`]],
+    actions: {
+      // Play Kiki's sequence with light + sound, one note every 520ms.
+      listen() {
+        const turn = ++replay;
+        round.sequence.forEach((note, i) => setTimeout(() => {
+          if (turn === replay && root.isConnected) flash(note);
+        }, 180 + i * 520));
+      },
+      clear() { replay++; sequence = []; },
+      pad(id) { replay++; sequence.push(id); flash(id); },
+    },
   });
-  el.querySelector('#stage-clear').addEventListener('click', () => {
-    replay++;
-    action.sequence = [];
-    countLabel.textContent = '0';
-  });
-  for (const pad of pads) {
-    pad.addEventListener('click', () => {
-      replay++;
-      const i = Number(pad.dataset.pad);
-      action.sequence.push(i);
-      countLabel.textContent = String(action.sequence.length);
-      flash(i);
-      onNote?.(i);
-    });
-  }
-  wireStagePanel(el, { round, action, submit: () => ({ sequence: [...action.sequence] }), onSubmit, onClose });
+  const root = draw();
 }
 
 // Counting Song: ring the gong on every beat that is a multiple of `step`. A "Count"
@@ -124,57 +97,40 @@ export function showStageEcho({ round, onNote, onSubmit, onClose }) {
 // as a persistent marker, so the exercise itself stays intact (P2-6/P2-8).
 export function showStageCount({ round, onNote, onCount, onSubmit, onClose }) {
   const chosen = new Set();
-  const el = panelShell('count', t('stage.count.prompt', { step: round.step }), `
-    <div class="stage-beats">
-      ${Array.from({ length: round.beats }, (_, k) => k + 1).map((n) => `
-        <button class="stage-beat" data-beat="${n}">${n}</button>`).join('')}
-    </div>
-    <div class="menu-row"><button class="btn soft" id="stage-count-play">▶ ${t('stage.count.play')}</button></div>
-  `);
-  const beatBtns = [...el.querySelectorAll('[data-beat]')];
-  for (const btn of beatBtns) {
-    btn.addEventListener('click', () => {
-      const n = Number(btn.dataset.beat);
-      if (chosen.has(n)) { chosen.delete(n); btn.classList.remove('equipped'); } else {
-        chosen.add(n); btn.classList.add('equipped'); onNote?.(n % 4);
-      }
-    });
-  }
-  // The metronome: step a transient highlight through the beats, sounding each count.
-  let counting = false;
-  el.querySelector('#stage-count-play').addEventListener('click', () => {
-    if (counting) return;
-    counting = true;
-    let k = 0;
-    const tick = () => {
-      if (k > 0) beatBtns[k - 1]?.classList.remove('counting');
-      if (k >= round.beats || !el.isConnected) { counting = false; return; }
-      k += 1;
-      beatBtns[k - 1]?.classList.add('counting');
-      onCount?.(k, k % round.step === 0);
-      setTimeout(tick, 380);
-    };
-    tick();
+  let counting = 0; // the beat the metronome is on
+  const tick = () => {
+    counting = counting < round.beats && root.isConnected ? counting + 1 : 0;
+    draw();
+    if (!counting) return;
+    onCount?.(counting, counting % round.step === 0);
+    setTimeout(tick, 380);
+  };
+  const draw = song({
+    round, prompt: t('stage.count.prompt', { step: round.step }), onSubmit, onClose,
+    answer: () => ({ beats: [...chosen] }),
+    controls: () => [
+      ['div', { class: 'stage-beats' }, Array.from({ length: round.beats }, (_, k) => k + 1).map(n => ['button', {
+        class: 'stage-beat' + (chosen.has(n) ? ' equipped' : '') + (n === counting ? ' counting' : ''),
+        'data-beat': n, on: { click: { action: 'beat', with: n } },
+      }, n])],
+      ['div', { class: 'menu-row' }, button('stage-count-play', 'soft', 'play', `▶ ${t('stage.count.play')}`)]],
+    actions: {
+      beat(n) { if (!chosen.delete(n)) { chosen.add(n); onNote?.(n % 4); } },
+      play() { if (!counting) tick(); },
+    },
   });
-  wireStagePanel(el, { round, action: chosen, submit: () => ({ beats: [...chosen] }), onSubmit, onClose });
+  const root = draw();
 }
 
 // A small drawn note glyph: a pie showing this note's fraction of a whole bar. The old
 // Unicode music symbols (𝅗𝅥 𝅘𝅥𝅮 …) rendered inconsistently across fonts; drawing the
 // fraction magnitude instead is font-proof AND quietly reinforces what a 1/4 note *is*.
-function noteGlyph(num, den) {
-  const r = 11, cx = 13, cy = 13, frac = num / den;
-  if (frac >= 1) {
-    return `<svg class="note-glyph" viewBox="0 0 26 26" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f6a609" stroke="#00000022"/></svg>`;
-  }
-  const a = frac * 2 * Math.PI;
-  const ex = (cx + r * Math.sin(a)).toFixed(2);
-  const ey = (cy - r * Math.cos(a)).toFixed(2);
-  const large = frac > 0.5 ? 1 : 0;
-  return `<svg class="note-glyph" viewBox="0 0 26 26" aria-hidden="true">`
-    + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#00000022"/>`
-    + `<path d="M${cx},${cy} L${cx},${cy - r} A${r},${r} 0 ${large},1 ${ex},${ey} Z" fill="#f6a609"/>`
-    + `</svg>`;
+function noteGlyph({ num, den }) {
+  const turn = num / den * 2 * Math.PI, whole = num >= den;
+  const x = (13 + 11 * Math.sin(turn)).toFixed(2), y = (13 - 11 * Math.cos(turn)).toFixed(2);
+  return ['svg', { class: 'note-glyph', viewBox: '0 0 26 26', 'aria-hidden': 'true' },
+    ['circle', { cx: 13, cy: 13, r: 11, fill: whole ? '#f6a609' : '#fff', stroke: '#00000022' }],
+    !whole && ['path', { d: `M13,13 L13,2 A11,11 0 ${num / den > .5 ? 1 : 0},1 ${x},${y} Z`, fill: '#f6a609' }]];
 }
 
 // A running units total (in 24ths) shown as a reduced fraction: 0, 1/2, 3/4, … , 1 (whole).
@@ -187,48 +143,42 @@ function fractionLabel(units, whole) {
 
 // Beat Bar: choose note values that add up to exactly one whole bar (fraction addition).
 export function showStageBeat({ round, onBeat, onSubmit, onClose }) {
-  const action = { tiles: [] };
-  const el = panelShell('beat', t('stage.beat.prompt'), `
-    <div class="stage-bar"><div class="stage-bar-fill" id="stage-bar-fill" style="width:0%"></div></div>
-    <div class="business-price">${t('stage.beat.total')}: <span id="stage-beat-total">0</span> / ${t('stage.beat.whole')}</div>
-    <div class="stage-notes">
-      ${round.tiles.map((id) => `
-        <button class="tile pressable" data-note="${esc(id)}">
-          <div class="t-icon">${noteGlyph(NOTE_TILES[id].num, NOTE_TILES[id].den)}</div>
-          <div class="t-name">${NOTE_TILES[id].num}/${NOTE_TILES[id].den}</div>
-        </button>`).join('')}
-    </div>
-    <div class="menu-row"><button class="btn soft" id="stage-listen">${t('stage.listen')}</button><button class="btn soft" id="stage-clear">${t('stage.clear')}</button></div>
-  `);
-  const totalLabel = el.querySelector('#stage-beat-total');
-  const fill = el.querySelector('#stage-bar-fill');
-  const refresh = () => {
-    const units = action.tiles.reduce((sum, id) => sum + NOTE_TILES[id].units, 0);
-    totalLabel.textContent = fractionLabel(units, round.target);
-    fill.style.width = `${Math.min(100, Math.round((units / round.target) * 100))}%`;
+  let tiles = [], stop, timer;
+  const total = () => tiles.reduce((sum, id) => sum + NOTE_TILES[id].units, 0);
+  const sound = (i, playAll) => {
+    if (!root.isConnected || i >= tiles.length) return;
+    const { units } = NOTE_TILES[tiles[i]];
+    stop = onBeat?.(units, i);
+    if (playAll) timer = setTimeout(() => sound(i + 1, true), units * 100);
   };
-  let stop, timer;
-  function cancel() {
+  const root = song({
+    round, prompt: t('stage.beat.prompt'), onSubmit, onClose,
+    answer: () => ({ tiles: [...tiles] }),
+    controls: () => [
+      ['div', { class: 'stage-bar' }, ['div', {
+        class: 'stage-bar-fill', id: 'stage-bar-fill', style: `width:${Math.min(100, Math.round(total() / round.target * 100))}%`,
+      }]],
+      ['div', { class: 'business-price' }, `${t('stage.beat.total')}: `,
+        ['span', { id: 'stage-beat-total' }, fractionLabel(total(), round.target)], ` / ${t('stage.beat.whole')}`],
+      ['div', { class: 'stage-notes' }, round.tiles.map(id => ['button', {
+        class: 'tile pressable', 'data-note': id, on: { click: { action: 'note', with: id } },
+      }, ['div', { class: 't-icon' }, noteGlyph(NOTE_TILES[id])],
+        ['div', { class: 't-name' }, `${NOTE_TILES[id].num}/${NOTE_TILES[id].den}`]])],
+      ['div', { class: 'menu-row' }, listen(), clear()]],
+    actions: {
+      listen() { sound(0, true); },
+      clear() { tiles = []; },
+      note(id) {
+        if (total() >= round.target) return;
+        tiles.push(id);
+        sound(tiles.length - 1, false);
+      },
+    },
+  })();
+  // Every tap on this screen ends the note that still sounds, before it starts another.
+  root.addEventListener('click', () => {
     clearTimeout(timer);
     stop?.();
     stop = null;
-  }
-  function sound(i, playAll) {
-    if (!el.isConnected || i >= action.tiles.length) return;
-    const units = NOTE_TILES[action.tiles[i]].units;
-    stop = onBeat?.(units, i);
-    if (playAll) timer = setTimeout(() => sound(i + 1, true), units * 100);
-  }
-  el.addEventListener('click', cancel, true);
-  el.querySelector('#stage-listen').onclick = () => sound(0, true);
-  for (const btn of el.querySelectorAll('[data-note]')) {
-    btn.addEventListener('click', () => {
-      if (action.tiles.reduce((n, id) => n + NOTE_TILES[id].units, 0) >= round.target) return;
-      action.tiles.push(btn.dataset.note);
-      refresh();
-      sound(action.tiles.length - 1, false);
-    });
-  }
-  el.querySelector('#stage-clear').addEventListener('click', () => { action.tiles = []; refresh(); });
-  wireStagePanel(el, { round, action, submit: () => ({ tiles: [...action.tiles] }), onSubmit, onClose });
+  }, true);
 }

@@ -109,8 +109,8 @@ test('optional stretch work uses a rotating set of six bilingual problems, with 
 });
 
 test('parents can see independent secondary progress separately from the 1F and 1S results', () => {
-  const html = expeditionReport({ groveLand: { stars: 6, solo: 5 } });
-  assert(html.includes('5 / 6'));
-  assert(!html.includes('1S'));
-  assert.equal(expeditionReport({ groveLand: { stars: '6', solo: 5 } }), '');
+  const card = JSON.stringify(expeditionReport({ groveLand: { stars: 6, solo: 5 } }));
+  assert(card.includes('5 / 6'));
+  assert(!card.includes('1S'));
+  assert(!expeditionReport({ groveLand: { stars: '6', solo: 5 } }));
 });

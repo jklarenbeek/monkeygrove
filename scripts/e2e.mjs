@@ -29,7 +29,7 @@ async function waitForServer(timeoutMs = 40000) {
   throw new Error('dev server did not come up');
 }
 
-const server = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort'], {
+const server = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort', '--no-open'], {
   stdio: 'ignore',
 });
 process.on('exit', () => server.kill('SIGTERM'));

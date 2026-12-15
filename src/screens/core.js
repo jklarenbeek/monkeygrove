@@ -48,8 +48,8 @@ export function render(html, extraClass = '', music = null) {
   return el;
 }
 
-export function backBtn(onBack, label = null) {
-  return `<button class="round-btn screen-close" id="scr-back" aria-label="${esc(t('nav.back'))}">${label || '✖️'}</button>`;
+export function backBtn() {
+  return `<button class="round-btn screen-close" id="scr-back" aria-label="${esc(t('nav.back'))}">✖️</button>`;
 }
 
 export function flash(text) {

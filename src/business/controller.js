@@ -431,7 +431,6 @@ export class BusinessController {
         audio.sfx(result.ok ? 'coin' : 'boop');
         if (!result.ok) hud.toast(t(result.reason === 'full' ? 'business.stock_full' : 'business.not_enough'));
         persist();
-        this.openBusinessStock();
       },
       onClose: () => this.showBusinessOrderPanel(),
     });
@@ -446,7 +445,6 @@ export class BusinessController {
         audio.sfx(result.ok ? 'coin' : 'boop');
         if (!result.ok) hud.toast(t('business.not_enough'));
         persist();
-        this.openBusinessUpgrades();
       },
       onClose: () => this.showBusinessOrderPanel(),
     });

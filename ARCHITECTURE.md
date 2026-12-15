@@ -742,13 +742,17 @@ asserting GL geometry stays bounded (per-place objects freed; shared geometry ca
 ### Screens
 One full-screen panel is open at a time, inside `#screens`. There are two ways to draw one.
 - `render(html)` in `screens/core.js` writes an HTML string once. The title, the intro and
-  everything else in the first download use it. Escape names with `esc`.
-- `open(view, actions, options)` in `ui.js` draws nodes with the `@jarenjs/view` renderer:
+  everything else in the first download use it, and so do activities that draw their own
+  scene. Escape names with `esc`.
+- `open(view, actions, options)` in `ui.js` draws nodes with the `@jarenjs/view` renderer.
+  Settings, the wardrobe, pets, gems, story, memory, the stage, the shops, Mimi's check and
+  the family report use it:
   `['button', { id, on: { click: 'next' } }, label]`. After every action it draws the view
   again on the same elements, so the player keeps the focus and the scroll position. Keep
   state in local variables, and use the returned `draw` for a change that arrives later.
   Text is never read as markup, so a name needs no `esc`. Our own messages may contain
   `<b>`; `rich` turns that into elements. A list of strings must start with `null`.
+  Drawings that exist as SVG text, such as a pizza, go into `innerHTML`. Words never do.
 
 Opening either kind stops the previous one, so a late update cannot cover a newer screen.
 The renderer is about 37 KiB and stays out of the first download. `playAs` loads

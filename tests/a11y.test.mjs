@@ -201,7 +201,6 @@ test('icon-only controls carry accessible names for screen readers', () => {
   const hud = read('hud.js');
 
   assert.match(screens, /id="scr-back"[^>]*aria-label=/, 'the back/close button has an accessible name');
-  assert.match(screens, /id="business-close"[^>]*aria-label=/, 'the shop close button has an accessible name');
   assert.match(hud, /setAttribute\('aria-label'/, 'HUD round buttons get accessible names in initHud');
   assert.match(hud, /export function refreshLabels\(/, 'HUD labels can refresh after a live language change');
 

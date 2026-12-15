@@ -79,7 +79,8 @@ export async function showParentSelect(game, onBack = () => showTitle(game)) {
 }
 
 // Parent dashboard: mastery + curriculum coverage, and the controls that edit
-// birthday / pack / stage / strictness (each re-renders this screen).
+// birthday / pack / stage / strictness. Each changes the live profile, and the
+// screen draws it again.
 export async function showParents(game, profileId = null, onClose = () => showTitle(game), details = false) {
   const token = game.flowToken;
   const parents = await import('./screens/parents.js');
@@ -88,7 +89,7 @@ export async function showParents(game, profileId = null, onClose = () => showTi
     ? profiles().find((profile) => profile.id === profileId) || null
     : activeProfile();
   parents.showParents({
-    onReopen: () => showParents(game, profileId, onClose, details),
+    onReopen: (opened) => showParents(game, profileId, onClose, opened),
     details,
     report: p ? masteryReport(p.math, { now: Date.now() }) : null,
     profile: p,
@@ -102,28 +103,24 @@ export async function showParents(game, profileId = null, onClose = () => showTi
         p.post.mimi = previous;
         return false;
       }
-      showParents(game, p.id, onClose, true);
       return true;
     } : null,
     onCurriculumChange: (patch) => {
       if (!p) return;
       p.curriculum = applyParentPatch(p.curriculum, patch, { on: todayString() });
       persistNow();
-      showParents(game, p.id, onClose, true);
     },
     // Queues Mimi's offer for the child's next hub visit (docs/05 §3.1.4).
     onRequestCheckup: p ? () => {
       p.flags = p.flags || {};
       p.flags.checkupRequested = true;
       persistNow();
-      showParents(game, p.id, onClose, true);
     } : null,
     // Parent enable/disable of the Memory Grove (docs/06 §4.2) — can turn it on
     // before Mimi's groep-6 offer, or off entirely.
     onMemoryToggle: p ? (on) => {
       setMemoryEnabled(p, on);
       persistNow();
-      showParents(game, p.id, onClose, true);
     } : null,
     onClose,
   });

@@ -76,48 +76,25 @@ export function pizzaPrep({ mode, expected: e }) {
   if (mode === 'scale_recipe') return { prompt: say('scale', { n: e.factor }), hint: () => say('scaleTip', { n: e.factor }) };
 }
 
-export function bindPizza(el, board, action) {
-  const update = () => {
-    if (board.draw) el.querySelector('.pizza-board').innerHTML = board.draw(action);
-    for (const tile of el.querySelectorAll('.tile')) {
-      tile.setAttribute('aria-pressed', tile.classList.contains('equipped'));
-    }
-    const choices = el.querySelectorAll('.business-choice-grid');
-    el.querySelector('#business-prep-done').disabled = [...choices].some(group => !group.querySelector('.equipped'));
-  };
-  if (board.cut) {
-    const choices = [...el.querySelectorAll('[data-slices]')];
-    el.querySelector('.pizza-board').onclick = () => {
-      const current = choices.findIndex(b => Number(b.dataset.slices) === action.slices);
-      choices[(current + 1) % choices.length].click();
-    };
-  }
-  update();
-  el.addEventListener('click', e => {
-    if (!e.target.closest('.tile')) return;
-    el.querySelector('#business-feedback').hidden = true;
-    update();
-  });
-  const button = el.querySelector('.pizza-read');
-  const lang = settings().lang || 'en';
+// Reads an order aloud, only with a voice that is on this device and speaks the
+// player's language. Without one there is nothing to offer.
+export function reader() {
   const speech = window.speechSynthesis;
-  const voice = localSpeech(speech?.getVoices() || [], lang);
-  if (!voice) return;
-  button.hidden = false;
-  let speaking;
+  const voice = localSpeech(speech?.getVoices() || [], settings().lang || 'en');
+  if (!voice) return null;
+  let speaking = null;
   const stop = () => { if (speaking) speech.cancel(); };
-  button.onclick = () => {
-    stop();
-    const feedback = el.querySelector('#business-feedback');
-    const text = board.prompt + (feedback.hidden ? '' : ' ' + feedback.textContent);
-    const line = new SpeechSynthesisUtterance(text);
-    line.voice = voice;
-    line.lang = voice.lang;
-    line.rate = .88;
-    speaking = line;
-    line.onend = () => { if (speaking === line) speaking = null; };
-    speech.speak(line);
+  return {
+    stop,
+    read(text) {
+      stop();
+      const line = new SpeechSynthesisUtterance(text);
+      line.voice = voice;
+      line.lang = voice.lang;
+      line.rate = .88;
+      speaking = line;
+      line.onend = () => { if (speaking === line) speaking = null; };
+      speech.speak(line);
+    },
   };
-  el.querySelector('#scr-back').addEventListener('click', stop);
-  el.querySelector('#business-prep-done').addEventListener('click', stop);
 }

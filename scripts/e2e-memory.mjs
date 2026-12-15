@@ -22,7 +22,7 @@ if (!CHROME) {
 }
 mkdirSync(SHOTS, { recursive: true });
 
-const server = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(PORT), '--strictPort', '--no-open'], { stdio: 'ignore' });
 process.on('exit', () => server.kill('SIGTERM'));
 
 async function waitForServer(timeoutMs = 40000) {

@@ -27,20 +27,7 @@ function mockStorage() {
   };
 }
 
-test('task 7 wiring exists for curriculum coverage on the parent screen', () => {
-  assert.match(screensSource, /coverageForReport/);
-  assert.match(screensSource, /getPack/);
-  assert.match(screensSource, /listPacks/);
-  assert.match(screensSource, /curriculumCoverageHtml/);
-  assert.match(screensSource, /businessReport = null/);
-  assert.match(screensSource, /coverageForReport\(pack\.id, report, \{ business: businessReport, stage: stageReport \}\)/);
-});
-
-test('task 8 parent business reporting is wired and translated', () => {
-  assert.match(screensSource, /businessReport/);
-  assert.match(screensSource, /parentBusinessHtml/);
-  assert.match(screensSource, /parentBusinessHtml\(businessReport, profile\.curriculum\?\.packId\)/);
-  assert.match(appflowSource, /aggregateBusinessReport/);
+test('parent business reporting is wired and translated', () => {
   assert.match(appflowSource, /businessReport:\s*p\?\.business\s*\?\s*aggregateBusinessReport\(p\)\s*:\s*null/);
 
   for (const key of [
@@ -51,10 +38,8 @@ test('task 8 parent business reporting is wired and translated', () => {
     assert.ok(n >= 2, `${key} needs EN and NL entries (found ${n})`);
   }
 });
+
 test('parent entry asks which child to view before opening results', () => {
-  assert.match(screensSource, /showParentProfileSelect/);
-  assert.match(screensSource, /parents\.choose_child/);
-  assert.match(screensSource, /data-parent-profile/);
   assert.match(appflowSource, /showParentSelect\(/);
   assert.match(appflowSource, /onParents:\s*\(\) => showParentSelect\(game/);
   assert.match(appflowSource, /showParents\(game, profileId = null, onClose/);
@@ -86,12 +71,7 @@ test('task 7 i18n keys exist in english and dutch', () => {
   }
 });
 
-test('parent curriculum controls expose stage and strictness change wiring', () => {
-  assert.match(screensSource, /data-pack/);
-  assert.match(screensSource, /data-birth-date/);
-  assert.match(screensSource, /data-stage/);
-  assert.match(screensSource, /data-strictness/);
-  assert.match(screensSource, /onCurriculumChange/);
+test('a stage set by a parent is kept apart from an automatic one', () => {
   assert.match(appflowSource, /applyParentPatch\(p\.curriculum, patch/);
   assert.match(placementSource, /rest\.stageSource\s*=\s*patch\.confirmedStage === auto\s*\?\s*'auto'\s*:\s*'parent'/);
 });
@@ -125,190 +105,4 @@ test('a new explorer goes straight to the ferry with no guessed age or setup que
     vi.unstubAllGlobals();
   }
   assert.match(appflowSource, /game\.switchTo\('ferry'\)/);
-});
-
-test('showParents renders translated curriculum coverage without exposing internal ids', async () => {
-  const originalDocument = globalThis.document;
-  const originalWindow = globalThis.window;
-  const originalNavigator = globalThis.navigator;
-  const originalLocalStorage = globalThis.localStorage;
-
-  let currentHtml = '';
-  let currentScreen = null;
-  const makeScreen = () => {
-    const buttons = new Map();
-    return {
-      querySelector(selector) {
-        if (selector.startsWith('#')) {
-          const id = selector.slice(1);
-          if (!buttons.has(id)) buttons.set(id, { addEventListener() {} });
-          return buttons.get(id);
-        }
-        return null;
-      },
-      querySelectorAll() {
-        return [];
-      },
-    };
-  };
-
-  const host = {
-    get firstElementChild() {
-      return currentScreen;
-    },
-    set innerHTML(html) {
-      currentHtml = html;
-      currentScreen = makeScreen();
-    },
-  };
-
-  globalThis.document = {
-    getElementById(id) {
-      if (id === 'screens') return host;
-      return null;
-    },
-  };
-  globalThis.window = {
-    addEventListener() {},
-    removeEventListener() {},
-    navigator: { getGamepads: () => [] },
-  };
-  Object.defineProperty(globalThis, 'navigator', {
-    value: { language: 'en-US' },
-    configurable: true,
-  });
-  globalThis.localStorage = mockStorage();
-
-  try {
-    const {
-      showBusinessOrder,
-      showBusinessPayment,
-      showBusinessPrep,
-    } = await import('../src/screens/business.js');
-    const { showParents } = await import('../src/screens/parents.js');
-    const { setLang } = await import('../src/i18n.js');
-
-    const profile = {
-      name: 'Ari',
-      curriculum: {
-        packId: 'NL_PO',
-        birthDate: '2018-06-15',
-        ageAtStart: 8,
-        ageCapturedOn: '2026-06-15',
-        estimatedStage: 'grade_5',
-        confirmedStage: 'grade_5',
-      },
-    };
-    const report = {
-      worlds: {
-        tide: {
-          skills: [
-            { id: 'add_20', nameKey: 'skill.add_20', mastered: true, n: 12, acc10: 1 },
-            { id: 'sub_20', nameKey: 'skill.sub_20', mastered: true, n: 11, acc10: 0.9 },
-          ],
-        },
-        garden: {
-          skills: [
-            { id: 'tables_a', nameKey: 'skill.tables_a', mastered: false, n: 3, acc10: 0.5 },
-          ],
-        },
-        stump: { skills: [] },
-        vines: { skills: [] },
-      },
-    };
-
-    setLang('en');
-    showParents({ report, profile, onClose() {} });
-    assert.match(currentHtml, /Curriculum/);
-    assert.match(currentHtml, /Country: Netherlands/);
-    assert.match(currentHtml, /Learning path: Dutch primary math \(NL_PO\)/);
-    assert.match(currentHtml, /Birthday: 2018-06-15/);
-    assert.match(currentHtml, /Stage: Grade 5/);
-    assert.match(currentHtml, /Operations/);
-    assert.match(currentHtml, /Add and subtract to 20 · covered/);
-    assert.match(currentHtml, /Tables of 2, 5, and 10 · started/);
-    assert.ok(!currentHtml.includes('nl_po.grade3.add_sub_to_20'));
-    assert.ok(!currentHtml.includes('curriculum.domain.operations'));
-    assert.ok(!currentHtml.includes('grade_5'));
-
-    showParents({
-      report,
-      profile,
-      businessReport: {
-        ordersServed: 3,
-        profitCents: 450,
-        modes: {
-          money_make_amounts: { coverage: 'covered' },
-          recipe_measure_whole: { coverage: 'partial' },
-        },
-      },
-      onClose() {},
-    });
-    assert.match(currentHtml, /Bakery\/pizzeria practice/);
-    assert.match(currentHtml, /3 orders served/);
-    assert.match(currentHtml, /Profit: €4\.50/);
-    assert.match(currentHtml, /Money amounts to 100 · covered/);
-    assert.match(currentHtml, /Measurement units · started/);
-    assert.ok(!currentHtml.includes('money_make_amounts'));
-    assert.ok(!currentHtml.includes('recipe_measure_whole'));
-
-    showParents({
-      report,
-      profile,
-      businessReport: { ordersServed: 0, profitCents: 0 },
-      onClose() {},
-    });
-    assert.match(currentHtml, /Bakery\/pizzeria practice/);
-    assert.ok(!currentHtml.includes('undefined'));
-
-    const task = {
-      id: 'pay',
-      kind: 'payment',
-      mode: 'money_make_amounts',
-      objectiveId: 'nl_po.grade4.money_to_100',
-      expected: { amountCents: 450, paidCents: 500, changeCents: 50 },
-    };
-    showBusinessOrder({
-      order: { recipeId: 'margherita', priceCents: 450, tasks: [task] },
-      customerName: 'Sam',
-      activeTask: task,
-      onCloseDay() {},
-    });
-    assert.ok(!currentHtml.includes('money_make_amounts'));
-    assert.ok(!currentHtml.includes('grade_4'));
-
-    showBusinessPrep({
-      task: { ...task, kind: 'prep', mode: 'recipe_measure_whole', objectiveId: 'nl_po.grade5.measurement_units_intro' },
-      onSubmit() {},
-      onClose() {},
-    });
-    assert.ok(!currentHtml.includes('recipe_measure_whole'));
-    assert.ok(!currentHtml.includes('grade_5'));
-
-    showBusinessPayment({ task, onSubmit() {}, onClose() {} });
-    assert.ok(!currentHtml.includes('money_make_amounts'));
-    assert.ok(!currentHtml.includes('grade_4'));
-
-    setLang('nl');
-    showParents({ report, profile, onClose() {} });
-    assert.match(currentHtml, /Leerlijn/);
-    assert.match(currentHtml, /Land: Nederland/);
-    assert.match(currentHtml, /Leerpad: Nederlands basisschoolrekenen \(NL_PO\)/);
-    assert.match(currentHtml, /Verjaardag: 2018-06-15/);
-    assert.match(currentHtml, /Groep: Groep 5/);
-    assert.match(currentHtml, /Bewerkingen/);
-    assert.match(currentHtml, /Plussommen en minsommen tot 20 · beheerst/);
-    assert.match(currentHtml, /Tafels van 2, 5 en 10 · gestart/);
-  } finally {
-    globalThis.document = originalDocument;
-    globalThis.window = originalWindow;
-    globalThis.localStorage = originalLocalStorage;
-    if (originalNavigator === undefined) delete globalThis.navigator;
-    else {
-      Object.defineProperty(globalThis, 'navigator', {
-        value: originalNavigator,
-        configurable: true,
-      });
-    }
-  }
 });

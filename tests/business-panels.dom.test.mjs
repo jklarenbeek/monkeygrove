@@ -6,7 +6,7 @@ import { test, beforeEach } from 'vitest';
 import assert from 'node:assert/strict';
 import { setLang } from '../src/i18n.js';
 import {
-  showBusinessOrder, showBusinessPrep, showBusinessPayment,
+  showBusinessOrder, showBusinessPrep, showBusinessPayment, showBusinessStock, showBusinessUpgrades,
 } from '../src/screens/business.js';
 import { showBusinessDaySummary } from '../src/screens/business-summary.js';
 
@@ -132,4 +132,96 @@ test('day-summary review: tapping an answer grades it and locks the question', (
   card.querySelector('[data-review-value="flatbread"]').click();
   assert.equal(graded, 'flatbread', 'the chosen value is graded');
   assert.ok(qa('[data-review-value]').every((b) => b.disabled), 'all choices lock after one tap');
+});
+
+test('the order card offers only the next step, leaves the shop in view and closes to the island', () => {
+  const tasks = [{ kind: 'prep', mode: 'repeated_addition_orders' }, { kind: 'payment', mode: 'money_make_amounts' }];
+  const steps = ['restock', 'prep', 'bake', 'pay', 'serve'];
+  const open = () => steps.filter(id => !q('#business-' + id).hidden && !q('#business-' + id).disabled);
+  const log = [];
+  const on = name => () => log.push(name);
+  const show = extra => showBusinessOrder({
+    order: { recipeId: 'flatbread', quantity: 2, priceCents: 375, tasks }, customerName: 'A & <b>', activeTask: tasks[0],
+    onPrep: task => log.push(task.mode), onPay: task => log.push(task.mode), onServe: on('serve'), onExit: on('exit'),
+    onRefill: on('refill'), onStock: on('stock'), onWalk: on('walk'), onBake: on('bake'), ...extra,
+  });
+  show({ refill: 50 });
+  assert.ok(q('.screen').classList.contains('business-screen'), 'the 3D shop stays visible behind the card');
+  assert.equal(q('.chip').textContent, 'A & <b>');
+  assert.equal(q('#business-close').getAttribute('aria-label'), 'Close', 'an icon has a name');
+  assert.equal(q('h3').textContent, '2 × Flatbread · €3.75');
+  assert.deepEqual(open(), ['restock']);
+  q('#business-restock').click();
+  show({});
+  assert.deepEqual(open(), ['prep']);
+  q('#business-prep').click();
+  show({ activeTask: tasks[1] });
+  assert.deepEqual(open(), ['bake']);
+  q('#business-bake').click();
+  show({ activeTask: tasks[1], bakeStatus: 'baking' });
+  assert.deepEqual(open(), ['pay']);
+  q('#business-pay').click();
+  show({ activeTask: { kind: 'done' }, bakeStatus: 'baking' });
+  assert.deepEqual(open(), []);
+  show({ activeTask: { kind: 'done' }, bakeStatus: 'cooled' });
+  assert.deepEqual(open(), ['serve']);
+  for (const id of ['serve', 'stock', 'walk', 'close']) q('#business-' + id).click();
+  assert.deepEqual(log, ['refill', 'repeated_addition_orders', 'bake', 'money_make_amounts', 'serve', 'stock', 'walk', 'exit']);
+});
+
+test('every task has its own choices and its own hint, and one tap picks one tile per group', () => {
+  const modes = [
+    [showBusinessPrep, 'recipe_measure_whole', { ingredient: 'milk', amount: 4, unit: 'cups' }, ['[data-ingredient="milk"]', '[data-amount="4"]'], { ingredient: 'milk', amount: 4, unit: 'cups' }],
+    [showBusinessPrep, 'fraction_of_quantity_recipe', { numerator: 3, denominator: 4, of: 8 }, ['[data-amount="6"]'], { amount: 6 }],
+    [showBusinessPrep, 'scale_recipe', { base: { flour: 2, milk: 1 }, factor: 3 }, ['[data-scale-ingredient="flour"][data-scale-amount="6"]', '[data-scale-ingredient="milk"][data-scale-amount="3"]'], { ingredients: { flour: 6, milk: 3 } }],
+    [showBusinessPayment, 'percentage_discount', { percent: 10, originalCents: 500, finalCents: 450 }, ['[data-final="450"]'], { finalCents: 450 }],
+  ];
+  const hints = new Set();
+  for (const [show, mode, expected, choices, answer] of modes) {
+    let submitted = null;
+    show({ task: { id: 'x', mode, expected }, onClose() {}, onSubmit: (a) => { submitted = a; return { correct: true }; } });
+    for (const choice of choices) {
+      const other = [...q(choice).parentElement.children].find(b => b !== q(choice));
+      other.click();
+      assert.ok(other.classList.contains('equipped'));
+      q(choice).click();
+      assert.ok(q(choice).classList.contains('equipped') && !other.classList.contains('equipped'));
+    }
+    assert.equal(qa('.equipped').length, choices.length);
+    q('#business-hint').click();
+    hints.add(q('#business-feedback').textContent);
+    q(show === showBusinessPrep ? '#business-prep-done' : '#business-payment-done').click();
+    assert.deepEqual(submitted, answer, mode);
+  }
+  assert.equal(hints.size, modes.length);
+});
+
+test('coins can be put back', () => {
+  let submitted = null;
+  showBusinessPayment({ task: { mode: 'money_make_amounts', expected: { amountCents: 50 } }, onClose() {}, onSubmit: (a) => { submitted = a; } });
+  q('[data-money="200"]').click();
+  q('#pay-reset').click();
+  assert.equal(q('#pay-total').textContent, '€0.00');
+  q('[data-money="50"]').click();
+  q('#business-payment-done').click();
+  assert.deepEqual(submitted, { amountCents: 50 });
+});
+
+test('stock and upgrades count on while the same buttons stay under the thumb', () => {
+  const business = { id: 'bakery', shopCoins: 900, stockLimit: 5, stock: { flour: 1 }, upgrades: [] };
+  showBusinessStock({ business, onClose() {}, onRestock: (id) => { business.stock[id] = (business.stock[id] || 0) + 1; business.shopCoins -= 50; } });
+  const buy = q('[data-restock="flour"]'), row = buy.closest('.skill-row');
+  buy.focus();
+  buy.click();
+  buy.click();
+  assert.equal(row.querySelector('.curriculum-count').textContent, '3/5');
+  assert.equal(q('.chip').textContent.slice(-5), '€8.00');
+  assert.equal(q('[data-restock="flour"]'), buy);
+  assert.equal(document.activeElement, buy);
+
+  showBusinessUpgrades({ business, onClose() {}, onBuy: (id) => { business.upgrades.push(id); } });
+  const all = qa('[data-upgrade]'), [first, second] = all;
+  first.click();
+  assert.equal(qa('[data-upgrade]').length, all.length - 1);
+  assert.equal(qa('[data-upgrade]')[0], second);
 });

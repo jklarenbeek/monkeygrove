@@ -60,7 +60,8 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
       const target = page.locator(sel);
       await target.waitFor();
       await page.locator('#scene-transition').waitFor({ state: 'hidden' });
-      await target.evaluate(el => { if (el.closest('.at-paper,.dr-cards')) el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); });
+      // A screen stays where the last change was made, so scroll up to close it.
+      await target.evaluate(el => { if (el.matches('#scr-back') || el.closest('.at-paper,.dr-cards')) el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); });
       const box = await target.boundingBox();
       assert.ok(box && box.width > 0 && box.height > 0, sel);
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

@@ -312,14 +312,6 @@ test('business close-day flow does not discard active unfinished orders', () => 
   assert.match(endDay, /business\.activeOrder[\s\S]*return/, 'endBusinessDay defensively refuses live active orders');
 });
 
-test('business order close button is separate from guarded close-day flow', () => {
-  const source = screensSource();
-  const orderScreen = source.slice(source.indexOf('export function showBusinessOrder'), source.indexOf('function choiceValues'));
-
-  assert.match(orderScreen, /onExit/, 'showBusinessOrder accepts an exit callback');
-  assert.match(orderScreen, /#business-close'\)\.addEventListener\('click', onExit\)/, 'x uses the exit callback');
-});
-
 test('future business screen entry points are declared', () => {
   const source = screensSource();
 
@@ -334,12 +326,6 @@ test('interactive business prep and payment panels collect explicit player choic
 
   for (const name of INTERACTIVE_BUSINESS_SCREEN_NAMES) {
     assert.ok(screens.includes(name), `src/screens.js includes ${name}`);
-  }
-  for (const attr of ['data-slices', 'data-topping', 'data-total', 'data-ingredient', 'data-amount', 'data-scale-ingredient']) {
-    assert.ok(screens.includes(attr), `prep panel exposes ${attr} controls`);
-  }
-  for (const attr of ['data-money', 'data-change', 'data-final']) {
-    assert.ok(screens.includes(attr), `payment panel exposes ${attr} controls`);
   }
   assert.ok(!main.includes('correctBusinessAction(task)'), 'main no longer submits generated correct actions');
   assert.ok(!main.includes('correctBusinessAction('), 'main removes the correctBusinessAction helper entirely');
@@ -425,13 +411,9 @@ test('each review mode has its own day-summary view and a localized prompt in bo
 });
 
 test('prep and payment panels offer a hint and keep the child on the panel to retry', () => {
-  const screens = screensSource();
   const i18n = i18nSource();
   const main = mainSource();
 
-  assert.ok(screens.includes('id="business-hint"'), 'panels include a hint button');
-  assert.ok(screens.includes('business-feedback'), 'panels include a feedback/hint area');
-  assert.ok(screens.includes("'business.hint.' + task.mode"), 'hints are mode-specific');
   // A wrong answer is reported back (panel stays); only a correct answer advances.
   assert.match(main, /return \{ correct: true \}/, 'a correct answer advances the flow');
   assert.match(main, /return \{ correct: false \}/, 'a wrong answer is reported so the panel can stay open');
@@ -499,15 +481,6 @@ test('the "serve it golden" freshness reward gradient is wired, gentle, and loca
   }
 });
 
-test('business order panel gates prep and payment callbacks by task kind', () => {
-  const source = screensSource();
-
-  assert.match(source, /task\.kind\s*===\s*['"]prep['"]/, 'prep action checks for prep tasks');
-  assert.match(source, /task\.kind\s*===\s*['"]payment['"]/, 'pay action checks for payment tasks');
-  assert.match(source, /business-prep[\s\S]*disabled/, 'prep button can be disabled when task kind does not match');
-  assert.match(source, /business-pay[\s\S]*disabled/, 'pay button can be disabled when task kind does not match');
-});
-
 test('business order panel titles the active mini game by recipe kind', () => {
   const source = screensSource();
   const orderScreen = source.slice(source.indexOf('export function showBusinessOrder'), source.indexOf('function choiceValues'));
@@ -518,13 +491,7 @@ test('business order panel titles the active mini game by recipe kind', () => {
 });
 
 test('business order screen keeps the voxel shop visible behind the panel', () => {
-  const screens = screensSource();
-  const styles = styleSource();
-  const orderScreen = screens.slice(screens.indexOf('export function showBusinessOrder'), screens.indexOf('function choiceValues'));
-
-  assert.match(screens, /function render\s*\(\s*html\s*,\s*extraClass\s*=\s*['"]['"],\s*music\s*=\s*null\s*\)/, 'screen renderer supports contextual classes');
-  assert.match(orderScreen, /render\([\s\S]*['"]business-screen['"]\)/, 'business order panel uses the business overlay class');
-  assert.match(styles, /\.screen\.business-screen[\s\S]*backdrop-filter:\s*none/, 'business overlay does not blur the 3D shop');
+  assert.match(styleSource(), /\.screen\.business-screen[\s\S]*backdrop-filter:\s*none/, 'business overlay does not blur the 3D shop');
 });
 
 test('future business i18n keys exist in both English and Dutch dictionaries', () => {

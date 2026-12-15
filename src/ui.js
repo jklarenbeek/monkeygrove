@@ -12,22 +12,21 @@ import { t } from './i18n.js';
 export function open(view, actions, { className = '', music = null } = {}) {
   const box = document.getElementById('screens');
   const props = { class: className ? 'screen ' + className : 'screen', tabindex: -1 };
-  let live = true;
   const paint = createDomRenderer(box, {
     onEvent(binding, event) {
       const { action = binding, with: value } = binding;
       actions[action](value, event);
       draw();
       // Larger text can push the control out from under the player's thumb.
-      if (live) event.currentTarget.scrollIntoView?.({ block: 'nearest' });
+      if (root.isConnected) event.currentTarget.scrollIntoView?.({ block: 'nearest' });
     },
   });
-  own(music, () => { live = false; paint.destroy(); });
+  own(music, () => paint.destroy());
   paint(['div', props, ...view()]);
   const root = box.firstElementChild;
   root.focus({ preventScroll: true });
   const draw = () => {
-    if (live) paint(['div', props, ...view()]);
+    if (root.isConnected) paint(['div', props, ...view()]);
     return root;
   };
   return draw;
@@ -43,5 +42,19 @@ export const heading = text => ['h2', {}, text];
 export const button = (id, kind, action, label, more) =>
   ['button', { class: 'btn ' + kind, id, ...more, on: { click: action } }, label];
 
-export const closeButton = () =>
-  ['button', { class: 'round-btn screen-close', id: 'scr-back', 'aria-label': t('nav.back'), on: { click: 'close' } }, '✖️'];
+export const closeButton = (label = '✖️') =>
+  ['button', { class: 'round-btn screen-close', id: 'scr-back', 'aria-label': t('nav.back'), on: { click: 'close' } }, label];
+
+// The number pad under a question. Every key does the action `key`: a digit, 'del' or 'ok'.
+export const numpad = (id, typed, disabled = false) => {
+  const key = (value, label = value, extra = '') => ['button', {
+    class: 'btn soft numpad-key ' + extra, 'data-np': value, 'aria-label': label, disabled, on: { click: { action: 'key', with: value } },
+  }, label];
+  return [
+    ['div', { class: 'numpad-display', id, 'aria-live': 'polite' }, typed || '\u00a0'],
+    ['div', { class: 'checkup-numpad' }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(n)), key('del', '⌫'), key(0), key('ok', t('ui.ok'), 'green')],
+  ];
+};
+
+// What is typed after a digit or 'del'. No more than `most` digits fit.
+export const press = (typed, key, most) => key === 'del' ? typed.slice(0, -1) : typed.length < most ? typed + key : typed;

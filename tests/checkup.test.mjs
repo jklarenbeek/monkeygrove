@@ -4,7 +4,7 @@
 // engine's confirm-target probes, and the screen/flow wiring.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import {
   createCheckup, checkupNext, checkupRecord, checkupAbort, checkupResult,
   bandProbePoints, fluentMsFor, CHECKUP_MAX_ITEMS,
@@ -339,11 +339,6 @@ test('recordCalibration moves a fresh skill several times faster than practice',
 
 // ---------- wiring (structural, like the old warm-up suite) ----------
 
-const screens = [
-  readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8'),
-  ...readdirSync(new URL('../src/screens/', import.meta.url)).filter((f) => f.endsWith('.js'))
-    .map((f) => readFileSync(new URL(`../src/screens/${f}`, import.meta.url), 'utf8')),
-].join('\n');
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 // The check session flow moved out of main.js into checkupflow.js; the
 // onboarding branch that invokes it lives in appflow.js (player select).
@@ -354,11 +349,7 @@ const i18n = ['en', 'nl']
   .map((l) => readFileSync(new URL(`../src/i18n/${l}.js`, import.meta.url), 'utf8'))
   .join('\n');
 
-test('checkup wiring exists across screens, main, and hub', () => {
-  assert.match(screens, /export function showCheckup/);
-  assert.match(screens, /id="checkup-skip"/);  // e2e + baseline skip anchor
-  assert.match(screens, /data-groep/);
-  assert.match(screens, /data-request-checkup/);
+test('checkup wiring exists across main, the flow and the hub', () => {
   assert.match(checkupflow, /export function needsCheckup\(profile\)/);
   assert.doesNotMatch(appflow, /startCheckupThenHub|needsCheckup/);
   assert.match(main, /startCheckupFromHub\(\)/);

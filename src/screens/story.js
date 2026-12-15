@@ -2,7 +2,8 @@
 // When a world is mastered (or a remembered shore draws itself), the founding
 // hexagram gains a line and the island steps toward balance. Calm and additive —
 // no timers, no fail state (DESIGN.md): a quiet card the child taps through.
-import { render, backBtn, PET_EMOJI } from './core.js';
+import { open, heading, button, closeButton, rich } from '../ui.js';
+import { PET_EMOJI } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { islandBloom } from '../story/engine.js';
@@ -15,7 +16,7 @@ import { reducedMotion } from '../a11y.js';
 // Phase 6: a returning friend arrives as its REAL voxel self (an isometric render of
 // the exact 3D model), not an emoji stand-in — and, unless reduced-motion is on, it
 // walks home from the side. A gentle CSS entrance, no timers, no WebGL canvas.
-const FRIEND_STYLE = `<style>
+const FRIEND_STYLE = `
   @keyframes story-friend-walk {
     0% { transform: translateX(-64px) scale(.88); opacity: 0; }
     62% { transform: translateX(5px) scale(1.05); opacity: 1; }
@@ -24,33 +25,27 @@ const FRIEND_STYLE = `<style>
   #story-face { min-height: 84px; margin-top: 10px; }
   .story-friend { display: flex; justify-content: center; align-items: flex-end; height: 84px; }
   .story-friend svg { height: 80px; width: auto; filter: drop-shadow(0 4px 3px rgba(0,0,0,.18)); }
-  .story-friend-walk { animation: story-friend-walk .7s cubic-bezier(.22,1,.36,1) both; }
-</style>`;
+  .story-friend-walk { animation: story-friend-walk .7s cubic-bezier(.22,1,.36,1) both; }`;
 
 // The face for a ceremony beat: a real returning friend (voxel render, walking home)
-// when one comes with the line, otherwise the beat's emoji.
-function faceHtml(ev) {
-  if (ev.kind === 'earned' && ev.friend) {
-    const creature = getCreature(ev.friend);
-    const svg = creature?.full ? voxelSvg(creature.full) : '';
-    if (svg) return `<div class="story-friend ${reducedMotion() ? '' : 'story-friend-walk'}">${svg}</div>`;
-  }
-  return `<span style="font-size:56px">${eventFace(ev)}</span>`;
+// when one comes with the line, otherwise the beat's emoji. Each step has its own
+// key, so the next friend walks in and a redraw of the same step leaves it standing.
+function face(ev, step) {
+  const model = ev.kind === 'earned' && ev.friend && getCreature(ev.friend)?.full;
+  const art = model && voxelSvg(model);
+  return art ? ['div', { key: step, class: reducedMotion() ? 'story-friend' : 'story-friend story-friend-walk', innerHTML: art }]
+    : ['span', { style: 'font-size:56px' }, eventFace(ev)];
 }
 
-function balanceHtml(story) {
-  const bloom = islandBloom(story);
-  let pips = '';
-  for (let i = 0; i < 6; i++) {
-    const on = i < bloom.linesDrawn;
-    pips += `<span style="display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 3px;background:${on ? '#7ccf7c' : 'rgba(255,255,255,.18)'}"></span>`;
-  }
-  return `
-    <div style="margin-top:14px;opacity:.9">
-      <div style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.7">${t('story.balance.label')}</div>
-      <div style="margin:6px 0">${pips}</div>
-      <div style="font-weight:700">${t('story.balance.value', { n: bloom.linesDrawn })}</div>
-    </div>`;
+const LABEL = 'font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.7';
+
+function balance({ linesDrawn }) {
+  return ['div', { style: 'margin-top:14px;opacity:.9' },
+    ['div', { style: LABEL }, t('story.balance.label')],
+    ['div', { style: 'margin:6px 0' }, [0, 1, 2, 3, 4, 5].map(i => ['span', {
+      style: `display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 3px;background:${i < linesDrawn ? '#7ccf7c' : 'rgba(255,255,255,.18)'}`,
+    }])],
+    ['div', { style: 'font-weight:700' }, t('story.balance.value', { n: linesDrawn })]];
 }
 
 function eventText(ev) {
@@ -71,48 +66,39 @@ function highlightFor(ev) {
   return ev.lineIndex != null ? [ev.lineIndex] : [];
 }
 
+const NO_LINES = { lines: [false, false, false, false, false, false] };
+
+// One quiet card with the hexagram, a face, the words and a button to go on.
+const page = (hexagram, faceProps, face, text, more, next) => [
+  ['div', { style: 'flex:1' }],
+  ['div', { class: 'card', style: 'text-align:center;max-width:420px;margin:0 auto' },
+    ['div', { id: 'story-hex', innerHTML: hexagram }],
+    ['div', { id: 'story-face', ...faceProps }, face],
+    ['div', { id: 'story-text', style: 'font-size:19px;font-weight:700;line-height:1.45;min-height:58px' }, rich(text)],
+    more],
+  button('story-next', 'green', 'next', next),
+  ['div', { style: 'flex:2' }],
+];
+
 // Play a sequence of line-draw ceremony events (from story/chapters lineCeremonies),
 // then onDone. `ctx.story` is the already-updated story state (lines latched).
 export function showLineCeremony(events, ctx, onDone) {
   const list = Array.isArray(events) ? events.filter(Boolean) : [];
   if (!list.length) { onDone?.(); return; }
-  const story = ctx?.story || { lines: [false, false, false, false, false, false] };
-  let step = 0;
-
-  const el = render(`
-    ${FRIEND_STYLE}
-    <div style="flex:1"></div>
-    <div class="card" style="text-align:center;max-width:420px;margin:0 auto">
-      <div id="story-hex">${storyHexagram(story, highlightFor(list[0]))}</div>
-      <div id="story-face">${faceHtml(list[0])}</div>
-      <div id="story-text" style="font-size:19px;font-weight:700;line-height:1.45;min-height:58px">${eventText(list[0])}</div>
-      <div id="story-balance">${balanceHtml(story)}</div>
-    </div>
-    <button class="btn green" id="story-next">${t('ui.ok')} →</button>
-    <div style="flex:2"></div>
-  `);
-
+  const story = ctx?.story || NO_LINES;
   const bloom = islandBloom(story);
-  const lastLabel = bloom.complete ? `☯️ ${t('ui.ok')}` : t('ui.ok') + ' →';
-
-  const renderStep = () => {
-    const ev = list[step];
-    el.querySelector('#story-hex').innerHTML = storyHexagram(story, highlightFor(ev));
-    el.querySelector('#story-face').innerHTML = faceHtml(ev); // re-render replays the walk-in
-    el.querySelector('#story-text').innerHTML = eventText(ev);
-    const isLast = step === list.length - 1;
-    el.querySelector('#story-next').innerHTML = isLast ? lastLabel : t('ui.ok') + ' →';
-  };
-
-  el.querySelector('#story-next').addEventListener('click', () => {
-    audio.sfx('correct');
-    step++;
-    if (step >= list.length) {
-      if (bloom.complete) el.querySelector('#story-text').innerHTML = t('story.complete');
-      onDone?.();
-      return;
-    }
-    renderStep();
+  let step = 0;
+  open(() => {
+    const at = Math.min(step, list.length - 1), ev = list[at];
+    return [['style', {}, FRIEND_STYLE], page(storyHexagram(story, highlightFor(ev)), {}, face(ev, at),
+      step > at && bloom.complete ? t('story.complete') : eventText(ev),
+      ['div', { id: 'story-balance' }, balance(bloom)],
+      at && at === list.length - 1 && bloom.complete ? `☯️ ${t('ui.ok')}` : t('ui.ok') + ' →')];
+  }, {
+    next() {
+      audio.sfx('correct');
+      if (++step >= list.length) onDone?.();
+    },
   });
 }
 
@@ -123,28 +109,17 @@ export function showLineCeremony(events, ctx, onDone) {
 export function showStoryBeat(beatKey, ctx, onDone) {
   const beat = NARRATIVE_BEATS[beatKey];
   if (!beat) { onDone?.(); return; }
-  const story = ctx?.story || { lines: [false, false, false, false, false, false] };
-  const pages = beat.pages;
-  const faces = beat.faces || [];
+  const { pages, faces = [], lineIndex, shadow } = beat;
+  const hexagram = storyHexagram(ctx?.story || NO_LINES, lineIndex != null ? [lineIndex] : [], { shadow: !!shadow });
   let step = 0;
-
-  const el = render(`
-    <div style="flex:1"></div>
-    <div class="card" style="text-align:center;max-width:420px;margin:0 auto">
-      <div id="story-hex">${storyHexagram(story, beat.lineIndex != null ? [beat.lineIndex] : [], { shadow: !!beat.shadow })}</div>
-      <div id="story-face" style="font-size:56px;margin-top:10px">${faces[0] || '✨'}</div>
-      <div id="story-text" style="font-size:19px;font-weight:700;line-height:1.45;min-height:58px">${t(pages[0])}</div>
-    </div>
-    <button class="btn green" id="story-next">${t('ui.ok')} →</button>
-    <div style="flex:2"></div>
-  `);
-
-  el.querySelector('#story-next').addEventListener('click', () => {
-    audio.sfx('click');
-    step++;
-    if (step >= pages.length) { onDone?.(); return; }
-    el.querySelector('#story-face').textContent = faces[step] || '✨';
-    el.querySelector('#story-text').innerHTML = t(pages[step]);
+  open(() => {
+    const at = Math.min(step, pages.length - 1);
+    return page(hexagram, { style: 'font-size:56px;margin-top:10px' }, faces[at] || '✨', t(pages[at]), null, t('ui.ok') + ' →');
+  }, {
+    next() {
+      audio.sfx('click');
+      if (++step >= pages.length) onDone?.();
+    },
   });
 }
 
@@ -156,28 +131,22 @@ export function showAltar({ story, onClose }) {
   const bloom = islandBloom(story);
   const balancePct = Math.round(bloom.balance * 100); // 0..50 in this game's model
   const inBalance = bloom.complete || bloom.balance === 0.5;
-
-  const el = render(`
-    ${backBtn()}
-    <h2>☯️ ${t('altar.title')}</h2>
-    <div class="tagline" style="margin-bottom:10px">${t('altar.sub')}</div>
-    <div class="card" style="text-align:center">
-      ${storyHexagram(story)}
-      <div style="margin-top:16px">
-        <div style="font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.7">${t('altar.balance')}</div>
-        <div style="position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.12);margin:8px 0">
-          <div style="position:absolute;left:calc(50% - 14px);top:-3px;width:28px;height:24px;border-radius:8px;background:rgba(124,207,124,.25)"></div>
-          <div style="position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;background:rgba(124,207,124,.8)"></div>
-          <div style="position:absolute;left:calc(${balancePct}% - 7px);top:-4px;width:14px;height:26px;border-radius:7px;background:#f4c95d;transition:left .5s ease"></div>
-        </div>
-        <div style="font-weight:800;min-height:22px">${inBalance ? t('altar.in_balance') : ''}</div>
-      </div>
-      ${balanceHtml(story)}
-      <div style="margin-top:14px;font-size:14px;line-height:1.4;color:var(--ink-soft)">
-        ${bloom.complete ? t('altar.complete') : t('altar.goal')}
-      </div>
-      <div style="margin-top:10px;font-size:13px;line-height:1.4;opacity:.75">${t('altar.tip')}</div>
-    </div>
-  `);
-  el.querySelector('#scr-back').addEventListener('click', onClose);
+  const mark = style => ['div', { style: 'position:absolute;' + style }];
+  open(() => [
+    closeButton(),
+    heading(`☯️ ${t('altar.title')}`),
+    ['div', { class: 'tagline', style: 'margin-bottom:10px' }, t('altar.sub')],
+    ['div', { class: 'card', style: 'text-align:center' },
+      ['div', { style: 'display:contents', innerHTML: storyHexagram(story) }],
+      ['div', { style: 'margin-top:16px' },
+        ['div', { style: LABEL }, t('altar.balance')],
+        ['div', { style: 'position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.12);margin:8px 0' },
+          mark('left:calc(50% - 14px);top:-3px;width:28px;height:24px;border-radius:8px;background:rgba(124,207,124,.25)'),
+          mark('left:50%;top:-5px;bottom:-5px;width:2px;background:rgba(124,207,124,.8)'),
+          mark(`left:calc(${balancePct}% - 7px);top:-4px;width:14px;height:26px;border-radius:7px;background:#f4c95d;transition:left .5s ease`)],
+        ['div', { style: 'font-weight:800;min-height:22px' }, inBalance && t('altar.in_balance')]],
+      balance(bloom),
+      ['div', { style: 'margin-top:14px;font-size:14px;line-height:1.4;color:var(--ink-soft)' }, rich(t(bloom.complete ? 'altar.complete' : 'altar.goal'))],
+      ['div', { style: 'margin-top:10px;font-size:13px;line-height:1.4;opacity:.75' }, rich(t('altar.tip'))]],
+  ], { close: onClose });
 }

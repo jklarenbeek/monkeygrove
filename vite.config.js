@@ -83,6 +83,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    setupFiles: ['tests/setup.mjs'],
     include: ['tests/**/*.test.mjs'],
     fileParallelism: false,
   },
