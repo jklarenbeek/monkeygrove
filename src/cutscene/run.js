@@ -2,7 +2,7 @@
 // scene-swap choreography ships with the director it drives. The Game shell's
 // playCutscene() resolves the scene and guards the fallback; these own the play.
 import { Particles } from '../entities.js';
-import * as screens from '../screens.js';
+import { closeScreen } from '../screens/core.js';
 import * as hud from '../hud.js';
 import { runSceneTransition } from '../scene-transition.js';
 import { CutscenePlace } from './place.js';
@@ -18,7 +18,7 @@ export async function playPlaced(game, scene) {
   let director = null;
   await runSceneTransition(() => {
     if (token !== game.flowToken) return;
-    screens.closeScreen();
+    closeScreen();
     hud.showHud(false);
     hud.hideBubble();
     game.clearPlace();

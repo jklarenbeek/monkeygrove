@@ -1,155 +1,85 @@
-// Settings overlay: language, sfx/music, comfort + accessibility toggles, switch
-// player, and the optional DEV tools panel (HTML + handlers injected by the caller).
-import { render, backBtn } from './core.js';
+// Settings: language, sky, sound, comfort and accessibility, the explorer's own
+// actions, and the developer tools in a development build. A choice repaints in
+// place, so a player who scrolled down to a button stays there.
+import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { languagePicker, bindLanguage } from '../langFlags.js';
 import { applyComfortSettings, reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
-import { settings, persist, persistNow } from '../state.js';
+import { settings, persistNow } from '../state.js';
 import { seasons, phases, islandTime, weatherTypes, forecast } from '../seasons.js';
 import { GRAPHICS_SETTINGS, refreshGfx } from '../gfx.js';
+
+const SIZES = [1, 1.15, 1.3];
+const strong = { style: 'font-weight:800' };
+const markup = html => ['div', { style: 'display:contents', innerHTML: html }];
 
 function skyPicker(s, key, values) {
   const date = new Date();
   const local = key === 'weather' ? forecast(date, islandTime(date, s).season) : islandTime(date)[key];
-  const items = ['auto', ...values].map((id) => {
-    const title = id === 'auto' ? t('sky.auto') + ' · ' + t('sky.' + local) : t('sky.' + id);
-    return `<option value="${id}" ${s[key] === id ? 'selected' : ''}>${title}</option>`;
-  });
-  return `<label>${t('sky.' + key)}<select id="sky-${key}">${items.join('')}</select></label>`;
+  return ['label', {}, t('sky.' + key),
+    ['select', { id: 'sky-' + key, value: s[key], on: { change: { action: 'sky', with: key } } },
+      ['option', { value: 'auto' }, t('sky.auto') + ' · ' + t('sky.' + local)],
+      values.map(id => ['option', { value: id }, t('sky.' + id)])]];
 }
 
 export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck }) {
   const s = settings();
-  const el = render(`
-    ${backBtn()}
-    <h2>${t('settings.title')}</h2>
-    <div class="card">
-      <div class="menu-col">
-        <div class="menu-row" style="align-items:center">
-          <span style="font-weight:800">${t('settings.lang')}</span>
-          ${languagePicker(true)}
-        </div>
-        <div class="sky-pickers">${skyPicker(s, 'season', seasons)}${skyPicker(s, 'phase', phases)}${skyPicker(s, 'weather', weatherTypes)}</div>
-        <div class="menu-row">
-          <button class="btn soft" id="tg-sfx">${s.sfx ? '🔊' : '🔇'} ${t('settings.sfx')}</button>
-          <button class="btn soft" id="tg-music">${s.music ? '🎵' : '🚫'} ${t('settings.music')}</button>
-          <button class="btn soft" id="tg-ambience" aria-pressed="${s.ambience !== false}">${s.ambience !== false ? '🌊' : '🔇'} ${t('settings.ambience')}</button>
-        </div>
-        <div class="menu-col">
-          <button class="btn soft" id="tg-motion" aria-pressed="${reducedMotion()}">${reducedMotion() ? '🐢' : '🏃'} ${t('settings.reduce_motion')}</button>
-          <button class="btn soft" id="tg-font" aria-pressed="${!!s.dyslexiaFont}">🔤 ${t('settings.dyslexia_font')}</button>
-          <button class="btn soft" id="tg-contrast" aria-pressed="${!!s.highContrast}">${s.highContrast ? '◑' : '○'} ${t('settings.high_contrast')}</button>
-          <button class="btn soft" id="tg-retro" aria-pressed="${!!s.retro}">📺 ${t('settings.retro')}</button>
-          <button class="btn soft" id="tg-colorblind" aria-pressed="${!!s.colorblind}">${s.colorblind ? '◑' : '○'} ${t('settings.colorblind')}</button>
-          <button class="btn soft" id="tg-textsize">🔠 ${t('settings.text_size')}: ${Math.round((s.textScale || 1) * 100)}%</button>
-        </div>
-        <div class="menu-col">
-          <span style="font-weight:800" title="${t('settings.graphics_relaunch')}">🎨 ${t('settings.graphics')}</span>
-          <div class="lang-toggle" id="graphics-toggle" role="group" aria-label="${t('settings.graphics')}">
-            ${GRAPHICS_SETTINGS.map((g) => `<button class="btn soft" data-graphics="${g}" aria-pressed="${(s.graphics || 'auto') === g}">${t('settings.graphics_' + g)}</button>`).join('')}
-          </div>
-        </div>
-        ${onEdit ? `<button class="btn soft" id="edit-explorer">✏️ ${t('start.edit')}</button>` : ''}
-        ${onStory ? `<button class="btn soft" id="watch-intro">🦀 ${t('start.story')}</button>` : ''}
-        ${onCheck ? `<button class="btn soft" id="check-now">🐒 ${t('checkup.title')}</button>` : ''}
-        <button class="btn soft" id="switch-player">👥 ${t('settings.switch_player')}</button>
-        ${devTools?.toggleHtml || ''}
-      </div>
-    </div>
-    ${devTools?.panelHtml || ''}
-  `);
-  for (const key of ['season', 'phase', 'weather']) {
-    el.querySelector('#sky-' + key).onchange = (e) => {
-      s[key] = e.target.value;
-      if (key === 'season') {
-        const date = new Date();
-        const local = forecast(date, islandTime(date, s).season);
-        el.querySelector('#sky-weather option').textContent = t('sky.auto') + ' · ' + t('sky.' + local);
-      }
-      persistNow();
-    };
-  }
-  el.querySelector('#scr-back').addEventListener('click', onClose);
-  bindLanguage(el, () => {
-    onLangChange?.();
-    if (devTools) return devTools.onToggle(devTools.open);
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  }, onEdit !== undefined);
-  el.querySelector('#tg-sfx').addEventListener('click', () => {
-    s.sfx = !s.sfx; audio.setSfx(s.sfx); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-music').addEventListener('click', () => {
-    s.music = !s.music; audio.setMusic(s.music); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-ambience').addEventListener('click', () => {
-    s.ambience = s.ambience === false; audio.setAmbience(s.ambience); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-retro').onclick = e => {
-    s.retro = !s.retro;
-    applyComfortSettings();
-    e.currentTarget.setAttribute('aria-pressed', String(s.retro));
-    persistNow();
-  };
-  el.querySelector('#tg-motion').addEventListener('click', () => {
-    s.reduceMotion = !reducedMotion(); applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-font').addEventListener('click', () => {
-    s.dyslexiaFont = !s.dyslexiaFont; applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-contrast').addEventListener('click', () => {
-    s.highContrast = !s.highContrast; applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-colorblind').addEventListener('click', () => {
-    s.colorblind = !s.colorblind; applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  el.querySelector('#tg-textsize').addEventListener('click', () => {
-    const steps = [1, 1.15, 1.3];
-    const i = steps.findIndex((v) => Math.abs(v - (s.textScale || 1)) < 0.01);
-    s.textScale = steps[(i + 1) % steps.length];
-    applyComfortSettings(); persist();
-    showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-  });
-  for (const b of el.querySelectorAll('[data-graphics]')) {
-    b.addEventListener('click', () => {
-      s.graphics = GRAPHICS_SETTINGS.includes(b.dataset.graphics) ? b.dataset.graphics : 'auto';
-      refreshGfx(); // live-flip density/ambient/sway; GL-state flags apply next launch
-      persist();
-      showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck });
-    });
-  }
-  wireExplorerActions(el, { onEdit, onStory, onCheck, onSwitchPlayer, devTools });
-}
+  const soft = (id, action, label, pressed) => button(id, 'soft', action, label, { 'aria-pressed': pressed });
+  const comfort = (id, key, label, on, off = on) =>
+    soft('tg-' + id, { action: 'flip', with: key }, `${s[key] ? on : off} ${t('settings.' + label)}`, !!s[key]);
 
-function wireExplorerActions(el, { onEdit, onStory, onCheck, onSwitchPlayer, devTools }) {
-  el.querySelector('#edit-explorer')?.addEventListener('click', onEdit);
-  el.querySelector('#watch-intro')?.addEventListener('click', onStory);
-  el.querySelector('#check-now')?.addEventListener('click', onCheck);
-  el.querySelector('#switch-player').addEventListener('click', onSwitchPlayer);
-  el.querySelector('#settings-extra-toggle')?.addEventListener('click', () => devTools?.onToggle?.(!devTools.open));
-  el.querySelector('#settings-gfxdev-toggle')?.addEventListener('click', () => devTools?.onGfxDev?.());
-  for (const btn of el.querySelectorAll('[data-settings-preset]')) {
-    btn.addEventListener('click', () => devTools?.onApply?.(btn.dataset.settingsPreset));
-  }
-  el.querySelector('#settings-manual-devtools')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    devTools?.onManual?.({
-      bananas: el.querySelector('#dev-bananas')?.value,
-      stage: el.querySelector('#dev-stage')?.value,
-      buildCount: el.querySelector('#dev-build-count')?.value,
-      worlds: {
-        tide: el.querySelector('#dev-tide')?.value,
-        garden: el.querySelector('#dev-garden')?.value,
-        stump: el.querySelector('#dev-stump')?.value,
-        vines: el.querySelector('#dev-vines')?.value,
-      },
-    });
+  const view = () => [
+    closeButton(),
+    heading(t('settings.title')),
+    ['div', { class: 'card' }, ['div', { class: 'menu-col' },
+      ['div', { class: 'menu-row', style: 'align-items:center' },
+        ['span', strong, t('settings.lang')], markup(languagePicker(true))],
+      ['div', { class: 'sky-pickers' },
+        skyPicker(s, 'season', seasons), skyPicker(s, 'phase', phases), skyPicker(s, 'weather', weatherTypes)],
+      ['div', { class: 'menu-row' },
+        soft('tg-sfx', 'sfx', `${s.sfx ? '🔊' : '🔇'} ${t('settings.sfx')}`),
+        soft('tg-music', 'music', `${s.music ? '🎵' : '🚫'} ${t('settings.music')}`),
+        soft('tg-ambience', 'ambience', `${s.ambience !== false ? '🌊' : '🔇'} ${t('settings.ambience')}`, s.ambience !== false)],
+      ['div', { class: 'menu-col' },
+        soft('tg-motion', 'motion', `${reducedMotion() ? '🐢' : '🏃'} ${t('settings.reduce_motion')}`, reducedMotion()),
+        comfort('font', 'dyslexiaFont', 'dyslexia_font', '🔤'),
+        comfort('contrast', 'highContrast', 'high_contrast', '◑', '○'),
+        comfort('retro', 'retro', 'retro', '📺'),
+        comfort('colorblind', 'colorblind', 'colorblind', '◑', '○'),
+        soft('tg-textsize', 'size', `🔠 ${t('settings.text_size')}: ${Math.round((s.textScale || 1) * 100)}%`)],
+      ['div', { class: 'menu-col' },
+        ['span', { ...strong, title: t('settings.graphics_relaunch') }, `🎨 ${t('settings.graphics')}`],
+        ['div', { class: 'lang-toggle', id: 'graphics-toggle', role: 'group', 'aria-label': t('settings.graphics') },
+          GRAPHICS_SETTINGS.map(g => button(undefined, 'soft', { action: 'graphics', with: g }, t('settings.graphics_' + g),
+            { 'data-graphics': g, 'aria-pressed': (s.graphics || 'auto') === g }))]],
+      onEdit && soft('edit-explorer', 'edit', `✏️ ${t('start.edit')}`),
+      onStory && soft('watch-intro', 'story', `🦀 ${t('start.story')}`),
+      onCheck && soft('check-now', 'check', `🐒 ${t('checkup.title')}`),
+      soft('switch-player', 'player', `👥 ${t('settings.switch_player')}`),
+      devTools && markup(devTools.toggleHtml)]],
+    devTools && markup(devTools.panelHtml),
+  ];
+
+  const set = (key, value, apply = applyComfortSettings) => { s[key] = value; apply(); persistNow(); };
+  const draw = open(view, {
+    close: onClose, edit: onEdit, story: onStory, check: onCheck, player: onSwitchPlayer,
+    sky: (key, event) => set(key, event.target.value, () => {}),
+    sfx: () => set('sfx', !s.sfx, () => audio.setSfx(s.sfx)),
+    music: () => set('music', !s.music, () => audio.setMusic(s.music)),
+    ambience: () => set('ambience', s.ambience === false, () => audio.setAmbience(s.ambience)),
+    motion: () => set('reduceMotion', !reducedMotion()),
+    flip: key => set(key, !s[key]),
+    size: () => set('textScale', SIZES[(SIZES.findIndex(v => Math.abs(v - (s.textScale || 1)) < .01) + 1) % SIZES.length]),
+    // Density, ambient life and sway change at once. The rest applies at the next launch.
+    graphics: g => set('graphics', g, refreshGfx),
   });
+  // A new language replaces the picker, so bind the button that is there now.
+  const language = () => bindLanguage(draw(), () => {
+    onLangChange?.();
+    if (devTools) devTools.onToggle(devTools.open);
+    else language();
+  }, onEdit !== undefined);
+  language();
+  devTools?.bind(draw());
 }

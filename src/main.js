@@ -69,6 +69,7 @@ class Game {
     this.avatar = new AvatarRig(this); // player monkey + pet mesh lifecycle (shared by scenes)
     this.input = new InputController(this); // keyboard/touch/camera input + retained zoom
     this.rewards = new RewardService(this); // banana/egg/combo/chest/treat payouts + juice
+    this.panels = null; // the island's panels; loaded with the map on Play, or by Settings
     this.hub = new HubController(this); // island hub: build, NPC talk, taps, menus
     this.chamber = null;
   }

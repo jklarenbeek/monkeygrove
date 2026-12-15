@@ -245,6 +245,13 @@ if (!precache) {
   checks.push(score && seen.has('assets/' + score) && !indexHtml.includes('/score-')
     ? pass('regional score stays lazy and available offline')
     : fail('regional score must load on demand, even offline'));
+  // Chunk names change with the imports, so look for text that only these contain.
+  for (const [name, text] of [['screen renderer', 'jaren-widget'], ['island panels', 'gems-wonder-card']]) {
+    const files = assets.filter(f => f.endsWith('.js') && readFileSync(join(ASSETS, f), 'utf8').includes(text));
+    checks.push(files.length === 1 && seen.has('assets/' + files[0]) && !files[0].startsWith('index-') && !indexHtml.includes(files[0])
+      ? pass(name + ' stays lazy and available offline')
+      : fail(name + ' must be one on-demand file, even offline: ' + files));
+  }
   const splash = assets.filter(f => /^splash-.*\.(js|css)$/.test(f));
   checks.push(splash.some(f => f.endsWith('.js')) && splash.some(f => f.endsWith('.css'))
     && splash.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/splash-')

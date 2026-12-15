@@ -90,7 +90,7 @@ export class MemoryWalk {
     if (this.lociXZ && g.place?.worldPos && g.particles) {
       g.particles.confetti(g.place.worldPos(this.lociXZ.x, this.lociXZ.z, 0.9), 10);
     }
-    screens.showWalkStep({
+    this.game.panels.showWalkStep({
       step: this.walk.step,
       index: stop.index,
       total: this.walk.stops.length,
@@ -132,7 +132,7 @@ export class MemoryWalk {
     this.restore();
     audio.sfx('bloom');
     // A done card celebrates and offers the shareable challenge code (§5).
-    screens.showWalkDone({
+    this.game.panels.showWalkDone({
       correct: this.correct,
       total: this.walk.stops.length,
       code: this.code,

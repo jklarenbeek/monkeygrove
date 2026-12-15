@@ -25,7 +25,9 @@ import { LOCI_EMOJI } from './memory/data.js';
 import { addBananas, persist, persistNow } from './state.js';
 import { t } from './i18n.js';
 import * as hud from './hud.js';
-import * as screens from './screens.js';
+import { closeScreen } from './screens/core.js';
+import { showResult } from './screens/result.js';
+import { showStoryBeat } from './screens/story.js';
 import { audio } from './audio.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
 import { GFX } from './gfx.js';
@@ -59,7 +61,7 @@ export class ChamberFlow {
       const story = ensureStory(g.profile);
       if (markBeat(story, 'echo_intro')) {
         persist();
-        screens.showStoryBeat('echo', { story }, () => this._enterChamber());
+        showStoryBeat('echo', { story }, () => this._enterChamber());
         return;
       }
     }
@@ -71,7 +73,7 @@ export class ChamberFlow {
     g.mode = 'chamber';
     g.setScene(this);
     g.flowToken++;
-    screens.closeScreen();
+    closeScreen();
     g.solvedInChamber = 0;
     g.chamberIndex++;
     this.independent = true;
@@ -576,7 +578,7 @@ export class ChamberFlow {
     const wonder = g.pendingWonder || null;
     g.pendingWonder = null;
     hud.showHud(false);
-    screens.showResult({
+    showResult({
       rewards,
       wonder,
       onWonderOpen: (id) => {
@@ -665,7 +667,7 @@ export class ChamberFlow {
     g.currentWorld = p.world;
     g.mode = 'chamber';
     g.setScene(this);
-    screens.closeScreen();
+    closeScreen();
     g.solvedInChamber = 0;
     this.buildChamber(p);
     hud.showHud(true);

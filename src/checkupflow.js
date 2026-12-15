@@ -12,7 +12,7 @@ import {
   createCheckup, checkupNext, checkupRecord, checkupAbort, checkupResult,
 } from './curriculum/checkup.js';
 import { showCheckup } from './screens/checkup.js';
-import * as screens from './screens.js';
+import { WORLD_EMOJI } from './screens/core.js';
 import { persist, persistNow, todayString, addBananas } from './state.js';
 import { Rng } from './rng.js';
 
@@ -172,7 +172,7 @@ function settleCheckup(game, machine, screen, onDone, { quit = false } = {}) {
       return;
     }
     const world = result.frontier != null ? stepForPack(result.frontier, machine.packId)?.world : null;
-    const worldEmoji = { ...screens.WORLD_EMOJI, business: '🥐', hub: '🌴' }[world] || '🌈';
+    const worldEmoji = { ...WORLD_EMOJI, business: '🥐', hub: '🌴' }[world] || '🌈';
     screen.showDone({ reward: 10, worldEmoji }, () => onDone());
     return;
   }

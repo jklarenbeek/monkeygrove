@@ -6,7 +6,8 @@
 import { test, beforeEach } from 'vitest';
 import assert from 'node:assert/strict';
 import { setLang } from '../src/i18n.js';
-import { showLineCeremony, showStoryBeat, showAltar, showIsland, showGems, showResult } from '../src/screens.js';
+import { showLineCeremony, showStoryBeat, showAltar, showIsland, showGems } from '../src/screens/panels.js';
+import { showResult } from '../src/screens/result.js';
 import { freshStory } from '../src/story/engine.js';
 import { lineCeremonies } from '../src/story/chapters.js';
 
@@ -205,6 +206,31 @@ test('the Gem Tree offers the wonder door and opening it marks the card seen', (
   assert.ok(!host().querySelector('#gems-wonder-card').classList.contains('hidden'), 'the card reveals on tap');
   assert.match(host().querySelector('#gems-wonder-card').textContent, /DNA/i);
   assert.equal(openedId, 'gem_tree_64', 'opening the door marks the wonder discovered');
+});
+
+test('keeping a memory story moves the fact to the player\'s anchors without leaving the tree', () => {
+  const worlds = { tide: { pct: 0, skills: [] }, garden: { pct: 0, skills: [] }, stump: { pct: 0, skills: [] }, vines: { pct: 0, skills: [] } };
+  const kept = [];
+  showGems({
+    report: { worlds, gems: { lit: [], total: 100 } },
+    memory: { adoptable: [{ factKey: '6x8', wobbly: true }], adopted: [], canWalk: false },
+    onAdopt: (factKey) => { kept.push(factKey); return { adoptable: [], adopted: [{ factKey, lociId: 'big_tree' }], canWalk: false }; },
+    onClose: () => {},
+  });
+  const grid = host().querySelector('#gem-grid'), card = () => host().querySelector('#mem-story');
+  assert.ok(card().classList.contains('hidden'));
+  host().querySelector('[data-adopt="6x8"]').click();
+  assert.ok(!card().classList.contains('hidden'));
+  assert.ok(card().querySelector('b'), 'bold words in the story are elements');
+  assert.doesNotMatch(card().textContent, /<b>/);
+  host().querySelector('#mem-story-confirm').click();
+  assert.deepEqual(kept, ['6x8']);
+  assert.ok(card().classList.contains('hidden'));
+  assert.equal(host().querySelector('[data-adopt]'), null);
+  assert.equal(host().querySelector('#gem-grid'), grid, 'the tree itself stays, with its scroll position');
+  host().querySelector('[data-reread="6x8"]').click();
+  assert.ok(!card().classList.contains('hidden'));
+  assert.ok(card().querySelector('#mem-story-confirm').classList.contains('hidden'), 'an own anchor is only told again');
 });
 
 test('the Altar renders the balance reading and closes', () => {

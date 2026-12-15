@@ -33,11 +33,11 @@ test('the intro plays as a cutscene with the DOM story cards as fallback', () =>
 test('the reveal and sighting beats keep their latch-then-show order and DOM fallback', () => {
   assert.match(
     storyflow,
-    /drawNarrativeLine\(story, revealIdx\);\s*persist\(\);\s*game\.playCutscene\('reveal', done, \(\) => screens\.showStoryBeat\('reveal', \{ story \}, done\)\)/s,
+    /drawNarrativeLine\(story, revealIdx\);\s*persist\(\);\s*game\.playCutscene\('reveal', done, \(\) => game\.panels\.showStoryBeat\('reveal', \{ story \}, done\)\)/s,
   );
   assert.match(
     storyflow,
-    /markBeat\(story, 'crab_sighting'\);\s*persist\(\);\s*game\.playCutscene\('sighting', done, \(\) => screens\.showStoryBeat\('sighting', \{ story \}, done\)\)/s,
+    /markBeat\(story, 'crab_sighting'\);\s*persist\(\);\s*game\.playCutscene\('sighting', done, \(\) => game\.panels\.showStoryBeat\('sighting', \{ story \}, done\)\)/s,
   );
 });
 

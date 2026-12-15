@@ -1,54 +1,42 @@
-// Chamber result overlay: tap the chest to reveal the run's rewards, then choose
-// Next or Home.
-import { render, esc } from './core.js';
+// Chamber result: tap the chest to reveal the rewards, then choose Next or Home.
+import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 
 export function showResult({ rewards, wonder = null, onWonderOpen, onNext, onHome }) {
-  // Phase 7: an optional "did you know?" door — the moment the child just lived (a twin
-  // gem, an array both ways) offered as a gentle reveal. Never required: tap to open, or
-  // just press Next. Appears only after the chest so it never competes with the reward.
-  const wonderHtml = wonder ? `
-    <button class="btn soft hidden" id="result-wonder" style="margin-top:12px">✨ ${t('result.wonder')}</button>
-    <div class="card hidden" id="wonder-card" style="max-width:400px;margin:10px auto;text-align:center">
-      <div style="font-weight:800">${t(wonder.titleKey)}</div>
-      <div style="font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px">${t(wonder.bodyKey)}</div>
-    </div>` : '';
-  const el = render(`
-    <div style="flex:1"></div>
-    <h2>${t('result.title')}</h2>
-    <button type="button" id="result-chest" aria-label="${esc(t('result.tap_chest'))}">🎁</button>
-    <div class="tagline" id="chest-hint">${t('result.tap_chest')}</div>
-    <div class="reward-row hidden" id="reward-row"></div>
-    ${wonderHtml}
-    <div class="menu-row hidden" id="result-btns" style="margin-top:18px">
-      <button class="btn green" id="res-next">${t('result.next')} →</button>
-      <button class="btn soft" id="res-home">🏝️ ${t('result.home')}</button>
-    </div>
-    <div style="flex:2"></div>
-  `);
-  const chest = el.querySelector('#result-chest');
-  chest.addEventListener('click', () => {
-    if (chest.dataset.open) return;
-    chest.dataset.open = '1';
-    chest.textContent = '🎉';
-    chest.disabled = true;
-    audio.sfx('chest');
-    el.querySelector('#chest-hint').classList.add('hidden');
-    const row = el.querySelector('#reward-row');
-    row.classList.remove('hidden');
-    row.innerHTML = rewards.map((r) => `<div class="reward-item">${esc(r)}</div>`).join('');
-    el.querySelector('#result-btns').classList.remove('hidden');
-    el.querySelector('#res-next').focus({ preventScroll: true });
-    el.querySelector('#result-wonder')?.classList.remove('hidden');
-  }, { once: false });
-  const wonderBtn = el.querySelector('#result-wonder');
-  wonderBtn?.addEventListener('click', () => {
-    wonderBtn.classList.add('hidden');
-    el.querySelector('#wonder-card').classList.remove('hidden');
-    audio.sfx('correct');
-    onWonderOpen?.(wonder.id);
+  let opened = false, told = false;
+  const shown = (on, name) => on ? name : name + ' hidden';
+  const draw = open(() => [
+    ['div', { style: 'flex:1' }],
+    heading(t('result.title')),
+    ['button', { type: 'button', id: 'result-chest', 'aria-label': t('result.tap_chest'), disabled: opened, on: { click: 'chest' } },
+      opened ? '🎉' : '🎁'],
+    ['div', { class: shown(!opened, 'tagline'), id: 'chest-hint' }, t('result.tap_chest')],
+    ['div', { class: shown(opened, 'reward-row'), id: 'reward-row' },
+      opened && rewards.map(reward => ['div', { class: 'reward-item' }, reward])],
+    // A gentle "did you know?" about what just happened. It only appears after the
+    // chest, so it never competes with the reward, and Next always skips it.
+    wonder && [button('result-wonder', shown(opened && !told, 'soft'), 'wonder', `✨ ${t('result.wonder')}`, { style: 'margin-top:12px' }),
+      ['div', { class: shown(told, 'card'), id: 'wonder-card', style: 'max-width:400px;margin:10px auto;text-align:center' },
+        wonderText(wonder)]],
+    ['div', { class: shown(opened, 'menu-row'), id: 'result-btns', style: 'margin-top:18px' },
+      button('res-next', 'green', 'next', `${t('result.next')} →`),
+      button('res-home', 'soft', 'home', `🏝️ ${t('result.home')}`)],
+    ['div', { style: 'flex:2' }],
+  ], {
+    chest() {
+      opened = true;
+      audio.sfx('chest');
+      draw().querySelector('#res-next').focus({ preventScroll: true });
+    },
+    wonder() {
+      told = true;
+      audio.sfx('correct');
+      onWonderOpen?.(wonder.id);
+    },
+    next: onNext, home: onHome,
   });
-  el.querySelector('#res-next').addEventListener('click', onNext);
-  el.querySelector('#res-home').addEventListener('click', onHome);
 }
+
+export const wonderText = ({ titleKey, bodyKey }) => [['div', { style: 'font-weight:800' }, t(titleKey)],
+  ['div', { style: 'font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px' }, t(bodyKey)]];

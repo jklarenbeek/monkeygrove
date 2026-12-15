@@ -2,7 +2,7 @@
 // out of screens/business.js to keep that module under the size guardrail. Grading
 // lives in src/business/engine.js (applyReviewAction); these views only turn a task
 // into a prompt + option labels.
-import { render, esc } from './core.js';
+import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { RECIPES } from '../business/data.js';
 import { money } from './business-labels.js';
@@ -33,59 +33,35 @@ const REVIEW_VIEWS = {
 };
 
 export function showBusinessDaySummary({ report, review = [], onReview, onDone }) {
-  const reviewHtml = review.map((task, i) => {
-    const view = REVIEW_VIEWS[task.mode];
-    if (!view) return '';
-    return `
-      <div class="card business-review" data-review-index="${i}" ${i ? 'hidden' : ''}>
-        <p class="business-prompt">${esc(view.prompt(task))}</p>
-        <div class="business-money-row">
-          ${task.options.map((value) => `
-            <button class="btn soft" data-review-value="${esc(value)}">${esc(view.label(value, task))}</button>
-          `).join('')}
-        </div>
-      </div>`;
-  }).join('');
+  const tasks = review.filter(task => REVIEW_VIEWS[task.mode]), answers = [];
+  let now = 0;
+  const draw = open(() => [
+    ['div', { style: 'flex:1' }],
+    heading(t('business.summary')),
+    ['div', { class: 'card business-summary' },
+      ['div', { class: 'reward-item' }, t('business.orders_served', { n: report.ordersServed })],
+      ['div', { class: 'reward-item' }, `${t('business.profit')}: ${money(report.profitCents)}`]],
+    tasks.map((task, i) => ['div', { class: 'card business-review', 'data-review-index': i, hidden: i !== now },
+      ['p', { class: 'business-prompt' }, REVIEW_VIEWS[task.mode].prompt(task)],
+      ['div', { class: 'business-money-row' }, task.options.map(value => button(undefined, 'soft' + mark(task, value, answers[i]),
+        { action: 'answer', with: String(value) }, REVIEW_VIEWS[task.mode].label(value, task),
+        { 'data-review-value': value, disabled: !!answers[i] }))]]),
+    ['div', { class: 'menu-row' },
+      button('business-done', 'green', 'done', t('business.done')),
+      button('business-next', 'soft', 'next', `${t('cue.next')} ›`, { hidden: !answers[now] || now === tasks.length - 1 })],
+    ['div', { style: 'flex:2' }],
+  ], {
+    // One tap per question, then it locks.
+    answer: value => { answers[now] ||= { value, correct: onReview?.(tasks[now], value) }; },
+    next() {
+      now++;
+      draw().querySelector('.business-review:not([hidden]) button').focus();
+    },
+    done: onDone,
+  });
+}
 
-  const el = render(`
-    <div style="flex:1"></div>
-    <h2>${t('business.summary')}</h2>
-    <div class="card business-summary">
-      <div class="reward-item">${t('business.orders_served', { n: report.ordersServed })}</div>
-      <div class="reward-item">${t('business.profit')}: ${money(report.profitCents)}</div>
-    </div>
-    ${reviewHtml}
-    <div class="menu-row">
-      <button class="btn green" id="business-done">${t('business.done')}</button>
-      <button class="btn soft" id="business-next" hidden>${t('cue.next')} ›</button>
-    </div>
-    <div style="flex:2"></div>
-  `);
-
-  const next = el.querySelector('#business-next');
-  const cards = [...el.querySelectorAll('[data-review-index]')];
-  let index = 0;
-  next.onclick = () => {
-    cards[index].hidden = true;
-    next.hidden = true;
-    cards[++index].hidden = false;
-    cards[index].querySelector('button').focus();
-  };
-  for (const card of cards) {
-    const task = review[Number(card.dataset.reviewIndex)];
-    for (const btn of card.querySelectorAll('[data-review-value]')) {
-      btn.addEventListener('click', () => {
-        if (card.dataset.answered) return; // one tap per question, then it locks
-        card.dataset.answered = '1';
-        const correct = onReview?.(task, btn.dataset.reviewValue);
-        for (const b of card.querySelectorAll('[data-review-value]')) {
-          b.disabled = true;
-          if (b.dataset.reviewValue === String(task.answer)) b.classList.add('correct');
-        }
-        next.hidden = index === cards.length - 1;
-        btn.classList.add(correct ? 'correct' : 'wrong');
-      });
-    }
-  }
-  el.querySelector('#business-done').addEventListener('click', onDone);
+function mark(task, value, answer) {
+  if (!answer) return '';
+  return String(value) === String(task.answer) ? ' correct' : String(value) === answer.value && !answer.correct ? ' wrong' : '';
 }

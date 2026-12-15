@@ -185,6 +185,24 @@ export function renderDevTools({ summary, presets = DEV_PRESETS, open = false } 
   return { toggleHtml, panelHtml };
 }
 
+// Settings draws this HTML once and keeps it, so each control is bound once too.
+export function bindDevTools(root, { open, onToggle, onGfxDev, onApply, onManual }) {
+  const on = (selector, event, action) => {
+    for (const node of root.querySelectorAll(selector)) node[event] = action;
+  };
+  on('#settings-extra-toggle', 'onclick', () => onToggle(!open));
+  on('#settings-gfxdev-toggle', 'onclick', onGfxDev);
+  on('[data-settings-preset]', 'onclick', (e) => onApply(e.currentTarget.dataset.settingsPreset));
+  on('#settings-manual-devtools', 'onsubmit', (e) => {
+    e.preventDefault();
+    const value = (id) => root.querySelector('#dev-' + id)?.value;
+    onManual({
+      bananas: value('bananas'), stage: value('stage'), buildCount: value('build-count'),
+      worlds: Object.fromEntries(Object.keys(WORLD_SKILLS).map((world) => [world, value(world)])),
+    });
+  });
+}
+
 const BUILD_ORDER = BUILDS.map((build) => build.id);
 
 function skillsForWorld(world) {

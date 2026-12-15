@@ -2,7 +2,9 @@
 // secretly IS (the 64 = the I Ching = the 64 codons of DNA), the Tree of Learning
 // (10 nodes + 22 paths folded from the same 64 — docs/story/TREE_OF_LEARNING.md),
 // plus a per-world skill progress list, all read from the mastery report.
-import { render, backBtn, WORLD_EMOJI } from './core.js';
+import { open, heading, button, closeButton, rich } from '../ui.js';
+import { WORLD_EMOJI } from './core.js';
+import { wonderText } from './result.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { LOCI_EMOJI, formatFact } from '../memory/data.js';
@@ -10,23 +12,18 @@ import { YIJING_KINGWEN_SEQUENCE } from '../yijing/yijing.js';
 import { NODES, NODE_IDS, PATHS, CHAPTER_REGIONS } from '../story/tree.js';
 import { CHAPTERS } from '../story/constants.js';
 
-// A tiny six-line hexagram glyph from a 6-bit value (bit 0 = bottom line).
-function miniHex(value, lit) {
-  let rows = '';
-  for (let i = 5; i >= 0; i--) rows += `<span class="hx-line ${(value >> i) & 1 ? 'yang' : 'yin'}"></span>`;
-  return `<div class="hx${lit ? ' lit' : ''}">${rows}</div>`;
-}
+const line = (value, bit) => ['span', { class: 'hx-line ' + ((value >> bit) & 1 ? 'yang' : 'yin') }];
 
 // The 64 as an 8×8 grid, in King Wen order, lighting up in step with the times-table
 // gems — the live reveal that the Gem Tree is the same 64 as the Book of Changes.
-function hexGrid(report) {
-  const total = report.gems.total || 100;
-  const frac = Math.min(1, (report.gems.lit.length || 0) / total);
-  const litCount = Math.round(64 * frac);
-  return YIJING_KINGWEN_SEQUENCE.map((v, k) => miniHex(v, k < litCount)).join('');
+// Each glyph has six lines from a 6-bit value (bit 0 = bottom line).
+function hexGrid({ gems }) {
+  const litCount = Math.round(64 * Math.min(1, gems.lit.length / (gems.total || 100)));
+  return YIJING_KINGWEN_SEQUENCE.map((v, k) =>
+    ['div', { class: k < litCount ? 'hx lit' : 'hx' }, [5, 4, 3, 2, 1, 0].map(bit => line(v, bit))]);
 }
 
-const HEX_STYLE = `<style>
+const HEX_STYLE = `
   #hex-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:5px; max-width:340px; margin:0 auto; }
   .hx { display:flex; flex-direction:column; gap:2px; align-items:center; padding:5px 3px; border-radius:7px; background:rgba(0,0,0,.05); opacity:.42; transition:opacity .3s, background .3s; }
   .hx.lit { opacity:1; background:rgba(244,201,93,.18); }
@@ -34,8 +31,7 @@ const HEX_STYLE = `<style>
   .hx-line.yang { width:22px; background:#c9c3b8; }
   .hx.lit .hx-line.yang { background:#f4c95d; }
   .hx-line.yin { width:22px; background:linear-gradient(90deg,#c9c3b8 0 40%, transparent 40% 60%, #c9c3b8 60% 100%); }
-  .hx.lit .hx-line.yin { background:linear-gradient(90deg,#f4c95d 0 40%, transparent 40% 60%, #f4c95d 60% 100%); }
-</style>`;
+  .hx.lit .hx-line.yin { background:linear-gradient(90deg,#f4c95d 0 40%, transparent 40% 60%, #f4c95d 60% 100%); }`;
 
 // ---------------------------------------------------------------------------
 // The Tree of Learning (src/story/tree.js drawn live). Node positions follow the
@@ -87,29 +83,26 @@ const PATH_STYLE = {
   dream: 'stroke:#c9c3b8;stroke-width:2;stroke-dasharray:3 4;opacity:.45',
 };
 
-function treeSvg(skillMap, litNodes, stateByPath) {
-  const pathEls = PATHS.map((p) => {
-    const [ax, ay] = TREE_POS[NODE_IDS[p.nodes[0]]];
-    const [bx, by] = TREE_POS[NODE_IDS[p.nodes[1]]];
-    return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" style="${PATH_STYLE[stateByPath[p.index]]};stroke-linecap:round"/>`;
-  }).join('');
-  const nodeEls = NODES.map((n) => {
-    const [x, y] = TREE_POS[n.id];
-    const lit = litNodes.has(n.id);
-    return `
-      <circle cx="${x}" cy="${y}" r="9" style="${lit ? 'fill:#f4c95d;stroke:#d9a93f' : 'fill:#efe9dd;stroke:#c9c3b8'};stroke-width:2"/>
-      ${lit ? `<circle cx="${x}" cy="${y}" r="3.4" style="fill:#fff6dd"/>` : ''}
-      <text x="${x}" y="${y + 19}" text-anchor="middle" style="font-size:8px;font-weight:700;fill:currentColor;opacity:${lit ? '.95' : '.55'}">${t('tree.node.' + n.id)}</text>`;
-  }).join('');
-  return `<svg id="learning-tree" viewBox="0 0 210 298" style="max-width:340px;width:100%;display:block;margin:0 auto">${pathEls}${nodeEls}</svg>`;
+function treeSvg(litNodes, stateByPath) {
+  return ['svg', { id: 'learning-tree', viewBox: '0 0 210 298', style: 'max-width:340px;width:100%;display:block;margin:0 auto' },
+    PATHS.map((p) => {
+      const [[x1, y1], [x2, y2]] = p.nodes.map(n => TREE_POS[NODE_IDS[n]]);
+      return ['line', { x1, y1, x2, y2, style: PATH_STYLE[stateByPath[p.index]] + ';stroke-linecap:round' }];
+    }),
+    NODES.map(({ id }) => {
+      const [x, y] = TREE_POS[id], lit = litNodes.has(id);
+      return [
+        ['circle', { cx: x, cy: y, r: 9, style: `${lit ? 'fill:#f4c95d;stroke:#d9a93f' : 'fill:#efe9dd;stroke:#c9c3b8'};stroke-width:2` }],
+        lit && ['circle', { cx: x, cy: y, r: 3.4, style: 'fill:#fff6dd' }],
+        ['text', { x, y: y + 19, 'text-anchor': 'middle', style: `font-size:8px;font-weight:700;fill:currentColor;opacity:${lit ? '.95' : '.55'}` },
+          t('tree.node.' + id)],
+      ];
+    })];
 }
 
-function legendRow(sample, label) {
-  return `<div style="display:flex;align-items:center;gap:8px;margin:3px 0">
-    <span style="display:inline-block;width:26px;height:0;border-top:${sample};border-radius:2px;flex:none"></span>
-    <span>${label}</span>
-  </div>`;
-}
+const legendRow = (sample, key) => ['div', { style: 'display:flex;align-items:center;gap:8px;margin:3px 0' },
+  ['span', { style: `display:inline-block;width:26px;height:0;border-top:${sample};border-radius:2px;flex:none` }],
+  ['span', {}, t('tree.legend.' + key)]];
 
 function treeCard(report, story) {
   const skillMap = {};
@@ -120,20 +113,15 @@ function treeCard(report, story) {
   const stateByPath = {};
   for (const p of PATHS) stateByPath[p.index] = pathState(p, skillMap);
   const gold = Object.values(stateByPath).filter((s) => s === 'gold').length;
-  return `
-    <div class="card" style="text-align:center">
-      <h3>🌿 ${t('tree.title')}</h3>
-      <div class="tagline" style="margin:4px 0 10px">${t('tree.sub')}</div>
-      ${treeSvg(skillMap, litNodes, stateByPath)}
-      <div class="chip" style="margin-top:10px">${t('tree.count', { gold, lit: litNodes.size })}</div>
-      <div style="margin-top:10px;font-size:13px;line-height:1.4;text-align:left;display:inline-block">
-        ${legendRow('4px solid #f4c95d', t('tree.legend.gold'))}
-        ${legendRow('3px solid #7ccf7c', t('tree.legend.growing'))}
-        ${legendRow('2px solid #c9c3b8', t('tree.legend.sleep'))}
-        ${legendRow('2px dashed #c9c3b8', t('tree.legend.dream'))}
-      </div>
-      <div class="tagline" style="margin-top:10px">${t('tree.moral')}</div>
-    </div>`;
+  return ['div', { class: 'card', style: 'text-align:center' },
+    ['h3', {}, `🌿 ${t('tree.title')}`],
+    ['div', { class: 'tagline', style: 'margin:4px 0 10px' }, t('tree.sub')],
+    treeSvg(litNodes, stateByPath),
+    ['div', { class: 'chip', style: 'margin-top:10px' }, t('tree.count', { gold, lit: litNodes.size })],
+    ['div', { style: 'margin-top:10px;font-size:13px;line-height:1.4;text-align:left;display:inline-block' },
+      legendRow('4px solid #f4c95d', 'gold'), legendRow('3px solid #7ccf7c', 'growing'),
+      legendRow('2px solid #c9c3b8', 'sleep'), legendRow('2px dashed #c9c3b8', 'dream')],
+    ['div', { class: 'tagline', style: 'margin-top:10px' }, t('tree.moral')]];
 }
 
 // The Memory Grove adoption card (docs/06 §4.3), shown only once the feature is
@@ -147,61 +135,27 @@ const factProduct = (fk) => {
   return m ? Number(m[1]) * Number(m[2]) : '';
 };
 
-function memorySection(memory) {
-  if (!memory) return '';
-  const { adoptable = [], adopted = [] } = memory;
-  const adoptHtml = adoptable.length ? `
-    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px">
-      ${adoptable.map((a) => `<button class="btn soft" data-adopt="${a.factKey}">${a.wobbly ? '✨ ' : ''}${formatFact(a.factKey)}</button>`).join('')}
-    </div>`
-    : `<div class="tagline" style="margin-top:8px">${t('memory.none')}</div>`;
-  const adoptedHtml = adopted.length ? `
-    <div class="tagline" style="margin-top:14px">${t('memory.adopted_title')}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px">
-      ${adopted.map((a) => `<button class="chip" data-reread="${a.factKey}" style="cursor:pointer">${LOCI_EMOJI[a.lociId] || '🧠'} ${formatFact(a.factKey)} = ${factProduct(a.factKey)}</button>`).join('')}
-    </div>` : '';
-  const walkBtn = memory.canWalk
-    ? `<button class="btn soft" id="mem-open" style="margin-top:12px">🚶 ${t('memory.open_browser')}</button>`
-    : (adopted.length ? `<button class="btn soft" id="mem-open" style="margin-top:12px">🧠 ${t('memory.open_browser')}</button>` : '');
-  return `
-    <div class="card" style="text-align:center">
-      <h3>${t('memory.adopt_title')}</h3>
-      <div class="tagline" style="margin:4px 0 6px">${t('memory.adopt_sub')}</div>
-      ${adoptHtml}
-      <div class="card hidden" id="mem-story" style="max-width:400px;margin:12px auto 0;text-align:center">
-        <div id="mem-story-text" style="font-size:15px;line-height:1.5"></div>
-        <button class="btn" id="mem-story-confirm" style="margin-top:10px">${t('memory.got_it')}</button>
-      </div>
-      ${adoptedHtml}
-      ${walkBtn}
-    </div>`;
-}
+const wrap = (gap, top, ...children) =>
+  ['div', { style: `display:flex;flex-wrap:wrap;gap:${gap}px;justify-content:center;margin-top:${top}px` }, ...children];
 
-function wireMemory(el, memory, onAdopt) {
-  if (!memory) return;
-  const story = el.querySelector('#mem-story');
-  const storyText = el.querySelector('#mem-story-text');
-  const confirmBtn = el.querySelector('#mem-story-confirm');
-  let pending = null;
-  const showStory = (factKey, canAdopt) => {
-    pending = canAdopt ? factKey : null;
-    storyText.innerHTML = t(`memory.anchor.${factKey}`);
-    story.classList.remove('hidden');
-    confirmBtn.classList.toggle('hidden', !canAdopt);
-  };
-  el.querySelectorAll('[data-adopt]').forEach((b) => b.addEventListener('click', () => {
-    audio.sfx('sparkle');
-    showStory(b.dataset.adopt, true);
-  }));
-  el.querySelectorAll('[data-reread]').forEach((b) => b.addEventListener('click', () => {
-    audio.sfx('click');
-    showStory(b.dataset.reread, false);
-  }));
-  confirmBtn?.addEventListener('click', () => {
-    if (!pending) return;
-    audio.sfx('correct');
-    onAdopt?.(pending);
-  });
+function memorySection({ adoptable = [], adopted = [], canWalk }, told) {
+  return ['div', { class: 'card', style: 'text-align:center' },
+    ['h3', {}, t('memory.adopt_title')],
+    ['div', { class: 'tagline', style: 'margin:4px 0 6px' }, t('memory.adopt_sub')],
+    adoptable.length
+      ? wrap(8, 10, adoptable.map(({ factKey, wobbly }) => button(undefined, 'soft', { action: 'adopt', with: factKey },
+        `${wobbly ? '✨ ' : ''}${formatFact(factKey)}`, { 'data-adopt': factKey })))
+      : ['div', { class: 'tagline', style: 'margin-top:8px' }, t('memory.none')],
+    ['div', { class: told ? 'card' : 'card hidden', id: 'mem-story', style: 'max-width:400px;margin:12px auto 0;text-align:center' },
+      ['div', { id: 'mem-story-text', style: 'font-size:15px;line-height:1.5' }, told && rich(t('memory.anchor.' + told.factKey))],
+      button('mem-story-confirm', told && !told.adopt ? 'hidden' : '', 'keep', t('memory.got_it'), { style: 'margin-top:10px' })],
+    adopted.length > 0 && [
+      ['div', { class: 'tagline', style: 'margin-top:14px' }, t('memory.adopted_title')],
+      wrap(6, 6, adopted.map(({ factKey, lociId }) => ['button', {
+        class: 'chip', 'data-reread': factKey, style: 'cursor:pointer', on: { click: { action: 'reread', with: factKey } },
+      }, `${LOCI_EMOJI[lociId] || '🧠'} ${formatFact(factKey)} = ${factProduct(factKey)}`]))],
+    (canWalk || adopted.length > 0)
+      && button('mem-open', 'soft', 'memory', `${canWalk ? '🚶' : '🧠'} ${t('memory.open_browser')}`, { style: 'margin-top:12px' })];
 }
 
 // `story` lights the Tree's nodes (optional — undefined renders a fresh tree).
@@ -209,61 +163,55 @@ function wireMemory(el, memory, onAdopt) {
 // doubling branches), offered as an opt-in door exactly like the result screen:
 // tap to open, or just leave — never a nag. `onWonderOpen(id)` marks it seen.
 export function showGems({ report, story, wonder = null, memory = null, onWonderOpen, onAdopt, onOpenMemory, onClose }) {
-  const lit = new Set(report.gems.lit);
-  let cells = '<div class="gem-cell head">×</div>';
-  for (let c = 1; c <= 10; c++) cells += `<div class="gem-cell head">${c}</div>`;
-  for (let r = 1; r <= 10; r++) {
-    cells += `<div class="gem-cell head">${r}</div>`;
-    for (let c = 1; c <= 10; c++) {
-      const on = lit.has(`${r}x${c}`);
-      cells += `<div class="gem-cell ${on ? 'lit' : ''}">${on ? '💎' : r * c}</div>`;
-    }
-  }
-  const wonderHtml = wonder ? `
-    <div style="text-align:center;margin:10px 0">
-      <button class="btn soft" id="gems-wonder">✨ ${t('result.wonder')}</button>
-      <div class="card hidden" id="gems-wonder-card" style="max-width:400px;margin:10px auto;text-align:center">
-        <div style="font-weight:800">${t(wonder.titleKey)}</div>
-        <div style="font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px">${t(wonder.bodyKey)}</div>
-      </div>
-    </div>` : '';
-  const el = render(`
-    ${HEX_STYLE}
-    ${backBtn()}
-    <h2>🌳 ${t('gems.title')}</h2>
-    <div class="tagline" style="margin-bottom:8px">${t('gems.sub')}</div>
-    <div class="chip" style="margin-bottom:10px">💎 ${t('gems.count', { n: report.gems.lit.length, total: report.gems.total })}</div>
-    <div class="card" style="display:flex;justify-content:center"><div id="gem-grid">${cells}</div></div>
-    <div class="card" style="text-align:center">
-      <h3>✨ ${t('gems.hex_title')}</h3>
-      <div id="hex-grid">${hexGrid(report)}</div>
-      <div class="tagline" style="margin-top:10px">${t('gems.hex_sub')}</div>
-    </div>
-    ${memorySection(memory)}
-    ${wonderHtml}
-    ${treeCard(report, story)}
-    <div class="card">
-      <h3>${t('gems.skills')}</h3>
-      ${Object.entries(report.worlds).map(([w, info]) => `
-        <div style="margin-bottom:8px">
-          <div style="font-weight:900">${WORLD_EMOJI[w]} ${t('world.' + w)}</div>
-          ${info.skills.map((s) => `
-            <div class="skill-row">
-              <div class="s-name">${t(s.nameKey)}</div>
-              <div class="s-bar"><div class="s-fill" style="width:${Math.round(Math.min(1, Math.max(0, (s.rating - 400) / 600)) * 100)}%"></div></div>
-              <div class="s-star">${s.mastered ? '🌟' : (s.n > 0 ? '🌱' : '·')}</div>
-            </div>`).join('')}
-        </div>`).join('')}
-    </div>
-  `);
-  el.querySelector('#scr-back').addEventListener('click', onClose);
-  wireMemory(el, memory, onAdopt);
-  el.querySelector('#mem-open')?.addEventListener('click', () => onOpenMemory?.());
-  const wonderBtn = el.querySelector('#gems-wonder');
-  wonderBtn?.addEventListener('click', () => {
-    wonderBtn.classList.add('hidden');
-    el.querySelector('#gems-wonder-card').classList.remove('hidden');
-    audio.sfx('correct');
-    onWonderOpen?.(wonder.id);
+  const lit = new Set(report.gems.lit), ten = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const head = text => ['div', { class: 'gem-cell head' }, text];
+  let told = null, wondered = false;
+  // Everything but the two cards a player can open stays the same while this is open.
+  const gems = [
+    ['style', {}, HEX_STYLE],
+    closeButton(),
+    heading(`🌳 ${t('gems.title')}`),
+    ['div', { class: 'tagline', style: 'margin-bottom:8px' }, t('gems.sub')],
+    ['div', { class: 'chip', style: 'margin-bottom:10px' }, `💎 ${t('gems.count', { n: report.gems.lit.length, total: report.gems.total })}`],
+    ['div', { class: 'card', style: 'display:flex;justify-content:center' }, ['div', { id: 'gem-grid' },
+      head('×'), ten.map(head), ten.map(r => [head(r), ten.map(c => lit.has(`${r}x${c}`)
+        ? ['div', { class: 'gem-cell lit' }, '💎'] : ['div', { class: 'gem-cell' }, r * c])])]],
+    ['div', { class: 'card', style: 'text-align:center' },
+      ['h3', {}, `✨ ${t('gems.hex_title')}`],
+      ['div', { id: 'hex-grid' }, hexGrid(report)],
+      ['div', { class: 'tagline', style: 'margin-top:10px' }, t('gems.hex_sub')]],
+  ];
+  const tree = treeCard(report, story);
+  const skills = ['div', { class: 'card' }, ['h3', {}, t('gems.skills')],
+    Object.entries(report.worlds).map(([w, info]) => ['div', { style: 'margin-bottom:8px' },
+      ['div', { style: 'font-weight:900' }, `${WORLD_EMOJI[w]} ${t('world.' + w)}`],
+      info.skills.map(s => ['div', { class: 'skill-row' },
+        ['div', { class: 's-name' }, t(s.nameKey)],
+        ['div', { class: 's-bar' }, ['div', { class: 's-fill', style: `width:${Math.round(Math.min(1, Math.max(0, (s.rating - 400) / 600)) * 100)}%` }]],
+        ['div', { class: 's-star' }, s.mastered ? '🌟' : s.n > 0 ? '🌱' : '·']])])];
+
+  open(() => [
+    gems,
+    memory && memorySection(memory, told),
+    wonder && ['div', { style: 'text-align:center;margin:10px 0' },
+      button('gems-wonder', wondered ? 'soft hidden' : 'soft', 'wonder', `✨ ${t('result.wonder')}`),
+      ['div', { class: wondered ? 'card' : 'card hidden', id: 'gems-wonder-card', style: 'max-width:400px;margin:10px auto;text-align:center' },
+        wonderText(wonder)]],
+    tree, skills,
+  ], {
+    close: onClose,
+    memory: () => onOpenMemory?.(),
+    adopt(factKey) { told = { factKey, adopt: true }; audio.sfx('sparkle'); },
+    reread(factKey) { told = { factKey }; audio.sfx('click'); },
+    keep() {
+      audio.sfx('correct');
+      memory = onAdopt(told.factKey);
+      told = null;
+    },
+    wonder() {
+      wondered = true;
+      audio.sfx('correct');
+      onWonderOpen?.(wonder.id);
+    },
   });
 }

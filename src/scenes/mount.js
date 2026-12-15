@@ -4,7 +4,7 @@
 // callbacks, frame the camera, reset the HUD to a bare walkabout, and start the
 // music. Scene controllers call this from enter() and then do their specifics.
 import { Particles } from '../entities.js';
-import * as screens from '../screens.js';
+import { closeScreen } from '../screens/core.js';
 import * as hud from '../hud.js';
 import { audio } from '../audio.js';
 
@@ -12,7 +12,7 @@ import { audio } from '../audio.js';
 // attaches to the world). spawn is a function of the built place, so a scene
 // can honor its own named spawn cell or compute one from its footprint.
 export function mountPlace(game, makePlace, { spawn, onBump, music = 'island', zoom } = {}) {
-  screens.closeScreen();
+  closeScreen();
   game.clearPlace();
   const place = makePlace();
   game.place = place;

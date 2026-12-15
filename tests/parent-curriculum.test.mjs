@@ -184,7 +184,7 @@ test('showParents renders translated curriculum coverage without exposing intern
       showBusinessOrder,
       showBusinessPayment,
       showBusinessPrep,
-    } = await import('../src/screens.js');
+    } = await import('../src/screens/business.js');
     const { showParents } = await import('../src/screens/parents.js');
     const { setLang } = await import('../src/i18n.js');
 

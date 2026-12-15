@@ -1,7 +1,7 @@
 {
   "name": "monkeygrove",
   "private": true,
-  "version": "1.16.2",
+  "version": "1.16.3",
   "type": "module",
   "description": "Monkey Grove — a cozy island adventure that secretly teaches arithmetic",
   "author": "Johannes Klarenbeek <jklarenbeek@gmail.com>",
@@ -58,6 +58,7 @@
   },
   "dependencies": {
     "@jarenjs/core": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-core-0.276.0.tgz",
+    "@jarenjs/view": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-view-0.276.0.tgz",
     "three": "^0.180.0"
   },
   "devDependencies": {

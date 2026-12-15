@@ -654,17 +654,17 @@ export class HubController {
     // hidden, showGems renders exactly as before (docs/06 §4.3).
     const mem = g.profile.memory;
     const unlocked = memoryUnlocked(g.profile);
-    const memory = unlocked ? {
+    const memory = () => ({
       adoptable: adoptableFacts(g.profile.math, mem),
       adopted: adoptedAnchors(mem),
       canWalk: availableWalkSteps(g.profile).length > 0,
-    } : null;
-    screens.showGems({
-      memory,
+    });
+    g.panels.showGems({
+      memory: unlocked ? memory() : null,
       onAdopt: (factKey) => {
-        adoptAnchor(g.profile.memory, factKey, { now: Date.now() });
+        adoptAnchor(mem, factKey, { now: Date.now() });
         persist();
-        this.openGems(); // re-render so the fresh anchor shows in "Your anchors"
+        return memory(); // the fresh anchor moves to "Your anchors"
       },
       onOpenMemory: unlocked ? () => this.openMemory() : null,
       // the child's Gem Tree only ever rises (anti-anxiety, same contract as the
@@ -692,7 +692,7 @@ export class HubController {
   openMemory() {
     const g = this.game;
     audio.sfx('click');
-    screens.showMemory({
+    g.panels.showMemory({
       anchors: adoptedAnchors(g.profile.memory),
       loci: availableLoci(g.profile),
       walkSteps: availableWalkSteps(g.profile),
@@ -730,7 +730,7 @@ export class HubController {
   openShop() {
     const g = this.game;
     audio.sfx('click');
-    screens.showShop({
+    g.panels.showShop({
       onClose: () => { screens.closeScreen(); g.avatar.refreshAvatar(); g.refreshHudCounts(); },
       onChanged: () => g.refreshHudCounts(),
     });
@@ -739,11 +739,11 @@ export class HubController {
   openPets() {
     const g = this.game;
     audio.sfx('click');
-    screens.showPets({
+    g.panels.showPets({
       onClose: () => { screens.closeScreen(); g.avatar.respawnPet(); },
       onChanged: () => {},
       onHatch: () => g.afterResult(() => {
-        screens.showPets({
+        g.panels.showPets({
           onClose: () => { screens.closeScreen(); g.avatar.respawnPet(); },
           onChanged: () => {},
           onHatch: () => {},
@@ -756,13 +756,13 @@ export class HubController {
     const g = this.game;
     audio.sfx('click');
     const { buildReport, finaleReady, story } = this.islandGatingInputs();
-    screens.showIsland({
+    g.panels.showIsland({
       profile: g.profile,
       status: islandStatus(g.profile, buildReport, { finaleReady }),
       bloom: islandBloom(story),
       onClose: () => screens.closeScreen(),
       onFund: (id) => this.fundBuild(id),
-      onAltar: () => screens.showAltar({
+      onAltar: () => g.panels.showAltar({
         story,
         onClose: () => this.openIsland(),
       }),

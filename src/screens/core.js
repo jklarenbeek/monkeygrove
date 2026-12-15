@@ -1,8 +1,6 @@
-// Shared spine for every full-screen DOM overlay: the #screens host, the render
-// helper that swaps in one screen at a time and moves focus into it, the close
-// button, the toast flash, HTML escaping, and the emoji lookup tables. Family
-// modules (intro, warmup, settings, cosmetics, gems, business, parents, result)
-// build on these; src/screens.js re-exports the public ones as a barrel.
+// Shared spine for every full-screen DOM overlay: the #screens host, which screen
+// owns it, the render helper for HTML screens, the close button, the toast flash,
+// HTML escaping, and the emoji lookup tables. Screens drawn from data use ../ui.js.
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 
@@ -21,15 +19,26 @@ export const HAT_EMOJI = {
 export const TRAIL_EMOJI = { sparkle: '✨', petal: '🌸', bubble: '🫧', star: '⭐', grove: '🍃' };
 export const WORLD_EMOJI = { tide: '🌊', garden: '🌱', stump: '🥥', vines: '🍇' };
 
+let release = null;
+
+// One screen owns the host at a time. `stop` ends the updates of a screen that is
+// drawn from data, so it can never repaint or empty a newer one.
+export function own(music = null, stop = null, open = true) {
+  const previous = release;
+  release = null;
+  previous?.();
+  release = stop;
+  audio.overlay(music);
+  for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = open;
+}
+
 export function closeScreen() {
-  audio.overlay();
-  for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = false;
+  own(null, null, false);
   host().innerHTML = '';
 }
 
 export function render(html, extraClass = '', music = null) {
-  audio.overlay(music);
-  for (const id of ['hud', 'top-stack']) if ($(id)) $(id).inert = true;
+  own(music);
   const className = ['screen', extraClass].filter(Boolean).join(' ');
   host().innerHTML = `<div class="${className}">${html}</div>`;
   const el = host().firstElementChild;

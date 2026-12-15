@@ -15,6 +15,16 @@ import * as hud from './hud.js';
 import { audio } from './audio.js';
 import { loadActivity } from './scenes/load.js';
 
+// The panels of the island are not part of the first download. Until a player taps
+// Play, Settings loads them. A late answer must not cover a newer screen.
+async function loadPanels(game) {
+  const token = game.flowToken, front = () => document.getElementById('screens').firstElementChild, screen = front();
+  const panels = await loadActivity(import('./screens/panels.js'),
+    () => token === game.flowToken && front() === screen);
+  if (panels) game.panels = panels;
+  return panels;
+}
+
 export function showTitle(game, books = false) {
   game.mode = 'title';
   game.setScene(null);
@@ -43,10 +53,13 @@ export function showTitle(game, books = false) {
       else playAs(game, (ps[0] || screens.newExplorer()).id);
     },
     onSwitch: () => showPlayerSelect(game),
-    onSettings: () => screens.showSettings({
-      onClose: () => showTitle(game), onSwitchPlayer: () => showPlayerSelect(game),
-      onLangChange: () => game.place?.refreshLanguage?.(),
-    }),
+    onSettings: async (leave) => {
+      const panels = game.panels || await loadPanels(game);
+      if (panels && leave()) panels.showSettings({
+        onClose: () => showTitle(game), onSwitchPlayer: () => showPlayerSelect(game),
+        onLangChange: () => game.place?.refreshLanguage?.(),
+      });
+    },
     onParents: () => showParentSelect(game),
     onDuel: () => game.startDuelSetup(),
     onLangChange: () => game.place?.refreshLanguage?.(),
@@ -130,11 +143,11 @@ async function playAs(game, pid) {
   const p = game.profile, token = ++game.flowToken;
   game.lastHubEntry = null;
   const current = () => game.profile === p && game.flowToken === token;
-  const atlas = await loadActivity(import('./atlas/map.js'), current);
+  const loaded = await loadActivity(Promise.all([import('./atlas/map.js'), import('./screens/panels.js')]), current);
   if (!current()) return;
   // The start button has already been consumed. Restore it on load failure.
-  if (!atlas) return showTitle(game);
-  game.atlas = atlas;
+  if (!loaded) return showTitle(game);
+  [game.atlas, game.panels] = loaded;
   if (p.flags.needsWelcome) return game.atlas.welcome(p, () => arrive(game));
   arrive(game);
 }
@@ -158,6 +171,9 @@ export async function openSettings(game, devOpen = false) {
   game.player?.stop();
   hud.hideBubble();
   hud.hideModelPanel();
+  // A duel from the title screen can get here before the island has loaded.
+  const panels = game.panels || await loadPanels(game);
+  if (!panels) return;
   let devTools = null;
   if (import.meta.env.DEV) {
     const mod = await import('./devtools.js');
@@ -165,6 +181,7 @@ export async function openSettings(game, devOpen = false) {
     devTools = {
       open: devOpen,
       ...mod.renderDevTools({ summary, presets: mod.DEV_PRESETS, open: devOpen }),
+      bind: (root) => mod.bindDevTools(root, devTools),
       onToggle: (open) => openSettings(game, open),
       onGfxDev: () => game.toggleGfxDev(),
       onApply: (id) => {
@@ -183,7 +200,7 @@ export async function openSettings(game, devOpen = false) {
       },
     };
   }
-  screens.showSettings({
+  panels.showSettings({
     onClose: () => screens.closeScreen(),
     onSwitchPlayer: () => showTitle(game),
     onEdit: game.mode !== 'hub' ? null : () => screens.editExplorer(game.profile, () => {

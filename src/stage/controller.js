@@ -7,7 +7,7 @@ import { stageLabel } from '../screens/school.js';
 import { getPack } from '../curriculum/index.js';
 import { t } from '../i18n.js';
 import * as hud from '../hud.js';
-import * as screens from '../screens.js';
+import * as screens from '../screens/stage.js';
 import { audio } from '../audio.js';
 import { persist, persistNow, addBananas, addEggPoints } from '../state.js';
 import { Rng } from '../rng.js';

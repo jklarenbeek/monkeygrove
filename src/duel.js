@@ -10,16 +10,10 @@ import { Rng } from './rng.js';
 import { refreshLabels } from './hud.js';
 import { audio } from './audio.js';
 import { BALANCE } from './config.js';
-import { esc, WORLD_EMOJI } from './screens.js';
+import { esc, render as screen, WORLD_EMOJI } from './screens/core.js';
 
-const $ = (id) => document.getElementById(id);
-const host = () => $('screens');
 const ROUNDS = 3;
-
-function render(html) {
-  host().innerHTML = `<div class="screen opaque">${html}</div>`;
-  return host().firstElementChild;
-}
+const render = html => screen(html, 'opaque');
 
 // Pre-generate identical problem sets: rounds × problemsPerChamber.
 export function generateDuelProblems(seed, world, rounds = ROUNDS) {

@@ -43,11 +43,14 @@ test('the stage scene is a Place with a tappable gong and Kiki', () => {
   assert.ok(scene.includes("getCreature('kitten')"), 'Kiki the Kitten is on stage');
 });
 
-test('the screens barrel exports the four stage panels', () => {
-  const screens = read('src', 'screens.js');
+test('the stage brings its own four panels, outside the first download', () => {
+  const panels = read('src', 'screens', 'stage.js'), controller = read('src', 'stage', 'controller.js');
+  assert.match(controller, /import \* as screens from '\.\.\/screens\/stage\.js'/);
   for (const name of ['showStageSongs', 'showStageEcho', 'showStageCount', 'showStageBeat']) {
-    assert.ok(screens.includes(name), `screens.js exports ${name}`);
+    assert.ok(panels.includes('export function ' + name), `screens/stage.js exports ${name}`);
+    assert.ok(controller.includes('screens.' + name), `the controller opens ${name}`);
   }
+  assert.ok(!read('src', 'screens.js').includes('stage.js'));
 });
 
 test('stage strings are defined in both English and Dutch', () => {

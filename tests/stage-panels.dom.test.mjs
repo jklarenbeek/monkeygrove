@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { setLang } from '../src/i18n.js';
 import {
   showStageSongs, showStageEcho, showStageCount, showStageBeat,
-} from '../src/screens.js';
+} from '../src/screens/stage.js';
 
 const host = () => document.getElementById('screens');
 const q = (sel) => host().querySelector(sel);

@@ -5,7 +5,9 @@
 // place, rng, mode, startHub(), and refreshHudCounts().
 import { t } from '../i18n.js';
 import * as hud from '../hud.js';
-import * as screens from '../screens.js';
+import { closeScreen } from '../screens/core.js';
+import * as screens from '../screens/business.js';
+import { showBusinessDaySummary } from '../screens/business-summary.js';
 import { audio } from '../audio.js';
 import { persist, persistNow, addBananas } from '../state.js';
 import { Rng } from '../rng.js';
@@ -275,7 +277,7 @@ export class BusinessController {
         this.showBusinessOrderPanel();
       },
       onStock: () => this.openBusinessStock(),
-      onWalk: () => screens.closeScreen(),
+      onWalk: () => closeScreen(),
       onBake: () => {
         this.tapOven();
         this.showBusinessOrderPanel();
@@ -398,7 +400,7 @@ export class BusinessController {
     hud.toast(`+${bananas} 🍌 · ${t('business.profit')}: ${(result.profitCents / 100).toFixed(2)}`);
     if (fresh) this.celebrateFreshServe(result.tipCents);
     else hud.say(t('business.bake.cooled_coach'), { face: shopById(this.shopId).resident.face });
-    screens.closeScreen();
+    closeScreen();
     this.maybeShopWonder();
     if ((business.day?.ordersServed || 0) >= BALANCE.businessOrdersPerDay) this.endBusinessDay();
     else this.startNextBusinessOrder();
@@ -492,7 +494,7 @@ export class BusinessController {
     this.game.place?.clearCustomers?.();
     const reviewRng = new Rng(`business-review:${this.game.profile.id}:${this.shopId}:${business.currentDay}`);
     const review = nextBusinessReview(business, this.game.profile.curriculum, { rng: reviewRng });
-    screens.showBusinessDaySummary({
+    showBusinessDaySummary({
       report,
       review,
       onReview: (task, value) => {

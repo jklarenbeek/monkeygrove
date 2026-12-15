@@ -8,7 +8,6 @@ import { eligibleSkillIds } from '../curriculum/placement.js';
 import { ensureStory, refreshStoryLines, worldBands, drawNarrativeLine, markBeat } from './engine.js';
 import { lineCeremonies, dueNarrativeBeat, dueSightingBeat, NARRATIVE_BEATS } from './chapters.js';
 import { advanceMimiPhase } from '../mimi.js';
-import * as screens from '../screens.js';
 import { persist } from '../state.js';
 
 // Mode entry point the Game shell routes startHub() through.
@@ -55,7 +54,7 @@ export function advanceStory(game, withCeremony) {
           kindByWorld[world] = info.band === 'below' ? 'remembered' : 'earned';
         }
         const events = lineCeremonies(newly, kindByWorld);
-        if (events.length) queue.push((done) => screens.showLineCeremony(events, { story }, done));
+        if (events.length) queue.push((done) => game.panels.showLineCeremony(events, { story }, done));
       }
     }
 
@@ -70,7 +69,7 @@ export function advanceStory(game, withCeremony) {
       queue.push((done) => {
         drawNarrativeLine(story, revealIdx);
         persist();
-        game.playCutscene('reveal', done, () => screens.showStoryBeat('reveal', { story }, done));
+        game.playCutscene('reveal', done, () => game.panels.showStoryBeat('reveal', { story }, done));
       });
     }
 
@@ -83,7 +82,7 @@ export function advanceStory(game, withCeremony) {
       queue.push((done) => {
         markBeat(story, 'crab_sighting');
         persist();
-        game.playCutscene('sighting', done, () => screens.showStoryBeat('sighting', { story }, done));
+        game.playCutscene('sighting', done, () => game.panels.showStoryBeat('sighting', { story }, done));
       });
     }
 

@@ -25,7 +25,7 @@ export class RewardService {
     const p = g.profile;
     if (p.egg.points >= p.egg.goal) {
       const pet = hatchEgg(p, PETS);
-      screens.showHatch(pet, () => {
+      g.panels.showHatch(pet, () => {
         if (pet && !p.avatar.pet) p.avatar.pet = pet.id;
         g.refreshHudCounts();
         then();

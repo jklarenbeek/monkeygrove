@@ -6,8 +6,9 @@ import { test, beforeEach } from 'vitest';
 import assert from 'node:assert/strict';
 import { setLang } from '../src/i18n.js';
 import {
-  showBusinessOrder, showBusinessPrep, showBusinessPayment, showBusinessDaySummary,
-} from '../src/screens.js';
+  showBusinessOrder, showBusinessPrep, showBusinessPayment,
+} from '../src/screens/business.js';
+import { showBusinessDaySummary } from '../src/screens/business-summary.js';
 
 const host = () => document.getElementById('screens');
 const q = (sel) => host().querySelector(sel);

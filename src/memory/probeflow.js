@@ -32,7 +32,7 @@ export class MemoryProbe {
     const item = this.items[this.i];
     if (!item) { this.finish(); return; }
     this.startedAt = now();
-    screens.showProbeItem({
+    this.game.panels.showProbeItem({
       index: this.i,
       total: this.items.length,
       a: item.a,
@@ -57,7 +57,7 @@ export class MemoryProbe {
     if (!this.results.length) { g.startHub(); return; }
     const rec = recordProbe(g.profile.memory, { items: this.results, now: Date.now() });
     persistNow();
-    screens.showProbeDone({
+    this.game.panels.showProbeDone({
       n: rec.n,
       ok: rec.ok,
       phase: rec.phase,

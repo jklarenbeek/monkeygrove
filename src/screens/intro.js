@@ -2,7 +2,7 @@
 // pages, and the Crab King finale.
 import { version as gameVersion } from '../../package.json';
 import { render, esc, PET_EMOJI, backBtn } from './core.js';
-import { storyHexagram } from './story.js';
+import { storyHexagram } from './hexagram.js';
 import { t, explorerName } from '../i18n.js';
 import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
@@ -52,11 +52,13 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
 
   let closed = false;
   let padFrame = null;
+  // True for the first control that leaves this screen.
   const stop = () => {
-    if (closed) return;
+    if (closed) return false;
     closed = true;
     window.removeEventListener('keydown', onKey);
     if (padFrame) cancelAnimationFrame(padFrame);
+    return true;
   };
   const start = () => {
     if (closed || el.querySelector('dialog[open]')) return;
@@ -104,7 +106,8 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
   });
   el.querySelector('#switch-explorer')?.addEventListener('click', () => { stop(); onSwitch(); });
   el.querySelector('#start-books').onclick = () => { stop(); onLibrary(); };
-  el.querySelector('#start-settings').addEventListener('click', () => { stop(); onSettings(); });
+  // Settings may still have to load. The title keeps working until they open.
+  el.querySelector('#start-settings').addEventListener('click', () => onSettings(stop));
   el.querySelector('#btn-parents')?.addEventListener('click', () => {
     audio.sfx('click');
     stop();

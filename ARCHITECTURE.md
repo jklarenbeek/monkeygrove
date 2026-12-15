@@ -157,11 +157,15 @@ src/
   anim.js               hand-rolled tween engine + easing, ticked from the main loop
   hud.js                DOM HUD: equation banner, chips, helper/Mimi bubble, toasts,
                         verb panels, action/hint buttons
-  screens.js            barrel: re-exports every screen so callers keep importing
-                        from './screens.js' (most do `import * as screens`)
-  screens/              one module per screen family (split out of the old 1,353-line
-                        screens.js); shared spine + emoji maps in screens/core.js
-    core.js             render/backBtn/flash/esc/closeScreen host + emoji lookup tables
+  screens.js            the screens of the first download: title, player picker, intro
+                        and finale, plus the shared close and emoji helpers
+  ui.js                 host for screens drawn from data with @jarenjs/view, loaded on
+                        demand (see [Screens](#screens))
+  screens/              one module per screen family
+    core.js             #screens and its one owner, render for HTML screens, backBtn,
+                        flash, esc, closeScreen + emoji lookup tables
+    panels.js           the panels on the island, loaded with the map (`game.panels`)
+    hexagram.js         the six-line motif shared by the intro and the ceremonies
     intro.js            attract loop, title / player-select, story, Crab King finale
     checkup.js          Mimi's Check overlay: groep/birthday pages, probe items
                         (numpad or tiles), notebook progress, kleuter + done pages
@@ -734,6 +738,23 @@ asserting GL geometry stays bounded (per-place objects freed; shared geometry ca
   ticker; the RAF hot path avoids per-frame allocations.
 - `renderer.setPixelRatio(min(devicePixelRatio, 2))`; shadows only at the medium/high
   tier (`GFX.shadows`/`GFX.shadowMapSize`; `low` keeps them off, matching today).
+
+### Screens
+One full-screen panel is open at a time, inside `#screens`. There are two ways to draw one.
+- `render(html)` in `screens/core.js` writes an HTML string once. The title, the intro and
+  everything else in the first download use it. Escape names with `esc`.
+- `open(view, actions, options)` in `ui.js` draws nodes with the `@jarenjs/view` renderer:
+  `['button', { id, on: { click: 'next' } }, label]`. After every action it draws the view
+  again on the same elements, so the player keeps the focus and the scroll position. Keep
+  state in local variables, and use the returned `draw` for a change that arrives later.
+  Text is never read as markup, so a name needs no `esc`. Our own messages may contain
+  `<b>`; `rich` turns that into elements. A list of strings must start with `null`.
+
+Opening either kind stops the previous one, so a late update cannot cover a newer screen.
+The renderer is about 37 KiB and stays out of the first download. `playAs` loads
+`screens/panels.js` together with the map and keeps it as `game.panels`. Shops, the stage
+and the chambers import their own screens. Settings can open before that, from the title
+or during a duel, and then loads the panels itself with the usual error dialog.
 
 ### First-load bundle budget
 The first download has to stay light for kids on slow school Wi-Fi / cheap Android,

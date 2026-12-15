@@ -114,13 +114,8 @@ test('the 3D juice is gated by reducedMotion()', () => {
   assert.ok(player.includes('reducedMotion() ? NO_SQUASH'), 'squash & stretch is neutralized under reduced motion');
 });
 
-test('settings screen exposes the comfort toggles, localized in both languages', () => {
-  const screens = readScreens();
-  for (const id of ['tg-motion', 'tg-font', 'tg-contrast', 'tg-colorblind', 'tg-textsize']) {
-    assert.ok(screens.includes(`id="${id}"`), `settings has a ${id} toggle`);
-  }
-  assert.match(screens, /bindLanguage\(el,/);
-  assert.match(read('langFlags.js'), /if \(profile\) setActiveProfileLanguage\(next\)/, 'settings language updates the active profile preference');
+// The toggles themselves are tapped in settings.dom.test.mjs.
+test('the comfort toggles are localized in both languages', () => {
   const dict = read('i18n/en.js') + '\n' + read('i18n/nl.js');
   for (const key of ['settings.reduce_motion', 'settings.dyslexia_font', 'settings.high_contrast', 'settings.colorblind', 'settings.text_size']) {
     const n = dict.split(`'${key}'`).length - 1;
