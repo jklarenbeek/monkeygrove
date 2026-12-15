@@ -835,7 +835,7 @@ library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
 
 
-node_modules/@jarenjs/core/LICENSE
+node_modules/@jarenjs/core/LICENSE (@jarenjs/core and @jarenjs/view)
 MIT License
 
 Copyright (c) 2019 Joham
