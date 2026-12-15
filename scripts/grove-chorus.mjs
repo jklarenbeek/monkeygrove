@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-export async function buildChorus({ compileDag, publish }) {
+export async function buildChorus({ compileDag, publish, jaren }) {
   const doc = JSON.parse(readFileSync(new URL('./chorus.dag.json', import.meta.url), 'utf8'));
   const keys = ['frogs', 'bridge', 'mill', 'pizza', 'stars', 'train'];
   const memories = ['letter', 'ferry', 'moon', 'lights'];
@@ -70,7 +70,7 @@ export async function buildChorus({ compileDag, publish }) {
     }
   }
   const rows = Array.from({ length: 16 }, (_, i) => '  ' + table.slice(64 * i, 64 * (i + 1)).join(',') + ',');
-  publish('chorus.js', '// Generated from scripts/chorus.dag.json with @jarenjs/flow 0.275.1\n' +
+  publish('chorus.js', `// Generated from scripts/chorus.dag.json with @jarenjs/flow ${jaren}\n` +
     'export const voices = ' + JSON.stringify([...keys, 'concert']) + ';\n' +
     'export const links = [\n' + rows.join('\n') + '\n];\n' +
     'export const trails = ' + JSON.stringify(trails) + ';\n' +

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-export async function buildSea({ compileDag, publish }) {
+export async function buildSea({ compileDag, publish, jaren }) {
   const doc = JSON.parse(readFileSync(new URL('./voyage.dag.json', import.meta.url), 'utf8'));
   const keys = Object.keys(doc.nodes).filter(k => doc.nodes[k].run === 'crossing');
   const memories = ['letter', 'ferry', 'moon', 'lights', 'moth', 'whale', 'tower', 'song'];
@@ -33,7 +33,7 @@ export async function buildSea({ compileDag, publish }) {
   for (let i = 0; i < 256; i++) for (let j = 0; j < 256; j++) {
     assert.equal(await run(i, j), routes[i] | (echoes[j] << 8));
   }
-  publish('sea.js', '// Generated from scripts/voyage.dag.json with @jarenjs/flow 0.275.1\n' +
+  publish('sea.js', `// Generated from scripts/voyage.dag.json with @jarenjs/flow ${jaren}\n` +
     Object.entries({ gates, routes, echoes }).map(([name, list]) => 'export const ' + name + ' = ' + JSON.stringify(list) + ';\n').join(''));
   console.log('Verified all 65536 JarenJS Star Sea visits and memories');
 }

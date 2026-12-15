@@ -61,6 +61,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@jarenjs/core": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-core-0.276.0.tgz",
+    "@jarenjs/flow": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-flow-0.276.0.tgz",
+    "@jarenjs/json": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-json-0.276.0.tgz",
+    "@jarenjs/validate": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-validate-0.276.0.tgz",
     "@stylistic/eslint-plugin": "^5.10.0",
     "eslint": "^10.5.0",
     "gh-pages": "^6.3.0",
