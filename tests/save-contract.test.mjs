@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { JarenValidator } from '@jarenjs/validate';
 import { languages } from '../src/locales.js';
 import { createProfile, loadSave, migrate, persistNow } from '../src/state.js';
+import { tasks } from '../src/grove/content.js';
+import { Quest, openTutor } from '../src/grove/quest.js';
 
 const schema = JSON.parse(readFileSync(new URL('./save.schema.json', import.meta.url), 'utf8'));
 const check = new JarenValidator({ collectErrors: true }).compile(schema);
@@ -107,6 +109,22 @@ test('a new explorer is stored in the same shape', () => {
   const stored = JSON.parse(data.get('monkeygrove.save'));
   assert.deepEqual(faults(stored), []);
   assert.equal(JSON.stringify(migrate(copy(stored))), JSON.stringify(stored));
+});
+
+test('every ferry and picnic summary is stored in the same shape', async () => {
+  const save = migrate(version3('nl'));
+  const [profile] = save.profiles;
+  const tutor = openTutor(profile, () => profile, () => true);
+  for (const index of tasks.keys()) for (const help of [0, 1, 2, 3]) {
+    const quest = new Quest(index);
+    for (let i = 0; i < help; i++) quest.help();
+    while (quest.state !== 'won' && quest.board.pile > quest.board.remainder) quest.tap(quest.board.counts.indexOf(Math.min(...quest.board.counts)));
+    quest.leave();
+    assert.equal(quest.state, 'won', `${index} ${help}`);
+    await tutor.set('sharing', quest.summary());
+    assert.deepEqual(profile.grove, { sharing: quest.summary() });
+    assert.deepEqual(faults(copy(save)), [], `${index} ${help}`);
+  }
 });
 
 // Break a migrated copy. Migration itself would repair most of these.

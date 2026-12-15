@@ -66,7 +66,7 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     };
     const profile = () => page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0]);
-    // The result opens immediately. The TangleAI slot publishes under a Web Lock.
+    // The result opens immediately. The ferry summary is saved under a Web Lock.
     const savedSharing = (total) => page.waitForFunction((n) =>
       JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0].grove?.sharing?.total === n, total);
     const load = async (s) => {

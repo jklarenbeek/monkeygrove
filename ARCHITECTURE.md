@@ -56,7 +56,7 @@ src/
     terrain.js          Signposts, handrails, gardens, buildings and worn colours
     chart.js            Map drawn from live terrain and the player’s cell
     academy.js          Optional secondary practice with separate help and completion totals
-  grove/                Dot’s ferry, picnic, lantern workshop, Jaren quest table, Tangle slot adapter
+  grove/                Dot’s ferry, picnic, lantern workshop, JarenJS quest table, saved summary
   touchboard.js         projected chamber labels and vine control
   appflow.js            DOM screen flows in front of the 3D game: title/attract,
                         player picker, parent dashboard, settings (+ lazy devtools)
@@ -104,7 +104,7 @@ src/
   expeditions/          on-demand harbour for groups 6, 7 and 8
     cases.js            multilingual jobs and return trips for 1F and 1S practice
     book.js             bounded bookmarks, independent attempts, help by phase
-    coach.js            on-device JarenJS transitions and TangleAI hint ranking
+    coach.js            on-device hint transitions and ranking
   business/
     data.js             helper customers, recipes, ingredients, upgrades, business modes
     engine.js           pure orders, prep/payment checks, stock, profit, upgrades, reports

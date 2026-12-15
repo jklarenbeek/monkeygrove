@@ -1,23 +1,24 @@
 import { Shares } from '../math/sharing.js';
 import { cues, tasks } from './content.js';
 import { narrator } from './words.js';
-import { createSlotLedgerStorage } from './vendor/runtime.js';
 import { flow } from './vendor/flow.js';
 
 export const say = narrator(cues);
 
-// Use the game's versioned profile as the only durable slot. Recheck identity
-// inside write, after any asynchronous boundary, including the Web Lock.
+// The profile is the only durable slot. Another tab may hold the lock while the
+// explorer changes, so recheck the owner inside it. A failed save rejects, but
+// the summary stays in memory and the child can continue.
 export function openTutor(profile, active, save, locks) {
-  return createSlotLedgerStorage({
-    key: 'monkeygrove.save', reliable: true,
-    read: () => profile.grove?.sharing ? { sharing: profile.grove.sharing } : {},
-    write: (data) => {
-      if (active() !== profile) return false;
-      profile.grove = data;
-      return save();
+  return {
+    async set(key, value) {
+      const write = () => {
+        if (active() !== profile) throw new Error('Another explorer is playing');
+        profile.grove = { ...profile.grove, [key]: structuredClone(value) };
+        if (!save()) throw new Error('The summary was not saved');
+      };
+      await (locks?.request ? locks.request('ledger:monkeygrove.save', write) : Promise.resolve().then(write));
     },
-  }, { locks });
+  };
 }
 
 export class Quest {

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'vitest';
+import { recall } from '../src/villages/recall.js';
+import { coach } from '../src/expeditions/coach.js';
 import { readGuide, readPost } from '../src/villages/atlas.js';
 import { quiz } from '../src/villages/quiz.js';
 import { LetterGuide } from '../src/villages/guide.js';
@@ -69,7 +72,46 @@ test('wrong operation, duplicate quantities and counting direction lead to diffe
   }
 });
 
-test('TangleAI uses the next attempt to reorder future help only for the relevant step and operation', () => {
+// Frozen from version 1.16.0: every query the letters and expeditions can build, at
+// every stored confidence. A child's saved weights must keep choosing the same hint.
+test('all 41154 hint orders match the released ranking', () => {
+  const queries = [[2, .65, 0, 0], [2, .1, .95, 0], [2, .1, 0, .95], [2, .8, 1, 0], [2, 0, 1, 1], [2, 0, 1, .3]];
+  const levels = Array.from({ length: 19 }, (_, i) => i + 2);
+  let orders = '';
+  for (const q of queries) for (const a of levels) for (const b of levels) for (const c of levels) {
+    orders += recall([a, b, c], 0, q).join('') + ' ';
+  }
+  assert.equal(orders.length / 4, 41154);
+  assert.equal(createHash('sha256').update(orders).digest('hex'),
+    '676edc1324205b740e38e49945778ffe2e1a776a614a776b3e7c8e56c70cd50b');
+  // The base selects a block of three within a longer record.
+  assert.deepEqual(recall([20, 20, 20, 2, 20, 2], 3, queries[0]), recall([2, 20, 2], 0, queries[0]));
+});
+
+test('a solved hint gains three twentieths and a missed one loses five, in letters and expeditions', () => {
+  for (let weight = 2; weight <= 20; weight++) for (const ok of [true, false]) {
+    const expected = ok ? Math.min(20, weight + 3) : Math.max(2, weight - 5);
+    const q = first();
+    const guide = new LetterGuide({ v: 1, weights: Array(36).fill(weight), used: 0 });
+    guide.send('ask', q);
+    const index = guide.base + guide.selection;
+    guide.answer(q, ok ? correct(q) : wrong(q));
+    assert.deepEqual(guide.weights.filter((_, i) => i !== index), Array(35).fill(weight));
+    assert.equal(guide.weights[index], expected);
+
+    const book = { weights: Array(12).fill(weight), draft: { help: 0 } };
+    const help = coach(book, { phase: 'plan', hint: 'h' }, (nl) => nl);
+    help.record(ok);
+    assert.deepEqual(book.weights, Array(12).fill(weight));
+    help.help('ask');
+    help.record(ok);
+    assert.equal(book.weights.filter((n) => n === weight).length, expected === weight ? 12 : 11);
+    assert(book.weights.slice(3, 6).includes(expected));
+    assert.equal(book.draft.help, 2);
+  }
+});
+
+test('the next attempt reorders future help only for the relevant step and operation', () => {
   const q = first();
   const guide = new LetterGuide();
   guide.send('ask', q);

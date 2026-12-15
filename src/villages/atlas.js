@@ -59,8 +59,8 @@ export function tend(plot, action) {
   return true;
 }
 
-// Three lesson steps × four operations × three strategies. Tangle scores
-// are stored in twentieths. Never accept arbitrary memory text or a vector.
+// Three lesson steps × four operations × three approaches. Confidences are
+// stored in twentieths. Never accept text or a vector.
 export function readGuide(value) {
   if (value?.v !== 1 || !Number.isInteger(value.used) || value.used < 0 || value.used > 7 ||
       !Array.isArray(value.weights) || value.weights.length !== 36 ||

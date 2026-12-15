@@ -1,7 +1,6 @@
-import { recall } from './recall.js';
-import { guideFlow, projectOutcomeConfidence } from '../grove/vendor/mentor.js';
+import { approaches, learn, recall } from './recall.js';
+import { guideFlow } from '../grove/vendor/guide.js';
 import { readGuide } from './atlas.js';
-import { recipes } from './strategies.js';
 import { choose } from './quiz.js';
 import { step } from './letters.js';
 
@@ -58,7 +57,7 @@ export class LetterGuide {
       this.case = situation(q, wrong, this.followed);
       const { phase, op, query } = this.case;
       this.used |= 1 << phase;
-      this.base = (phase * 4 + op) * recipes.length;
+      this.base = (phase * 4 + op) * approaches.length;
       this.order = recall(this.weights, this.base, query);
     } else if (event === 'retry') this.case = situation(q, wrong, this.followed);
     this.state = next;
@@ -70,9 +69,7 @@ export class LetterGuide {
     const correct = choose(q, i);
     if (this.active) {
       const index = this.base + this.selection;
-      const before = { ...recipes[this.selection], confidence: this.weights[index] / 20 };
-      const after = projectOutcomeConfidence(before, correct ? 'success' : 'failure');
-      this.weights[index] = Math.round(after.confidence * 20);
+      this.weights[index] = learn(this.weights[index], correct);
     }
     this.send(correct ? 'next' : 'retry', q, i);
     return correct;

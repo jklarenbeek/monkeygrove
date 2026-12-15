@@ -1,4 +1,4 @@
-import { compileMessageCatalog } from './vendor/runtime.js';
+import { compileMessageCatalog } from '@jarenjs/core/message';
 import { countForms, phrase } from '../i18n/text.js';
 
 // Compile each cue only after its language pack has been loaded. Values

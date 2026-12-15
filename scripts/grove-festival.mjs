@@ -1,16 +1,14 @@
-// Offline, synthetic contract test only. The two sets are hand-written
-// independently. Neither the messages nor the provider enter the PWA.
+// Synthetic checks of the lantern table. None of this enters the PWA.
 import assert from 'node:assert/strict';
 import { seed } from '../src/grove/lanterns.js';
-import { admit, choices, festival, localChoice, nextGoal, options } from '../src/grove/festival.js';
+import { admit, festival, localChoice, nextGoal, options } from '../src/grove/festival.js';
 
-const practice = [
+// The first three follow the local choice. The others offer an alternative or
+// something the table must refuse.
+const cases = [
   { rows: 3, choice: 'two', expect: 'two' },
   { rows: 4, choice: 'turn', expect: 'turn' },
   { rows: 2, choice: 'three', expect: 'three' },
-];
-
-const evaluation = [
   { rows: 2, early: true, choice: 'four', expect: 'three', different: true },
   { rows: 4, found: [2], choice: 'turn', expect: 'turn' },
   { rows: 3, found: [2], choice: 'turn', expect: 'four', different: true },
@@ -32,10 +30,10 @@ function scenario(item, i) {
   const reply = { key: ctx.key, choice };
   if (reject === 'stale') reply.key = options(design, [rows, ...found], early, i + 2).key;
   if (reject === 'extra') reply.text = 'unexpected';
-  return { ctx, item, data: reject === 'malformed' ? 'invalid' : JSON.stringify(reply) };
+  return { ctx, reply: reject === 'malformed' ? null : reply };
 }
 
-export async function verifyFestival({ validator, object, createChatClient, createStructuredOutput, createScriptedFetch }) {
+export function verifyFestival({ validator, object }) {
   const plan = festival();
   const cell = object({ rows: { enum: [2, 3, 4] }, each: { type: 'integer', minimum: 1, maximum: 6 },
     total: { type: 'integer', minimum: 2, maximum: 24 } });
@@ -50,36 +48,16 @@ export async function verifyFestival({ validator, object, createChatClient, crea
   assert.deepEqual(plan.layouts.filter((it) => it.total === 12), plan.examples);
   assert(!valid({ ...plan, examples: plan.examples.slice(1) }));
 
-  const schema = object({ key: { type: 'string' }, choice: { enum: choices } });
-  for (const [split, cases] of Object.entries({ practice, evaluation })) {
-    const tasks = cases.map(scenario);
-    const { fetch, calls } = createScriptedFetch(tasks.map(({ data }) => data));
-    const client = createChatClient({ provider: 'custom', baseUrl: 'https://test.invalid/v1', model: 'script',
-      fetch, structured: 'json_schema' });
-    const choose = createStructuredOutput({ client, schema, name: 'choose_layout', maxRepairs: 0 });
-    const metrics = { cases: cases.length, local: 0, same: 0, alternative: 0, schemaErrors: 0, ruleErrors: 0, fallback: 0 };
-    for (const { ctx, item } of tasks) {
-      const { key, allowed } = ctx;
-      const local = localChoice(ctx);
-      assert.equal(local, item.expect);
-      assert(admit(ctx, { key, choice: local }));
-      metrics.local++;
-      const result = await choose.generate([{ role: 'user', content: JSON.stringify({ key, allowed }) }]);
-      const candidate = result.ok ? result.value : null;
-      const accepted = admit(ctx, candidate);
-      assert.equal(!!accepted, !item.reject, item.reject);
-      const actual = nextGoal(ctx, candidate);
-      assert(plan.examples.includes(actual.example));
-      if (!accepted) {
-        metrics[result.ok ? 'ruleErrors' : 'schemaErrors']++;
-        metrics.fallback++;
-        assert.deepEqual(actual, nextGoal(ctx));
-      } else {
-        assert.equal(candidate.choice !== local, !!item.different);
-        metrics[item.different ? 'alternative' : 'same']++;
-      }
-    }
-    assert.equal(calls.length, cases.length);
-    console.log('Lanterns', split, metrics);
+  for (const item of cases) {
+    const { ctx, reply } = scenario(item, cases.indexOf(item));
+    const local = localChoice(ctx);
+    assert.equal(local, item.expect);
+    assert(admit(ctx, { key: ctx.key, choice: local }));
+    const actual = nextGoal(ctx, reply);
+    assert(plan.examples.includes(actual.example));
+    assert.equal(!!admit(ctx, reply), !item.reject, item.reject);
+    if (item.reject) assert.deepEqual(actual, nextGoal(ctx));
+    else assert.equal(item.choice !== local, !!item.different);
   }
+  console.log('Verified 18 lantern layouts and', cases.length, 'next goals');
 }

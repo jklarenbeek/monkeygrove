@@ -33,7 +33,6 @@ export function alternativeTrip(index, next, row) {
   return options.find((i) => !row.recent.includes(i)) ?? options.at(-1);
 }
 
-export const allowedHints = ['compare', 'pair', 'small'];
 const line = (en, nl) => ({ en, nl });
 export function earlyYears(c) {
   return c.stageSource === 'parent' ? ['grade_1', 'grade_2'].includes(c.confirmedStage)

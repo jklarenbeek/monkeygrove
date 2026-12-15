@@ -1,9 +1,8 @@
-import { guideFlow, projectOutcomeConfidence } from '../grove/vendor/mentor.js';
-import { recipes } from '../villages/strategies.js';
-import { recall } from '../villages/recall.js';
+import { guideFlow } from '../grove/vendor/guide.js';
+import { learn, recall } from '../villages/recall.js';
 import { phases } from './book.js';
 
-// Same offline JarenJS transitions and TangleAI strategy learning as letters.
+// Same offline transitions and hint order as the letters.
 // Each phase keeps its own three confidence scores, never typed answers.
 export function coach(book, item, t) {
   const phase = phases.indexOf(item.phase), base = phase * 3;
@@ -21,9 +20,7 @@ export function coach(book, item, t) {
     },
     record(ok) {
       if (selected < 0) return;
-      const i = base + selected;
-      const recipe = { ...recipes[selected], confidence: book.weights[i] / 20 };
-      book.weights[i] = Math.round(projectOutcomeConfidence(recipe, ok ? 'success' : 'failure').confidence * 20);
+      book.weights[base + selected] = learn(book.weights[base + selected], ok);
     },
   };
 }

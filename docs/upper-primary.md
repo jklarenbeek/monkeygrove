@@ -31,7 +31,7 @@ Try **Groep 8 → Basis → Restaurantchef**. In the first story 75% of
 A child can answer without typing or spelling a sentence. A hint or
 correction marks the relevant step as assisted. Highlighting text and
 listening are always available without changing that record. Local
-JarenJS transitions and TangleAI ranking help Mimi choose among authored
+JarenJS transitions and ranking help Mimi choose among authored
 clues. After repeated errors the child can see a worked step. The game
 keeps the unfinished step and support history locally per explorer.
 It does not send responses to a tutor service.

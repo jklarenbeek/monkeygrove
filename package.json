@@ -1,7 +1,7 @@
 {
   "name": "monkeygrove",
   "private": true,
-  "version": "1.16.0",
+  "version": "1.16.1",
   "type": "module",
   "description": "Monkey Grove — a cozy island adventure that secretly teaches arithmetic",
   "author": "Johannes Klarenbeek <jklarenbeek@gmail.com>",
@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "workflow:check": "vitest run tests/workflow.test.mjs tests/pages-release.test.mjs",
-    "check": "npm test && npm run lint && npm run build && npm run test:e2e -- --require-browser",
+    "check": "npm test && npm run lint && npm run grove:verify && npm run build && npm run test:e2e -- --require-browser",
     "test:watch": "vitest",
     "test:e2e": "node scripts/e2e.mjs",
     "test:e2e:memory": "node scripts/e2e-memory.mjs",
@@ -57,11 +57,11 @@
     "debug": "node --inspect-brk ./node_modules/vite/bin/vite.js"
   },
   "dependencies": {
+    "@jarenjs/core": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-core-0.276.0.tgz",
     "three": "^0.180.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@jarenjs/core": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-core-0.276.0.tgz",
     "@jarenjs/flow": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-flow-0.276.0.tgz",
     "@jarenjs/json": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-json-0.276.0.tgz",
     "@jarenjs/validate": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-validate-0.276.0.tgz",

@@ -395,8 +395,8 @@ visits all 16 combinations, restores the clock and checks automatic
 transitions using a disposable browser clock. Both also accept
 `--pages` for the installed release and `--file` for the pilot copy.
 
-See [quest authoring and provenance](src/grove/README.md) for JarenJS and
-TangleAI verification.
+See [quest authoring and provenance](src/grove/README.md) for the JarenJS
+tables. `npm run check` verifies them.
 
 ## Deploy To GitHub Pages
 

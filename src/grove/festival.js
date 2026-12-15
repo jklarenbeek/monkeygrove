@@ -4,7 +4,7 @@ import { seed, goal, layout, strings, counts, turned, readDesign, exact, paints 
 // using the two steppers, even when turning would need a fifth or sixth row.
 export const boards = strings.flatMap((rows) => counts.map((each) => layout(rows, each)));
 export const solutions = boards.filter((b) => b.total === goal);
-export const choices = ['two', 'three', 'four', 'turn'];
+const choices = ['two', 'three', 'four', 'turn'];
 const order = { 2: [3, 4], 3: [2, 4], 4: [3, 2] };
 
 export function festival() {

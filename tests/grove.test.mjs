@@ -96,13 +96,15 @@ test('one support step at a time, repeat requests change strategy and later unai
   assert.equal(say('left', 'nl', { n: 3 }), 'Nog 3');
 });
 
-test('Tangle storage rejects stale, switched and failed writes, and keeps one summary per profile', async () => {
+test('the tutor rejects switched and failed writes, and keeps one copied summary per profile', async () => {
   const a = {}, b = {};
   let current = a;
   const store = openTutor(a, () => current, () => true);
   await store.set('sharing', { total: 6 });
-  await store.set('sharing', { total: 8 });
-  assert.deepEqual(a.grove, { sharing: { total: 8 } });
+  const summary = { total: 8, firstFull: [4, 4] };
+  await store.set('sharing', summary);
+  summary.firstFull[0] = 1;
+  assert.deepEqual(a.grove, { sharing: { total: 8, firstFull: [4, 4] } });
   const pending = store.set('sharing', { total: 10 });
   current = b;
   await assert.rejects(pending);
@@ -110,12 +112,34 @@ test('Tangle storage rejects stale, switched and failed writes, and keeps one su
   assert(!b.grove);
   current = null;
   await assert.rejects(store.set('sharing', { total: 2 }));
+  // Full storage. The child can still continue from the summary in memory.
   const full = openTutor(b, () => b, () => false);
   await assert.rejects(full.set('sharing', { total: 4 }));
-  assert.equal(full.status().durability, 'failed');
   assert.equal(b.grove.sharing.total, 4);
-  await store.close();
-  await assert.rejects(store.get('sharing'));
+  assert.equal(a.grove.sharing.total, 8);
+});
+
+test('the tutor waits for another tab and checks the explorer again when its turn comes', async () => {
+  const a = { grove: { sharing: { total: 4 } } };
+  let current = a, saves = 0;
+  const queue = [];
+  const locks = { request: (name, work) => new Promise((resolve, reject) => {
+    queue.push({ name, run: () => { try { resolve(work()); } catch (error) { reject(error); } } });
+  }) };
+  const store = openTutor(a, () => current, () => { saves++; return true; }, locks);
+  const first = store.set('sharing', { total: 6 });
+  const second = store.set('sharing', { total: 8 });
+  assert.equal(a.grove.sharing.total, 4);
+  // Tabs that still run an older version hold this same name.
+  assert.deepEqual(queue.map((q) => q.name), ['ledger:monkeygrove.save', 'ledger:monkeygrove.save']);
+  queue[0].run();
+  await first;
+  assert.equal(a.grove.sharing.total, 6);
+  current = {};
+  queue[1].run();
+  await assert.rejects(second);
+  assert.equal(a.grove.sharing.total, 6);
+  assert.equal(saves, 1);
 });
 
 test('legacy explanations stay separate from an observed uneven share, without altering Elo', () => {
