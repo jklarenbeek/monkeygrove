@@ -1,1 +1,0 @@
-import{Q as o,e as i,J as a}from"./index-DBsl3Kh0.js";function u(t){const e=(Number(t||0)/100).toFixed(2);return`€${(a().lang||"en").startsWith("en")?e:e.replace(".",",")}`}function c(t,e){const s=o(e).objectives.find(n=>n.businessModes?.includes(t));return s?i(s.titleKey):null}export{c as b,u as m};
