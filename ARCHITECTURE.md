@@ -51,7 +51,11 @@ src/
   math/variety.js       Chamber question fingerprints and short-term challenge selection
   villages/             South shore, lost post, Moon Bay, games and multilingual word problems
   dress/                Look catalogue, local checkout, mirror and wearable voxel art
-  atlas/                Two questions, map and four south coast crossings
+  atlas/                Two questions, map, four south coast crossings and Music Beach
+                        (strand.js adds the land, facades.js builds the seven houses)
+  houses/               on demand, the inside of those houses: games.js deals the puzzles
+                        without any DOM, play.js shows them, rooms.js furnishes, houses.js
+                        is the scene, ledger.js reads the save
     grove.js            Grid extension and per-explorer flag, plot, dye and wallet operations
     terrain.js          Signposts, handrails, gardens, buildings and worn colours
     chart.js            Map drawn from live terrain and the player’s cell
@@ -610,6 +614,7 @@ monkeygrove.save = {
     trail?:  { [route]: { done, solo, level, run, round, recent } },
     post?:   { plays, flights, yards, level, gift,
                mimi?: { v: 1, used, weights } },  // last letter flags and 36 hint scores
+    beach?:  { plays: [n×7] },            // finished games per house, in the order of strand.js
     flags:   { introSeen, mimiMet, festivalDone,
                portalStages: { [world]: 0..4 } },         // living gates — only rises
   }],
@@ -791,7 +796,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2200 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2250 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -825,7 +830,8 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   five copies of the same keys. After that saving the offline installation
   grows by about 120 KiB, within a 128 KiB increase to 2176 KiB.
   The beach band adds about 25 KiB for seven songs, a composer and their
-  instruments, calculated on the device. The limit is now 2200 KiB.
+  instruments, calculated on the device. Music Beach adds 57 KiB for seven
+  houses, their games and the texts. The limit is now 2250 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

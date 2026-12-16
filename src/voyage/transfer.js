@@ -12,6 +12,7 @@ import { readDesign } from '../grove/lanterns.js';
 import { readStars } from '../seasons.js';
 import { readAlbum } from '../chorus/album.js';
 import { album } from '../splash/album.js';
+import { readBeach } from '../houses/ledger.js';
 import { BUILDS } from '../island.js';
 import { HATS, FURS, TRAILS } from '../models/cosmetics.js';
 import { CREATURE_IDS } from '../mesh/creatures.js';
@@ -92,7 +93,7 @@ function copy(p) {
     chorus: readAlbum(p.chorus), voyage: journal(p.voyage), trail: readTrail(p.trail),
     expeditions: readBook(p.expeditions), workshop: readDesign(p.workshop) || undefined,
     groveLand: readGrove(p.groveLand), town: readTown(p.town), starTree: readStars(p.starTree),
-    splash: album(p.splash), island: { built: include(p.island?.built, builds), seen: include(p.island?.seen, builds), perkDay: null },
+    beach: readBeach(p.beach), splash: album(p.splash), island: { built: include(p.island?.built, builds), seen: include(p.island?.seen, builds), perkDay: null },
     story: {
       phase: count(a?.phase, 6), mimiPhase: count(a?.mimiPhase, 2), crabKingReconciled: a?.crabKingReconciled === true,
       lines: Array.from({ length: 6 }, (_, i) => a?.lines?.[i] === true),

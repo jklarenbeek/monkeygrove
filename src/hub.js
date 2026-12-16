@@ -615,7 +615,7 @@ export class HubController {
     const g = this.game;
     if (g.mode !== 'hub' || !g.place?.mimiPos) return; // stray hop after we left the hub
     const found = this.hubNpcAt(x, z);
-    if (!found) return;
+    if (!found) return void g.atlas?.tapLand(g, x, z, true);
     if (performance.now() < g.talkCooldown) return; // held arrow keys re-bump
     g.talkCooldown = performance.now() + 900;
     this.hubTalk(found);

@@ -18,6 +18,8 @@ import { furnish as gardens } from './terrain.js';
 import { chart } from './chart.js';
 import { routes, readGrove, archipelago as islands } from './grove.js';
 import { estate, openTown } from './estate.js';
+import { houses, settleStrand, strand, tune } from './strand.js';
+import { readBeach } from '../houses/ledger.js';
 import { wardrobe } from '../dress/room.js';
 export { accessories } from '../dress/art.js';
 import { ready, academy } from './academy.js';
@@ -26,6 +28,8 @@ import './map.css';
 
 // Coordinates on the promenade stay in world space even as the camera turns.
 export function walkingScore({ x, z }) {
+  const song = x < 40 && tune({ x, z });
+  if (song) return song;
   if (x >= 55) return 'score:coast';
   if (x >= pier.x - 2) return 'score:town';
   if (z >= 30) {
@@ -59,12 +63,13 @@ export { district } from '../town/life.js';
 export { walk };
 
 export function archipelago(rows, d) {
-  return join(islands(rows), d);
+  return join(strand(islands(rows)), d);
 }
 
 export function furnish(place, p, d) {
   gardens(place, p);
   settleStreet(place, p, d);
+  settleStrand(place, p);
 }
 
 export function welcome(p, done, edit = false) {
@@ -139,6 +144,7 @@ export function showMap(g) {
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
       ${course ? btn('language', '📖 ' + s('Taalavonturen', 'English adventures') + ' · ' + (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
       ${btn('vz-open', '🌠 ' + t('voyage'), 'at-mint')}
+      ${btn('strand', '🎶 ' + s('Muziekstrand', 'Music Beach') + ' · ' + readBeach(p.beach).plays.filter(Boolean).length + '/7', 'at-mint')}
       ${btn('my-plot', '🌷 ' + s('Mijn tuin', 'My garden'), 'at-gold')}
       ${btn('wardrobe', '🧣 ' + s('Aankleden', 'Dress up'), 'at-gold')}
       ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
@@ -162,6 +168,7 @@ export function showMap(g) {
           current() && playerCourse(settings().lang, p.language) === course);
         return mod?.language(g, back);
       }
+      if (id === 'strand') return beach(g, back);
       if (id === 'my-plot') return estate(g, 'home', back);
       if (id === 'town-walk') return walk(g);
       if (id === 'coast') return openCoast(g, root, back);
@@ -226,7 +233,34 @@ async function travel(g, r) {
   // The crossing itself shows the route. Keep the centre clear for the player.
 }
 
+// The seven houses, each with its own tune. Choosing one puts the explorer in front of its door.
+function beach(g, back) {
+  const { plays } = readBeach(g.profile.beach);
+  sheet(s('Muziekstrand', 'Music Beach'), `<p class="at-card">${s('Elk huis heeft een eigen lied en een eigen spel.', 'Every house has its own song and its own game.')}</p>
+    <div class="at-list">${houses.map((h, i) => btn('house-' + h.id, h.icon + ' ' + s(...h.name) + (plays[i] ? ' ★' : ''), plays[i] ? 'at-gold' : '')).join('')}</div>`, async id => {
+    const h = houses.find(item => id === 'house-' + item.id), place = g.place;
+    if (!h || g.transitioning || g.mode !== 'hub') return;
+    closeScreen();
+    audio.sfx('swoosh');
+    await g.transitionTo(() => {
+      g.player.setPlace(place, h.x, h.z);
+      g.player.face(0, -1);
+      g.avatar.respawnPet();
+      g.world.resetCamera();
+    });
+  }, back, 'at-strand');
+}
+
+export function enterHouse(g, id) {
+  const h = houses.find(item => item.id === id);
+  if (g.transitioning) return;
+  g.lastHubEntry = { type: 'landing', x: h.x, z: h.z };
+  audio.sfx('door');
+  g.switchTo('houses', { house: id });
+}
+
 function visit(g, mark) {
+  if (mark.kind === 'house') return enterHouse(g, mark.id);
   if (mark.kind === 'hex') return openCoast(g, null, closeScreen, !!mark.market, mark.ref);
   if (townPrompt(mark, g.place.district)) return orders(g, mark);
   const r = routes.find(item => item.id === mark.id);
@@ -240,9 +274,10 @@ function visit(g, mark) {
   estate(g, mark.id, closeScreen);
 }
 
-export function tapLand(g, x, z) {
+// Walking into a door opens a house. Everything else waits for a tap or the button.
+export function tapLand(g, x, z, bump = false) {
   const mark = g.place.landmarks?.get(x + ',' + z) || guestAt(g.place, x, z);
-  if (mark) {
+  if (mark && (!bump || mark.kind === 'house')) {
     visit(g, mark);
     return true;
   }
@@ -267,6 +302,10 @@ export function nearby(g) {
   for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
     const mark = g.place.landmarks?.get((x + dx) + ',' + (z + dz)) || guestAt(g.place, x + dx, z + dz);
     if (!mark || (mark.kind === 'plot' && mark.id !== 'home' && !g.profile.groveLand.plots[mark.id].flags)) continue;
+    if (mark.kind === 'house') {
+      const h = houses.find(item => item.id === mark.id);
+      return { icon: h.icon, label: s(...h.name), run: () => visit(g, mark) };
+    }
     if (mark.market) return { icon: '🍓', label: s('Havenmarkt', 'Harbour market'), run: () => visit(g, mark) };
     if (mark.ref === 'garden') return { icon: '🌷', label: s('Mijn tuin', 'My garden'), run: () => visit(g, mark) };
     if (mark.ref != null) return { icon: '🏗️', label: mark.ref === 'district' ? s('Mijn wijk', 'My district') :

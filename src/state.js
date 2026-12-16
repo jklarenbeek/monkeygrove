@@ -5,6 +5,7 @@ import { readBook } from './expeditions/book.js';
 // Save/load, profiles, settings, streak, economy. localStorage under monkeygrove.*
 import { createMathState, SKILLS } from './mathengine.js';
 import { readPost } from './villages/atlas.js';
+import { readBeach } from './houses/ledger.js';
 import { seasons, phases, weatherTypes, readStars } from './seasons.js';
 import { readTrail } from './math/trail.js';
 import { readDesign } from './grove/lanterns.js';
@@ -212,6 +213,7 @@ function healSave(s) {
     if (p.expeditions !== undefined) p.expeditions = readBook(p.expeditions);
     if (p.trail !== undefined) p.trail = readTrail(p.trail);
     if (p.post !== undefined) p.post = readPost(p.post);
+    if (p.beach !== undefined) p.beach = readBeach(p.beach);
     if (p.workshop !== undefined && !readDesign(p.workshop)) delete p.workshop;
     for (const k of Object.keys(ref)) if (p[k] === undefined) p[k] = structuredClone(ref[k]);
     if (!isObject(p.stats)) p.stats = structuredClone(ref.stats);

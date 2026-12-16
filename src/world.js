@@ -157,6 +157,7 @@ export class World {
     this.zoom = 1;
     this.defaultZoom = 1;             // per-scene startup zoom (mobile starts closer)
     this.pan = new THREE.Vector3();
+    this.cover = { right: 0, bottom: 0 }; // see uncover()
     this.panLimit = new THREE.Vector3(16, 0, 16);
     this.boardCenter = new THREE.Vector3();
     this.followMode = null;
@@ -301,11 +302,13 @@ export class World {
       // Frustum shift: with a top HUD inset the whole view slides up in world
       // space, so the framed board renders centered in the CLEAR band below the
       // banner. Picking stays exact — the raycaster reads this same projection.
-      const shift = this.fitBoard ? (this._insetShift || 0) * vSpan : 0;
+      const { right, bottom } = this.cover;
+      const shift = this.fitBoard ? ((this._insetShift || 0) - bottom / 2) * vSpan : 0;
+      const aside = right / 2 * vSpan * aspect;
       this.camera.top = vSpan / 2 + shift;
       this.camera.bottom = -vSpan / 2 + shift;
-      this.camera.left = (-vSpan * aspect) / 2;
-      this.camera.right = (vSpan * aspect) / 2;
+      this.camera.left = (-vSpan * aspect) / 2 + aside;
+      this.camera.right = (vSpan * aspect) / 2 + aside;
       this.camera.updateProjectionMatrix();
     }
     // Normal haze stays behind the framed board. In foggy outdoor
@@ -373,6 +376,12 @@ export class World {
     this._applyProjection();
   }
 
+  // A panel covers this part of a room. Keep the framed middle in what is left.
+  uncover(right = 0, bottom = 0) {
+    this.cover = { right, bottom };
+    this._applyProjection();
+  }
+
   setOrbit(angle) {
     this.orbit = Number.isFinite(angle) ? angle : 0;
     this._place();
@@ -419,6 +428,7 @@ export class World {
   // zooms in past the fit, while min zoom keeps the whole board in view.
   frameBoard(center, w, d, followObj = null) {
     this._useCamera(this.orthoCam); // chambers ALWAYS orthographic — math stays readable
+    this._shotTween?.cancel?.(); // the arrival shot of the hub may still be running
     this.followObj = followObj;
     this.followMode = followObj ? 'zoomed' : null;
     this.fitBoard = { w, d };

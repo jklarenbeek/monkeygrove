@@ -258,7 +258,8 @@ src/
                     64-step ladder, coverage, eligibility
   math/             problem selection, generators, grading and ratings
   language/         reading courses, stories, answers and feedback
-  atlas/            map, island navigation, gardens and school selector
+  atlas/            map, island navigation, gardens, Music Beach and school selector
+  houses/           the seven houses of Music Beach: rooms, games and mixing desk
   business/         bakery/pizzeria sim: data, pure engine, controller, scene
   cutscene/         lazy 3D story cutscenes: director, dialog bar, scene scripts,
                     diorama place (DOM story cards remain the fallback)
@@ -336,6 +337,11 @@ larger text. The installed journey also accepts `--file` and `--pages`.
 Run `npm run test:weave -- --offline` to buy, repaint and move a building,
 place a whole district, visit the garden on foot and sell one harvest
 after reloading. Use `--pages` for the installed public version.
+
+Run `npm run test:houses -- --offline` to play all seven games on Music Beach
+by touch, use the mixing desk and reload. `node scripts/houses-layout.mjs`
+walks to every door and measures each screen in all languages, with larger
+text and on five screen sizes.
 
 Run `npm run test:freight -- --offline` to build both routes from scratch,
 reload a packed cart, trade with all three neighbours and use the proceeds

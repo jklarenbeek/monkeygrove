@@ -10,6 +10,7 @@
 | Help Nori find the way home | [Moon Bay](#moon-bay-and-the-changing-island) |
 | Design a street, connect a river and deliver goods | [Build Bay](#build-bay) · [Lantern Coast](#lantern-coast) · [Harbour market](#harbour-market) |
 | Solve a two-raft puzzle or help a festival boat | [Operation Splash](#operation-splash) · [The seven lights](#the-seven-lights) |
+| Dance in the Crab Club or finish a sail | [Music Beach](#music-beach) |
 | Run a shop or earn a daily star | [Village shops](#weather-and-the-village-shops) · [Star tree](#today-at-the-star-tree) |
 | Understand hints and progress | [After a win](#what-happens-after-a-win) · [Music and memory](#music-and-memory) |
 
@@ -329,6 +330,28 @@ of the coast or follow the trade button when you meet a neighbour.
    all districts. Leftovers keep overnight. Check **My garden → Garden accounts**
    for your earnings and the neighbours’ shares alongside your garden totals.
 
+## Music Beach
+
+From the home island, cross the long bridge between the villages, or choose
+**Map → Music Beach** and pick a house. Seven houses stand along the boardwalk. Each has its own song
+and its own game, and the band changes tune as you walk past. Step up to a door
+to go in. Walk to the table and choose **Join in**.
+
+| House | Game |
+|---|---|
+| 🦀 Crab Club | Listen to the band and choose the song. The mixing desk lets you pick a song and send players home or call them back. |
+| 🥭 Mango Market | Balance the scales with fruit, up to a full kilo. |
+| 🎺 Carnival House | Find out who comes next in the parade, or which number. |
+| 🌴 Hammock House | Turn over cards and find the pairs that belong together. |
+| 🌙 Star House | Count in steps from star to star and see what appears. |
+| ⛵ Boat House | Finish the sail so that both halves mirror each other. |
+| 🥥 Coconut Bar | Fill the glass exactly with big and small scoops. |
+
+The stars set the level. It starts at the level for your school year, and you
+can change it before each game. A hint is always free. A finished game gives three bananas
+and brings the next egg closer. After your first, third and sixth game in a house,
+a present appears in the room.
+
 ## Operation Splash
 
 Open **Map → Operation Splash**. The ticket appears when an explorer has
@@ -456,7 +479,8 @@ Existing saves keep their stamps, gardens and skill ratings.
 
 A beach band plays on the title screen and on the home island. Its main tune is
 **The Funny Crab**. Between two rounds of it you hear another song, sometimes
-one the band has just made up. The music never stops in between. It plays more
+one the band has just made up. The other six songs live on
+[Music Beach](#music-beach). The music never stops in between. It plays more
 softly at night. A refrain from **The seventh voice** joins in here too.
 
 On Kiki’s music stage, listen and repeat a sequence in **Echo Song**, count

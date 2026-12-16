@@ -1,0 +1,114 @@
+// Plays every game on Music Beach by touch on the installed build, and reads only what is on the screen.
+import assert from 'node:assert/strict';
+import { playFromStart } from './phone.mjs';
+
+const ids = ['crab', 'mango', 'goat', 'hammock', 'pier', 'boats', 'coconut'];
+
+await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
+  page.setDefaultTimeout(25000);
+  const won = () => page.locator('#house-next').isVisible();
+  const touch = async target => {
+    const box = await target.boundingBox();
+    assert.ok(box && box.width >= 43 && box.height >= 43, 'large enough to tap');
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const tiles = page.locator('.hs-game button.hs-tile');
+  const numbers = async where => (await page.locator(where).allInnerTexts()).map(x => Number(x.match(/\d+/)?.[0]));
+  const combination = (values, goal, again) => {
+    const look = (from, left) => {
+      if (!left) return [];
+      for (let i = from; i < values.length; i++) {
+        const rest = values[i] <= left && look(again ? i : i + 1, left - values[i]);
+        if (rest) return [i, ...rest];
+      }
+      return null;
+    };
+    return look(0, goal);
+  };
+  const any = async () => {
+    for (let i = 0; !await won(); i++) if (await tiles.nth(i).isEnabled()) await touch(tiles.nth(i));
+  };
+  const hints = async () => {
+    while (!await won()) {
+      await tap('#house-hint');
+      await touch(page.locator('.hs-game button.look').first());
+    }
+  };
+  const solve = {
+    crab: any,
+    goat: any,
+    pier: hints,
+    hammock: hints,
+    async mango() {
+      const [goal] = await numbers('.hs-pan b');
+      const chosen = combination(await numbers('.hs-fruit button'), goal);
+      assert(chosen, 'the fruit can balance the scales');
+      for (const i of chosen) await touch(tiles.nth(i));
+    },
+    async boats() {
+      while (!await won()) {
+        await tap('#house-hint');
+        const colour = await page.locator('.hs-game span.look').getAttribute('class').then(c => c.match(/c(\d)/)[1]);
+        const cell = tiles.nth(await tiles.evaluateAll(all => all.findIndex(b => b.matches('.look'))));
+        while (!(await cell.getAttribute('class')).includes('c' + colour)) await touch(cell);
+      }
+    },
+    async coconut() {
+      const [goal] = await numbers('.hs-ask');
+      for (const i of combination(await numbers('.hs-game .scoop'), goal, true)) await touch(tiles.nth(i));
+    },
+  };
+
+  await tap('#group-4');
+  await tap('#age-9');
+  await page.locator('#btn-atlas').waitFor();
+  for (const [i, id] of ids.entries()) {
+    const before = await profile();
+    await tap('#btn-atlas');
+    await tap('#strand');
+    await tap('#house-' + id);
+    // The button opens the house, and the same button starts its game.
+    await page.waitForFunction(() => !document.querySelector('#btn-action').classList.contains('hidden'));
+    await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+    if (id === 'mango') await shot('beach', 900);
+    await tap('#btn-action');
+    await page.waitForFunction(() => document.querySelector('#game-canvas').dataset.weather === 'indoors');
+    await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+    await page.waitForTimeout(600);
+    await shot('room-' + id);
+    await tap('#btn-action');
+    await tap('#house-play');
+    for (let round = 0; !await page.locator('#house-again').isVisible(); round++) {
+      assert(round < 4, id + ' ends');
+      if (!round) await shot('game-' + id);
+      await solve[id]();
+      await page.locator('#house-next').waitFor();
+      if (!round) await shot('won-' + id, 250);
+      await tap('#house-next');
+    }
+    const after = await profile();
+    assert.deepEqual(after.beach.plays.map((n, k) => n - (before.beach?.plays[k] || 0)), ids.map((_, k) => Number(k === i)), 'one play for ' + id);
+    assert.equal(after.bananas, before.bananas + 3);
+    await tap('#house-done');
+    if (id === 'crab') {
+      // The mixing desk: choose a song, send the drums away and leave.
+      await tap('#btn-action');
+      await tap('#house-mix');
+      await touch(page.locator('.hs-songs button').nth(4));
+      await page.locator('.hs-songs button').nth(4).and(page.locator('[aria-pressed=true]')).waitFor();
+      await touch(page.locator('.hs-tile.house').first());
+      assert.equal(await page.locator('.hs-tile.house').first().getAttribute('aria-pressed'), 'false');
+      await shot('desk');
+      await tap('#house-back');
+      await tap('#house-back');
+    }
+    await tap('#btn-home');
+    await page.locator('#btn-atlas').waitFor();
+    console.log('Played', id);
+  }
+  await page.reload();
+  await tap('#attract-start');
+  await page.locator('#btn-atlas').waitFor();
+  assert.deepEqual((await profile()).beach.plays, [1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(errors, []);
+});

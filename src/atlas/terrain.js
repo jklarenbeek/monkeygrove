@@ -89,12 +89,11 @@ function sign(art, parent, { icon, id, colour }) {
 
 // A timber deck under the old stepping planks, paired rails, warm lights
 // and distinctive flowers make each crossing legible at night.
-function buildBridge(place, art, r) {
-  const { x, edge, colour } = r;
+export function buildBridge(place, art, { x, edge, colour, to = 31 }) {
   const p = place.worldPos(x, edge);
   const pier = art.group(place.group, p.x, p.y, p.z);
   const { box, finish } = art.batch(pier);
-  const length = 31 - edge;
+  const length = to - edge;
   for (let n = 1; n < length; n++) {
     box(0xb46736, 0, -.085, n, 1.05, .13, 1);
     for (const dir of [-1, 1]) {

@@ -117,7 +117,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's re
 // activity key column across five locales. Keep the 300 kB startup limit.
 // 2026-12-16: 2176 -> 2200 KiB for the beach band: seven songs, a composer, a mixer and
 // its instruments, all calculated on the device. One lazy file, no audio media.
-const PRECACHE_BUDGET_KIB = 2200;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-16: 2200 -> 2250 KiB for Music Beach: seven houses outside and inside, a game in
+// each and its texts in five more languages. The rooms and games are one lazy file.
+const PRECACHE_BUDGET_KIB = 2250;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -253,6 +255,10 @@ if (!precache) {
   checks.push(beach.length === 1 && seen.has('assets/' + beach[0]) && !indexHtml.includes('/beach-')
     ? pass('beach band stays lazy and available offline')
     : fail('the beach band must load on demand, even offline'));
+  const rooms = assets.filter(f => /^houses-.*\.(js|css)$/.test(f));
+  checks.push(rooms.length === 2 && rooms.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/houses-')
+    ? pass('houses of Music Beach stay lazy and available offline')
+    : fail('the houses must load on demand, even offline'));
   // Chunk names change with the imports, so look for text that only these contain.
   for (const [name, text] of [['screen renderer', 'jaren-widget'], ['island panels', 'gems-wonder-card']]) {
     const files = assets.filter(f => f.endsWith('.js') && readFileSync(join(ASSETS, f), 'utf8').includes(text));

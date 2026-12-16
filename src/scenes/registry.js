@@ -50,6 +50,11 @@ export const SCENES = {
     canEnter: (game) => !!game.profile,
     make: (mod, game) => new mod.Ferry(game),
   },
+  houses: {
+    load: () => import('../houses/houses.js'),
+    canEnter: (game) => !!game.profile,
+    make: (mod, game, params) => new mod.Houses(game, params.house),
+  },
   business: {
     load: () => import('../business.js'),
     // Village shifts are open to visitors. Island doors still need the build.
