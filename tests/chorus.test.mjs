@@ -5,8 +5,9 @@ import { readAlbum } from '../src/chorus/album.js';
 import { story, keep } from '../src/chorus/book.js';
 import { puzzle, accepts, melody } from '../src/chorus/games.js';
 import { guide, question } from '../src/chorus/words.js';
-import { themes } from '../src/music/themes.js';
-import { playStep } from '../src/music/score.js';
+import { songs } from '../src/music/beach/songs.js';
+import { player } from '../src/music/beach/player.js';
+import { ownBar } from '../src/music/beach/sky.js';
 import { links } from '../src/grove/vendor/chorus.js';
 
 const done = { done: 1 };
@@ -93,15 +94,15 @@ test('loading drops bad and unearned music and any unrecognised keys', () => {
 
 test('the main island actually plays the saved pitches, alternates Kiki’s rhythm, and observes rests', () => {
   const sky = { tune: [1, 2, -1, 4, 3, 2, 1, 0], bar: [2, -2, 1, 1, 2] };
-  const events = [];
-  const tr = { loops: 0, band: { note: (...args) => events.push(args) } };
-  const bar = () => {
-    events.length = 0;
-    for (let i = 0; i < 8; i++) playStep(tr, themes.island, 24 + i, i, sky);
-    return events.map(([n, i]) => [n, i]);
+  const crab = songs.find(s => s.id === 'crab');
+  const heard = (k, sky) => {
+    const p = player(crab, { seed: 1 }), own = ownBar(crab, p.plan(k), sky);
+    return own && p.bar(k, own).map(({ n, at, d }) => [n, Math.round(at), d]);
   };
-  assert.deepEqual(bar(), [[62, 0], [64, 1], [69, 3], [67, 4], [64, 5], [62, 6], [60, 7]]);
-  tr.loops++;
-  assert.deepEqual(bar().map(e => e[1]), [0, 4, 5, 6]);
-  assert.equal(events[0][2], events[1][2] * 2);
+  // Four bars to come in, then the eighth bar of the first and of the second phrase.
+  assert.deepEqual(heard(11, sky).map(e => e.slice(0, 2)), [[74, 0], [76, 1], [81, 3], [79, 4], [76, 5], [74, 6], [72, 7]]);
+  assert.deepEqual(heard(19, sky), [[72, 0, 2], [79, 4, 1], [76, 5, 1], [84, 6, 2]]);
+  assert.deepEqual(heard(19, { tune: sky.tune }), heard(11, sky));
+  for (const k of [10, 12, 35]) assert.equal(heard(k, sky), null);
+  assert.equal(heard(11, {}), null);
 });

@@ -115,7 +115,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's re
 // including procedural activities. Both must remain usable without a network.
 // Three additional UI and course pairs add ~120 KiB after sharing the
 // activity key column across five locales. Keep the 300 kB startup limit.
-const PRECACHE_BUDGET_KIB = 2176;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-16: 2176 -> 2200 KiB for the beach band: seven songs, a composer, a mixer and
+// its instruments, all calculated on the device. One lazy file, no audio media.
+const PRECACHE_BUDGET_KIB = 2200;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -247,6 +249,10 @@ if (!precache) {
   checks.push(score && seen.has('assets/' + score) && !indexHtml.includes('/score-')
     ? pass('regional score stays lazy and available offline')
     : fail('regional score must load on demand, even offline'));
+  const beach = assets.filter(f => /^beach-.*\.js$/.test(f));
+  checks.push(beach.length === 1 && seen.has('assets/' + beach[0]) && !indexHtml.includes('/beach-')
+    ? pass('beach band stays lazy and available offline')
+    : fail('the beach band must load on demand, even offline'));
   // Chunk names change with the imports, so look for text that only these contain.
   for (const [name, text] of [['screen renderer', 'jaren-widget'], ['island panels', 'gems-wonder-card']]) {
     const files = assets.filter(f => f.endsWith('.js') && readFileSync(join(ASSETS, f), 'utf8').includes(text));

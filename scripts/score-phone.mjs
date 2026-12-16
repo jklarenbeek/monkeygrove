@@ -6,6 +6,12 @@ function probe() {
   const Base = window.AudioContext;
   window.pitches = [];
   window.AudioContext = class extends Base {
+    // The beach band strikes short recordings that it has worked out itself.
+    createBufferSource() {
+      const s = super.createBufferSource(), start = s.start.bind(s);
+      s.start = (...at) => { if (!s.loop) window.strikes = (window.strikes || 0) + 1; return start(...at); };
+      return s;
+    }
     createOscillator() {
       const o = super.createOscillator(), start = o.start.bind(o);
       o.start = t => {
@@ -25,23 +31,31 @@ await playFromStart('score', async ({ page, tap, errors }) => {
     await page.waitForFunction(n => window.pitches.includes(n), midi);
     console.log(id, 'played', midi);
   }
+  const band = async id => {
+    await page.evaluate(() => { window.strikes = 0; });
+    if (id) await tap(id);
+    await page.waitForFunction(() => window.strikes > 24);
+    console.log(id || 'title', 'played the beach band');
+  };
+  await band();
   await tap('#group-4');
-  await hear('#age-9', 36);
+  await band('#age-9');
   await tap('#btn-settings');
   await page.locator('#sky-phase').selectOption('night');
   await page.locator('#sky-weather').selectOption('snow');
   await page.locator('#sky-season').selectOption('winter');
   await tap('#tg-music');
-  await page.evaluate(() => { window.pitches = []; });
+  await page.waitForTimeout(900);
+  await page.evaluate(() => { window.pitches = []; window.strikes = 0; });
   await page.waitForTimeout(1100);
-  assert.deepEqual(await page.evaluate(() => window.pitches), []);
-  await hear('#tg-music', 36);
+  assert.deepEqual(await page.evaluate(() => [window.pitches.length, window.strikes]), [0, 0]);
+  await band('#tg-music');
   await tap('#scr-back');
   await tap('#btn-atlas');
   await hear('#coast', 38);
   await hear('#hx-trade', 33);
   await hear('#hx-back', 38);
-  await hear('#hx-back', 36);
+  await band('#hx-back');
   await hear('#my-plot', 76);
   await tap('#atlas-close');
   await tap('#btn-villages');

@@ -250,6 +250,7 @@ src/
   models.js         props, cosmetics, ambient critters; re-exports mesh/
   anim.js           tweening and easing
   audio.js          procedural WebAudio music and SFX
+  music/            regional scores and the beach band, loaded on demand
   config.js         central balance / palette / timing / quality knobs
 
   mathengine.js     pure adaptive math engine, mastery report, rating decay

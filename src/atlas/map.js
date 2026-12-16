@@ -33,7 +33,7 @@ export function walkingScore({ x, z }) {
     if (route) return 'chamber:' + route.id;
   }
   if (z >= 20) return 'score:' + (x < 17 ? 'mill' : x < 28 ? 'bloom' : 'cape');
-  return 'score:island';
+  return 'beach:crab';
 }
 
 export function splashInvite(p) {

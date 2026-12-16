@@ -16,7 +16,7 @@ const record = (song, sky, loops = 0) => {
 };
 
 test('seventeen distinct scores have four full bars and bounded parts', () => {
-  assert.equal(new Set(Object.values(themes).map(s => JSON.stringify(s.line))).size, 17);
+  assert.equal(new Set(Object.values(themes).map(s => JSON.stringify(s.line))).size, 16);
   for (const song of Object.values(themes)) {
     assert.equal(song.line.length, 4);
     for (const line of song.line) {

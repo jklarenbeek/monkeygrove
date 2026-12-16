@@ -18,32 +18,48 @@ let ambienceTimer = null;   // self-scheduling bed runner handle
 let currentTrack = null;
 let requestedMusic = null; // last music() request, honored when (re)enabled
 
-let sceneMusic = null, overlayMusic = null, loading;
+let sceneMusic = null, overlayMusic = null;
 const sky = { weather: 'clear', season: 'summer', phase: 'day' };
+
+// Two families of music load on demand, also from the offline cache: the regional
+// scores and the beach band. All songs of the band share one track, so that it can
+// work its way from one song to the next while the explorer walks.
+const loading = {};
+const families = {
+  score: () => import('./music/score.js').then(({ tracks }) => tracks(ctx, noiseBuf, sky)),
+  beach: () => import('./music/beach/beach.js').then(({ beach }) => ({ beach: beach(ctx, sky) })),
+};
+const familyOf = name => name?.includes(':') && Object.hasOwn(families, name.split(':')[0]) ? name.split(':')[0] : null;
+const keyOf = name => name.startsWith('beach:') ? 'beach' : name;
+// What to play while a family cannot be loaded.
+const spare = () => sceneMusic === MAIN && atTitle ? 'title' : 'island';
+const MAIN = 'beach:crab';
+let atTitle = false;
 
 // Honour only the most recent request, including a mute or a return home
 // while the instruments are still loading from the offline cache.
-function selectMusic(name) {
+function selectMusic(name, fade) {
   requestedMusic = name;
   if (!ctx || !musicOn) return;
   if (!name) return stopTrack();
-  if (name.startsWith('score:') && !TRACKS[name]) {
-    if (!loading) {
-      loading = import('./music/score.js').then(({ tracks }) => {
-        Object.assign(TRACKS, tracks(ctx, noiseBuf, sky));
-        if (requestedMusic?.startsWith('score:')) selectMusic(TRACKS[requestedMusic] ? requestedMusic : 'island');
-      }).catch(() => {
-        loading = null;
-        if (requestedMusic?.startsWith('score:')) selectMusic('island');
-      });
-    }
+  const family = familyOf(name), key = keyOf(name);
+  if (family && !TRACKS[key]) {
+    loading[family] ??= families[family]().then(tracks => {
+      Object.assign(TRACKS, tracks);
+      if (familyOf(requestedMusic) === family) selectMusic(TRACKS[keyOf(requestedMusic)] ? requestedMusic : spare());
+    }).catch(() => {
+      loading[family] = null;
+      if (familyOf(requestedMusic) === family) selectMusic(spare());
+    });
     return;
   }
-  if (TRACKS[name] && currentTrack?.name !== name) startTrack(name);
+  const playing = currentTrack?.name === key;
+  if (key === 'beach') TRACKS.beach.place(name, !playing);
+  if (TRACKS[key] && !playing) startTrack(key, fade);
 }
 
 function resumeMusic() {
-  if (requestedMusic?.startsWith('score:') || TRACKS[requestedMusic]?.loop) selectMusic(requestedMusic);
+  if (familyOf(requestedMusic) || TRACKS[requestedMusic]?.loop) selectMusic(requestedMusic);
 }
 
 // ---------------------------------------------------------------- voices ---
@@ -545,13 +561,13 @@ function pump(tr) {
   }
 }
 
-function startTrack(name) {
-  stopTrack(0.5);
+function startTrack(name, fade = 0.5) {
+  stopTrack(fade);
   const def = TRACKS[name];
   const t = ctx.currentTime;
   const out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, t);
-  out.gain.linearRampToValueAtTime(1, t + 0.5); // crossfade in
+  out.gain.linearRampToValueAtTime(1, t + fade); // crossfade in
   out.connect(musicBus);
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
@@ -659,7 +675,7 @@ export const audio = {
   },
   walking(name) {
     sceneMusic = name;
-    if (!overlayMusic && requestedMusic !== 'celebrate') selectMusic(name);
+    if (!overlayMusic && requestedMusic !== 'celebrate') selectMusic(name, 1.6);
   },
   init() {
     if (ctx) {
@@ -745,10 +761,15 @@ export const audio = {
   },
 
   music(name) {
-    sceneMusic = name === 'island' ? 'score:island' : name;
+    // The Funny Crab is the tune of the title and of the home island.
+    atTitle = name === 'title';
+    sceneMusic = atTitle || name === 'island' ? MAIN : name;
     overlayMusic = null;
     selectMusic(sceneMusic);
   },
+
+  // The mixing desk of the beach band, once it plays.
+  get desk() { return currentTrack?.name === 'beach' ? TRACKS.beach.desk : null; },
 
   // Editors and the market temporarily borrow the hub. Leaving their
   // shared screen restores the underlying score, even via Escape.

@@ -50,22 +50,6 @@ export function playStep(tr, song, step, t, sky) {
   if (!i) tr.arrangement = arrange(song, sky, tr.loops);
   const a = tr.arrangement, { dt, voice, solo, night, fog } = a;
   const b = tr.band, root = song.bass[m], c = harmony[song.chord[m]];
-  // Kiki's bridge and the player's own refrain alternate as endings
-  // on the main island. Never play accompaniment over a child's rest.
-  if (song === themes.island && m === 3 && (sky.bar || sky.tune)) {
-    const tonic = root + 24;
-    if (sky.tune && (!sky.bar || tr.loops % 2 === 0)) {
-      const n = sky.tune[i];
-      if (n >= 0) b.note(tonic + [0, 2, 4, 7, 9][n], t, dt * .97, .175, 'flute');
-    } else {
-      let start = 0;
-      for (const [k, n] of sky.bar.entries()) {
-        if (start === i && n > 0) b.note(tonic + [0, 4, 7, 4, 12, 7, 2, 0][k], t, dt * n, .17, 'answer');
-        start += Math.abs(n);
-      }
-    }
-    return dt;
-  }
   const line = song.line[m], pitch = line[i];
   const soft = night || fog || song.drum === 'moon' || song.drum === 'garden';
   const answer = tr.loops % 4 === 1 && m % 2;

@@ -454,6 +454,11 @@ Existing saves keep their stamps, gardens and skill ratings.
 
 ## Music and memory
 
+A beach band plays on the title screen and on the home island. Its main tune is
+**The Funny Crab**. Between two rounds of it you hear another song, sometimes
+one the band has just made up. The music never stops in between. It plays more
+softly at night. A refrain from **The seventh voice** joins in here too.
+
 On Kiki’s music stage, listen and repeat a sequence in **Echo Song**, count
 in steps in **Counting Song**, or add fractions in **Beat Bar**. Play the tune
 you composed in **The seventh voice** to look for a new path in the library.

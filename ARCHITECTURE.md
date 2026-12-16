@@ -137,6 +137,11 @@ src/
                         hand over to the hub build (Game.startHub routes through it)
     index.js            barrel (constants + engine); chapter UI lands later
   audio.js              procedural WebAudio: pentatonic SFX + music loops, no samples
+  music/                regional scores, loaded on demand
+    beach/              the beach band, also on demand: one endless track behind every
+                        `beach:<song>`. songs.js and composer.js supply notes, player.js
+                        arranges them, mixer.js crosses from song to song, sky.js follows
+                        night and weather, band.js and sounds.js make the sound
   voxel.js              ASCII voxel models -> merged BufferGeometry with vertex colors
                         and baked AO; geometry cache; one shared material
   mesh/                 one file per character & pet voxel model; index.js
@@ -786,7 +791,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2176 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2200 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -819,6 +824,8 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   packs and interfaces. The shared compressed activity identifiers replace
   five copies of the same keys. After that saving the offline installation
   grows by about 120 KiB, within a 128 KiB increase to 2176 KiB.
+  The beach band adds about 25 KiB for seven songs, a composer and their
+  instruments, calculated on the device. The limit is now 2200 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
