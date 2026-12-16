@@ -244,8 +244,11 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
       while (list.length && list[0].t < until) {
         const e = list.shift();
         if (e.t < ctx.currentTime - 0.05) continue;
+        // `ask` is how loud this note is by now, for a floor or a panel that changes while the band plays.
+        const v = e.ask ? e.ask(e) : 1;
+        if (!v) continue;
         if (e.wave) wave(e.t, e.wave);
-        else sound(e);
+        else sound({ ...e, v: e.v * v });
       }
     },
   };

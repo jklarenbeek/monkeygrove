@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { archipelago as islands, readGrove } from '../src/atlas/grove.js';
 import { bridge, houses, strand, tune } from '../src/atlas/strand.js';
+import { buskers } from '../src/atlas/buskers.js';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
 import { district, join } from '../src/town/life.js';
@@ -46,16 +47,22 @@ describe('the land of Music Beach', () => {
         }
       }
       for (const h of houses) expect(seen.has(h.x + ',' + h.z), h.id).toBe(true);
+      for (const b of buskers) expect(seen.has(b.x + ',' + (b.z - 1)), b.id).toBe(true);
     }
   });
 });
 
 describe('the tunes of Music Beach', () => {
-  it('gives every song of the band one house', () => {
-    expect(houses.map(h => h.id).sort()).toEqual(songs.map(s => s.id).sort());
+  it('gives every song of the band a house or an animal on the sand', () => {
+    expect([...houses, ...buskers].map(h => h.id).sort()).toEqual(songs.map(s => s.id).sort());
+  });
+  it('plays the song of an animal next to it, and never lets it stand in a doorway', () => {
+    for (const b of buskers) for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1]]) expect(tune({ x: b.x + dx, z: b.z + dz })).toBe('beach:' + b.id);
+    for (const h of houses) for (const b of buskers) expect(Math.hypot(h.x - b.x, h.z - b.z)).toBeGreaterThan(2.6);
   });
   it('plays the song of the house in front of its door', () => {
-    for (const h of houses) expect(tune(h)).toBe('beach:' + h.id);
+    // The club plays the beat that was kept there, on the song of the crab.
+    for (const h of houses) expect(tune(h)).toBe(h.id === 'crab' ? 'beach:club' : 'beach:' + h.id);
   });
   it('is silent on the old island and beside the bridge', () => {
     expect(tune({ x: 19, z: bridge.edge })).toBe(null);

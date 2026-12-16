@@ -9,8 +9,10 @@ import { audio } from '../audio.js';
 import { Rng } from '../rng.js';
 import { Room, gifts } from './rooms.js';
 import { deal, rounds } from './games.js';
-import { played, readBeach } from './ledger.js';
-import { welcome, play, party, mix } from './play.js';
+import { keep, played, readBeach, readClub } from './ledger.js';
+import { welcome, play, party } from './play.js';
+import { Club } from './club/club.js';
+import { ClubRoom } from './club/room.js';
 import './houses.css';
 
 const prize = 3;
@@ -28,6 +30,7 @@ export class Houses {
     this.index = Math.max(0, houses.findIndex(h => h.id === id));
     this.house = houses[this.index];
     this.rng = new Rng((Math.random() * 2 ** 31) >>> 0);
+    if (this.house.id === 'crab') this.club = new Club(this);
   }
 
   get plays() {
@@ -37,9 +40,13 @@ export class Houses {
     return chosen.get(this.profile) ?? levelFor(this.profile.curriculum);
   }
 
+  choose(level) {
+    chosen.set(this.profile, level);
+  }
+
   enter() {
     const g = this.game;
-    mountPlace(g, () => new Room(g.world, this.house, this.plays), {
+    mountPlace(g, () => new (this.club ? ClubRoom : Room)(g.world, this.house, this.plays), {
       music: 'beach:' + this.house.id,
       spawn: room => room.spawn,
       zoom: Math.max(g.input.sceneZoom('hub'), innerHeight > innerWidth * 1.2 ? 1.9 : 1),
@@ -49,7 +56,7 @@ export class Houses {
     g.player.onArrive = (x, z) => {
       arrive(x, z);
       const { door } = g.place;
-      if (g.scene === this && x === door.x && z === door.z) this.leave();
+      if (g.scene === this && !this.repaint && x === door.x && z === door.z) this.leave();
     };
     return true;
   }
@@ -59,21 +66,38 @@ export class Houses {
     this.open();
     return true;
   }
+  // While a panel is open only the dance floor listens.
   onTap(x, z) {
+    const { club } = this;
+    if (this.repaint) {
+      const at = club?.tapped && this.game.place.tile(x, z);
+      if (at) club.tapped(at);
+      return true;
+    }
+    if (club?.walk && club.stamp(x, z)) {
+      this.game.player.pathTo(x, z);
+      return true;
+    }
     return this.touch(x, z);
   }
   near() {
     const { player, place } = this.game;
+    // The whole club is one dance floor.
+    if (this.club) return true;
     return [[0, -1], [1, 0], [-1, 0], [0, 1], [0, -2]].some(([dx, dz]) => place?.isTable?.(player.x + dx, player.z + dz));
   }
   onAction() {
-    if (this.near()) this.open();
+    const { x, z } = this.game.player;
+    if (this.club?.walk) this.club.stamp(x, z) || (this.repaint = this.club.studio(false));
+    else if (this.near()) this.open();
     return true;
   }
   onHint() {
     return true;
   }
   controlPrompt() {
+    const { player, place } = this.game;
+    if (this.club?.walk) return place.tile(player.x, player.z) ? { icon: '👣', label: say('Stamp!', 'Stamp!') } : { icon: '🎛️', label: say('Studio', 'Studio') };
     return this.near() ? { icon: this.house.icon, label: say('Speel mee', 'Join in') } : null;
   }
   leave() {
@@ -81,34 +105,40 @@ export class Houses {
     if (!g.transitioning) g.transitionTo(() => g.startHub(), { kind: 'portal' });
   }
 
-  // Back to walking around. A child who muted someone in the band gets everybody back.
-  close() {
+  // Back to walking around.
+  ground() {
     this.repaint = null;
     closeScreen();
-    this.settle();
   }
-  settle() {
-    const desk = audio.desk;
-    if (!desk || this.house.id !== 'crab') return;
-    for (const who of ['drum', 'shaker', 'bell', 'guitar', 'organ', 'bass', 'pan', 'flute', 'trumpet', 'melodica', 'marimba']) desk.level(who, 1);
-    audio.walking('beach:crab');
+  close() {
+    this.ground();
+    this.club?.clear();
+    if (this.club) audio.walking('beach:crab');
   }
 
   open() {
     audio.sfx('click');
     this.game.player.stop();
+    this.aside();
+    if (this.club) return (this.repaint = this.club.menu());
     const onBack = () => this.close();
     this.repaint = welcome(this.house, {
       level: this.level,
       plays: this.plays,
       onBack,
-      onLevel: n => chosen.set(this.profile, n),
+      onLevel: n => this.choose(n),
       onPlay: () => this.play(),
-      onMix: this.house.id === 'crab' ? () => (this.repaint = mix(this.house, { houses, onBack: () => this.open() })) : null,
     });
   }
 
-  play() {
+  // Nobody should stand in front of the dance floor.
+  aside() {
+    const { player } = this.game;
+    if (this.club && player.x > 2 && player.x < 13) player.pathTo(2, 5);
+  }
+
+  // `i` is the game of the club.
+  play(i) {
     const { id } = this.house,
       g = this.game;
     let last;
@@ -131,16 +161,22 @@ export class Houses {
       onWin: done => {
         audio.sfx('correct');
         g.place.cheer?.();
-        if (done) this.reward();
+        if (done) this.reward(i);
       },
-      onDone: () => g.afterResult(() => this.celebrate()),
-      onBack: () => this.close(),
+      onDone: () => g.afterResult(() => this.celebrate(i)),
+      onBack: () => (this.club ? this.open() : this.close()),
+      ...this.club?.game(i),
     });
   }
 
   // Paid at the last right answer, in the same step as the count, so a reload cannot pay twice.
-  reward() {
+  reward(i) {
     const n = played(this.profile, this.index);
+    if (this.club) {
+      const { games } = readClub(this.profile);
+      games[i]++;
+      keep(this.profile, { games });
+    }
     addBananas(this.profile, prize);
     addEggPoints(this.profile, 1);
     persistNow();
@@ -149,10 +185,10 @@ export class Houses {
     if (this.gift) this.game.place.present(n);
   }
 
-  celebrate() {
+  celebrate(i) {
     if (this.game.scene !== this) return;
     audio.sfx('sparkle');
-    this.repaint = party(this.house, { bananas: prize, gift: this.gift, onAgain: () => this.play(), onBack: () => this.close() });
+    this.repaint = party(this.house, { bananas: prize, gift: this.gift, onAgain: () => this.play(i), onBack: () => (this.club ? this.open() : this.close()), ...this.club?.finish(i) });
   }
 
   // The room makes way for the panel, at the bottom of a phone and on the right of a wide screen.
@@ -164,13 +200,31 @@ export class Houses {
     world.followObj = box ? place.stage : player.mesh;
     const { right, bottom } = world.cover,
       k = Math.min(1, dt / 180);
+    if (this.club) {
+      // Turn to face the dance floor, with all eight steps in view, and turn back afterwards.
+      const open = box || this.club.walk,
+        wide = (world.baseVSpan * world.aspect * (1 - want.right)) / 10.2,
+        high = (world.baseVSpan * (1 - want.bottom)) / 6.2;
+      for (const s of place.labels) s.visible = !box;
+      if (open) {
+        world.followObj = place.stage;
+        this.before ??= { zoom: world.zoom, orbit: world.orbit };
+      }
+      const to = open ? { zoom: Math.max(1.06, Math.min(wide, high)), orbit: Math.PI / 4 } : this.before;
+      if (to) {
+        world.setOrbit(world.orbit + (to.orbit - world.orbit) * k);
+        world.setZoom(world.zoom + (to.zoom - world.zoom) * k);
+        if (!open && Math.abs(to.orbit - world.orbit) < 0.004) this.before = null;
+      }
+    }
     if (Math.abs(want.right - right) + Math.abs(want.bottom - bottom) < 0.002) return;
     world.uncover(right + (want.right - right) * k, bottom + (want.bottom - bottom) * k);
   }
 
   update(dt) {
     this.frame(dt);
-    // The mixing desk shows what the band is playing now.
+    this.club?.update();
+    // The studio shows what the band is playing now.
     const now = audio.desk?.now?.song.id + ' ' + audio.desk?.next?.id;
     if ((this.wait = (this.wait || 0) + dt) < 250 || now === this.heard) return;
     this.wait = 0;
@@ -184,7 +238,8 @@ export class Houses {
   }
 
   exit() {
-    this.settle();
+    this.club?.leave();
+    this.game.world.setOrbit(0);
     this.game.world.uncover();
   }
 }

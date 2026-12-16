@@ -19,6 +19,7 @@ import { chart } from './chart.js';
 import { routes, readGrove, archipelago as islands } from './grove.js';
 import { estate, openTown } from './estate.js';
 import { houses, settleStrand, strand, tune } from './strand.js';
+import { greet, tell } from './buskers.js';
 import { readBeach } from '../houses/ledger.js';
 import { wardrobe } from '../dress/room.js';
 export { accessories } from '../dress/art.js';
@@ -261,6 +262,14 @@ export function enterHouse(g, id) {
 
 function visit(g, mark) {
   if (mark.kind === 'house') return enterHouse(g, mark.id);
+  if (mark.kind === 'busker') {
+    // Come closer, or you hear another song.
+    if (Math.hypot(g.player.x - mark.x, g.player.z - mark.z) > 1.5) g.player.pathTo(mark.x, mark.z - 1);
+    else g.player.stop();
+    const { html, face } = tell(mark.id);
+    hud.say(html, { face });
+    return;
+  }
   if (mark.kind === 'hex') return openCoast(g, null, closeScreen, !!mark.market, mark.ref);
   if (townPrompt(mark, g.place.district)) return orders(g, mark);
   const r = routes.find(item => item.id === mark.id);
@@ -306,6 +315,7 @@ export function nearby(g) {
       const h = houses.find(item => item.id === mark.id);
       return { icon: h.icon, label: s(...h.name), run: () => visit(g, mark) };
     }
+    if (mark.kind === 'busker') return { ...greet(mark.id), run: () => visit(g, mark) };
     if (mark.market) return { icon: '🍓', label: s('Havenmarkt', 'Harbour market'), run: () => visit(g, mark) };
     if (mark.ref === 'garden') return { icon: '🌷', label: s('Mijn tuin', 'My garden'), run: () => visit(g, mark) };
     if (mark.ref != null) return { icon: '🏗️', label: mark.ref === 'district' ? s('Mijn wijk', 'My district') :

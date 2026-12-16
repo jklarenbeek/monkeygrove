@@ -51,14 +51,14 @@ test('file round trip preserves credit, skips personal details and appends atomi
     p.curriculum = setCurriculumGroep(p.curriculum, 8);
     p.voyage = { v: 1, chapters: [{ seen: 1, last: 1, step: 3 }] };
     p.groveLand = { plots: { tide: { flags: 4 } } };
-    p.beach = { plays: [2, 0, 1] };
+    p.beach = { plays: [2, 0, 1], club: { games: [1, 1], rhythms: 5, beat: [17, 68, 85, 170], name: 'x' } };
     const q = nextProblem(p.math, { skill: 'coordinates', rng });
     recordResult(p.math, q, { correct: true }, { now: stamp(2026, 10, 2) });
     const text = encode(p);
     assert.doesNotMatch(text, /Private Name|2016-01-21|birthDate|observation|prompt/);
     const d = decode(text);
     assert.equal(d.groveLand.plots.tide.flags, 4);
-    assert.deepEqual(d.beach.plays, [2, 0, 1, 0, 0, 0, 0]);
+    assert.deepEqual(d.beach, { plays: [2, 0, 1, 0, 0, 0, 0], club: { games: [1, 1, 0, 0, 0], rhythms: 5, beat: [17, 68, 85, 170] } });
     assert.equal(d.voyage.chapters[0].step, 3);
     assert.equal(d.math.skills.coordinates.n, 1);
     assert.equal(d.curriculum.groep, 8);

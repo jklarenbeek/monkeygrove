@@ -11,6 +11,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
   // With every palm, parasol and house in place, each door can still be reached on foot.
   const closed = await page.evaluate(async () => {
     const { houses } = await import('./src/atlas/strand.js');
+    const { buskers } = await import('./src/atlas/buskers.js');
     const { place, player } = window.__game, queue = [[player.x, player.z]], seen = new Set();
     for (const [x, z] of queue) {
       if (seen.has(x + ',' + z)) continue;
@@ -20,7 +21,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
         if (to?.walk && place.canWalk(place.cellAt(x, z), to)) queue.push([a, b]);
       }
     }
-    return houses.filter(h => !seen.has(h.x + ',' + h.z)).map(h => h.id);
+    return [...houses, ...buskers.map(b => ({ ...b, z: b.z - 1 }))].filter(h => !seen.has(h.x + ',' + h.z)).map(h => h.id);
   });
   assert.deepEqual(closed, []);
   await page.evaluate(() => window.__game.switchTo('houses', { house: 'crab' }));
@@ -33,8 +34,12 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
       const { languages } = await import('./src/locales.js');
       const { houses } = await import('./src/atlas/strand.js');
       const { deal, rounds } = await import('./src/houses/games.js');
-      const { welcome, play, party, mix } = await import('./src/houses/play.js');
+      const { welcome, play, party } = await import('./src/houses/play.js');
       const { Rng } = await import('./src/rng.js');
+      const { wishes } = await import('./src/houses/club/puzzles.js');
+      const { rhythms } = await import('./src/houses/club/rhythms.js');
+      const texts = await import('./src/houses/club/wishes.js');
+      const { scene } = window.__game, { club } = scene, tap = id => document.querySelector(id).click();
       const bad = [], none = () => {};
       let count = 0;
       for (const lang of Object.keys(languages)) {
@@ -53,8 +58,10 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
             }
           };
           for (const house of houses) {
-            welcome(house, { level: 3, plays: 21, onMix: house.id === 'crab' ? none : null });
-            view('welcome', house.id);
+            if (house.id !== 'crab') {
+              welcome(house, { level: 3, plays: 21 });
+              view('welcome', house.id);
+            }
             for (let level = 0; level < 4; level++) {
               play(house, { rounds: rounds[house.id], houses, deal: () => deal[house.id](new Rng(level + house.id), level), onWin: none });
               view(house.id, level);
@@ -64,8 +71,37 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
           }
           party(houses[0], { bananas: 3, gift: true });
           view('party');
-          mix(houses[0], { houses });
-          view('desk');
+          // The Crab Club, with its own room around it.
+          const game = (i, deal, ...name) => {
+            const spec = club.game(i);
+            club.deal = spec.deal;
+            // Later rounds build on the drum of the first one.
+            club.own[0] = 73;
+            play(houses[0], { onWin: none, ...spec, deal });
+            view(...name);
+            tap('#house-hint');
+            view(...name, 'hint');
+          };
+          for (let level = 0; level < 4; level++) {
+            scene.choose(level);
+            scene.open();
+            view('menu', level);
+            for (const i of [0, 2]) for (let round = 0; round < 4; round++) {
+              game(i, () => club.deal(round), 'club', i, level, round);
+            }
+          }
+          for (const wish of wishes) game(1, () => ({ wish, guest: texts.guests[1], words: texts.wishes[wish.id], level: wish.levels.at(-1) }), 'wish', wish.id);
+          for (const [k, r] of rhythms.entries()) game(3, () => ({ answer: r.id, options: [0, 1, 2, 3].map(n => rhythms[(k + n) % 12].id) }), 'rhythm', r.id);
+          scene.gift = true;
+          scene.celebrate(0);
+          view('keep');
+          club.studio();
+          view('studio');
+          tap('#tool-mixer');
+          view('mixer');
+          club.book();
+          tap('.cl-book button');
+          view('book');
         }
       }
       return { bad, count };

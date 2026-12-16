@@ -339,7 +339,7 @@ to go in. Walk to the table and choose **Join in**.
 
 | House | Game |
 |---|---|
-| 🦀 Crab Club | Listen to the band and choose the song. The mixing desk lets you pick a song and send players home or call them back. |
+| 🦀 Crab Club | Make your own band on the dance floor, throw a party, dance chords and name the rhythm. See [the Crab Club](#the-crab-club). |
 | 🥭 Mango Market | Balance the scales with fruit, up to a full kilo. |
 | 🎺 Carnival House | Find out who comes next in the parade, or which number. |
 | 🌴 Hammock House | Turn over cards and find the pairs that belong together. |
@@ -351,6 +351,31 @@ The stars set the level. It starts at the level for your school year, and you
 can change it before each game. A hint is always free. A finished game gives three bananas
 and brings the next egg closer. After your first, third and sixth game in a house,
 a present appears in the room.
+
+Five animals play on the sand, each with its own song and rhythm. Walk up to one
+and ask what it is playing.
+
+### The Crab Club
+
+The dance floor is an instrument. It has eight steps from left to right, and a
+row each for the drum, the cowbell, the bass and the guitar. A light runs across
+it in time with the band, and whoever stands on a lit tile plays.
+
+| Game | What you do |
+|---|---|
+| 🕺 Floor Band | Lay a row for each player, until your own band plays. Tap the floor or the buttons. |
+| 🎚️ Party Night | Guests have a wish: louder, softer, faster, or no drums. Move the sliders and let everybody come in on beat 1. They dance to the beat you kept. |
+| 🌈 Chord Dance | Friends stand on the notes. Hear who sings higher, walk a tune, build happy and sad chords and bring a song home. |
+| 🥁 Which rhythm? | Listen to the band without the tune and choose between ska, reggae, mambo, bossa nova and eight more. |
+| 👂 Guess the song | Hear which house a song belongs to. |
+
+In the **Studio** you lay any beat you like over twelve songs and mix it. 👣 lets you
+walk across the floor and stamp the tiles on and off. Keep your beat, and the band
+plays it on the beach in front of the club. The **Rhythm book** tells where each
+rhythm comes from and what to listen for, and shows which ones you have named.
+
+Nothing is timed and a wrong try costs nothing. Every game also works with
+the music off: the floor and the clues then show what you would have heard.
 
 ## Operation Splash
 
@@ -479,7 +504,7 @@ Existing saves keep their stamps, gardens and skill ratings.
 
 A beach band plays on the title screen and on the home island. Its main tune is
 **The Funny Crab**. Between two rounds of it you hear another song, sometimes
-one the band has just made up. The other six songs live on
+one the band has just made up. The other eleven songs live on
 [Music Beach](#music-beach). The music never stops in between. It plays more
 softly at night. A refrain from **The seventh voice** joins in here too.
 

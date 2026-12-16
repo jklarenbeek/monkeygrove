@@ -14,7 +14,7 @@ import { say } from '../atlas/paper.js';
 const HIGH = 2.7;
 // Wall, wood, frame, accent, two floor colours and the one who lives here.
 const styles = {
-  crab: { wall: 0x2f7f93, wood: 0x1d5568, trim: 0xf25c54, accent: 0xffc93c, floor: [0x4a5b8c, 0x3d4c78], host: 'crab', wide: 13 },
+  crab: { wall: 0x2f7f93, wood: 0x1d5568, trim: 0xf25c54, accent: 0xffc93c, floor: [0x4a5b8c, 0x3d4c78], host: 'crab', wide: 15 },
   mango: { wall: 0xffe9b8, wood: 0xf2a65a, trim: 0xd9772b, accent: 0x2f9e62, floor: [0xe7b77c, 0xdba768], host: 'duckling' },
   goat: { wall: 0xffd9ec, wood: 0xb57bd9, trim: 0x7a3fa8, accent: 0xffc93c, floor: [0xf2cfa0, 0xe7bf8b], host: 'goat' },
   hammock: { wall: 0xc4efe6, wood: 0x57b5a8, trim: 0x1f8f8a, accent: 0xff7f5c, floor: [0xe3bd85, 0xd8ae72], host: 'redpanda' },
@@ -288,7 +288,6 @@ export class Room extends Place {
     taken.forEach(([x, z], i) => this.block(this.mid.x + x, this.mid.z + z, i < 3));
     const table = this.art.group(this.group, 0, 0.9, -2.3);
     this.registerPickable(table, { x: this.mid.x, z: this.mid.z - 2 }, { anchorY: 0, magnet: 60 });
-    if (house.id === 'crab') this.danceFloor();
     this.friends();
     this.signs();
     for (const n of gifts) if (plays >= n) this.present(n);
@@ -344,58 +343,34 @@ export class Room extends Place {
     this.addEntity({ update: face });
   }
 
-  // Tiles that light up on every beat, one colour after the other.
-  danceFloor() {
-    const spots = [];
-    for (let z = 3; z < 7; z++) for (let x = 3; x < 10; x++) spots.push([x, z]);
-    const tints = [0xff6f91, 0xffc75f, 0x5ad1c2, 0x6fa8ff, 0xb98cff];
-    const paint = n => spots.forEach(([x, z]) => this.tintCell(x, z, tints[(x * 2 + z * 3 + n) % 5]));
-    paint(0);
-    let last = 0;
-    if (!reducedMotion())
-      this.addEntity({
-        update: () => {
-          const n = Math.floor(this.beat / 2);
-          if (n !== last) paint((last = n));
-        },
-      });
-  }
-
   friends() {
     this.beat = 0;
     const { host } = this.style,
       { x, z } = this.mid,
       crab = host === 'crab';
     const mesh = host === 'goat' ? goat() : crab ? makeCharacter(CHARS.crab, 1, null, 'char:crab') : makeCharacter(getCreature(host).full, 1.05, null, 'creature:' + host + ':f');
-    const at = crab ? { x, z: 0, lift: 0.4 } : { x: x + (this.house.id === 'hammock' ? 2 : 3), z: z - 2, lift: 0 };
-    const dancers = [{ mesh, ...at, turn: crab ? 0.5 : 0.35 }];
-    if (crab)
-      for (const [id, dx, dz] of [['duckling', -2, 0], ['redpanda', 2, 0], ['bunny', -4, 2], ['piglet', 4, 2]])
-        dancers.push({ mesh: makeCharacter(getCreature(id).full, 0.9, null, 'creature:' + id + ':f'), x: x + dx, z: z + dz - (dz ? 0 : 3), lift: dz ? 0 : 0.4, turn: dz ? (dx < 0 ? 1.2 : -0.4) : 0.5 });
-    for (const f of dancers) {
-      f.mesh.position.copy(this.worldPos(f.x, f.z, f.lift));
-      f.mesh.rotation.y = f.turn;
-      this.group.add(f.mesh);
-      this.block(f.x, f.z, f === dancers[0]);
-      this.registerPickable(f.mesh, { x: f.x, z: f.z }, { anchorY: 0.5, magnet: f === dancers[0] ? 34 : 0 });
-    }
+    const f = crab ? { x, z: 0, lift: 0.4, turn: 0.5 } : { x: x + (this.house.id === 'hammock' ? 2 : 3), z: z - 2, lift: 0, turn: 0.35 };
+    mesh.position.copy(this.worldPos(f.x, f.z, f.lift));
+    mesh.rotation.y = f.turn;
+    this.group.add(mesh);
+    this.block(f.x, f.z, true);
+    this.registerPickable(mesh, { x: f.x, z: f.z }, { anchorY: 0.5, magnet: 34 });
     // What the camera looks at while a game is on the screen.
     this.stage = this.art.group(this.group, crab ? 0 : 1.2, 0, crab ? -2 : -1.6);
     this.joy = 0;
     const calm = reducedMotion();
     this.addEntity({
       update: dt => {
-        // Fast songs are danced at half speed.
-        const bpm = audio.desk?.now?.song.bpm || 100;
-        this.beat += (dt / 60000) * (bpm > 150 ? bpm / 2 : bpm);
+        // On the beat of the band, at half speed if the song is fast.
+        const clock = audio.desk?.clock?.(),
+          fast = (clock?.bar.song.bpm || 100) > 150 ? 8 : 4;
+        this.beat = clock ? clock.x / fast : this.beat + dt / 600;
         this.joy = Math.max(0, this.joy - dt / 1500);
         if (calm) return;
-        dancers.forEach((f, i) => {
-          const k = Math.PI * (this.beat + i * 0.5);
-          f.mesh.position.y = f.lift + Math.abs(Math.sin(k)) * (0.07 + (i ? 0 : this.joy * 0.4));
-          f.mesh.rotation.z = Math.sin(k) * 0.06;
-          f.mesh.rotation.y = f.turn + (i ? 0 : this.joy * Math.PI * 4);
-        });
+        const k = Math.PI * 2 * this.beat;
+        mesh.position.y = f.lift + Math.abs(Math.sin(k)) * (0.07 + this.joy * 0.4);
+        mesh.rotation.z = Math.sin(k) * 0.06;
+        mesh.rotation.y = f.turn + this.joy * Math.PI * 4;
       },
     });
   }

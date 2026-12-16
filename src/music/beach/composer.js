@@ -30,6 +30,11 @@ const styles = {
   bolero: [['minor', 'jazz'], 94, 108, ['guitar', 'flute', 'trumpet', 'marimba']],
   beguine: [['jazz'], 114, 130, ['marimba', 'flute', 'pan']],
   cha: [['minor', 'sunny'], 116, 130, ['trumpet', 'flute', 'marimba', 'pan']],
+  ska: [['sunny'], 144, 160, ['melodica', 'trumpet', 'pan']],
+  mambo: [['minor'], 176, 194, ['trumpet', 'flute', 'marimba']],
+  zouk: [['jazz', 'minor'], 92, 106, ['flute', 'guitar', 'marimba']],
+  merengue: [['sunny'], 132, 148, ['marimba', 'trumpet', 'pan']],
+  swing: [['jazz'], 116, 136, ['pan', 'melodica', 'trumpet', 'guitar']],
 };
 // Where the notes of a phrase fall. The first half of each list asks, the second answers.
 const asks = {
@@ -61,7 +66,7 @@ const answers = {
 const words = [
   ['Sleepy', 'Salty', 'Dancing', 'Golden', 'Barefoot', 'Breezy', 'Lucky', 'Coral', 'Laughing', 'Midnight', 'Sandy', 'Sugar'],
   ['Pelican', 'Papaya', 'Lagoon', 'Turtle', 'Lantern', 'Parrot', 'Harbour', 'Sail', 'Gecko', 'Ginger', 'Palm', 'Seahorse'],
-  { bossa: 'Bossa', calypso: 'Calypso', soca: 'Jump-up', reggae: 'Sway', bolero: 'Serenade', beguine: 'Beguine', cha: 'Cha-Cha' },
+  { bossa: 'Bossa', calypso: 'Calypso', soca: 'Jump-up', reggae: 'Sway', bolero: 'Serenade', beguine: 'Beguine', cha: 'Cha-Cha', ska: 'Ska', mambo: 'Mambo', zouk: 'Zouk', merengue: 'Merengue', swing: 'Swing' },
 ];
 
 export function compose(seed, want) {
@@ -73,7 +78,7 @@ export function compose(seed, want) {
     kind = pick(kinds),
     minor = kind === 'minor',
     bpm = Math.round(slow + rnd() * (fast - slow)),
-    pace = style === 'bolero' ? 'slow' : 'quick';
+    pace = style === 'bolero' || style === 'zouk' ? 'slow' : 'quick';
   const home = minor ? 9 : 0,
     one = pick(band),
     two = pick(band.filter(x => x !== one)),

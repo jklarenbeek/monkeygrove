@@ -16,7 +16,7 @@ const clues = {
   coconut: ['Hier schenk je drankjes in.', 'This is where you pour drinks.'],
 };
 // Things to tap. `cls` tells what they look like, `more` adds attributes.
-const tile = (with_, cls, label, more) => ['button', { class: 'hs-tile ' + cls, ...more, on: { click: { action: 'go', with: with_ } } }, label];
+export const tile = (with_, cls, label, more) => ['button', { class: 'hs-tile ' + cls, ...more, on: { click: { action: 'go', with: with_ } } }, label];
 const dots = n => ['span', { class: 'hs-dots', 'aria-hidden': 'true' }, Array.from({ length: n }, () => ['i', {}])];
 const part = text => {
   const [a, b] = text.split('/');
@@ -226,7 +226,7 @@ const games = {
     let off = [],
       clue = !audio.desk;
     const song = audio.desk?.songs.find(s => s.id === answer);
-    if (song) audio.desk.skip(song);
+    if (song) audio.desk.cut(song);
     return {
       ask: () => (clue ? say(...clues[answer]) : say('Luister! Van welk huis is dit lied?', 'Listen! Which house does this song belong to?')),
       body: () => [
@@ -247,7 +247,7 @@ const games = {
   },
 };
 
-const frame = (title, stars, content, hint) => [
+export const frame = (title, stars, content, hint) => [
   ['section', { class: 'hs-panel card' },
     ['header', {},
       ['button', { class: 'hs-back', id: 'house-back', 'aria-label': say('Terug', 'Back'), on: { click: 'back' } }, '‹'],
@@ -255,32 +255,43 @@ const frame = (title, stars, content, hint) => [
       hint ? ['button', { class: 'hs-back', id: 'house-hint', 'aria-label': say('Hulp', 'Help'), on: { click: 'hint' } }, '💡'] : ['span', { class: 'hs-gap' }]],
     ...content],
 ];
-const look = { className: 'house-screen' };
-const count = n => '★'.repeat(n);
+export const look = { className: 'house-screen' };
+export const count = n => '★'.repeat(n);
+
+// How hard the game is, as one to four stars.
+export const levels = level => ['div', { class: 'hs-row', role: 'group', 'aria-label': say('Hoe moeilijk?', 'How hard?') }, [0, 1, 2, 3].map(n =>
+  ['button', { class: 'hs-tile level' + (n === level ? ' on' : ''), 'aria-pressed': String(n === level), 'aria-label': `${n + 1} / 4`, on: { click: { action: 'level', with: n } } }, count(n + 1)])];
 
 // The host tells what you can do here, and the child can choose how hard it is.
-export function welcome(house, { level, plays, onLevel, onPlay, onMix, onBack }) {
+export function welcome(house, { level, plays, onLevel, onPlay, onBack }) {
   return open(() => frame(house.icon + ' ' + say(...house.name), '', [
     ['p', { class: 'hs-ask' }, say(...house.hello)],
-    ['div', { class: 'hs-row', role: 'group', 'aria-label': say('Hoe moeilijk?', 'How hard?') }, [0, 1, 2, 3].map(n =>
-      ['button', { class: 'hs-tile level' + (n === level ? ' on' : ''), 'aria-pressed': String(n === level), 'aria-label': `${n + 1} / 4`, on: { click: { action: 'level', with: n } } }, count(n + 1)])],
+    levels(level),
     button('house-play', 'green big', 'play', say('Speel mee', 'Join in')),
-    onMix ? button('house-mix', 'sun', 'mix', '🎛️ ' + say('Maak je eigen mix', 'Make your own mix')) : '',
     plays ? ['p', { class: 'hs-tell' }, say(`Al ${plays} keer gespeeld`, 'Played {0} [time/times]', plays)] : '',
-  ]), { back: onBack, play: onPlay, mix: onMix, level: n => onLevel((level = n)) }, look);
+  ]), { back: onBack, play: onPlay, level: n => onLevel((level = n)) }, look);
 }
 
 // Plays `rounds` puzzles after each other. `deal` makes a puzzle, `onWin` hears about every right answer.
-export function play(house, { rounds, deal, houses, onWin, onDone, onBack }) {
+// `make` turns the puzzle into a game, and is only needed for the games of the club.
+export function play(house, { rounds, deal, houses, onWin, onDone, onBack, title = house, make = games[house.id] }) {
   let round = 0,
     note = '',
     won = false,
-    game;
+    game,
+    draw;
   const start = () => {
     note = '';
     won = false;
-    game = games[house.id](deal(round), {
+    game = make(deal(round), {
       houses,
+      // For a game that changes by itself, for example when the band reaches the next bar.
+      draw: () => draw?.(),
+      // The same as a tap on the panel, for a tap in the room.
+      act(value) {
+        if (!won) game.go(value);
+        draw();
+      },
       tell: text => (note = text),
       win(text) {
         note = text;
@@ -291,7 +302,7 @@ export function play(house, { rounds, deal, houses, onWin, onDone, onBack }) {
     });
   };
   start();
-  return open(() => frame(house.icon + ' ' + say(...house.name), count(round) + '☆'.repeat(rounds - round), [
+  return (draw = open(() => frame(title.icon + ' ' + say(...title.name), count(round) + '☆'.repeat(rounds - round), [
     ['p', { class: 'hs-ask' }, game.ask()],
     ['div', { class: 'hs-game', inert: won }, ...game.body()],
     ['p', { class: 'hs-tell' + (won ? ' won' : ''), role: 'status' }, note || ' '],
@@ -301,58 +312,16 @@ export function play(house, { rounds, deal, houses, onWin, onDone, onBack }) {
     hint: () => game.hint(),
     go: value => won || game.go(value),
     next: () => (round === rounds ? onDone() : start()),
-  }, look);
+  }, look));
 }
 
-export function party(house, { bananas, gift, onAgain, onBack }) {
-  return open(() => frame(house.icon + ' ' + say(...house.name), '', [
+// `extra` are nodes for what else you can do now, `acts` what they do.
+export function party(house, { bananas, gift, onAgain, onBack, title = house, away = say('Rondkijken', 'Look around'), extra = () => [], acts }) {
+  return open(() => frame(title.icon + ' ' + say(...title.name), '', [
     ['p', { class: 'hs-cheer' }, '🎉 🍌 +' + bananas],
     ['p', { class: 'hs-ask' }, say('Goed gedaan!', 'Well done!')],
     gift ? ['p', { class: 'hs-tell won' }, '🎁 ' + say('Kijk, er staat iets nieuws in huis!', 'Look, there is something new in the house!')] : '',
-    ['div', { class: 'hs-row' }, button('house-done', 'soft', 'back', say('Rondkijken', 'Look around')), button('house-again', 'green', 'again', say('Nog eens', 'Again'))],
-  ]), { back: onBack, again: onAgain }, look);
-}
-
-// The mixing desk of the Crab Club: pick a song, or let someone of the band take a break.
-const band = [
-  ['🥁', ['Trommels', 'Drums'], ['drum', 'shaker', 'bell']],
-  ['🎸', ['Gitaar', 'Guitar'], ['guitar', 'organ']],
-  ['🪕', ['Bas', 'Bass'], ['bass']],
-  ['🎺', ['Melodie', 'Tune'], ['pan', 'flute', 'trumpet', 'melodica', 'marimba']],
-];
-export function mix(house, { houses, onBack }) {
-  let party = false;
-  return open(() => {
-    const desk = audio.desk,
-      now = desk?.now?.song.id,
-      next = desk?.next?.id;
-    return frame('🎛️ ' + say(...house.name), '', desk ? [
-      ['p', { class: 'hs-ask' }, say('Kies een lied. De band gaat vanzelf over.', 'Choose a song. The band moves across by itself.')],
-      ['div', { class: 'hs-row hs-songs' }, houses.map(h => ['button', {
-        class: 'hs-tile' + (h.id === now ? ' on' : h.id === next ? ' look' : ''), 'aria-pressed': String(h.id === now), 'aria-label': say(...h.name), on: { click: { action: 'song', with: h.id } },
-      }, h.icon])],
-      ['div', { class: 'hs-row' }, band.map(([icon, name, who], i) => {
-        const plays = desk.level(who[0]) > 0;
-        return ['button', { class: 'hs-tile house' + (plays ? ' on' : ''), 'aria-pressed': String(plays), on: { click: { action: 'who', with: i } } }, ['span', {}, icon], say(...name)];
-      })],
-      ['button', { class: 'btn ' + (party ? 'green' : 'sun'), id: 'house-roam', 'aria-pressed': String(party), on: { click: 'roam' } }, '🎉 ' + say('Alle liedjes achter elkaar', 'All songs in a row')],
-    ] : [['p', { class: 'hs-ask' }, say('Zet de muziek aan bij Instellingen. Dan speelt de band.', 'Turn the music on in Settings. Then the band will play.')]]);
-  }, {
-    back: onBack,
-    song(id) {
-      party = false;
-      audio.desk?.skip(audio.desk.songs.find(s => s.id === id));
-    },
-    who(i) {
-      const desk = audio.desk,
-        who = band[i][2],
-        plays = desk?.level(who[0]) > 0;
-      for (const id of who) desk?.level(id, plays ? 0 : 1);
-    },
-    roam() {
-      party = true;
-      audio.desk?.roam();
-      audio.desk?.skip();
-    },
-  }, look);
+    ...extra(),
+    ['div', { class: 'hs-row' }, button('house-done', 'soft', 'back', away), button('house-again', 'green', 'again', say('Nog eens', 'Again'))],
+  ]), { back: onBack, again: onAgain, ...acts }, look);
 }

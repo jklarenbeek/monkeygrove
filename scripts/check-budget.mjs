@@ -119,7 +119,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's re
 // its instruments, all calculated on the device. One lazy file, no audio media.
 // 2026-12-16: 2200 -> 2250 KiB for Music Beach: seven houses outside and inside, a game in
 // each and its texts in five more languages. The rooms and games are one lazy file.
-const PRECACHE_BUDGET_KIB = 2250;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-16: 2250 -> 2320 KiB for the games of the Crab Club: four new ones, a studio, a book of
+// rhythms, five more songs, five animals on the beach and 140 texts in five more languages.
+const PRECACHE_BUDGET_KIB = 2320;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

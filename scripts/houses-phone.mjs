@@ -35,7 +35,24 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
     }
   };
   const solve = {
-    crab: any,
+    beat: hints,
+    rhythm: any,
+    song: any,
+    async party() {
+      while (!await page.locator('#club-drop').isEnabled()) {
+        await tap('#house-hint');
+        await touch(page.locator('.hs-game button.look').first());
+      }
+      await tap('#club-drop');
+    },
+    async chord() {
+      while (!await won()) {
+        await tap('#house-hint');
+        const home = page.locator('#club-home');
+        if (await home.count() && await home.isEnabled() && await page.locator('.hs-game button.look[aria-pressed=true]').count()) await tap('#club-home');
+        else await touch(page.locator('.hs-game button.look').first());
+      }
+    },
     goat: any,
     pier: hints,
     hammock: hints,
@@ -79,30 +96,48 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
     await page.waitForTimeout(600);
     await shot('room-' + id);
     await tap('#btn-action');
-    await tap('#house-play');
-    for (let round = 0; !await page.locator('#house-again').isVisible(); round++) {
-      assert(round < 4, id + ' ends');
-      if (!round) await shot('game-' + id);
-      await solve[id]();
-      await page.locator('#house-next').waitFor();
-      if (!round) await shot('won-' + id, 250);
-      await tap('#house-next');
+    const list = id === 'crab' ? ['beat', 'party', 'chord', 'rhythm', 'song'] : [id];
+    for (const game of list) {
+      if (id === 'crab' && game === 'beat') await shot('menu-crab');
+      await tap(id === 'crab' ? '#club-' + game : '#house-play');
+      for (let round = 0; !await page.locator('#house-again').isVisible(); round++) {
+        assert(round < 4, id + ' ends');
+        if (!round) await shot('game-' + game);
+        await solve[game]();
+        await page.locator('#house-next').waitFor();
+        if (!round) await shot('won-' + game, 250);
+        await tap('#house-next');
+      }
+      if (game !== list.at(-1)) await tap('#house-done');
     }
     const after = await profile();
-    assert.deepEqual(after.beach.plays.map((n, k) => n - (before.beach?.plays[k] || 0)), ids.map((_, k) => Number(k === i)), 'one play for ' + id);
-    assert.equal(after.bananas, before.bananas + 3);
+    assert.deepEqual(after.beach.plays.map((n, k) => n - (before.beach?.plays[k] || 0)), ids.map((_, k) => (k === i ? list.length : 0)), 'one play for every game of ' + id);
+    assert.equal(after.bananas, before.bananas + 3 * list.length);
     await tap('#house-done');
     if (id === 'crab') {
-      // The mixing desk: choose a song, send the drums away and leave.
+      assert.deepEqual(after.beach.club.games, [1, 1, 1, 1, 1]);
+      assert.equal(after.beach.club.rhythms.toString(2).replaceAll('0', '').length, 4, 'four rhythms were named');
+      // The studio: another song, a bass on every step, and keep it.
+      await tap('#club-studio');
+      await tap('#song-next');
+      await tap('#tool-empty');
+      await touch(page.locator('.cl-tabs button').nth(2));
+      for (const pad of await page.locator('.cl-pad').all()) await touch(pad);
+      await tap('#tool-mixer');
+      await touch(page.locator('.cl-notch').nth(10));
+      await shot('mixer');
+      await tap('#tool-mixer');
+      await tap('#club-keep');
+      assert.deepEqual((await profile()).beach.club.beat, [0, 0, 255, 0]);
+      await shot('studio');
+      // Step on the dance floor and stamp.
+      await tap('#tool-walk');
+      await page.waitForTimeout(1500);
+      const { width, height } = page.viewportSize();
+      await page.touchscreen.tap(width / 2, height / 2);
+      await page.locator('#btn-action', { hasText: '👣' }).waitFor();
+      await shot('stamp');
       await tap('#btn-action');
-      await tap('#house-mix');
-      await touch(page.locator('.hs-songs button').nth(4));
-      await page.locator('.hs-songs button').nth(4).and(page.locator('[aria-pressed=true]')).waitFor();
-      await touch(page.locator('.hs-tile.house').first());
-      assert.equal(await page.locator('.hs-tile.house').first().getAttribute('aria-pressed'), 'false');
-      await shot('desk');
-      await tap('#house-back');
-      await tap('#house-back');
     }
     await tap('#btn-home');
     await page.locator('#btn-atlas').waitFor();
@@ -111,6 +146,8 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
   await page.reload();
   await tap('#attract-start');
   await page.locator('#btn-atlas').waitFor();
-  assert.deepEqual((await profile()).beach.plays, [1, 1, 1, 1, 1, 1, 1]);
+  const { beach } = await profile();
+  assert.deepEqual(beach.plays, [5, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(beach.club.beat, [0, 0, 255, 0]);
   assert.deepEqual(errors, []);
 });

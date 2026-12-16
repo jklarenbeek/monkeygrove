@@ -52,10 +52,15 @@ src/
   villages/             South shore, lost post, Moon Bay, games and multilingual word problems
   dress/                Look catalogue, local checkout, mirror and wearable voxel art
   atlas/                Two questions, map, four south coast crossings and Music Beach
-                        (strand.js adds the land, facades.js builds the seven houses)
+                        (strand.js adds the land, facades.js builds the seven houses,
+                        buskers.js the five animals that play on the sand)
   houses/               on demand, the inside of those houses: games.js deals the puzzles
                         without any DOM, play.js shows them, rooms.js furnishes, houses.js
                         is the scene, ledger.js reads the save
+    club/               the games of the Crab Club: puzzles.js deals without any DOM or
+                        sound, games.js shows them, club.js holds the beat, the sliders,
+                        the guests and the studio, room.js lights the dance floor,
+                        rhythms.js and wishes.js are the texts
     grove.js            Grid extension and per-explorer flag, plot, dye and wallet operations
     terrain.js          Signposts, handrails, gardens, buildings and worn colours
     chart.js            Map drawn from live terrain and the player’s cell
@@ -145,7 +150,9 @@ src/
     beach/              the beach band, also on demand: one endless track behind every
                         `beach:<song>`. songs.js and composer.js supply notes, player.js
                         arranges them, mixer.js crosses from song to song, sky.js follows
-                        night and weather, band.js and sounds.js make the sound
+                        night and weather, band.js and sounds.js make the sound. floor.js
+                        turns a bar into the 4 × 8 tiles of the dance floor and back.
+                        `audio.desk` of beach.js is the mixing desk of the club
   voxel.js              ASCII voxel models -> merged BufferGeometry with vertex colors
                         and baked AO; geometry cache; one shared material
   mesh/                 one file per character & pet voxel model; index.js
@@ -614,7 +621,10 @@ monkeygrove.save = {
     trail?:  { [route]: { done, solo, level, run, round, recent } },
     post?:   { plays, flights, yards, level, gift,
                mimi?: { v: 1, used, weights } },  // last letter flags and 36 hint scores
-    beach?:  { plays: [n×7] },            // finished games per house, in the order of strand.js
+    beach?:  { plays: [n×7],              // finished games per house, in the order of strand.js
+               club?: { games: [n×5],     // per game of the Crab Club, in the order of club.js
+                        rhythms: bits,    // rhythms that were named, in the order of rhythms.js
+                        beat?: [byte×4] } }, // the beat on the floor: drum, bell, bass, guitar
     flags:   { introSeen, mimiMet, festivalDone,
                portalStages: { [world]: 0..4 } },         // living gates — only rises
   }],
@@ -796,7 +806,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2250 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2320 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -831,7 +841,8 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   grows by about 120 KiB, within a 128 KiB increase to 2176 KiB.
   The beach band adds about 25 KiB for seven songs, a composer and their
   instruments, calculated on the device. Music Beach adds 57 KiB for seven
-  houses, their games and the texts. The limit is now 2250 KiB.
+  houses, their games and the texts. The games of the Crab Club, five more
+  songs and their texts add another 58 KiB. The limit is now 2320 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

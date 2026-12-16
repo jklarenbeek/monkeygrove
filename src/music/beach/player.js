@@ -1,5 +1,6 @@
 // Turns a song into notes. No sound is made here, so every song can be checked without a speaker.
 // player(song).bar(k) lists what everyone plays in bar k: { at, who, n, d, v }, at and d in steps of an eighth note.
+// `air` marks the melody and everything that sings along with it.
 import { chord, voice, random, pc } from './theory.js';
 import { grooves, fill } from './grooves.js';
 
@@ -95,7 +96,7 @@ export function player(song, { seed = 1, set = ['tune', 'solo', 'trade'] } = {})
         if (n <= 0) return;
         let d = 1;
         while (own[x + d] === 0) d++;
-        out.push({ who: lead, at: step(x), n, d, v: level[lead], tune: true });
+        out.push({ who: lead, at: step(x), n, d, v: level[lead], air: true, tune: true });
       });
       return out;
     }
@@ -154,7 +155,7 @@ export function player(song, { seed = 1, set = ['tune', 'solo', 'trade'] } = {})
       while (notes[x + d] === 0) d++;
       const when = loose(0.025),
         v = level[lead] * (x % 4 ? 0.88 : 1),
-        say = (who, n, v, late = 0) => out.push({ who, at: Math.max(0, step(x) + when + late), n, d, v, tune: who === lead && n === notes[x] });
+        say = (who, n, v, late = 0) => out.push({ who, at: Math.max(0, step(x) + when + late), n, d, v, air: true, tune: who === lead && n === notes[x] });
       say(lead, n, v);
       if (part !== 'tune') return;
       const second = song.leads.find(w => w !== lead);
@@ -168,7 +169,7 @@ export function player(song, { seed = 1, set = ['tune', 'solo', 'trade'] } = {})
       if (bridge && d > 3) {
         let m = n + 3;
         while (!parts[at(x)].tones.includes(pc(m))) m++;
-        out.push({ who: second, at: step(x) + 2, n: m, d: 1, v: level[second] * 0.4 });
+        out.push({ who: second, at: step(x) + 2, n: m, d: 1, v: level[second] * 0.4, air: true });
       }
     });
     return out;

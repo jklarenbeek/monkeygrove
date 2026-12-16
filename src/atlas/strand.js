@@ -5,13 +5,14 @@ import { sculptor } from '../grove/sculptor.js';
 import { makeTextSprite } from '../entities.js';
 import { readBeach } from '../houses/ledger.js';
 import { facade } from './facades.js';
+import { busker, settleBuskers } from './buskers.js';
 import { buildBridge } from './terrain.js';
 import { say } from './paper.js';
 
 export const bridge = { x: 19, edge: 26, to: 39, colour: 0xffb52b };
 // `x`, `z` is the cell in front of the door. The order is the order in the save.
 export const houses = [
-  { id: 'crab', x: 19, z: 50, icon: '🦀', name: ['Krabbenclub', 'Crab Club'], hello: ['Welkom in de club! Hoor jij welk lied de band speelt?', 'Welcome to the club! Can you hear which song the band is playing?'] },
+  { id: 'crab', x: 19, z: 50, icon: '🦀', name: ['Krabbenclub', 'Crab Club'], hello: ['Welkom in de club! Wat gaan we doen?', 'Welcome to the club! What shall we do?'] },
   { id: 'mango', x: 4, z: 44, icon: '🥭', name: ['Mangomarkt', 'Mango Market'], hello: ['Help je mij fruit wegen?', 'Will you help me weigh fruit?'] },
   { id: 'goat', x: 9, z: 44, icon: '🎺', name: ['Carnavalshuis', 'Carnival House'], hello: ['De optocht begint! Wie komt er na wie?', 'The parade is starting! Who comes after whom?'] },
   { id: 'hammock', x: 14, z: 44, icon: '🌴', name: ['Hangmathuis', 'Hammock House'], hello: ['Rustig aan. Wij zoeken kaarten die bij elkaar horen.', 'Take it easy. We are looking for cards that belong together.'] },
@@ -37,10 +38,14 @@ export function strand(rows) {
   return grid.map(row => row.join(''));
 }
 
-// The band follows the explorer along the boardwalk, house by house.
+// The band follows the explorer along the boardwalk, house by house. On the sand the animals play, and
+// in front of the club you hear the beat that was kept there.
 export function tune({ x, z }) {
   if (z <= bridge.edge || (z < bridge.to && x !== bridge.x)) return null;
-  if (z < bridge.to || Math.abs(x - bridge.x) < 3) return 'beach:crab';
+  if (z < bridge.to) return 'beach:crab';
+  const friend = busker({ x, z });
+  if (friend) return 'beach:' + friend.id;
+  if (Math.abs(x - bridge.x) < 3) return 'beach:club';
   const near = houses.slice(1).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
   return 'beach:' + near.id;
 }
@@ -161,6 +166,7 @@ export function settleStrand(place, profile) {
   buildBridge(place, art, bridge);
   boardwalk(place, art);
   playground(place, art);
+  settleBuskers(place, art);
   houses.forEach((h, i) => {
     const at = footprint(h),
       p = place.worldPos(at.cells[0].x, at.cells[0].z);

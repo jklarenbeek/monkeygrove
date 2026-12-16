@@ -46,6 +46,7 @@ import * as screens from './screens.js';
 import { audio } from './audio.js';
 import { delay } from './anim.js';
 import { portalStage } from './config.js';
+import { readClub } from './houses/ledger.js';
 
 // Start the title tour on the path in front of the shops. The normal
 // spawn sits behind the pizzeria when the village is fully built.
@@ -185,6 +186,7 @@ export class HubController {
     hud.showHintButton(false);
     g.refreshHudCounts();
     audio.signature(g.profile.chorus);
+    audio.dance(readClub(g.profile).beat);
     this.region = this.approach = g.atlas?.walkingScore?.(g.player) || 'beach:crab';
     audio.music(this.region);
     audio.ambience('hub'); // generative shore + sparse birds ambience bed

@@ -786,6 +786,14 @@ export const audio = {
     sky.voices = album?.plays;
   },
 
+  // What the explorer laid on the floor of the Crab Club. The band plays it in front of the door.
+  dance(beat) { sky.beat = beat; },
+
+  // One plain note, `after` seconds from now, for when the band is silent.
+  note(midi, after = 0) {
+    if (ctx && sfxOn) marimba(hz(midi), ctx.currentTime + after, 0.3, 0.8);
+  },
+
   // The player performs on the effects bus. Use exactly the same transport
   // for listening, stepping lights and rests, including silent play.
   perform(schedule) {
