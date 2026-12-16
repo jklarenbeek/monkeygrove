@@ -4,6 +4,7 @@ import { open, button } from '../../ui.js';
 import { say } from '../../atlas/paper.js';
 import { audio } from '../../audio.js';
 import { persistNow } from '../../state.js';
+import { toast } from '../../hud.js';
 import { songs } from '../../music/beach/songs.js';
 import { has } from '../../music/beach/floor.js';
 import { deal as oldDeal } from '../games.js';
@@ -320,7 +321,7 @@ export class Club {
   stroll() {
     this.walk = true;
     this.house.ground();
-    this.house.game.refreshHudCounts();
+    toast('👣 ' + say('Tik op een tegel, of ga erop staan en stamp!', 'Tap a tile, or stand on it and stamp!'));
   }
   stamp(x, z) {
     const at = this.room.tile(x, z);

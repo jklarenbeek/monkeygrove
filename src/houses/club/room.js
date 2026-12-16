@@ -16,7 +16,7 @@ const rainbow = [0xf25c54, 0xff8a3c, 0xffc93c, 0x9ad04a, 0x2fbf71, 0x2fd0bd, 0x5
 const dark = [0x2b3768, 0x35437c].map(c => new T.Color(c)),
   white = new T.Color(0xffffff),
   orange = new T.Color(0xff8a1f),
-  beam = new T.Color(0xffe9a8),
+  beam = new T.Color(0x9fb8ff),
   mystery = new T.Color(0x8f6be0);
 // Who dances to which row, from the drum to the guitar.
 export const crew = ['duckling', 'redpanda', 'piglet', 'bunny'];
@@ -94,7 +94,7 @@ export class ClubRoom extends Room {
             else if (on) colour.copy(tints[row]).multiplyScalar(0.78).lerp(white, this.glow[i] * 0.6);
             else colour.copy(dark[(x >> 1) % 2]);
             // The light that runs along with the music.
-            if (x === step && !on) colour.lerp(beam, 0.3);
+            if (x === step && !on) colour.lerp(beam, 0.5);
             if (look && look[0] === row && look[1] === x) colour.lerp(orange, 0.75);
           }
           this.plates.setColorAt(i, colour);

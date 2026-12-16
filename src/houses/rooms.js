@@ -370,7 +370,7 @@ export class Room extends Place {
         const k = Math.PI * 2 * this.beat;
         mesh.position.y = f.lift + Math.abs(Math.sin(k)) * (0.07 + this.joy * 0.4);
         mesh.rotation.z = Math.sin(k) * 0.06;
-        mesh.rotation.y = f.turn + this.joy * Math.PI * 4;
+        mesh.rotation.y = f.turn - this.world.orbit + this.joy * Math.PI * 4;
       },
     });
   }

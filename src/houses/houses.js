@@ -63,6 +63,8 @@ export class Houses {
 
   touch(x, z) {
     if (!this.game.place?.isTable?.(x, z)) return false;
+    // A swipe during a game may bump into the table.
+    if (this.repaint) return true;
     this.open();
     return true;
   }
