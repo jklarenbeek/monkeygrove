@@ -29,7 +29,7 @@ await playFromStart('hex-world', async ({ page, tap, size, errors, shot }) => {
     for (const [cell, ref] of [[10,18],[5,6],[11,'garden'],[13,'district']]) {
       if (!saveCoast(p, p.town, p.coasts, undefined, persistNow, { cell, ref })) throw Error('Bad site');
     }
-    g.lastHubEntry = { x: 54, z: 24, type: 'landing' };
+    g.lastHubEntry = { x: 72, z: 32, type: 'landing' };
     g.hub.buildHub();
   });
   const reach = async (x,z) => {
@@ -42,7 +42,7 @@ await playFromStart('hex-world', async ({ page, tap, size, errors, shot }) => {
     await page.evaluate(([x,z]) => window.__game.player.pathTo(x,z), [x,z]);
     await reach(x,z);
   };
-  await walk(60,24);
+  await walk(78,32);
   await shot('bridge', 1200);
   const point = async (x, z, y) => page.evaluate(([x,z,y]) => {
     const g = window.__game;
@@ -50,16 +50,16 @@ await playFromStart('hex-world', async ({ page, tap, size, errors, shot }) => {
     const picked = g.input.pickCell(pos.x, pos.y);
     return { ...pos, picked };
   }, [x,z,y]);
-  const ground = await point(60,26,0);
-  assert.deepEqual([ground.picked.x, ground.picked.z], [60,26]);
+  const ground = await point(78,34,0);
+  assert.deepEqual([ground.picked.x, ground.picked.z], [78,34]);
   await page.touchscreen.tap(ground.x, ground.y);
-  await reach(60,26);
-  const lamp = await point(61,24,1.65);
-  assert.deepEqual([lamp.picked.x, lamp.picked.z], [61,24]);
+  await reach(78,34);
+  const lamp = await point(79,32,1.65);
+  assert.deepEqual([lamp.picked.x, lamp.picked.z], [79,32]);
   await page.touchscreen.tap(lamp.x, lamp.y);
   await page.locator('#hx-cell-6').waitFor();
   await tap('#hx-back');
-  await walk(72,25);
+  await walk(90,33);
   await shot('town', 500);
   await traffic(page);
   const destinations = await page.evaluate(() => [...window.__game.place.landmarks.values()]
@@ -72,7 +72,7 @@ await playFromStart('hex-world', async ({ page, tap, size, errors, shot }) => {
   await tap('#hx-back');
   await tap('#hx-back');
   await tap('#atlas-close');
-  await walk(54,24);
+  await walk(72,32);
   console.log('Walked out and back, picked a custom ground cell and opened the map from the beacon.');
   await layouts(page, size);
   assert.deepEqual(errors, []);

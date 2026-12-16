@@ -1,9 +1,9 @@
 import { reducedMotion } from '../a11y.js';
 import { sculptor } from '../grove/sculptor.js';
 import { cottage } from '../villages/cottages.js';
-import { TEMPLATES } from '../chamber/templates.js';
 import { makeTextSprite } from '../entities.js';
 import { t } from '../i18n.js';
+import { at } from './origin.js';
 import { readGrove, crops, looks, routes } from './grove.js';
 
 const dye = n => '#' + n.toString(16).padStart(6, '0');
@@ -88,14 +88,15 @@ function sign(art, parent, { icon, id, colour }) {
 }
 
 // A timber deck under the old stepping planks, paired rails, warm lights
-// and distinctive flowers make each crossing legible at night.
-export function buildBridge(place, art, { x, edge, colour, to = 31 }) {
-  const p = place.worldPos(x, edge);
-  const pier = art.group(place.group, p.x, p.y, p.z);
-  const { box, finish } = art.batch(pier);
-  const length = to - edge;
+// and distinctive flowers make each crossing legible at night. The last bridge is all light.
+export function buildBridge(place, art, { from, to, colour }, bright = false) {
+  const p = place.worldPos(from.x, from.z);
+  const deck = art.group(place.group, p.x, 0, p.z);
+  deck.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+  const { box, finish } = art.batch(deck), light = art.batch(deck, true);
+  const length = Math.abs(to.x - from.x) + Math.abs(to.z - from.z);
   for (let n = 1; n < length; n++) {
-    box(0xb46736, 0, -.085, n, 1.05, .13, 1);
+    (bright ? light.box : box)(bright ? 0xffe9a0 : 0xb46736, 0, -.085, n, 1.05, .13, 1);
     for (const dir of [-1, 1]) {
       box(0xefaa50, dir * .51, .28, n, .065, .08, 1.02);
       box(0x995131, dir * .51, .09, n, .1, .52, .11);
@@ -103,7 +104,6 @@ export function buildBridge(place, art, { x, edge, colour, to = 31 }) {
     }
   }
   finish();
-  const light = art.batch(pier, true);
   for (const n of [1, length - 1]) for (const dx of [-.51, .51]) light.box(0xffdf74, dx, .46, n, .1, .15, .12);
   light.finish();
 }
@@ -126,17 +126,18 @@ function borders(place, art) {
       light.box(0xffda73, px, .79, p.z, .19, .22, .19);
     }
   }
-  hedge(13, 9.56, 4, 0xf36c89);
-  hedge(14.55, 10.44, 4, 0xffb028);
+  hedge(home.x - 1, home.z - .44, 4, 0xf36c89);
+  hedge(home.x + .55, home.z + .44, 4, 0xffb028);
   for (const r of routes) {
-    hedge(r.x + .6, 32.5, 5, r.colour);
-    hedge(r.x - 1, 36.35, 7, r.colour);
+    hedge(r.x + .6, r.z - 1.5 * r.dir, 5, r.colour);
+    // Behind the Sharing Stump a path stays free for the bridge of the thirteenth hour.
+    hedge(r.x + (r.id === 'stump' ? .6 : -1), r.z + 2.35 * r.dir, r.id === 'stump' ? 4 : 7, r.colour);
   }
   finish();
   light.finish();
 }
 
-export const home = { x: 14, z: 10 };
+export const home = at(14, 10);
 export function furnish(place, profile) {
   const book = profile.groveLand = readGrove(profile.groveLand);
   const art = sculptor(), cells = place.landmarks = new Map();
@@ -148,11 +149,11 @@ export function furnish(place, profile) {
     place.registerPickable(g, { x, z }, { anchorY: .6, magnet: 17 });
     return g;
   }
-  function homestead(x, z, id, colour) {
+  function homestead(x, z, id, colour, dir = -1) {
     const lot = book.plots[id];
     bed(art, site(x, z, 'plot', id, true), lot);
     if (lot.house == null) return;
-    const plot = site(x, id === 'home' ? z - 1 : z + 1, 'plot', id, true);
+    const plot = site(x, z + dir, 'plot', id, true);
     if (lot.house === 2) art.prop(plot, 'stall', 0, 0, 0, 1.1);
     else {
       const style = { roof: colour, trim: 0x88473b, id: lot.house === 1 ? 'mill' : 'home' };
@@ -165,32 +166,30 @@ export function furnish(place, profile) {
   homestead(home.x, home.z, 'home', 0xff6945);
   place.dockLabels = [];
   for (const route of routes) {
-    const { id, code, x, colour, edge } = route;
-    buildBridge(place, art, route);
+    const { id, x, z, dir, colour, quay } = route;
     const count = book.plots[id].flags;
-    const z = TEMPLATES.hub[0].findIndex(row => row.includes(code));
-    const dock = site(TEMPLATES.hub[0][z].indexOf(code), z, 'dock', id);
+    const dock = site(quay.x - 1, quay.z, 'dock', id);
     place.dockLabels.push(sign(art, dock, route));
     // Keep the entire bridge clear, including the disembarkation tile.
-    const post = site(x - 1, 33, 'plot', id, true);
+    const post = site(x - 1, z - dir, 'plot', id, true);
     pennant(art, post, colour, count, 1.85);
     if (count) {
       const score = makeTextSprite('★ ' + count, { fontSize: 42, bg: '#ffefac', scale: .7 });
       score.position.y = 2.24;
       post.add(score);
-      homestead(x - 1, 34, id, colour);
+      homestead(x - 1, z, id, colour, dir);
     }
-    const shore = site(x, edge, 'shore', id);
+    const shore = site(quay.x, quay.z, 'shore', id);
     for (const side of [-.42, .42]) art.prop(shore, 'lantern', side, 0, .33, .38);
     for (const side of [-1, 1]) {
-      const at = place.worldPos(x + side * 2, 34);
+      const p = place.worldPos(x + side * 2, z);
       art.prop(place.group, ['palmSmall', 'flowerYellow', 'bush', 'flowerBlue'][routes.indexOf(route)],
-        at.x, 0, at.z, .82);
+        p.x, 0, p.z, .82);
     }
   }
-  // Village gifts turn the central promenade into a communal flower walk.
+  // Village gifts turn the path over the home island into a communal flower walk.
   for (let i = 0; i < Math.min(12, Math.floor(book.shared / 2)); i++) {
-    const p = place.worldPos(16 + i, 24);
+    const { x, z } = at(15 + i, 14), p = place.worldPos(x, z);
     art.prop(place.group, i % 2 ? 'flowerPink' : 'flowerYellow', p.x, .08, p.z + .42, .44);
   }
 }

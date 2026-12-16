@@ -121,7 +121,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's re
 // each and its texts in five more languages. The rooms and games are one lazy file.
 // 2026-12-16: 2250 -> 2320 KiB for the games of the Crab Club: four new ones, a studio, a book of
 // rhythms, five more songs, five animals on the beach and 140 texts in five more languages.
-const PRECACHE_BUDGET_KIB = 2320;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-16: 2320 -> 2340 KiB for the island clock: the map as a dial, four landmarks, the star
+// wheels, the thirteenth hour and 39 texts in five more languages. The clock is one lazy file.
+const PRECACHE_BUDGET_KIB = 2340;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -261,6 +263,10 @@ if (!precache) {
   checks.push(rooms.length === 2 && rooms.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/houses-')
     ? pass('houses of Music Beach stay lazy and available offline')
     : fail('the houses must load on demand, even offline'));
+  const dial = assets.filter(f => /^clock-.*\.(js|css)$/.test(f));
+  checks.push(dial.length === 2 && dial.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/clock-')
+    ? pass('the island clock stays lazy and available offline')
+    : fail('the island clock must load on demand, even offline'));
   // Chunk names change with the imports, so look for text that only these contain.
   for (const [name, text] of [['screen renderer', 'jaren-widget'], ['island panels', 'gems-wonder-card']]) {
     const files = assets.filter(f => f.endsWith('.js') && readFileSync(join(ASSETS, f), 'utf8').includes(text));

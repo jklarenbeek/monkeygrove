@@ -1,7 +1,7 @@
 {
   "name": "monkeygrove",
   "private": true,
-  "version": "1.19.0",
+  "version": "1.20.0",
   "type": "module",
   "description": "Monkey Grove — a cozy island adventure that secretly teaches arithmetic",
   "author": "Johannes Klarenbeek <jklarenbeek@gmail.com>",
@@ -24,6 +24,7 @@
     "test:dress": "node scripts/dress-phone.mjs",
     "test:freight": "node scripts/freight-phone.mjs",
     "test:weave": "node scripts/weave-phone.mjs",
+    "test:clock": "node scripts/clock-phone.mjs",
     "test:houses": "node scripts/houses-phone.mjs",
     "test:hex": "node scripts/hex-phone.mjs",
     "test:life": "node scripts/life-phone.mjs",

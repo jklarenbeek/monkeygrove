@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { crossing } from '../src/town/hex.js';
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile, settings, persistNow } from '../src/state.js';
@@ -13,7 +14,7 @@ function open() {
   const profile = createProfile('Explorer', { lang: 'en' });
   settings().lang = 'en';
   persistNow();
-  const g = { profile, mode: 'hub', place: {}, player: { stop: vi.fn(), x: 62, z: 24 },
+  const g = { profile, mode: 'hub', place: {}, player: { stop: vi.fn(), x: crossing.x + 7, z: crossing.z },
     hub: { buildHub: vi.fn() } };
   shore(g, closeScreen);
   return g;
@@ -47,7 +48,7 @@ test('hints and turns do not spend, save or rebuild and undo cannot leave the pl
   assert(get('walk').disabled);
   assert.equal(g.hub.buildHub.mock.calls.length, 0);
   tap('back');
-  assert.deepEqual(g.lastHubEntry, { x: 54, z: 24, type: 'landing' });
+  assert.deepEqual(g.lastHubEntry, { x: crossing.x - 1, z: crossing.z, type: 'landing' });
   assert.equal(g.hub.buildHub.mock.calls.length, 1);
 });
 
@@ -143,7 +144,7 @@ test('opening the market after choosing another street never leaves the player o
   persistNow();
   shore(g, closeScreen);
   tap('trade', 'back', 'back');
-  assert.deepEqual(g.lastHubEntry, { x: 54, z: 24, type: 'landing' });
+  assert.deepEqual(g.lastHubEntry, { x: crossing.x - 1, z: crossing.z, type: 'landing' });
 });
 
 test('a live tile follows move and paint, undo and removal on a reused square', async () => {

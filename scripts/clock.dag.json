@@ -1,0 +1,39 @@
+{
+  "$dag": "0.1",
+  "nodes": {
+    "told": { "kind": "input" },
+    "forest": { "kind": "task", "run": "quarter" },
+    "sea": { "kind": "task", "run": "quarter" },
+    "tower": { "kind": "task", "run": "quarter" },
+    "band": { "kind": "task", "run": "quarter" },
+    "sun": { "kind": "task", "run": "half" },
+    "moon": { "kind": "task", "run": "half" },
+    "whole": { "kind": "task", "run": "strike" },
+    "clock": { "kind": "output" }
+  },
+  "edges": [
+    { "from": "told", "to": "forest", "port": "first", "select": "$.pocket" },
+    { "from": "told", "to": "forest", "port": "second", "select": "$.fog" },
+    { "from": "told", "to": "forest", "port": "own", "select": "$.ink" },
+    { "from": "told", "to": "sea", "port": "first", "select": "$.rain" },
+    { "from": "told", "to": "sea", "port": "second", "select": "$.library" },
+    { "from": "told", "to": "sea", "port": "own", "select": "$.deep" },
+    { "from": "told", "to": "tower", "port": "first", "select": "$.rail" },
+    { "from": "told", "to": "tower", "port": "second", "select": "$.reef" },
+    { "from": "told", "to": "tower", "port": "own", "select": "$.dawn" },
+    { "from": "told", "to": "band", "port": "first", "select": "$.winter" },
+    { "from": "told", "to": "band", "port": "second", "select": "$.atlas" },
+    { "from": "told", "to": "band", "port": "own", "select": "$.concert" },
+    { "from": "forest", "to": "sun", "port": "first" },
+    { "from": "sea", "to": "sun", "port": "second" },
+    { "from": "tower", "to": "moon", "port": "first" },
+    { "from": "band", "to": "moon", "port": "second" },
+    { "from": "sun", "to": "whole", "port": "first" },
+    { "from": "moon", "to": "whole", "port": "second" },
+    { "from": "forest", "to": "whole", "port": "forest" },
+    { "from": "sea", "to": "whole", "port": "sea" },
+    { "from": "tower", "to": "whole", "port": "tower" },
+    { "from": "band", "to": "whole", "port": "band" },
+    { "from": "whole", "to": "clock" }
+  ]
+}

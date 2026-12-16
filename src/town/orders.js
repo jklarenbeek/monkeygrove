@@ -159,7 +159,7 @@ export function orders(g, { who, i, paid } = {}) {
     if (key === 'to-market') return g.atlas.openCoast(g, root, back, true);
     if (key === 'improve') return openTown(root, g, p, closeScreen);
     if (key === 'walk-back') return closeScreen();
-    if (key === 'go-village' && who != null) return move(g, { x: villages[who].x + 1, z: 24 });
+    if (key === 'go-village' && who != null) return move(g, { x: villages[who].x + 1, z: villages[who].z + 1 });
     const n = Number(key.split('-')[1]);
     if (key.startsWith('order-')) return orders(g, { who: n, i });
     if (key.startsWith('answer-') && who != null) serve(g, d, who, n);

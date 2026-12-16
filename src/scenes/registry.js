@@ -38,7 +38,7 @@ export const SCENES = {
   villages: {
     load: () => import('../villages/villages.js'),
     canEnter: (game) => !!game.profile,
-    make: (mod, game, params) => new mod.VillageScene(game, params.town, params.shops || params.buildId === 'fruitstand'),
+    make: (mod, game, params) => new mod.VillageScene(game, params.town, params.shops || params.buildId === 'fruitstand', !!params.moon),
   },
   workshop: {
     load: () => import('../grove/workshop.js'),

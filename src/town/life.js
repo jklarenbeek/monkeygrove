@@ -1,11 +1,14 @@
 import { chartFor, extend } from './hex.js';
 import { readGrove } from '../atlas/grove.js';
+import { bridgeOf } from '../atlas/dial.js';
+import { at } from '../atlas/origin.js';
 import { villages } from '../villages/atlas.js';
 import { area, limit, west, east, row, col, neighbours, readTown, survey } from './plan.js';
 
-// Keep the old grid intact. The west flag always meets the village promenade.
+// Build Bay lies at three on the island clock. Its west flag always meets the bridge from home.
 // Alternating rows and columns are public footpaths, even in a full district.
-export const pier = { x: 44, z: 24 };
+export const pier = bridgeOf('town').to;
+export const quay = bridgeOf('town').from;
 export const board = { x: pier.x, z: pier.z - 1 };
 export function address(index, i) {
   return { x: pier.x + 1 + 2 * col(i), z: pier.z + 2 * (row(i) - row(west(index))) };
@@ -33,7 +36,7 @@ export function join(rows, d) {
   return extend(rows.map((line, z) => {
     const cells = [...line.padEnd(pier.x + 12, '#')];
     if (z >= top && z <= top + 10) cells.fill('L', pier.x, pier.x + 11);
-    if (z === pier.z) cells.fill('V', 38, pier.x);
+    if (z === pier.z) cells.fill('V', quay.x + 1, pier.x);
     return cells.join('');
   }), d.coast);
 }
@@ -80,9 +83,17 @@ export function destination(d, who, now = {}, outing = false) {
 // Travel up the real promenade and only along the survey's road network.
 // The last half-step is the pavement between the street and the front door.
 export function journey(d, who, stop) {
-  const { x, z } = villages[who];
+  const { id, x, z } = villages[who];
   const points = [{ x, z }];
-  for (let a = x; a <= pier.x; a++) points.push({ x: a, z: pier.z });
+  // From the village over the bridge, south of the tree and on to the pier.
+  const square = at(1, 6), tree = at(30, 8), rim = at(-7, 6);
+  const corners = [{ x, z: z + 1 }, ...(id === 'bloom' ? [] : [{ x: rim.x, z: z + 1 }]), rim, square,
+    { x: square.x, z: tree.z }, tree, { x: tree.x, z: pier.z }, pier];
+  for (const to of corners) {
+    for (let p = points.at(-1); p.x !== to.x || p.z !== to.z; p = points.at(-1)) {
+      points.push(p.x === to.x ? { x: p.x, z: p.z + Math.sign(to.z - p.z) } : { x: p.x + Math.sign(to.x - p.x), z: p.z });
+    }
+  }
   if (stop) {
     for (const i of stop.path) points.push(address(d.index, i));
     const road = points.at(-1), door = address(d.index, stop.i);

@@ -166,6 +166,15 @@ The [phone journey](scripts/voyage-phone.mjs) runs with
 Run `node scripts/voyage-locales.mjs --offline` to open the stories, practice
 and observation tools after switching to each of the nine locales.
 
+### The island clock
+
+The [clock graph](scripts/clock.dag.json) links twelve stories to the twelve hours,
+the hours to four quarters and the quarters to the wheels below. The
+[authoring check](scripts/grove-clock.mjs) compiles it with JarenJS, compares the
+packed table against all 4,096 combinations and writes
+[one small module](src/grove/vendor/clock.js). To give an hour another story, change
+the graph and [the reader](src/clock/state.js) together, then run `node scripts/grove.mjs --write`.
+
 The [daily counts](src/history.js) keep up to 190 practice days per subject
 and course. Earlier records start with the remaining adaptive log. The
 [transfer reader](src/voyage/transfer.js) rebuilds a restricted learning
@@ -260,6 +269,7 @@ src/
   language/         reading courses, stories, answers and feedback
   atlas/            map, island navigation, gardens, Music Beach and school selector
   houses/           the seven houses of Music Beach: rooms, games and the dance floor of the club
+  clock/            the island clock: lit hours, star wheels and the thirteenth hour
   business/         bakery/pizzeria sim: data, pure engine, controller, scene
   cutscene/         lazy 3D story cutscenes: director, dialog bar, scene scripts,
                     diorama place (DOM story cards remain the fallback)
@@ -342,6 +352,11 @@ Run `npm run test:houses -- --offline` to play every game on Music Beach by touc
 including the five of the Crab Club, keep a beat in the studio and reload. `node scripts/houses-layout.mjs`
 walks to every door and measures each screen in all languages, with larger
 text and on five screen sizes.
+
+Run `npm run test:clock -- --offline` to read the time, light the hours, turn the star
+wheels and walk to the island of the thirteenth hour. `node scripts/clock-layout.mjs`
+walks to every hour and measures the map and each clock screen in all languages, with
+larger text and on five screen sizes.
 
 Run `npm run test:freight -- --offline` to build both routes from scratch,
 reload a packed cart, trade with all three neighbours and use the proceeds

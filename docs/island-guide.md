@@ -22,9 +22,11 @@ both opens Dot’s ferry. Answering either takes you straight to the island.
 To make a change later, open **Map → More on the island → Group and age**. A parent can
 use a birthday instead in **Progress and settings**.
 
-Walk south through the villages and follow the lights over four wooden
-bridges. You can also tap an island on the **Map** to start at its bridge.
-A red pin shows where you are. Enter the gate to play. Finish a chamber
+Your home island is the middle of a giant clock. Twelve smaller islands lie
+around it, one at every hour, and a wooden bridge leads to most of them.
+Cross one, or tap an island on the **Map** to start there. The lamp beside
+the path shows the hour. A red pin shows where you are. See
+[the island clock](#the-island-clock). Enter the gate to play. Finish a chamber
 to raise the island’s flag and earn a watering can. The flag counts
 completed chambers. The first one opens a garden plot on that island.
 
@@ -164,7 +166,7 @@ Reopen the workshop to change it or take it down. **Pass it on** gives
 a friend a new puzzle on the same device. **Give back** restores your design.
 
 In the **Bottle post** adventure, tap **Villages** after the
-first crossing or open **Map → Villages** on the island. Walk south from the dock to meet Tuk,
+first crossing or open **Map → Villages** on the island. Walk west from the square to meet Tuk,
 Pip and Olli. Jump along a number line, balance fruit and mirror stars.
 Each village also has a riddle and a letter. Find all nine clues to meet
 the sender. Paint roofs, tend a garden or fly five letters through number
@@ -180,6 +182,38 @@ miss, Mimi can highlight a phrase, show how two quantities relate or work
 through a smaller example. Tap Mimi’s ↻ to try a different explanation, or
 **Hide** to continue on your own. The next letter can use the same numbers
 with a different question. See the [Dutch family guide](verhaalsommen.md).
+
+## The island clock
+
+The **Map** is a clock face. The beam of light from the home island is the
+short hand and points to the real hour. The red pin is the long hand, and that
+is you. Nothing closes when the hour passes, and the clock never counts down.
+
+| Hour | Island | Hour | Island |
+|---|---|---|---|
+| 1 | Sharing Stump | 7 | Tide Pool |
+| 2 | Lantern Coast | 8 | Tuk's village |
+| 3 | Build Bay | 9 | Pip's village |
+| 4 | Moon Bay | 10 | Olli's village |
+| 5 | Vine Heights | 11 | Banana Garden |
+| 6 | Music Beach | 12 | Star Sea |
+
+Walk up to the clock on the square, or choose **Map → The island clock**. Read
+the hands and pick the right time. A wrong try costs nothing.
+
+Someone stopped this clock long ago. Every story that you finish lights one of
+its hours: the eight mysteries of the Star Sea, the three book adventures and
+the song of the seventh voice. Look at the map after a story to see the lamp
+come on. Children who skip the stories can still visit all twelve islands.
+
+**Down to the star wheels** opens after the first story. Each wheel turns the light half as
+far as the wheel before it: a half, a quarter, an eighth. Turn wheels on and off
+until the light touches the star. **A hint** points at the next wheel and is
+always free. Three stories that belong together set a new wheel free, up to
+six. With six wheels the light reaches all 64 stars, each in a way of its own.
+
+When all twelve hours shine, the clock strikes once more. What happens then is for
+the explorer to discover.
 
 ## Moon Bay and the changing island
 
@@ -287,7 +321,7 @@ You can add 16 pieces here and start a different coast in every district.
 Save your design in **Build Bay**, tap the building and choose **To the coast**. Tap **+** on the coast. New land fits its neighbours
 automatically. You can also use a piece of land you already built, even
 on a full board. Your roads and rivers keep their connections. Tap the
-small coast in the top right of the island map to return to your tiles.
+small coast at two o'clock on the map to return to your tiles.
 
 **Lantern Coast → My tiles** shows the places in your active district.
 Try these three ways to use the map.
@@ -332,7 +366,7 @@ of the coast or follow the trade button when you meet a neighbour.
 
 ## Music Beach
 
-From the home island, cross the long bridge between the villages, or choose
+From the home island, cross the long bridge to the south, at six o'clock, or choose
 **Map → Music Beach** and pick a house. Seven houses stand along the boardwalk. Each has its own song
 and its own game, and the band changes tune as you walk past. Step up to a door
 to go in. Walk to the table and choose **Join in**.

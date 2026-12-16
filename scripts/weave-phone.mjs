@@ -51,7 +51,7 @@ await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) 
   const inlet = page.locator('[data-trip="coast"]');
   await inlet.waitFor();
   await shot('atlas');
-  const pin = await page.locator('.at-chart g[pointer-events="none"] circle').boundingBox();
+  const pin = await page.locator('.at-chart .at-pin circle').boundingBox();
   const box = await inlet.boundingBox();
   assert(pin.x > box.x && pin.x < box.x + box.width && pin.y > box.y && pin.y < box.y + box.height);
   await tap('[data-trip="coast"]');

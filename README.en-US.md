@@ -12,7 +12,7 @@ The Crab King stole the island’s numbers. Help two ducklings balance their fer
 
 | Share | Explore | Multiply |
 | :---: | :---: | :---: |
-| ![The ferry tips toward the duckling carrying four coconuts. The other has two.](docs/images/ferry-en.png) | ![The map shows four bridges and buttons for the books, garden and villages.](docs/images/map-en.png) | ![Three rows of four glowing lanterns make twelve lights.](docs/images/lanterns-en.png) |
+| ![The ferry tips toward the duckling carrying four coconuts. The other has two.](docs/images/ferry-en.png) | ![The map is a clock face with an island at every hour and the home island in the middle.](docs/images/map-en.png) | ![Three rows of four glowing lanterns make twelve lights.](docs/images/lanterns-en.png) |
 
 ## Your first trip
 

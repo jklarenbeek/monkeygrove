@@ -9,11 +9,11 @@ import { say } from './paper.js';
 
 // `id` is the song. `x`, `z` is the cell of the animal.
 export const buskers = [
-  { id: 'firefly', x: 29, z: 48, face: '🐞' },
-  { id: 'turtle', x: 8, z: 51, face: '🐢' },
-  { id: 'parrot', x: 13, z: 51, face: '🦜' },
-  { id: 'octopus', x: 25, z: 51, face: '🐙' },
-  { id: 'pelican', x: 32, z: 51, face: '🐦' },
+  { id: 'firefly', x: 47, z: 66, face: '🐞' },
+  { id: 'turtle', x: 26, z: 69, face: '🐢' },
+  { id: 'parrot', x: 31, z: 69, face: '🦜' },
+  { id: 'octopus', x: 43, z: 69, face: '🐙' },
+  { id: 'pelican', x: 50, z: 69, face: '🐦' },
 ];
 // Whose song do you hear at this spot?
 export const busker = ({ x, z }) => buskers.find(b => Math.hypot(b.x - x, b.z - z) < 2.6);

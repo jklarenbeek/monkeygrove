@@ -12,7 +12,7 @@ O Rei Caranguejo roubou todos os números da ilha. Ajuda dois patinhos a equilib
 
 | Partilha | Explora | Ilumina |
 | :---: | :---: | :---: |
-| ![O barco inclina-se para o lado do patinho com quatro cocos. O outro tem dois.](docs/images/ferry-pt.png) | ![O mapa mostra quatro pontes e os botões para os livros, o jardim e as aldeias.](docs/images/map-pt.png) | ![Três filas de quatro lanternas dão um total de doze luzes.](docs/images/lanterns-pt.png) |
+| ![O barco inclina-se para o lado do patinho com quatro cocos. O outro tem dois.](docs/images/ferry-pt.png) | ![O mapa é o mostrador de um relógio, com uma ilha em cada hora e a ilha de casa no meio.](docs/images/map-pt.png) | ![Três filas de quatro lanternas dão um total de doze luzes.](docs/images/lanterns-pt.png) |
 
 ## A tua primeira viagem
 

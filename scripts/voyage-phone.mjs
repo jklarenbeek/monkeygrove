@@ -156,6 +156,9 @@ await playFromStart('voyage', async phone => {
   await tours(phone);
   await studios(phone);
   await tap('#atlas-close');
+  // The finished mystery lights its hour before the map opens again.
+  await tap('#ck-on');
+  assert(await page.locator('.at-chart .lit').count() > 0);
   await tap('#atlas-close');
   await tap('#btn-home');
   await tap('#start-settings');

@@ -151,6 +151,15 @@ village hints are authored locally in [content.js](content.js),
 [festival-cues.js](festival-cues.js) and [guide-notes.js](../villages/guide-notes.js). Dutch educator review and
 [follow-up family playtesting](../../docs/grove-pilot.md) are still open.
 
+## The island clock
+
+A third [graph](../../scripts/clock.dag.json) has no activity of its own. Its twelve
+story nodes read what the [Star Sea](../voyage/book.js), the books and the concert already
+know. They light twelve hours, and three hours together form a quarter. Every complete quarter frees
+one more star wheel, and all four raise the island of the thirteenth hour. The
+[builder](../../scripts/grove-clock.mjs) checks 4,096 combinations against the
+compiled graph and writes [sixteen rows](vendor/clock.js).
+
 ## The seventh voice
 
 From My islands or Kiki’s song list, open the music mystery. Its

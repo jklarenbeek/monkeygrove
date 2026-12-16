@@ -20,6 +20,10 @@ import { routes, readGrove, archipelago as islands } from './grove.js';
 import { estate, openTown } from './estate.js';
 import { houses, settleStrand, strand, tune } from './strand.js';
 import { greet, tell } from './buskers.js';
+import { hidden, hourAt, placeOf, places } from './dial.js';
+import { settleHours, spots } from './hours.js';
+import { clock } from '../clock/state.js';
+import { crossing } from '../town/hex.js';
 import { readBeach } from '../houses/ledger.js';
 import { wardrobe } from '../dress/room.js';
 export { accessories } from '../dress/art.js';
@@ -27,18 +31,15 @@ import { ready, academy } from './academy.js';
 import { invited, album } from '../splash/album.js';
 import './map.css';
 
-// Coordinates on the promenade stay in world space even as the camera turns.
+// Every hour of the clock has its own music. Coordinates stay in world space even as the camera turns.
 export function walkingScore({ x, z }) {
-  const song = x < 40 && tune({ x, z });
+  const song = tune({ x, z });
   if (song) return song;
-  if (x >= 55) return 'score:coast';
-  if (x >= pier.x - 2) return 'score:town';
-  if (z >= 30) {
-    const route = routes.find(r => Math.abs(r.x - x) <= 3);
-    if (route) return 'chamber:' + route.id;
-  }
-  if (z >= 20) return 'score:' + (x < 17 ? 'mill' : x < 28 ? 'bloom' : 'cape');
-  return 'beach:crab';
+  if (x >= crossing.x) return 'score:coast';
+  const place = places[hourAt({ x, z }) - 1];
+  if (!place) return 'beach:crab';
+  if (routes.some(r => r.id === place.id)) return 'chamber:' + place.id;
+  return { mill: 'score:mill', bloom: 'score:bloom', cape: 'score:cape', stars: 'score:cape', town: 'score:town', coast: 'score:coast', moon: 'score:cape' }[place.id] || 'beach:crab';
 }
 
 export function splashInvite(p) {
@@ -64,13 +65,14 @@ export { district } from '../town/life.js';
 export { walk };
 
 export function archipelago(rows, d) {
-  return join(strand(islands(rows)), d);
+  return join(strand(islands(rows, clock(activeProfile()).struck)), d);
 }
 
 export function furnish(place, p, d) {
   gardens(place, p);
   settleStreet(place, p, d);
   settleStrand(place, p);
+  settleHours(place, clock(p));
 }
 
 export function welcome(p, done, edit = false) {
@@ -127,8 +129,17 @@ export async function openCoast(g, root, back, trade = false, ref) {
   mod?.shore(g, back, trade, ref);
 }
 
+// The clock and everything below it load when a child opens them.
+export async function openClock(g, back, page = 'clock') {
+  const p = g.profile, place = g.place;
+  const mod = await loadActivity(import('../clock/clock.js'), () => g.profile === p && p === activeProfile() && g.mode === 'hub' && place === g.place);
+  mod?.[page](g, back);
+}
+
 export function showMap(g) {
-  const p = g.profile, book = readGrove(p.groveLand);
+  const p = g.profile, book = readGrove(p.groveLand), state = clock(p);
+  // A new hour shines. The clock tells it once, before the map opens.
+  if (state.bits & ~state.seen) return openClock(g, () => showMap(g), 'strike');
   const course = playerCourse(settings().lang, p.language);
   const title = s('Mijn eilanden', 'My islands');
   const routeButtons = routes.map(r => {
@@ -140,8 +151,9 @@ export function showMap(g) {
   const atHome = g.player.x === spawn.x && g.player.z === spawn.z;
   const root = sheet(title, `<div class="at-purse"><b>🍌 ${p.bananas}</b><span>🥚 ${p.egg.points}/${p.egg.goal}</span>
       <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
-    <div class="at-sea">${chart(g, book)}<div class="at-routes">${routeButtons}</div></div>
+    <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
+      ${btn('clock', '🕰️ ' + s('De eilandklok', 'The island clock') + ' · ' + state.lit + '/12', 'at-gold')}
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
       ${course ? btn('language', '📖 ' + s('Taalavonturen', 'English adventures') + ' · ' + (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
       ${btn('vz-open', '🌠 ' + t('voyage'), 'at-mint')}
@@ -157,9 +169,12 @@ export function showMap(g) {
       ${btn('academy', (star ? '⭐ ' : '🔭 ') + s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
       ${ticket(p)}
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
-    </div>`, async id => {
+    </div>`, go, closeScreen, 'at-map');
+  async function go(id) {
       const r = routes.find(x => id === 'sail-' + x.id);
       if (r) return travel(g, r);
+      if (id.startsWith('walk-')) return stroll(g, id.slice(5));
+      if (id === 'clock') return openClock(g, () => showMap(g));
       const back = () => showMap(g);
       const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
       if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current);
@@ -190,10 +205,15 @@ export function showMap(g) {
         });
       }
       g.switchTo(id === 'btn-upper' ? 'expeditions' : 'villages', { fromMap: true });
-    }, closeScreen, 'at-map');
+  }
   root.querySelector('.at-chart').onclick = e => {
     const id = e.target.dataset.trip;
-    if (id) root.querySelector('#' + (atHome && id === 'back-home' ? 'atlas-close' : id)).click();
+    if (!id) return;
+    const card = root.querySelector('#' + (atHome && id === 'back-home' ? 'atlas-close' : id));
+    // The villages share one card. On the drawing each of them is a walk of its own.
+    if (card) return card.click();
+    audio.sfx('click');
+    go(id);
   };
 }
 
@@ -217,6 +237,19 @@ function more(g, back) {
   }, back);
 }
 
+// Set the explorer down on an island and look around.
+async function stroll(g, id) {
+  if (g.transitioning || g.mode !== 'hub') return;
+  closeScreen();
+  const place = g.place, { x, z } = id === 'hour' ? hidden : placeOf(id);
+  audio.sfx('swoosh');
+  await g.transitionTo(() => {
+    g.player.setPlace(place, id === 'hour' ? x : x + 1, id === 'hour' ? z : z + 1);
+    g.avatar.respawnPet();
+    g.world.resetCamera();
+  });
+}
+
 // The map drops the explorer at the near end. They hop over real plank cells
 // and can take over, turn around or walk down the coast at any time.
 async function travel(g, r) {
@@ -225,12 +258,12 @@ async function travel(g, r) {
   const place = g.place;
   audio.sfx('swoosh');
   await g.transitionTo(() => {
-    g.player.setPlace(place, r.x, r.edge);
+    g.player.setPlace(place, r.quay.x, r.quay.z);
     g.avatar.respawnPet();
     g.world.resetCamera();
   });
   if (g.place !== place || g.mode !== 'hub') return;
-  g.player.pathTo(r.x, 34);
+  g.player.pathTo(r.x, r.z);
   // The crossing itself shows the route. Keep the centre clear for the player.
 }
 
@@ -260,6 +293,16 @@ export function enterHouse(g, id) {
   g.switchTo('houses', { house: id });
 }
 
+// Four islands have their own way in: a telescope, a whale, a lighthouse and a crane.
+async function land(g, id) {
+  const p = g.profile, current = () => g.mode === 'hub' && g.profile === p && activeProfile() === p;
+  g.player.stop();
+  if (id === 'stars') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, closeScreen, current);
+  if (id === 'moon') return g.switchTo('villages', { moon: true });
+  if (id === 'coast') return openCoast(g, null, closeScreen);
+  return openTown({ isConnected: true }, g, p, closeScreen);
+}
+
 function visit(g, mark) {
   if (mark.kind === 'house') return enterHouse(g, mark.id);
   if (mark.kind === 'busker') {
@@ -270,11 +313,14 @@ function visit(g, mark) {
     hud.say(html, { face });
     return;
   }
+  if (mark.kind === 'clock') return openClock(g, closeScreen);
+  if (mark.kind === 'hour') return openClock(g, closeScreen, 'unwritten');
+  if (mark.kind === 'spot') return land(g, mark.id);
   if (mark.kind === 'hex') return openCoast(g, null, closeScreen, !!mark.market, mark.ref);
   if (townPrompt(mark, g.place.district)) return orders(g, mark);
   const r = routes.find(item => item.id === mark.id);
   if (mark.kind === 'dock') return travel(g, r);
-  if (mark.kind === 'shore') return g.player.pathTo(r.x, 34);
+  if (mark.kind === 'shore') return g.player.pathTo(r.x, r.z);
   if (r && !g.profile.groveLand.plots[r.id].flags) {
     hud.toast(s('Ga door de poort voor je vlag!', 'Enter the gate to win your flag!'));
     return;
@@ -300,7 +346,7 @@ export function nearby(g) {
     return { ...townPrompt({ kind: 'orders' }), run: () => orders(g) };
   }
   for (const r of routes) {
-    if (z === 34 && x === r.x && g.profile.groveLand.plots[r.id].flags) {
+    if (z === r.z && x === r.x && g.profile.groveLand.plots[r.id].flags) {
       return { icon: '🌷', label: s('Mijn tuin', 'My garden'), run: () => visit(g, { id: r.id }) };
     }
     const door = g.place.portals?.[r.id];
@@ -316,6 +362,9 @@ export function nearby(g) {
       return { icon: h.icon, label: s(...h.name), run: () => visit(g, mark) };
     }
     if (mark.kind === 'busker') return { ...greet(mark.id), run: () => visit(g, mark) };
+    if (mark.kind === 'spot') return { icon: spots[mark.id].icon, label: spots[mark.id].name(), run: () => visit(g, mark) };
+    if (mark.kind === 'clock') return { icon: '🕰️', label: s('De eilandklok', 'The island clock'), run: () => visit(g, mark) };
+    if (mark.kind === 'hour') return { icon: '✨', label: s('Het ongeschreven uur', 'The unwritten hour'), run: () => visit(g, mark) };
     if (mark.market) return { icon: '🍓', label: s('Havenmarkt', 'Harbour market'), run: () => visit(g, mark) };
     if (mark.ref === 'garden') return { icon: '🌷', label: s('Mijn tuin', 'My garden'), run: () => visit(g, mark) };
     if (mark.ref != null) return { icon: '🏗️', label: mark.ref === 'district' ? s('Mijn wijk', 'My district') :

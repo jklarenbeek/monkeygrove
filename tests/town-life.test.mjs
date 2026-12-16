@@ -4,7 +4,7 @@ import { archipelago, readGrove, transact } from '../src/atlas/grove.js';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { applyIslandRows } from '../src/island.js';
 import { limit, area, lot, starter, readTown, saveDistrict } from '../src/town/plan.js';
-import { board, pier, address, district, join, destination, journey, earned, settle, contract, working, chooseDistrict } from '../src/town/life.js';
+import { board, pier, quay, address, district, join, destination, journey, earned, settle, contract, working, chooseDistrict } from '../src/town/life.js';
 
 const yes = () => true;
 const base = () => ({ bananas: 10, town: readTown(), groveLand: readGrove() });
@@ -38,7 +38,7 @@ test('the east bridge reaches all front doors on every full island without openi
     }
     assert(seen.has(pier.x + ',' + pier.z));
     for (const { x, z } of sites) assert(seen.has((x + 1) + ',' + z));
-    for (const [z, row] of rows.entries()) assert(join(rows, { index })[z].startsWith(row.slice(0, z === 24 ? 38 : 40)));
+    for (const [z, row] of rows.entries()) assert(join(rows, { index })[z].startsWith(row.slice(0, pier.x - 1)));
     for (const code of ['t', 'g', 'u', 'y']) {
       const [{ x, z }] = markers[code];
       assert(seen.has(x + ',' + z));
@@ -53,8 +53,8 @@ test('villagers use the saved network, seek shelter and the ice order needs a wo
   assert.equal(destination(d, 1, { weather: 'rain' }).id, 'home');
   assert.equal(destination(d, 2, { shelter: true }).id, 'home');
   const path = journey(d, 2, destination(d, 2));
-  assert.deepEqual(path.at(-1), { x: 49, z: 23 });
-  assert(path.some(pt => pt.x === 38 && pt.z === 24));
+  assert.deepEqual(path.at(-1), { x: pier.x + 5, z: pier.z - 1 });
+  assert(path.some(pt => pt.x === quay.x && pt.z === quay.z));
   assert(path.every((pt, i) => !i || Math.abs(pt.x - path[i - 1].x) + Math.abs(pt.z - path[i - 1].z) <= 2));
   assert(working(d.tiles, d.info, 7));
   const tiles = p.town.districts[0];

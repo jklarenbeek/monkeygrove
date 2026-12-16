@@ -65,6 +65,7 @@ export async function playLibrary({ id, lang, reference, trySpelling, draft, ass
     await tap('#group-8');
     await tap('#age-12');
     await tap('#btn-atlas');
+    await tap('#ck-on'); // The finished books light their hours first.
     await tap('#language');
     await act('grade7', 'book1', 'hint', 'back');
     const dutch = (await profile()).language.courses.NL_NL;

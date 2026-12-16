@@ -1,37 +1,23 @@
-// The southern path joins the old island below the dock. All old grid
-// coordinates, including the two independently gated islets, stay intact.
+import { at } from '../atlas/origin.js';
+
+// Three villages at eight, nine and ten on the island clock. `x`, `z` is where the neighbour stands.
 export const villages = [
-  { id: 'mill', x: 11, z: 23, friend: 'turtle', face: '🐢', emblem: '🪶', roof: 0x14acb4, trim: 0x176882 },
-  { id: 'bloom', x: 22, z: 23, friend: 'bunny', face: '🐰', emblem: '🌸', roof: 0xf46d63, trim: 0xbc4257 },
-  { id: 'cape', x: 33, z: 23, friend: 'owl', face: '🦉', emblem: '⭐', roof: 0x9161da, trim: 0x553c91 },
+  { id: 'mill', ...at(-6, 19), friend: 'turtle', face: '🐢', emblem: '🪶', roof: 0x14acb4, trim: 0x176882 },
+  { id: 'bloom', ...at(-9, 5), friend: 'bunny', face: '🐰', emblem: '🌸', roof: 0xf46d63, trim: 0xbc4257 },
+  { id: 'cape', ...at(-5, -7), friend: 'owl', face: '🦉', emblem: '⭐', roof: 0x9161da, trim: 0x553c91 },
 ];
 export const activities = ['game', 'letter', 'riddle'];
 export const gifts = ['kite', 'picnic', 'song'];
 export const cottages = [[-2, -1], [0, -2], [2, -1]];
 
-export function southShore(original) {
-  const rows = [...original.slice(0, -1)];
-  const spans = [
-    [[12, 13]], [[9, 14], [21, 24], [32, 34]],
-    [[8, 15], [19, 25], [30, 36]], [[7, 15], [18, 26], [29, 37]],
-    [[7, 37]], [[6, 37]], [[6, 15], [18, 27], [29, 38]],
-    [[7, 14], [19, 26], [30, 36]], [[9, 12], [20, 24], [32, 35]], [],
-  ];
-  for (const spansAtRow of spans) {
-    const z = rows.length;
-    const row = Array(original[0].length).fill('#');
-    for (const [a, b] of spansAtRow) row.fill('.', a, b + 1);
-    // Keep the sandy path, front doors and village greens clear of scatter.
-    if (z <= 22) row[12] = ',';
-    if (z === 24) row.fill(',', 8, 37);
-    for (const town of villages) {
-      if (town.z === z) row[town.x] = 'Q';
-      for (const [dx, dz] of cottages) if (town.z + dz === z) row[town.x + dx] = 'H';
-      if (z === 25) row[town.x - 3] = 'd';
-    }
-    rows.push(row.join(''));
+// The doors, a sandy path in front of them and the neighbour. Grass and plants stay clear of these.
+export function settle(grid) {
+  for (const { x, z } of villages) {
+    grid[z + 1].fill(',', x - 4, x + 5);
+    grid[z][x] = 'Q';
+    for (const [dx, dz] of cottages) grid[z + dz][x + dx] = 'H';
+    grid[z + 2][x - 3] = 'd';
   }
-  return rows;
 }
 
 export const stopIndex = (town, kind) => villages.findIndex((v) => v.id === town) * 3 + activities.indexOf(kind);

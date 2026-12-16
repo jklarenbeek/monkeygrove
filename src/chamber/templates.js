@@ -16,8 +16,6 @@
 //   ('w' east / 'W' west become 'V' planks once their bridge is built,
 //   '#' before — island.js applyIslandRows)
 
-import { southShore } from '../villages/atlas.js';
-
 export const TEMPLATES = {
   fetch: [
     [
@@ -139,14 +137,14 @@ export const TEMPLATES = {
     ],
   ],
   hub: [
-    // A 40×20 core plus southern villages (Q friend, H house). The beachRim
+    // The 40×20 home island. The island clock lays all other land around it (atlas/dial.js). The beachRim
     // pass sands the shore. A north-west mountain the player can actually climb
     // ('1' slopes up to the '2' summit), a fjord cutting in from the north, a
     // village pond by the bakery, and two outboard islets that open up with
     // progress: the west islet over the 'WW' driftwood gap (westbridge build)
     // and the festival islet in the east over the 'www' bridge gap (bridge
     // build — island.js applyIslandRows).
-    southShore([
+    [
       '########################################',
       '####222211......#####........d....######',
       '###1222211..d...###.....f.........g..###',
@@ -165,9 +163,9 @@ export const TEMPLATES = {
       '##..######....d................#########',
       '########......d.........################',
       '##########......########################',
-      '############..##########################',
       '########################################',
-    ]),
+      '########################################',
+    ],
   ],
 };
 

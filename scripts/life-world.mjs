@@ -19,7 +19,7 @@ await playFromStart('life-world', async ({ page, tap, size, shot, errors }) => {
       15: lot('porch'), 17: lot('spa', 3, 1), 18: lot('garden'), 19: lot('park'), 24: lot('tree'),
     });
     g.profile.town = { v: 1, current: 0, plans: kits.filter(k => k.price).map(k => k.id), districts: [street, starter(1)] };
-    g.lastHubEntry = { x: 49, z: 24, type: 'landing' };
+    g.lastHubEntry = { x: 67, z: 32, type: 'landing' };
     g.hub.buildHub();
   });
   const point = async (x, z, y) => page.evaluate(([x, z, y]) => {
@@ -29,7 +29,7 @@ await playFromStart('life-world', async ({ page, tap, size, shot, errors }) => {
     return { ...pos, picked };
   }, [x, z, y]);
   await shot('neighbourhood', 2200);
-  for (const [x, z, h, activity] of [[49, 26, .36, 'spa'], [51, 22, 1.08, 'wheel']]) {
+  for (const [x, z, h, activity] of [[67, 34, .36, 'spa'], [69, 30, 1.08, 'wheel']]) {
     const pos = await point(x, z, h);
     console.log('Tap', activity, pos);
     assert.deepEqual([pos.picked.x, pos.picked.z], [x, z]);
@@ -62,13 +62,13 @@ await playFromStart('life-world', async ({ page, tap, size, shot, errors }) => {
   await sky('day', 'clear');
   await page.evaluate(() => {
     const g = window.__game;
-    g.player.setPlace(g.place, 44, 24);
-    g.player.pathTo(36, 24);
+    g.player.setPlace(g.place, 62, 32);
+    g.player.pathTo(52, 32);
   });
-  await page.waitForFunction(() => window.__game.player.x === 36 && !window.__game.player.hopping, null, { timeout: 25000 });
+  await page.waitForFunction(() => window.__game.player.x === 52 && !window.__game.player.hopping, null, { timeout: 25000 });
   await shot('crossed');
-  await page.evaluate(() => window.__game.player.pathTo(46, 24));
-  await page.waitForFunction(() => window.__game.player.x === 46 && !window.__game.player.hopping, null, { timeout: 25000 });
+  await page.evaluate(() => window.__game.player.pathTo(64, 32));
+  await page.waitForFunction(() => window.__game.player.x === 64 && !window.__game.player.hopping, null, { timeout: 25000 });
   await shot('back');
   console.log('Both sides of the physical bridge are reachable.');
   await layouts(page, size);

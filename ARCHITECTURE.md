@@ -49,9 +49,9 @@ src/
   climate.js            Game-owned clock, lighting, foliage and seasonal particles
   math/trail.js         Bounded activity history and round selection
   math/variety.js       Chamber question fingerprints and short-term challenge selection
-  villages/             South shore, lost post, Moon Bay, games and multilingual word problems
+  villages/             Three villages, lost post, Moon Bay, games and multilingual word problems
   dress/                Look catalogue, local checkout, mirror and wearable voxel art
-  atlas/                Two questions, map, four south coast crossings and Music Beach
+  atlas/                Two questions, map, the dial of islands and Music Beach
                         (strand.js adds the land, facades.js builds the seven houses,
                         buskers.js the five animals that play on the sand)
   houses/               on demand, the inside of those houses: games.js deals the puzzles
@@ -61,10 +61,15 @@ src/
                         sound, games.js shows them, club.js holds the beat, the sliders,
                         the guests and the studio, room.js lights the dance floor,
                         rhythms.js and wishes.js are the texts
+    dial.js             where every island lies: twelve hours, the hidden one, all bridges
+    origin.js           the corner of the home island in the world (`at(x, z)`)
+    hours.js            lamps, landmarks, the clock on the square and the hidden island
     grove.js            Grid extension and per-explorer flag, plot, dye and wallet operations
     terrain.js          Signposts, handrails, gardens, buildings and worn colours
-    chart.js            Map drawn from live terrain and the player’s cell
+    chart.js            The map as a clock face, with live miniatures and the player’s pin
     academy.js          Optional secondary practice with separate help and completion totals
+  clock/                on demand: save.js reads the save, state.js asks the story graph
+                        which hours shine, wheels.js is the pure game, clock.js the screens
   grove/                Dot’s ferry, picnic, lantern workshop, JarenJS quest table, saved summary
   touchboard.js         projected chamber labels and vine control
   appflow.js            DOM screen flows in front of the 3D game: title/attract,
@@ -806,7 +811,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2320 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2340 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -842,7 +847,8 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   The beach band adds about 25 KiB for seven songs, a composer and their
   instruments, calculated on the device. Music Beach adds 57 KiB for seven
   houses, their games and the texts. The games of the Crab Club, five more
-  songs and their texts add another 58 KiB. The limit is now 2320 KiB.
+  songs and their texts add another 58 KiB. The island clock adds 33 KiB for the
+  dial, four landmarks, the star wheels and their texts. The limit is now 2340 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
@@ -862,9 +868,9 @@ baseline genuinely shifts — not to paper over a regression.
 ## Bouwbaai
 
 The [map](src/atlas/map.js) and the [garden ferry](src/atlas/estate.js)
-load the same [editor](src/town/town.js) on demand. The original 40 × 39 island,
+load the same [editor](src/town/town.js) on demand. The original 40 × 20 island,
 five original garden plots, and nine restoration landmarks keep their
-coordinates and save keys. Each new district owns 25 addresses on a
+save keys and their place on the home island. Each new district owns 25 addresses on a
 separate grid. The right pier lines up with the next district’s left pier.
 There are up to 32 districts per explorer. The editor draws one district
 and suspends the covered world. The navigator uses small flat previews.
@@ -894,8 +900,8 @@ each district’s wishes, the profile boundary and failed writes.
 ### Streets and village partners
 
 [District layout](src/town/life.js) consumes one saved plan when building
-the hub. Without a save the original terrain remains unchanged. The live
-grid grows to 56 × 39 with a six-plank bridge at row 24. The 25 centres
+the hub. Without a save the original terrain remains unchanged. The street
+lies at three o’clock, and a bridge from the home island ends at its pier. The 25 centres
 have public footpaths between them. The original portals and optional
 story bridges retain their keys and coordinates. Walking or taking the
 bus changes the current district without paying or unlocking a new plan.
@@ -957,7 +963,7 @@ These addresses stay out of exported district designs.
 
 The [editor](src/town/shore.js) and [3D shore](src/town/hex-world.js)
 reuse [the terrain polygons](src/town/hex-art.js). Only a visited district
-with land or a lamp extends the grid to 90 × 39. The centre of each hex
+with land or a lamp extends the grid to the east. The centre of each hex
 falls on an integer footstep. Custom floor cells use the existing pick
 mesh and four-way movement. A shared mesh draws terrain in one call.
 The same east bridge lets the explorer return after leaving the map.
@@ -1032,6 +1038,32 @@ adaptive review question from another skill. The first flag opens that plot.
 Previous saves with only a lifetime chamber total start with no island flags.
 The two story bridges and their unlock requirements remain independent.
 The map uses the playable grid, while the title tour uses the original layout.
+
+## The island clock
+
+The [dial](src/atlas/dial.js) is the only place that knows where an island lies.
+The home island stands in the middle of a world of 70 × 72 cells. Around it lie twelve
+places in the order of the hours. [origin.js](src/atlas/origin.js) turns a cell of the
+home island into a cell of the world, so layouts, portals and blueprints keep their own
+small coordinates. No position is ever saved. An older save therefore needs no migration.
+
+`dial.js` also lists every bridge. `lay` puts the planks in the grid, `hours.js` builds them,
+and the [map](src/atlas/chart.js) draws the same list with `polar(hour, radius)`. The beam on the
+map follows the device’s hour. The pin uses the cell of the player within the island where
+they stand.
+
+A third [JarenJS graph](scripts/clock.dag.json) decides what shines. Twelve story nodes light
+twelve hours. Three hours form a quarter that frees a wheel. Four quarters
+raise the hidden island. The graph has no node for the time of day, so nothing can open or
+close by the clock. The [authoring check](scripts/grove-clock.mjs) proves all 4,096
+combinations and packs the result into a table of sixteen rows.
+
+[state.js](src/clock/state.js) derives the lit hours from the voyage, the library and the
+album on every visit. The save only holds `profile.clock`: which hours the explorer has seen
+light up, as bits, and the stars they reached. New bits show the striking clock once, before the map
+opens. The [star wheels](src/clock/wheels.js) are a pure module: wheel *k* turns the light
+1/2ᵏ⁺¹ of a circle, so *n* wheels reach 2ⁿ stars, each in exactly one way. The game
+never names binary or the older book of 64 figures behind it.
 
 ## Testing
 

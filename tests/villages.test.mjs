@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
+import { archipelago } from '../src/atlas/grove.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
 import { route, steer, glide } from '../src/villages/airmail.js';
 import { games, solved, move, suggest, opposite, weight } from '../src/villages/boards.js';
@@ -16,7 +17,7 @@ import { villages, cottages, activities, gifts, readPost, allFound, countAt, com
 
 test('walking from spawn reaches every village, even avoiding decorations, shops, portals and friends', () => {
   for (const built of [[], BUILDS.map((b) => b.id)]) {
-    const { cells, markers } = parseLayout(applyIslandRows(TEMPLATES.hub[0], built));
+    const { cells, markers } = parseLayout(archipelago(applyIslandRows(TEMPLATES.hub[0], built)));
     assert.equal(markers.H.length, 9);
     assert.equal(markers.Q.length, 3);
     const queue = [markers.P[0]];
@@ -27,7 +28,7 @@ test('walking from spawn reaches every village, even avoiding decorations, shops
       reach.add(cells[z][x]);
       for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
         const c = cells[z + dz]?.[x + dx];
-        if (c?.walk && '.,12'.includes(c.ch) && Math.abs(c.h - cells[z][x].h) <= 1) queue.push({ x: x + dx, z: z + dz });
+        if (c?.walk && '.,12LV'.includes(c.ch) && Math.abs(c.h - cells[z][x].h) <= 1) queue.push({ x: x + dx, z: z + dz });
       }
     }
     for (const { x, z } of villages) {

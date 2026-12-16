@@ -12,7 +12,7 @@ De Krabbenkoning heeft alle getallen van het eiland gestolen. Help twee eendjes 
 
 | Delen | Kaart | Lichtjes |
 | :---: | :---: | :---: |
-| ![De boot helt naar het eendje met vier kokosnoten. Het andere heeft er twee.](docs/images/ferry-nl.png) | ![Op de kaart staan vier bruggen en knoppen voor de boeken, de tuin en de dorpen.](docs/images/map-nl.png) | ![Drie rijen van vier lampionnen geven samen twaalf lichtjes.](docs/images/lanterns-nl.png) |
+| ![De boot helt naar het eendje met vier kokosnoten. Het andere heeft er twee.](docs/images/ferry-nl.png) | ![De kaart is een wijzerplaat met een eiland op elk uur en het thuiseiland in het midden.](docs/images/map-nl.png) | ![Drie rijen van vier lampionnen geven samen twaalf lichtjes.](docs/images/lanterns-nl.png) |
 
 ## Je eerste tocht
 

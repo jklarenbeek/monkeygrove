@@ -1,39 +1,37 @@
-// Music Beach: a long bridge between the villages leads to a boardwalk with seven houses.
-// Every house has its own tune of the beach band. The old island keeps all its cells.
+// Music Beach lies at six on the island clock. A long bridge leads to a boardwalk with seven houses.
+// Every house has its own tune of the beach band.
 import { reducedMotion } from '../a11y.js';
 import { sculptor } from '../grove/sculptor.js';
 import { makeTextSprite } from '../entities.js';
 import { readBeach } from '../houses/ledger.js';
 import { facade } from './facades.js';
 import { busker, settleBuskers } from './buskers.js';
-import { buildBridge } from './terrain.js';
+import { bridgeOf } from './dial.js';
 import { say } from './paper.js';
 
-export const bridge = { x: 19, edge: 26, to: 39, colour: 0xffb52b };
+const { from, to: end } = bridgeOf('strand');
+export const bridge = { x: from.x, edge: from.z, to: end.z };
 // `x`, `z` is the cell in front of the door. The order is the order in the save.
 export const houses = [
-  { id: 'crab', x: 19, z: 50, icon: '🦀', name: ['Krabbenclub', 'Crab Club'], hello: ['Welkom in de club! Wat gaan we doen?', 'Welcome to the club! What shall we do?'] },
-  { id: 'mango', x: 4, z: 44, icon: '🥭', name: ['Mangomarkt', 'Mango Market'], hello: ['Help je mij fruit wegen?', 'Will you help me weigh fruit?'] },
-  { id: 'goat', x: 9, z: 44, icon: '🎺', name: ['Carnavalshuis', 'Carnival House'], hello: ['De optocht begint! Wie komt er na wie?', 'The parade is starting! Who comes after whom?'] },
-  { id: 'hammock', x: 14, z: 44, icon: '🌴', name: ['Hangmathuis', 'Hammock House'], hello: ['Rustig aan. Wij zoeken kaarten die bij elkaar horen.', 'Take it easy. We are looking for cards that belong together.'] },
-  { id: 'pier', x: 24, z: 44, icon: '🌙', name: ['Sterrenhuis', 'Star House'], hello: ['In de sterren zit een plaatje verstopt.', 'There is a picture hidden in the stars.'] },
-  { id: 'boats', x: 29, z: 44, icon: '⛵', name: ['Botenhuis', 'Boat House'], hello: ['Mijn zeil is nog maar half klaar!', 'My sail is only half finished!'] },
-  { id: 'coconut', x: 34, z: 44, icon: '🥥', name: ['Kokosbar', 'Coconut Bar'], hello: ['Schenk jij de drankjes in?', 'Will you pour the drinks?'] },
+  { id: 'crab', x: 37, z: 68, icon: '🦀', name: ['Krabbenclub', 'Crab Club'], hello: ['Welkom in de club! Wat gaan we doen?', 'Welcome to the club! What shall we do?'] },
+  { id: 'mango', x: 22, z: 62, icon: '🥭', name: ['Mangomarkt', 'Mango Market'], hello: ['Help je mij fruit wegen?', 'Will you help me weigh fruit?'] },
+  { id: 'goat', x: 27, z: 62, icon: '🎺', name: ['Carnavalshuis', 'Carnival House'], hello: ['De optocht begint! Wie komt er na wie?', 'The parade is starting! Who comes after whom?'] },
+  { id: 'hammock', x: 32, z: 62, icon: '🌴', name: ['Hangmathuis', 'Hammock House'], hello: ['Rustig aan. Wij zoeken kaarten die bij elkaar horen.', 'Take it easy. We are looking for cards that belong together.'] },
+  { id: 'pier', x: 42, z: 62, icon: '🌙', name: ['Sterrenhuis', 'Star House'], hello: ['In de sterren zit een plaatje verstopt.', 'There is a picture hidden in the stars.'] },
+  { id: 'boats', x: 47, z: 62, icon: '⛵', name: ['Botenhuis', 'Boat House'], hello: ['Mijn zeil is nog maar half klaar!', 'My sail is only half finished!'] },
+  { id: 'coconut', x: 52, z: 62, icon: '🥥', name: ['Kokosbar', 'Coconut Bar'], hello: ['Schenk jij de drankjes in?', 'Will you pour the drinks?'] },
 ];
-const spans = [[16, 22], [5, 33], [2, 36], [1, 37], [1, 37], [1, 37], [1, 37], [1, 37], [1, 37], [1, 37], [1, 37], [2, 36], [4, 34], [9, 29]];
-const plants = [[2, 42, 2.5], [36, 42, 2.3], [7, 41, 1.1], [12, 41, 1.2], [26, 41, 1.1], [31, 41, 1.2], [2, 49, 1.3], [36, 49, 2.6], [10, 51, 2.4], [28, 51, 2.2]];
+const spans = [[34, 40], [23, 51], [20, 54], [19, 55], [19, 55], [19, 55], [19, 55], [19, 55], [19, 55], [19, 55], [19, 55], [20, 54], [22, 52], [27, 47]];
+const plants = [[20, 60, 2.5], [54, 60, 2.3], [25, 59, 1.1], [30, 59, 1.2], [44, 59, 1.1], [49, 59, 1.2], [20, 67, 1.3], [54, 67, 2.6], [28, 69, 2.4], [46, 69, 2.2]];
 // Boards lie here: [x, z, how long, how deep].
-const decks = [[2, 45, 35, 2], [18, 39, 3, 6], [17, 50, 5, 1], ...[4, 9, 14, 24, 29, 34].map(x => [x - 1, 44, 3, 1])];
+const decks = [[20, 63, 35, 2], [36, 57, 3, 6], [35, 68, 5, 1], ...[22, 27, 32, 42, 47, 52].map(x => [x - 1, 62, 3, 1])];
 const heights = { crab: 4.95, mango: 4.2, goat: 3.95, hammock: 3.4, pier: 4.75, boats: 4.35, coconut: 4.4 };
-const club = { x: [17, 21], z: [47, 49] };
+const club = { x: [35, 39], z: [65, 67] };
 
 export function strand(rows) {
-  const wide = rows[0].length;
   const grid = rows.map(row => [...row]);
-  for (const [a, b] of spans) grid.push(Array(wide).fill('#').fill(',', a, b + 1));
-  grid.push(Array(wide).fill('#'));
-  for (let z = bridge.edge + 1; z < bridge.to; z++) grid[z][bridge.x] = 'V';
-  // Like the paths of the old island, these cells stay clear of grass.
+  spans.forEach(([a, b], j) => grid[bridge.to + j].fill(',', a, b + 1));
+  // Like the paths of the home island, these cells stay clear of grass.
   for (const [x, z, long, deep] of decks) for (let i = 0; i < deep; i++) grid[z + i].fill('L', x, x + long);
   return grid.map(row => row.join(''));
 }
@@ -92,13 +90,13 @@ function boardwalk(place, art) {
   }
   // Lanterns on posts, with a garland of lights that hangs in between.
   const tints = [0xffe27a, 0xff8fa3, 0x8fe3ff, 0xb9f27c];
-  for (let x = 2; x <= 34; x += 4) {
-    const p = place.worldPos(x, 46),
+  for (let x = 20; x <= 52; x += 4) {
+    const p = place.worldPos(x, 64),
       z = p.z + 0.56;
     b.box(0x7d492a, p.x, 0.85, z, 0.1, 1.7, 0.1);
     lamp.box(0xffdf74, p.x, 1.72, z, 0.2, 0.24, 0.2);
     b.box(0x9b5632, p.x, 1.89, z, 0.3, 0.08, 0.3);
-    if (x < 34 && (x < 15 || x > 21))
+    if (x < 52 && (x < 33 || x > 39))
       for (let i = 1; i < 8; i++) lamp.box(tints[i % 4], p.x + i * 0.5, 1.62 - 0.42 * Math.sin((Math.PI * i) / 8), z, 0.1, 0.12, 0.1);
   }
   b.finish();
@@ -113,15 +111,15 @@ function playground(place, art) {
     place.addGroundShadow(x, z, { radius: 0.6 });
     return place.worldPos(x, z);
   };
-  for (const [x, z, colour] of [[5, 49, 0xf54c63], [12, 49, 0x2aa7c9], [26, 49, 0xffa62b], [33, 49, 0x9161da]]) {
+  for (const [x, z, colour] of [[23, 67, 0xf54c63], [30, 67, 0x2aa7c9], [44, 67, 0xffa62b], [51, 67, 0x9161da]]) {
     const p = solid(x, z);
     b.box(0xfff4dc, p.x, 0.75, p.z, 0.07, 1.5, 0.07);
     for (let i = 0; i < 4; i++) b.box(i % 2 ? 0xfffaf0 : colour, p.x, 1.36 + i * 0.1, p.z, 1.6 - i * 0.42, 0.11, 1.6 - i * 0.42);
     b.box(colour, p.x + 1, 0.03, p.z + 0.2, 0.62, 0.05, 1.3);
     b.box(0xfffaf0, p.x + 1, 0.05, p.z + 0.2, 0.62, 0.05, 0.16);
   }
-  for (const [x, colour] of [[15, 0xff6f61], [16, 0x35c2b0]]) {
-    const p = solid(x, 51);
+  for (const [x, colour] of [[33, 0xff6f61], [34, 0x35c2b0]]) {
+    const p = solid(x, 69);
     b.box(colour, p.x, 0.7, p.z, 0.4, 1.3, 0.09);
     b.box(colour, p.x, 1.42, p.z, 0.24, 0.18, 0.09);
     b.box(0xfffaf0, p.x, 0.7, p.z + 0.05, 0.08, 1.2, 0.03);
@@ -130,15 +128,15 @@ function playground(place, art) {
     const p = solid(x, z);
     art.prop(place.group, high > 2 ? 'palm' : 'palmSmall', p.x, 0, p.z, high, x);
   }
-  const castle = solid(22, 51);
+  const castle = solid(40, 69);
   for (const [dx, dz, h] of [[-0.28, -0.28, 0.5], [0.28, -0.28, 0.62], [-0.28, 0.28, 0.42], [0.28, 0.28, 0.5]]) b.box(0xf0c983, castle.x + dx, h / 2, castle.z + dz, 0.26, h, 0.26);
   b.box(0xe6bb72, castle.x, 0.16, castle.z, 0.62, 0.32, 0.62);
   b.box(0xf54c63, castle.x + 0.36, 0.78, castle.z - 0.28, 0.2, 0.12, 0.04);
   b.finish();
   // Sailing boats on the open sea.
   const calm = reducedMotion();
-  [[6, 0xf54c63], [14, 0xffb52b], [32, 0x2aa7c9]].forEach(([x, colour], i) => {
-    const p = place.worldPos(x, 53),
+  [[24, 0xf54c63], [32, 0xffb52b], [50, 0x2aa7c9]].forEach(([x, colour], i) => {
+    const p = place.worldPos(x, 71),
       boat = art.group(place.group, p.x, -0.2, p.z + 1 + i * 0.6),
       s = art.batch(boat);
     s.box(0x8a4b2d, 0, 0, 0, 1.2, 0.22, 0.46);
@@ -163,7 +161,6 @@ export function settleStrand(place, profile) {
   if (!place.cellAt(bridge.x, bridge.to)) return;
   const art = sculptor(),
     { plays } = readBeach(profile.beach);
-  buildBridge(place, art, bridge);
   boardwalk(place, art);
   playground(place, art);
   settleBuskers(place, art);

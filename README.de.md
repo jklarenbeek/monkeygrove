@@ -12,7 +12,7 @@ Der Krabbenkönig hat alle Zahlen der Insel gestohlen. Hilf zwei Entenküken, ih
 
 | Teilen | Karte | Lichter |
 | :---: | :---: | :---: |
-| ![Die Fähre neigt sich zum Küken mit vier Kokosnüssen. Das andere hat zwei.](docs/images/ferry-de.png) | ![Die Karte zeigt vier Brücken und die Schaltflächen für Bücher, Garten und Dörfer.](docs/images/map-de.png) | ![Drei Reihen mit je vier Laternen ergeben zwölf Lichter.](docs/images/lanterns-de.png) |
+| ![Die Fähre neigt sich zum Küken mit vier Kokosnüssen. Das andere hat zwei.](docs/images/ferry-de.png) | ![Die Karte ist ein Zifferblatt mit einer Insel an jeder Stunde und der Heimatinsel in der Mitte.](docs/images/map-de.png) | ![Drei Reihen mit je vier Laternen ergeben zwölf Lichter.](docs/images/lanterns-de.png) |
 
 ## Deine erste Reise
 

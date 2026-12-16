@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { archipelago } from '../src/atlas/grove.js';
 import { TEMPLATES } from '../src/chamber/templates.js';
 import { parseLayout } from '../src/chamber/layout.js';
-import { district, join, chooseDistrict } from '../src/town/life.js';
+import { district, join, chooseDistrict, pier } from '../src/town/life.js';
 import { readTown, starter, lot } from '../src/town/plan.js';
-import { around, hexes, fits, turn, shores, coast, saveCoast, centre, landmark,
+import { around, crossing, hexes, fits, turn, shores, coast, saveCoast, centre, landmark,
   patterns, chartFor, infill } from '../src/town/hex.js';
 
 const route = [[10, 0, 0], [5, 1, 0], [13, 2, 5], [11, 0, 0]];
@@ -84,7 +84,7 @@ test('district land and live paint follow the saved street without crossing into
   p.town.districts.push(starter(1));
   assert(chooseDistrict(p, p.town, 1, () => true));
   assert.equal(district(p).coast, null);
-  assert.equal(join(rows, district(p))[0].length, 56);
+  assert.equal(join(rows, district(p))[0].length, pier.x + 12);
   assert(save(p, route[0]));
   assert.equal(district(p).coast.moves.length, 1);
   assert(chooseDistrict(p, p.town, 0, () => true));
@@ -99,16 +99,16 @@ function checkPaths(p) {
     const c = centre(i);
     if (i === 7 || landmark(d.tiles, d.coast.board, i)) cells[c.z][c.x].walk = false;
   });
-  const queue = [[54, 24]];
+  const queue = [[crossing.x - 1, crossing.z]];
   for (const [x, z] of queue) {
     for (const [dx, dz] of [[1,0],[0,1],[-1,0],[0,-1]]) {
       const c = cells[z + dz]?.[x + dx];
-      if (x + dx < 55 || !c?.walk) continue;
+      if (x + dx < crossing.x || !c?.walk) continue;
       c.walk = false;
       queue.push([x + dx, z + dz]);
     }
   }
-  assert(!cells.some(r => r.slice(55).some(c => c?.walk)));
+  assert(!cells.some(r => r.slice(crossing.x).some(c => c?.walk)));
 }
 
 test('even a tight gap can always be filled, and each extension is reachable on foot', () => {

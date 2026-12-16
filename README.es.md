@@ -12,7 +12,7 @@ El Rey Cangrejo ha robado todos los números de la isla. Ayuda a dos patitos a e
 
 | Reparte | Explora | Ilumina |
 | :---: | :---: | :---: |
-| ![El ferri se inclina hacia el patito que lleva cuatro cocos. El otro lleva dos.](docs/images/ferry-es.png) | ![En el mapa se ven cuatro puentes y los botones de los libros, el jardín y los pueblos.](docs/images/map-es.png) | ![Tres filas de cuatro farolillos suman doce luces.](docs/images/lanterns-es.png) |
+| ![El ferri se inclina hacia el patito que lleva cuatro cocos. El otro lleva dos.](docs/images/ferry-es.png) | ![El mapa es la esfera de un reloj, con una isla en cada hora y la isla de casa en el centro.](docs/images/map-es.png) | ![Tres filas de cuatro farolillos suman doce luces.](docs/images/lanterns-es.png) |
 
 ## Tu primer viaje
 

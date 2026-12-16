@@ -3,7 +3,7 @@ import { sculptor } from '../grove/sculptor.js';
 import { makeTextSprite } from '../entities.js';
 import { rotor } from './rotor.js';
 import { model, asphalt } from './models.js';
-import { linksAt, address, board, pier, working } from './life.js';
+import { linksAt, address, board, pier, quay, working } from './life.js';
 import { east } from './plan.js';
 import { name } from './names.js';
 import { commute, keepsakes } from './visitors.js';
@@ -27,7 +27,7 @@ function street(art, place, d) {
       road.box(0xffdf62, x + ox, .023, z + oz, along ? .33 : .08, .01, along ? .08 : .33);
     }
   }
-  for (let i = 38; i < pier.x; i++) {
+  for (let i = quay.x + 1; i < pier.x; i++) {
     const { x, z } = place.worldPos(i, pier.z);
     box(0xb46736, x, -.095, z, 1, .14, 1.15);
     for (const side of [-.54, .54]) {

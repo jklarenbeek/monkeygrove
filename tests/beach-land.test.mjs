@@ -19,16 +19,14 @@ const builds = [[], ['westbridge'], ['bridge'], BUILDS.map(b => b.id)];
 const towns = () => [null, { index: 0 }, lit()];
 
 describe('the land of Music Beach', () => {
-  it('keeps every cell of the old island, with and without a town and a coast', () => {
+  it('only adds sand and boards at sea, with and without a town and a coast', () => {
     expect(lit().coast).toBeTruthy();
     for (const built of builds) for (const d of towns()) {
       const base = islands(applyIslandRows(TEMPLATES.hub[0], built));
-      const old = join(base, d),
-        now = join(strand(base), d);
+      const old = join(base, d), now = join(strand(base), d);
       old.forEach((row, z) => [...row].forEach((ch, x) => {
-        const bridged = x === bridge.x && z > bridge.edge && z < bridge.to;
-        if (!bridged) expect(now[z][x], `${x},${z}`).toBe(ch);
-        else expect(ch, `water under the bridge at ${z}`).toBe('#');
+        if (now[z][x] !== ch) expect(ch, `${x},${z}`).toBe('#');
+        if (z < bridge.to) expect(now[z][x], `${x},${z}`).toBe(ch);
       }));
       expect(new Set(now.map(row => row.length)).size).toBe(1);
     }
@@ -65,9 +63,9 @@ describe('the tunes of Music Beach', () => {
     for (const h of houses) expect(tune(h)).toBe(h.id === 'crab' ? 'beach:club' : 'beach:' + h.id);
   });
   it('is silent on the old island and beside the bridge', () => {
-    expect(tune({ x: 19, z: bridge.edge })).toBe(null);
-    expect(tune({ x: 18, z: 33 })).toBe(null);
-    expect(tune({ x: 19, z: 33 })).toBe('beach:crab');
+    expect(tune({ x: bridge.x, z: bridge.edge })).toBe(null);
+    expect(tune({ x: bridge.x - 1, z: bridge.edge + 5 })).toBe(null);
+    expect(tune({ x: bridge.x, z: bridge.edge + 5 })).toBe('beach:crab');
   });
 });
 

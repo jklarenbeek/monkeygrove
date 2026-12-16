@@ -102,6 +102,9 @@ await playFromStart('language', async phone => {
   assert.deepEqual(after.curriculum, before.curriculum);
   await act('back', 'back', 'back');
   await press('[data-song-act=back]');
+  // Three finished books and the concert light four hours before the map opens again.
+  await tap('#ck-on');
+  assert.deepEqual(await page.locator('.at-chart .lit').evaluateAll(all => all.map(g => Number(g.dataset.hour))), [9, 10, 11, 12]);
   await tap('#more');
   await tap('#title');
   await checkFamily(phone, { press, snap, act });

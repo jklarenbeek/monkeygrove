@@ -6,6 +6,7 @@ import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
 import { earlyYears } from '../grove/content.js';
 import { narrator } from '../grove/words.js';
+import { placeOf } from '../atlas/dial.js';
 import { activities, allFound, complete, countAt, gifts, readPost, stopIndex, tend, villages, yard } from './atlas.js';
 import { celebrationGame, celebrateWith, nextNote } from './cove.js';
 import { steer, glide } from './airmail.js';
@@ -34,7 +35,8 @@ import './villages.css';
 const say = narrator({ ...mail, ...clues, ...story, ...reading, ...notes, ...moonLines, ...dailyLines, ...grocerLines });
 
 export class VillageScene {
-  constructor(game, town, shops = false) {
+  constructor(game, town, shops = false, moon = false) {
+    this.atMoon = moon;
     this.shops = shops;
     this.game = game;
     const profile = this.profile = game.profile;
@@ -80,7 +82,7 @@ export class VillageScene {
     };
     window.speechSynthesis?.addEventListener('voiceschanged', this.loadVoice);
     this.loadVoice();
-    this.show(this.shops ? 'shops' : this.town ? 'town' : 'map');
+    this.show(this.shops ? 'shops' : this.atMoon ? 'moon' : this.town ? 'town' : 'map');
     return true;
   }
 
@@ -384,7 +386,8 @@ export class VillageScene {
     if (action.startsWith('pick') && this.mode !== 'won') return this.pick(Number(action.at(-1)));
     audio.sfx('click');
     if (action === 'home' || (action === 'back' && this.mode === 'map')) {
-      this.game.lastHubEntry = this.town ? { type: 'village', id: this.town.id } : null;
+      this.game.lastHubEntry = this.town ? { type: 'village', id: this.town.id } :
+        this.atMoon ? { type: 'landing', x: placeOf('moon').x, z: placeOf('moon').z + 1 } : null;
       this.game.startHub();
       return;
     }

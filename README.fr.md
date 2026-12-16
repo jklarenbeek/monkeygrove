@@ -12,7 +12,7 @@ Le roi Crabe a volé tous les nombres de l’île. Aide deux canetons à équili
 
 | Partager | Explorer | Éclairer |
 | :---: | :---: | :---: |
-| ![Le bateau penche du côté du caneton qui a quatre noix de coco. L’autre en a deux.](docs/images/ferry-fr.png) | ![La carte montre quatre ponts et les boutons des livres, du jardin et des villages.](docs/images/map-fr.png) | ![Trois rangées de quatre lanternes font douze lumières.](docs/images/lanterns-fr.png) |
+| ![Le bateau penche du côté du caneton qui a quatre noix de coco. L’autre en a deux.](docs/images/ferry-fr.png) | ![La carte est un cadran d’horloge, avec une île à chaque heure et l’île de départ au milieu.](docs/images/map-fr.png) | ![Trois rangées de quatre lanternes font douze lumières.](docs/images/lanterns-fr.png) |
 
 ## Ton premier voyage
 

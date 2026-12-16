@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { archipelago, routes, readGrove, crops, bill, transact, flag } from '../src/atlas/grove.js';
+import { at } from '../src/atlas/origin.js';
 import { dressed } from '../src/atlas/terrain.js';
 import { expeditionReport } from '../src/screens/expedition-report.js';
 import { ready, puzzle } from '../src/atlas/academy.js';
@@ -22,12 +23,12 @@ test('gates move to four distinct walkable shores, keeping optional story bridge
       }
     }
     for (const r of routes) {
-      assert.deepEqual(m[r.code], [{ x: r.x + 1, z: 34 }]);
-      assert(seen.has(r.x + 1 + ',34'));
-      for (let z = r.edge + 1; z < 31; z++) assert.equal(cells[z][r.x].ch, 'V');
+      assert.deepEqual(m[r.code], [{ x: r.x + 1, z: r.z }]);
+      assert(seen.has(r.x + 1 + ',' + r.z));
+      for (let z = r.quay.z + r.dir; z !== r.z - 3 * r.dir; z += r.dir) assert.equal(cells[z][r.x].ch, 'V');
     }
-    assert.equal(seen.has('36,9'), built.includes('bridge'));
-    assert.equal(seen.has('3,14'), built.includes('westbridge'));
+    assert.equal(seen.has(Object.values(at(36, 9)).join()), built.includes('bridge'));
+    assert.equal(seen.has(Object.values(at(3, 14)).join()), built.includes('westbridge'));
   }
 });
 

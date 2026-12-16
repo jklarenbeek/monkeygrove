@@ -19,7 +19,7 @@ import './voyage.css';
 
 const texts = import.meta.glob('./text/*.js');
 
-async function words(lang) {
+export async function words(lang) {
   const { default: copy } = await texts['./text/' + baseLanguage(lang) + '.js']();
   if (!lang.startsWith('en-')) return copy;
   return Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, regional(v, lang)]));

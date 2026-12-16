@@ -8,7 +8,7 @@ import { collection, focusSite, siteAt } from './tiles.js';
 import { verge } from './sites.js';
 import { readTown } from './plan.js';
 import { label, name } from './names.js';
-import { around, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
+import { around, crossing, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
 import { ocean, tray, tally, title } from './hex-paper.js';
 import './shore.css';
 import { showMarket, tradeAction } from './market.js';
@@ -53,8 +53,8 @@ function leave(a, visit) {
   // A fresh harvest or a new cart only changes the scenery. Keep the
   // explorer on the same footstep when they return from those screens.
   if (landChanged || a.newRoute || d && (d.freight !== a.p.freight || d.garden !== a.p.groveLand)) {
-    const { x, z } = g.player.x < 55 || !landChanged ? g.player :
-      a.state.moves.length || a.state.lit ? { x: centre(7).x, z: centre(7).z + 1 } : { x: 54, z: 24 };
+    const { x, z } = g.player.x < crossing.x || !landChanged ? g.player :
+      a.state.moves.length || a.state.lit ? { x: centre(7).x, z: centre(7).z + 1 } : { x: crossing.x - 1, z: crossing.z };
     g.lastHubEntry = { x, z, type: 'landing' };
     g.hub.buildHub();
   }

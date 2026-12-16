@@ -1,109 +1,139 @@
-import { centre } from '../town/hex.js';
+import { centre, crossing } from '../town/hex.js';
 import { corners } from '../town/hex-art.js';
 import { address } from '../town/life.js';
 import { colours } from '../town/plan.js';
-import { routes } from './grove.js';
+import { hidden, hourAt, placeOf, places } from './dial.js';
+import { at } from './origin.js';
 import { say } from './paper.js';
-import { houses } from './strand.js';
 
-// Project the actual walkable world, including the two rebuildable gaps.
-// Each strip is a single path. The pin is the explorer's real cell.
-const X = x => 18 + x * 7.25, Y = z => 8 + z * 3.95;
+// The map is a clock. Every island is drawn from its real cells and sits at its own hour, whatever its
+// size in the world. `scale` is one cell on paper. The pin is the explorer's real cell.
+const M = 200, f = n => Math.round(n * 10) / 10;
+export const polar = (hour, r) => [f(M + r * Math.sin(hour * Math.PI / 6)), f(M - r * Math.cos(hour * Math.PI / 6))];
+const fills = ['#93dc70', '#ffe6a4', '#78b2a1', '#c88950'];
+const home = { hour: 0, ...at(20, 9), w: 19, d: 9, scale: [3.35, 3.7], seat: [M, M], hit: 0 };
+const patches = [home, ...places.map(p => {
+  const beach = p.id === 'strand', village = ['mill', 'bloom', 'cape'].includes(p.id);
+  return { ...p, w: beach ? 19 : village ? 5 : 3, d: beach ? 7 : village ? 4 : 3,
+    scale: beach ? [2.25, 2.7] : village ? [4.7, 4.9] : [6.1, 6], seat: polar(p.hour, beach ? 143 : 136), hit: 32 };
+}), { ...hidden, w: 4, d: 3, scale: [4.6, 4.6], seat: [366, 34], hit: 30 }];
 
-function land(place) {
-  const paths = ['', '', '', ''];
-  place.cells.forEach((row, z) => {
-    const kinds = row.slice(0, 55).map(c => !c ? -1 : c.ch === 'V' ? 3 : c.h ? 2 : c.alt || z > 38 ? 1 : 0);
-    for (let x = 0; x < kinds.length;) {
-      const kind = kinds[x], start = x;
-      while (kinds[x] === kind) x++;
-      if (kind >= 0) paths[kind] += `M${X(start) - 3.7} ${Y(z) - 2}h${(x - start) * 7.25 + .15}v4.1H${X(start) - 3.7}Z`;
+const spot = ({ x, z, scale, seat }, cell) => [f(seat[0] + (cell.x - x) * scale[0]), f(seat[1] + (cell.z - z) * scale[1])];
+
+function land(place, patch) {
+  const paths = ['', '', '', ''], [sx, sy] = patch.scale;
+  for (let z = patch.z - patch.d; z <= patch.z + patch.d; z++) {
+    const kind = x => {
+      const c = Math.abs(x - patch.x) <= patch.w && place.cellAt(x, z);
+      return !c ? -1 : c.ch === 'V' ? (patch.hour ? -1 : 3) : c.h ? 2 : c.alt || patch.id === 'strand' ? 1 : 0;
+    };
+    for (let x = patch.x - patch.w; x <= patch.x + patch.w;) {
+      const k = kind(x), start = x;
+      do x++; while (x <= patch.x + patch.w && kind(x) === k);
+      if (k < 0) continue;
+      const [a, b] = spot(patch, { x: start - .5, z: z - .5 });
+      paths[k] += `M${a} ${b}h${f((x - start) * sx + .2)}v${f(sy + .3)}H${a}Z`;
     }
-  });
-  const fills = ['#93dc70', '#ffe6a4', '#78b2a1', '#c88950'];
-  return `<path d="${paths.join('')}" fill="#126c8b" transform="translate(0 3)"/>`
-    + paths.map((d, i) => `<path fill="${fills[i]}" d="${d}"/>`).join('');
+  }
+  return `<path d="${paths.join('')}" fill="#0f5f7f" transform="translate(0 4)"/>`
+    + paths.map((d, i) => d && `<path fill="${fills[i]}" d="${d}"/>`).join('');
 }
 
-function cottage(x, z) {
-  return `<g transform="translate(${X(x)} ${Y(z)})"><path d="M-5 3V-5H5V3Z" fill="#fffae3"/>
-    <path d="M-7 -4L0 -11 7 -4Z" fill="#e95d48"/><path d="M-1 3V-2H2V3Z" fill="#885133"/></g>`;
-}
+const cottage = ([x, y], s = 1, roof = '#e95d48') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 3V-5H5V3Z" fill="#fffae3"/>
+  <path d="M-7 -4L0 -11 7 -4Z" fill="${roof}"/><path d="M-1 3V-2H2V3Z" fill="#885133"/></g>`;
+const line = (a, b, colour, width, more = '') => `<path d="M${a}L${b}" stroke="${colour}" stroke-width="${width}" ${more}/>`;
+const bridge = (a, b, bright) => line(a, b, bright ? '#fff3b0' : '#7d4a28', 6.5) + line(a, b, bright ? '#ffd451' : '#e0a869', 4.5, 'stroke-dasharray="2.4 1.6"');
 
-function marker(r, b) {
-  const colour = '#' + r.colour.toString(16).padStart(6, '0');
-  return `<g transform="translate(${X(r.x)} ${Y(34)})">
-    <circle r="9" stroke="white" stroke-width="2" fill="${colour}"/>
-    <text text-anchor="middle" y="4" font-size="12">${b.plots[r.id].flags ? '🚩' : r.icon}</text></g>`;
-}
-
-// The seven houses along the boardwalk. Only a star at sea would tell more, so keep them small.
-const roofs = { crab: '#e5484d', mango: '#f2994a', goat: '#9c4fd0', hammock: '#1f8f8a', pier: '#35559f', boats: '#2a7fb8', coconut: '#6b4226' };
-function street() {
-  return `<path d="M${X(2)} ${Y(45.5)}H${X(36)}M${X(19)} ${Y(39)}V${Y(45)}" stroke="#c88950" stroke-width="5"/>` + houses.map(h => {
-    const big = h.id === 'crab' ? 1.45 : 1.1;
-    return `<g transform="translate(${X(h.x)} ${Y(h.z - (big > 1.2 ? 1 : .5))}) scale(${big})"><path d="M-5 3V-5H5V3Z" fill="#fffae3"/>
-      <path d="M-8 -4L0 -12 8 -4Z" fill="${roofs[h.id]}"/><path d="M-1.5 3V-2H1.5V3Z" fill="#885133"/></g>`;
-  }).join('');
-}
-
-// The visible cards remain the full-sized keyboard and screen reader controls.
-// Tapping the drawing is a second way to reach the same destinations.
-function targets() {
-  const box = (id, x, y, w, h) => `<rect data-trip="${id}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>`;
-  return box('back-home', 17, -8, 283, 92) + box('btn-villages', 42, 84, 236, 34)
-    + routes.map(r => box('sail-' + r.id, X(r.x) - 25, 118, 50, 47)).join('') + box('strand', 20, 166, 276, 58);
-}
-
-function town(d) {
-  if (!d) return '';
-  const sites = d.tiles.map((tile, i) => {
+// Your own street and coast keep the colours you gave them.
+function street(d, [X, Y]) {
+  const top = address(d.index, 0);
+  const lots = d.tiles.map((tile, i) => {
     if (!tile) return '';
     const p = address(d.index, i);
-    const fill = tile.id === 'road' ? '#3d6171' : colours[tile.paint];
-    return `<rect x="${X(p.x) - 6}" y="${Y(p.z) - 3}" width="12" height="6" rx="1" fill="${fill}"/>`;
+    return `<rect x="${f(X - 19 + (p.x - top.x) * 4)}" y="${f(Y - 17 + (p.z - top.z) * 3.6)}" width="6.6" height="6" rx="1" fill="${tile.id === 'road' ? '#3d6171' : colours[tile.paint]}"/>`;
   }).join('');
-  return sites + `<rect data-trip="town-walk" x="314" y="${Y(address(d.index, 0).z) - 20}" width="105" height="72" fill="transparent"/>`;
+  return `<rect x="${X - 24}" y="${Y - 17}" width="48" height="43" rx="5" fill="#0f5f7f"/><rect x="${X - 24}" y="${Y - 22}" width="48" height="43" rx="5" fill="#ffe6a4"/>${lots}`;
 }
 
-// The eastern shore lies beyond the chart. The inset keeps the main
-// island and its four crossing targets large, including on narrow phones.
-const east = x => 366 + (x-73)*3, north = z => 26 + (z-24)*2.85;
-const crossing = [[410,103],[408,80],[395,60],[368,42],[330,26]];
-function inlet({ tiles, coast }) {
-  const edges = { r: '#ffd770', v: '#f57952', w: '#109fdf' };
-  const cells = coast.board.map((sides, i) => {
+function inlet({ tiles, coast }, [X, Y]) {
+  const edges = { r: '#ffd770', v: '#f57952', w: '#109fdf' }, mid = centre(9);
+  return coast.board.map((sides, i) => {
     if (!sides) return '';
-    const { x, z } = centre(i);
-    const ref = coast.links.find(([j]) => j === i)?.[1];
+    const c = centre(i), ref = coast.links.find(([j]) => j === i)?.[1];
     let art = '<path fill="#8ad659" stroke="#fff1a7" d="M0 -9.5L9 -4.75V4.75L0 9.5L-9 4.75V-4.75Z"/>';
     for (const [j, side] of [...sides].entries()) {
       if (!edges[side]) continue;
-      const [a,b] = corners[j], [c,d] = corners[(j+1)%6];
-      art += `<path d="M0 0L${(a+c)*1.5} ${(b+d)*1.425}" stroke="${edges[side]}" stroke-width="4"/>`;
+      const [a, b] = corners[j], [e, g] = corners[(j + 1) % 6];
+      art += `<path d="M0 0L${(a + e) * 1.5} ${(b + g) * 1.425}" stroke="${edges[side]}" stroke-width="4"/>`;
     }
     if (i === 7) art += '<path fill="#fffdf3" d="M-3 -7h6v12h-6Z"/><path fill="#ef5941" d="M-4 -8h8v4h-8ZM-3 0h6v3h-6Z"/>';
-    if (ref === 'garden') art += '<path fill="#09684e" d="M-6 0H6L0 7Z"/><path fill="#ff4164" stroke="white" d="M-5 -7L0 -4L5 -7V0H-5Z"/>';
-    else if (ref === 'district') art += '<path fill="#11678a" stroke="white" d="M-6 5V-2H-1V-7H4V5Z"/>';
-    else if (ref != null) art += `<rect x="-4" y="-4" width="8" height="8" rx="1" stroke="white" fill="${colours[tiles[ref].paint]}"/>`;
-    return `<g transform="translate(${east(x)} ${north(z)})">${art}</g>`;
+    if (ref === 'garden') art += '<path fill="#ff4164" stroke="white" d="M-5 -7L0 -4L5 -7V0H-5Z"/>';
+    else if (ref != null) art += `<rect x="-4" y="-4" width="8" height="8" rx="1" stroke="white" fill="${ref === 'district' ? '#11678a' : colours[tiles[ref].paint]}"/>`;
+    return `<g transform="translate(${f(X + (c.x - mid.x) * 1.75)} ${f(Y + (c.z - mid.z) * 1.65)}) scale(.58)">${art}</g>`;
   }).join('');
-  return `<path d="M${crossing.join('L')}" stroke="#ffedac" stroke-width="3" stroke-dasharray="4 4" fill="none"/>
-    ${cells}<rect data-trip="coast" x="309" y="-16" width="115" height="81" fill="transparent"/>`;
 }
 
-export function chart(g, book) {
-  const { x, z } = g.player, { place } = g;
-  const coast = place.district?.coast;
-  const position = coast && x >= 58 ? `translate(${east(x)} ${north(z)}) scale(.65) rotate(${z < 18 ? 180 : 0})` :
-    coast && x > 54 ? `translate(${crossing[x - 54]}) scale(.65)` : `translate(${X(x)} ${Y(z)})`;
-  const pin = `<g transform="${position}"><path fill="#f74056" stroke="white" stroke-width="2"
-    d="M0 0Q-10 -10 -10 -15A10 10 0 1 1 10 -15Q10 -10 0 0Z"/><circle cy="-15" r="4" fill="white"/></g>`;
-  const icons = [cottage(14, 11), ...place.markers.Q.map(cell => cottage(cell.x, cell.z))].join('');
-  return `<svg class="at-chart" viewBox="0 -17 ${place.district ? 427 : 320} 243" role="img"
-    aria-label="${say('Je staat bij de rode speld. Vier bruggen liggen ten zuiden van de dorpen. Daarachter ligt het Muziekstrand.',
-      'You are at the red pin. Four bridges are south of the villages. Music Beach lies beyond them.')}">
-    <path d="M9 34h17M24 39h10M63 109h18m5 0h8M252 72h24m-13 6h7M19 140h12M200 25h10M292 113h11" stroke="#90e2de" stroke-width="2.5" stroke-linecap="round"/>
-    ${land(place)}${icons}${street()}${routes.map(r => marker(r, book)).join('')}${targets()}${town(place.district)}
-    ${coast ? inlet(place.district) : ''}<g pointer-events="none">${pin}</g></svg>`;
+// Day above, night below, sixty minutes and twelve lamps.
+function rim({ told }) {
+  let out = `<circle cx="${M}" cy="${M}" r="184" stroke="#0a3d56" stroke-width="17" opacity=".6"/>
+    <circle cx="${M}" cy="${M}" r="176" fill="#3cc4c4" opacity=".32"/><circle cx="${M}" cy="${M}" r="96" fill="#8ff0dc" opacity=".2"/>
+    <path d="M16 ${M}A184 184 0 0 1 384 ${M}" stroke="#f9c85b" stroke-width="11"/><path d="M384 ${M}A184 184 0 0 1 16 ${M}" stroke="#4454b4" stroke-width="11"/>`;
+  let ticks = '';
+  for (let i = 0; i < 60; i++) if (i % 5) ticks += `M${polar(i / 5, 180)}L${polar(i / 5, 185)}`;
+  out += `<path d="${ticks}" stroke="#fffbe9" stroke-width="1.3" opacity=".9"/>`;
+  return out + told.map((on, i) => {
+    const [x, y] = polar(i + 1, 184);
+    return `<g data-hour="${i + 1}"${on ? ' class="lit"' : ''}><circle cx="${x}" cy="${y}" r="12.5" fill="${on ? '#ffe27a' : '#174b5c'}" stroke="#fffbe9" stroke-width="2"/>
+      <text x="${x}" y="${y + 4.8}" font-size="13.5" font-weight="800" text-anchor="middle" fill="${on ? '#6d4200' : '#c4e6ea'}">${i + 1}</text></g>`;
+  }).join('');
+}
+
+// Which destination does an island open? The cards below the drawing are the same destinations.
+const trips = { coast: 'coast', strand: 'strand', stars: 'vz-open', moon: 'walk-moon', mill: 'walk-mill', bloom: 'walk-bloom', cape: 'walk-cape', hour: 'walk-hour' };
+const trip = (id, d) => trips[id] || (id === 'town' ? (d ? 'town-walk' : 'town') : 'sail-' + id);
+
+// Where is the explorer? On an island, or between home and the island they are near.
+export function pinAt(player) {
+  if (player.x >= crossing.x) {
+    const mid = centre(9), [X, Y] = polar(2, 136);
+    return [f(X + (player.x - mid.x) * 1.75), f(Y + (player.z - mid.z) * 1.65)];
+  }
+  const patch = patches.find(p => p.hour === hourAt(player));
+  const [x, y] = spot(patch, player);
+  if (!patch.hour) return [x, y];
+  const [X, Y] = patch.seat, dx = x - X, dy = y - Y, far = Math.hypot(dx, dy), most = patch.id === 'strand' ? 46 : 27;
+  return far > most ? [f(X + dx / far * most), f(Y + dy / far * most)] : [x, y];
+}
+
+export function chart(g, book, state, now = new Date()) {
+  const { place } = g, d = place.district;
+  const pin = pinAt(g.player), away = hourAt(g.player);
+  const hour = now.getHours() % 12 + now.getMinutes() / 60;
+  const spokes = ['stump', 'town', 'moon', 'vines', 'strand', 'tide', 'bloom', 'garden', 'stars'].map(id => {
+    const { hour: h } = placeOf(id);
+    return bridge(polar(h, 24), polar(h, 120));
+  }).join('') + [[1, 2], [7, 8], [8, 9], [9, 10], [10, 11]].map(([a, b]) => bridge(polar(a, 136), polar(b, 136))).join('')
+    + (d?.coast ? bridge(polar(2, 136), polar(3, 136)) : '') + (state.struck ? bridge(polar(1, 136), [352, 48], true) : '');
+  const isles = patches.filter(p => p.hour && (p.hour < 13 || state.struck)).map(p => {
+    const [x, y] = p.seat, flag = book.plots[p.id]?.flags, lit = p.hour > 12 || state.told[p.hour - 1];
+    const art = p.id === 'town' && d ? street(d, p.seat) : p.id === 'coast' && d?.coast ? inlet(d, p.seat) : land(place, p);
+    const extra = p.id === 'strand' ? ['#f2994a', '#9c4fd0', '#1f8f8a', '#2a7fb8'].map((c, i) => cottage([x - 33 + i * 22, y + (i % 3 ? -3 : 3)], .95, c)).join('') :
+      ['mill', 'bloom', 'cape'].includes(p.id) ? cottage([x - 13, y + 1], .8) + cottage([x + 13, y + 1], .8) : '';
+    return `${lit ? `<circle cx="${x}" cy="${y}" r="32" fill="#ffe27a" opacity=".42"/>` : ''}${art}${extra}
+      <text x="${x}" y="${y + (p.id === 'strand' ? 1 : 7)}" font-size="${p.id === 'strand' ? 19 : 21}" text-anchor="middle" fill="#000">${flag ? '🚩' : p.icon}</text>
+      <circle data-trip="${trip(p.id, d)}" cx="${x}" cy="${y}" r="${p.hit}" fill="transparent"/>`;
+  }).join('');
+  const centreArt = land(place, home) + cottage(spot(home, at(14, 10)), .9)
+    + `<g transform="translate(${spot(home, at(15, 7))})"><path d="M-2 3V-8H2V3Z" fill="#8a5530"/><path d="M-10 -7h20v-6h-4v-5h-4v-4h-4v4h-4v5h-4z" fill="#2f9e57"/>
+      <path d="M-5 -11l2 -2 2 2 -2 2zM3 -13l2 -2 2 2 -2 2z" fill="#ffd451"/><path d="M-1 -17l2 -2 2 2 -2 2z" fill="#ff8fb0"/></g>`;
+  const beam = line([M, M], polar(hour, 108), '#fff3b0', 13, 'opacity=".5"') + line([M, M], polar(hour, 106), '#ffd451', 6);
+  return `<svg class="at-chart" viewBox="0 0 400 400" role="img" stroke-linecap="round" fill="none"
+    aria-label="${say('De eilanden vormen een klok. Jij staat bij de rode speld. Je huis ligt in het midden.',
+      'The islands form a clock. You are at the red pin. Your home is in the middle.')}">
+    <circle data-trip="clock" cx="${M}" cy="${M}" r="197" fill="transparent"/><g pointer-events="none">${rim(state)}${spokes}</g>
+    <g pointer-events="none">${centreArt}${beam}${away ? line([M, M], pin, '#fff', 3, 'stroke-dasharray=".1 7"') : ''}
+      <circle cx="${M}" cy="${M}" r="6" fill="#ffd451" stroke="#fffbe9" stroke-width="2"/></g>
+    <ellipse data-trip="back-home" cx="${M}" cy="${M}" rx="62" ry="38" fill="transparent"/>
+    ${isles}<g pointer-events="none" class="at-pin" transform="translate(${pin})"><path fill="#f74056" stroke="white" stroke-width="2"
+    d="M0 0Q-10 -10 -10 -15A10 10 0 1 1 10 -15Q10 -10 0 0Z"/><circle cy="-15" r="4" fill="white"/></g></svg>`;
 }

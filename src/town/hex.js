@@ -1,5 +1,10 @@
 import { readTown, area, limit, lot } from './plan.js';
 import { readGrove } from '../atlas/grove.js';
+import { bridgeOf } from '../atlas/dial.js';
+
+const pier = bridgeOf('town').to;
+// The first plank of the little bridge to the coast, just east of the town.
+export const crossing = { x: pier.x + 11, z: pier.z };
 
 // Point-up hexagons. Sides run clockwise from east. Only addresses and turns
 // cross the save boundary. Both worlds derive the same six shores from them.
@@ -210,13 +215,13 @@ export function saveCoast(p, previous, source, move, persist, site) {
 // 'X' reserves custom floor cells. Their surface is drawn by the landscape itself.
 export function centre(i) {
   const { q, r } = hexes[i];
-  return { x: 73 + 6 * q + 3 * r, z: 24 + 5 * r };
+  return { x: pier.x + 29 + 6 * q + 3 * r, z: pier.z + 5 * r };
 }
 
 export function extend(rows, state) {
   if (!state) return rows;
-  const grid = rows.map(row => [...row.padEnd(90, '#')]);
-  grid[24].fill('V', 55, 58);
+  const grid = rows.map(row => [...row.padEnd(pier.x + 46, '#')]);
+  grid[pier.z].fill('V', crossing.x, crossing.x + 3);
   state.board.forEach((sides, i) => {
     if (!sides) return;
     const c = centre(i);

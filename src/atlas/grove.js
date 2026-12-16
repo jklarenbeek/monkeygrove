@@ -1,11 +1,16 @@
+import { at } from './origin.js';
+import { bridgeOf, hatch, placeOf, sea, span } from './dial.js';
+import { settle } from '../villages/atlas.js';
+
 // A flag follows the island the explorer entered, even when a review question
 // is borrowed from another world. Plots and the wallet belong to one profile.
+// `x`, `z` is the landing, beside the gate. `dir` is the way you walk over the bridge.
 export const routes = [
-  { id: 'tide', code: 't', x: 8, edge: 26, colour: 0x149ecc, icon: '🌊' },
-  { id: 'garden', code: 'g', x: 15, edge: 25, colour: 0x3cba6c, icon: '🌻' },
-  { id: 'stump', code: 'u', x: 24, edge: 27, colour: 0xf3704b, icon: '🥥' },
-  { id: 'vines', code: 'y', x: 33, edge: 27, colour: 0x9c6ade, icon: '🍇' },
-];
+  { id: 'tide', code: 't', dir: 1, colour: 0x149ecc, icon: '🌊' },
+  { id: 'garden', code: 'g', dir: -1, colour: 0x3cba6c, icon: '🌻' },
+  { id: 'stump', code: 'u', dir: -1, colour: 0xf3704b, icon: '🥥' },
+  { id: 'vines', code: 'y', dir: 1, colour: 0x9c6ade, icon: '🍇' },
+].map(r => ({ ...r, x: placeOf(r.id).x, z: placeOf(r.id).z, quay: bridgeOf(r.id).from }));
 export const keys = ['home', ...routes.map(r => r.id)];
 export const crops = [
   { icon: '🌷', name: ['Tulpen', 'Tulips'], cost: 0, count: 4, price: 1, colour: 0xf54c83 },
@@ -95,24 +100,26 @@ export function transact(p, id, action, i, answer) {
   return true;
 }
 
-// The original two story bridges and the villages keep their coordinates.
-// Four public footbridges leave the southern shore. The former gates are docks.
-export function archipelago(rows) {
-  const grid = rows.map(row => [...row.replace(/[tguy]/g, 'L')]);
-  grid[10][14] = grid[9][14] = 'L';
-  while (grid.length < 39) grid.push(Array(rows[0].length).fill('#'));
-  for (const [i, { x, edge, code }] of routes.entries()) {
-    for (let z = edge; z < 31; z++) grid[z][x] = z === edge ? 'L' : 'V';
+// The islands around the home island. `struck` is true when the thirteenth hour has come.
+// The old gates on the home island make room for a landing stage beside each bridge.
+export function archipelago(rows, struck = false) {
+  const grid = sea(rows.map(row => row.replace(/[tguy]/g, 'L')), struck);
+  const home = at(14, 10);
+  grid[home.z][home.x] = grid[home.z - 1][home.x] = 'L';
+  grid[hatch.z][hatch.x] = 'L';
+  settle(grid);
+  for (const [i, { x, z, dir, code, quay }] of routes.entries()) {
     const widths = [[1, 2, 3, 3, 2, 2, 1], [1, 2, 2, 3, 3, 2, 1],
-      [1, 3, 3, 3, 3, 2, 1], [1, 2, 3, 3, 3, 2, 0]][i];
-    widths.forEach((w, j) => grid[j + 31].fill('.', x - w, x + w + 1));
-    for (let z = 31; z <= 35; z++) grid[z][x] = 'L';
-    grid[33][x - 1] = 'L';
-    grid[34][x + 1] = code;
-    grid[34][x - 1] = 'L';
-    grid[35][x - 1] = 'L';
-    grid[32][x - 2] = 'd';
-    grid[35][x + 2] = 'd';
+      [1, 3, 3, 3, 3, 2, 1], [1, 2, 3, 3, 3, 2, 1]][i];
+    const row = j => grid[z + dir * j];
+    widths.forEach((w, j) => row(j - 3).fill('.', x - w, x + w + 1));
+    for (let j = -3; j <= 3; j++) row(j)[x] = 'L';
+    row(-1)[x - 1] = row(0)[x - 1] = row(1)[x - 1] = 'L';
+    row(0)[x + 1] = code;
+    row(-2)[x - 2] = 'd';
+    row(1)[x + 2] = 'd';
+    grid[quay.z][quay.x - 1] = 'L';
   }
+  span(grid, struck);
   return grid.map(row => row.join(''));
 }

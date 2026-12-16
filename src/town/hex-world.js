@@ -4,7 +4,7 @@ import { voxelMaterial } from '../voxel.js';
 import { makeCharacter } from '../entities.js';
 import { getCreature } from '../models.js';
 import { reducedMotion } from '../a11y.js';
-import { centre, landmark } from './hex.js';
+import { centre, crossing, landmark } from './hex.js';
 import { beacon, corners, landscape } from './hex-art.js';
 import { design, siteModel, verge } from './sites.js';
 import { rotor } from './rotor.js';
@@ -112,7 +112,7 @@ export function settleHexes(place, art, d, profile) {
   surface(place, board);
   haul(place, art, d, profile);
   const b = art.batch(place.group);
-  const start = place.worldPos(57, 24);
+  const start = place.worldPos(crossing.x + 2, crossing.z);
   b.box(0xb87544, start.x - .72, -.14, start.z, 3.62, .13, 1.18);
   for (let n = -7; n <= 3; n++) b.box(0xf9b55d, start.x + .34*n, -.015, start.z, .31, .05, 1.18);
   board.forEach((sides, i) => {
