@@ -63,6 +63,8 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
   await tap('#age-9');
   await page.locator('#btn-atlas').waitFor();
   for (const [i, id] of ids.entries()) {
+    // The welcome gift reaches the save a moment after the island appears.
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0].bananas === Number(document.querySelector('#banana-count').textContent));
     const before = await profile();
     await tap('#btn-atlas');
     await tap('#strand');
