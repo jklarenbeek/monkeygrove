@@ -3,7 +3,7 @@ import { parse } from 'espree';
 import { describe, expect, it } from 'vitest';
 
 const files = ['atlas/strand.js', 'atlas/facades.js', 'atlas/map.js', 'atlas/chart.js', 'houses/play.js', 'houses/rooms.js', 'houses/houses.js', 'houses/games.js',
-  'atlas/buskers.js', 'houses/club/club.js', 'houses/club/games.js', 'houses/club/rhythms.js', 'houses/club/room.js', 'houses/club/wishes.js', 'atlas/hours.js', 'clock/clock.js'];
+  'atlas/buskers.js', 'houses/club/club.js', 'houses/club/games.js', 'houses/club/rhythms.js', 'houses/club/room.js', 'houses/club/wishes.js', 'atlas/hours.js', 'clock/clock.js', 'dress/room.js'];
 const word = n => (n?.type === 'Literal' && typeof n.value === 'string' ? n.value : n?.type === 'TemplateLiteral' ? n.quasis.map(q => q.value.cooked).join('…') : null);
 
 // Every Dutch and English pair: in a call to `say` (or `s` in the map), or in a table of names and lines.

@@ -1,4 +1,4 @@
-import { t } from '../i18n.js';
+import { t, explorerName } from '../i18n.js';
 import { say as s } from '../atlas/paper.js';
 import { render, closeScreen, TRAIL_EMOJI } from '../screens/core.js';
 import { audio } from '../audio.js';
@@ -121,7 +121,8 @@ function status(root, p, draft, list, slot, history, note) {
   return total;
 }
 
-export function wardrobe(g, back) {
+// `start` is set for a new explorer: this is their last step before the game begins.
+export function wardrobe(g, back, start) {
   const p = g.profile;
   const root = room();
   const history = [];
@@ -135,8 +136,14 @@ export function wardrobe(g, back) {
   });
   observer.observe(cards);
   const show = mirror(g, root.querySelector('#dr-spin'), () => observer.disconnect());
-  let slot = 'looks', draft = wearing(p), list, price;
-  const message = (note = '') => { price = status(root, p, draft, list, slot, history, note); };
+  let slot = start ? 'creature' : 'looks', draft = wearing(p), list, price;
+  const message = (note = '') => {
+    price = status(root, p, draft, list, slot, history, note);
+    // Nobody is stuck with something too expensive: play for it, or take it off again.
+    const short = !!start && price > p.bananas;
+    root.querySelector('#dr-undo').classList.toggle('dr-way', short);
+    if (short && !note) root.querySelector('#dr-title').textContent = s('Bananen verdien je door te spelen!', 'You earn bananas by playing!');
+  };
   const failed = () => message(s('Opslaan lukt niet. Open het spel opnieuw.', 'Could not save. Reopen the game.'));
   function open(k) {
     slot = k;
@@ -171,9 +178,10 @@ export function wardrobe(g, back) {
   }
   function finish() {
     if (!wear(p, draft, price, persistNow)) return failed();
+    audio.sfx(price ? 'chest' : 'sparkle');
+    if (start) return leave(start);
     g.refreshHudCounts();
     g.avatar.refreshAvatar();
-    audio.sfx(price ? 'chest' : 'sparkle');
     leave(closeScreen);
   }
   root.onclick = e => {
@@ -196,4 +204,5 @@ export function wardrobe(g, back) {
   };
   show.fit(draft);
   open(slot);
+  if (start) message(s(`Hoi ${explorerName(p)}! Welk dier ben jij?`, 'Hi {0}! Which animal are you?', explorerName(p)));
 }

@@ -17,7 +17,7 @@ De Krabbenkoning heeft alle getallen van het eiland gestolen. Help twee eendjes 
 ## Je eerste tocht
 
 1. **Kies je taal.** Het spel begint in de taal van je browser. Tik op de vlag om van taal te wisselen en kies **Spelen**.
-2. **Kies waar je begint.** Sla de vragen over je groep en leeftijd allebei over om op de boot te stappen. Beantwoord je er minstens één, dan begin je op het eiland.
+2. **Vertel wie je bent.** Kies een naam, je groep en je leeftijd en zoek in de kleedkamer je dier uit. Elke vraag mag je overslaan. Sla de vragen over je groep en leeftijd allebei over om op de boot te stappen. Beantwoord je er minstens één, dan begin je op het eiland.
 3. **Open de kaart.** Kies een eiland en steek de brug over. Los de puzzels in een kamer op om de vlag te hijsen en een stukje tuin vrij te spelen. Ga naar **Kaart → Meer op het eiland → Lichtjesfeest**. Kun jij de twaalf lampionnen ook anders ophangen?
 
 Tik op een vakje om erheen te lopen of gebruik de joystick, de pijltjestoetsen of **WASD**. Tik op een voorwerp of druk op de **spatiebalk** om het te gebruiken. Het lampje of de toets **E** geeft je een hint. Ook met hulp kun je de puzzel oplossen en de beloning verdienen.

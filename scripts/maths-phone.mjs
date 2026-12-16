@@ -12,6 +12,7 @@ await playFromStart('maths', async ({ page, tap, profile, size, shot, errors }) 
   await chooseLanguage(page, 'en-US');
   await tap('#scr-back');
   await tap('#attract-start');
+  await tap('#name-skip');
   const picker = page.locator('#math-school');
   assert.equal(await picker.inputValue(), 'US_MA');
   assert.equal(await picker.locator('option').count(), 9);

@@ -88,10 +88,14 @@ try {
 
       // 2. create a quick profile → hub
       await click(page, '#attract-start');
+      await waitSel(page, '#name-skip');
+      await click(page, '#name-skip');
       await waitSel(page, '#group-skip');
       await click(page, '#group-skip');
       await waitSel(page, '#age-skip');
       await click(page, '#age-skip');
+      await waitSel(page, '#wear');
+      await click(page, '#wear');
       await waitSel(page, '#trip-home');
       await captureScene(page, `${base}-ferry`);
       await click(page, '#trip-home');

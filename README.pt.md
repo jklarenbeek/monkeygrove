@@ -17,7 +17,7 @@ O Rei Caranguejo roubou todos os números da ilha. Ajuda dois patinhos a equilib
 ## A tua primeira viagem
 
 1. **Escolhe a língua.** O jogo começa na língua do teu navegador. Toca na bandeira para mudar de língua e depois escolhe **Jogar**.
-2. **Escolhe onde começar.** Salta as duas perguntas sobre o teu ano de escolaridade e a tua idade para embarcares. Se responderes a pelo menos uma, começas logo na ilha.
+2. **Diz quem és.** Escolhe um nome, o teu ano e a tua idade e depois o teu animal no provador. Todas as perguntas são opcionais. Salta as duas perguntas sobre o teu ano de escolaridade e a tua idade para embarcares. Se responderes a pelo menos uma, começas logo na ilha.
 3. **Abre o mapa.** Escolhe uma ilha e atravessa a ponte. Resolve os desafios de uma sala para hastear a bandeira e ganhar um canteiro. Vai a **Mapa → Mais na ilha → Festa das lanternas**. De que outra forma podes dispor as doze lanternas?
 
 Toca numa casa para andares até lá ou usa o manípulo, as setas do teclado ou as teclas **WASD**. Para usares um objeto, toca nele ou prime a **barra de espaços**. Toca na lâmpada ou prime **E** para obteres uma pista. Mesmo com ajuda, podes resolver o desafio e ganhar a recompensa.

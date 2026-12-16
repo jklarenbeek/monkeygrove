@@ -353,6 +353,10 @@ including the five of the Crab Club, keep a beat in the studio and reload. `node
 walks to every door and measures each screen in all languages, with larger
 text and on five screen sizes.
 
+Run `npm run test:welcome -- --offline` to start as a new explorer: a name, two questions,
+the dressing room with an empty purse, a closed tab and the first steps on the island. Other journeys
+pass these screens inside the shared `tap` of `scripts/phone.mjs`.
+
 Run `npm run test:clock -- --offline` to read the time, light the hours, turn the star
 wheels and walk to the island of the thirteenth hour. `node scripts/clock-layout.mjs`
 walks to every hour and measures the map and each clock screen in all languages, with

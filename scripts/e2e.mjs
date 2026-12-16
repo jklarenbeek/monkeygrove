@@ -63,12 +63,16 @@ try {
   assert.ok(await present('#game-canvas'), 'game canvas exists');
   assert.equal(await evalp('(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); })()'), true, 'WebGL is available');
 
-  // 2. Two optional choices. The longer story is available from the hub.
+  // 2. Three optional questions and an animal. The longer story is available from the hub.
   await click('#attract-start');
+  await waitSel('#name-skip');
+  await click('#name-skip');
   await waitSel('#group-skip');
   await click('#group-skip');
   await waitSel('#age-skip');
   await click('#age-skip');
+  await waitSel('#wear');
+  await click('#wear');
   await waitSel('#trip-home');
   await click('#trip-home');
   await waitSel('#btn-atlas');

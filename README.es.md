@@ -17,7 +17,7 @@ El Rey Cangrejo ha robado todos los números de la isla. Ayuda a dos patitos a e
 ## Tu primer viaje
 
 1. **Elige el idioma.** El juego empieza en el idioma de tu navegador. Toca la bandera para cambiarlo y luego pulsa **Jugar**.
-2. **Elige dónde empezar.** Salta las dos preguntas sobre tu curso y tu edad para subir al ferri. Si respondes al menos a una, empezarás directamente en la isla.
+2. **Di quién eres.** Elige un nombre, tu curso y tu edad, y después tu animal en el vestidor. Todas las preguntas son opcionales. Salta las dos preguntas sobre tu curso y tu edad para subir al ferri. Si respondes al menos a una, empezarás directamente en la isla.
 3. **Abre el mapa.** Elige una isla y cruza el puente. Resuelve los retos de una sala para izar la bandera y conseguir una parcela. Ve a **Mapa → Más en la isla → Fiesta de los farolillos**. ¿De qué otra forma puedes colocar los doce farolillos?
 
 Toca una casilla para ir hasta ella o usa la palanca, las flechas del teclado o las teclas **WASD**. Toca un objeto o pulsa la **barra espaciadora** para usarlo. La bombilla o la tecla **E** te dan una pista. Aunque pidas ayuda, puedes resolver el reto y ganar la recompensa.

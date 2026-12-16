@@ -48,6 +48,8 @@ await playFromStart('locales', async ({ page, tap, profile, size, shot, errors }
   await page.reload();
   await see('title-ru', 'ru', '#attract-start');
   await tap('#attract-start');
+  await see('name', 'ru', '#explorer-name');
+  await tap('#name-skip');
   await see('group', 'ru', '#group-8');
   await tap('#group-8');
   await see('age', 'ru', '#age-12');

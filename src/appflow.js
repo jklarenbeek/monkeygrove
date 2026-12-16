@@ -145,7 +145,7 @@ async function playAs(game, pid) {
   // The start button has already been consumed. Restore it on load failure.
   if (!loaded) return showTitle(game);
   [game.atlas, game.panels] = loaded;
-  if (p.flags.needsWelcome) return game.atlas.welcome(p, () => arrive(game));
+  if (p.flags.needsWelcome) return game.atlas.welcome(game, () => arrive(game));
   arrive(game);
 }
 

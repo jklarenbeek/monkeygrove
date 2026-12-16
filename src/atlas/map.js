@@ -3,10 +3,10 @@ import { persistNow, todayString, activeProfile, settings } from '../state.js';
 import { getPack, listPacks } from '../curriculum/index.js';
 import { stageLabel, yearLabel } from '../screens/school.js';
 import { setCurriculumGroep, refreshCurriculumForDate, retargetCurriculumPack } from '../curriculum/placement.js';
-import { closeScreen } from '../screens/core.js';
+import { closeScreen, esc } from '../screens/core.js';
 import { loadActivity } from '../scenes/load.js';
 import { island } from '../expeditions/art.js';
-import { t } from '../i18n.js';
+import { t, explorerName } from '../i18n.js';
 import * as hud from '../hud.js';
 import { audio } from '../audio.js';
 import { say as s, sheet, button as btn } from './paper.js';
@@ -75,9 +75,42 @@ export function furnish(place, p, d) {
   settleHours(place, clock(p));
 }
 
-export function welcome(p, done, edit = false) {
+// A new explorer gives a name, a group and an age, then picks an animal in the dressing room.
+// Later only the group and the age come back here, from the map.
+export function welcome(g, done, edit = false) {
+  const p = g.profile;
   let draft = p.curriculum;
   let group = draft.groep;
+  const count = n => `<small>${edit ? n - 1 : n} / ${edit ? 2 : 4}</small>`;
+  const introduce = () => {
+    const root = sheet('', `<form class="at-welcome">${island('light', true)}
+      ${count(1)}<h2><label for="explorer-name">${t('title.wizard_name_title')}</label></h2>
+      <input id="explorer-name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"
+        placeholder="${esc(explorerName(p))}" value="${Number.isSafeInteger(p.aliasNumber) ? '' : esc(explorerName(p))}">
+      <p>${s('Je naam blijft op dit apparaat. Een verzonnen naam mag ook.', 'Your name stays on this device. A made-up name is fine too.')}</p>
+      <button id="name-next" class="at-gold">${s('Verder', 'Next')} ›</button>
+      ${btn('name-skip', s('Liever overslaan', 'Skip this question'), 'at-link')}</form>`,
+    id => id === 'name-skip' && pick('group'), null, 'at-arrive');
+    root.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      if (p !== activeProfile()) return;
+      const name = root.querySelector('input').value.trim();
+      if (name && name !== explorerName(p)) {
+        p.name = name;
+        delete p.aliasNumber;
+        persistNow();
+      }
+      pick('group');
+    };
+  };
+  // The whole dressing room, prices and all. A closed tab opens here again.
+  const dress = () => wardrobe(g, () => pick('age'), () => {
+    delete p.flags.needsWelcome;
+    // The first companion is a duckling. Whoever is the duckling walks with the monkey.
+    p.avatar.pet ||= 'monkey';
+    persistNow();
+    done();
+  });
   const pick = step => {
     const age = step === 'age';
     const pack = getPack(draft.packId);
@@ -88,7 +121,7 @@ export function welcome(p, done, edit = false) {
         `<option value="${item.id}"${item.id === pack.id ? ' selected' : ''}>${t(item.countryKey)}</option>`).join('')}</select>
     </label>`;
     const content = `<div class="at-welcome">${island(age ? 'trade' : 'light', true)}
-      <small>${age ? '2' : '1'} / 2</small>${school}<h2>${prompt}</h2>
+      ${count(age ? 3 : 2)}${school}<h2>${prompt}</h2>
       <div class="at-digits${!age && pack.locale ? ' at-years' : ''}">${numbers.map(n =>
         btn(step + '-' + n, age || !pack.locale ? n : stageLabel(pack, 'grade_' + n), 'at-cream')).join('')}</div>
       ${btn(step + '-skip', s('Liever overslaan', 'Skip this question'), 'at-link')}</div>`;
@@ -105,17 +138,18 @@ export function welcome(p, done, edit = false) {
           estimatedStage: null, confirmedStage: c.stageSource === 'parent' ? c.confirmedStage : null });
       }
       p.curriculum = c;
-      delete p.flags.needsWelcome;
-      if (!edit) p.flags.atFerry = !group && c.ageAtStart == null;
+      if (!edit) Object.assign(p.flags, { needsWelcome: 'dress', atFerry: !group && c.ageAtStart == null });
       persistNow();
-      done();
-    }, age ? () => pick('group') : edit ? done : null, 'at-arrive');
+      (edit ? done : dress)();
+    }, age ? () => pick('group') : edit ? done : introduce, 'at-arrive');
     root.querySelector('#math-school')?.addEventListener('change', e => {
       draft = retargetCurriculumPack(p.curriculum, e.target.value);
       pick('group');
     });
   };
-  pick('group');
+  if (edit) pick('group');
+  else if (p.flags.needsWelcome === 'dress') dress();
+  else introduce();
 }
 
 const total = book => routes.reduce((sum, r) => sum + Number(!!book.plots[r.id].flags), 0);
@@ -227,7 +261,7 @@ function more(g, back) {
       ${btn('school', s('Groep en leeftijd', 'Group and age'))}
       ${btn('title', '⌂ ' + s('Startscherm', 'Title screen'), 'at-link')}
     </div>`, id => {
-    if (id === 'school') return welcome(g.profile, back, true);
+    if (id === 'school') return welcome(g, back, true);
     closeScreen();
     if (id === 'title') return g.showTitle();
     if (id === 'closet') return g.hub.openShop();

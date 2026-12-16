@@ -95,6 +95,7 @@ async function mapEdge(page, tap) {
 await playFromStart('atlas', async phone => {
   const { page, tap, profile, shot, size, errors } = phone;
   page.setDefaultTimeout(25000);
+  await tap('#name-skip');
   await page.locator('#group-8').waitFor();
   await shot('group');
   await tap('#group-8');

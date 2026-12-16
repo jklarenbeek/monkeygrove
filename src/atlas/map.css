@@ -74,9 +74,19 @@
 @media (max-height:600px) {
   .at-welcome:has(.at-school) .ex-isle { display:none; }
 }
+@media (max-height:420px) {
+  .at-welcome:has(input) { gap:7px; }
+  .at-welcome:has(input) .ex-isle { display:none; }
+  .at-welcome input { min-height:48px; }
+}
 .at-arrive .at-link { width:100%; }
 .at-welcome { width:min(100%,360px); margin:auto; display:grid; gap:16px; }
 .at-welcome .ex-isle { margin:auto; width:160px; max-height:21vh; }
+.at-welcome input { min-width:0; width:100%; box-sizing:border-box; min-height:58px; padding:8px 14px; font:inherit; font-size:1.35em; font-weight:900;
+  text-align:center; border-radius:17px; color:var(--ink); background:var(--foam); border:3px solid #fff; }
+.at-welcome input:focus { outline:4px solid #ffc755; }
+.at-welcome input::placeholder { color:#5f7b87; opacity:1; font-weight:750; }
+.at-welcome > p { color:#fff; text-shadow:0 1px 3px #0b3550; text-wrap:balance; }
 .at-welcome small { font-weight:850; justify-self:center; color:#fff; background:#124b66; padding:4px 14px; border-radius:99px; }
 .at-paper .at-welcome h2 { text-wrap:balance; font-size:1.24em; color:var(--foam)!important; text-shadow:0 2px 0 #194764!important; }
 .at-arrive header:has(h2:empty):not(:has(button)) { display:none; }

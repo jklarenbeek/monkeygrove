@@ -17,7 +17,7 @@ Le roi Crabe a volé tous les nombres de l’île. Aide deux canetons à équili
 ## Ton premier voyage
 
 1. **Choisis ta langue.** Le jeu démarre dans la langue de ton navigateur. Touche le drapeau pour changer de langue, puis choisis **Jouer**.
-2. **Choisis ton point de départ.** Passe les deux questions sur ta classe et ton âge pour monter à bord. Si tu réponds à au moins une question, tu commences directement sur l’île.
+2. **Dis qui tu es.** Choisis un nom, ta classe et ton âge, puis ton animal dans la cabine d’essayage. Chaque question est facultative. Passe les deux questions sur ta classe et ton âge pour monter à bord. Si tu réponds à au moins une question, tu commences directement sur l’île.
 3. **Ouvre la carte.** Choisis une île et traverse le pont. Résous les énigmes d’une salle pour hisser le drapeau et obtenir une parcelle de jardin. Ouvre **Carte → Plus sur l’île → Fête des lanternes**. Comment pourrais-tu disposer les douze lanternes autrement ?
 
 Touche une case pour t’y rendre ou utilise le joystick, les flèches du clavier ou les touches **WASD**. Pour utiliser un objet, touche-le ou appuie sur la **barre d’espace**. L’ampoule ou la touche **E** te donne un indice. Même avec de l’aide, tu peux terminer l’énigme et gagner ta récompense.

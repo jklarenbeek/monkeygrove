@@ -51,7 +51,7 @@ src/
   math/variety.js       Chamber question fingerprints and short-term challenge selection
   villages/             Three villages, lost post, Moon Bay, games and multilingual word problems
   dress/                Look catalogue, local checkout, mirror and wearable voxel art
-  atlas/                Two questions, map, the dial of islands and Music Beach
+  atlas/                The first questions, map, the dial of islands and Music Beach
                         (strand.js adds the land, facades.js builds the seven houses,
                         buskers.js the five animals that play on the sand)
   houses/               on demand, the inside of those houses: games.js deals the puzzles
@@ -1029,8 +1029,11 @@ After building, run `npm run test:dress -- --offline` for the touch replay.
 
 ## Island progress
 
-New explorers carry `flags.needsWelcome` until they answer or skip the two
-questions. Older profiles keep their current route. The child’s group informs
+New explorers carry `flags.needsWelcome` until they leave the dressing room. The
+[welcome](src/atlas/map.js) asks for a name, a group and an age, each of them optional. It
+then opens the same [wardrobe](src/dress/room.js) as the map, with every price in view. After the
+age the flag becomes `'dress'`, so a closed tab returns to that step. A skipped name
+keeps the numbered alias, which follows the interface language. Older profiles keep their current route. The child’s group informs
 placement, and a parent’s confirmed stage or birthday takes priority.
 `groveLand` is validated per explorer on island entry. Each non-duel chest
 uses the gate of entry to credit one flag and one watering can, even for an

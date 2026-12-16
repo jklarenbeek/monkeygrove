@@ -16,9 +16,12 @@
 
 ## Your first trip
 
-Tap **Play**, pick a school group and tap an age. Both questions are
-optional. The answers stay with this explorer on the device. Skipping
-both opens Dot’s ferry. Answering either takes you straight to the island.
+Tap **Play**, give your explorer a name, pick a school group and tap an age.
+Every question is optional, and a made-up name is fine. The answers stay with
+this explorer on the device. Then the dressing room opens. Choose which animal
+you are and look at all the hats, clothes and colours. A new explorer has no bananas
+yet, so a piece with a price has to wait. You earn bananas by playing. **Go explore!**
+starts the game: on Dot’s ferry if you skipped both the group and the age, otherwise on the island.
 To make a change later, open **Map → More on the island → Group and age**. A parent can
 use a birthday instead in **Progress and settings**.
 

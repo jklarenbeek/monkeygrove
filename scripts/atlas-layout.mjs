@@ -40,6 +40,16 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
         view('more', '#more');
         view('group', '#school');
         view('age', '#group-8');
+        // The first steps of a new explorer end in the same dressing room.
+        g.atlas.welcome(g, () => {});
+        view('name');
+        view('first-group', '#name-next');
+        view('first-age', '#group-8');
+        view('first-dress', '#age-12');
+        document.querySelector('#tab-looks').click();
+        view('first-price', '#looks-5');
+        g.mirror?.dispose();
+        delete g.profile.flags.needsWelcome;
         g.atlas.showMap(g);
         view('wardrobe', '#wardrobe');
         view('favourite', '#dr-heart');

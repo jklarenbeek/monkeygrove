@@ -57,6 +57,11 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
         await tap('#more');
         sel = '#title';
       }
+      // Journeys about something else skip the name and start as the monkey.
+      if (sel.startsWith('#group-')) {
+        await page.locator(sel + ',#name-skip').first().waitFor();
+        if (await page.locator('#name-skip').isVisible()) await tap('#name-skip');
+      }
       const target = page.locator(sel);
       await target.waitFor();
       await page.locator('#scene-transition').waitFor({ state: 'hidden' });
@@ -65,6 +70,10 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
       const box = await target.boundingBox();
       assert.ok(box && box.width > 0 && box.height > 0, sel);
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      if (sel.startsWith('#age-')) {
+        await page.locator('.at-arrive').waitFor({ state: 'detached' });
+        if (await page.locator('.dress').count()) await tap('#wear');
+      }
     };
     const profile = () => page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0]);
     // The result opens immediately. The ferry summary is saved under a Web Lock.

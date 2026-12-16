@@ -59,13 +59,17 @@ try {
 
   await page.goto(APP_URL, { waitUntil: 'load', timeout: 30000 });
 
-  // 1. Skip both questions for a visit to the boat, then home to the island.
+  // 1. Skip the questions for a visit to the boat, then home to the island.
   await waitSel('#attract-start');
   await click('#attract-start');
+  await waitSel('#name-skip');
+  await click('#name-skip');
   await waitSel('#group-skip');
   await click('#group-skip');
   await waitSel('#age-skip');
   await click('#age-skip');
+  await waitSel('#wear');
+  await click('#wear');
   await waitSel('#trip-home');
   await click('#trip-home');
   await waitSel('#btn-atlas');
