@@ -105,7 +105,7 @@ export const games = {
       ask: () => `${guest.icon} “${words()}”`,
       body: () => {
         const ready = granted(wish, club.set);
-        return [...sheet(club.set, look, level > 1, level === 3 && club.bpm),
+        return [...sheet(club.set, look, level > 1, level === 3 && club.bpm % 4 === 0 && club.bpm),
           done ? '' : ['button', { class: 'btn cl-drop ' + (ready ? 'green' : 'soft'), id: 'club-drop', disabled: !ready || counting, on: { click: { action: 'go', with: 'drop' } } }, '💥 ' + (counting ? say('Wacht op tel 1…', 'Wait for beat 1…') : say('Laat maar horen!', 'Let them hear it!'))]];
       },
       go(what) {

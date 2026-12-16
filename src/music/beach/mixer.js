@@ -22,6 +22,7 @@ export function mixer({ seed = 1, fresh = 0.4, first, home = null, ending = fals
   let crossed = 0; // bars of the crossing played so far
   let long = 4; // bars in this crossing
   let want = null;
+  let held = false; // keep playing this song
 
   function choose() {
     const song = want || (home && now && now.song !== home ? home : search());
@@ -128,6 +129,10 @@ export function mixer({ seed = 1, fresh = 0.4, first, home = null, ending = fals
     roam() {
       home = null;
     },
+    // Stay with this song until another one is asked for.
+    hold(on) {
+      held = on;
+    },
     // On to the next song, or to this one, when the phrase is over.
     skip(song) {
       if (song) want = song;
@@ -139,6 +144,8 @@ export function mixer({ seed = 1, fresh = 0.4, first, home = null, ending = fals
     // One bar: its notes, the length of a step at its start and at its end, and what is going on.
     // `mine` may play a bar of the explorer's own at the end of a phrase.
     bar(mine) {
+      // Back to the first chorus, without the introduction.
+      if (held && !next && left < 0 && k >= now.length) k = 4;
       if (next || (left < 0 ? k >= now.length : left === 0)) {
         if (ending) return null;
         if (!next) {

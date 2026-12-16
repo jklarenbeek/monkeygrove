@@ -98,6 +98,21 @@ describe('the song book and the composer', () => {
 });
 
 describe('the mixer', () => {
+  it('stays with one song in the Crab Club for as long as a child needs, and wanders on afterwards', () => {
+    for (const s of songs) {
+      const m = mixer({ home: s });
+      m.hold(true);
+      for (let i = 0; i < 400; i++) {
+        const bar = m.bar();
+        expect(bar.song).toBe(s);
+        expect(bar.chords?.length, 'the floor can follow the chords').toBeGreaterThan(0);
+      }
+      m.hold(false);
+      const heard = new Set();
+      for (let i = 0; i < 250; i++) heard.add(m.bar().song);
+      expect(heard.size).toBeGreaterThan(1);
+    }
+  });
   const run = (m, until, most = 400) => { let n = 0; while (!until(m.bar()) && n < most) n++; return n; };
 
   it('plays for hours without a silent bar or the same rhythm twice in a row', () => {

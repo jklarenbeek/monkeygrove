@@ -36,8 +36,9 @@ export function beach(ctx, sky) {
   const laid = () => (club ? beat : door ? sky.beat : null);
   const loud = e => (still && e.t >= still[0] && e.t < still[1] - 0.02 ? 0 : club ? mix[groupOf(e)] : 1);
   // Notes go on the list bars ahead. Whether the floor wants them is only asked when it is nearly time.
+  // While the band crosses to another song it plays by itself.
   function open(bar) {
-    const plays = bar.notes.map(e => ({ ...e, ask: rowOf(e) < 0 ? loud : x => (laid() ? 0 : loud(x)) }));
+    const plays = bar.notes.map(e => ({ ...e, ask: rowOf(e) < 0 || !bar.chords ? loud : x => (laid() ? 0 : loud(x)) }));
     const own = club || (door && sky.beat) ? lay(bar).map(e => ({ ...e, ask: x => (laid() && has(laid(), e.row, e.x) ? loud(x) : 0) })) : [];
     return { ...bar, notes: [...plays, ...own] };
   }
@@ -108,6 +109,7 @@ export function beach(ctx, sky) {
       // Take over the desk, or give it back with everyone playing as before.
       open(on) {
         club = on;
+        desk?.hold(on);
         beat = null;
         mix = even();
         pace = 1;
