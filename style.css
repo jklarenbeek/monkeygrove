@@ -1223,7 +1223,9 @@ html.reduce-motion #scene-transition .scene-transition-core {
   }
   #top-stack #banner { flex:none; max-width:44vw; }
   #top-stack #bubble { padding:2px 6px; }
-  #top-stack > .asks { position:fixed; left:150px; right:76px; bottom:max(6px,env(safe-area-inset-bottom)); width:auto; }
+  #top-stack > .asks { position:fixed; left:150px; right:76px; bottom:max(6px,env(safe-area-inset-bottom)); width:auto;
+    flex-wrap:nowrap; justify-content:safe center; overflow-x:auto; white-space:nowrap; }
+  .asks .cue-button { flex:none; }
   #top-stack #model-panel { max-height:60dvh; }
 }
 .family-summary, .family-details, [data-language-report] { width:min(100%,540px); overflow-wrap:anywhere; }

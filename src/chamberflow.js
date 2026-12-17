@@ -332,6 +332,7 @@ export class ChamberFlow {
     g.hintArm = null; // the A/B assignment for an anchored fact's hints (docs/06 §5)
     g.problemStart = performance.now();
     this.asks?.remove();
+    this.shown = null;
     hud.hideModelPanel();
     hud.hideBubble();
     g.verb?.destroy();
@@ -411,6 +412,7 @@ export class ChamberFlow {
 
   onCorrect(res, info) {
     const g = this.game;
+    this.asks?.remove();
     hud.hideBubble();
     hud.hideModelPanel();
     g.combo++;
@@ -630,7 +632,7 @@ export class ChamberFlow {
     this.asks = askRow(() => ({
       subject: 'maths', skill: problem.skillId, form: problem.kind,
       text: plain(t(problem.prompt.key, this.promptVars(problem))), equation: problem.equation,
-      hint: plain(verb.shares ? verb.guide().hint : t('helper.' + problem.kind).split('|')), answer: problem.answer,
+      hint: plain(this.shown ?? (verb.shares ? verb.guide().hint : t('helper.' + problem.kind).split('|'))), answer: problem.answer,
       lang: settings().lang, group: schoolYear(g.profile.curriculum), speaker: HELPERS[g.currentWorld]?.pet ?? 'mimi',
     }), text => this.helperSay(text));
     if (this.asks) document.getElementById('top-stack').append(this.asks);
@@ -654,8 +656,9 @@ export class ChamberFlow {
       if (!g.hintArm) g.hintArm = { factKey: anchor.factKey, arm: pickHintArm(g.rng), shown: 0 };
       const first = g.hintArm.shown === 0;
       g.hintArm.shown += 1;
-      const showAnchor = () => this.helperSay(t(anchor.imageKey), { face: LOCI_EMOJI[anchor.lociId] || '🧠', ms: 5200 });
+      const showAnchor = () => this.helperSay(this.shown = t(anchor.imageKey), { face: LOCI_EMOJI[anchor.lociId] || '🧠', ms: 5200 });
       const showModel = () => {
+        this.shown = null;
         if (g.verb.showModel() || !hud.showModelPanel(g.problem.model)) this.helperSay(t('hint.look'));
       };
       const anchorLeads = g.hintArm.arm === 'mem';

@@ -13,8 +13,21 @@ import { esc, WORLD_EMOJI } from './screens/core.js';
 const taken = ['title', 'hub', 'chamber', 'walk', 'probe', 'cutscene'];
 const buttons = new Map(), helpers = new Map();
 
+function check(id, used) {
+  if (used || !/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`This name cannot be added: ${id}`);
+}
+
+// A fault in an addition is reported to its developer and stays there.
+async function attempt(run) {
+  try {
+    return await run();
+  } catch (error) {
+    console.error('[openings]', error);
+  }
+}
+
 function add(list, id, entry) {
-  if (!/^[a-z][a-z0-9-]*$/.test(id) || list.has(id)) throw new Error(`This name cannot be added: ${id}`);
+  check(id, list.has(id));
   list.set(id, entry);
   return () => { if (list.get(id) === entry) list.delete(id); };
 }
@@ -33,14 +46,15 @@ function labelled(list) {
 
 // An activity for game.switchTo(id). scenes/registry.js describes `entry`.
 export function addActivity(id, entry) {
-  if (taken.includes(id) || Object.hasOwn(SCENES, id)) throw new Error(`This name cannot be added: ${id}`);
+  check(id, taken.includes(id) || Object.hasOwn(SCENES, id));
   SCENES[id] = entry;
   return () => { if (SCENES[id] === entry) delete SCENES[id]; };
 }
 
 // A button on the map: { label(), open(game, back) }. `back` opens the map again.
 export const addMapButton = (id, entry) => add(buttons, id, entry);
-export const mapButtons = () => labelled(buttons);
+export const mapButtons = () => labelled(buttons).map(({ id, label, entry }) =>
+  ({ id, label, open: (game, back) => attempt(() => entry.open(game, back)) }));
 
 // A question a child can ask under a hint: { label(), answer(question) }. The answer
 // is a promise of plain text. Without text the hint of the game stays where it is.
@@ -57,12 +71,7 @@ export function askRow(question, reply) {
   const all = [...row.children];
   const ask = async ({ entry }) => {
     for (const b of all) b.disabled = true;
-    let text;
-    try {
-      text = await entry.answer(question());
-    } catch (error) {
-      console.error('[openings]', error);
-    }
+    const text = await attempt(() => entry.answer(question()));
     for (const b of all) b.disabled = false;
     if (row.isConnected && typeof text === 'string' && text.trim()) reply(esc(text.trim()));
   };
@@ -85,6 +94,8 @@ export async function startDuel(game, { world, seed, partner, onDone }) {
   const current = () => flowToken === game.flowToken && profile && profile === game.profile;
   const mod = await loadActivity(import('./duel.js'), current);
   if (!mod || (!game.chamber && !await game.prepareChamber()) || !current()) return false;
-  new mod.Duel(game, [profile.id], world, seed, { soloChallenge: true, partner, onDone }).start();
+  new mod.Duel(game, [profile.id], world, seed, {
+    soloChallenge: true, partner, onDone: result => attempt(() => onDone?.(result)),
+  }).start();
   return true;
 }

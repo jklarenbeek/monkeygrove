@@ -66,7 +66,7 @@ test('an added activity opens from its own button, in the language of the child'
 });
 
 test('a name that exists is refused, and an addition only removes itself', () => {
-  for (const id of [...started, 'hub', 'title', 'chamber']) assert.throws(() => addActivity(id, {}));
+  for (const id of [...started, 'hub', 'title', 'chamber', '__proto__', 'Pond']) assert.throws(() => addActivity(id, {}));
   const remove = addMapButton('one', { label: () => 'One' });
   assert.throws(() => addMapButton('one', { label: () => 'Two' }));
   assert.throws(() => addMapButton('"><img', { label: () => 'No' }));
@@ -224,6 +224,38 @@ test('a duel that cannot be played does not start', async () => {
   game.flowToken++;
   assert.equal(await pending, false);
   assert.equal($('duel-go'), null);
+});
+
+test('a fault in an addition stays there', async () => {
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const broken = () => { throw new Error('broken'); };
+  const remove = addMapButton('bad', { label: () => 'Bad', open: broken });
+  map();
+  $('add-bad').click();
+  await soon();
+  assert($('more'), 'the map stays open');
+  remove();
+  await startDuel(game, { world: 'tide', seed: 3, partner: { name: 'Otter', score: 1 }, onDone: broken });
+  await play();
+  $('duel-done').click();
+  assert.equal(game.startHub.mock.calls.length, 1);
+  assert.equal(logged.mock.calls.length, 2);
+});
+
+test('an answer after the puzzle is solved is dropped', async () => {
+  let late;
+  undo = install({ answer: () => new Promise(done => { late = done; }) });
+  const { flow } = chamber();
+  Object.assign(game, { combo: 0, solvedInChamber: 0 });
+  flow.useHint();
+  $('add-again').click();
+  await soon();
+  try { flow.onCorrect({}, {}); } catch { /* the bare game has no rewards */ }
+  const said = $('bubble-text').textContent;
+  late('Too late');
+  await soon();
+  assert.equal($('add-again'), null);
+  assert.equal($('bubble-text').textContent, said);
 });
 
 test('every helper is asked by its own button', async () => {

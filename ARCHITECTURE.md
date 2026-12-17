@@ -1011,9 +1011,11 @@ adds nothing itself, and without additions every screen is the same.
 
 - The `add…` functions return a function that removes the addition. Additions are
   read when they are needed, so they can also arrive during play.
-- A label is a function, because the language can change. Labels, names and answers
+- A label is a function, because the language can change. Two or three words fit on a
+  small phone with large text. Labels, names and answers
   are text. The game escapes them.
-- A label that fails leaves out its button. An answer that fails, is empty or
+- A label that fails leaves out its button, and a fault in `open` or `onDone` stays
+  in the addition. An answer that fails, is empty or
   arrives after the puzzle has gone leaves the hint in place.
 - Help comes after the hint of the game. `answer` receives a copy that describes the
   puzzle: text, hint, answer, language, school year and speaker. It never receives
@@ -1022,9 +1024,11 @@ adds nothing itself, and without additions every screen is the same.
   The partner is never saved. `onDone` runs once, after the last round. Leaving
   early reports nothing.
 
-`gameConfig({ base, name, entry })` in `vite.config.js` is the build of the game
-with another address, app name and entry. Merge an `outDir` and a `publicDir` with
-its own icons into it.
+`gameConfig({ base, name, entry, pages })` in `vite.config.js` is the build of the
+game with another address, app name and entry. `pages` is a list of patterns for
+addresses beside the game, which the installed game leaves to the server. Add an
+`outDir` and a `publicDir` with its own icons. Run the build from the folder of the
+game, because it reads its licences from there.
 
 [The example](tests/fixtures/openings-example.mjs) uses all four and is part of the
 [tests](tests/openings.dom.test.mjs). It is not part of the build.

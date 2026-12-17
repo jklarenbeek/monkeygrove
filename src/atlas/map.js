@@ -213,7 +213,7 @@ export function showMap(g) {
       const back = () => showMap(g);
       const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
       const extra = added.find(b => b.id === id);
-      if (extra) return extra.entry.open(g, back);
+      if (extra) return extra.open(g, back);
       if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current);
       if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
       if (id === 'language' && course) {

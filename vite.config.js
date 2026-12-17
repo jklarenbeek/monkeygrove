@@ -8,8 +8,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
 // Another build can use this with its own address, name and entry, see "Openings" in
-// ARCHITECTURE.md. Its icons come from its own `publicDir`.
-export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entry = null } = {}) => defineConfig({
+// ARCHITECTURE.md. Its icons come from its own `publicDir`. `pages` lists the addresses
+// beside the game that the installed game must leave to the server.
+export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entry = null, pages = null } = {}) => defineConfig({
   // served from https://<user>.github.io/monkeygrove/ via `npm run deploy`
   base,
   plugins: [
@@ -62,6 +63,7 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
         // Precache the app shell. The OpenDyslexic woff2 (235 KB) is deliberately excluded —
         // it's an opt-in font most kids never enable, lazy-loaded by src/a11y.js. The three.js
         // chunk is large, so lift the cap.
+        ...pages && { navigateFallbackDenylist: pages },
         globPatterns: ['**/*.{js,css,html,png,svg}', 'assets/*.bin'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Runtime-cache the dyslexia font on first use so it still works offline once enabled.
