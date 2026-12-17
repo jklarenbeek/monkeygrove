@@ -5,9 +5,10 @@ import { bindLanguage } from '../langFlags.js';
 import { say } from '../atlas/paper.js';
 import { render, closeScreen } from '../screens/core.js';
 import { activeProfile, persistNow, settings } from '../state.js';
-import { schoolStage, currentCurriculumAge } from '../curriculum/placement.js';
+import { schoolYear, currentCurriculumAge } from '../curriculum/placement.js';
 import { audio } from '../audio.js';
 import { Rng } from '../rng.js';
+import { askRow } from '../openings.js';
 import { story } from '../chorus/book.js';
 import { soundtrack } from '../chorus/music.js';
 import { home, studio, reading, feedback, lastDoor, journal } from './views.js';
@@ -66,7 +67,7 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
   const get = selector => root.querySelector(selector);
   const rng = new Rng(Date.now()), speech = narrator(region);
   let source = profile.language, state = course.state(source);
-  const group = profile.curriculum?.groep || Number(schoolStage(profile.curriculum)?.split('_').at(-1)) || 6;
+  const group = schoolYear(profile.curriculum);
   let grade = state.grade || initialYear(region, group, currentCurriculumAge(profile.curriculum));
   let view, i = -1, q, handle, song;
   const mark = () => i < 0 ? state.practice : state.books[i];
@@ -99,7 +100,7 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
       if (game.mode !== 'title') game.afterLanguageChange();
       language(game, back, fromConcert);
     }, true);
-    handle = q && question({ answer, w, q, get, mark, edit, i, show });
+    handle = q && question({ answer, w, q, get, mark, edit, i, show, region, group });
     root.scrollTop = 0;
     const target = answered && get('[role=status]') || root;
     target.focus({ preventScroll: true });
@@ -170,11 +171,20 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
   show('home');
 }
 
-function question({ answer, w, q, get, mark, edit, i, show }) {
+function question({ answer, w, q, get, mark, edit, i, show, region, group }) {
   const tiles = [];
   function hint(message) {
     const note = get('.lt-hint');
     note.innerHTML = feedback(w, q, mark(), message);
+    get('.asks')?.remove();
+    const row = (mark().help || mark().misses) && askRow(() => ({
+      subject: 'language', skill: q.skillId, text: q.prompt, hint: q.hint, answer: q.answer,
+      source: q.sources?.flat().join('\n') ?? '', typed: get('input')?.value ?? '', lang: region.lang, group, speaker: 'mimi',
+    }), text => {
+      note.innerHTML = text;
+      note.scrollIntoView({ block: 'nearest' });
+    });
+    if (row) note.after(row);
     note.scrollIntoView({ block: 'nearest' });
   }
 

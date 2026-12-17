@@ -1183,6 +1183,11 @@ html.reduce-motion #scene-transition .scene-transition-core {
 #bubble { gap:8px; padding:6px 8px; }
 #verb-panel:not(.hidden) ~ #bubble { bottom:max(98px,env(safe-area-inset-bottom)); }
 #bubble-text { overflow-wrap:anywhere; }
+/* Questions a child can ask, only while a hint is open. */
+.asks { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; pointer-events:auto; }
+.asks button:disabled { opacity:.55; }
+#top-stack > .asks { position:absolute; bottom:max(40px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:60vw; }
+#top-stack:not(:has(#bubble:not(.hidden),#model-panel:not(.hidden))) > .asks { display:none; }
 @media (max-width:760px), (max-height:480px) {
   #top-stack {
     display:flex; flex-direction:column; gap:4px; align-items:center;
@@ -1191,6 +1196,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #top-stack :is(#banner,#bubble,#verb-panel,#model-panel) {
     position:static; margin:0; transform:none; animation:none; max-width:100%;
   }
+  #top-stack > .asks { position:static; transform:none; max-width:100%; gap:4px; }
+  .asks .cue-button { padding:4px 8px; font-size:calc(13px * var(--text-scale)); }
   #top-stack #banner { padding:3px 14px; }
   #banner-equation { font-size:clamp(22px,6vw,28px); line-height:1.04; }
   #top-stack #bubble { border-width:2px; padding:4px 6px; }
@@ -1216,6 +1223,7 @@ html.reduce-motion #scene-transition .scene-transition-core {
   }
   #top-stack #banner { flex:none; max-width:44vw; }
   #top-stack #bubble { padding:2px 6px; }
+  #top-stack > .asks { position:fixed; left:150px; right:76px; bottom:max(6px,env(safe-area-inset-bottom)); width:auto; }
   #top-stack #model-panel { max-height:60dvh; }
 }
 .family-summary, .family-details, [data-language-report] { width:min(100%,540px); overflow-wrap:anywhere; }

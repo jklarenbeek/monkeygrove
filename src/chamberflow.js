@@ -22,7 +22,7 @@ import {
   anchorForProblem, recordAnchorRecall, echoTargetFact, pickHintArm, recordHintArm,
 } from './memory/engine.js';
 import { LOCI_EMOJI } from './memory/data.js';
-import { addBananas, persist, persistNow } from './state.js';
+import { addBananas, persist, persistNow, settings } from './state.js';
 import { t } from './i18n.js';
 import * as hud from './hud.js';
 import { closeScreen } from './screens/core.js';
@@ -32,6 +32,8 @@ import { audio } from './audio.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
+import { askRow } from './openings.js';
+import { schoolYear } from './curriculum/placement.js';
 import { landingReaction } from './reactive.js';
 import { delay } from './anim.js';
 import { Rng } from './rng.js';
@@ -329,6 +331,7 @@ export class ChamberFlow {
     g.usedHint = false;
     g.hintArm = null; // the A/B assignment for an anchored fact's hints (docs/06 §5)
     g.problemStart = performance.now();
+    this.asks?.remove();
     hud.hideModelPanel();
     hud.hideBubble();
     g.verb?.destroy();
@@ -617,9 +620,26 @@ export class ChamberFlow {
     this.updateChamber(dt);
   }
 
+  exit() { this.asks?.remove(); }
+
+  // Below the hint of the game a child can ask further, if something was added for that.
+  offerHelp() {
+    const g = this.game, { problem, verb } = g;
+    const plain = html => [html].flat().join(' ').replace(/<[^>]*>/g, '');
+    this.asks?.remove();
+    this.asks = askRow(() => ({
+      subject: 'maths', skill: problem.skillId, form: problem.kind,
+      text: plain(t(problem.prompt.key, this.promptVars(problem))), equation: problem.equation,
+      hint: plain(verb.shares ? verb.guide().hint : t('helper.' + problem.kind).split('|')), answer: problem.answer,
+      lang: settings().lang, group: schoolYear(g.profile.curriculum), speaker: HELPERS[g.currentWorld]?.pet ?? 'mimi',
+    }), text => this.helperSay(text));
+    if (this.asks) document.getElementById('top-stack').append(this.asks);
+  }
+
   useHint() {
     const g = this.game;
     if (!g.verb || g.verb.done || !g.problem) return;
+    this.offerHelp();
     g.usedHint = true;
     g.lastHint = g.problem.kind;
     g.verb.hintShown = true;

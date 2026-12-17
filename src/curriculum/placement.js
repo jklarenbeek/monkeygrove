@@ -379,6 +379,10 @@ export function schoolStage(curriculum = {}) {
   return pack.stages.find(s => s.order === order)?.id || null;
 }
 
+// The school year as a number, for the level of a text or an explanation.
+export const schoolYear = curriculum =>
+  curriculum?.groep || Number(schoolStage(curriculum)?.split('_').at(-1)) || 6;
+
 export function curriculumStage(curriculum) {
   return schoolStage(curriculum) || 'grade_4';
 }

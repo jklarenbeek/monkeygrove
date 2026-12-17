@@ -235,6 +235,7 @@ eslint.config.js    ESLint flat config: size + correctness guardrails
 
 src/
   main.js           slim game shell: boot, loop tick, scene switching, shared state
+  openings.js       activities, map buttons, helpers and duels added by another build
   scenes/           scene registry + contract (one entry per activity, lazy chunks)
                     and the shared scene mounting helper
   appflow.js        title/player-picker/parents/settings screen flows

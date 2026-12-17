@@ -28,6 +28,7 @@ import { readBeach } from '../houses/ledger.js';
 import { wardrobe } from '../dress/room.js';
 export { accessories } from '../dress/art.js';
 import { ready, academy } from './academy.js';
+import { mapButtons } from '../openings.js';
 import { invited, album } from '../splash/album.js';
 import './map.css';
 
@@ -181,7 +182,7 @@ export function showMap(g) {
     return btn('sail-' + r.id, `<span>${r.icon} ${islandName(r)}</span>
       <small>${count ? '🚩 ' + count : s('Over de brug', 'Cross the bridge')}</small>`);
   }).join('');
-  const star = ready(p), spawn = g.place.markers.P[0];
+  const added = mapButtons(), star = ready(p), spawn = g.place.markers.P[0];
   const atHome = g.player.x === spawn.x && g.player.z === spawn.z;
   const root = sheet(title, `<div class="at-purse"><b>🍌 ${p.bananas}</b><span>🥚 ${p.egg.points}/${p.egg.goal}</span>
       <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
@@ -201,7 +202,7 @@ export function showMap(g) {
       ${btn('btn-upper', '🧭 ' + t('math.trips'))}
       ${atHome ? '' : btn('back-home', '🏝️ ' + s('Naar huis', 'Go home'))}
       ${btn('academy', (star ? '⭐ ' : '🔭 ') + s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
-      ${ticket(p)}
+      ${ticket(p)}${added.map(b => btn(b.id, b.label, 'at-mint')).join('')}
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
     </div>`, go, closeScreen, 'at-map');
   async function go(id) {
@@ -211,6 +212,8 @@ export function showMap(g) {
       if (id === 'clock') return openClock(g, () => showMap(g));
       const back = () => showMap(g);
       const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
+      const extra = added.find(b => b.id === id);
+      if (extra) return extra.entry.open(g, back);
       if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current);
       if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
       if (id === 'language' && course) {

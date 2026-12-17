@@ -180,10 +180,11 @@ class Game {
   }
 
   confirmHome() {
-    if (this.duel) {
+    const { duel } = this;
+    this.duel = null;
+    if (duel && !duel.partner) {
       // abandoning a duel goes back to the title, not into the other
       // player's hub with the wrong profile active
-      this.duel = null;
       this.verb?.destroy();
       this.verb = null;
       this.showTitle();

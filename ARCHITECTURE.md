@@ -36,6 +36,7 @@ src/
                         and thin intent dispatchers that ask the active scene first.
                         Composition, not a framework: each collaborator is
                         `new XxxController(this)` and reaches back via `this.game`.
+  openings.js           what another build can add from outside, see Openings below
   scenes/
     registry.js         the scene registry + contract: every switchable activity is
                         one entry (lazy chunk import, canEnter gate, make). Adding an
@@ -994,6 +995,39 @@ The questions give practice without changing placement or mastery.
 share vehicle shapes. The island rebuilds active routes from the current
 coast. No clock tick, scene change or animation callback can pay a player.
 Reduced motion keeps the vehicles parked and skips animated trips.
+
+## Openings
+
+Another build of the game can add something without changing it. Its own entry
+imports `src/openings.js`, adds what it needs and imports `src/main.js`. The game
+adds nothing itself, and without additions every screen is the same.
+
+| Opening | Adds |
+|---|---|
+| `addActivity(id, entry)` | An activity for `game.switchTo(id)`, in the form of `src/scenes/registry.js` |
+| `addMapButton(id, { label, open })` | A button on the map, above "More on the island" |
+| `addHelper(id, { label, answer })` | A button under a hint, in chambers and language exercises |
+| `startDuel(game, { world, seed, partner, onDone })` | A duel against someone who plays somewhere else |
+
+- The `add…` functions return a function that removes the addition. Additions are
+  read when they are needed, so they can also arrive during play.
+- A label is a function, because the language can change. Labels, names and answers
+  are text. The game escapes them.
+- A label that fails leaves out its button. An answer that fails, is empty or
+  arrives after the puzzle has gone leaves the hint in place.
+- Help comes after the hint of the game. `answer` receives a copy that describes the
+  puzzle: text, hint, answer, language, school year and speaker. It never receives
+  the profile, and asking does not change what the game records about the hint.
+- A duel partner is a name and a score, or `null` for a score that is not known yet.
+  The partner is never saved. `onDone` runs once, after the last round. Leaving
+  early reports nothing.
+
+`gameConfig({ base, name, entry })` in `vite.config.js` is the build of the game
+with another address, app name and entry. Merge an `outDir` and a `publicDir` with
+its own icons into it.
+
+[The example](tests/fixtures/openings-example.mjs) uses all four and is part of the
+[tests](tests/openings.dom.test.mjs). It is not part of the build.
 
 ## Operatie Plons
 

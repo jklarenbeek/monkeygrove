@@ -7,10 +7,17 @@ import { gameNotices } from './scripts/notices.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
-export default defineConfig({
+// Another build can use this with its own address, name and entry, see "Openings" in
+// ARCHITECTURE.md. Its icons come from its own `publicDir`.
+export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entry = null } = {}) => defineConfig({
   // served from https://<user>.github.io/monkeygrove/ via `npm run deploy`
-  base: '/monkeygrove/',
+  base,
   plugins: [
+    entry && {
+      name: 'monkeygrove-entry',
+      transformIndexHtml: { order: 'pre', handler: html => html.replace('src="src/main.js"', `src="${entry}"`)
+        .replace('<title>Monkey Grove', `<title>${name}`) },
+    },
     packCourses(),
     contentPacks(),
     {
@@ -36,8 +43,8 @@ export default defineConfig({
       // Workbox already matches *.png in dist. Hash each packed icon once.
       includeManifestIcons: false,
       manifest: {
-        name: 'Monkey Grove',
-        short_name: 'Monkey Grove',
+        name,
+        short_name: name,
         // The system install sheet is shared by every explorer. The page
         // itself sets its translated description once a profile is selected.
         description: 'Monkey Grove 🍌',
@@ -88,3 +95,5 @@ export default defineConfig({
     fileParallelism: false,
   },
 });
+
+export default gameConfig();
