@@ -8,6 +8,7 @@ import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
 import { profiles, settings, createProfile, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
+import { forgetSteps } from '../steps.js';
 
 export function newExplorer() {
   const alias = n => t('start.alias', { n });
@@ -181,6 +182,8 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
       timer = setTimeout(() => {
         confirmRemoval(el, tile, () => {
           deleteProfile(tile.dataset.pid);
+          // The steps are of the device, not of one explorer. They go with any explorer that goes.
+          forgetSteps();
           showTitle({ onPlay, onParents, onDuel, onLangChange });
         });
       }, 900);

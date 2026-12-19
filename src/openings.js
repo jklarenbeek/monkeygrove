@@ -11,7 +11,7 @@ import { loadActivity } from './scenes/load.js';
 import { esc, WORLD_EMOJI } from './screens/core.js';
 
 const taken = ['title', 'hub', 'chamber', 'walk', 'probe', 'cutscene'];
-const buttons = new Map(), helpers = new Map();
+const buttons = new Map(), helpers = new Map(), desks = new Map();
 
 function check(id, used) {
   if (used || !/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`This name cannot be added: ${id}`);
@@ -59,6 +59,21 @@ export const mapButtons = () => labelled(buttons).map(({ id, label, entry }) =>
 // A question a child can ask under a hint: { label(), answer(question) }. The answer
 // is a promise of plain text. Without text the hint of the game stays where it is.
 export const addHelper = (id, entry) => add(helpers, id, entry);
+
+// Somewhere a parent can ask a question, under Help on the page for parents:
+// { label(), open({ steps }) }. `steps` is what happened last on this device, in the
+// format `steps/1` of the recorder, and only when the parent kept steps, saw them on
+// that page and chose to add them. Otherwise it is null. Without a desk there is no button.
+export const addHelpDesk = (id, entry) => add(desks, id, entry);
+// Its label goes on the page as text, so it is not escaped here. A faulty desk is left out.
+export const helpDesks = () => [...desks].flatMap(([id, entry]) => {
+  try {
+    return [{ id: 'add-' + id, label: String(entry.label()), open: given => attempt(() => entry.open(given)) }];
+  } catch (error) {
+    console.error('[openings]', id, error);
+    return [];
+  }
+});
 
 // The buttons for one puzzle, or null. `question` describes the puzzle at the moment a
 // child asks. A caller removes the row with its puzzle, and a late answer is then dropped.

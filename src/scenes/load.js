@@ -1,4 +1,5 @@
 import { t } from '../i18n.js';
+import { placeStep } from '../steps.js';
 
 // An open tab can outlive the version of the game in the offline cache.
 // Never reload automatically. A player may want to keep playing on the island.
@@ -49,5 +50,6 @@ export async function enterScene(game, entry, id, params) {
   const scene = entry.make(mod, game, params);
   game.mode = id;
   game.setScene(scene);
+  placeStep(id);
   return scene.enter();
 }

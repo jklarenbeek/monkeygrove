@@ -15,6 +15,7 @@ import { memoryAnalytics } from '../memory/engine.js';
 import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
+import { helpActions, helpCard } from './help.js';
 
 const SOFT = 'color:var(--ink-soft)';
 const card = (title, ...content) => ['div', { class: 'card' }, ['h3', {}, title], content];
@@ -234,6 +235,7 @@ function skillReport(profile, report) {
 // The reports count what was practised, so no setting on this screen changes them.
 export function showParents({ report, details = false, profile, onReopen, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null, onClearGuide = null }) {
   let language = '', guideFailed = false;
+  const help = { along: false };
   const taught = profile?.curriculum && report;
   const draw = open(() => [
     closeButton(),
@@ -260,6 +262,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
         parentMemory(profile),
         skillReport(profile, report)],
       wondersCard()],
+    helpCard(help),
   ], {
     close: onClose,
     family() {
@@ -273,6 +276,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
     memory: (_, e) => onMemoryToggle?.(e.currentTarget.value === 'on'),
     check: () => onRequestCheckup?.(),
     clear() { guideFailed = !onClearGuide(); },
+    ...helpActions(help, () => draw()),
   });
   const root = draw();
   if (studied(profile)) import('../language/report.js').then(({ languageReport }) => {

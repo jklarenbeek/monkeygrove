@@ -38,6 +38,7 @@ import { landingReaction } from './reactive.js';
 import { delay } from './anim.js';
 import { Rng } from './rng.js';
 import { BALANCE, SOLID_MARKERS } from './config.js';
+import { worldStep } from './steps.js';
 
 // Friendly chamber guides: one pet local per world who explains the task,
 // cheers, and delivers the "why" after a miss — kids always have a buddy.
@@ -580,6 +581,7 @@ export class ChamberFlow {
 
     if (g.duel) { g.duel.chamberDone(); return; }
 
+    worldStep(g.currentWorld, 'finished');
     const wonder = g.pendingWonder || null;
     g.pendingWonder = null;
     hud.showHud(false);
@@ -642,6 +644,7 @@ export class ChamberFlow {
     const g = this.game;
     if (!g.verb || g.verb.done || !g.problem) return;
     this.offerHelp();
+    if (!g.usedHint && !g.duel) worldStep(g.currentWorld, 'helped');
     g.usedHint = true;
     g.lastHint = g.problem.kind;
     g.verb.hintShown = true;

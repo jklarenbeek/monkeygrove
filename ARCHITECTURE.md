@@ -37,6 +37,8 @@ src/
                         Composition, not a framework: each collaborator is
                         `new XxxController(this)` and reaches back via `this.game`.
   openings.js           what another build can add from outside, see Openings below
+  steps.js              the short list of steps and the parent's switch, see Help for parents below
+  steps-recorder.js     the recorder behind it, loaded only after a parent turned it on
   scenes/
     registry.js         the scene registry + contract: every switchable activity is
                         one entry (lazy chunk import, canEnter gate, make). Adding an
@@ -812,7 +814,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2340 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2360 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -849,7 +851,9 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   instruments, calculated on the device. Music Beach adds 57 KiB for seven
   houses, their games and the texts. The games of the Crab Club, five more
   songs and their texts add another 58 KiB. The island clock adds 33 KiB for the
-  dial, four landmarks, the star wheels and their texts. The limit is now 2340 KiB.
+  dial, four landmarks, the star wheels and their texts. Help for parents adds 19 KiB
+  for six answers in seven languages, its card and the recorder of the last steps.
+  The limit is now 2360 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
@@ -1008,6 +1012,7 @@ adds nothing itself, and without additions every screen is the same.
 | `addMapButton(id, { label, open })` | A button on the map, above "More on the island" |
 | `addHelper(id, { label, answer })` | A button under a hint, in chambers and language exercises |
 | `startDuel(game, { world, seed, partner, onDone })` | A duel against someone who plays somewhere else |
+| `addHelpDesk(id, { label, open })` | A button under Help on the page for parents, to ask a question somewhere |
 
 - The `add…` functions return a function that removes the addition. Additions are
   read when they are needed, so they can also arrive during play.
@@ -1030,8 +1035,40 @@ addresses beside the game, which the installed game leaves to the server. Add an
 `outDir` and a `publicDir` with its own icons. Run the build from the folder of the
 game, because it reads its licences from there.
 
-[The example](tests/fixtures/openings-example.mjs) uses all four and is part of the
-[tests](tests/openings.dom.test.mjs). It is not part of the build.
+- A help desk is where a parent can ask a question. The game brings none, so by itself
+  it has no button to ask and sends nothing. `open({ steps })` receives what happened
+  last on this device only when the parent kept steps, saw them on the page and ticked
+  the box to add them. Otherwise `steps` is `null`. See Help for parents below.
+
+[The example](tests/fixtures/openings-example.mjs) uses the first four and is part of the
+[tests](tests/openings.dom.test.mjs). It is not part of the build. A help desk is
+tried in [the help tests](tests/help.dom.test.mjs).
+
+## Help for parents
+
+The page "For parents" ends with a card Help (`src/screens/help.js`). Its texts are in
+`src/help/texts.js`, in the seven languages of the island, and load with that page.
+
+- **Six short answers:** where the progress is, playing without a connection, a child
+  that is stuck, puzzles that are too easy or too hard, more children on one device,
+  and language, sound and text size. Each says only what the game does.
+- **What happened last on this device.** A parent can turn on a switch that keeps the
+  last fifty steps: which place was opened, and whether a puzzle was started, finished
+  or needed a hint. It is off until a parent turns it on.
+- **A step is a name from a list written by hand** in `src/steps.js`, four worlds and
+  eight places, with one of the results `started`, `finished` or `helped`. No name is
+  made from a save, a profile or an addition, so no such thing can become a step.
+- **Off is off.** Without the switch nothing is kept, no entry is written, and the
+  file with the recorder (`@jarenjs/core/recorder`) is not loaded. The installed game
+  keeps a copy of that file for playing without a connection, as of every other file,
+  and that copy does nothing by itself. Turning the switch
+  off removes the steps and the entry `monkeygrove.steps` from the browser.
+- **Nothing is sent.** The recorder gets no way to send, and no counts are kept. The
+  entry holds the steps, the seconds between them and the moment of the last one, on
+  this device only. The steps belong to the device, not to one explorer: removing an
+  explorer forgets them.
+- **The steps are shown in plain words,** newest first, with the names the game
+  already has for its places.
 
 ## Operatie Plons
 

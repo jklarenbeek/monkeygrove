@@ -43,6 +43,7 @@
     "test:atlas": "node scripts/atlas-phone.mjs",
     "test:expeditions": "node scripts/expeditions-phone.mjs",
     "test:pizza": "node scripts/shops-phone.mjs --pizza",
+    "test:help": "node scripts/help-phone.mjs",
     "test:shops": "node scripts/shops-phone.mjs",
     "test:weather": "node scripts/weather-phone.mjs",
     "test:mittens": "node scripts/mittens-phone.mjs",
@@ -60,15 +61,15 @@
     "debug": "node --inspect-brk ./node_modules/vite/bin/vite.js"
   },
   "dependencies": {
-    "@jarenjs/core": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-core-0.276.0.tgz",
-    "@jarenjs/view": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-view-0.276.0.tgz",
+    "@jarenjs/core": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-core-0.277.1.tgz",
+    "@jarenjs/view": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-view-0.277.1.tgz",
     "three": "^0.180.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@jarenjs/flow": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-flow-0.276.0.tgz",
-    "@jarenjs/json": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-json-0.276.0.tgz",
-    "@jarenjs/validate": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.276.0/jarenjs-validate-0.276.0.tgz",
+    "@jarenjs/flow": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-flow-0.277.1.tgz",
+    "@jarenjs/json": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-json-0.277.1.tgz",
+    "@jarenjs/validate": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-validate-0.277.1.tgz",
     "@stylistic/eslint-plugin": "^5.10.0",
     "eslint": "^10.5.0",
     "gh-pages": "^6.3.0",

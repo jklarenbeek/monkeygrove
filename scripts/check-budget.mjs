@@ -123,7 +123,10 @@ const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's re
 // rhythms, five more songs, five animals on the beach and 140 texts in five more languages.
 // 2026-12-16: 2320 -> 2340 KiB for the island clock: the map as a dial, four landmarks, the star
 // wheels, the thirteenth hour and 39 texts in five more languages. The clock is one lazy file.
-const PRECACHE_BUDGET_KIB = 2340;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-19: 2340 -> 2360 KiB for Help under "For parents": six answers in seven languages
+// (15 KiB), the card, and the recorder of the last steps in a file of its own that is only
+// loaded after a parent turned it on. None of it is part of the first download.
+const PRECACHE_BUDGET_KIB = 2360;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

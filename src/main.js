@@ -23,6 +23,7 @@ import { InputController } from './input.js';
 import { RewardService } from './rewards.js';
 import { HubController } from './hub.js';
 import { runSceneTransition } from './scene-transition.js';
+import { placeStep, startSteps, worldStep } from './steps.js';
 
 class Game {
   constructor() {
@@ -93,6 +94,7 @@ class Game {
 
   async boot() {
     const save = loadSave();
+    startSteps();
     if (import.meta.env.DEV) await this.prepareChamber();
     await prepareLocale(save.settings.lang);
     setPageLanguage(save.settings.lang);
@@ -171,7 +173,10 @@ class Game {
 
   // Hub entry routes through the story flow: newly earned hexagram lines play
   // their ceremonies (and the one-shot narrative beats) before the hub builds.
-  startHub() { enterHub(this); }
+  startHub() {
+    placeStep('island');
+    enterHub(this);
+  }
 
   afterLanguageChange() {
     hud.refreshLabels();
@@ -223,6 +228,7 @@ class Game {
   // Game shell keeps the shared chamber fields and routes the entry points so
   // duel.js (g.runChamber) and the debug hook stay location-agnostic.
   enterWorld(worldId) {
+    worldStep(worldId, 'started');
     this.currentWorld = worldId;
     this.chamberIndex = 0;
     this.combo = 0;
