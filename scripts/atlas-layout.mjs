@@ -76,6 +76,17 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
         g.profile.groveLand.plots.home.flowers = Array.from({ length: 25 }, (_, i) => 1 + i % 8);
         g.atlas.openGarden(g);
         view('expanded-flower-garden');
+        const home = g.profile.groveLand.plots.home;
+        home.crop = 3;
+        home.watered = true;
+        g.atlas.showMap(g);
+        view('harvest-choices', '#my-plot');
+        view('share-harvest', '#trade-1');
+        view('harvest-back', '#atlas-close');
+        view('sell-harvest', '#trade-0');
+        document.querySelector('#atlas-close').click();
+        home.crop = 0;
+        home.watered = false;
         g.atlas.showMap(g);
         view('garden', '#my-plot');
         view('build', '#design');

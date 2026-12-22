@@ -48,6 +48,9 @@ async function garden({ tap, shot, profile, page }) {
   await tap('#answer-14');
   assert.equal((await profile()).groveLand.plots.home.watered, false);
   await tap('#answer-12');
+  assert.match(await page.locator('#trade-0').innerText(), /6 × 🍌2 = 🍌12/);
+  assert.match(await page.locator('#trade-1').innerText(), /3 × 🍌2 = 🍌6\s+🎁 3 🥕/);
+  await shot('harvest-choices');
   await tap('#trade-1');
   await shot('profit');
   await tap('#answer-2');
@@ -55,8 +58,10 @@ async function garden({ tap, shot, profile, page }) {
   assert.equal((await profile()).bananas, 7);
   assert.equal((await profile()).groveLand.shared, 3);
   await tap('#design');
+  assert.match(await page.locator('#build-0').innerText(), /Nog 🍌5 nodig/);
   await tap('#build-0');
   await page.locator('.at-note:visible').waitFor();
+  assert.equal(await page.locator('.at-note').innerText(), 'Nog 🍌5 nodig');
   assert.equal((await profile()).bananas, 7);
   await tap('#view');
   await shot('my-land');
@@ -141,6 +146,7 @@ await playFromStart('atlas', async phone => {
   await sky(phone);
   await tap('#my-plot');
   await tap('#design');
+  assert.equal(await page.locator('#build-0 small').count(), 0);
   await tap('#build-0');
   await tap('#view');
   await shot('cottage');

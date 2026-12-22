@@ -41,9 +41,11 @@ completed chambers. The first one opens a garden plot on that island.
 
 - **My garden** has a free home plot from the start. Plant tulips for free
   or buy seeds. Work out how much water you need, or use a watering can.
-  Sell the harvest or give half to the village. Each pair you give grows a
-  flower along the village path until the path is full. Work out profit by
-  subtracting the cost of the seeds. Open the garden accounts to see totals.
+  Compare the number of crops and bananas on the two harvest offers before
+  selling everything or giving half to the village. Each pair you give grows
+  a flower along the village path until the path is full. Work out profit by
+  subtracting the cost of the seeds. Open the garden accounts to see totals and
+  choose what to save for next.
 - **My garden → My flower garden** is your own growing collection. Choose a
   seed, then tap a bed to plant it. Tulips are available from the start.
   Complete Music Beach games, ferry crossings, village activities and
@@ -55,7 +57,8 @@ completed chambers. The first one opens a garden plot on that island.
   five by five. Choose **Clear bed** to rearrange it. **See my plot** shows
   your design beside the market crop.
 - **Build** in a garden lets you place a cottage, windmill or market stall.
-  A building you own can be stored and placed again for free on that plot.
+  The price card shows how many more bananas you need to save. A building
+  you own can be stored and placed again for free on that plot.
 - **Build Bay** opens a town of your own. The
   ferry from **My garden → Build** goes there too. Connect the flags
   with free roads and save to open the next neighbourhood. Choose

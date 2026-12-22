@@ -260,6 +260,30 @@ her worktable.
   plots/builds/NPCs in `chamber.js` (HubPlace), worktable + finale in
   `screens.js`, flow in `main.js`.
 
+## Financial literacy through ownership and production
+
+Every explorer starts with usable land and can acquire tools, stock,
+buildings and reusable plans. Show how growing, making and transporting
+goods creates value for others. A garden harvest previews the alternatives
+of selling all the produce or sharing part of it with the village. The
+player works out profit from sale proceeds and seed costs, receives the
+correct amount in their purse and can see the savings still needed to
+purchase an asset. Creative property and the free starter garden belong
+to the explorer throughout.
+
+Extend this loop into independent producers, buyer choice, accessible
+markets, cooperation and community-funded services. Show why customers
+need choices and how competition, shared infrastructure and market
+concentration affect prices and the opportunities available to people.
+Let learners investigate consequences for producers, workers, owners and
+customers through reversible stories with transparent rules.
+
+The longer-term curriculum will add budgets, saving goals, reinvestment,
+and age-appropriate optional borrowing and mortgage stories. Their terms,
+repayments, costs and risks are visible. A financial scenario can be
+replayed, and its outcomes cannot remove a child's earned home or garden.
+Learning evidence measures understanding and transfer across examples.
+
 ## Bakery/Pizzeria business simulation
 The village shopping street offers guest shifts at Mo’s bakery and Olli’s
 pizzeria from the first visit. Players earn each island building separately.

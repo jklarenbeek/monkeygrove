@@ -13,6 +13,7 @@ import { say as s, button as btn, choices, sheet, tip } from './paper.js';
 
 const label = id => id === 'home' ? s('Thuis', 'Home') : t('world.' + id);
 const price = n => n ? '🍌 ' + n : s('Gratis', 'Free');
+const shortfall = n => s(`Nog 🍌${n} nodig`, 'Need 🍌{0} more', n);
 
 function pay(g, id, action, index, solution) {
   const p = g.profile;
@@ -58,18 +59,21 @@ function tending(plot, book) {
     <div class="at-sprouts">${('🌱 ').repeat(c.count)}</div>
     ${choices(c.count * 2, plot.harvests)}
     ${book.water ? btn('water-1', '💧 ' + s('Gebruik 1 gieter', 'Use 1 watering can') + ' (' + book.water + ')') : ''}`;
+  const all = bill(plot, 0), half = bill(plot, 1);
+  const proceeds = offer => `${c.count - offer.gift} × 🍌${c.price} = 🍌${offer.income}`;
   return `<div class="at-sprouts">${(c.icon + ' ').repeat(c.count)}</div>
     <p>${c.count} × 🍌${c.price} · ${s('Zaad kostte', 'Seeds cost')} 🍌${c.cost}</p>
-    <div class="at-list">${btn('trade-0', s('Alles verkopen', 'Sell all'), 'at-gold')}
-    ${btn('trade-1', s('Helft voor het dorp', 'Give half to the village'), 'at-mint')}</div>`;
+    <div class="at-list">${btn('trade-0', `${s('Alles verkopen', 'Sell all')}<small>${proceeds(all)}</small>`, 'at-gold')}
+    ${btn('trade-1', `${s('Helft voor het dorp', 'Give half to the village')}<small>${proceeds(half)}<br>🎁 ${half.gift} ${c.icon}</small>`, 'at-mint')}</div>`;
 }
 
 function buildings(plot, cash) {
   return builds.map((h, i) => {
     const owned = plot.owned & (1 << i);
+    const missing = owned ? 0 : Math.max(0, h.price - cash);
     const verb = plot.house === i ? s('Opbergen', 'Store') : owned ? s('Plaats', 'Place') : price(h.price);
-    return btn('build-' + i, `<b>${h.icon} ${s(...h.name)}</b> <strong>${verb}</strong>`,
-      !owned && cash < h.price ? 'at-dim' : '');
+    return btn('build-' + i, `<b>${h.icon} ${s(...h.name)}</b> <strong>${verb}</strong>${missing ? `<small>${shortfall(missing)}</small>` : ''}`,
+      missing ? 'at-dim' : '');
   }).join('');
 }
 
@@ -187,7 +191,10 @@ export function estate(g, first, back, toCoast) {
       } else {
         const result = pay(g, id, action, i);
         if (result === null) return;
-        if (!result) return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
+        if (!result) {
+          const missing = action === 'build' && builds[i] ? builds[i].price - p.bananas : 0;
+          return tip(missing > 0 ? shortfall(missing) : s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
+        }
       }
       const newSeed = plants.findIndex((_, i) => (p.groveLand.seedTypes & (1 << i)) && !(oldSeeds & (1 << i)));
       show([wasQuest && !p.flags.firstQuest && '✨ ' + t('quest.complete'), newSeed >= 0 && '🌱 ' + t('garden.new_seed', { plant: plantName(newSeed) })].filter(Boolean).join(' · '));
