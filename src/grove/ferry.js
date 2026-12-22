@@ -6,6 +6,7 @@ import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
 import { Quest, openTutor, say } from './quest.js';
 import { finishRound } from '../math/trail.js';
+import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
 import { tasks, voyageAfter, alternativeTrip, earlyYears } from './content.js';
 import { Shore } from './shore.js';
 import './ferry.css';
@@ -38,6 +39,8 @@ export class Ferry {
 
   start(index) {
     this.shore?.dispose();
+    this.reward = null;
+    this.rewardFailed = false;
     const q = this.q = new Quest(index, this.last);
     this.shore = new Shore(q.task);
     this.shore.lit = !!this.profile.flags.harbour;
@@ -49,7 +52,7 @@ export class Ferry {
       <div class="trip-top">
         <nav>
           <button id="trip-home" aria-label="${this.text('home')}">🏝️ <span>${this.text('home')}</span></button>
-          <button id="trip-upper" aria-label="${t('math.trips')}">🧭 ${t('math.trips')}</button>
+          <button id="trip-upper" aria-label="${t('math.trips')}" title="${t('math.trips')}">🧭 <span>${t('math.trips')}</span></button>
           <button id="trip-level" aria-label="${this.text(index >= 3 ? 'easier' : 'harder')}">
             <span>${this.text(index >= 3 ? 'easier' : 'harder')}</span> ${index >= 3 ? '−' : '+'}
           </button>
@@ -106,12 +109,14 @@ export class Ferry {
     const top = Math.max(short ? 58 : 174, r.querySelector('.trip-top').getBoundingClientRect().bottom + 5);
     const actions = r.querySelector('.trip-actions').getBoundingClientRect();
     const bottom = short ? 12 : r.clientHeight - actions.top + 8;
+    const compact = document.documentElement.classList.contains('large-text');
+    r.querySelector('.trip-cue').tabIndex = compact ? 0 : -1;
+    this.targetBottom = compact && !short ? actions.top - 24 : Infinity;
     // In landscape, controls flank the food. Leave space on both sides
     // even if the phone has a notch or larger type is selected.
     const inset = short ? Math.max(r.clientWidth - actions.left,
       r.querySelector('.trip-stock').getBoundingClientRect().right) + 6 : 0;
-    this.shore.resize(r.clientWidth, r.clientHeight, top, bottom, inset,
-      document.documentElement.classList.contains('large-text'));
+    this.shore.resize(r.clientWidth, r.clientHeight, top, bottom, inset, compact);
     r.style.setProperty('--u', this.shore.scale + 'px');
     this.placeTargets();
   }
@@ -147,7 +152,8 @@ export class Ferry {
     const label = this.text('another', { n: tasks[retry].total });
     // The light is a permanent boolean, independent of animation callbacks.
     flags.voyage = next;
-    persistNow();
+    this.reward = saveGardenPrize(this.profile, 2);
+    this.rewardFailed = !this.reward;
     this.tutor.set('sharing', this.last).catch(() => {
       if (r.isConnected) r.querySelector('.trip-reader').textContent = this.text('toast');
     });
@@ -195,18 +201,21 @@ export class Ferry {
         : q.state === 'play' ? this.text('help') : t(q.state === 'small' ? 'cue.try' : 'cue.next');
       r.querySelector('#trip-leave').hidden = !(b.remainder && b.fair);
     }
-    const stock = won ? r.querySelector('.trip-stock').textContent : this.text('left', { n: b.pile });
-    r.querySelector('.trip-reader').textContent = [prompt, stock, ...labels].join('. ');
+    const stock = won ? r.querySelector('.trip-fact')?.textContent || '⭐' : this.text('left', { n: b.pile });
+    const reward = this.rewardFailed ? t('garden.reward_error') : prizeText(this.reward);
+    r.querySelector('.trip-reader').textContent = [prompt, stock, reward, ...labels].filter(Boolean).join('. ');
     this.shore.sync(q, move, this.calm);
   }
 
   stock() {
     const q = this.q, b = q.board;
     if (q.state === 'won') {
-      if (this.early) return '⭐';
+      const parts = this.rewardFailed ? t('garden.reward_error') : prizeText(this.reward, true, true).split(' · ').map(part => `<span>${part}</span>`).join('');
+      const reward = `<small class="trip-prize">${parts}</small>`;
+      if (this.early) return '⭐' + reward;
       const fact = b.remainder ? `${b.total} = ${b.counts.length} × ${b.counts[0]} + ${b.remainder}`
         : `${b.total} ÷ ${b.counts.length} = ${b.counts[0]}`;
-      return `<b class="trip-fact">${fact}</b>`;
+      return `<b class="trip-fact">${fact}</b>${reward}`;
     }
     if (['pair', 'small'].includes(q.state)) {
       const rows = b.counts.map((n) => q.state === 'small' ? 2 : b.pile === b.total ? 1 : n);
@@ -227,7 +236,8 @@ export class Ferry {
   placeTargets() {
     this.targets.forEach((el, i) => {
       const v = this.shore.positions[i];
-      el.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0) translate(-50%,calc(-100% + 24px))`;
+      const y = Math.min(v.y, this.targetBottom ?? Infinity);
+      el.style.transform = `translate3d(${v.x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,calc(-100% + 24px))`;
     });
   }
 

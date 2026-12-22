@@ -965,6 +965,17 @@ draw the selected place on the coast, the trade map and the island.
 A cart or a boat can still follow the centre of its route. Garden beds
 use the planting, watering and harvest state from the existing accounts.
 
+Each profile's `groveLand.seedTypes` grants reusable plant varieties and
+`plots.home.flowers` stores the personal display garden's 25 fixed addresses.
+The normalised collection determines the visible 3, 4 or 5 square width.
+[Garden transactions](src/atlas/grove.js) validate placement and preserve the
+original market crops and balances. [Plant shapes](src/atlas/garden.js) feed the
+same home, coast and editor art through Build Bay's [voxel projection](src/town/voxel.js).
+Music Beach rounds pay at resolution, and completed house games, ferry
+crossings and lantern arrangements discover seeds through the shared reward
+contract. Collecting berries or tending a market crop also discovers a
+corresponding variety. Prize receipts reflect a successful save.
+
 A link can travel to another cell without rewriting the terrain turns.
 Undoing land drops its link. The town draft tracks the original square
 of each object in memory across colour changes, moves and undo. On

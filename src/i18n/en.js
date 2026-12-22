@@ -1,3 +1,4 @@
+import { en as garden } from './garden.js';
 import { en as welcome } from './welcome.js';
 import { en as field } from './field.js';
 import { en as school } from './school.js';
@@ -7,6 +8,7 @@ import { en as sharingCues } from './sharing.js';
 export const en = {
   ...field,
   ...welcome,
+  ...garden,
   'ui.library': 'Storybooks', 'ui.reload_game': 'Reload game',
   'ui.activity_error': 'This activity didn’t load. Choose something else or reload the game.',
   'ui.load_language': 'Could not open this language. Please try again.',

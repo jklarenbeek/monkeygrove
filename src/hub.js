@@ -221,6 +221,9 @@ export class HubController {
       persist();
       hud.toast(t('island.new_blueprint', { name: t('build.' + fresh[0].id) }), 'gem');
     }
+    const garden = g.gardenAfterHub;
+    g.gardenAfterHub = null;
+    if (garden === g.profile) g.atlas?.openGarden(g);
   }
 
   // Build-gating inputs that make the island restoration loop age-aware. The

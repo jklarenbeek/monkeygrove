@@ -75,6 +75,7 @@ function melody(ctx, i, graph, next, back) {
   const { w } = ctx;
   const tune = pattern(i, graph);
   const keys = ['☀️', '🌙', '⭐'];
+  const names = [w.symbolSun, w.symbolMoon, w.symbolStar];
   const play = n => audio.sfx('pick', { pitch: [0.8, 1, 1.2][n] });
   let at = 0, token = 0;
   const actions = {
@@ -91,17 +92,27 @@ function melody(ctx, i, graph, next, back) {
       play(j);
       const good = j === tune[at];
       at = good ? at + 1 : 0;
-      root.querySelector('p').textContent = good ? w.music : w.againMusic;
-      if (at === tune.length) { at = 0; next(); }
-      draw();
+      if (at === tune.length) {
+        at = 0;
+        next();
+        if (!root.isConnected) return;
+      }
+      draw(good ? '' : w.againMusic);
     };
-    return button('vz-note' + j, key, 'at-gold');
+    return button('vz-note' + j, `<span>${key}</span><small>${names[j]}</small>`, 'at-gold');
   }).join('');
-  const root = panel(name(w, i), sky(i) + card(`<p aria-live="polite">${w.music}</p><div class="vz-path"></div>`) +
+  const root = panel(name(w, i), sky(i) + card(`<p>${w.music}</p><div class="vz-path"></div><p id="vz-note-cue" role="status"></p>`) +
     '<div class="at-answers">' + keysHtml + '</div>' + button('vz-hear', '♫ ' + w.hear), actions, back);
-  function draw() {
+  function draw(message = '') {
     root.querySelector('.vz-path').innerHTML = tune.map((n, j) =>
-      j < at ? '✓' : j === at ? '<b>' + keys[n] + '</b>' : keys[n]).join(' ');
+      j < at ? '<span class="vz-note-done">✓</span>' : j === at ? '<b aria-current="step">' + keys[n] + '</b>' : `<span>${keys[n]}</span>`).join('');
+    const note = tune[at];
+    root.querySelector('#vz-note-cue').textContent = [message, `${w.nextSymbol}: ${names[note]} ${keys[note]} · ${at + 1}/${tune.length}`].filter(Boolean).join(' ');
+    keys.forEach((_, j) => {
+      const key = root.querySelector('#vz-note' + j);
+      key.classList.toggle('at-mint', j === note);
+      key.classList.toggle('at-gold', j !== note);
+    });
   }
   draw();
 }

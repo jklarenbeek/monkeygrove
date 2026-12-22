@@ -16,8 +16,9 @@ import { settleStreet } from '../town/street.js';
 import { guestAt, orders, townPrompt, walk } from '../town/orders.js';
 import { furnish as gardens } from './terrain.js';
 import { chart } from './chart.js';
-import { routes, readGrove, archipelago as islands } from './grove.js';
-import { estate, openTown } from './estate.js';
+import { routes, readGrove, fruitSeed as earnFruitSeed, archipelago as islands } from './grove.js';
+import { plantName } from './seedprize.js';
+import { estate, flowerGarden, openTown } from './estate.js';
 import { houses, settleStrand, strand, tune } from './strand.js';
 import { greet, tell } from './buskers.js';
 import { hidden, hourAt, placeOf, places } from './dial.js';
@@ -32,6 +33,15 @@ import { mapButtons } from '../openings.js';
 import { invited, album } from '../splash/album.js';
 import { earlyYears } from '../grove/content.js';
 import './map.css';
+
+export const openGarden = g => flowerGarden(g, () => estate(g, 'home', closeScreen));
+
+export function fruitSeed(p) {
+  const previous = p.groveLand, i = earnFruitSeed(p);
+  if (i == null) return;
+  if (!persistNow()) { p.groveLand = previous; return; }
+  hud.toast('🌱 ' + t('garden.new_seed', { plant: plantName(i) }), 'gem');
+}
 
 // Every hour of the clock has its own music. Coordinates stay in world space even as the camera turns.
 export function walkingScore({ x, z }) {

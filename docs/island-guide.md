@@ -44,6 +44,15 @@ completed chambers. The first one opens a garden plot on that island.
   Sell the harvest or give half to the village. Each pair you give grows a
   flower along the village path until the path is full. Work out profit by
   subtracting the cost of the seeds. Open the garden accounts to see totals.
+- **My garden → My flower garden** is your own growing collection. Choose a
+  seed, then tap a bed to plant it. Tulips are available from the start.
+  Complete Music Beach games, ferry crossings and lantern arrangements to
+  discover sunflowers, strawberries, blueberries, pumpkins, lavender, apple
+  trees and carrots. Collecting berries or growing the corresponding market
+  crops also discovers a seed variety. Once discovered, a variety is free
+  to plant in any number of beds. At three varieties the garden grows to
+  four by four beds, and at five it grows to five by five. Choose **Clear bed**
+  to rearrange it. **See my plot** shows your design beside the market crop.
 - **Build** in a garden lets you place a cottage, windmill or market stall.
   A building you own can be stored and placed again for free on that plot.
 - **Build Bay** opens a town of your own. The
@@ -128,7 +137,7 @@ Read the [Russian family guide](russian.md), [German family guide](deutsch.md),
 
 ## Star Sea
 
-**Map → Star Sea → Star chart** opens eight more mysteries. Start at the pocket of midnight or the sneezing lighthouse. Follow the symbols on the locked cards. Find a clue, solve a number puzzle, repair a sentence or a word and play the stars in order. The song also works with the sound off. A bookmark saves your place between scenes.
+**Map → Star Sea → Star chart** opens eight more mysteries. Start at the pocket of midnight or the sneezing lighthouse. Follow the symbols on the locked cards. Find a clue, solve a number puzzle and repair a sentence or a word. At the music lock, tap the named Sun, Moon or Star button that matches the highlighted symbol. The next symbol and step are shown after each correct tap. A wrong tap starts the sequence again. The song also works with the sound off. A bookmark saves your place between scenes.
 
 Two endings are always available. A third may require another story, a village letter, the ferry, Moon Bay, the workshop or your island tune. The first six mysteries open paths in the three books. The last two open routes in the concert. Your first seven choices become the melody of the final atlas. There are twelve linked adventures including the books and the concert.
 
@@ -343,8 +352,10 @@ Try these three ways to use the map.
 - Pick **My garden** for a whole tile devoted to the garden at home.
   Choose **Tend garden** to plant, water or sell. Try growing six carrots
   here and harvesting them at home. The beds show the same six carrots.
-  There is one harvest and one balance. The decorative flowerbed in Build
-  Bay is a separate design.
+  There is one harvest and one balance. Your collected seed varieties and
+  personal flower garden design appear on the same coastal tile and can be
+  edited from either entrance. The decorative flowerbed in Build Bay is a
+  separate design.
 
 Tap your tile to walk there, edit it or move it. **Move → Remove from map only** keeps the land, buildings, plants and purchases. The
 **↶** arrow on the coast takes back the last piece of land you added.
@@ -391,9 +402,12 @@ to go in. Walk to the table and choose **Join in**.
 | 🥥 Coconut Bar | Fill the glass exactly with big and small scoops. |
 
 The stars set the level. It starts at the level for your school year, and you
-can change it before each game. A hint is always free. A finished game gives three bananas
-and brings the next egg closer. After your first, third and sixth game in a house,
-a present appears in the room.
+can change it before each game. A hint is always free. Each solved round
+earns a banana immediately, even if you stop there. A finished game gives
+three bonus bananas, an egg point, a watering can and a new garden seed
+variety while there are more to discover. Choose **Go to my garden** on
+the result to plant your reward. After your first, third and sixth game in
+a house, a present appears in the room.
 
 Five animals play on the sand, each with its own song and rhythm. Walk up to one
 and ask what it is playing.

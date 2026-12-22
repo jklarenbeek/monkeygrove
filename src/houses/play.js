@@ -2,7 +2,7 @@
 // A wrong try costs nothing: the host only says something useful about it.
 import { open, heading, button } from '../ui.js';
 import { say } from '../atlas/paper.js';
-import { quantity } from '../i18n.js';
+import { quantity, t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { fraction, twin } from './games.js';
 
@@ -281,6 +281,7 @@ export function play(house, { rounds, deal, houses, onWin, onDone, onBack, title
     game,
     draw;
   const start = () => {
+    const current = round;
     note = '';
     won = false;
     game = make(deal(round), {
@@ -294,10 +295,11 @@ export function play(house, { rounds, deal, houses, onWin, onDone, onBack, title
       },
       tell: text => (note = text),
       win(text) {
-        note = text;
+        if (won || round !== current) return;
         won = true;
         round++;
-        onWin(round === rounds);
+        const receipt = onWin(round === rounds);
+        note = [text, receipt].filter(Boolean).join(' · ');
       },
     });
   };
@@ -316,12 +318,14 @@ export function play(house, { rounds, deal, houses, onWin, onDone, onBack, title
 }
 
 // `extra` are nodes for what else you can do now, `acts` what they do.
-export function party(house, { bananas, gift, onAgain, onBack, title = house, away = say('Rondkijken', 'Look around'), extra = () => [], acts }) {
+export function party(house, { bananas, seed, gift, onGarden, onAgain, onBack, title = house, away = say('Rondkijken', 'Look around'), extra = () => [], acts }) {
   return open(() => frame(title.icon + ' ' + say(...title.name), '', [
     ['p', { class: 'hs-cheer' }, '🎉 🍌 +' + bananas],
     ['p', { class: 'hs-ask' }, say('Goed gedaan!', 'Well done!')],
+    seed ? ['p', { class: 'hs-tell won', id: 'house-seed' }, seed] : '',
     gift ? ['p', { class: 'hs-tell won' }, '🎁 ' + say('Kijk, er staat iets nieuws in huis!', 'Look, there is something new in the house!')] : '',
     ...extra(),
+    onGarden ? button('house-garden', 'green', 'garden', '🌷 ' + t('garden.visit')) : '',
     ['div', { class: 'hs-row' }, button('house-done', 'soft', 'back', away), button('house-again', 'green', 'again', say('Nog eens', 'Again'))],
-  ]), { back: onBack, again: onAgain, ...acts }, look);
+  ]), { back: onBack, again: onAgain, garden: onGarden, ...acts }, look);
 }

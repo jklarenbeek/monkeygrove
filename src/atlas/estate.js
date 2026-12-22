@@ -4,6 +4,9 @@ import { closeScreen } from '../screens/core.js';
 import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
+import { plants, seedCount, plantShape } from './garden.js';
+import { block } from '../town/voxel.js';
+import { plantName } from './seedprize.js';
 import { home } from './terrain.js';
 import { tradeTotals } from '../town/freight.js';
 import { say as s, button as btn, choices, sheet, tip } from './paper.js';
@@ -97,6 +100,47 @@ export async function openTown(root, g, p, back, ref, toCoast) {
   mod?.build(g, back, ref, toCoast);
 }
 
+const plantIcons = plants.map(plant => {
+  let art = block(10, 10, 0, 40, 40, 3, '#845235');
+  plantShape(plant, (x, z, y, w, d, h, c) => { art += block(30 + x * 4, 30 + z * 4, 3 + y * 4, w * 4, d * 4, h * 4, c); });
+  return `<svg viewBox="0 -23 50 76" aria-hidden="true">${art}</svg>`;
+});
+
+export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScreen)) {
+  const p = g.profile;
+  let selected = 1;
+  function show(focus, message = '', scroll = null) {
+    const book = readGrove(p.groveLand), plot = book.plots.home, size = plot.gardenSize;
+    const cells = Array.from({ length: size * size }, (_, i) => {
+      const cell = Math.floor(i / size) * 5 + i % size, n = plot.flowers[cell];
+      const name = n ? plantName(n - 1) : t('garden.empty');
+      return `<button id="flower-${cell}" aria-label="${name} · ${Math.floor(i / size) + 1}, ${i % size + 1}" title="${name}">${n ? plantIcons[n - 1] : '·'}</button>`;
+    }).join('');
+    const seeds = plants.map((plant, i) => {
+      const known = book.seedTypes & (1 << i), name = plantName(i);
+      return `<button id="seed-${i + 1}" ${known ? `aria-pressed="${selected === i + 1}"` : 'disabled'} class="${selected === i + 1 ? 'at-gold' : ''}"><b>${known ? plant.icon : '🔒'}</b><small>${name}</small></button>`;
+    }).join('');
+    const root = sheet('🌷 ' + t('garden.design'), `<div class="at-card at-flower-card">
+      <p>${t('garden.instructions')}</p>
+      <p>🌱 ${t('garden.collection')} · ${seedCount(book.seedTypes)} / ${plants.length}</p>
+      <div class="at-flower-seeds">${seeds}</div>
+      <button id="seed-0" aria-pressed="${selected === 0}" class="${selected === 0 ? 'at-gold' : ''}">↶ ${t('garden.clear')}</button>
+      <div class="at-flower-grid" style="--garden-size:${size}">${cells}</div>
+      ${message ? `<p role="status">${message}</p>` : ''}
+      <p>${t('garden.unlock')}</p></div>
+      ${btn('garden-view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}`, key => {
+      if (p !== g.profile || p !== activeProfile()) return closeScreen();
+      if (key === 'garden-view') return view();
+      const [action, value] = key.split('-'), index = Number(value);
+      if (action === 'seed') { selected = index; return show('flower-0'); }
+      if (action === 'flower' && pay(g, 'home', 'flower', index, selected)) show(key, selected ? `🌱 ${plantName(selected - 1)}` : t('garden.empty'), root.scrollTop);
+    }, back, 'flower-garden', 'yard');
+    if (scroll != null) root.scrollTop = scroll;
+    if (focus) root.querySelector('#' + focus)?.focus({ preventScroll: scroll != null });
+  }
+  show();
+}
+
 export function estate(g, first, back, toCoast) {
   const p = g.profile;
   let id = first, construction = false;
@@ -108,6 +152,7 @@ export function estate(g, first, back, toCoast) {
     const menu = tabs.map(key => btn('lot-' + key, label(key), key === id ? 'at-mint' : '')).join('');
     const root = sheet(s('Mijn tuin', 'My garden') + ' · 🍌' + p.bananas, `<div class="at-list at-tabs">${menu}</div>
       <div class="at-card">
+        ${id === 'home' ? btn('flower-garden', '🌷 ' + t('garden.design') + ` › <small>🌱 ${seedCount(b.seedTypes)} / ${plants.length}</small>`, 'at-mint at-wide') : ''}
         <div class="at-list">${btn('garden', '🌱 ' + s('Kweken', 'Grow'), construction ? '' : 'at-gold')}
           ${btn('design', '🔨 ' + s('Bouwen', 'Build'), construction ? 'at-gold' : '')}</div>
         ${message ? `<p role="status" class="at-receipt">${message}</p>` : ''}
@@ -125,6 +170,7 @@ export function estate(g, first, back, toCoast) {
       if (p !== g.profile || p !== activeProfile()) return closeScreen();
       const [action, value] = key.split('-'), i = Number(value);
       if (key === 'town-ferry') return openTown(root, g, p, () => show());
+      if (key === 'flower-garden') return flowerGarden(g, () => show(), toCoast ? () => toCoast('garden') : () => returnTo(g, 'home', closeScreen));
       if (key === 'coast-garden') {
         if (toCoast) return toCoast('garden');
         return g.atlas.openCoast(g, root, () => show(), false, 'garden');
@@ -133,7 +179,7 @@ export function estate(g, first, back, toCoast) {
       if (action === 'lot') { id = value; return show(); }
       if (key === 'garden' || key === 'design') { construction = key === 'design'; return show(); }
       if (action === 'trade') return checkout(g, id, i, show);
-      const wasQuest = p.flags?.firstQuest === 'garden' && p.flags.questPlot === id;
+      const wasQuest = p.flags?.firstQuest === 'garden' && p.flags.questPlot === id, oldSeeds = readGrove(p.groveLand).seedTypes;
       if (action === 'answer') {
         const result = pay(g, id, 'water', 0, i);
         if (result === null) return;
@@ -143,7 +189,8 @@ export function estate(g, first, back, toCoast) {
         if (result === null) return;
         if (!result) return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
       }
-      show(wasQuest && !p.flags.firstQuest ? '✨ ' + t('quest.complete') : '');
+      const newSeed = plants.findIndex((_, i) => (p.groveLand.seedTypes & (1 << i)) && !(oldSeeds & (1 << i)));
+      show([wasQuest && !p.flags.firstQuest && '✨ ' + t('quest.complete'), newSeed >= 0 && '🌱 ' + t('garden.new_seed', { plant: plantName(newSeed) })].filter(Boolean).join(' · '));
     }, exit, '', 'yard');
   }
   show();

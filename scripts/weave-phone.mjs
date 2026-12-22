@@ -15,7 +15,8 @@ await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) 
   const links = async () => (await profile()).coasts[0].links;
   const balance = async () => (await profile()).bananas;
   const at = async i => page.locator('#hx-cell-' + i).getAttribute('aria-label');
-  await steps('group-6', 'age-10', 'btn-atlas', 'town');
+  await tap('#group-6');
+  await steps('age-10', 'btn-atlas', 'town');
   const start = await balance();
   await steps('bt-tab-2','bt-pick-spa','bt-lot-17','bt-lot-17','bt-tint-3','bt-cycle');
   assert.equal(await page.locator('#bt-link').count(), 0);
@@ -37,6 +38,9 @@ await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) 
   await shot('district');
   await steps('hx-designs','hx-pick-garden','hx-cell-15','hx-edit','plant-1','answer-12');
   assert.equal(await balance(), start - 7);
+  await steps('flower-garden','seed-8','flower-0','atlas-close');
+  assert.equal((await profile()).groveLand.plots.home.flowers[0], 8, 'growing carrots discovers a reusable seed');
+  assert.equal(await balance(), start - 7, 'decorative planting is free');
   await steps('coast-garden');
   await shot('ripe');
   assert.match(await at(15), /Mijn tuin/);
@@ -82,6 +86,7 @@ await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) 
   assert.deepEqual(home.coasts, saved.coasts);
   assert.equal(home.groveLand.plots.home.harvests, 1);
   assert.equal(home.groveLand.plots.home.crop, 0);
+  assert.equal(home.groveLand.plots.home.flowers[0], 8, 'the home harvest preserves the linked decorative garden');
   assert.equal(home.bananas, start + 5);
   await size(568,320);
   await page.reload();

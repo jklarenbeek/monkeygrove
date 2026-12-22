@@ -28,6 +28,8 @@
 .trip-cue strong { font-weight:900; }
 .trip-stock > b { background:var(--foam); border-radius:12px; padding:1px 9px; }
 .trip-stock { display:grid; justify-items:center; font-size:calc(17px * var(--text-scale)); text-shadow:0 1px 2px #fffa; }
+.trip-prize { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; max-width:100%; padding:2px 6px; border-radius:10px; background:#fff0aa; color:#183f42; font-size:.78em; font-weight:850; text-align:center; }
+.trip-prize span { white-space:nowrap; }
 .cargo-row, .matching { display:flex; justify-content:center; padding:0 6px; }
 .cargo-row { border-bottom:7px solid #cf8037; border-radius:5px; box-shadow:0 4px 0 #924c2c; }
 /* The shelf counts the remaining pieces. Keep the same warm, round
@@ -153,11 +155,20 @@
 .large-text .ferry-screen .trip-actions button {
   min-width:0; border-radius:20px; font-size:calc(13px * var(--text-scale)); padding:4px; overflow-wrap:anywhere;
 }
+.large-text .ferry-screen .trip-cue { align-items:flex-start; max-height:32dvh; overflow-y:auto; border-radius:20px; pointer-events:auto; touch-action:pan-y; }
 @media (orientation:portrait) and (max-width:380px) {
+  .large-text .ferry-screen #trip-upper span { display:none; }
   .large-text .ferry-screen .trip-actions { display:grid; grid-template-columns:.85fr 1fr 1.15fr; width:96%; gap:4px; }
   .large-text .ferry-screen .trip-actions:has(#trip-help) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .large-text .ferry-screen .trip-prize { font-size:.65em; padding:1px 5px; }
 }
 @media (orientation:landscape) and (max-height:480px) {
   .large-text .ferry-screen .trip-top nav { position:relative; inset:auto; margin:0 6px; }
-  .large-text .ferry-screen .trip-top .trip-cue { margin-top:5px; }
+  .large-text .ferry-screen .trip-top .trip-cue { margin-top:5px; max-width:56vw; }
+  .large-text .ferry-screen .trip-actions { top:74px; bottom:6px; flex-direction:column; justify-content:flex-start; gap:5px; overflow-y:auto; pointer-events:auto; touch-action:pan-y; }
+  .large-text .ferry-screen .trip-actions button { flex:none; }
+  .large-text .ferry-screen #trip-next { order:-1; }
+  .large-text .ferry-screen .trip-stock { max-height:66dvh; overflow-y:auto; pointer-events:auto; touch-action:pan-y; border-radius:14px; }
+  .large-text .ferry-screen .trip-fact { font-size:.75em; padding:2px 5px; }
+  .large-text .ferry-screen .trip-prize { font-size:.65em; padding:2px 3px; }
 }

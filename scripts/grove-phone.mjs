@@ -48,6 +48,7 @@ await playFromFerry('grove', async (phone) => {
 });
 
 async function ferryJourney({ page, profile, size, tap, shot, load, savedSharing }) {
+  const starting = await profile();
   await load('00');
   await tap('#trip-help');
   await shot('tip');
@@ -60,6 +61,11 @@ async function ferryJourney({ page, profile, size, tap, shot, load, savedSharing
   await page.locator('#trip-next').waitFor();
   await shot('lamp', 820);
   await savedSharing(6);
+  const earned = await profile();
+  assert.equal(earned.bananas, starting.bananas + 2);
+  assert.equal(earned.groveLand.water, (starting.groveLand?.water || 0) + 1);
+  assert(earned.groveLand.seedTypes > (starting.groveLand?.seedTypes || 1));
+  assert.match(await page.locator('.trip-prize').innerText(), /🍌 \+2/);
   assert.equal((await profile()).flags.harbour, true);
   assert.equal((await profile()).grove.sharing.aided, true);
   await tap('#trip-next');
@@ -232,8 +238,11 @@ async function festivalJourney({ page, profile, size, tap, shot }) {
   await size(390, 844);
   await move('addLight');
   await shot('lit');
+  assert.equal((await profile()).bananas, before.bananas + 2);
+  assert.match(await page.locator('#fest-prompt').innerText(), /🍌 \+2/);
   assert.equal(await fact(), '3 × 4 = 12');
   await move('turn');
+  assert.equal((await profile()).bananas, before.bananas + 4);
   assert.equal(await fact(), '4 × 3 = 12');
   await size(568, 320);
   await checkWorkshop(page);
@@ -244,6 +253,7 @@ async function festivalJourney({ page, profile, size, tap, shot }) {
   assert.equal(await fact(), '3 × 4 = 12');
   assert.equal(await page.locator('#fest-keep').isVisible(), false);
   await move('back');
+  assert.equal((await profile()).bananas, before.bananas + 4, 'guest play does not award the host another seed');
   assert.equal(await fact(), '4 × 3 = 12');
   assert.equal((await profile()).workshop, undefined);
   await move('another', 'addLight', 'addLight', 'addLight', 'addLight');
@@ -254,6 +264,8 @@ async function festivalJourney({ page, profile, size, tap, shot }) {
   assert.equal(await fact(), '2 × 6 = 12');
   assert(await page.locator('#fest-turn').isDisabled());
   assert.equal(await page.locator('#fest-score').textContent(), '★★★');
+  assert.equal((await profile()).bananas, before.bananas + 6);
+  assert.equal((await profile()).groveLand.water, before.groveLand.water + 3);
   await size(360, 640);
   await move('paint');
   await shot('all-three');

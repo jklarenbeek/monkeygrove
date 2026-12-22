@@ -86,10 +86,13 @@ await playFromStart(guided ? 'first-adventure' : 'crossing', async ({ page, tap,
   await clear(page, shot);
   if (guided) {
     const log = (await profile()).math.log;
-    assert.equal(log[1].ok, true);
-    assert.equal(log[1].support, 'correction');
-    assert.equal(log[1].solo, false);
-    assert(log.slice(2).some(a => a.solo));
+    const firstSolved = log.findIndex(row => row.ok);
+    assert(firstSolved > 0);
+    assert(log.slice(0, firstSolved).every(row => !row.ok && !row.solo));
+    assert.equal(log[firstSolved].exercise, log[0].exercise);
+    assert.equal(log[firstSolved].support, 'correction');
+    assert.equal(log[firstSolved].solo, false);
+    assert(log.slice(firstSolved + 1).some(a => a.solo));
   }
   await tap('#result-chest');
   await shot('treasure');

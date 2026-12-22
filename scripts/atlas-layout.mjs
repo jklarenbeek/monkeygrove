@@ -70,6 +70,14 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
           g.atlas.showMap(g);
         }
         view('garden', '#my-plot');
+        g.profile.groveLand.seedTypes = 1;
+        view('starter-flower-garden', '#flower-garden');
+        g.profile.groveLand.seedTypes = 255;
+        g.profile.groveLand.plots.home.flowers = Array.from({ length: 25 }, (_, i) => 1 + i % 8);
+        g.atlas.openGarden(g);
+        view('expanded-flower-garden');
+        g.atlas.showMap(g);
+        view('garden', '#my-plot');
         view('build', '#design');
       }
       return { bad, count };

@@ -1,4 +1,5 @@
 import { crops } from '../atlas/grove.js';
+import { gardenArt } from '../atlas/garden.js';
 import { col, row, colours, lot } from './plan.js';
 import { block, model, asphalt } from './models.js';
 
@@ -74,7 +75,11 @@ function garden(plot, b) {
 
 export function siteModel(tile, art) {
   const b = art?.b || block;
-  if (tile.id === 'estate') return garden(tile.plot, b);
+  if (tile.id === 'estate') {
+    if (!tile.plot.flowers?.some(Boolean)) return garden(tile.plot, b);
+    const half = offset => (x, z, y, w, d, h, c) => b(offset + x / 2, 14 + z / 2, y / 2, w / 2, d / 2, h / 2, c);
+    return garden(tile.plot, half(0)) + gardenArt(tile.plot, half(30));
+  }
   if (tile.id === 'district') return district(tile.tiles, b);
   return model(tile, true, art);
 }

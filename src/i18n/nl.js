@@ -1,3 +1,4 @@
+import { nl as garden } from './garden.js';
 import { nl as welcome } from './welcome.js';
 import { nl as field } from './field.js';
 import { nl as school } from './school.js';
@@ -7,6 +8,7 @@ import { nl as sharingCues } from './sharing.js';
 export const nl = {
   ...field,
   ...welcome,
+  ...garden,
   'ui.library': 'Verhalenboeken', 'ui.reload_game': 'Spel opnieuw laden',
   'ui.activity_error': 'Dit onderdeel kon niet worden geladen. Kies iets anders of laad het spel opnieuw.',
   'ui.load_language': 'De taal kon niet worden geladen. Probeer het opnieuw.',

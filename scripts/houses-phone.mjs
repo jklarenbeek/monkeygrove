@@ -1,10 +1,12 @@
 // Plays every game on Music Beach by touch on the installed build, and reads only what is on the screen.
 import assert from 'node:assert/strict';
 import { playFromStart } from './phone.mjs';
+import { rounds as houseRounds } from '../src/houses/games.js';
+import { rounds as clubRounds } from '../src/houses/club/puzzles.js';
 
 const ids = ['crab', 'mango', 'goat', 'hammock', 'pier', 'boats', 'coconut'];
 
-await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
+await playFromStart('houses', async ({ page, tap, shot, profile, errors, size }) => {
   page.setDefaultTimeout(25000);
   const won = () => page.locator('#house-next').isVisible();
   const touch = async target => {
@@ -97,14 +99,19 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
     await shot('room-' + id);
     await tap('#btn-action');
     const list = id === 'crab' ? ['beat', 'party', 'chord', 'rhythm', 'song'] : [id];
+    const rounds = id === 'crab' ? clubRounds : houseRounds[id];
     for (const game of list) {
       if (id === 'crab' && game === 'beat') await shot('menu-crab');
       await tap(id === 'crab' ? '#club-' + game : '#house-play');
       for (let round = 0; !await page.locator('#house-again').isVisible(); round++) {
         assert(round < 4, id + ' ends');
         if (!round) await shot('game-' + game);
+        const wallet = (await profile()).bananas;
         await solve[game]();
         await page.locator('#house-next').waitFor();
+        const paid = wallet + 1 + (round + 1 === rounds ? 3 : 0);
+        assert.equal((await profile()).bananas, paid, 'each right round is paid before pressing Next');
+        assert.match(await page.locator('.hs-tell').innerText(), /🍌 \+/);
         if (!round) await shot('won-' + game, 250);
         await tap('#house-next');
       }
@@ -112,7 +119,30 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
     }
     const after = await profile();
     assert.deepEqual(after.beach.plays.map((n, k) => n - (before.beach?.plays[k] || 0)), ids.map((_, k) => (k === i ? list.length : 0)), 'one play for every game of ' + id);
-    assert.equal(after.bananas, before.bananas + 3 * list.length);
+    assert.equal(after.bananas, before.bananas + (rounds + 3) * list.length);
+    if (id === 'coconut') {
+      assert.equal(after.groveLand.seedTypes, 255);
+      await tap('#house-garden');
+      await page.locator('#flower-0').waitFor();
+      assert.equal(await page.locator('.at-flower-grid button').count(), 25);
+      await size(320, 568);
+      const design = [7, 6, 2, 6, 7, 5, 1, 3, 1, 5, 2, 4, 8, 4, 2, 5, 1, 3, 1, 5, 7, 6, 2, 6, 7];
+      const wallet = (await profile()).bananas;
+      for (let seed = 1; seed <= 8; seed++) {
+        await tap('#seed-' + seed);
+        for (const [i, plant] of design.entries()) if (plant === seed) await tap('#flower-' + i);
+      }
+      await shot('garden-small');
+      await size(390, 844);
+      await page.locator('.flower-garden').evaluate(el => { el.scrollTop = 0; });
+      await shot('my-flower-garden');
+      assert.deepEqual((await profile()).groveLand.plots.home.flowers, design);
+      assert.equal((await profile()).bananas, wallet, 'rearranging collected varieties is free');
+      await tap('#garden-view');
+      await page.locator('#btn-atlas').waitFor();
+      await shot('garden-island');
+      continue;
+    }
     await tap('#house-done');
     if (id === 'crab') {
       assert.deepEqual(after.beach.club.games, [1, 1, 1, 1, 1]);
@@ -146,8 +176,11 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors }) => {
   await page.reload();
   await tap('#attract-start');
   await page.locator('#btn-atlas').waitFor();
-  const { beach } = await profile();
+  const { beach, groveLand } = await profile();
   assert.deepEqual(beach.plays, [5, 1, 1, 1, 1, 1, 1]);
   assert.deepEqual(beach.club.beat, [0, 0, 255, 0]);
+  assert.equal(groveLand.plots.home.flowers[0], 7);
+  assert.equal(groveLand.plots.home.flowers[12], 8);
+  assert.equal(groveLand.plots.home.flowers[24], 7);
   assert.deepEqual(errors, []);
 });

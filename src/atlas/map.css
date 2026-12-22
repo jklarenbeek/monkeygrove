@@ -56,6 +56,17 @@
 .at-seeds { display:grid; gap:10px; }
 .at-seeds button { flex-direction:row; flex-wrap:wrap; justify-content:space-between; padding-inline:10px; gap:6px; }
 .at-sprouts { font-size:1.45em; }
+.at-flower-grid { display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:4px; background:#9acb59; padding:5px; border:2px solid #fff4c2; border-radius:14px; }
+.flower-garden .at-paper header h2 { padding:0; min-width:0; text-wrap:balance; }
+.at-card .at-flower-grid button { min-width:0; min-height:44px; aspect-ratio:1; padding:1px; overflow:hidden; border-color:#e8c180; border-radius:10px; background:#936038; color:white; box-shadow:0 2px #64422b; font-size:clamp(22px,6vw,32px); }
+.at-card .at-flower-grid button:focus-visible { outline:3px solid #ffdc65; outline-offset:1px; }
+.at-flower-grid button svg { display:block; width:100%; height:100%; }
+.at-flower-seeds { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.at-flower-seeds button { min-width:0; padding:6px 2px; min-height:56px; }
+.at-flower-seeds button b { font-size:1.4em; }
+.at-flower-seeds button:disabled { opacity:.62; }
+@media (max-width:480px) { .at-flower-seeds { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.large-text .at-flower-seeds { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .at-answers,.at-pad { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:1.2em; }
 .at-digits { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .at-digits button { min-height:61px; font-size:1.4em; }

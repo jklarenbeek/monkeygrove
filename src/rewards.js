@@ -99,6 +99,7 @@ export class RewardService {
       flyEmojiToHud(g.world, pos, '🍓', document.getElementById('egg-fill').parentElement, n, () => audio.sfx('egg'));
       addEggPoints(g.profile, n * BALANCE.eggPerBerry);
       g.profile.stats.berries += n;
+      g.atlas?.fruitSeed?.(g.profile);
     }
     g.refreshHudCounts();
   }

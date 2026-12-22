@@ -1,6 +1,7 @@
 import { at } from './origin.js';
 import { bridgeOf, hatch, placeOf, sea, span } from './dial.js';
 import { settle } from '../villages/atlas.js';
+import { plants, readSeeds, gardenSize, gardenCell, readFlowers } from './garden.js';
 
 // A flag follows the island the explorer entered, even when a review question
 // is borrowed from another world. Plots and the wallet belong to one profile.
@@ -30,20 +31,56 @@ export const looks = [
 ];
 const safe = (n, max = 1e8) => Number.isSafeInteger(n) && n >= 0 && n <= max ? n : 0;
 const selection = (i, owned) => owned & (1 << safe(i, 3)) && i === safe(i, 3) ? i : null;
+const cropSeeds = [0, 7, 2];
 
 export function readGrove(raw) {
   const plots = {};
+  let seedTypes = readSeeds(raw?.seedTypes);
+  for (const id of keys) {
+    const p = raw?.plots?.[id], crop = safe(p?.crop, crops.length);
+    if (p?.watered === true && crop) seedTypes |= 1 << cropSeeds[crop - 1];
+  }
   for (const id of keys) {
     const p = raw?.plots?.[id];
     const flags = safe(p?.flags), owned = safe(p?.owned, 7);
     const crop = safe(p?.crop, crops.length) || 0;
     plots[id] = { flags, owned, house: selection(p?.house, owned),
       crop, watered: !!crop && p?.watered === true, harvests: safe(p?.harvests) };
+    if (id === 'home') Object.assign(plots[id], { gardenSize: gardenSize(seedTypes), flowers: readFlowers(p?.flowers, seedTypes) });
   }
   const dyes = safe(raw?.dyes, 15) | 1;
-  return { plots, dyes, scarf: selection(raw?.scarf, dyes), paint: selection(raw?.paint, dyes),
+  return { plots, seedTypes, dyes, scarf: selection(raw?.scarf, dyes), paint: selection(raw?.paint, dyes),
     shared: safe(raw?.shared), costs: safe(raw?.costs), sales: safe(raw?.sales), water: safe(raw?.water),
     streak: safe(raw?.streak), stars: safe(raw?.stars), solo: safe(raw?.solo), help: raw?.help === true };
+}
+
+function unlock(book, i) {
+  if (i < 0 || book.seedTypes & (1 << i)) return false;
+  book.seedTypes |= 1 << i;
+  book.plots.home.gardenSize = gardenSize(book.seedTypes);
+  return true;
+}
+
+export function fruitSeed(profile) {
+  const book = readGrove(profile.groveLand), i = plants.findIndex(plant => plant.id === 'strawberry');
+  if (!unlock(book, i)) return null;
+  profile.groveLand = book;
+  return i;
+}
+
+// Each accepted round pays immediately. A whole game gives a watering can and
+// the next unowned seed variety, with a fixed, visible progression.
+export function gardenPrize(p, bananas, completed = true) {
+  p.bananas += bananas;
+  const reward = { bananas, seed: null, water: completed ? 1 : 0 };
+  if (!completed) return reward;
+  const book = p.groveLand = readGrove(p.groveLand);
+  const i = plants.findIndex((_, n) => !(book.seedTypes & (1 << n)));
+  if (unlock(book, i)) {
+    reward.seed = i;
+  }
+  book.water++;
+  return reward;
 }
 export function flag(profile, id, solo) {
   if (!id || id === 'home' || !keys.includes(id)) return;
@@ -68,7 +105,10 @@ export function transact(p, id, action, i, answer) {
   const b = readGrove(p.groveLand), plot = b.plots[id];
   if (id !== 'home' && !plot.flags) return false;
   let amount = 0;
-  if (action === 'plant' && !plot.crop && crops[i]) {
+  if (action === 'flower' && id === 'home' && gardenCell(i, plot.gardenSize)) {
+    if (!Number.isInteger(answer) || answer < 0 || answer > plants.length || (answer && !(b.seedTypes & (1 << (answer - 1))))) return false;
+    plot.flowers[i] = answer;
+  } else if (action === 'plant' && !plot.crop && crops[i]) {
     amount = -crops[i].cost;
     b.costs -= amount;
     plot.crop = i + 1;
@@ -76,6 +116,7 @@ export function transact(p, id, action, i, answer) {
     if (i === 1 && b.water) b.water--;
     else if (i !== 0 || answer !== crops[plot.crop - 1].count * 2) return false;
     plot.watered = true;
+    unlock(b, cropSeeds[plot.crop - 1]);
   } else if (action === 'sell' && i <= 1) {
     const due = bill(plot, i);
     if (!due || due.profit !== answer) return false;

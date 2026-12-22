@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { playFromStart, chooseLanguage } from './phone.mjs';
+import { loadCourse } from '../src/language/course.js';
+import { GB } from '../src/language/curricula.js';
+
+const course = await loadCourse(GB);
+await playFromStart('midnight', async ({ page, tap, size, shot, profile, errors }) => {
+  await tap('#group-8');
+  await tap('#age-12');
+  await tap('#btn-atlas');
+  await tap('#more');
+  await tap('#title');
+  await chooseLanguage(page, 'en-GB');
+  await tap('#attract-start');
+  await tap('#btn-atlas');
+  await tap('#vz-open');
+  await tap('#vz-chart');
+  await tap('#vz-book0');
+  const solve = async () => {
+    const buttons = page.locator('.vz-options button');
+    const count = await buttons.count();
+    for (let i = 0; i < count && !await page.locator('#vz-next').count(); i++) await tap('#vz-a' + i);
+    await tap('#vz-next');
+  };
+  await solve();
+  await solve();
+  const prompt = await page.locator('.vz').innerText();
+  const word = course.bank.find(q => prompt.includes(q.prompt) && !q.options);
+  assert(word, prompt);
+  await page.locator('.vz input[type=text]').fill(word.answer);
+  await tap('#vz-send');
+  await tap('#vz-next');
+  assert.equal((await profile()).voyage.chapters[0].step, 3);
+  await size(320, 568);
+  const icons = ['☀️', '🌙', '⭐'];
+  const current = async () => icons.indexOf(await page.locator('.vz-path b').innerText());
+  const cue = page.locator('#vz-note-cue');
+  assert.match(await cue.innerText(), /Next symbol: (Sun|Moon|Star).*1\/4/);
+  assert.deepEqual(await page.locator('.vz .at-answers button small').allInnerTexts(), ['Sun', 'Moon', 'Star']);
+  await shot('music-lock');
+  const first = await current();
+  await tap('#vz-note' + ((first + 1) % 3));
+  assert.equal(await current(), first);
+  assert.match(await cue.innerText(), /Try again.*1\/4/);
+  for (let step = 0; step < 4; step++) {
+    const n = await current();
+    assert(n >= 0);
+    assert.match(await cue.innerText(), new RegExp(`${step + 1}/4`));
+    assert(await page.locator('#vz-note' + n).evaluate(el => el.classList.contains('at-mint')));
+    await tap('#vz-note' + n);
+  }
+  await tap('#vz-end1');
+  assert.equal((await profile()).voyage.chapters[0].last, 1);
+  await tap('#vz-finish');
+  await page.reload();
+  await tap('#attract-start');
+  assert.equal((await profile()).voyage.chapters[0].last, 1);
+  assert.deepEqual(errors, []);
+  console.log('English midnight clue, maths, spelling, named music controls, incorrect retry, ending and offline bookmark passed.');
+});

@@ -6,6 +6,8 @@ import { showHud } from '../hud.js';
 import { earlyYears } from './content.js';
 import { goal, turned, keepDesign, readDesign, strings, counts } from './lanterns.js';
 import { finishRound } from '../math/trail.js';
+import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
+import { t } from '../i18n.js';
 import { Festival, solutions } from './festival.js';
 import { festivalCues } from './festival-cues.js';
 import { narrator } from './words.js';
@@ -116,6 +118,8 @@ export class Workshop {
       if (saved && action === 'keep') return this.game.startHub();
       this.notice = saved ? 'removed' : 'failed';
     } else if (action === 'another') {
+      p.reward = null;
+      p.rewardFailed = false;
       if (p.found.size === solutions.length) {
         this.puzzle = this.freshPuzzle();
         this.puzzle.paint = p.paint;
@@ -124,7 +128,8 @@ export class Workshop {
     if (this.puzzle === p && !this.owner && p.lit && p.found.size > found && activeProfile() === this.profile) {
       finishRound(this.profile, { id: 'lanterns', key: p.board.rows, round: p.board.rows,
         level: this.profile.trail?.lanterns?.level ?? 1, helped: p.helped });
-      persistNow();
+      p.reward = saveGardenPrize(this.profile, 2);
+      p.rewardFailed = !p.reward;
     }
     if (p.lit) p.helped = false;
     if (this.puzzle.lit && (!wasLit || action === 'turn')) audio.sfx('correct');
@@ -149,7 +154,8 @@ export class Workshop {
     const kept = readDesign(this.profile.workshop);
     const saved = !this.owner && lit && kept?.rows === rows && kept.paint === p.paint;
     const complete = p.found.size === solutions.length;
-    const cue = this.cue(saved, complete);
+    const receipt = lit && (p.rewardFailed ? t('garden.reward_error') : prizeText(p.reward, true, true));
+    const cue = [this.cue(saved, complete), receipt].filter(Boolean).join(' · ');
     const score = this.text('score', { n: p.found.size });
     const delta = total === goal ? lit ? '' : this.text('different', { n: target.rows })
       : this.text(total < goal ? 'less' : 'extra', { n: Math.abs(goal - total) });
@@ -181,7 +187,7 @@ export class Workshop {
     r.querySelector('.suggested')?.classList.remove('suggested');
     if (this.notice === p.hint() && this.notice) this.el(this.notice).classList.add('suggested');
     r.querySelector('[role=status]').textContent = [
-      cue, this.text('count', { r: rows, n: each, total }), delta, this.text('paint' + p.paint), score,
+      cue, prizeText(p.reward), this.text('count', { r: rows, n: each, total }), delta, this.text('paint' + p.paint), score,
     ].filter(Boolean).join('. ');
     this.world.sync(p, turning);
     this.resize();

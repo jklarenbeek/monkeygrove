@@ -38,6 +38,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
       const { Rng } = await import('./src/rng.js');
       const { wishes } = await import('./src/houses/club/puzzles.js');
       const { rhythms } = await import('./src/houses/club/rhythms.js');
+      const { prizeText } = await import('./src/atlas/seedprize.js');
       const texts = await import('./src/houses/club/wishes.js');
       const { scene } = window.__game, { club } = scene, tap = id => document.querySelector(id).click();
       const bad = [], none = () => {};
@@ -92,7 +93,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
           }
           for (const wish of wishes) game(1, () => ({ wish, guest: texts.guests[1], words: texts.wishes[wish.id], level: wish.levels.at(-1) }), 'wish', wish.id);
           for (const [k, r] of rhythms.entries()) game(3, () => ({ answer: r.id, options: [0, 1, 2, 3].map(n => rhythms[(k + n) % 12].id) }), 'rhythm', r.id);
-          scene.gift = true;
+          Object.assign(scene, { gift: true, earnings: 7, seedReward: prizeText({ seed: 1, water: 1 }, false) });
           scene.celebrate(0);
           view('keep');
           club.studio();

@@ -3,7 +3,10 @@ import { mountPlace } from '../scenes/mount.js';
 import { houses } from '../atlas/strand.js';
 import { say } from '../atlas/paper.js';
 import { schoolStage } from '../curriculum/placement.js';
-import { persistNow, addBananas, addEggPoints } from '../state.js';
+import { activeProfile, persistNow, addEggPoints } from '../state.js';
+import { gardenPrize } from '../atlas/grove.js';
+import { prizeText } from '../atlas/seedprize.js';
+import { t } from '../i18n.js';
 import { closeScreen } from '../screens/core.js';
 import { audio } from '../audio.js';
 import { Rng } from '../rng.js';
@@ -143,6 +146,9 @@ export class Houses {
   play(i) {
     const { id } = this.house,
       g = this.game;
+    this.earnings = 0;
+    this.seedReward = null;
+    this.gift = false;
     let last;
     this.repaint = play(this.house, {
       rounds: rounds[id],
@@ -163,7 +169,7 @@ export class Houses {
       onWin: done => {
         audio.sfx('correct');
         g.place.cheer?.();
-        if (done) this.reward(i);
+        return this.reward(i, done);
       },
       onDone: () => g.afterResult(() => this.celebrate(i)),
       onBack: () => (this.club ? this.open() : this.close()),
@@ -171,26 +177,41 @@ export class Houses {
     });
   }
 
-  // Paid at the last right answer, in the same step as the count, so a reload cannot pay twice.
-  reward(i) {
-    const n = played(this.profile, this.index);
-    if (this.club) {
-      const { games } = readClub(this.profile);
-      games[i]++;
-      keep(this.profile, { games });
+  // Every solved round pays, even if the child stops before the last one.
+  // Keep the old completion bonus, and add a real garden seed and water.
+  reward(i, done) {
+    const p = this.profile;
+    if (p !== activeProfile() || this.game.scene !== this) return '';
+    const before = { bananas: p.bananas, groveLand: p.groveLand, beach: p.beach, egg: { ...p.egg } };
+    const reward = gardenPrize(p, 1 + (done ? prize : 0), done);
+    let n;
+    if (done) {
+      n = played(p, this.index);
+      if (this.club) {
+        const { games } = readClub(p);
+        games[i]++;
+        keep(p, { games });
+      }
+      addEggPoints(p, 1);
     }
-    addBananas(this.profile, prize);
-    addEggPoints(this.profile, 1);
-    persistNow();
+    if (!persistNow()) {
+      Object.assign(p, before);
+      return t('garden.reward_error');
+    }
+    this.earnings += reward.bananas;
+    if (done) this.seedReward = prizeText(reward, false);
     this.game.refreshHudCounts();
-    this.gift = gifts.includes(n);
+    this.gift = done && gifts.includes(n);
     if (this.gift) this.game.place.present(n);
+    return prizeText(reward, true, true);
   }
 
   celebrate(i) {
     if (this.game.scene !== this) return;
     audio.sfx('sparkle');
-    this.repaint = party(this.house, { bananas: prize, gift: this.gift, onAgain: () => this.play(i), onBack: () => (this.club ? this.open() : this.close()), ...this.club?.finish(i) });
+    this.repaint = party(this.house, { bananas: this.earnings, seed: this.seedReward, gift: this.gift,
+      onGarden: () => { this.game.gardenAfterHub = this.profile; this.leave(); },
+      onAgain: () => this.play(i), onBack: () => (this.club ? this.open() : this.close()), ...this.club?.finish(i) });
   }
 
   // The room makes way for the panel, at the bottom of a phone and on the right of a wide screen.

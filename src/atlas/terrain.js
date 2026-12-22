@@ -5,6 +5,7 @@ import { makeTextSprite } from '../entities.js';
 import { t } from '../i18n.js';
 import { at } from './origin.js';
 import { readGrove, crops, looks, routes } from './grove.js';
+import { gardenArt } from './garden.js';
 
 const dye = n => '#' + n.toString(16).padStart(6, '0');
 
@@ -127,7 +128,7 @@ function borders(place, art) {
     }
   }
   hedge(home.x - 1, home.z - .44, 4, 0xf36c89);
-  hedge(home.x + .55, home.z + .44, 4, 0xffb028);
+  hedge(home.x + .85, home.z - .65, 5, 0xffb028);
   for (const r of routes) {
     hedge(r.x + .6, r.z - 1.5 * r.dir, 5, r.colour);
     // Behind the Sharing Stump a path stays free for the bridge of the thirteenth hour.
@@ -197,6 +198,26 @@ export function furnish(place, profile) {
   }
   borders(place, art);
   homestead(home.x, home.z, 'home', 0xff6945);
+  const gx = home.x + 1, gz = home.z;
+  const available = (x, z) => place.cellAt(x, z)?.walk && !cells.has(`${x},${z}`);
+  if (available(gx, gz)) {
+    const neighbours = [[gx + 1, gz], [gx, gz + 1], [gx + 1, gz + 1]];
+    const large = neighbours.every(([x, z]) => available(x, z));
+    const plot = site(gx, gz, 'plot', 'home', true);
+    if (large) {
+      plot.position.lerp(place.worldPos(gx + 1, gz + 1), .5);
+      for (const [x, z] of neighbours) {
+        place.cellAt(x, z).walk = false;
+        cells.set(`${x},${z}`, { x, z, kind: 'plot', id: 'home' });
+      }
+    }
+    const { box, finish } = art.batch(plot);
+    const scale = (large ? book.plots.home.gardenSize * .4 : 1) / 60;
+    gardenArt(book.plots.home, (x, z, y, w, d, h, c) => {
+      box(Number('0x' + c.slice(1)), (x + w / 2 - 30) * scale, (y + h / 2) * scale, (z + d / 2 - 30) * scale, w * scale, h * scale, d * scale);
+    });
+    finish();
+  }
   place.dockLabels = [];
   for (const route of routes) {
     const { id, x, z, dir, colour, quay } = route;
