@@ -330,6 +330,7 @@ export class ChamberFlow {
     const g = this.game;
     g.problem = problem;
     g.usedHint = false;
+    g.corrected = false;
     g.lastHint = null;
     g.hintArm = null; // the A/B assignment for an anchored fact's hints (docs/06 §5)
     g.problemStart = performance.now();
@@ -389,7 +390,7 @@ export class ChamberFlow {
     const g = this.game;
     const ms = performance.now() - g.problemStart;
     const res = recordResult(g.profile.math, g.problem, {
-      correct, usedHint: g.usedHint, ms, submitted: info,
+      correct, usedHint: g.usedHint, corrected: g.corrected, ms, submitted: info,
       hintId: g.usedHint ? g.lastHint : null,
       counts: g.verb?.shares?.counts,
     }, { now: Date.now() });
@@ -506,7 +507,8 @@ export class ChamberFlow {
     const g = this.game;
     // Every retry follows feedback, even if the child never pressed Help.
     g.usedHint = true;
-    g.lastHint = 'correction';
+    g.corrected = true;
+    g.lastHint ??= 'correction';
     g.combo = 0;
     if (g.duel) g.duel.scoreWrong();
     hud.setCombo(0);

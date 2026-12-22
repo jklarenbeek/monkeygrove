@@ -50,8 +50,9 @@ export function recordResult(math, problem, res, { now = 0, kFactor = null } = {
   const wasMastered = isMastered(s);
   const expected = expectedFor(s.r, problem.difficulty);
   const K = kFactor ?? (s.n < 20 ? 32 : 16);
-  const solo = !!res.correct && !res.usedHint && !res.practiceOnly;
-  const score = res.correct ? (res.usedHint ? 0.7 : 1) : 0;
+  const supported = res.usedHint || res.corrected;
+  const solo = !!res.correct && !supported && !res.practiceOnly;
+  const score = res.correct ? (supported ? 0.7 : 1) : 0;
   const delta = K * (score - expected);
   s.r += delta;
   s.n += 1;
@@ -72,9 +73,9 @@ export function recordResult(math, problem, res, { now = 0, kFactor = null } = {
     value: typeof problem.answer === 'number' ? problem.answer : null,
     ok: !!res.correct,
     ms: res.ms ?? 0,
-    hint: !!res.usedHint || !!res.practiceOnly,
+    hint: !!supported || !!res.practiceOnly,
     solo,
-    ...(res.practiceOnly ? { support: 'activity' } : res.usedHint ? { support: res.hintId === 'correction' ? 'correction' : 'hint' } : {}),
+    ...(res.practiceOnly ? { support: 'activity' } : supported ? { support: res.corrected || res.hintId === 'correction' ? 'correction' : 'hint' } : {}),
     ...(problem.equation ? { exercise: exerciseKey(problem.equation) } : {}),
     // Preserve legacy tag/value as explanation and expected answer. Only
     // explicit submissions carry observations. Never infer one from old logs.

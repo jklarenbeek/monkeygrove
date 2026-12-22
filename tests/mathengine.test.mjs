@@ -944,6 +944,11 @@ test('supported practice and legacy rating do not claim independent mastery', ()
   assert(report.gems.lit.includes('2x5'));
   assert.equal(report.worlds.garden.skills[0].independent, 0);
   assert.equal(report.worlds.garden.skills[0].independentMastered, false);
+  recordResult(m, p, { correct: true, usedHint: true, corrected: true, hintId: 'share_ready', submitted: { tag: 'correct' } });
+  const row = m.log.at(-1);
+  assert.equal(row.solo, false);
+  assert.equal(row.support, 'correction');
+  assert.equal(row.observation.hintId, 'share_ready');
   for (let i = 0; i < 10; i++) recordResult(m, p, { correct: true }, { now: Date.now() });
   assert.equal(masteryReport(m).worlds.garden.skills[0].independentMastered, true);
 });

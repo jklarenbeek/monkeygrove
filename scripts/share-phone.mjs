@@ -133,6 +133,8 @@ await playFromStart('share', async phone => {
   const row = after.math.log.at(-1);
   assert.equal(row.skill, 'div_remainder');
   assert(row.ok && row.hint);
+  assert.equal(row.solo, false);
+  assert.equal(row.support, 'correction');
   assert.equal(row.observation.hintId, 'share_ready');
   assert.deepEqual(row.observation.pattern, Array(groups).fill(each));
   await page.locator('#banner:not(.solved)').waitFor();
