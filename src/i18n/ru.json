@@ -2678,7 +2678,7 @@
     "start on tile {0} and keep jumping {1} tiles on.": "начни с плитки {0} и каждый раз прибавляй {1}.",
     "play on every tile where the drum is silent.": "играй на каждой плитке, где барабан молчит.",
     "slide the rhythm of the drum {0} to the right. What drops off comes back at the front.": "сдвинь ритм барабана вправо на {0}. Что выпадет в конце, вернётся в начало.",
-    "play the rhythm of the drum backwards.": "сыграй ритм барабана задом наперёд.",
+    "mirror the lit drum tiles. Tile 1 goes to 8, 2 to 7, and so on.": "отрази светящиеся клетки барабана как в зеркале. Клетка 1 становится клеткой 8, 2 — клеткой 7 и так далее.",
     "fill the bar with notes of {0} tiles. Switch on where each note begins.": "заполни такт нотами длиной {0} плиток. Включи плитки, где начинается каждая нота.",
     "Your turn": "Теперь ты",
     "Example": "Пример",

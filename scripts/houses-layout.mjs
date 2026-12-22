@@ -91,6 +91,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
               game(i, () => club.deal(round), 'club', i, level, round);
             }
           }
+          for (const [kind, numbers, goal] of [['back', [], 146], ['slide', [1], 146], ['rest', [], 182]]) game(0, () => ({ row: 1, kind, numbers, goal, four: false }), 'drum-reference', kind);
           for (const wish of wishes) game(1, () => ({ wish, guest: texts.guests[1], words: texts.wishes[wish.id], level: wish.levels.at(-1) }), 'wish', wish.id);
           for (const [k, r] of rhythms.entries()) game(3, () => ({ answer: r.id, options: [0, 1, 2, 3].map(n => rhythms[(k + n) % 12].id) }), 'rhythm', r.id);
           Object.assign(scene, { gift: true, earnings: 7, seedReward: prizeText({ seed: 1, water: 1 }, false) });

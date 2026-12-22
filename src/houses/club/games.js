@@ -26,6 +26,16 @@ export function pads({ mask, row, four, count, look = -1 }) {
     return ['button', { class: 'cl-pad' + (x % 2 ? ' off' : '') + (on ? ' on' : '') + (look === x ? ' look' : ''), 'data-step': x, 'aria-pressed': String(on), on: { click: { action: 'go', with: x } } }, name];
   })];
 }
+
+function drumGuide(mask) {
+  const name = say(...band[0].name);
+  return ['div', { class: 'cl-reference row0', role: 'img', 'aria-label': `${name} · ${steps(mask).map(x => x + 1).join(', ')}` },
+    ['b', { 'aria-hidden': 'true' }, band[0].icon + ' ' + name],
+    ['div', { class: 'cl-ref-tiles', 'aria-hidden': 'true' }, Array.from({ length: 8 }, (_, x) => {
+      const on = has([mask], 0, x);
+      return ['span', { class: 'cl-ref-tile' + (on ? ' on' : ''), 'data-step': x }, x + 1, ['i', {}]];
+    })]];
+}
 export const sheet = (set, look, withPace, bpm, act = 'go') => [
   ['div', { class: 'cl-desk' }, groups.map((g, i) => {
     const name = say(...sliders[i].name);
@@ -46,7 +56,7 @@ export const games = {
   // Floor Band: the crab asks for one row, and everything you laid before keeps playing.
   beat({ row, kind, numbers: [a, b, c, d], numbers, goal, four }, { win, tell, act, club }) {
     const who = say(...band[row].name),
-      secret = kind === 'ear';
+      secret = kind === 'ear', reference = ['rest', 'slide', 'back'].includes(kind);
     let look = -1,
       example = false;
     const listen = on => {
@@ -67,12 +77,13 @@ export const games = {
         jump: () => say(`begin op tegel ${a} en spring steeds ${b} tegels verder.`, 'start on tile {0} and keep jumping {1} tiles on.', a, b),
         rest: () => say('speel op elke tegel waar de trommel stil is.', 'play on every tile where the drum is silent.'),
         slide: () => say(`schuif het ritme van de trommel ${a} naar rechts. Wat eraf valt, komt vooraan terug.`, 'slide the rhythm of the drum {0} to the right. What drops off comes back at the front.', a),
-        back: () => say('speel het ritme van de trommel achterstevoren.', 'play the rhythm of the drum backwards.'),
+        back: () => say('spiegel de verlichte trommeltegels. Tegel 1 wordt 8, 2 wordt 7, enzovoort.', 'mirror the lit drum tiles. Tile 1 goes to 8, 2 to 7, and so on.'),
         fill: () => say(`vul de maat met noten van ${numbers.join(' + ')} tegels. Zet aan waar elke noot begint.`, 'fill the bar with notes of {0} tiles. Switch on where each note begins.', numbers.join(' + ')),
       })[kind](),
       body: () => [
         ['div', { class: 'hs-row cl-band', 'aria-hidden': 'true' }, band.map((p, i) => ['span', { class: 'cl-chip row' + i + (i === row ? ' on' : '') + (i < row ? ' done' : '') }, p.icon])],
-        pads({ mask: club.own[row], row, four, count: numbers.length && !['one', 'two'].includes(kind), look }),
+        reference ? drumGuide(club.own[0]) : '',
+        pads({ mask: club.own[row], row, four, count: reference || numbers.length && !['one', 'two'].includes(kind), look }),
         secret ? again('example', example ? say('Nu jij', 'Your turn') : say('Voorbeeld', 'Example')) : '',
       ],
       go(x) {

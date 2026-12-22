@@ -2678,7 +2678,7 @@
     "start on tile {0} and keep jumping {1} tiles on.": "beginne auf Feld {0} und springe immer {1} Felder weiter.",
     "play on every tile where the drum is silent.": "spiele auf jedem Feld, auf dem die Trommel schweigt.",
     "slide the rhythm of the drum {0} to the right. What drops off comes back at the front.": "schiebe den Rhythmus der Trommel um {0} nach rechts. Was herausfällt, kommt vorne wieder herein.",
-    "play the rhythm of the drum backwards.": "spiele den Rhythmus der Trommel rückwärts.",
+    "mirror the lit drum tiles. Tile 1 goes to 8, 2 to 7, and so on.": "spiegle die leuchtenden Trommelfelder. Feld 1 wird 8, 2 wird 7 und so weiter.",
     "fill the bar with notes of {0} tiles. Switch on where each note begins.": "fülle den Takt mit Noten von {0} Feldern. Schalte ein, wo jede Note beginnt.",
     "Your turn": "Jetzt du",
     "Example": "Beispiel",

@@ -2678,7 +2678,7 @@
     "start on tile {0} and keep jumping {1} tiles on.": "empieza en la baldosa {0} y salta siempre {1} más allá.",
     "play on every tile where the drum is silent.": "toca en cada baldosa donde el tambor calla.",
     "slide the rhythm of the drum {0} to the right. What drops off comes back at the front.": "desplaza el ritmo del tambor {0} a la derecha. Lo que se sale vuelve a entrar por delante.",
-    "play the rhythm of the drum backwards.": "toca el ritmo del tambor al revés.",
+    "mirror the lit drum tiles. Tile 1 goes to 8, 2 to 7, and so on.": "refleja las casillas iluminadas del tambor. La casilla 1 pasa a la 8, la 2 a la 7 y así sucesivamente.",
     "fill the bar with notes of {0} tiles. Switch on where each note begins.": "llena el compás con notas de {0} baldosas. Enciende donde empieza cada nota.",
     "Your turn": "Te toca",
     "Example": "Ejemplo",

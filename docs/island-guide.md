@@ -434,6 +434,11 @@ it in time with the band, and whoever stands on a lit tile plays.
 | 🥁 Which rhythm? | Listen to the band without the tune and choose between ska, reggae, mambo, bossa nova and eight more. |
 | 👂 Guess the song | Hear which house a song belongs to. |
 
+When a Floor Band challenge asks you to mirror a drum pattern, look at the
+eight numbered drum tiles. Switch on the opposite numbers for the cowbell
+or other instrument, so drum tile 1 becomes tile 8, tile 2 becomes tile 7,
+and so on. Tapping the tiles switches them on and off.
+
 In the **Studio** you lay any beat you like over twelve songs and mix it. 👣 lets you
 walk across the floor and stamp the tiles on and off. Keep your beat, and the band
 plays it on the beach in front of the club. The **Rhythm book** tells where each

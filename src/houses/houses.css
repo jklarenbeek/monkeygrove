@@ -100,6 +100,12 @@
 .cl-chip { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 21px; background: #dfe9ee; opacity: .55; }
 .cl-chip.done { background: var(--tint); opacity: 1; }
 .cl-chip.on { background: var(--tint); opacity: 1; outline: 3px solid #133e53; }
+.cl-reference { display: grid; gap: 4px; font-size: calc(13px * var(--text-scale)); }
+.cl-ref-tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+.cl-ref-tile { display: grid; justify-items: center; gap: 3px; line-height: 1; padding: 4px 0; border-radius: 7px; background: #dfe9ee; }
+.cl-ref-tile.on { color: #10243b; background: var(--tint); font-weight: 900; }
+.cl-ref-tile i { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
+.cl-ref-tile.on i { background: currentColor; }
 .cl-pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .hs-panel .cl-pad { min-height: 48px; border: 3px solid #fff; border-radius: 13px; background: #35437c; color: #fff; font-size: calc(18px * var(--text-scale)); box-shadow: 0 3px #12456155; }
 .hs-panel .cl-pad.off { background: #4b5a96; font-size: calc(16px * var(--text-scale)); }
