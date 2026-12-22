@@ -35,6 +35,7 @@ export const en = {
   'trail.buds': 'Flower patterns',
   'trail.pool': 'Measuring litres',
   'trail.market': 'Exact change',
+  'trail.counter': 'Running the supermarket',
   'trail.groceries': 'Shopping and change',
   'trail.mittens': 'Number pairs',
   'chatter.dawn': 'The birds are up. Can you hear the tiniest one?',

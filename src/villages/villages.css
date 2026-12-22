@@ -372,6 +372,13 @@
 .village-screen[data-mode=map] .v-actions { gap:6px; }
 .village-screen[data-mode=map] .v-actions button { padding:5px 2px; overflow-wrap:anywhere; }
 .village-screen[data-mode=shops] .v-choice { overflow-wrap:anywhere; }
+.village-screen[data-mode=shops] .v-actions { flex-wrap:wrap; }
+.village-screen [data-do=counter]:last-child { flex-basis:100%; background:#ffdf65; }
+.village-screen:is([data-mode=counter],[data-mode=receipt]) .v-actions button {
+  font-size:calc(15px * var(--text-scale)); line-height:1.16; min-height:50px;
+}
+.village-screen [data-do=source0] { background:#ffdf95; }
+.village-screen [data-do=source1] { background:#b9f1d3; }
 .village-screen[data-mode=basket] .v-actions { flex-direction:column; gap:12px; }
 .village-screen[data-mode=basket] .v-tweaks button { flex:1; }
 .village-screen[data-mode=basket] [data-do=check] { background:#ffdf65; }

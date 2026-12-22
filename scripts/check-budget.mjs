@@ -235,7 +235,7 @@ if (!precache) {
     checks.push(file && seen.has('assets/' + file) && !indexHtml.includes(file)
       ? pass(lang + ' Star Sea data available offline') : fail('Missing or eager Star Sea pack ' + lang));
   }
-  for (const name of ['glsl', 'messages', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
+  for (const name of ['glsl', 'messages', 'narration', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
     const file = assets.find(f => f.startsWith(name + '-') && f.endsWith('.bin'));
     checks.push(file && seen.has('assets/' + file)
       ? pass(name + ' interface available offline') : fail('Missing interface ' + name));

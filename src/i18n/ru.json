@@ -1,4 +1,5 @@
 {
+  "trail.counter": "Управление супермаркетом",
   "garden.goal": "Выбрать цель",
   "garden.design": "Мой цветущий сад",
   "garden.collection": "Коллекция семян",
@@ -914,6 +915,17 @@
   "parents.memory_probe_pre": "Раньше — {n} %",
   "parents.memory_probe_post": "Сейчас — {n} %",
   "activities": {
+    "Run the supermarket": "Управляй супермаркетом",
+    "Help Rin! Pick what to sell today. Each buyer wants one. Give extras to the village.": "Помоги Рин! Что продашь? Каждый купит одну штуку. Остаток подари деревне.",
+    "Buyers: {n} × {price}": "Покупатели: {n} × {price}",
+    "Loss": "Убыток",
+    "Buy {n} instead → {cash} in the till": "Купи {n} → в кассе {cash}",
+    "Compare stock and buyers. Pick the smaller number or the one they share.": "Сравни запас и число покупателей. Выбери меньшее число или то, что совпало.",
+    "{shop} · {item}. How many will you buy?": "{shop} · {item}. Сколько купишь?",
+    "Sold {sold} · Gave away {gift}": "Продано {sold} · Подарено {gift}",
+    "How many can you sell?": "Сколько сможешь продать?",
+    "How much do buyers pay in all?": "Сколько заплатят все покупатели?",
+    "How much is in the till now?": "Сколько теперь в кассе?",
     "The boat costs €{0} to hire plus €{1} per passenger. The total is €{2}. How many passengers?": "Аренда лодки стоит {0} € и ещё {1} € за пассажира. Всего заплатили {2} €. Сколько пассажиров в лодке?",
     "Subtract the fixed fee first. Divide by the price per person.": "Сначала вычти стоимость аренды. Раздели на цену за одного человека.",
     "The mountain cools. What is the signed change in degrees?": "В горах холодает. На сколько градусов изменилась температура? Укажи знак.",

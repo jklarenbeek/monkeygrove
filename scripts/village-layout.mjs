@@ -17,9 +17,8 @@ export async function inspectVillages(page, size, shot) {
       const v = window.__game.scene;
       const errors = [];
       let count = 0;
-      const { shoppingRound } = await import('./src/villages/groceries.js');
       const { dailyRound, invitation } = await import('./src/villages/daily.js');
-      const { checkBounds, checkMoon, checkDaily, showPrize, checkTownGame } = await import('./scripts/village-bounds.mjs');
+      const { checkBounds, checkShops, checkMoon, checkDaily, showPrize, checkTownGame } = await import('./scripts/village-bounds.mjs');
       const check = (label) => {
         count++;
         checkBounds(v, label, errors);
@@ -35,19 +34,7 @@ export async function inspectVillages(page, size, shot) {
         v.post = readPost(null, 2);
         v.show('map');
         check('map');
-        v.show('shops');
-        check('shops');
-        for (const level of [0, 1, 2]) {
-          v.basket = shoppingRound({}, level).value;
-          for (const mode of ['basket', 'till', 'receipt']) {
-            if (mode === 'receipt') showPrize(v, mode);
-            else v.show(mode);
-            check(mode + level);
-            v.help = true;
-            v.refresh();
-            check(mode + level + ' help');
-          }
-        }
+        checkShops(v, check);
         v.show('map');
         checkDaily(v, dailyRound, invitation, check);
         checkMoon(v, mission, signals, check);

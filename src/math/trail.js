@@ -4,7 +4,7 @@ import { hashString } from '../rng.js';
 
 export const routes = ['sharing', 'lanterns', 'flight',
   'millgame', 'millletter', 'millriddle', 'bloomgame', 'bloomletter', 'bloomriddle',
-  'capegame', 'capeletter', 'caperiddle', 'tide', 'beam', 'pilot', 'buds', 'pool', 'market', 'mittens', 'groceries'];
+  'capegame', 'capeletter', 'caperiddle', 'tide', 'beam', 'pilot', 'buds', 'pool', 'market', 'mittens', 'groceries', 'counter'];
 const max = 99999;
 const valid = (n, limit) => Number.isInteger(n) && n >= 0 && n <= limit;
 

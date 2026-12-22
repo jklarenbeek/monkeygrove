@@ -34,6 +34,7 @@ export const nl = {
   'trail.buds': 'Bloempatronen',
   'trail.pool': 'Liters meten',
   'trail.market': 'Gepast betalen',
+  'trail.counter': 'De supermarkt runnen',
   'trail.groceries': 'Boodschappen en wisselgeld',
   'trail.mittens': 'Getallenparen',
   'chatter.dawn': 'De vogels zingen al. Hoor je die kleine ook?',

@@ -1,4 +1,39 @@
-// These two helpers run inside the Vite test page.
+import { shoppingRound } from '../src/villages/groceries.js';
+import { counterRound } from '../src/villages/counter.js';
+
+// These helpers run inside the Vite test page.
+export function checkShops(v, check) {
+  v.show('shops');
+  check('shops');
+  for (const level of [0, 1, 2]) {
+    const { value, attempt } = counterRound({}, level);
+    v.basket = value;
+    v.attempt = attempt;
+    v.show('counter');
+    check('counter');
+    v.act('help');
+    check('counter help');
+    v.act('source1');
+    check('counter purchase');
+    v.act('stock3');
+    check('counter till ' + level);
+    v.missed = true;
+    v.refresh();
+    check('counter retry ' + level);
+    showPrize(v, 'receipt');
+    check('counter receipt');
+    v.basket = shoppingRound({}, level).value;
+    for (const mode of ['basket', 'till', 'receipt']) {
+      if (mode === 'receipt') showPrize(v, mode);
+      else v.show(mode);
+      check(mode + level);
+      v.help = true;
+      v.refresh();
+      check(mode + level + ' help');
+    }
+  }
+}
+
 export function checkBounds(v, label, errors) {
   const el = v.root;
   const buttons = [...el.querySelectorAll('button')];

@@ -13,6 +13,13 @@ function product(b, id, x, y, z) {
     b.box(0x44b4e9, x, y + .41, z, .58, .38, .56);
     b.box(0x298bd1, x, y + .97, z, .57, .17, .35);
     b.box(0xe4fdff, x, y + 1.12, z, .56, .14, .1);
+  } else if (id === 3) {
+    b.box(0xd88433, x, y + .09, z, 1.15, .18, 1);
+    b.box(0xffda73, x, y + .2, z, 1.03, .08, .89);
+    for (const [dx, dz] of [[-.31, -.18], [.26, -.21], [.07, .23]]) {
+      b.box(0xe7442a, x + dx, y + .27, z + dz, .25, .08, .22);
+      b.box(0x399345, x + dx + .12, y + .32, z + dz, .17, .05, .09);
+    }
   } else {
     b.box(0xcb6327, x, y + .22, z, .92, .39, .53);
     b.box(0xffaf3d, x, y + .43, z, .79, .2, .5);
@@ -78,11 +85,13 @@ export function shopInterior(art, scene, v) {
   for (let i = -4; i <= 4; i++) b.box(0x37b49c, i * .92, .61, 1.97, .68, .69, .09);
   b.finish();
   const rin = animal(root, 'redpanda', 2.52, -3.11, .43, .23);
-  const stacks = [0, 1, 2].map((id) => {
+  const stacks = v.basket.count.map((_, id) => {
+    if (v.basket.offers && id < 2) return [];
     const items = [];
     for (let j = 0; j < 3; j++) {
       const item = art.batch(root);
-      product(item, id, -1.42 + id * 1.94 + j * .62, 1.26, j % 2 ? 1.04 : 1.68);
+      if (v.basket.offers) product(item, id, -.94 + j * 1.83, 1.26, 1.32);
+      else product(item, id, -1.42 + id * 1.94 + j * .62, 1.26, j % 2 ? 1.04 : 1.68);
       items.push(item.finish());
     }
     return items;

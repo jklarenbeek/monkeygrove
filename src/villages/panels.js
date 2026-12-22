@@ -25,7 +25,7 @@ function dailyButton(v) {
 }
 
 function nav(v, title, first = 'back', last = 'home') {
-  const signs = { home: '🏝️', back: '‹', explore: '🗺️', help: v.say('help'), read: '🔊' };
+  const signs = { home: '🏝️', back: '‹', explore: '🗺️', help: v.say('help'), read: '🔊', undoJob: '↶' };
   const navButton = (id) => id === 'help' && v.guide?.active
     ? button(id, v.say('tryAlone')) : button(id, v.say(id), signs[id]);
   const right = last === 'level' ? button('level', v.say('level') + ', ' + v.say(levels[v.post.level]), '●'.repeat(v.post.level + 1))

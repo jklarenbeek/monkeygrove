@@ -11,9 +11,9 @@ export function contentPacks() {
     apply: 'build',
     async load(id) {
       const match = id.match(/\/src\/voyage\/text\/([a-z]+)\.js$/);
-      if (!match) return;
+      if (!match && !id.endsWith('/src/villages/narration.js')) return;
       const { default: data } = await import(pathToFileURL(id).href);
-      return packed(this, 'voyage-' + match[1], data, 'export default');
+      return packed(this, match ? 'voyage-' + match[1] : 'narration', data, 'export default');
     },
     transform(code, id) {
       if (!id.endsWith('/three/build/three.module.js')) return;

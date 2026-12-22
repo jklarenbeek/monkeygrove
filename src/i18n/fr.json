@@ -1,4 +1,5 @@
 {
+  "trail.counter": "Gérer le supermarché",
   "garden.goal": "Choisir ce but",
   "garden.design": "Mon jardin fleuri",
   "garden.collection": "Collection de graines",
@@ -914,6 +915,17 @@
   "parents.memory_probe_pre": "Avant · {n} %",
   "parents.memory_probe_post": "Maintenant · {n} %",
   "activities": {
+    "Run the supermarket": "Gérer le supermarché",
+    "Help Rin! Pick what to sell today. Each buyer wants one. Give extras to the village.": "Aide Rin ! Que vas-tu vendre ? Chaque client en veut un. Donne le reste au village.",
+    "Buyers: {n} × {price}": "Clients : {n} × {price}",
+    "Loss": "Perte",
+    "Buy {n} instead → {cash} in the till": "Achète {n} → {cash} en caisse",
+    "Compare stock and buyers. Pick the smaller number or the one they share.": "Compare le stock et les clients. Prends le plus petit nombre ou le nombre commun.",
+    "{shop} · {item}. How many will you buy?": "{shop} · {item}. Combien vas-tu en acheter ?",
+    "Sold {sold} · Gave away {gift}": "Vendus {sold} · Offerts {gift}",
+    "How many can you sell?": "Combien peux-tu en vendre ?",
+    "How much do buyers pay in all?": "Combien paient les clients en tout ?",
+    "How much is in the till now?": "Combien reste-t-il en caisse ?",
     "The boat costs €{0} to hire plus €{1} per passenger. The total is €{2}. How many passengers?": "La location du bateau coûte {0} € plus {1} € par passager. Le total est de {2} €. Combien de passagers ?",
     "Subtract the fixed fee first. Divide by the price per person.": "Retire le coût fixe et divise par le prix par personne.",
     "The mountain cools. What is the signed change in degrees?": "Il fait plus froid en montagne. Quelle est la variation en degrés, avec son signe ?",

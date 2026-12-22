@@ -1,4 +1,5 @@
 import { localSpeech } from '../locales.js';
+import { t } from '../i18n.js';
 import { render, esc } from '../screens/core.js';
 import { reducedMotion } from '../a11y.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -17,23 +18,17 @@ import { villageRound } from './rounds.js';
 import { LetterGuide } from './guide.js';
 import { mission, signals, ready, journey, adjust } from './moon.js';
 import { islandTime, routine } from '../seasons.js';
-import { grocerLines } from './groceries.js';
+import narration from './narration.js';
 import { shopModes, shopAction } from './shops.js';
-import { dailyLines } from './daily-lines.js';
 import { invitation, dailyRound, awardStar, completeTask, tryPiece } from './daily.js';
-import { moonLines } from './moon-lines.js';
-import { notes } from './guide-notes.js';
-import { reading, sentences, reflection } from './reading.js';
+import { sentences, reflection } from './reading.js';
 import { choose } from './quiz.js';
-import { mail } from './letters.js';
-import { clues } from './riddles.js';
-import { story } from './story.js';
 import { Landscape } from './landscape.js';
 import { panels } from './panels.js';
 import '../grove/ferry.css';
 import './villages.css';
 
-const say = narrator({ ...mail, ...clues, ...story, ...reading, ...notes, ...moonLines, ...dailyLines, ...grocerLines });
+const say = narrator(narration);
 
 export class VillageScene {
   constructor(game, town, shops = false, moon = false) {
@@ -68,7 +63,11 @@ export class VillageScene {
       if (event.repeat) { event.preventDefault(); return; }
       if (event.key === 'Escape') this.act('back');
       if (event.key.toLowerCase() === 'e') this.act('help');
-      if (/^[1-9]$/.test(event.key)) this.root.querySelector(`[data-do="pick${Number(event.key) - 1}"]`)?.click();
+      if (/^[1-9]$/.test(event.key)) {
+        const i = Number(event.key) - 1;
+        if (this.mode === 'counter') this.root.querySelectorAll('.v-actions button')[i]?.click();
+        else this.root.querySelector(`[data-do="pick${i}"]`)?.click();
+      }
     };
     this.view = this.root.querySelector('.v-world');
     this.observer = new ResizeObserver(() => this.resize());
@@ -168,7 +167,8 @@ export class VillageScene {
     root.querySelector('header').innerHTML = top;
     this.view.innerHTML = world || '';
     root.classList.toggle('has-model', !!this.view.querySelector('.v-bars'));
-    const msg = this.temporary && !['play', 'quiz', 'flight', 'signal', 'task', 'basket', 'till'].includes(this.mode) ? this.say('here') : note;
+    const msg = this.temporary && !['play', 'quiz', 'flight', 'signal', 'task', 'basket', 'till'].includes(this.mode)
+      ? this.mode === 'counter' ? t('garden.reward_error') : this.say('here') : note;
     const receipt = this.prize ? `<span class="v-prize">${esc(prizeText(this.prize, true, true))}</span>` : '';
     const tip = this.guide?.active
       ? `<button type="button" class="v-note v-guide" data-do="another" aria-label="${esc(msg)}. ${esc(this.say('anotherTip'))}">

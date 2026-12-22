@@ -3,8 +3,42 @@ import assert from 'node:assert/strict';
 import { Rng } from '../src/rng.js';
 import { finishRound, readTrail, setLevel } from '../src/math/trail.js';
 import { adjustment, pack, shoppingRound } from '../src/villages/groceries.js';
+import { counterRound, counterSale, floatCents } from '../src/villages/counter.js';
+import { RECIPES } from '../src/business/data.js';
 import { createShopState, applyPrepAction, completeOrder, refillCost,
   ensureOrderMakeable, nextBusinessOrder, refillOrder, restockIngredient } from '../src/business/engine.js';
+
+test('supermarket shifts cap sales by supply and demand and reconcile every till without using shop funds', () => {
+  for (const level of [0, 1, 2]) {
+    const p = {};
+    for (let turn = 0; turn < 30; turn++) {
+      const { value: b, attempt } = counterRound(p, level);
+      assert.equal(counterSale(b, 1), null);
+      for (const [source, offer] of b.offers.entries()) {
+        b.source = source;
+        assert.equal(offer.cost, (source ? RECIPES.margherita : RECIPES.flatbread).basePriceCents);
+        for (const units of [0, 4, 1.5, '2']) assert.equal(counterSale(b, units), null);
+        for (const units of [1, 2, 3]) {
+          const s = counterSale(b, units);
+          assert.equal(s.sold, Math.min(offer.demand, units));
+          assert.equal(s.sold + s.gift, units);
+          assert.equal(s.profit, s.sold * offer.price - units * offer.cost);
+          assert.equal(s.balance, floatCents + s.profit);
+          assert.equal(s.answer, [s.sold, s.revenue, s.balance][level]);
+          assert.equal(new Set(s.options).size, 3);
+          assert(s.options.includes(s.answer));
+          assert(s.spent <= floatCents);
+        }
+      }
+      finishRound(p, attempt);
+      finishRound(p, attempt);
+      p.trail = readTrail(p.trail);
+      setLevel(p, level);
+      assert.equal(p.trail.counter.done, turn + 1);
+      assert.deepEqual(Object.keys(p), ['trail']);
+    }
+  }
+});
 
 test('a shopper can undo mistakes and reach one exact till answer in every round', () => {
   for (const level of [0, 1, 2]) {

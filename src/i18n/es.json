@@ -1,4 +1,5 @@
 {
+  "trail.counter": "Gestionar el supermercado",
   "garden.goal": "Fijar meta",
   "garden.design": "Mi jardín de flores",
   "garden.collection": "Colección de semillas",
@@ -914,6 +915,17 @@
   "parents.memory_probe_pre": "Antes · {n} %",
   "parents.memory_probe_post": "Ahora · {n} %",
   "activities": {
+    "Run the supermarket": "Dirige el supermercado",
+    "Help Rin! Pick what to sell today. Each buyer wants one. Give extras to the village.": "¡Ayuda a Rin! Elige qué vender. Cada cliente quiere uno. Regala el resto al pueblo.",
+    "Buyers: {n} × {price}": "Clientes: {n} × {price}",
+    "Loss": "Pérdida",
+    "Buy {n} instead → {cash} in the till": "Compra {n} → {cash} en caja",
+    "Compare stock and buyers. Pick the smaller number or the one they share.": "Compara existencias y clientes. Elige el menor o el número que se repite.",
+    "{shop} · {item}. How many will you buy?": "{shop} · {item}. ¿Cuántos compras?",
+    "Sold {sold} · Gave away {gift}": "Vendidos {sold} · Regalados {gift}",
+    "How many can you sell?": "¿Cuántos puedes vender?",
+    "How much do buyers pay in all?": "¿Cuánto pagan en total?",
+    "How much is in the till now?": "¿Cuánto hay ahora en la caja?",
     "The boat costs €{0} to hire plus €{1} per passenger. The total is €{2}. How many passengers?": "El barco cuesta {0} € de alquiler más {1} € por pasajero. Se pagan {2} €. ¿Cuántos pasajeros van?",
     "Subtract the fixed fee first. Divide by the price per person.": "Resta el coste fijo y divide entre el precio por persona.",
     "The mountain cools. What is the signed change in degrees?": "En la montaña refresca. ¿Cuál es la variación en grados con su signo?",

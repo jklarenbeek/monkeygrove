@@ -4,6 +4,17 @@ import { dealRound } from '../math/trail.js';
 export const goods = ['🍎', '🥛', '🍞'];
 const line = (en, nl) => ({ en, nl });
 export const grocerLines = {
+  runShop: line('Run the supermarket', 'Run de supermarkt'),
+  chooseStock: line('Help Rin! Pick what to sell today. Each buyer wants one. Give extras to the village.', 'Help Rin! Wat verkoop je vandaag? Elke klant wil er één. Geef de rest aan het dorp.'),
+  buyers: line('Buyers: {n} × {price}', 'Klanten: {n} × {price}'),
+  loss: line('Loss', 'Verlies'),
+  compareBuy: line('Buy {n} instead → {cash} in the till', 'Koop er {n} → {cash} in de kas'),
+  stockHelp: line('Compare stock and buyers. Pick the smaller number or the one they share.', 'Vergelijk voorraad en klanten. Kies het kleinste getal of het getal dat gelijk is.'),
+  stockCount: line('{shop} · {item}. How many will you buy?', '{shop} · {item}. Hoeveel koop je in?'),
+  tradeCount: line('Sold {sold} · Gave away {gift}', 'Verkocht {sold} · Weggegeven {gift}'),
+  howSold: line('How many can you sell?', 'Hoeveel kun je verkopen?'),
+  howSales: line('How much do buyers pay in all?', 'Hoeveel betalen de klanten samen?'),
+  howTill: line('How much is in the till now?', 'Hoeveel zit er nu in de kassa?'),
   shops: line('Shops', 'Winkels'),
   shopStreet: line('Shop with Rin, bake bread or make pizza with Olli?', 'Boodschappen doen met Rin, brood bakken of pizza maken met Olli?'),
   supermarket: line('Supermarket', 'Supermarkt'),
