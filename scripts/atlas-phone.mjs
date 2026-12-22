@@ -67,15 +67,40 @@ async function garden({ tap, shot, profile, page }) {
   await shot('my-land');
 }
 
+async function retryStarSave(page, tap, profile, answer) {
+  const before = await profile();
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await tap('#check');
+  assert.match(await page.locator('.at-note').innerText(), /Opslaan lukt nu niet/);
+  assert.equal(await page.locator('output').innerText(), String(answer));
+  assert.equal(await page.locator('#again').count(), 0);
+  assert.deepEqual(await profile(), before);
+}
+
 async function sky({ tap, shot, profile, page }) {
   await tap('#academy');
+  const balance = (await profile()).bananas;
   for (let k = 0; k < 6; k++) {
     const q = puzzle(k, 'nl');
     assert.equal(await page.locator('.at-formula').innerText(), q.line.replace(/ +/g, ' '));
     if (k === 0) await tap('#clue');
     if (k === 1) await shot('negative');
     for (const c of String(q.answer)) await tap('#digit' + c);
+    if (k < 2) await retryStarSave(page, tap, profile, q.answer);
     await tap('#check');
+    const saved = await profile();
+    assert.equal(saved.bananas, balance + 6 * (k + 1));
+    assert.equal(saved.groveLand.stars, k + 1);
+    assert.equal(saved.groveLand.solo, k);
     await tap('#again');
   }
   assert.equal((await profile()).groveLand.stars, 6);

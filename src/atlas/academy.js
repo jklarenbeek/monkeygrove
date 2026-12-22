@@ -1,4 +1,5 @@
 import { measure } from '../locales.js';
+import { t } from '../i18n.js';
 import { phrase } from '../i18n/text.js';
 import { functioneringsniveau } from '../curriculum/placement.js';
 import { activeProfile, persistNow, settings } from '../state.js';
@@ -90,11 +91,17 @@ export function academy(g, back) {
       persistNow();
       return tip(misses >= 2 ? q.solution : q.hint);
     }
+    const before = { stars: b.stars, solo: b.solo, help: b.help };
+    const balance = p.bananas;
     b.stars++;
     if (!b.help) b.solo++;
     b.help = false;
     p.bananas += 6;
-    persistNow();
+    if (!persistNow()) {
+      Object.assign(b, before);
+      p.bananas = balance;
+      return tip(t('parentGuide.failed'));
+    }
     g.refreshHudCounts();
     audio.sfx('correct');
     sheet('⭐ +1  🍌 +6', `<div class="at-card"><p>${q.story}</p><h3>${q.solution}</h3>
