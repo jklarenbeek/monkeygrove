@@ -9,6 +9,10 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
   await savedSharing(6);
   await tap('#trip-villages');
   await scene('map');
+  // Claim the first island-arrival gift before measuring signal rewards.
+  await act('home');
+  await tap('#btn-villages');
+  await scene('map');
   await shot('map');
   await act('moon');
   await scene('moon');
@@ -28,6 +32,8 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
       if (id === 'pilot' && trip === 0) {
         await act('send');
         assert.equal((await profile()).trail.pilot, undefined);
+        assert.equal((await profile()).bananas, old.bananas);
+        assert.equal(await page.locator('.v-prize').count(), 0);
         await act('help');
         assert(await page.locator('.v-mark').isVisible());
         await shot('pilot-tip');
@@ -47,6 +53,9 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
       await act('send');
       await scene('discovery');
       const earned = (await profile()).trail[id];
+      assert.equal((await profile()).bananas, old.bananas + 2);
+      assert.equal((await profile()).groveLand.water, old.groveLand.water + 1);
+      assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
       assert.equal(earned.done, trip + 1);
       assert.equal(earned.solo, trip + (id === 'pilot' ? 0 : 1));
       assert.equal(earned.recent[0], attempt.key);
@@ -65,6 +74,8 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
       await tap('#btn-villages');
       await scene('map');
       assert.deepEqual((await profile()).trail, completed.trail);
+      assert.equal((await profile()).bananas, completed.bananas);
+      assert.deepEqual((await profile()).groveLand, completed.groveLand);
       await shot('visitor');
       await act('moon');
     }

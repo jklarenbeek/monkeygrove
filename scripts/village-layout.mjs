@@ -19,7 +19,7 @@ export async function inspectVillages(page, size, shot) {
       let count = 0;
       const { shoppingRound } = await import('./src/villages/groceries.js');
       const { dailyRound, invitation } = await import('./src/villages/daily.js');
-      const { checkBounds, checkMoon, checkDaily } = await import('./scripts/village-bounds.mjs');
+      const { checkBounds, checkMoon, checkDaily, showPrize, checkTownGame } = await import('./scripts/village-bounds.mjs');
       const check = (label) => {
         count++;
         checkBounds(v, label, errors);
@@ -40,7 +40,8 @@ export async function inspectVillages(page, size, shot) {
         for (const level of [0, 1, 2]) {
           v.basket = shoppingRound({}, level).value;
           for (const mode of ['basket', 'till', 'receipt']) {
-            v.show(mode);
+            if (mode === 'receipt') showPrize(v, mode);
+            else v.show(mode);
             check(mode + level);
             v.help = true;
             v.refresh();
@@ -57,7 +58,7 @@ export async function inspectVillages(page, size, shot) {
           v.refresh();
           check('air ' + i);
         }
-        v.show('delivered');
+        showPrize(v, 'delivered');
         check('delivered');
         for (const town of villages) {
           v.town = town;
@@ -65,9 +66,7 @@ export async function inspectVillages(page, size, shot) {
           check(town.id);
           v.show('garden');
           check('garden');
-          v.start('game');
-          v.act('help');
-          check(town.id + ' help');
+          checkTownGame(v, town, check);
           v.show('town');
           v.start('letter');
           for (const level of [0, 1, 2]) for (const kind of ['letter', 'riddle']) for (const round of [0, 1, 2]) {

@@ -80,6 +80,7 @@ await playFromFerry('daily', async ({ page, tap, profile, size, shot, errors }) 
     await shot(season + '-dance', 950);
     assert.notEqual(await page.locator('.v-note').textContent(), message);
     const saved = await profile();
+    checkPrize(saved, p, await page.locator('.v-prize').innerText(), i === 0 || i === 2);
     assert.deepEqual(saved.starTree, { last: day, stars: i > 1 ? 2 : 1 });
     assert.equal(saved.trail[b.id].solo, i ? 1 : 0);
     const story = await page.locator('.v-cue').textContent();
@@ -110,3 +111,12 @@ await playFromFerry('daily', async ({ page, tap, profile, size, shot, errors }) 
   assert.deepEqual(errors, []);
   console.log('Four seasonal jobs, touch, help, undo, keyboard, 05:00, one star per day and saved progress passed');
 });
+
+function checkPrize(saved, before, receipt, first) {
+  assert.equal(saved.bananas, before.bananas + 2);
+  assert.equal(saved.groveLand.water, before.groveLand.water + Number(first));
+  if (first) assert(saved.groveLand.seedTypes > before.groveLand.seedTypes);
+  else assert.equal(saved.groveLand.seedTypes, before.groveLand.seedTypes);
+  assert.match(receipt, /🍌 \+2/);
+  assert.equal(receipt.includes('💧'), first);
+}

@@ -12,6 +12,7 @@ import { celebrationGame, celebrateWith, nextNote } from './cove.js';
 import { steer, glide } from './airmail.js';
 import { move, solved } from './boards.js';
 import { finishRound, setLevel } from '../math/trail.js';
+import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
 import { villageRound } from './rounds.js';
 import { LetterGuide } from './guide.js';
 import { mission, signals, ready, journey, adjust } from './moon.js';
@@ -128,6 +129,7 @@ export class VillageScene {
     this.help = this.missed = false;
     this.sentence = -1;
     this.mode = mode;
+    if (!['won', 'delivered', 'discovery', 'gift', 'receipt'].includes(mode)) this.prize = null;
     const bay = ['moon', 'signal', 'discovery'].includes(mode);
     const region = bay ? 'moon' : shopModes.includes(mode) ? 'market' :
       ['party', 'gift'].includes(mode) ? 'fair' : this.town?.id || 'south';
@@ -167,10 +169,11 @@ export class VillageScene {
     this.view.innerHTML = world || '';
     root.classList.toggle('has-model', !!this.view.querySelector('.v-bars'));
     const msg = this.temporary && !['play', 'quiz', 'flight', 'signal', 'task', 'basket', 'till'].includes(this.mode) ? this.say('here') : note;
+    const receipt = this.prize ? `<span class="v-prize">${esc(prizeText(this.prize, true, true))}</span>` : '';
     const tip = this.guide?.active
       ? `<button type="button" class="v-note v-guide" data-do="another" aria-label="${esc(msg)}. ${esc(this.say('anotherTip'))}">
         <span aria-hidden="true">🐵</span><span class="v-words">${esc(msg)}</span><span aria-hidden="true">↻</span></button>`
-      : msg ? `<div class="v-note">${esc(msg)}</div>` : '';
+      : msg || receipt ? `<div class="v-note">${[msg && esc(msg), receipt].filter(Boolean).join(' · ')}</div>` : '';
     root.querySelector('footer').innerHTML = tip +
       (actions ? `<div class="v-actions">${actions}</div>` : '');
     if (focused && /^[a-z0-9]+$/.test(focused)) {
@@ -179,8 +182,8 @@ export class VillageScene {
     }
     const feedback = this.missed ? this.say('retry') : '';
     const cue = root.querySelector('.v-cue > div');
-    root.querySelector('[role=status]').textContent = spoken ?? [cue.querySelector('mark')?.textContent || cue.textContent, feedback, msg]
-      .filter(Boolean).join('. ');
+    const description = spoken ?? [cue.querySelector('mark')?.textContent || cue.textContent, feedback, msg].filter(Boolean).join('. ');
+    root.querySelector('[role=status]').textContent = [description, prizeText(this.prize)].filter(Boolean).join('. ');
     this.resize();
   }
 
@@ -210,10 +213,14 @@ export class VillageScene {
     this.show('quiz');
   }
 
-  finish() {
-    if (activeProfile() !== this.profile) return;
-    this.change = finishRound(this.profile, this.attempt);
-    this.save();
+  finish(seed = true) {
+    const p = this.profile;
+    if (activeProfile() !== p || !this.attempt || this.attempt.finished) return;
+    this.change = finishRound(p, this.attempt);
+    if (this.change === undefined) return;
+    p.post = readPost(this.post);
+    this.prize = saveGardenPrize(p, 2, seed);
+    this.temporary = !this.prize;
   }
 
   pick(i) {
@@ -348,7 +355,9 @@ export class VillageScene {
     if (activeProfile() !== this.profile || this.attempt.finished) return;
     // Keep an unfinished puzzle on its original day, even through 05:00.
     this.newStar = awardStar(this.profile, this.visit.day);
-    this.finish();
+    // Replaying the job still earns bananas. The seed and watering can follow
+    // the same first-visit-per-day rule as the star.
+    this.finish(this.newStar);
     audio.sfx('correct');
     this.show('gift');
   }

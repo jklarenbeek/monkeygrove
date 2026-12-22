@@ -972,8 +972,10 @@ The normalised collection determines the visible 3, 4 or 5 square width.
 original market crops and balances. [Plant shapes](src/atlas/garden.js) feed the
 same home, coast and editor art through Build Bay's [voxel projection](src/town/voxel.js).
 Music Beach rounds pay at resolution, and completed house games, ferry
-crossings and lantern arrangements discover seeds through the shared reward
-contract. Collecting berries or tending a market crop also discovers a
+crossings, lantern arrangements and village activities discover seeds through
+the shared reward contract. Village learning rounds pay two bananas, with the
+daily visitor's seed and water limited to the first star of an island day.
+Collecting berries or tending a market crop also discovers a
 corresponding variety. Prize receipts reflect a successful save.
 
 A link can travel to another cell without rewriting the terrain turns.

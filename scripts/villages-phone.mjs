@@ -23,11 +23,14 @@ await playFromFerry('villages', async ({ page, profile, size, tap, shot, load, s
   }
 
   async function flight() {
+    const before = await profile();
     await act('flight');
     await scene('flight');
     await shot('flight');
     const { legs } = route(1, 0);
     await act('pick' + legs[0].options.findIndex((v) => v !== legs[0].answer));
+    assert.equal((await profile()).bananas, before.bananas);
+    assert.equal(await page.locator('.v-prize').count(), 0);
     await shot('flight-help');
     for (const leg of legs) {
       const pick = leg.options.indexOf(leg.answer);
@@ -37,7 +40,13 @@ await playFromFerry('villages', async ({ page, profile, size, tap, shot, load, s
     await scene('delivered');
     assert.equal((await profile()).post.flights, 1);
     assert.deepEqual((await profile()).post.plays, Array(9).fill(0));
+    assert.equal((await profile()).bananas, before.bananas + 2);
+    assert.equal((await profile()).groveLand.water, before.groveLand.water + 1);
+    assert.equal((await profile()).groveLand.seedTypes, 7);
+    assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
     await act('again');
+    assert.equal(await page.locator('.v-prize').count(), 0);
+    assert.equal((await profile()).bananas, before.bananas + 2);
     await act('explore');
     await shot('flight-map');
   }
@@ -89,6 +98,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
       await act('pick' + index);
     }
     await scene('won');
+    assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
     await shot(id + '-won');
     for (const kind of ['letter', 'riddle']) {
       await act('next');
@@ -134,6 +144,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
         await act('pick' + stage.options.indexOf(stage.answer));
       }
       await scene('won');
+      assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
       if (kind === 'letter') {
         const memory = (await profile()).post.mimi;
         assert.equal(memory.used, id === 'bloom' ? 7 : 3);
@@ -166,6 +177,9 @@ async function coveAndReload({ page, profile, size, tap, shot, act, scene, befor
     if (gift !== 'kite') await act('ending');
   }
   const after = await profile();
+  assert.equal(after.bananas, before.bananas + 18);
+  assert.equal(after.groveLand.water, before.groveLand.water + 9);
+  assert.equal(after.groveLand.seedTypes, 255);
   assert.deepEqual(after.post.plays, Array(9).fill(1));
   assert.equal(after.post.gift, 'kite');
   assert.equal(after.post.yards[0].water, 4);
@@ -175,6 +189,8 @@ async function coveAndReload({ page, profile, size, tap, shot, act, scene, befor
   await tap('#btn-villages');
   await scene('map');
   await shot('restored', 850);
+  assert.equal((await profile()).bananas, after.bananas);
+  assert.deepEqual((await profile()).groveLand, after.groveLand);
   await act('bloom');
   await act('letter');
   await page.locator('.v-cue').getByText(/meer dan Pip/).waitFor();

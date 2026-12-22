@@ -10,9 +10,9 @@ export function prizeText(prize, includeBananas = true, brief = false) {
     prize.water && `💧 +${prize.water}`].filter(Boolean).join(' · ');
 }
 
-export function saveGardenPrize(profile, bananas) {
+export function saveGardenPrize(profile, bananas, completed = true) {
   const before = { bananas: profile.bananas, groveLand: profile.groveLand };
-  const prize = gardenPrize(profile, bananas);
+  const prize = gardenPrize(profile, bananas, completed);
   if (persistNow()) return prize;
   Object.assign(profile, before);
   return null;

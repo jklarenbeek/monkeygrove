@@ -46,13 +46,14 @@ completed chambers. The first one opens a garden plot on that island.
   subtracting the cost of the seeds. Open the garden accounts to see totals.
 - **My garden → My flower garden** is your own growing collection. Choose a
   seed, then tap a bed to plant it. Tulips are available from the start.
-  Complete Music Beach games, ferry crossings and lantern arrangements to
-  discover sunflowers, strawberries, blueberries, pumpkins, lavender, apple
-  trees and carrots. Collecting berries or growing the corresponding market
-  crops also discovers a seed variety. Once discovered, a variety is free
-  to plant in any number of beds. At three varieties the garden grows to
-  four by four beds, and at five it grows to five by five. Choose **Clear bed**
-  to rearrange it. **See my plot** shows your design beside the market crop.
+  Complete Music Beach games, ferry crossings, village activities and
+  lantern arrangements to discover sunflowers, strawberries, blueberries,
+  pumpkins, lavender, apple trees and carrots. Collecting berries or growing
+  the corresponding market crops also discovers a seed variety. Once
+  discovered, a variety is free to plant in any number of beds. At three
+  varieties the garden grows to four by four beds, and at five it grows to
+  five by five. Choose **Clear bed** to rearrange it. **See my plot** shows
+  your design beside the market crop.
 - **Build** in a garden lets you place a cottage, windmill or market stall.
   A building you own can be stored and placed again for free on that plot.
 - **Build Bay** opens a town of your own. The
@@ -189,6 +190,9 @@ Pip and Olli. Jump along a number line, balance fruit and mirror stars.
 Each village also has a riddle and a letter. Find all nine clues to meet
 the sender. Paint roofs, tend a garden or fly five letters through number
 rings whenever you like. Change the challenge size with the dots in a village.
+Each completed game, riddle, letter or air-mail delivery earns two bananas,
+a watering can and a new garden seed if there is still one to discover.
+You can use the hints and still earn the reward.
 
 In **Bloom Vale → Medium → Letter**, play the first flower story and
 choose **Same numbers**. Watch how “more” changes the question. Use the
@@ -238,7 +242,8 @@ the explorer to discover.
 Open **Villages → 🌙 Moon Bay**.
 Nori, a little whale, has lost sight of Mum. Set the harbour clock,
 light a fraction of the lighthouse windows and sail by coordinates.
-Send the three signals in any order. Hints still earn the story. Come
+Send the three signals in any order. Each completed signal earns two bananas,
+a watering can and a seed if available. Hints still earn the story. Come
 back after the reunion to hear Nori’s next secret. Try **Splash!** for a
 seasonal surprise.
 
@@ -494,7 +499,8 @@ even before an explorer can build a permanent island shop.
   picnic and take it to the till. Start with whole euros, then try
   prices in cents and finally give change. Use Undo to put an item
   back. Hints are available at every level. The receipt counts toward
-  the explorer’s activity record. Purchases use pretend euros.
+  the explorer’s activity record and earns two bananas, a watering can
+  and a seed if available. Purchases use pretend euros.
 - **Mo’s bakery** lets visitors help out. Tap the receipt to open
   the order, refill any missing ingredients, prepare the food and
   put it in the oven. Take payment while it bakes and serve when
@@ -528,8 +534,9 @@ tap, Olli asks how many more you need. A miss keeps your first number
 selected. Tap it again to start a different pair.
 
 Each win advances a three-part story for that season. Replay immediately
-or return another day. The first win of each island day adds a star to
-your explorer’s tree. Press **Dance!** to see a trick from
+or return another day. Every completed round earns two bananas. The first
+win of each island day also adds a star to your explorer’s tree, a watering
+can and a seed if available. Press **Dance!** to see a trick from
 one of eight visiting animals. The island day begins at 05:00 local time.
 A puzzle you have already started belongs to its original day. Try other
 seasons in Settings without changing the daily visitor or earning extra

@@ -21,6 +21,21 @@ export function checkBounds(v, label, errors) {
   if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) fail('scroll');
 }
 
+export function showPrize(v, mode) {
+  v.prize = { bananas: 2, seed: 1, water: 1 };
+  v.show(mode);
+}
+
+export function checkTownGame(v, town, check) {
+  v.start('game');
+  v.act('help');
+  check(town.id + ' help');
+  v.result = v.say('matched');
+  v.first = true;
+  showPrize(v, 'won');
+  check(town.id + ' won');
+}
+
 export function checkMoon(v, mission, signals, check) {
   v.show('moon');
   check('bay');
@@ -40,7 +55,7 @@ export function checkMoon(v, mission, signals, check) {
       }
     }
   }
-  v.show('discovery');
+  showPrize(v, 'discovery');
   check('discovery');
   v.show('map');
   v.town = null;
@@ -67,7 +82,7 @@ export function checkDaily(v, dailyRound, invitation, check) {
         v.act('help');
         check(season + '-help-' + level);
       }
-      v.show('gift');
+      showPrize(v, 'gift');
       check(season + '-guest');
     }
   } finally {

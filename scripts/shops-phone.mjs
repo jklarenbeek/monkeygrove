@@ -78,11 +78,13 @@ await playFromFerry(pizza ? 'pizza' : 'shops', async ({ page, tap, profile, size
     await shot('receipt' + level);
     assert.equal((await profile()).trail.groceries.done, level + 1);
     assert.equal((await profile()).trail.groceries.solo, level);
+    assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
     await act('shops');
     if (!level) await size(320, 568);
     if (level === 1) await size(640, 360);
   }
-  assert.equal((await profile()).bananas, before.bananas);
+  assert.equal((await profile()).bananas, before.bananas + 6);
+  assert.equal((await profile()).groveLand.water, before.groveLand.water + 3);
   await size(360, 640);
   await bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFit });
   assert.deepEqual(errors, []);
