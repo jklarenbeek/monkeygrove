@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { playFromFerry } from './phone.mjs';
 import { shoppingRound, adjustment, pack } from '../src/villages/groceries.js';
+import { stockPlan } from '../src/business/engine.js';
+import { UPGRADES } from '../src/business/data.js';
 
 const pizza = process.argv.includes('--pizza');
 const shop = pizza ? 'pizzeria' : 'bakery';
+const amount = n => '€' + (n / 100).toFixed(2).replace('.', ',');
 
 await playFromFerry(pizza ? 'pizza' : 'shops', async ({ page, tap, profile, size, shot, errors }) => {
   const wait = (sel) => page.locator(sel).first().waitFor();
@@ -86,11 +89,110 @@ await playFromFerry(pizza ? 'pizza' : 'shops', async ({ page, tap, profile, size
   assert.equal((await profile()).bananas, before.bananas + 6);
   assert.equal((await profile()).groveLand.water, before.groveLand.water + 3);
   await size(360, 640);
+  await growStall({ page, profile, tap, act, shot });
   await bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFit });
   assert.deepEqual(errors, []);
   console.log('Shopping and bakery passed with assisted replay, change, reload, four sales and day two.');
 });
 
+
+async function growStall({ page, profile, tap, act, shot }) {
+  await act('explore');
+  await act('home');
+  await tap('#btn-atlas');
+  await tap('#my-plot');
+  const { bananas, business } = await profile();
+  await tap('#design');
+  await tap('#goal-2');
+  await tap('#garden');
+  await tap('#plant-2');
+  assert.equal((await profile()).bananas, bananas - 6);
+  await tap('#answer-16');
+  await tap('#trade-1');
+  await tap('#answer-6');
+  assert.equal((await profile()).bananas, bananas + 6);
+  assert.equal((await profile()).groveLand.shared, 4);
+  await tap('#plant-1');
+  await tap('#answer-12');
+  await tap('#trade-0');
+  await tap('#answer-9');
+  assert.equal((await profile()).bananas, bananas + 15);
+  await tap('#design');
+  await tap('#build-2');
+  await tap('#build-2');
+  await tap('#build-2');
+  await tap('#flower-garden');
+  await tap('#seed-1');
+  await tap('#flower-0');
+  await page.reload();
+  await tap('#attract-start');
+  await tap('#btn-atlas');
+  await tap('#my-plot');
+  const after = await profile(), plot = after.groveLand.plots.home;
+  assert.equal(plot.flowers[0], 1);
+  assert.equal(plot.harvests, 2);
+  assert.equal(plot.goal, undefined);
+  assert.equal(plot.house, 2);
+  assert.equal(after.bananas, bananas - 1);
+  assert.deepEqual(after.business, business);
+  await shot('stall');
+  await tap('#stall-shops');
+  console.log('Shared strawberries, sold carrots, bought and reused one stall, planted a flower and reopened Shops');
+}
+
+async function invest({ page, profile, state, tap, shot, act, walkIn, checkFit }) {
+  const before = await state(), wallet = (await profile()).bananas;
+  const oven = '[data-upgrade=extra_oven]';
+  const left = before.shopCoins - UPGRADES.extra_oven.priceCents;
+  await tap('#business-stock');
+  await tap('#business-tools');
+  await shot('invest');
+  await checkFit();
+  assert((await page.locator('.shop-plan').innerText()).includes(amount(stockPlan(before).cost)));
+  assert((await page.locator('.shop-tool').first().innerText()).includes(amount(left)));
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await tap(oven);
+  assert.deepEqual(await state(), before);
+  assert((await page.locator('.shop-switch').innerText()).includes(amount(before.shopCoins)));
+  await tap(oven);
+  await shot('owned');
+  const after = await state();
+  assert.equal(after.shopCoins, left);
+  assert.equal(after.ovenSlots, 2);
+  assert.deepEqual(after.upgrades, ['extra_oven']);
+  assert.deepEqual(after.stock, before.stock);
+  assert.deepEqual(after.day, before.day);
+  assert.equal((await profile()).bananas, wallet);
+  await page.reload();
+  await tap('#attract-start');
+  await tap('#btn-villages');
+  await act('shops');
+  await walkIn();
+  await tap('#business-stock');
+  await tap('#business-tools');
+  assert.equal(await page.locator(oven).count(), 0);
+  await tap('#business-shelves');
+  await tap('#scr-back');
+  assert.equal((await state()).activeOrder.id, before.activeOrder.id);
+  assert.equal((await state()).shopCoins, left);
+  console.log('Equipment preview, failed save, retry, single purchase and reload passed', shop, amount(left));
+}
+
+async function checkReport(page, { day, shopCoins }) {
+  const report = await page.locator('.business-summary').innerText();
+  for (const n of [day.revenueCents, day.costCents, day.profitCents, shopCoins]) assert(report.includes(amount(n)));
+  assert.equal(day.revenueCents - day.costCents, day.profitCents);
+  await page.locator('#business-done').scrollIntoViewIfNeeded();
+}
 
 async function bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFit }) {
   const walkIn = async () => {
@@ -107,6 +209,10 @@ async function bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFi
   await checkFit();
   await tap('#business-stock');
   await shot('stock');
+  await tap('#business-tools');
+  assert(await page.locator('[data-upgrade=extra_oven]').isDisabled());
+  await shot('saving');
+  await checkFit();
   await tap('#scr-back');
   await tap('#business-walk');
   await tap('#btn-action');
@@ -117,6 +223,7 @@ async function bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFi
       await tap('#btn-action');
       await card();
     }
+    if (i === 2) await invest({ page, profile, state, tap, shot, act, walkIn, checkFit });
     const order = (await state()).activeOrder;
     if (await page.locator('#business-restock').isVisible()) {
       await shot('refill');
@@ -177,7 +284,7 @@ async function bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFi
     console.log('Served', prep.mode, order.recipeId, order.quantity);
   }
   await shot('day');
-  await page.locator('#business-done').scrollIntoViewIfNeeded();
+  await checkReport(page, await state());
   await tap('#business-done');
   await wait('[data-do=supermarket]');
   assert.equal((await state()).currentDay, 2);

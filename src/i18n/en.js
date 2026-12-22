@@ -203,7 +203,6 @@ export const en = {
   'business.oven': 'Into the oven',
   'business.refill': 'Refill',
   'business.walk': 'Walk',
-  'business.balance': 'Till',
   'business.order': 'Order',
   'business.stock': 'Stock',
   'business.upgrades': 'Upgrades',

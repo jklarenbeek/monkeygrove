@@ -1,6 +1,7 @@
 import { t } from '../i18n.js';
 import { activeProfile, persistNow } from '../state.js';
 import { closeScreen } from '../screens/core.js';
+import { money } from '../screens/business-labels.js';
 import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
@@ -75,6 +76,12 @@ function savings({ goal }, cash, construction) {
   return `<label>🎯 <b>${h.icon} ${s(...h.name)} · 🍌${Math.min(cash, h.price)} / ${h.price}</b>
     <progress style="width:100%;accent-color:#087356" value="${Math.min(cash, h.price)}" max="${h.price}"></progress>
     ${status}</label>${construction ? btn('goal-' + goal, '🎯 ' + s('Wis', 'Remove')) : ''}`;
+}
+
+function shopStreet(profile) {
+  const tills = ['bakery', 'pizzeria'].map(id =>
+    `<small>${t('business.zone.' + id)} · ${t('business.balance')} ${money(profile.business?.[id]?.shopCoins)}</small>`);
+  return btn('stall-shops', '🏪 ' + s('Winkels', 'Shops') + ' ›' + tills.join(''), 'at-mint at-wide');
 }
 
 function buildings(plot, cash) {
@@ -176,6 +183,7 @@ export function estate(g, first, back, toCoast) {
         ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
+      ${plot.owned & 4 ? shopStreet(p) : ''}
       ${id === 'home' ? btn('coast-garden', '🌷 ' + s('Mijn tuin in Lichtbaai', 'My garden on the coast') + ' ›', 'at-gold at-wide') : ''}
       ${btn('view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}
       <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
@@ -186,6 +194,7 @@ export function estate(g, first, back, toCoast) {
       </details>`, key => {
       if (p !== g.profile || p !== activeProfile()) return closeScreen();
       const [action, value] = key.split('-'), i = Number(value);
+      if (key === 'stall-shops') return g.switchTo('villages', { shops: true });
       if (key === 'town-ferry') return openTown(root, g, p, () => show());
       if (key === 'flower-garden') return flowerGarden(g, () => show(), toCoast ? () => toCoast('garden') : () => returnTo(g, 'home', closeScreen));
       if (key === 'coast-garden') {

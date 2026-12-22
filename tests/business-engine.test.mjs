@@ -16,10 +16,13 @@ import {
   completeOrder,
   createShopState,
   dailyBusinessReport,
+  ensureOrderMakeable,
   ensureShop,
   nextBusinessOrder,
   nextBusinessReview,
   orderIsMakeable,
+  ordersPerDay,
+  stockPlan,
   restockIngredient,
   classifyBusinessMiss,
   aggregateBusinessReport,
@@ -152,6 +155,48 @@ test('a stocked shop earns its own restocks — no free supply needed', () => {
   assert.ok(result.profitCents > 0, 'orders turn a profit');
   assert.ok(state.shopCoins > before, 'profit is banked as shop coins');
   assert.ok(state.shopCoins >= 100, 'one sale funds several restocks (cheapest ingredient ~25c)');
+});
+
+test('a restock forecast uses the actual shelf, including the batch waiting for prep', () => {
+  const b = createShopState('bakery');
+  b.activeOrder = { recipeId: 'flatbread', quantity: 2, tasks: [{}] };
+  // Four flour and two milk for each batch. Six flour and four milk on hand.
+  assert.deepEqual(stockPlan(b), { repeat: true, cost: 60 });
+  b.stock = { flour: 2, milk: 2 };
+  assert.deepEqual(stockPlan(b), { repeat: false, cost: 60 });
+  b.activeOrder.tasks[0].stockConsumed = true;
+  assert.deepEqual(stockPlan(b), { repeat: true, cost: 60 });
+  b.shopCoins = 1200;
+  const orders = ordersPerDay(b);
+  assert(buyUpgrade(b, 'bright_sign').ok);
+  assert(!buyUpgrade(b, 'bright_sign').ok);
+  assert.equal(ordersPerDay(JSON.parse(JSON.stringify(b))), orders + 1);
+  assert.equal(b.shopCoins, 0);
+});
+
+test('supplier gifts cost nothing, survive reload and never reimburse an unused paid pack', () => {
+  for (const id of ['bakery', 'pizzeria']) {
+    const shop = createShopState(id);
+    const ingredient = id === 'bakery' ? 'flour' : 'dough';
+    const cost = INGREDIENTS[ingredient].unitCostCents;
+    shop.stock = {};
+    shop.shopCoins = cost;
+    shop.activeOrder = nextBusinessOrder(shop, { confirmedStage: 'grade_4' }, { rng: { pick: xs => xs[0] } });
+    const b = JSON.parse(JSON.stringify(shop)), order = b.activeOrder;
+    assert(order.supplied && order.giftCents > cost);
+    assert.equal(order.costCents, 0);
+    assert(!ensureOrderMakeable(b, order));
+    assert(restockIngredient(b, ingredient, 1).ok);
+    const prep = order.tasks[0];
+    assert(applyPrepAction(b, order, prep, prep.expected).correct);
+    assert.equal(order.prepaidCents, 0);
+    assert.equal(b.stock[ingredient], 1);
+    assert.equal(b.bought[ingredient], 1);
+    const receipt = completeOrder(b, order);
+    assert.equal(receipt.shopCoins, order.priceCents);
+    assert.equal(b.day.profitCents, b.day.revenueCents);
+    assert.equal(b.day.costCents, 0);
+  }
 });
 
 test('non-order modes surface as a graded end-of-day review (grade 6 and up)', () => {

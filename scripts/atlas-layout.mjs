@@ -96,6 +96,9 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
         view('goal-ready', '#garden');
         view('goal-purchase', '#design');
         delete home.goal;
+        home.owned = 4;
+        view('market-stall', '#garden');
+        home.owned = 0;
         g.profile.bananas = 8;
       }
       return { bad, count };

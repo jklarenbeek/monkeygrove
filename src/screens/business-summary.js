@@ -32,7 +32,7 @@ const REVIEW_VIEWS = {
   },
 };
 
-export function showBusinessDaySummary({ report, review = [], onReview, onDone }) {
+export function showBusinessDaySummary({ report, till, review = [], onReview, onDone }) {
   const tasks = review.filter(task => REVIEW_VIEWS[task.mode]), answers = [];
   let now = 0;
   const draw = open(() => [
@@ -40,7 +40,11 @@ export function showBusinessDaySummary({ report, review = [], onReview, onDone }
     heading(t('business.summary')),
     ['div', { class: 'card business-summary' },
       ['div', { class: 'reward-item' }, t('business.orders_served', { n: report.ordersServed })],
-      ['div', { class: 'reward-item' }, `${t('business.profit')}: ${money(report.profitCents)}`]],
+      ['div', { class: 'reward-item' }, t('business.sales') + ' ' + money(report.revenueCents)
+        + ' − ' + t('business.costs') + ' ' + money(report.costCents)],
+      ['div', { class: 'reward-item' }, t('business.profit') + ' ' +
+        (tasks.some((task, i) => task.mode === 'profit_margin' && !answers[i]) ? '?' : money(report.profitCents))],
+      till != null && ['div', { class: 'reward-item' }, t('business.balance') + ' ' + money(till)]],
     tasks.map((task, i) => ['div', { class: 'card business-review', 'data-review-index': i, hidden: i !== now },
       ['p', { class: 'business-prompt' }, REVIEW_VIEWS[task.mode].prompt(task)],
       ['div', { class: 'business-money-row' }, task.options.map(value => button(undefined, 'soft' + mark(task, value, answers[i]),

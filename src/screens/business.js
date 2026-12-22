@@ -7,6 +7,7 @@ import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { hashString } from '../rng.js';
 import { INGREDIENTS, RECIPES, UPGRADES, shopById } from '../business/data.js';
+import { stockPlan } from '../business/engine.js';
 import { money } from './business-labels.js';
 import { pizzaPrep, pizzaDish, reader } from './pizza.js';
 
@@ -31,6 +32,7 @@ export function showBusinessOrder({
       pizza && ['div', { class: 'pizza-dish', innerHTML: pizzaDish(order) }],
       ['div', { class: 'chip' }, customerName],
       ['h3', {}, `${order.quantity} × ${t(recipe.titleKey)} · ${money(discount?.expected.finalCents ?? order.priceCents)}`],
+      giftLine(order),
       ['div', { class: 'business-bake business-bake-' + bakeStatus, role: 'status' },
         t(task.kind === 'prep' ? 'business.bake.prep_first' : 'business.bake.' + bakeStatus)],
       ['div', { class: 'business-steps' },
@@ -243,15 +245,20 @@ export function showBusinessPayment({ task, onSubmit, onClose }) {
   });
 }
 
-const supply = (title, business, rows, actions) => open(() => [
+const giftLine = order => order?.giftCents && ['div', { class: 'shop-gift' },
+  '🎁 ' + t('business.gift', { cost: money(order.giftCents) })];
+
+const supply = (title, business, rows, actions, toggle) => open(() => [
   closeButton(),
   heading(title),
-  ['div', { class: 'chip' }, `${t('business.balance')} · ${money(business.shopCoins)}`],
-  ['div', { class: 'card' }, rows()],
+  ['div', { class: 'shop-switch' },
+    ['div', { class: 'chip', role: 'status' }, `${t('business.balance')} · ${money(business.shopCoins)}`],
+    toggle],
+  ['div', { class: 'card' }, giftLine(business.activeOrder), rows()],
 ], actions, { className: 'business-supply' });
 
 // `business` is the live shop. The rows and the balance are read again after each tap.
-export function showBusinessStock({ business, shopId, onRestock, onClose }) {
+export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgrades }) {
   // Show only THIS shop's (disjoint) ingredient set — the bakery never lists dough.
   const ingredients = shopById(shopId || business.id).ingredientIds.map((id) => INGREDIENTS[id]);
   supply(t('business.stock'), business, () => ingredients.map(({ id, titleKey, unitCostCents }) => {
@@ -261,15 +268,33 @@ export function showBusinessStock({ business, shopId, onRestock, onClose }) {
       ['div', { class: 's-bar' }, ['div', { class: 's-fill', style: `width:${Math.round((count / limit) * 100)}%` }]],
       ['div', { class: 'curriculum-count' }, `${count}/${limit}`],
       button(undefined, 'soft', { action: 'restock', with: id }, t('business.restock'), { 'data-restock': id })];
-  }), { close: onClose, restock: id => onRestock?.(id) });
+  }), { close: onClose, restock: id => onRestock?.(id), tools: onUpgrades },
+  onUpgrades && button('business-tools', 'green', 'tools', '🛠️ ' + t('business.upgrades')));
 }
 
-export function showBusinessUpgrades({ business, onBuy, onClose }) {
-  supply(t('business.upgrades'), business, () => Object.values(UPGRADES).map(({ id, titleKey, priceCents }) => {
-    const owned = Array.isArray(business.upgrades) && business.upgrades.includes(id);
-    return ['div', { class: 'skill-row' },
-      ['div', { class: 's-name' }, t(titleKey)],
-      ['div', { class: 'curriculum-count' }, owned ? t('business.done') : money(priceCents)],
-      !owned && button(undefined, 'soft', { action: 'buy', with: id }, t('business.buy'), { 'data-upgrade': id })];
-  }), { close: onClose, buy: id => onBuy?.(id) });
+function investments(business) {
+  const plan = stockPlan(business), order = business.activeOrder;
+  const icons = { extra_oven: '🔥', bigger_pantry: '📦', bright_sign: '🌟' };
+  const rows = Object.values(UPGRADES).map(({ id, titleKey, priceCents }) => {
+    const owned = business.upgrades.includes(id), left = business.shopCoins - priceCents;
+    const short = left >= 0 && plan && left < plan.cost;
+    return ['div', { class: 'shop-tool' },
+      ['div', {}, ['strong', {}, icons[id] + ' ' + t(titleKey)],
+        ['div', {}, t('business.effect.' + id)],
+        !owned && ['b', { class: short ? 'shop-short' : '' }, left < 0
+          ? t('business.need', { cost: money(-left) })
+          : t('business.left', { cost: money(left) }) + (short ? ' · ' + t('business.stock_short') : '')]],
+      owned ? ['strong', {}, '✓ ' + t('business.owned')]
+        : button(undefined, left < 0 ? 'soft' : 'green', { action: 'buy', with: id },
+          t('business.buy') + ' ' + money(priceCents), { 'data-upgrade': id, disabled: left < 0 })];
+  });
+  return [plan && ['div', { class: 'shop-plan' },
+    t(plan.repeat ? 'business.repeat' : 'business.order') + ' · ' + order.quantity + ' × ' + t(RECIPES[order.recipeId].titleKey),
+    ['div', {}, t('business.refill') + ' · ' + money(plan.cost)]], ...rows];
+}
+
+export function showBusinessUpgrades({ business, onBuy, onClose, onStock }) {
+  supply(t('business.upgrades'), business, () => investments(business),
+    { close: onClose, buy: id => onBuy?.(id), stock: onStock },
+    onStock && button('business-shelves', 'soft', 'stock', '📦 ' + t('business.stock')));
 }

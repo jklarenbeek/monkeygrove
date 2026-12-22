@@ -9,7 +9,7 @@ import { closeScreen } from '../screens/core.js';
 import * as screens from '../screens/business.js';
 import { showBusinessDaySummary } from '../screens/business-summary.js';
 import { audio } from '../audio.js';
-import { persist, persistNow, addBananas } from '../state.js';
+import { activeProfile, persist, persistNow, addBananas } from '../state.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { BUSINESS_CUSTOMERS, shopById } from './data.js';
@@ -28,6 +28,7 @@ import {
   ensureOrderMakeable,
   nextBusinessOrder,
   nextBusinessReview,
+  ordersPerDay,
   restockIngredient,
   refillCost, refillOrder,
 } from './engine.js';
@@ -234,7 +235,7 @@ export class BusinessController {
       this.resumeBusinessOrder(business);
       return;
     }
-    if ((business.day?.ordersServed || 0) >= BALANCE.businessOrdersPerDay) {
+    if ((business.day?.ordersServed || 0) >= ordersPerDay(business)) {
       this.endBusinessDay();
       return;
     }
@@ -271,10 +272,11 @@ export class BusinessController {
       bakeStatus: this.bakeStatus,
       refill: refillCost(business, order),
       onRefill: () => {
-        refillOrder(business, order);
-        persistNow();
-        audio.sfx('coin');
-        this.showBusinessOrderPanel();
+        if (order !== business.activeOrder || !refillCost(business, order)) return;
+        if (this.purchase(business, draft => {
+          refillOrder(draft, draft.activeOrder);
+          return { ok: true };
+        })) this.showBusinessOrderPanel();
       },
       onStock: () => this.openBusinessStock(),
       onWalk: () => closeScreen(),
@@ -309,7 +311,7 @@ export class BusinessController {
       const task = this.nextOpenBusinessTask(order) || (order?.tasks || []).find((t) => t.kind === 'payment');
       if (task?.kind === 'payment') this.handleBusinessPayment(task);
     } else if (open.querySelector('[data-restock]')) this.openBusinessStock();
-    else if (open.querySelector('[data-upgrade]')) this.openBusinessUpgrades();
+    else if (open.querySelector('#business-shelves')) this.openBusinessUpgrades();
   }
 
   handleBusinessPrep(task) {
@@ -402,7 +404,7 @@ export class BusinessController {
     else hud.say(t('business.bake.cooled_coach'), { face: shopById(this.shopId).resident.face });
     closeScreen();
     this.maybeShopWonder();
-    if ((business.day?.ordersServed || 0) >= BALANCE.businessOrdersPerDay) this.endBusinessDay();
+    if ((business.day?.ordersServed || 0) >= ordersPerDay(business)) this.endBusinessDay();
     else this.startNextBusinessOrder();
     persistNow();
   }
@@ -421,17 +423,37 @@ export class BusinessController {
     hud.say(`✨ ${t(card.bodyKey)}`, { face: shopById(this.shopId).resident.face });
   }
 
+  // Keep the screen bound to the same shop. A failed write must leave the
+  // money, equipment, order and stock exactly as they were before the tap.
+  purchase(business, change) {
+    const p = this.game.profile;
+    if (activeProfile() !== p || p.business[this.shopId] !== business) return false;
+    const draft = structuredClone(business), result = change(draft);
+    if (!result.ok) {
+      audio.sfx('boop');
+      hud.toast(t(result.reason === 'full' ? 'business.stock_full' : 'business.not_enough'));
+      return false;
+    }
+    if (draft.activeOrder) ensureOrderMakeable(draft, draft.activeOrder);
+    p.business[this.shopId] = draft;
+    const saved = persistNow();
+    p.business[this.shopId] = business;
+    if (!saved) {
+      hud.toast(t('business.save_failed'));
+      return false;
+    }
+    Object.assign(business, draft);
+    audio.sfx('coin');
+    return true;
+  }
+
   openBusinessStock() {
     const business = this.shop();
     screens.showBusinessStock({
       business,
       shopId: this.shopId,
-      onRestock: (ingredientId) => {
-        const result = restockIngredient(business, ingredientId, 1);
-        audio.sfx(result.ok ? 'coin' : 'boop');
-        if (!result.ok) hud.toast(t(result.reason === 'full' ? 'business.stock_full' : 'business.not_enough'));
-        persist();
-      },
+      onRestock: id => this.purchase(business, draft => restockIngredient(draft, id, 1)),
+      onUpgrades: () => this.openBusinessUpgrades(),
       onClose: () => this.showBusinessOrderPanel(),
     });
   }
@@ -440,12 +462,8 @@ export class BusinessController {
     const business = this.shop();
     screens.showBusinessUpgrades({
       business,
-      onBuy: (upgradeId) => {
-        const result = buyUpgrade(business, upgradeId);
-        audio.sfx(result.ok ? 'coin' : 'boop');
-        if (!result.ok) hud.toast(t('business.not_enough'));
-        persist();
-      },
+      onBuy: id => this.purchase(business, draft => buyUpgrade(draft, id)),
+      onStock: () => this.openBusinessStock(),
       onClose: () => this.showBusinessOrderPanel(),
     });
   }
@@ -494,6 +512,7 @@ export class BusinessController {
     const review = nextBusinessReview(business, this.game.profile.curriculum, { rng: reviewRng });
     showBusinessDaySummary({
       report,
+      till: business.shopCoins,
       review,
       onReview: (task, value) => {
         const result = applyReviewAction(business, task, value);

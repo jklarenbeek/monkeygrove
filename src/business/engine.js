@@ -143,11 +143,12 @@ function hasStock(state, recipe, quantity = 1) {
 
 // A restock is paid for at the shelf. Reimburse that part of the recipe
 // on sale so it doesn't come out of the till twice.
-function consumeStock(state, recipe, quantity = 1) {
+function consumeStock(state, recipe, quantity = 1, gifts = {}) {
   let prepaid = 0;
   for (const [id, n] of Object.entries(recipe.ingredients)) {
     const used = n * quantity;
-    const paid = Math.min(used, state.bought?.[id] || 0);
+    // The crate belongs to this order. A later paid pack stays on the shelf.
+    const paid = Math.min(used - (gifts[id] || 0), state.bought?.[id] || 0);
     state.stock[id] -= used;
     if (paid) {
       state.bought[id] -= paid;
@@ -162,13 +163,6 @@ function shortfallCostCents(state, recipe, quantity = 1) {
     const missing = Math.max(0, n * quantity - (state.stock[id] ?? 0));
     return sum + missing * INGREDIENTS[id].unitCostCents;
   }, 0);
-}
-
-function topUpStock(state, recipe, quantity = 1) {
-  for (const [id, n] of Object.entries(recipe.ingredients)) {
-    const need = n * quantity;
-    if ((state.stock[id] ?? 0) < need) state.stock[id] = need;
-  }
 }
 
 // An order is completable if its ingredients are in stock now, or the shop has
@@ -193,7 +187,17 @@ export function orderIsMakeable(state, order) {
 export function ensureOrderMakeable(state, order) {
   const recipe = RECIPES[order.recipeId];
   if (!recipe || orderIsMakeable(state, order)) return false;
-  topUpStock(state, recipe, order.quantity);
+  order.gifts = {};
+  order.giftCents = shortfallCostCents(state, recipe, order.quantity);
+  order.costCents -= order.giftCents;
+  for (const [id, n] of Object.entries(recipe.ingredients)) {
+    const need = n * order.quantity;
+    const missing = need - (state.stock[id] ?? 0);
+    if (missing > 0) {
+      order.gifts[id] = missing;
+      state.stock[id] = need;
+    }
+  }
   order.supplied = true;
   return true;
 }
@@ -202,6 +206,20 @@ export function ensureOrderMakeable(state, order) {
 export function refillCost(state, order) {
   return order.tasks.some(t => t.stockConsumed) ? 0
     : shortfallCostCents(state, RECIPES[order.recipeId], order.quantity);
+}
+
+// Price the ingredients still missing for this batch. If already covered,
+// show what repeating the same batch would cost at today's shelf prices.
+export function stockPlan(state) {
+  const order = state.activeOrder;
+  if (!order) return null;
+  const recipe = RECIPES[order.recipeId], needed = refillCost(state, order);
+  const batches = order.tasks.some(t => t.stockConsumed) ? 1 : 2;
+  return { repeat: !needed, cost: needed || shortfallCostCents(state, recipe, batches * order.quantity) };
+}
+
+export function ordersPerDay(state) {
+  return BALANCE.businessOrdersPerDay + (state.upgrades.includes('bright_sign') ? UPGRADES.bright_sign.effect.demandBonus : 0);
 }
 
 export function refillOrder(state, order) {
@@ -405,7 +423,7 @@ export function applyPrepAction(state, order, task, action) {
     if (!hasStock(state, recipe, order.quantity)) {
       return { correct: false, taskId: task.id, reason: 'stock' };
     }
-    order.prepaidCents = consumeStock(state, recipe, order.quantity);
+    order.prepaidCents = consumeStock(state, recipe, order.quantity, order.gifts);
     task.stockConsumed = true;
   }
   const tag = correct ? 'correct' : classifyBusinessMiss(task.mode, task.expected, action);

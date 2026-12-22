@@ -200,7 +200,6 @@ export const nl = {
   'business.oven': 'In de oven',
   'business.refill': 'Aanvullen',
   'business.walk': 'Rondlopen',
-  'business.balance': 'Kas',
   'business.order': 'Bestelling',
   'business.stock': 'Voorraad',
   'business.upgrades': 'Verbeteringen',

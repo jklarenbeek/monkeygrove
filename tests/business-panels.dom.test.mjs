@@ -19,6 +19,33 @@ beforeEach(() => {
   setLang('en'); // pin money formatting to €x.yy
 });
 
+test('a tool can be affordable and still leave too little for the missing flour', () => {
+  const business = {
+    id: 'bakery', shopCoins: 700, stock: { flour: 0, milk: 1 }, stockLimit: 12, upgrades: [],
+    activeOrder: { recipeId: 'flatbread', quantity: 1, tasks: [{}] },
+  };
+  showBusinessUpgrades({ business, onClose() {}, onBuy() {} });
+  assert.match(q('.shop-plan').textContent, /Refill · €0\.60/);
+  assert.match(q('.shop-short').textContent, /€0\.50 left · Too little for stock/);
+  assert.equal(q('[data-upgrade=extra_oven]').disabled, false);
+  assert.equal(q('[data-upgrade=bigger_pantry]').disabled, true);
+  business.stock.flour = 4;
+  business.stock.milk = 2;
+  showBusinessUpgrades({ business, onClose() {}, onBuy() {} });
+  assert.equal(q('.shop-short'), null);
+  assert.match(q('.shop-plan').textContent, /Refill · €0\.00/);
+});
+
+test('the day report distinguishes cash from sales and waits for the profit answer', () => {
+  const report = { ordersServed: 4, revenueCents: 1600, costCents: 600, profitCents: 1000 };
+  const review = [{ mode: 'profit_margin', ...report, options: [350, 1000], answer: 1000 }];
+  showBusinessDaySummary({ report, till: 350, review, onDone() {}, onReview: () => true });
+  const reportText = () => q('.business-summary').textContent;
+  assert.match(reportText(), /€16\.00.*€6\.00.*Profit \?.*Till €3\.50/);
+  q('[data-review-value="1000"]').click();
+  assert.match(reportText(), /Profit €10\.00/);
+});
+
 test('prep / portion: shows only slice + topping controls and submits {slices, topping}', () => {
   let submitted = null;
   showBusinessPrep({
