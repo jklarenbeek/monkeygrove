@@ -1,4 +1,5 @@
 export const en = {
+  'garden.goal': 'Set goal',
   'garden.design': 'My flower garden',
   'garden.collection': 'Seed collection',
   'garden.instructions': 'Choose a seed, then tap a bed to plant it.',
@@ -18,6 +19,7 @@ export const en = {
   'garden.carrot': 'Carrot',
 };
 export const nl = {
+  'garden.goal': 'Kies spaardoel',
   'garden.design': 'Mijn bloementuin',
   'garden.collection': 'Zaadverzameling',
   'garden.instructions': 'Kies een zaadje en tik op een vak om het te planten.',

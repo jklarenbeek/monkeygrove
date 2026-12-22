@@ -74,6 +74,35 @@ test('every seed, water and market combination balances profit, donations and wa
   }
 });
 
+test('garden goals are optional per plot and never reserve or spend the purse', () => {
+  const p = { bananas: 7 }, other = { bananas: 7 };
+  for (const goal of [undefined, null, '0', -1, 0.1, 3, 32]) {
+    assert.equal(readGrove({ plots: { home: { goal } } }).plots.home.goal, undefined);
+    assert(!transact(p, 'home', 'goal', goal));
+  }
+  assert(!transact(p, 'tide', 'goal', 1));
+  flag(p, 'tide', false);
+  assert(transact(p, 'tide', 'goal', 1));
+  assert(transact(p, 'home', 'goal', 2));
+  assert(transact(p, 'home', 'goal', 0));
+  assert(!transact(p, 'home', 'build', 0));
+  assert.equal(p.bananas, 7);
+  const saved = readGrove(JSON.parse(JSON.stringify(p.groveLand)));
+  assert.equal(saved.plots.home.goal, 0);
+  assert.equal(saved.plots.tide.goal, 1);
+  assert.equal(readGrove(other.groveLand).plots.home.goal, undefined);
+  assert(transact(p, 'tide', 'goal', 1));
+  assert.equal(p.groveLand.plots.tide.goal, undefined);
+  assert.equal(p.bananas, 7);
+  p.bananas += 5;
+  assert(transact(p, 'home', 'build', 0));
+  assert.equal(p.groveLand.plots.home.goal, undefined);
+  assert(!transact(p, 'home', 'goal', 0));
+  assert.equal(p.bananas, 0);
+  saved.plots.home.owned = 1;
+  assert.equal(readGrove(saved).plots.home.goal, undefined);
+});
+
 test('dyes work on both items and do not change the base mesh. Built items can be stored and placed free', () => {
   const p = { bananas: 16 };
   assert(!transact(p, 'home', 'build', 1));

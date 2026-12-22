@@ -46,6 +46,7 @@ export function readGrove(raw) {
     const crop = safe(p?.crop, crops.length) || 0;
     plots[id] = { flags, owned, house: selection(p?.house, owned),
       crop, watered: !!crop && p?.watered === true, harvests: safe(p?.harvests) };
+    if (Number.isInteger(p?.goal) && builds[p.goal] && !(owned & (1 << p.goal))) plots[id].goal = p.goal;
     if (id === 'home') Object.assign(plots[id], { gardenSize: gardenSize(seedTypes), flowers: readFlowers(p?.flowers, seedTypes) });
   }
   const dyes = safe(raw?.dyes, 15) | 1;
@@ -126,8 +127,12 @@ export function transact(p, id, action, i, answer) {
     plot.crop = 0;
     plot.watered = false;
     plot.harvests++;
+  } else if (action === 'goal' && builds[i] && !(plot.owned & (1 << i))) {
+    if (plot.goal === i) delete plot.goal;
+    else plot.goal = i;
   } else if (action === 'build' && builds[i]) {
     if (!(plot.owned & (1 << i))) amount = -builds[i].price;
+    if (plot.goal === i) delete plot.goal;
     plot.owned |= 1 << i;
     plot.house = plot.house === i ? null : i;
   } else if (['paint', 'scarf'].includes(action) && looks[i]) {

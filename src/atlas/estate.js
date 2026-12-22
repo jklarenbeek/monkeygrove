@@ -67,13 +67,25 @@ function tending(plot, book) {
     ${btn('trade-1', `${s('Helft voor het dorp', 'Give half to the village')}<small>${proceeds(half)}<br>🎁 ${half.gift} ${c.icon}</small>`, 'at-mint')}</div>`;
 }
 
+function savings({ goal }, cash, construction) {
+  const h = builds[goal];
+  if (!h) return '';
+  const missing = h.price - cash;
+  const status = missing > 0 ? shortfall(missing) : '✓ 🔨 ' + s('Bouwen', 'Build');
+  return `<label>🎯 <b>${h.icon} ${s(...h.name)} · 🍌${Math.min(cash, h.price)} / ${h.price}</b>
+    <progress style="width:100%;accent-color:#087356" value="${Math.min(cash, h.price)}" max="${h.price}"></progress>
+    ${status}</label>${construction ? btn('goal-' + goal, '🎯 ' + s('Wis', 'Remove')) : ''}`;
+}
+
 function buildings(plot, cash) {
   return builds.map((h, i) => {
     const owned = plot.owned & (1 << i);
     const missing = owned ? 0 : Math.max(0, h.price - cash);
-    const verb = plot.house === i ? s('Opbergen', 'Store') : owned ? s('Plaats', 'Place') : price(h.price);
-    return btn('build-' + i, `<b>${h.icon} ${s(...h.name)}</b> <strong>${verb}</strong>${missing ? `<small>${shortfall(missing)}</small>` : ''}`,
-      missing ? 'at-dim' : '');
+    const name = `<b>${h.icon} ${s(...h.name)}</b>`;
+    if (missing) return plot.goal === i ? '' : btn('goal-' + i,
+      `${name} ${price(h.price)} <small>${shortfall(missing)}</small> 🎯 ${t('garden.goal')}`);
+    const verb = plot.house === i ? s('Opbergen', 'Store') : owned ? s('Plaats', 'Place') : `🔨 🍌${cash} − ${h.price} = 🍌${cash - h.price}`;
+    return btn('build-' + i, `${name} <strong>${verb}</strong>`, plot.goal === i ? 'at-gold' : '');
   }).join('');
 }
 
@@ -160,6 +172,7 @@ export function estate(g, first, back, toCoast) {
         <div class="at-list">${btn('garden', '🌱 ' + s('Kweken', 'Grow'), construction ? '' : 'at-gold')}
           ${btn('design', '🔨 ' + s('Bouwen', 'Build'), construction ? 'at-gold' : '')}</div>
         ${message ? `<p role="status" class="at-receipt">${message}</p>` : ''}
+        ${savings(plot, p.bananas, construction)}
         ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
@@ -191,10 +204,7 @@ export function estate(g, first, back, toCoast) {
       } else {
         const result = pay(g, id, action, i);
         if (result === null) return;
-        if (!result) {
-          const missing = action === 'build' && builds[i] ? builds[i].price - p.bananas : 0;
-          return tip(missing > 0 ? shortfall(missing) : s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
-        }
+        if (!result) return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
       }
       const newSeed = plants.findIndex((_, i) => (p.groveLand.seedTypes & (1 << i)) && !(oldSeeds & (1 << i)));
       show([wasQuest && !p.flags.firstQuest && '✨ ' + t('quest.complete'), newSeed >= 0 && '🌱 ' + t('garden.new_seed', { plant: plantName(newSeed) })].filter(Boolean).join(' · '));

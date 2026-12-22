@@ -80,12 +80,12 @@ await playFromStart('town', async ({ page, tap, profile, errors, size, shot }) =
   await steps('back');
   await tap('#my-plot');
   await tap('#design');
-  await page.locator('#build-0').waitFor();
+  await page.locator('#goal-0').waitFor();
   await tap('#town-ferry');
   await page.locator('#bt-lot-15').waitFor();
   assert.match(await page.locator('#bt-lot-15').getAttribute('aria-label'), /Veranda/);
   await steps('back');
-  await page.locator('#build-0').waitFor();
+  await page.locator('#goal-0').waitFor();
   await tap('#atlas-close');
   await tap('#atlas-close');
   assert.equal(await page.locator('.bt-screen').count(), 0);

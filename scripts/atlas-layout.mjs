@@ -77,6 +77,8 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
         g.atlas.openGarden(g);
         view('expanded-flower-garden');
         const home = g.profile.groveLand.plots.home;
+        home.goal = 0;
+        g.profile.bananas = 7;
         home.crop = 3;
         home.watered = true;
         g.atlas.showMap(g);
@@ -90,6 +92,11 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
         g.atlas.showMap(g);
         view('garden', '#my-plot');
         view('build', '#design');
+        g.profile.bananas = 25;
+        view('goal-ready', '#garden');
+        view('goal-purchase', '#design');
+        delete home.goal;
+        g.profile.bananas = 8;
       }
       return { bad, count };
     });
