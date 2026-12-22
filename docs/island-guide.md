@@ -27,6 +27,12 @@ use a birthday instead in **Progress and settings**.
 
 Your home island is the middle of a giant clock. Twelve smaller islands lie
 around it, one at every hour, and a wooden bridge leads to most of them.
+A new explorer can tap **Help Mimi** for a guided adventure. Younger
+explorers can balance the ferry and light the harbour. The island quest
+leads across the bridge, through a puzzle room and to an earned garden.
+Plant and water the first crop to bring colour back. The quest is optional,
+and the map is open for free exploration throughout.
+
 Cross one, or tap an island on the **Map** to start there. The lamp beside
 the path shows the hour. A red pin shows where you are. See
 [the island clock](#the-island-clock). Enter the gate to play. Finish a chamber
@@ -133,7 +139,7 @@ Two endings are always available. A third may require another story, a village l
 
 ### Family progress and transfer
 
-Open **For parents → Progress and transfer**. Choose a subject and compare six weeks or months. The green part shows independent successes. The whole bar shows recorded attempts. The current period is still in progress. Older periods may only contain the recent practice saved by a previous version.
+Open **For parents → Progress and transfer**. Choose a subject and compare six weeks or months. The green part shows independent successes. The whole bar shows recorded attempts. The current period is still in progress. Older periods may only contain the recent practice saved by a previous version. The maths chart shows confirmed independent successes recorded from version 1.23 onward. Earlier practice contributes to the total attempts. The gem tree celebrates practice milestones, including work with help.
 
 Choose **Learning file → Save file** and keep the file private. On the other device go to **For parents → Progress and transfer**, open the file and confirm the new explorer. The file carries learning results, the school route, reading bookmarks, music, voyages, flags, garden and buildings. Keep the original device for other game records, including shop stock and unfinished challenges. Names, birthdays, free writing and device preferences stay on the original device.
 

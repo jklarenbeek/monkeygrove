@@ -110,7 +110,8 @@ export class Ferry {
     // even if the phone has a notch or larger type is selected.
     const inset = short ? Math.max(r.clientWidth - actions.left,
       r.querySelector('.trip-stock').getBoundingClientRect().right) + 6 : 0;
-    this.shore.resize(r.clientWidth, r.clientHeight, top, bottom, inset);
+    this.shore.resize(r.clientWidth, r.clientHeight, top, bottom, inset,
+      document.documentElement.classList.contains('large-text'));
     r.style.setProperty('--u', this.shore.scale + 'px');
     this.placeTargets();
   }
@@ -130,8 +131,11 @@ export class Ferry {
     r.classList.add('arrived');
     const picnic = q.task.scene === 'picnic';
     const flags = this.profile.flags;
-    if (!picnic) flags.harbour = true;
-    this.last = q.summary();
+    if (!picnic) {
+      flags.harbour = true;
+      if (['ready', 'ferry'].includes(flags.firstQuest)) delete flags.firstQuest;
+    }
+    this.last = { ...q.summary(), at: Date.now() };
     if (activeProfile() !== this.profile) return;
     finishRound(this.profile, {
       id: 'sharing', key: q.index, round: q.index,

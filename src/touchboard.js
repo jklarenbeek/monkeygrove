@@ -87,6 +87,7 @@ export class TouchBoard {
     }
     const items = markers(g.verb, g.problem.kind);
     const points = [];
+    const size = document.documentElement.classList.contains('large-text') ? 64 : 48;
     const h = window.innerHeight, w = window.innerWidth;
     const mobile = w <= 760 || h <= 480;
     // A wrapped sharing instruction can also extend into the board on a tablet.
@@ -113,10 +114,10 @@ export class TouchBoard {
       const p = g.world.screenPos(g.place.worldPos(cell.x, cell.z, .83));
       // Keep each 48px button clear of the others and of the cue. A small
       // stem still points to the exact stone when a label needs offsetting.
-      const { x, y } = separate(points, p, w, top, floor);
+      const { x, y } = separate(points, p, w, top, floor, size);
       points.push({ x, y });
       btn.hidden = p.x < 0 || p.y < 0 || p.x > w || p.y > h;
-      btn.style.transform = `translate(${x - 24}px,${y - 24}px)`;
+      btn.style.transform = `translate(${x - size / 2}px,${y - size / 2}px)`;
       const dx = p.x - x, dy = p.y - y + 9;
       btn.style.setProperty('--stem', Math.hypot(dx, dy) + 'px');
       btn.style.setProperty('--angle', (Math.atan2(dy, dx) - Math.PI / 2) + 'rad');
@@ -127,13 +128,14 @@ export class TouchBoard {
   destroy() { this.host.remove(); }
 }
 
-function separate(points, p, w, top, floor) {
-  const x = Math.round(Math.max(28, Math.min(w - 28, p.x)));
+function separate(points, p, w, top, floor, size = 48) {
+  const margin = size / 2 + 4;
+  const x = Math.round(Math.max(margin, Math.min(w - margin, p.x)));
   const y = Math.round(Math.max(top, Math.min(floor, p.y - 14)));
-  const clear = (cx, cy) => !points.some((q) => Math.abs(q.x - cx) < 52 && Math.abs(q.y - cy) < 50);
+  const clear = (cx, cy) => !points.some((q) => Math.abs(q.x - cx) < size + 4 && Math.abs(q.y - cy) < size + 2);
   if (clear(x, y)) return { x, y };
   let best = { x, y }, cost = Infinity;
-  for (let cx = 28; cx <= w - 28; cx += 8) {
+  for (let cx = margin; cx <= w - margin; cx += 8) {
     for (let cy = top; cy <= floor; cy += 8) {
       const d = (cx - x) ** 2 + (cy - y) ** 2;
       if (d >= cost || !clear(cx, cy)) continue;

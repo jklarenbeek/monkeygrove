@@ -5,7 +5,8 @@ async function tapStone(page, which) {
   // Read only the choice attached to the visible touch-board button. Use its
   // screen position, so picking it, walking and delivering all go through play.
   const pos = await page.locator('#touch-board button:visible').evaluateAll((buttons, kind) => {
-    const b = buttons.find(n => kind === 'stone' ? n.cell?.choice?.tag === 'correct' : n.innerText === '✨');
+    const b = buttons.find(n => kind === 'altar' ? n.innerText === '✨' : n.cell?.choice &&
+      (kind === 'stone' ? n.cell.choice.tag === 'correct' : n.cell.choice.tag !== 'correct'));
     if (!b) return null;
     const r = b.getBoundingClientRect();
     return [r.left + r.width / 2, r.top + r.height / 2];
@@ -35,7 +36,8 @@ async function clear(page, shot) {
   assert.fail('The chest did not open');
 }
 
-await playFromStart('crossing', async ({ page, tap, shot, profile, errors, production }) => {
+const guided = process.argv.includes('--guided');
+await playFromStart(guided ? 'first-adventure' : 'crossing', async ({ page, tap, shot, profile, errors, production, size }) => {
   page.setDefaultTimeout(25000);
   await tap('#group-4');
   await tap('#age-8');
@@ -58,17 +60,41 @@ await playFromStart('crossing', async ({ page, tap, shot, profile, errors, produ
     assert.equal(paths.length, 4);
     assert(paths.every(n => n >= 3));
   }
-  await tap('[data-trip="sail-tide"]');
+  if (guided) {
+    await tap('#atlas-close');
+    await size(320, 568);
+    await shot('mimi-welcome');
+    await tap('#btn-first-quest');
+  } else await tap('[data-trip="sail-tide"]');
   await shot('cross', 1250);
   await page.locator('#btn-action').filter({ hasText: '🌊' }).waitFor();
   await shot('gate', 1300);
   await tap('#btn-action');
   await page.locator('#hud[data-task="fetch"]').waitFor({ state: 'attached' });
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  if (guided) {
+    for (let i = 0; i < 10 && !(await profile()).math.log.length; i++) {
+      if (await page.locator('#bubble-next').isVisible()) await tap('#bubble-next');
+      if (!await tapStone(page, 'wrong')) await tapStone(page, 'altar');
+      await page.waitForTimeout(1000);
+      await tapStone(page, 'altar');
+      await page.waitForTimeout(1000);
+    }
+    assert.equal((await profile()).math.log[0]?.ok, false);
+    await shot('correction');
+  }
   await clear(page, shot);
+  if (guided) {
+    const log = (await profile()).math.log;
+    assert.equal(log[1].ok, true);
+    assert.equal(log[1].support, 'correction');
+    assert.equal(log[1].solo, false);
+    assert(log.slice(2).some(a => a.solo));
+  }
   await tap('#result-chest');
   await shot('treasure');
   assert.equal((await profile()).groveLand.plots.tide.flags, 1);
+  assert(await page.locator('#res-home').evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
   await tap('#res-home');
   for (let n = 0; n < 20 && !await page.locator('#btn-atlas').isVisible(); n++) {
     if (await page.locator('#story-next').isVisible()) await tap('#story-next');
@@ -78,7 +104,7 @@ await playFromStart('crossing', async ({ page, tap, shot, profile, errors, produ
   }
   await page.locator('#btn-action').filter({ hasText: '🌷' }).waitFor();
   await shot('flag', 1200);
-  await tap('#btn-action');
+  await tap(guided ? '#btn-first-quest' : '#btn-action');
   await tap('#plant-0');
   await tap('#water-1');
   await tap('#view');
@@ -92,6 +118,7 @@ await playFromStart('crossing', async ({ page, tap, shot, profile, errors, produ
   assert.equal(p.groveLand.plots.tide.watered, true);
   assert.equal(p.groveLand.water, 0);
   assert.equal(p.stats.chambers, 1);
+  if (guided) assert.equal(p.flags.firstQuest, undefined);
   assert.deepEqual(errors, []);
   console.log('Across the bridge, three problems, chest, flag, planting, watering and saved return passed');
 });

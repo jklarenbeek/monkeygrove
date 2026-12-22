@@ -14,9 +14,17 @@ const price = n => n ? '🍌 ' + n : s('Gratis', 'Free');
 function pay(g, id, action, index, solution) {
   const p = g.profile;
   const { groveLand, bananas } = p;
+  const quest = p.flags?.firstQuest;
+  const plot = p.flags?.questPlot;
   if (activeProfile() !== p || !transact(p, id, action, index, solution)) return false;
+  if (action === 'water' && quest === 'garden' && plot === id) {
+    delete p.flags.firstQuest;
+    delete p.flags.questPlot;
+  }
   if (!persistNow()) {
     Object.assign(p, { groveLand, bananas });
+    if (quest) p.flags.firstQuest = quest;
+    if (plot) p.flags.questPlot = plot;
     tip(s('Niet bewaard. Open je tuin opnieuw.', 'Save failed. Reopen your garden.'));
     return null;
   }
@@ -27,7 +35,7 @@ function pay(g, id, action, index, solution) {
 
 function returnTo(g, id, back) {
   const r = routes.find(row => row.id === id);
-  const target = r ? { x: r.x, z: 34 } : { x: home.x - 1, z: home.z };
+  const target = r ? { x: r.x, z: r.z + r.dir } : { x: home.x - 1, z: home.z };
   g.lastHubEntry = { ...target, type: 'landing' };
   g.hub.buildHub();
   back();
@@ -125,6 +133,7 @@ export function estate(g, first, back, toCoast) {
       if (action === 'lot') { id = value; return show(); }
       if (key === 'garden' || key === 'design') { construction = key === 'design'; return show(); }
       if (action === 'trade') return checkout(g, id, i, show);
+      const wasQuest = p.flags?.firstQuest === 'garden' && p.flags.questPlot === id;
       if (action === 'answer') {
         const result = pay(g, id, 'water', 0, i);
         if (result === null) return;
@@ -134,7 +143,7 @@ export function estate(g, first, back, toCoast) {
         if (result === null) return;
         if (!result) return tip(s('Nog te weinig bananen. Tulpen zijn gratis!', 'You need more bananas. Tulips are free!'));
       }
-      show();
+      show(wasQuest && !p.flags.firstQuest ? '✨ ' + t('quest.complete') : '');
     }, exit, '', 'yard');
   }
   show();

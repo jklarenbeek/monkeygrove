@@ -44,7 +44,7 @@ test('each comfort choice applies, is saved, and keeps the same button in focus'
     assert.equal(settings()[key], false, id);
   }
   const size = q('#tg-textsize');
-  for (const [scale, text] of [[1.15, '115%'], [1.3, '130%'], [1, '100%']]) {
+  for (const [scale, text] of [[1.15, '115%'], [1.3, '130%'], [1.6, '160%'], [2, '200%'], [1, '100%']]) {
     size.click();
     assert.equal(settings().textScale, scale);
     assert.equal(root.style.getPropertyValue('--text-scale'), String(scale));

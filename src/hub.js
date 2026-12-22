@@ -104,7 +104,7 @@ export class HubController {
       g.pet.setPlace(g.place, petSpot.x, petSpot.z);
     }
     g.world.defaultZoom = 1;
-    g.world.follow(g.player.mesh, 6.6);
+    g.world.follow(g.player.mesh, 5.4);
     // Keep the close-up clear of foreground clouds.
     const attractGlow = Object.values(g.place.portals || {}).map((s) => g.place.worldPos(s.x, s.z, 0.5));
     const attractExtra = ambientExtras({
@@ -216,7 +216,7 @@ export class HubController {
     // island: announce blueprints Mimi just dreamed up (once each)
     const { buildReport, finaleReady } = this.islandGatingInputs();
     const fresh = newBlueprints(g.profile, buildReport, { finaleReady });
-    if (fresh.length) {
+    if (fresh.length && !g.profile.flags.firstQuest) {
       markSeen(g.profile, fresh.map((b) => b.id));
       persist();
       hud.toast(t('island.new_blueprint', { name: t('build.' + fresh[0].id) }), 'gem');
@@ -246,6 +246,7 @@ export class HubController {
     const g = this.game;
     g.clearPlace();
     hud.setTask('hub');
+    hud.showFirstQuest(g.atlas?.questStage?.(g.profile));
     const { report, buildReport, finaleReady, story } = this.islandGatingInputs();
     const pct = {};
     for (const [w, info] of Object.entries(report.worlds)) pct[w] = info.pct; // raw -> bloom + gates
@@ -290,7 +291,7 @@ export class HubController {
     }
     g.world.defaultZoom = g.input.sceneZoom('hub');
     g.world.setDaylight('noon'); // base light before the local clock is applied
-    g.world.follow(g.player.mesh, 13, { x: g.place.size.w * 0.5, z: g.place.size.d * 0.5 });
+    g.world.follow(g.player.mesh, g.profile.flags.firstQuest ? 10.5 : 12, { x: g.place.size.w * 0.5, z: g.place.size.d * 0.5 });
     g.world.cameraShot({ fromSpanMul: 1.22, duration: 950 }); // gentle camera arrival settle (full tier only)
     g.player.onArrive = (x, z) => this.hubArrive(x, z);
     g.player.onBump = (x, z) => this.hubBump(x, z);

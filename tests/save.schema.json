@@ -30,7 +30,7 @@
         "highContrast": { "type": "boolean" },
         "colorblind": { "type": "boolean" },
         "retro": { "type": "boolean" },
-        "textScale": { "enum": [1, 1.15, 1.3] },
+        "textScale": { "enum": [1, 1.15, 1.3, 1.6, 2] },
         "season": { "enum": ["auto", "spring", "summer", "autumn", "winter"] },
         "phase": { "enum": ["auto", "dawn", "day", "dusk", "night"] },
         "weather": { "enum": ["auto", "clear", "rain", "snow", "wind", "fog", "storm"] },
@@ -82,7 +82,8 @@
         "aided": { "type": "boolean" },
         "hint": { "enum": ["compare", "pair", "small", null] },
         "firstFull": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "$ref": "#/$defs/count" } },
-        "matchedFirst": { "type": "boolean" }
+        "matchedFirst": { "type": "boolean" },
+        "at": { "type": "integer", "minimum": 0 }
       }
     },
     "mimi": {

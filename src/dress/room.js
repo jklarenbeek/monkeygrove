@@ -45,6 +45,7 @@ function room() {
     <div class="dr-cards"></div>
     <footer>${icon('dr-undo', '↩', s('Stap terug', 'Undo'))}
       <button id="wear"></button>
+      <button id="dr-free" hidden>${t('quest.free')}</button>
     </footer>
   </section>`, 'dress');
 }
@@ -142,6 +143,7 @@ export function wardrobe(g, back, start) {
     // Nobody is stuck with something too expensive: play for it, or take it off again.
     const short = !!start && price > p.bananas;
     root.querySelector('#dr-undo').classList.toggle('dr-way', short);
+    root.querySelector('#dr-free').hidden = !short;
     if (short && !note) root.querySelector('#dr-title').textContent = s('Bananen verdien je door te spelen!', 'You earn bananas by playing!');
   };
   const failed = () => message(s('Opslaan lukt niet. Open het spel opnieuw.', 'Could not save. Reopen the game.'));
@@ -190,6 +192,10 @@ export function wardrobe(g, back, start) {
     if (b.id === 'atlas-close') return leave(back);
     if (activeProfile() !== p || p !== g.profile) return failed();
     if (b.id === 'wear') return finish();
+    if (b.id === 'dr-free' && start) {
+      preview({ ...base, creature: draft.creature }, false, true);
+      return finish();
+    }
     if (b.id === 'dr-heart') return heart();
     audio.sfx(b.id === 'dr-dice' ? 'sparkle' : 'click');
     if (b.id === 'dr-left' || b.id === 'dr-right') return show.twirl(b.id === 'dr-left' ? -Math.PI / 2 : Math.PI / 2);

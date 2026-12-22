@@ -51,7 +51,9 @@ export function applyComfortSettings() {
   root.classList.toggle('high-contrast', !!s.highContrast);
   root.classList.toggle('colorblind', !!s.colorblind);
   // font-sizes are calc(<px> * var(--text-scale)); 1 = normal
-  root.style.setProperty('--text-scale', String(Number(s.textScale) > 0 ? s.textScale : 1));
+  const scale = Number(s.textScale) > 0 ? s.textScale : 1;
+  root.style.setProperty('--text-scale', String(scale));
+  root.classList.toggle('large-text', scale >= 1.6);
   if (!s.dyslexiaFont) {
     root.classList.remove('dyslexia');
     return Promise.resolve();

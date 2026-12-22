@@ -201,15 +201,19 @@ function studied(profile) {
 
 function shortReport(profile) {
   const last = profile.grove?.sharing;
-  const did = last?.completed ? t(last.scene === 'picnic' ? 'start.rolls' : 'start.coconuts', {
+  const mathAt = profile.math?.log?.at(-1)?.t || 0;
+  const readingAt = Math.max(0, ...Object.values(profile.language?.courses || {}).map(c => c.log.at(-1)?.t || 0));
+  const sharing = last?.completed && (last.at || 0) >= Math.max(mathAt, readingAt);
+  const did = sharing ? t(last.scene === 'picnic' ? 'start.rolls' : 'start.coconuts', {
     n: Math.floor(Number(last.total) / Number(last.groups)), k: Number(last.groups),
     how: t(last.aided ? 'start.helped' : 'start.alone'),
     spare: Number(last.total) % Number(last.groups) ? t('start.spare') : '',
   }) : t(profile.math?.log?.length || studied(profile) ? 'start.played' : 'start.empty');
+  const followUp = sharing ? [paragraph(`🧺 ${t('start.next')}`), paragraph(`🏠 ${t(last.total === 8 ? 'start.other' : 'start.home')}`)]
+    : paragraph(`🏠 ${t(readingAt > mathAt ? 'parents.read_next' : 'parents.math_next')}`);
   return ['section', { class: 'card family-summary' },
     ['h3', {}, explorerName(profile)], paragraph(did),
-    profile.post?.mimi ? letterReport(profile.post.mimi)
-      : [paragraph(`🧺 ${t('start.next')}`), paragraph(`🏠 ${t(last?.total === 8 ? 'start.other' : 'start.home')}`)]];
+    profile.post?.mimi && readingAt <= mathAt ? letterReport(profile.post.mimi) : followUp];
 }
 
 function trailReport(trail) {
@@ -224,10 +228,10 @@ function trailReport(trail) {
 }
 
 function skillReport(profile, report) {
-  const practised = Object.values(report.worlds).flatMap(world => world.skills.filter(s => s.n > 0));
-  return card(`${t('parents.skills')} — ${explorerName(profile)}`, practised.length
-    ? practised.map(s => row(t(s.nameKey), bar(s.acc10),
-      aside(90, `${Math.round(s.acc10 * 100)}% · ${t('parents.attempts', { n: s.n })}${s.mastered ? ' · 🌟' : ''}`)))
+  const practised = [...Object.values(report.worlds), report.business].filter(Boolean).flatMap(world => world.skills.filter(s => s.n > 0));
+  return card(`${t('parents.skills')} — ${explorerName(profile)}`, note(t('parents.independent_note')), practised.length
+    ? practised.map(s => row(t(s.nameKey), bar(s.independent || 0),
+      aside(90, `${s.independent == null ? '—' : Math.round(s.independent * 100) + '%'} · ${t('parents.attempts', { n: s.n })}${s.independentMastered ? ' · 🌟' : ''}`)))
     : ['p', { style: 'font-size:14px;' + SOFT }, '—']);
 }
 

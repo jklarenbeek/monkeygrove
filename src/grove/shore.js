@@ -42,10 +42,10 @@ export class Shore {
     this.positions = this.friends.map(() => new T.Vector3());
   }
 
-  resize(w, h, top, bottom, inset = 0) {
+  resize(w, h, top, bottom, inset = 0, compact = false) {
     this.w = w;
     this.h = h;
-    const available = Math.max(175, h - top - bottom);
+    const available = Math.max(compact ? 100 : 175, h - top - bottom);
     const px = this.scale = Math.min((w - 2 * inset) / 10.36, available / 6.4, h / 8.9, 118);
     const mid = top + available * .5 + px * (this.picnic ? 1.25 : 2.022);
     const cam = this.camera;

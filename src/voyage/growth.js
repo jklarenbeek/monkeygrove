@@ -2,10 +2,12 @@ import { day, evidence } from '../history.js';
 import { eligibleSkillIds } from '../curriculum/placement.js';
 import { effectiveRating, isMastered } from '../math/rating.js';
 import { ids } from '../language/state.js';
+import { independentlyMastered } from '../math/results.js';
 
 // Group by Monday or calendar month. Construct each boundary separately
 // so daylight saving time and the length of February do not shift dates.
-export function periods(state, now, monthly) {
+export function periods(state, now, monthly, verified = false) {
+  const confirmed = verified ? new Map(evidence(state.verified).map(([k, , n]) => [k, n])) : null;
   const data = evidence(state);
   const date = new Date(now);
   const start = i => new Date(date.getFullYear(), date.getMonth() + (monthly ? i : 0),
@@ -16,7 +18,7 @@ export function periods(state, now, monthly) {
     for (const [k, n, s] of data) {
       if (k < day(from) || k >= day(to) || k > day(date)) continue;
       count += n;
-      solo += s;
+      solo += confirmed ? Math.min(n, confirmed.get(k) || 0) : s;
     }
     return { from, count, solo };
   });
@@ -29,7 +31,7 @@ export function goals(p, course, now) {
     const rating = effectiveRating(state, id, now);
     const size = s.hist.length;
     const correct = s.hist.filter(Boolean).length;
-    const kind = !s.n ? 'empty' : isMastered(s, rating) ? 'mastered'
+    const kind = !s.n ? 'empty' : (verbal ? isMastered(s, rating) : independentlyMastered(s, rating)) ? 'mastered'
       : size >= 3 && correct / size < .7 ? 'repeat' : 'learning';
     return { id, kind, rating, verbal, n: s.n };
   });

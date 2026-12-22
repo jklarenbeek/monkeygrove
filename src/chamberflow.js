@@ -330,6 +330,7 @@ export class ChamberFlow {
     const g = this.game;
     g.problem = problem;
     g.usedHint = false;
+    g.lastHint = null;
     g.hintArm = null; // the A/B assignment for an anchored fact's hints (docs/06 §5)
     g.problemStart = performance.now();
     this.asks?.remove();
@@ -503,6 +504,9 @@ export class ChamberFlow {
 
   onWrong(res, info) {
     const g = this.game;
+    // Every retry follows feedback, even if the child never pressed Help.
+    g.usedHint = true;
+    g.lastHint = 'correction';
     g.combo = 0;
     if (g.duel) g.duel.scoreWrong();
     hud.setCombo(0);
@@ -520,7 +524,7 @@ export class ChamberFlow {
       // ex.off_by_table states a multiplication fact ("{a} rows of {b} makes
       // {answer}") that is FALSE for division-family problems where answer is
       // the quotient — those carry their own truthful line in explain.key.
-      if (['signed_order', 'frac_addsub'].includes(g.problem.skillId)
+      if (g.problem.model.kind === 'field' || ['signed_order', 'frac_addsub'].includes(g.problem.skillId)
         || (key === 'ex.off_by_table' && g.problem.explain?.key !== 'ex.off_by_table')) {
         key = g.problem.explain.key;
       }
@@ -570,9 +574,15 @@ export class ChamberFlow {
     // chest rewards: bananas, a chance at a hat, egg points
     const rewards = g.rewards.payChest(g.chamberIndex);
     const landing = !g.duel && g.lastHubEntry?.type === 'portal' && g.lastHubEntry.worldId;
+    const guided = landing && g.profile.flags.firstQuest === 'tide';
     if (landing && g.atlas) {
       const count = g.atlas.flag(g.profile, landing, this.independent);
       rewards.push('🚩 ' + t('world.' + landing) + ' × ' + count, '💧 +1');
+      if (guided || g.profile.flags.firstQuest === 'ready') {
+        g.profile.flags.firstQuest = 'garden';
+        g.profile.flags.questPlot = landing;
+        rewards.push('🌷 ' + t('quest.reward'));
+      }
     }
     persistNow();
     g.refreshHudCounts();
@@ -587,6 +597,7 @@ export class ChamberFlow {
     hud.showHud(false);
     showResult({
       rewards,
+      guided,
       wonder,
       onWonderOpen: (id) => {
         const f = g.profile.flags;

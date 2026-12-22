@@ -37,6 +37,7 @@ function practice(raw) {
     item.r = Math.max(100, Math.min(2000, s.r));
     item.n = count(s.n);
     item.hist = item.n ? s.hist.slice(-Math.min(item.n, 10)).map(n => Number(n === 1)) : [];
+    if (Array.isArray(s.soloHist)) item.soloHist = item.n ? s.soloHist.slice(-Math.min(item.n, 10)).map(n => Number(n === 1)) : [];
   }
   for (const [k, f] of Object.entries(raw.facts || {})) {
     if (!/^(10|[1-9])x(10|[1-9])$/.test(k)) continue;
@@ -45,10 +46,13 @@ function practice(raw) {
   }
   math.log = raw.log.slice(-200).filter(a => typeof a?.skill === 'string' && Object.hasOwn(SKILLS, a.skill))
     .map(a => ({ t: time(a.t), skill: a.skill, ok: a.ok === true, hint: a.hint === true,
+      ...(typeof a.solo === 'boolean' ? { solo: a.solo && a.ok === true && a.hint !== true } : {}),
+      ...(['activity', 'correction', 'hint'].includes(a.support) ? { support: a.support } : {}),
       ms: count(a.ms), exercise: Number.isInteger(a.exercise) ? a.exercise : null,
       item: typeof a.item === 'string' && /^\d{1,4}\/\d{1,4}$/.test(a.item) ? a.item : null,
       value: Number.isFinite(a.value) ? a.value : null }));
   math.days = readDays(raw.days);
+  if (raw.verified) math.verified = { days: readDays(raw.verified.days) };
   return math;
 }
 

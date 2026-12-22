@@ -25,6 +25,7 @@ test('older log evidence is counted once, daily totals survive 200 entries and m
   assert.deepEqual(evidence(m), [[20251231, 1, 1], [20260104, 1, 0], [20260105, 250, 125]]);
   assert.deepEqual(periods(m, now, false).slice(-2).map(p => [p.count, p.solo]), [[2, 1], [250, 125]]);
   assert.deepEqual(periods(m, now, true).slice(-2).map(p => [p.count, p.solo]), [[1, 1], [251, 125]]);
+  assert.deepEqual(periods(m, now, false, true).slice(-2).map(p => [p.count, p.solo]), [[2, 0], [250, 125]]);
 });
 
 test('each explorer has separate goals and course history, weak skills precede unknown ones', async () => {
@@ -63,6 +64,9 @@ test('file round trip preserves credit, skips personal details and appends atomi
     assert.deepEqual(d.clock, { v: 1, seen: 3, stars: [16, 40] });
     assert.equal(d.voyage.chapters[0].step, 3);
     assert.equal(d.math.skills.coordinates.n, 1);
+    assert.deepEqual(d.math.skills.coordinates.soloHist, [1]);
+    assert.deepEqual(d.math.verified.days, p.math.verified.days);
+    assert.equal(d.math.log[0].solo, true);
     assert.equal(d.curriculum.groep, 8);
     const previous = s.activeProfile().id;
     const second = s.appendExplorer(d, 2, 'Copy');

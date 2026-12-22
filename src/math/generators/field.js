@@ -1,4 +1,5 @@
 import { buildChoices } from '../choices.js';
+import { reasoning } from '../field-art.js';
 
 // Every field trip also works as a stone question. The drawing is an extra
 // representation of the same quantities, never necessary to interpret a prompt.
@@ -41,18 +42,22 @@ function field(skill) {
       const box = skill === 'volume', edge = skill === 'perimeter';
       answer = box ? a * b * c : edge ? 2 * (a + b) : a * b;
       wrong = edge ? a + b : box ? a * b : 2 * (a + b);
-      equation = `${a} × ${b}${box ? ' × ' + c : ''} cm → ? cm${box ? '³' : edge ? '' : '²'}`;
+      equation = edge ? `${a} + ${b} + ${a} + ${b} = ? cm`
+        : `${a} cm × ${b} cm${box ? ' × ' + c + ' cm' : ''} → ? cm${box ? '³' : '²'}`;
     }
     const distractors = [wrong];
     if (skill === 'estimate') distractors.push(...[-10, 10, -20, 20, 30].map(n => n + answer));
+    const meta = { a, b, c, flip, values };
+    const work = reasoning({ skillId: skill, answer, meta });
+    const solution = skill === 'frac_terms' ? work : `${work} = ${answer}`;
     return {
       kind: 'fetch', equation, answer,
       prompt: { key: 'q.' + question, vars: { high, low } },
       choices: buildChoices(rng, answer, distractors.map(value => ({ value, tag: 'near_miss' }))),
-      model: { kind: 'none', params: {} },
-      explain: { key: 'ex.near_miss', vars: { answer } },
+      model: { kind: 'field', params: { skillId: skill, meta, work } },
+      explain: { key: 'ex.field', vars: { work: solution } },
       difficulty: 550 + tier * 200,
-      meta: { a, b, c, flip, values },
+      meta,
     };
   };
 }

@@ -1,3 +1,4 @@
+import { nl as welcome } from './welcome.js';
 import { nl as field } from './field.js';
 import { nl as school } from './school.js';
 import { nl as pizza } from './pizza.js';
@@ -5,6 +6,7 @@ import { nl as sharingCues } from './sharing.js';
 // Dutch (nl) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const nl = {
   ...field,
+  ...welcome,
   'ui.library': 'Verhalenboeken', 'ui.reload_game': 'Spel opnieuw laden',
   'ui.activity_error': 'Dit onderdeel kon niet worden geladen. Kies iets anders of laad het spel opnieuw.',
   'ui.load_language': 'De taal kon niet worden geladen. Probeer het opnieuw.',
@@ -414,7 +416,7 @@ export const nl = {
   'result.home': 'Naar het eiland',
   'result.gem': 'Nieuwe edelsteen: {fact}!',
   'result.gem_twin': '{fact} laat ook zijn tweeling {twin} stralen! ✨',
-  'result.mastered': 'Je ZIET {skill} nu echt! 🌟',
+  'result.mastered': 'Nieuwe oefenmijlpaal: {skill}! 🌟',
   'result.bloomed': '{world} staat in bloei! 🌸',
   'result.tap_chest': 'Tik op de schatkist!',
   'result.wonder': 'Wist je dat?',
@@ -443,7 +445,7 @@ export const nl = {
   'rarity.legendary': 'Legendarisch',
 
   'gems.title': 'De Banyan Edelsteenboom',
-  'gems.sub': 'Elke tafelsom die je kent wordt een edelsteen. Tweelingen stralen samen!',
+  'gems.sub': 'Oefen een tafelsom drie keer goed voor een edelsteen. Tweelingen stralen samen!',
   'gems.hex_title': 'De geheime 64',
   'gems.hex_sub': 'Jouw edelstenen laten deze oeroude patronen één voor één oplichten — precies dezelfde 64. Maar dat is nog maar het begin van het geheim… ✨',
   'gems.count': '{n} van de {total} edelstenen stralen',
@@ -585,7 +587,7 @@ export const nl = {
   'finale.festival': '🎆 Het bos is weer heel — feest! Dit heb jij gedaan, {name}!',
 
   'parents.title': 'Voor ouders',
-  'parents.body': 'Monkey Grove oefent rekenen zoals onderzoek zegt dat kinderen leren: eerst visuele modellen (rijtjes, getallenlijnen, eerlijk delen), geen tijdsdruk, geen straf voor fouten — elke fout laat het model zien en legt uit waarom. Een onzichtbaar systeem houdt elke vaardigheid op ongeveer 65% succes: uitdagend, nooit ontmoedigend.',
+  'parents.body': 'Monkey Grove biedt visuele modellen, hints en alledaagse puzzels. Oefenen gaat zonder tijdsdruk, met een aangepast moeilijkheidsdoel. Zelfstandige antwoorden en pogingen met hulp laten verschillende kanten van het leren zien.',
   'parents.wonders': 'Wist je dat?',
   'parents.choose_child': 'Welke ontdekker?',
   'parents.no_profiles': 'Nog geen ontdekkers. Start een avontuur om er een toe te voegen.',

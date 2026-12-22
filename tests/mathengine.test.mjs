@@ -933,3 +933,17 @@ test('decay: the ≈65%-targeting simulation is untouched (no clock in that loop
   const realized = hits / 800;
   assert.ok(realized > 0.55 && realized < 0.75, `realized ${realized.toFixed(3)} left the band`);
 });
+
+test('supported practice and legacy rating do not claim independent mastery', () => {
+  const m = createMathState(), skill = 'tables_a';
+  master(m, skill);
+  assert.equal(masteryReport(m).worlds.garden.skills[0].independentMastered, false);
+  const p = { skillId: skill, difficulty: 500, answer: 10, meta: { a: 2, b: 5 }, equation: '2 × 5 = ?' };
+  for (let i = 0; i < 12; i++) recordResult(m, p, { correct: true, usedHint: true, hintId: 'correction' }, { now: Date.now() });
+  const report = masteryReport(m);
+  assert(report.gems.lit.includes('2x5'));
+  assert.equal(report.worlds.garden.skills[0].independent, 0);
+  assert.equal(report.worlds.garden.skills[0].independentMastered, false);
+  for (let i = 0; i < 10; i++) recordResult(m, p, { correct: true }, { now: Date.now() });
+  assert.equal(masteryReport(m).worlds.garden.skills[0].independentMastered, true);
+});

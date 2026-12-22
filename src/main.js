@@ -109,6 +109,7 @@ class Game {
       onAction: () => this.inputAction(),
       onHome: () => this.confirmHome(),
       onMap: () => this.hub.openMap(),
+      onQuest: () => this.atlas?.firstAdventure(this),
       onSettings: () => this.openSettings(),
       onResetCamera: () => this.world.resetCamera(),
     });

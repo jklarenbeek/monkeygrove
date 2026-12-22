@@ -1,6 +1,7 @@
 // DOM HUD: equation banner, chips, Mimi bubble, toasts, verb panels.
 import { mathText, t } from './i18n.js';
 import { audio } from './audio.js';
+import { drawing } from './math/field-art.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,6 +14,7 @@ export function initHud(h) {
   refreshLabels();
   $('btn-hint').addEventListener('click', () => { audio.sfx('click'); handlers.onHint?.(); });
   $('btn-action').addEventListener('click', () => { audio.sfx('click'); handlers.onAction?.(); });
+  $('btn-first-quest')?.addEventListener('click', () => handlers.onQuest?.());
   $('btn-atlas')?.addEventListener('click', () => handlers.onMap?.());
   $('btn-home').addEventListener('click', () => { audio.sfx('click'); handlers.onHome?.(); });
   $('btn-settings').addEventListener('click', () => { audio.sfx('click'); handlers.onSettings?.(); });
@@ -30,9 +32,20 @@ export function refreshLabels() {
   label('btn-hint', 'hud.hint');
   label('btn-action', 'hud.action');
   if ($('btn-atlas')) $('btn-atlas').lastElementChild.textContent = t('atlas.map');
+  if ($('btn-first-quest')) showFirstQuest($('btn-first-quest').dataset.quest);
   label('btn-home', 'hud.home');
   label('btn-settings', 'settings.title');
   label('btn-camera-reset', 'hud.camera_reset');
+}
+
+export function showFirstQuest(quest) {
+  const btn = $('btn-first-quest');
+  if (!btn) return;
+  btn.dataset.quest = quest || '';
+  btn.classList.toggle('hidden', !quest);
+  btn.querySelector('strong').textContent = t(quest === 'garden' ? 'quest.reward' : 'quest.help');
+  btn.querySelector('small').textContent = quest ? t('quest.goal.' + quest) : '';
+  btn.firstElementChild.textContent = quest === 'garden' ? '🌷' : '🐵';
 }
 
 export function showHud(on = true) {
@@ -40,6 +53,7 @@ export function showHud(on = true) {
   if (!on) {
     $('toasts').replaceChildren();
     $('hud').removeAttribute('data-task');
+    showFirstQuest(null);
     $('banner').classList.add('hidden');
     $('verb-panel').classList.add('hidden');
     setJoystickActive(false);
@@ -203,6 +217,10 @@ export function showModelPanel(model) {
         <div class="mp-endlabel" style="left:100%">${hi}</div>
       </div>
       <div class="mp-caption" style="margin-top:30px">${formatEquation(`${n}/${d}`)}</div>`;
+  } else if (model.kind === 'field') {
+    const { skillId, meta, work } = model.params;
+    html = `<div class="mp-field">${drawing({ skillId, meta })}</div>
+      <div class="mp-caption">${formatEquation(work)}</div>`;
   } else if (model.kind === 'strip') {
     const { a, b, op } = model.params;
     // place-value row: tens rods + ones dots (the model that teaches carrying)
@@ -322,6 +340,7 @@ export function toast(text, cls = '') {
 // ---------- verb panels ----------
 
 export function setTask(kind) {
+  if (kind !== 'hub') showFirstQuest(null);
   if (kind) $('hud').dataset.task = kind;
   else $('hud').removeAttribute('data-task');
 }

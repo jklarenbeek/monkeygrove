@@ -48,7 +48,7 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
         short_name: name,
         // The system install sheet is shared by every explorer. The page
         // itself sets its translated description once a profile is selected.
-        description: 'Monkey Grove 🍌',
+        description: 'A cozy island adventure for maths, reading, spelling and music. Free to play and available offline after the first visit.',
         theme_color: '#7ccf7c',
         background_color: '#bfe8f7',
         display: 'standalone',

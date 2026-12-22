@@ -1,3 +1,4 @@
+import { en as welcome } from './welcome.js';
 import { en as field } from './field.js';
 import { en as school } from './school.js';
 import { en as pizza } from './pizza.js';
@@ -5,6 +6,7 @@ import { en as sharingCues } from './sharing.js';
 // English (en) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const en = {
   ...field,
+  ...welcome,
   'ui.library': 'Storybooks', 'ui.reload_game': 'Reload game',
   'ui.activity_error': 'This activity didn’t load. Choose something else or reload the game.',
   'ui.load_language': 'Could not open this language. Please try again.',
@@ -422,7 +424,7 @@ export const en = {
   'result.home': 'To the island',
   'result.gem': 'New gem: {fact}!',
   'result.gem_twin': '{fact} lights its twin {twin} too! ✨',
-  'result.mastered': 'You can really SEE {skill} now! 🌟',
+  'result.mastered': 'New practice milestone: {skill}! 🌟',
   'result.bloomed': '{world} is blooming! 🌸',
   'result.tap_chest': 'Tap the chest!',
   'result.wonder': 'Did you know?',
@@ -453,7 +455,7 @@ export const en = {
 
   // gem tree
   'gems.title': 'The Banyan Gem Tree',
-  'gems.sub': 'Every table you master becomes a gem. Twins light together!',
+  'gems.sub': 'Solve a fact correctly three times to earn a gem. Twins shine together!',
   'gems.hex_title': 'The secret 64',
   'gems.hex_sub': 'Your gems light these ancient patterns, one by one — the very same 64. But that’s only the beginning of the secret… ✨',
   'gems.count': '{n} of {total} gems shine',
@@ -597,7 +599,7 @@ export const en = {
 
   // parents
   'parents.title': 'For parents',
-  'parents.body': 'Monkey Grove practices arithmetic the way research says children learn it: visual models first (arrays, number lines, fair sharing), no time pressure, no punishment for mistakes — every error shows the model and explains why. An invisible rating system keeps each skill at roughly 65% success: challenging, never crushing.',
+  'parents.body': 'Monkey Grove offers visual models, hints and everyday puzzles. Practice is untimed, with an adaptive difficulty target. Independent answers and supported attempts show different parts of the learning process.',
   'parents.wonders': 'Did you know?',
   'parents.choose_child': 'Which explorer?',
   'parents.no_profiles': 'No explorers yet. Start an adventure to add one.',

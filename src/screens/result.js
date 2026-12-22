@@ -3,9 +3,12 @@ import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 
-export function showResult({ rewards, wonder = null, onWonderOpen, onNext, onHome }) {
+export function showResult({ rewards, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
   let opened = false, told = false;
   const shown = (on, name) => on ? name : name + ' hidden';
+  const actions = [button('res-next', guided ? 'soft' : 'green', 'next', `${t('result.next')} →`),
+    button('res-home', guided ? 'green' : 'soft', 'home', guided ? `🌷 ${t('quest.reward')}` : `🏝️ ${t('result.home')}`)];
+  if (guided) actions.reverse();
   const draw = open(() => [
     ['div', { style: 'flex:1' }],
     heading(t('result.title')),
@@ -20,14 +23,15 @@ export function showResult({ rewards, wonder = null, onWonderOpen, onNext, onHom
       ['div', { class: shown(told, 'card'), id: 'wonder-card', style: 'max-width:400px;margin:10px auto;text-align:center' },
         wonderText(wonder)]],
     ['div', { class: shown(opened, 'menu-row'), id: 'result-btns', style: 'margin-top:18px' },
-      button('res-next', 'green', 'next', `${t('result.next')} →`),
-      button('res-home', 'soft', 'home', `🏝️ ${t('result.home')}`)],
+      actions],
     ['div', { style: 'flex:2' }],
   ], {
     chest() {
       opened = true;
       audio.sfx('chest');
-      draw().querySelector('#res-next').focus({ preventScroll: true });
+      const next = draw().querySelector(guided ? '#res-home' : '#res-next');
+      next.focus({ preventScroll: true });
+      requestAnimationFrame(() => { if (next.isConnected) next.scrollIntoView?.({ block: 'nearest' }); });
     },
     wonder() {
       told = true;
@@ -35,7 +39,7 @@ export function showResult({ rewards, wonder = null, onWonderOpen, onNext, onHom
       onWonderOpen?.(wonder.id);
     },
     next: onNext, home: onHome,
-  });
+  }, { className: 'result-screen' });
 }
 
 export const wonderText = ({ titleKey, bodyKey }) => [['div', { style: 'font-weight:800' }, t(titleKey)],

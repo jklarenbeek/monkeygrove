@@ -50,13 +50,18 @@ export function recordResult(math, problem, res, { now = 0, kFactor = null } = {
   const wasMastered = isMastered(s);
   const expected = expectedFor(s.r, problem.difficulty);
   const K = kFactor ?? (s.n < 20 ? 32 : 16);
+  const solo = !!res.correct && !res.usedHint && !res.practiceOnly;
   const score = res.correct ? (res.usedHint ? 0.7 : 1) : 0;
   const delta = K * (score - expected);
   s.r += delta;
   s.n += 1;
   s.hist.push(res.correct ? 1 : 0);
   if (s.hist.length > HIST_MAX) s.hist.shift();
-  countDay(math, now, !!res.correct && !res.usedHint);
+  const history = s.soloHist ??= [];
+  history.push(Number(solo));
+  if (history.length > HIST_MAX) history.shift();
+  countDay(math, now, solo);
+  countDay(math.verified ??= {}, now, solo);
   math.log.push({
     t: now,
     skill: problem.skillId,
@@ -67,7 +72,9 @@ export function recordResult(math, problem, res, { now = 0, kFactor = null } = {
     value: typeof problem.answer === 'number' ? problem.answer : null,
     ok: !!res.correct,
     ms: res.ms ?? 0,
-    hint: !!res.usedHint,
+    hint: !!res.usedHint || !!res.practiceOnly,
+    solo,
+    ...(res.practiceOnly ? { support: 'activity' } : res.usedHint ? { support: res.hintId === 'correction' ? 'correction' : 'hint' } : {}),
     ...(problem.equation ? { exercise: exerciseKey(problem.equation) } : {}),
     // Preserve legacy tag/value as explanation and expected answer. Only
     // explicit submissions carry observations. Never infer one from old logs.
@@ -101,7 +108,7 @@ export function recordCalibration(math, problem, res, { now = 0 } = {}) {
 export function reinforceSkill(math, skillId, correct, { now = 0 } = {}) {
   const s = math?.skills?.[skillId];
   if (!s) return null;
-  return recordResult(math, { skillId, difficulty: s.r, answer: null, meta: {} }, { correct: !!correct }, { now });
+  return recordResult(math, { skillId, difficulty: s.r, answer: null, meta: {} }, { correct: !!correct, practiceOnly: true }, { now });
 }
 
 // Pass `now` for an honest, decay-adjusted snapshot (the Gem Tree and the parent
@@ -120,6 +127,8 @@ function skillStatesFor(math, world, now) {
       acc10: acc(s.hist),
       n: s.n,
       mastered: isMastered(s, rating),
+      independent: s.soloHist?.length ? acc(s.soloHist) : null,
+      independentMastered: independentlyMastered(s, rating),
     };
   });
 }
@@ -128,6 +137,10 @@ function worldPct(skills) {
   return skills.reduce((sum, sk) => sum + (sk.mastered ? 1
     : clamp((sk.rating - START_RATING) / (MASTERY_RATING - START_RATING), 0, 1)
       * Math.min(1, sk.n / MASTERY_MIN_N)), 0) / skills.length;
+}
+
+export function independentlyMastered(s, rating = s.r) {
+  return isMastered({ ...s, hist: s.soloHist || [] }, rating);
 }
 
 export function masteryReport(math, { now = 0 } = {}) {

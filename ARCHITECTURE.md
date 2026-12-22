@@ -418,16 +418,21 @@ nextProblem(math, { world?, kind?, skill?, echo?, allowedSkills?, rng }) -> Prob
   // ≈65% expected success; allowedSkills softly constrains adaptive selection.
   // rng is REQUIRED — the engine sources no entropy of its own (main.js owns the
   // seeded Rng; tests pass a fixed seed), so selection replays from inputs.
-recordResult(math, problem, { correct, ms, usedHint }, { now }) -> { delta, rating, masteredSkill, newGems }
+recordResult(math, problem, { correct, ms, usedHint, hintId }, { now }) -> { delta, rating, masteredSkill, newGems }
   // masteredSkill/newGems drive toasts; `now` is the caller-supplied timestamp
   // stamped into the log — the engine never reads the clock.
 masteryReport(math)
-  -> { worlds: { [world]: { pct, skills: [{ id, rating, acc10, n, mastered }] } },
+  -> { worlds: { [world]: { pct, skills: [{ id, rating, acc10, n, mastered, independent, independentMastered }] } },
        gems: { lit, total }, weakest }
 ```
 The math state lives at `profile.math` and is owned by `state.js`; the engine mutates
 it only through these functions. `island.js` is pure in the same way: gating reads the
 mastery report, funding mutates `profile.island` and bananas via small exported fns.
+The practice rating, accuracy history and gem milestones continue to drive adaptive
+practice and game progression. `soloHist` records recent independent responses, and
+`verified.days` records confirmed independent counts from version 1.23 onward.
+`independentMastered` uses this evidence for parent reports. Earlier ratings and
+rewards remain available, and earlier attempts contribute to total practice.
 
 ## Language engine
 
@@ -623,8 +628,9 @@ monkeygrove.save = {
       history: [{ recipeId, customerId, priceCents, costCents, profitCents, t }],
     },
     math:    { skills: { [skillId]: { r, n, hist } },     // Elo rating, attempts, last-10
+               verified: { days: [] },                  // confirmed daily independent evidence since v1.23
                facts:  { '7x8': { n, ok, lastOk } },      // gem lit = ok ≥ 3 && lastOk
-               log:    [{ t, skill, tag, ok, ms, hint, exercise? }] }, // capped at 200
+               log:    [{ t, skill, tag, ok, ms, hint, solo?, support?, exercise? }] }, // capped at 200
     stats:   { chambers, correct, wrong, msPlayed, berries, days },
     trail?:  { [route]: { done, solo, level, run, round, recent } },
     post?:   { plays, flights, yards, level, gift,

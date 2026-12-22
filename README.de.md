@@ -17,7 +17,7 @@ Der Krabbenkönig hat alle Zahlen der Insel gestohlen. Hilf zwei Entenküken, ih
 ## Deine erste Reise
 
 1. **Wähle deine Sprache.** Das Spiel startet in der Sprache deines Browsers. Tippe zum Wechseln auf die Flagge und dann auf **Spielen**.
-2. **Sag, wer du bist.** Wähle einen Namen, deine Klasse und dein Alter und such dir in der Umkleide dein Tier aus. Jede Frage ist freiwillig. Überspringe beide Fragen zu Klasse und Alter, um mit der Fähre zu fahren. Beantwortest du mindestens eine davon, startest du direkt auf der Insel.
+2. **Sag, wer du bist.** Wähle einen Namen, deine Klasse und dein Alter und such dir in der Umkleide dein Tier aus. Jede Frage ist freiwillig. Überspringe beide Fragen zu Klasse und Alter, um mit der Fähre zu fahren. Beantwortest du mindestens eine davon, startest du direkt auf der Insel. Tippe auf **Hilf Mimi** für dein erstes geführtes Abenteuer oder erkunde die Insel frei mit der Karte.
 3. **Öffne die Karte.** Wähle eine Insel und überquere die Brücke. Löse die Rätsel in einem Raum, um die Flagge zu hissen und ein Gartenbeet freizuschalten. Öffne **Karte → Mehr auf der Insel → Laternenfest**. Wie kannst du die zwölf Laternen noch anordnen?
 
 Tippe auf ein Feld oder nutze den Joystick, die Pfeiltasten oder **WASD**, um dich zu bewegen. Tippe auf einen Gegenstand oder drücke die **Leertaste**, um ihn zu benutzen. Die Glühbirne oder die Taste **E** gibt dir einen Tipp. Auch mit Hilfe kannst du das Rätsel lösen und die Belohnung bekommen.

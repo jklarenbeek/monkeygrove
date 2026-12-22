@@ -81,7 +81,7 @@ export function coverageForReport(packId = 'NL_PO', report = null, opts = {}) {
   for (const obj of pack.objectives) {
     const gameSkills = obj.gameSkills || [];
     const skillStates = gameSkills.map((id) => skills[id]).filter(Boolean);
-    const mastered = skillStates.filter((s) => s.mastered).length;
+    const mastered = skillStates.filter((s) => s.independentMastered ?? s.mastered).length;
     const practiced = skillStates.filter((s) => (s.n || 0) > 0).length;
     const bySkills = mastered && mastered === gameSkills.length ? 'covered'
       : practiced ? 'partial' : null;

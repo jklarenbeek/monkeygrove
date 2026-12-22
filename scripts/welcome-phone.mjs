@@ -59,7 +59,9 @@ await playFromStart('welcome', async ({ page, shot, size, profile, errors }) => 
   await tap('#dr-undo');
   assert(await wear.isEnabled());
   await shot('animal', 800);
-  await wear.tap();
+  await priced.tap();
+  assert(await page.locator('#dr-free').isVisible());
+  await tap('#dr-free');
   await page.locator('#btn-atlas').waitFor();
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
   await shot('island', 1000);

@@ -17,7 +17,7 @@ The Crab King stole the island’s numbers. Help two ducklings balance their fer
 ## Your first trip
 
 1. **Choose a language.** The game starts in your browser’s language. Tap the flag to change it, then choose **Play**.
-2. **Say who you are.** Pick a name, a grade and an age, then choose your animal in the dressing room. Every question is optional. Skip both the grade and age questions to board the ferry. Answer either one to start on the island.
+2. **Say who you are.** Pick a name, a grade and an age, then choose your animal in the dressing room. Every question is optional. Skip both the grade and age questions to board the ferry. Answer either one to start on the island. Tap **Help Mimi** for a guided first adventure, or explore freely with the map.
 3. **Open the map.** Choose an island and cross its bridge. Finish a puzzle room to raise a flag and open a garden plot. At **Map → More on the island → Lantern festival**, can you arrange twelve lights another way?
 
 Tap a tile to walk or use the joystick, arrow keys or **WASD**. Tap an object or press **Space** to interact. The light bulb or **E** gives a hint. You can still finish the puzzle and earn the reward.

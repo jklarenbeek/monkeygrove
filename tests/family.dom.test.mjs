@@ -241,3 +241,10 @@ test('a cleared letter guide leaves the screen at once', () => {
   assert.equal(q('[data-clear-guide]'), null);
   assert.doesNotMatch(q('.family-summary').textContent, /✉️/);
 });
+
+
+test('a recent reading session gets a reading-related family follow-up', () => {
+  profile.language = { courses: { NL_NL: { log: [{ t: Date.now() }] } } };
+  showParents({ report: report(), profile, onClose() {} });
+  assert.match(q('.family-summary').textContent, /short story together/);
+});

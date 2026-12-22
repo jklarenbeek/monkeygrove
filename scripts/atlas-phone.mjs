@@ -109,7 +109,7 @@ await playFromStart('atlas', async phone => {
   assert.equal(p.curriculum.ageAtStart, 12);
   assert.equal(p.curriculum.birthDate, null);
   assert.deepEqual(await page.locator('#hud button:visible').evaluateAll(nodes => nodes.map(n => n.id)),
-    ['btn-settings', 'btn-atlas']);
+    ['btn-settings', 'btn-first-quest', 'btn-atlas']);
   await mapEdge(page, tap);
   await tap('#btn-atlas');
   await shot('map');

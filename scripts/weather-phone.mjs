@@ -32,8 +32,9 @@ await playFromFerry('weather', async ({ page, tap, profile, size, shot, errors }
     await act('home');
   }
   await page.reload();
-  await see('storm');
+  await see('clear');
   await tap('#attract-start');
+  await see('storm');
   await tap('#btn-settings');
   assert.equal(await page.locator('#sky-weather').inputValue(), 'storm');
   await tap('#tg-motion');

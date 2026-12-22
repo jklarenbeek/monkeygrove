@@ -137,6 +137,39 @@ function borders(place, art) {
   light.finish();
 }
 
+// A little welcoming garden at the dock. Small corner decorations leave the
+// centre of each walkable tile available, including on the Low graphics tier.
+function welcomeGrove(place, art) {
+  const spawn = place.markers.P[0];
+  if (!spawn) return;
+  for (const [dx, dz, plant] of [[-2, -1, 'palmSmall'], [2, -1, 'palmSmall'], [-2, 1, 'flowerPink'],
+    [2, 1, 'flowerYellow'], [-1, 2, 'bush'], [1, 2, 'flowerBlue']]) {
+    const x = spawn.x + dx, z = spawn.z + dz, cell = place.cellAt(x, z);
+    if (!cell?.walk || cell.ch !== '.' || place.landmarks.has(x + ',' + z)) continue;
+    const p = place.worldPos(x, z);
+    art.prop(place.group, plant, p.x + Math.sign(dx) * .28, p.y, p.z + Math.sign(dz) * .28,
+      plant === 'palmSmall' ? 1.4 : .55);
+  }
+  const b = art.batch(place.group), light = art.batch(place.group, true);
+  for (const [dx, dz] of [[1, -1], [1, 2], [3, 2]]) {
+    const x = spawn.x + dx, z = spawn.z + dz, cell = place.cellAt(x, z);
+    if (!cell?.walk || cell.ch !== '.' || place.landmarks.has(x + ',' + z)) continue;
+    const p = place.worldPos(x, z);
+    const px = p.x + .26, pz = p.z + Math.sign(dz) * .25;
+    b.box(0x995931, px, p.y + .46, pz, .11, .92, .11);
+    b.box(0x9b5931, px, p.y + 1.02, pz, .38, .11, .38);
+    b.box(0xdd6444, px, p.y + 1.29, pz, .4, .11, .4);
+    light.box(0xffdf7e, px, p.y + 1.16, pz, .29, .28, .29);
+    b.box(0xd99c58, px, p.y + .15, pz, .49, .24, .49);
+    b.box(0x76513b, px, p.y + .28, pz, .36, .05, .36);
+    for (const [offset, color] of [[-.12,0xff85a5],[.12,0xffda73]]) {
+      b.box(0x439c73, px + offset, p.y + .36, pz, .08, .27, .08);
+      light.box(color, px + offset, p.y + .5, pz, .17, .14, .17);
+    }
+  }
+  b.finish(); light.finish();
+}
+
 export const home = at(14, 10);
 export function furnish(place, profile) {
   const book = profile.groveLand = readGrove(profile.groveLand);
@@ -187,6 +220,7 @@ export function furnish(place, profile) {
         p.x, 0, p.z, .82);
     }
   }
+  welcomeGrove(place, art);
   // Village gifts turn the path over the home island into a communal flower walk.
   for (let i = 0; i < Math.min(12, Math.floor(book.shared / 2)); i++) {
     const { x, z } = at(15 + i, 14), p = place.worldPos(x, z);

@@ -203,8 +203,11 @@ export class IslandClock {
     // Walkable shops and the stage reuse the hub terrain. Keep them dry.
     const outside = game.place ? host.theme === 'hub' && (game.mode === 'hub' || game.mode === 'title')
       : !host.fixedLight && !host.indoors;
-    const sky = outside ? this.sky : this.dry;
-    if (outside && game.place) host.routine = this.today;
+    // The title is a curated sunny spring postcard. The playable island still follows local time.
+    const title = game.mode === 'title';
+    const sky = title ? (this.attract ??= palette({ season: 'spring', phase: 'day', blend: .5 }))
+      : outside ? this.sky : this.dry;
+    if (outside && game.place) host.routine = title ? (this.attractRoutine ??= routine(new Date(), sky)) : this.today;
     if (game.place) host.calm = calm;
     const root = game.place ? host.group : host.scene;
     world.setMist?.(sky.weather === 'fog' && !s.highContrast);

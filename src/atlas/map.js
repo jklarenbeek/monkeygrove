@@ -30,6 +30,7 @@ export { accessories } from '../dress/art.js';
 import { ready, academy } from './academy.js';
 import { mapButtons } from '../openings.js';
 import { invited, album } from '../splash/album.js';
+import { earlyYears } from '../grove/content.js';
 import './map.css';
 
 // Every hour of the clock has its own music. Coordinates stay in world space even as the camera turns.
@@ -107,6 +108,7 @@ export function welcome(g, done, edit = false) {
   // The whole dressing room, prices and all. A closed tab opens here again.
   const dress = () => wardrobe(g, () => pick('age'), () => {
     delete p.flags.needsWelcome;
+    if (!p.flags.atFerry) p.flags.firstQuest = 'ready';
     // The first companion is a duckling. Whoever is the duckling walks with the monkey.
     p.avatar.pet ||= 'monkey';
     persistNow();
@@ -171,6 +173,25 @@ export async function openClock(g, back, page = 'clock') {
   mod?.[page](g, back);
 }
 
+export function questStage(p) {
+  const stage = p.flags.firstQuest;
+  return stage === 'ready' ? earlyYears(p.curriculum) ? 'ferry' : 'tide' : stage;
+}
+
+export function firstAdventure(g) {
+  const p = g.profile;
+  if (g.mode !== 'hub' || g.transitioning || p !== activeProfile() || !p.flags.firstQuest) return;
+  g.player.stop();
+  closeScreen();
+  if (p.flags.firstQuest === 'garden') return estate(g, p.flags.questPlot || 'tide', closeScreen);
+  if (p.flags.firstQuest === 'ready') {
+    p.flags.firstQuest = questStage(p);
+    persistNow();
+  }
+  if (p.flags.firstQuest === 'ferry') return g.switchTo('ferry');
+  return travel(g, routes.find(r => r.id === 'tide'));
+}
+
 export function showMap(g) {
   const p = g.profile, book = readGrove(p.groveLand), state = clock(p);
   // A new hour shines. The clock tells it once, before the map opens.
@@ -186,6 +207,8 @@ export function showMap(g) {
   const atHome = g.player.x === spawn.x && g.player.z === spawn.z;
   const root = sheet(title, `<div class="at-purse"><b>🍌 ${p.bananas}</b><span>🥚 ${p.egg.points}/${p.egg.goal}</span>
       <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
+    ${p.flags.firstQuest ? `<div class="at-card at-first-quest"><p>🐵 ${t('quest.invite')}</p><p>${t('quest.goal.' + questStage(p))}</p>
+      ${btn('first-adventure', t(p.flags.firstQuest === 'garden' ? 'quest.reward' : 'quest.go'), 'at-gold at-wide')}</div>` : ''}
     <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
       ${btn('clock', '🕰️ ' + s('De eilandklok', 'The island clock') + ' · ' + state.lit + '/12', 'at-gold')}
@@ -206,6 +229,7 @@ export function showMap(g) {
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
     </div>`, go, closeScreen, 'at-map');
   async function go(id) {
+      if (id === 'first-adventure') return firstAdventure(g);
       const r = routes.find(x => id === 'sail-' + x.id);
       if (r) return travel(g, r);
       if (id.startsWith('walk-')) return stroll(g, id.slice(5));

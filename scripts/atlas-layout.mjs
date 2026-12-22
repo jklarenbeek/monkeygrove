@@ -16,10 +16,11 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
       // Check the fully unlocked garden too, with all island tabs in view.
       for (const id of ['tide', 'garden', 'stump', 'vines']) g.profile.groveLand.plots[id].flags = 12;
       let count = 0;
-      for (const lang of Object.keys(languages)) for (const scale of [1, 1.3]) {
+      for (const lang of Object.keys(languages)) for (const scale of [1, 1.3, 2]) {
         setLang(lang);
         document.documentElement.style.setProperty('--text-scale', scale);
         document.documentElement.classList.toggle('high-contrast', scale > 1);
+        document.documentElement.classList.toggle('large-text', scale >= 1.6);
         const view = (name, selector) => {
           if (selector) document.querySelector(selector).click();
           const root = document.querySelector('.at-screen,.dress');
@@ -28,7 +29,7 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
           if (root.scrollWidth > root.clientWidth + 1) bad.push([tag, 'width', root.scrollWidth]);
           for (const b of root.querySelectorAll('button')) {
             const r = b.getBoundingClientRect();
-            if (b.id === 'dr-more' && !r.width && !r.height) continue;
+            if (!r.width && !r.height) continue;
             if (r.x < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
               || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) {
               bad.push([tag, b.id, r.x, r.width, r.height]);

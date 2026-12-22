@@ -10,7 +10,7 @@ import { settings, persistNow } from '../state.js';
 import { seasons, phases, islandTime, weatherTypes, forecast } from '../seasons.js';
 import { GRAPHICS_SETTINGS, refreshGfx } from '../gfx.js';
 
-const SIZES = [1, 1.15, 1.3];
+const SIZES = [1, 1.15, 1.3, 1.6, 2];
 const strong = { style: 'font-weight:800' };
 const markup = html => ['div', { style: 'display:contents', innerHTML: html }];
 
@@ -44,6 +44,7 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
       ['div', { class: 'menu-col' },
         soft('tg-motion', 'motion', `${reducedMotion() ? '🐢' : '🏃'} ${t('settings.reduce_motion')}`, reducedMotion()),
         comfort('font', 'dyslexiaFont', 'dyslexia_font', '🔤'),
+        s.dyslexiaFont && ['p', { class: 'parent-note' }, t('quest.read_font')],
         comfort('contrast', 'highContrast', 'high_contrast', '◑', '○'),
         comfort('retro', 'retro', 'retro', '📺'),
         comfort('colorblind', 'colorblind', 'colorblind', '◑', '○'),

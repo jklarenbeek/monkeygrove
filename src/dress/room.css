@@ -148,3 +148,6 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .dr-stage header strong { font-size:.86em; padding-inline:5px; }
 }
 .high-contrast .dress button { outline:2px solid #17344f; outline-offset:-2px; }
+
+.dress #dr-free[hidden] { display:none; }
+.dress #dr-free { flex:1; background:#0b867b; color:white; padding:4px 8px; }

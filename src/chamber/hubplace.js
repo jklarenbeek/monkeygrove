@@ -377,6 +377,7 @@ export class HubPlace extends Place {
     const gray = new THREE.Color(PALETTE.gray);
     const color = new THREE.Color();
     // island-wide bloom floor from story progress (whole grove blooms together)
+    const spawn = this.markers.P?.[0];
     const floor = this.island.festival ? 1 : Math.min(1, this.storyBloom || 0);
     for (const it of this.floorList) {
       // nearest portal decides the region
@@ -387,10 +388,14 @@ export class HubPlace extends Place {
       }
       const regional = (best !== null && bestD <= 7)
         ? Math.min(1, (pct?.[best] ?? 0) * 1.15) : 0;
-      const p = this.island.festival ? 1 : Math.max(regional, floor);
+      // The inhabited welcome area stays warm while the outer groves await restoration.
+      const home = spawn ? Math.max(0, 1 - (Math.abs(it.x - spawn.x) + Math.abs(it.z - spawn.z)) / 9) : 0;
+      const p = this.island.festival ? 1 : Math.max(regional, floor, home);
       // Unrestored tiles still show the season in their muted base colour.
       color.setHex(this._floorColors(it.c, it.x, it.z, {}));
       color.lerpColors(gray, color, 0.68 + 0.32 * p);
+      const plaza = spawn && it.c.h === 0 && Math.abs(it.x - spawn.x) <= 2 && Math.abs(it.z - spawn.z) <= 1;
+      if (plaza || it.c.ch === 'L') color.setHex((it.x + it.z) % 2 ? 0xe3b98a : 0xf0d4ac);
       this.floor.setColorAt(it.c.instanceId, color);
     }
     if (this.floor.instanceColor) this.floor.instanceColor.needsUpdate = true;

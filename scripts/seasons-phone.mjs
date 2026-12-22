@@ -46,9 +46,11 @@ await playFromFerry('sky', async ({ page, tap, profile, size, shot, errors }) =>
   await tap('[data-do=home]');
   await size(568, 320);
   await page.reload();
+  await see('spring', 'day');
+  await shot('sunny-title-reloaded');
+  await tap('#attract-start');
   await see('winter', 'night');
   await shot('night-reloaded');
-  await tap('#attract-start');
   await tap('#btn-settings');
   assert.equal(await page.locator('#sky-season').inputValue(), 'winter');
   assert.equal(await page.locator('#sky-phase').inputValue(), 'night');

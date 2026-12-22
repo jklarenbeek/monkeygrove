@@ -23,7 +23,7 @@ export function family(ctx, back) {
   const progress = (monthly, verbal) => {
     const chosen = verbal ? course.state(p.language) : p.math;
     const format = new Intl.DateTimeFormat(documentLanguage(lang), monthly ? { month: 'short' } : { day: 'numeric', month: 'short' });
-    const data = periods(chosen, now, monthly);
+    const data = periods(chosen, now, monthly, !verbal);
     const max = Math.max(1, ...data.map(r => r.count));
     const chart = data.map(r => `<div class="vz-period">
       <small>${format.format(r.from)}</small><div style="width:${r.count * 100 / max}%"><i style="width:${r.count ? r.solo * 100 / r.count : 0}%"></i></div>
@@ -43,7 +43,7 @@ export function family(ctx, back) {
     panel(title, card(heading) + button('vz-transfer', '📁 ' + w.move, 'at-mint') +
       grid(pill('number', w.arithmetic, !verbal) + pill('verbal', '📖 ' + languages[p.lang]?.[0], verbal) +
         pill('weeks', w.weeks, !monthly) + pill('months', w.months, monthly)) +
-      card(chart + '<small>' + w.counts + '</small>') + advice + card('<h3>' + w.goals + '</h3>' + table) +
+      card(chart + '<small>' + w.counts + '</small>' + (!verbal ? '<p>' + t('parents.independent_note') + '</p>' : '')) + advice + card('<h3>' + w.goals + '</h3>' + table) +
       button('vz-pilot', '🔎 ' + w.test, 'at-link'), buttons, back);
   };
   progress(false, false);

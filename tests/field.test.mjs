@@ -71,3 +71,22 @@ test('every paper exercise has a local prompt, one reachable answer and local de
     }
   } finally { settings().lang = old; }
 });
+
+test('geometry shows consistent dimensions, operations and worked explanations', () => {
+  for (const skill of ['perimeter', 'area', 'volume']) {
+    for (const target of [500, 700, 950]) {
+      const rng = new Rng('geometry');
+      const original = rng.int.bind(rng), dimensions = [2, 3, 4];
+      rng.int = (...bounds) => dimensions.shift() ?? original(...bounds);
+      const q = FIELD[skill](target, rng);
+      const { a, b, c } = q.meta;
+      assert.deepEqual([a, b, c], [2, 3, 4]);
+      const expected = skill === 'perimeter' ? 2 * (a + b) : skill === 'area' ? a * b : a * b * c;
+      assert.equal(q.answer, expected, target);
+      assert.equal(q.model.kind, 'field');
+      assert(q.explain.vars.work.endsWith(' = ' + expected));
+      if (skill === 'perimeter') assert.equal(q.equation, `${a} + ${b} + ${a} + ${b} = ? cm`);
+      else assert(q.equation.endsWith(skill === 'area' ? '? cm²' : '? cm³'));
+    }
+  }
+});
