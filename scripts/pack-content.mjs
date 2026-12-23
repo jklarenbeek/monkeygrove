@@ -10,6 +10,10 @@ export function contentPacks() {
     name: 'grove-content',
     apply: 'build',
     async load(id) {
+      if (id.endsWith('/src/help/texts.js')) {
+        const { helpTexts, subjects } = await import(pathToFileURL(id).href);
+        return packed(this, 'help', { helpTexts, subjects }, 'export const { helpTexts, subjects } =');
+      }
       const match = id.match(/\/src\/voyage\/text\/([a-z]+)\.js$/);
       if (!match && !id.endsWith('/src/villages/narration.js')) return;
       const { default: data } = await import(pathToFileURL(id).href);

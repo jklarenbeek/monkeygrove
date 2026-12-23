@@ -16,6 +16,7 @@ import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 import { helpActions, helpCard } from './help.js';
+import { cases as fares } from '../town/fare-cases.js';
 
 const SOFT = 'color:var(--ink-soft)';
 const card = (title, ...content) => ['div', { class: 'card' }, ['h3', {}, title], content];
@@ -216,6 +217,19 @@ function shortReport(profile) {
     profile.post?.mimi && readingAt <= mathAt ? letterReport(profile.post.mimi) : followUp];
 }
 
+function fareReport(records) {
+  const rows = fares.filter(([key]) => records?.[key]);
+  return rows.length > 0 && ['section', { class: 'card', 'data-fares': true },
+    ['h3', {}, '⛵ ' + t('fare.title')], paragraph(t('fare.family')),
+    rows.map(([key, a, b, correct]) => {
+      const { first, helped, answer } = records[key];
+      const pick = first === a || first === b ? t('fare.' + first) : '…';
+      const result = answer !== correct ? ' → …' : first === correct ? '' : ' → ' + t('fare.' + correct);
+      return ['p', {}, t('fare.' + key), ['br'], ['b', {}, pick + result],
+        ' · ' + t(helped ? 'start.helped' : 'start.alone')];
+    })];
+}
+
 function trailReport(trail) {
   const rows = routes.filter((id) => trail?.[id]);
   return rows.length > 0 && ['section', { class: 'card', 'data-trail': true }, ['h3', {}, t('trail.title')],
@@ -255,6 +269,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
         paragraph(t('parentGuide.explain')),
         button(undefined, 'soft', 'clear', t('parentGuide.clear'), { 'data-clear-guide': true }),
         ['p', { role: 'status', 'data-guide-status': true }, guideFailed && t('parentGuide.failed')]],
+      fareReport(profile?.flags?.fares),
       trailReport(profile?.trail),
       taught && curriculumStatus(profile),
       taught && onCurriculumChange && curriculumSettings(profile),

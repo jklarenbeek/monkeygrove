@@ -12,8 +12,12 @@
 .fr-map { position:relative; }
 .fr-stories {
   position:absolute; bottom:4px; width:100%; display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+  grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;
 }
+.fr-voyage { background:#adebff; border-radius:17px; overflow:hidden; }
+.fr-voyage > svg { width:100%; display:block; }
+.fr-voyage b { display:block; background:#fff8df; font-size:1.4em; padding:4px; }
+.pk-choices button:only-child { grid-column:1/-1; }
 .fr-stories button { padding:5px 2px; overflow-wrap:anywhere; }
 .pk-board,.pk-panel { min-width:0; overflow-wrap:anywhere; }
 .pk-board { display:grid; gap:9px; }

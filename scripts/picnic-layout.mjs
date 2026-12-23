@@ -11,13 +11,21 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
       const { languages } = await import('./src/locales.js');
       const { drawPicnic } = await import('./src/town/picnic.js');
       const { drawQuay } = await import('./src/town/quay.js');
+      const { drawFares } = await import('./src/town/fares.js');
+      const { cases: fares } = await import('./src/town/fare-cases.js');
+      const { showMarket } = await import('./src/town/market.js');
+      const { chartFor } = await import('./src/town/hex.js');
+      const { readTown } = await import('./src/town/plan.js');
       const { deal } = await import('./src/town/loaves.js');
       const root = document.querySelector('.hx-screen'), p = window.__game.profile;
+      const tiles = readTown(p.town).districts[0], state = chartFor(p, 0, tiles);
       const full = { ...deal(), sold: [2,2] };
       const lock = { ...deal('lock'), sold: [1,1] };
       const pact = { ...deal('pact'), sold: [2,0] };
       const oven = { ...deal('oven', 1), sold: [2,2] };
       const cases = [
+        { market: true }, ...fares.flatMap((_, index) => [{ index }, { index, hint: true, error: true }]),
+        { index: fares.length, prize: { bananas: 2, water: 1, seed: 1 } },
         { round: deal() }, { round: full }, { round: deal('late') },
         { round: deal('lock') }, { round: lock }, { round: pact, hint: 'both' },
         { round: full, before: lock, hint: 'one', error: true },
@@ -38,11 +46,15 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
         document.documentElement.classList.toggle('high-contrast', scale > 1);
         document.documentElement.classList.toggle('large-text', scale >= 1.6);
         for (const [i,picnic] of cases.entries()) {
-          if (picnic.phase) drawQuay({ root, quay: picnic, p });
+          if (picnic.market) showMarket({ root, p, state, tiles, id: 0, rotation: 0 });
+          else if (picnic.index != null) drawFares({ root, fares: picnic, p });
+          else if (picnic.phase) drawQuay({ root, quay: picnic, p });
           else drawPicnic({ root, picnic, p });
           count++;
           const tag = [lang, scale, i];
-          if (root.scrollWidth > root.clientWidth + 1 || /picnic\.|quay\.|undefined|NaN/.test(root.textContent)) bad.push([...tag, 'root']);
+          if (root.scrollWidth > root.clientWidth + 1 || /(?:fare|picnic|quay)\.[a-z]|undefined|NaN/.test(root.textContent)) {
+            bad.push([...tag, 'root']);
+          }
           for (const b of root.querySelectorAll('button')) {
             const r = b.getBoundingClientRect();
             if (r.left < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
