@@ -39,6 +39,12 @@
 .fest-step button { width:48px; font-size:26px; padding:0; border:0; background:#bdebe2; box-shadow:0 3px 0 #8bc6c1; }
 .fest-step button:last-child, #fest-keep { background:var(--sun); box-shadow:0 3px 0 #e5a545; }
 .fest-actions > button { flex:1; min-height:58px; font-size:calc(17px * var(--text-scale)); padding-inline:6px; }
+#fest-plant { background:#bdebe2; }
+@media (orientation:portrait) and (max-width:480px) {
+  #fest-plant { flex:0 0 48px; font-size:21px; padding:0; }
+  #fest-plant span { display:none; }
+}
+.fest-actions > button { overflow-wrap:anywhere; }
 #fest-remove { background:#ffe2cc; }
 .workshop-screen button.suggested { outline:4px solid #1e3765; outline-offset:0; box-shadow:0 0 0 7px #ffdb4a; }
 .high-contrast .workshop-screen :is(button,.trip-cue,.fest-step,#fest-tally,#fest-delta) {

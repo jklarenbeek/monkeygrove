@@ -90,7 +90,7 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
       }
     };
     const profile = () => page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0]);
-    // The result opens immediately. The ferry summary is saved under a Web Lock.
+    // The ferry summary and prize share a single write under a Web Lock.
     const savedSharing = (total) => page.waitForFunction((n) =>
       JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0].grove?.sharing?.total === n, total);
     const load = async (s) => {

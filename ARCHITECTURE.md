@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2418 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2420 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -904,6 +904,14 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   took 583 and 580 ms and offline titles took 838 and 844 ms. Tapping
   the magnifier took 60 and 55 ms to the second frame. Opening Build
   Bay took 111 and 81 ms. The first-load cap stays at 285 kB gzip.
+  Ferry, picnic and lanterns add 2 KiB of offline allowance to save
+  progress with each prize, retry a failed write and plant directly.
+  Six local Chrome pairs in alternating order against v1.23.34 gave
+  median cold titles of 650 and 590 ms and offline titles of 1246 and
+  1268 ms. Times from tap to second frame were 90 and 86 ms for ferry
+  entry, 41 and 36 ms for loading a basket, 38 and 34 ms for the last
+  coconut, 87 and 85 ms for workshop entry, 57 and 26 ms for adding a
+  light and 38 and 31 ms for the final lights. The entry cap is unchanged.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

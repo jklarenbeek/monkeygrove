@@ -6,17 +6,22 @@ import { flow } from './vendor/flow.js';
 export const say = narrator(cues);
 
 // The profile is the only durable slot. Another tab may hold the lock while the
-// explorer changes, so recheck the owner inside it. A failed save rejects, but
-// the summary stays in memory and the child can continue.
+// explorer changes, so recheck the owner inside it. A failed write leaves
+// the solved board in the scene, never in the next unrelated save.
 export function openTutor(profile, active, save, locks) {
   return {
     async set(key, value) {
       const write = () => {
         if (active() !== profile) throw new Error('Another explorer is playing');
-        profile.grove = { ...profile.grove, [key]: structuredClone(value) };
-        if (!save()) throw new Error('The summary was not saved');
+        const before = profile.grove;
+        profile.grove = { ...before, [key]: structuredClone(value) };
+        const result = save();
+        if (result) return result;
+        if (before) profile.grove = before;
+        else delete profile.grove;
+        throw new Error('The summary was not saved');
       };
-      await (locks?.request ? locks.request('ledger:monkeygrove.save', write) : Promise.resolve().then(write));
+      return (locks?.request ? locks.request('ledger:monkeygrove.save', write) : Promise.resolve().then(write));
     },
   };
 }

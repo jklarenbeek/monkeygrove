@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { Shares } from '../src/math/sharing.js';
+import { saveRound } from '../src/grove/rewards.js';
 import { tasks } from '../src/grove/content.js';
 import { Quest, openTutor, say } from '../src/grove/quest.js';
 import { createMathState, nextProblem, recordResult } from '../src/mathengine.js';
@@ -112,10 +113,10 @@ test('the tutor rejects switched and failed writes, and keeps one copied summary
   assert(!b.grove);
   current = null;
   await assert.rejects(store.set('sharing', { total: 2 }));
-  // Full storage. The child can still continue from the summary in memory.
+  // Full storage. The next unrelated save must not include this summary.
   const full = openTutor(b, () => b, () => false);
   await assert.rejects(full.set('sharing', { total: 4 }));
-  assert.equal(b.grove.sharing.total, 4);
+  assert(!Object.hasOwn(b, 'grove'));
   assert.equal(a.grove.sharing.total, 8);
 });
 
@@ -170,4 +171,55 @@ test('shared arithmetic accepts an equal division with spare items only after al
   assert(!shares.fair);
   shares.undo();
   assert(shares.fair);
+});
+for (const [id, round] of [['sharing', 1], ['sharing', 3], ['lanterns', 4]]) {
+  test(`${id} ${round} retries the same solved board and pays one Starflower`, async () => {
+    const profile = {
+      flags: { voyage: round, firstQuest: 'ferry', unrelated: true },
+      trail: { flight: { done: 1 } }, bananas: 13,
+      grove: { sharing: { total: 4 } }, groveLand: { seedTypes: 255, water: 2, starSeeds: 1 },
+    };
+    const before = structuredClone(profile), original = { ...profile };
+    const attempt = { id, round, key: round, level: 1, helped: true };
+    const summary = { total: tasks[round].total };
+    let writes = 0, saved;
+    const commit = () => saveRound(profile, attempt, () => {
+      if (++writes < 3) return false;
+      saved = structuredClone(profile);
+      return true;
+    });
+    const tutor = openTutor(profile, () => profile, commit);
+    const submit = async () => id === 'sharing' ? tutor.set('sharing', summary).catch(() => null) : commit();
+    for (let i = 0; i < 2; i++) {
+      assert.equal(await submit(), null);
+      assert.deepEqual(profile, before);
+      for (const key of Object.keys(original)) assert.equal(profile[key], original[key]);
+      assert(!attempt.finished);
+    }
+    assert.deepEqual(await submit(), { bananas: 2, seed: 8, water: 1 });
+    assert.equal(await submit(), null);
+    assert.equal(writes, 3);
+    assert.deepEqual(profile, saved);
+    assert.equal(saved.bananas, 15);
+    assert.equal(saved.groveLand.starSeeds, 2);
+    assert.equal(saved.groveLand.water, 3);
+    assert.equal(saved.trail[id].done, 1);
+    assert.equal(saved.trail[id].solo, 0);
+    assert.deepEqual(saved.trail.flight, before.trail.flight);
+    assert.deepEqual(saved.grove.sharing, id === 'sharing' ? summary : before.grove.sharing);
+    assert.equal(saved.flags.voyage, id === 'sharing' ? round + 1 : round);
+    assert.equal(saved.flags.firstQuest, round === 1 ? undefined : 'ferry');
+    assert.equal(saved.flags.harbour, round === 1 ? true : undefined);
+    assert(saved.flags.unrelated);
+  });
+}
+
+test('a refused first round never leaks new profile fields into another save', async () => {
+  const profile = { flags: { voyage: 1 }, bananas: 8 };
+  const attempt = { id: 'sharing', key: 1, round: 1, level: 1 };
+  const tutor = openTutor(profile, () => profile, () => saveRound(profile, attempt, () => false));
+  await assert.rejects(tutor.set('sharing', { total: 6 }));
+  assert.deepEqual(profile, { flags: { voyage: 1 }, bananas: 8 });
+  assert.equal(saveRound(profile, attempt, () => true).seed, 1);
+  assert.equal(profile.trail.sharing.solo, 1);
 });

@@ -5,8 +5,8 @@ import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
 import { earlyYears } from './content.js';
 import { goal, turned, keepDesign, readDesign, strings, counts } from './lanterns.js';
-import { finishRound } from '../math/trail.js';
-import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
+import { plantReward, saveRound } from './rewards.js';
+import { prizeText } from '../atlas/seedprize.js';
 import { t } from '../i18n.js';
 import { Festival, solutions } from './festival.js';
 import { festivalCues } from './festival-cues.js';
@@ -76,6 +76,8 @@ export class Workshop {
         ${controls.map(([id, minus, plus]) => `<div class="fest-step" role="group" aria-label="${this.text(id)}">
           <span>${this.text(id)}</span>${button(minus, '−')}<b id="fest-${id}"></b>${button(plus, '+')}</div>`).join('')}
         ${button('another') + button('keep') + button('remove')}
+        <button id="fest-plant" aria-label="${t('result.plant')}" title="${t('result.plant')}">🌱<span> ${t('result.plant')}</span></button>
+        <button id="fest-retry" aria-label="${t('result.retry')}">↻ ${t('result.retry')}</button>
       </div>
       <div class="sr-only" role="status" aria-atomic="true"></div>`, 'grove-screen workshop-screen');
     root.onclick = (event) => {
@@ -99,6 +101,17 @@ export class Workshop {
     const found = p.found.size;
     this.notice = null;
     if (action === 'island') return this.game.startHub();
+    if (p.pending) {
+      if (action === 'retry') {
+        this.collect();
+        this.refresh();
+        this.el(p.pending ? 'retry' : 'another').focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (action === 'plant' && !this.owner && this.profile === activeProfile()) {
+      return plantReward(this.game, this.profile, p.reward, () => this.game.startHub());
+    }
     if (action === 'back') {
       this.puzzle = this.owner;
       this.owner = null;
@@ -119,24 +132,32 @@ export class Workshop {
       this.notice = saved ? 'removed' : 'failed';
     } else if (action === 'another') {
       p.reward = null;
-      p.rewardFailed = false;
       if (p.found.size === solutions.length) {
         this.puzzle = this.freshPuzzle();
         this.puzzle.paint = p.paint;
       } else p.another(this.early);
     } else if (!p.move(action)) return;
-    if (this.puzzle === p && !this.owner && p.lit && p.found.size > found && activeProfile() === this.profile) {
-      finishRound(this.profile, { id: 'lanterns', key: p.board.rows, round: p.board.rows,
-        level: this.profile.trail?.lanterns?.level ?? 1, helped: p.helped });
-      p.reward = saveGardenPrize(this.profile, 2);
-      p.rewardFailed = !p.reward;
+    if (action === 'turn') p.reward = null;
+    if (this.puzzle === p && !this.owner && p.lit && p.found.size > found) {
+      p.pending = { id: 'lanterns', key: p.board.rows, round: p.board.rows,
+        level: this.profile.trail?.lanterns?.level ?? 1, helped: p.helped };
+      this.collect();
     }
     if (p.lit) p.helped = false;
     if (this.puzzle.lit && (!wasLit || action === 'turn')) audio.sfx('correct');
     else audio.sfx('drop', { pitch: .85 + this.puzzle.board.each * .084 });
     this.refresh(action === 'turn' && !this.calm);
+    if (p.pending) return this.el('retry').focus({ preventScroll: true });
     if (document.activeElement?.closest('[hidden],:disabled') || document.activeElement === document.body) {
       this.root.focus({ preventScroll: true });
+    }
+  }
+
+  collect() {
+    const p = this.puzzle;
+    if (this.game.profile === this.profile && activeProfile() === this.profile && this.root.isConnected) {
+      p.reward = saveRound(this.profile, p.pending, persistNow);
+      if (p.reward) p.pending = null;
     }
   }
 
@@ -154,7 +175,7 @@ export class Workshop {
     const kept = readDesign(this.profile.workshop);
     const saved = !this.owner && lit && kept?.rows === rows && kept.paint === p.paint;
     const complete = p.found.size === solutions.length;
-    const receipt = lit && (p.rewardFailed ? t('garden.reward_error') : prizeText(p.reward, true, true));
+    const receipt = lit && (p.pending ? t('garden.reward_error') : prizeText(p.reward, true, true));
     const cue = [this.cue(saved, complete), receipt].filter(Boolean).join(' · ');
     const score = this.text('score', { n: p.found.size });
     const delta = total === goal ? lit ? '' : this.text('different', { n: target.rows })
@@ -165,13 +186,16 @@ export class Workshop {
     this.el('fact').textContent = this.early ? `${total} / ${goal}` : `${rows} × ${each} = ${total}`;
     this.el('delta').textContent = delta;
     this.el('help').hidden = lit;
-    this.el('share').hidden = !lit || !!this.owner;
+    this.el('share').hidden = !lit || !!this.owner || !!p.pending;
+    this.el('retry').hidden = !p.pending;
+    this.el('plant').hidden = !lit || !!this.owner || p.reward?.seed == null;
+    this.el('paint').disabled = !!p.pending;
     this.el('back').hidden = !this.owner;
     this.el('island').hidden = !!this.owner;
-    this.el('turn').disabled = !turned(board);
-    this.el('keep').hidden = !lit || saved || !!this.owner;
-    this.el('remove').hidden = !saved;
-    this.el('another').hidden = !lit;
+    this.el('turn').disabled = !!p.pending || !turned(board);
+    this.el('keep').hidden = !lit || saved || !!this.owner || !!p.pending;
+    this.el('remove').hidden = !saved || !!p.pending;
+    this.el('another').hidden = !lit || !!p.pending;
     this.el('another').textContent = this.text(complete ? 'again' : 'another');
     this.el('another').setAttribute('aria-label', this.el('another').textContent);
     this.el('another').title = this.el('another').textContent;

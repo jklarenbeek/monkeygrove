@@ -142,7 +142,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // Lantern Coast and harbour rewards. Five paired local checks against
 // v1.23.30 are recorded in ARCHITECTURE.md.
 // Sun Pier forest inspection and recovery for outdated saves.
-const PRECACHE_BUDGET_KIB = 2418;      // binary KiB (÷1024), matches workbox's report
+// Ferry, picnic and lantern save retries and planting. Six local phone
+// comparisons with v1.23.34 are recorded in ARCHITECTURE.md.
+const PRECACHE_BUDGET_KIB = 2420;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

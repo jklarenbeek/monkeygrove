@@ -28,7 +28,13 @@
 .trip-cue strong { font-weight:900; }
 .trip-stock > b { background:var(--foam); border-radius:12px; padding:1px 9px; }
 .trip-stock { display:grid; justify-items:center; font-size:calc(17px * var(--text-scale)); text-shadow:0 1px 2px #fffa; }
-.trip-prize { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; max-width:100%; padding:2px 6px; border-radius:10px; background:#fff0aa; color:#183f42; font-size:.78em; font-weight:850; text-align:center; }
+.ferry-screen .trip-prize { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:4px; max-width:100%; padding:2px 6px; border-radius:10px; background:#fff0aa; color:#183f42; font-size:.78em; font-weight:850; text-align:center; }
+#trip-plant { pointer-events:auto; }
+#trip-plant b { width:100%; }
+@media (orientation:landscape) and (max-height:480px) {
+  #trip-plant b { display:none; }
+}
+#trip-retry { background:var(--sun); grid-column:1/-1; margin:auto; overflow-wrap:anywhere; }
 .trip-prize span { white-space:nowrap; }
 .cargo-row, .matching { display:flex; justify-content:center; padding:0 6px; }
 .cargo-row { border-bottom:7px solid #cf8037; border-radius:5px; box-shadow:0 4px 0 #924c2c; }
@@ -84,9 +90,10 @@
   .trip-top nav { position:absolute; inset:0 max(8px,env(safe-area-inset-right)) auto max(8px,env(safe-area-inset-left)); }
   .trip-top nav span { display:none; }
   #trip-home, #trip-level { min-width:48px; }
+  .trip-top nav #trip-upper { margin-right:auto; min-width:48px; }
   .trip-top nav #trip-level { font-size:25px; padding:0; }
   #trip-home { font-size:21px; padding:0; }
-  .trip-top .trip-cue { width:fit-content; max-width:min(66vw, calc(100vw - 130px)); margin:0 auto; padding:3px 8px; gap:4px; font-size:calc(14px * var(--text-scale)); }
+  .trip-top .trip-cue { width:fit-content; max-width:min(60vw, calc(100vw - 244px)); margin:0 auto; padding:3px 8px; gap:4px; font-size:calc(14px * var(--text-scale)); }
   .trip-cue > span { font-size:21px; }
   .trip-top .trip-stock { background:var(--foam); border-radius:999px; padding:3px; position:fixed; top:30%; left:max(1%,env(safe-area-inset-left)); width:18%; font-size:calc(14px * var(--text-scale)); }
   .cargo-row { max-width:100%; flex-wrap:wrap; }

@@ -5,7 +5,9 @@ renderer belongs to the game. [Shore](shore.js) owns only its own scene,
 orthographic camera and geometry. Deck tilt and cargo motion follow
 [Shares](../math/sharing.js), which also governs the island sharing verb.
 Only a complete split can light the harbour. The light is a profile flag.
-No points, mastery, story lines, shop access or bridge unlocks are awarded.
+Each completed ferry or picnic round pays two bananas, one watering can
+and the next variety, or a Starflower once the collection is full. A hint
+changes the independent practice record without reducing the prize.
 
 [Art](art.js) uses cached `prop:` meshes and the island's shared
 `voxelMaterial()`. The moving parts of the ducks and boat use their own
@@ -39,7 +41,10 @@ keeps the picnic comparison available when it differs from the next trip.
 The tutor keeps the last completed load under `profile.grove.sharing`.
 It stores the scene, quantity, group count, first full arrangement and whether
 a hint was opened. Reload starts the saved exercise with empty baskets.
-Finishing a trip advances the saved exercise. The tutor checks active profile
+Finishing a trip saves the exercise, summary, harbour progress, learning
+record and garden prize in one write. If storage refuses it, the solved
+board stays available to retry or leave. Tapping the receipt opens the
+garden with the earned flower selected. The tutor checks active profile
 identity before writing. Web Locks serialize these updates when available.
 The v3 save remains authoritative. Its storage writer refuses to overwrite a
 changed snapshot, but simultaneous editing in several tabs is unsupported.
@@ -50,7 +55,11 @@ service. The game does not call a generative model.
 
 [Workshop](workshop.js) opens from any picnic win or the 🏮 hub button.
 [Twilight](twilight.js) and the island use one [instanced model](lantern-frame.js).
-The workshop disposes its own geometry and halos. The hub owns its smaller
+The first solution of each distinct layout in the current set pays two
+bananas, a watering can and a seed. Returning to a known layout, repainting,
+keeping a decoration or solving as a guest pays nothing. A refused write
+keeps the original solution and help history for retry. The workshop
+disposes its own geometry and halos. The hub owns its smaller
 decoration. It has no interaction tile, portal, navigation or unlock rule.
 
 [Festival](festival.js) enumerates 2–4 rows and 1–6 lights per row. Three

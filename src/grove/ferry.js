@@ -5,9 +5,9 @@ import { activeProfile, settings, persistNow } from '../state.js';
 import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
 import { Quest, openTutor, say } from './quest.js';
-import { finishRound } from '../math/trail.js';
-import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
-import { tasks, voyageAfter, alternativeTrip, earlyYears } from './content.js';
+import { plantReward, saveRound } from './rewards.js';
+import { prizeText } from '../atlas/seedprize.js';
+import { tasks, alternativeTrip, earlyYears } from './content.js';
 import { Shore } from './shore.js';
 import './ferry.css';
 
@@ -18,7 +18,6 @@ export class Ferry {
     this.lang = settings().lang;
     this.calm = reducedMotion();
     this.early = earlyYears(this.profile.curriculum);
-    this.tutor = openTutor(this.profile, activeProfile, persistNow, navigator.locks);
     this.last = this.profile.grove?.sharing;
   }
 
@@ -134,33 +133,53 @@ export class Ferry {
     if (this.root.classList.contains('arrived')) return;
     const r = this.root;
     r.classList.add('arrived');
-    const picnic = q.task.scene === 'picnic';
-    const flags = this.profile.flags;
-    if (!picnic) {
-      flags.harbour = true;
-      if (['ready', 'ferry'].includes(flags.firstQuest)) delete flags.firstQuest;
-    }
-    this.last = { ...q.summary(), at: Date.now() };
-    if (activeProfile() !== this.profile) return;
-    finishRound(this.profile, {
+    const summary = { ...q.summary(), at: Date.now() };
+    const attempt = {
       id: 'sharing', key: q.index, round: q.index,
       level: this.profile.trail?.sharing?.level ?? (this.early ? 0 : 1),
-      helped: this.last.aided || !this.last.matchedFirst,
-    });
-    const next = voyageAfter(q.index, this.profile.trail.sharing);
+      helped: summary.aided || !summary.matchedFirst,
+    };
+    r.querySelector('#trip-level').disabled = true;
+    r.querySelector('.trip-actions').replaceChildren();
+    this.refresh(move);
+    audio.sfx('correct');
+    const current = () => !this.exited && r.isConnected && this.root === r && this.game.profile === this.profile;
+    const tutor = openTutor(this.profile, activeProfile,
+      () => current() && saveRound(this.profile, attempt, persistNow), navigator.locks);
+    const save = async () => {
+      if (!current() || attempt.finished || attempt.busy) return;
+      attempt.busy = true;
+      const retry = r.querySelector('#trip-retry');
+      if (retry) retry.disabled = true;
+      const prize = await tutor.set('sharing', summary).catch(() => null);
+      attempt.busy = false;
+      if (!current()) return;
+      this.reward = prize;
+      this.rewardFailed = !prize;
+      if (!prize) {
+        this.refresh();
+        r.querySelector('.trip-actions').innerHTML = `<button id="trip-retry">↻ ${t('result.retry')}</button>`;
+        const button = r.querySelector('#trip-retry');
+        button.onclick = save;
+        button.focus({ preventScroll: true });
+        return;
+      }
+      this.last = summary;
+      this.arrive();
+    };
+    save();
+  }
+
+  arrive() {
+    const q = this.q, r = this.root;
+    const picnic = q.task.scene === 'picnic';
+    const next = this.profile.flags.voyage;
     const retry = alternativeTrip(q.index, next, this.profile.trail.sharing);
     const label = this.text('another', { n: tasks[retry].total });
-    // The light is a permanent boolean, independent of animation callbacks.
-    flags.voyage = next;
-    this.reward = saveGardenPrize(this.profile, 2);
-    this.rewardFailed = !this.reward;
-    this.tutor.set('sharing', this.last).catch(() => {
-      if (r.isConnected) r.querySelector('.trip-reader').textContent = this.text('toast');
-    });
-    audio.sfx('correct');
     const level = r.querySelector('#trip-level');
     const activity = picnic ? 'workshop' : 'villages';
     const title = t(picnic ? 'start.workshop' : 'village.map');
+    level.disabled = false;
     level.id = 'trip-' + activity;
     level.setAttribute('aria-label', title);
     level.innerHTML = `${picnic ? '🏮' : '🗺️'} <span>${title}</span>`;
@@ -172,7 +191,11 @@ export class Ferry {
     r.querySelector('#trip-rest').onclick = () => this.game.showTitle();
     r.querySelector('#trip-again').onclick = () => this.start(retry);
     r.querySelector('#trip-next').onclick = () => this.start(next);
-    this.refresh(move);
+    this.refresh();
+    const plant = r.querySelector('#trip-plant');
+    if (plant) plant.onclick = () => {
+      if (this.profile === activeProfile()) plantReward(this.game, this.profile, this.reward, () => this.home());
+    };
     r.querySelector('#trip-next').focus({ preventScroll: true });
   }
 
@@ -182,7 +205,9 @@ export class Ferry {
     const picnic = q.task.scene === 'picnic';
     const prompt = this.text(q.cue(), { n: b.counts[0] });
     r.querySelector('#trip-prompt').textContent = prompt;
-    r.querySelector('.trip-stock').innerHTML = this.stock();
+    const stockBox = r.querySelector('.trip-stock');
+    stockBox.innerHTML = this.stock();
+    if (won) stockBox.removeAttribute('aria-hidden');
     const labels = this.targets.map((button, i) => {
       const label = this.text(picnic ? 'plate' : 'basket', { i: i + 1, n: b.counts[i] });
       const suggested = q.suggestedPlate === i;
@@ -211,7 +236,9 @@ export class Ferry {
     const q = this.q, b = q.board;
     if (q.state === 'won') {
       const parts = this.rewardFailed ? t('garden.reward_error') : prizeText(this.reward, true, true).split(' · ').map(part => `<span>${part}</span>`).join('');
-      const reward = `<small class="trip-prize">${parts}</small>`;
+      const reward = !parts ? '' : this.reward?.seed != null ?
+        `<button id="trip-plant" class="trip-prize" aria-label="${t('result.plant')}" title="${t('result.plant')}">${parts} ›<b>${t('result.plant')}</b></button>` :
+        `<small class="trip-prize">${parts}</small>`;
       if (this.early) return '⭐' + reward;
       const fact = b.remainder ? `${b.total} = ${b.counts.length} × ${b.counts[0]} + ${b.remainder}`
         : `${b.total} ÷ ${b.counts.length} = ${b.counts[0]}`;
@@ -248,6 +275,7 @@ export class Ferry {
   }
 
   exit() {
+    this.exited = true;
     this.observer?.disconnect();
     this.shore?.dispose();
   }
