@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
-import { kites, stall } from '../src/atlas/kite-cases.js';
+import { kites, stall, stamp, roof, unlocked } from '../src/atlas/kite-cases.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
 import { gardenPrize } from '../src/atlas/grove.js';
@@ -22,12 +22,26 @@ test('one gift out of four kites reconciles supplies, sales, cash, profit and ne
   assert.deepEqual(stall.cases.map(row => row[3]), [after, sales, profit, cash, cash - cost].map(String));
 });
 
+test('one slow fair delays payback, the second leaves the reserve intact and the shelter funded', () => {
+  const reserve = 4, free = 11 - reserve, cost = 4, net = 2, expected = 3, rain = 1, later = 2;
+  const after = free - cost, recovered = rain * net, final = after + recovered + later * net;
+  assert(recovered < cost && final > free);
+  assert.deepEqual(stamp.cases.map(row => row[3]), [
+    after, cost / net, expected * net - cost, cost - recovered, final,
+  ].map(String));
+  const tax = 2, collected = 4 * tax, left = collected - 5 - 2, bench = 3;
+  assert.deepEqual(roof.cases.map(row => row[3]), [final - tax, collected, left, bench - left, 'all'].map(String));
+  assert.equal(final - tax + reserve, 11);
+});
+
 test('each case remembers its first response, with atomic recovery and no cross-story rewards', () => {
   vi.useFakeTimers();
   const fares = { equal: { first:'match', answer:'alone', helped:true } };
   const p = { flags: { fares }, bananas: 10 };
   const pay = vi.fn(gardenPrize);
-  for (const [n,lesson] of [kites,stall].entries()) {
+  for (const [n,lesson] of [kites,stall,stamp,roof].entries()) {
+    assert(unlocked(p,n));
+    assert(!unlocked(p,n+1));
     const { id, cases, start, answer } = lesson;
     assert.equal(start(p).index, 0);
     for (const [i,[key,a,b,right]] of cases.entries()) {
@@ -56,14 +70,14 @@ test('each case remembers its first response, with atomic recovery and no cross-
     }
     assert.equal(p.flags.fares, fares);
   }
-  assert.equal(p.bananas, 14);
+  assert.equal(p.bananas, 18);
 });
 
 const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
 test('a child without school placement can finish the making story and leave the stall for later', () => {
   const p = createProfile('Explorer'), before = p.bananas;
   const g = { profile:p, refreshHudCounts:vi.fn() };
-  kiteShop(g, closeScreen, true);
+  kiteShop(g, closeScreen, 1);
   assert(!document.querySelector('.at-card'));
   estate(g, 'home', closeScreen);
   assert(!document.getElementById('kite-stall'));

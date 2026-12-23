@@ -16,7 +16,7 @@ import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 import { helpActions, helpCard } from './help.js';
-import { kites, stall } from '../atlas/kite-cases.js';
+import { chapters } from '../atlas/kite-cases.js';
 import { fares } from '../town/fare-cases.js';
 
 const SOFT = 'color:var(--ink-soft)';
@@ -272,8 +272,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
         paragraph(t('parentGuide.explain')),
         button(undefined, 'soft', 'clear', t('parentGuide.clear'), { 'data-clear-guide': true }),
         ['p', { role: 'status', 'data-guide-status': true }, guideFailed && t('parentGuide.failed')]],
-      caseReport(profile?.flags, kites, 'kite.', '🪁 '),
-      caseReport(profile?.flags, stall, 'stall.', '🪁 '),
+      chapters.map(([lesson, prefix, icon]) => caseReport(profile?.flags, lesson, prefix, icon)),
       caseReport(profile?.flags, fares, 'fare.', '⛵ '),
       trailReport(profile?.trail),
       taught && curriculumStatus(profile),

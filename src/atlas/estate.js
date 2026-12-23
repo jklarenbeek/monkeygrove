@@ -10,7 +10,7 @@ import { block } from '../town/voxel.js';
 import { plantName } from './seedprize.js';
 import { bike } from './bike.js';
 import { kiteShop } from './kites.js';
-import { kites } from './kite-cases.js';
+import { chapters, unlocked } from './kite-cases.js';
 import { canBuyHome, canCompare } from './credit.js';
 import { mortgage } from './mortgage.js';
 import { trailer } from './trailer.js';
@@ -190,8 +190,8 @@ export function estate(g, first, back, toCoast) {
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
       ${plot.owned & 4 ? shopStreet(p) : ''}
-      ${btn('kites', '🪁 ' + t('kite.title') + ' ›', 'at-mint at-wide')}
-      ${kites.start(p).replay ? btn('kite-stall', '🪙 ' + t('stall.title') + ' ›', 'at-mint at-wide') : ''}
+      ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i)
+        ? btn(key, icon + t(prefix + 'title') + ' ›', 'at-mint at-wide') : '').join('')}
       ${btn('bike', '🚲 ' + t('bike.title') + ' ›', 'at-mint at-wide')}
       ${canCompare(p) ? btn('trailer', '🥖 ' + t('loan.title') + ' ›', 'at-mint at-wide') : ''}
       ${canBuyHome(p) ? btn('mortgage', '🏡 ' + t('home.title') + ' ›', 'at-mint at-wide') : ''}
@@ -207,7 +207,8 @@ export function estate(g, first, back, toCoast) {
       const [action, value] = key.split('-'), i = Number(value);
       if (key === 'stall-shops') return g.switchTo('villages', { shops: true });
       if (key === 'bike') return bike(g, () => show());
-      if (key === 'kites' || key === 'kite-stall') return kiteShop(g, () => show(), key === 'kite-stall');
+      const chapter = chapters.findIndex(row => row[3] === key);
+      if (chapter >= 0) return kiteShop(g, () => show(), chapter);
       if (key === 'trailer') return trailer(g, () => show());
       if (key === 'mortgage') return mortgage(g, () => show());
       if (key === 'town-ferry') return openTown(root, g, p, () => show());

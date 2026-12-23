@@ -47,7 +47,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   await page.keyboard.press('Space');
   await act('cash-11');
   const pending = await check(1);
-  await page.evaluate(() => {
+  const failWrite = () => page.evaluate(() => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
       if (key === 'monkeygrove.save') {
@@ -57,6 +57,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
       return write.call(this, key, value);
     };
   });
+  await failWrite();
   await act('reserve-7');
   await page.locator('.at-card [role="alert"]').waitFor();
   assert.deepEqual((await check(1)).flags.stall, pending.flags.stall);
@@ -73,11 +74,60 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   const replay = await check(2);
   assert.deepEqual(replay.flags, paid.flags);
   assert.deepEqual(replay.groveLand, paid.groveLand);
-  await steps('trade-0','answer-4');
-  assert.equal((await profile()).bananas, paid.bananas + 4);
+  await fair({ page, steps, act, size, paper, shot, check, paid, failWrite, profile });
   await page.reload();
   await size(360,640);
   await steps('btn-parents');
+  await family(page, shot);
+  assert.deepEqual(errors, []);
+  console.log('Kite workshop, stall, delayed payback, shelter budget, access, four prizes, retry, reload, harvest and family review passed.');
+});
+
+async function fair({ page, steps, act, size, paper, shot, check, paid, failWrite, profile }) {
+  assert.equal(await page.locator('#kite-roof').count(),0);
+  await size(360,640);
+  await steps('kite-stamp');
+  await act('buy-3','cover-hint','cover-2','expect-6','expect-2');
+  await shot('rain');
+  await act('rain-0');
+  await page.keyboard.press('Escape');
+  await page.locator('#kite-stamp').waitFor();
+  await page.reload();
+  await steps('attract-start','btn-atlas','my-plot','kite-stamp');
+  assert.match(await page.locator('#kt-story').innerText(),/4 − 2/);
+  await act('rain-2','reuse-9');
+  const invested = await check(3);
+  assert.deepEqual(invested.flags.stamp.rain,{ first:'0', helped:true, answer:'2' });
+  assert.deepEqual(invested.flags.stall,paid.flags.stall);
+  await act('sell','tax-7','pool-8','build-1');
+  const canopy = await paper();
+  await act('colour');
+  assert.notEqual(await paper(),canopy);
+  await shot('shelter');
+  await act('bench-2','access-few');
+  const beforeRoof = await check(3);
+  await failWrite();
+  await act('access-all');
+  await page.locator('.at-card [role="alert"]').waitFor();
+  assert.deepEqual((await check(3)).flags.roof,beforeRoof.flags.roof);
+  await act('access-all');
+  const sheltered = await check(4);
+  assert.deepEqual(sheltered.flags.roof.access,{ first:'few', helped:true, answer:'all' });
+  assert.equal(sheltered.flags.roof.build.helped,false);
+  await shot('shared');
+  await act('exit');
+  await steps('kite-stamp');
+  await act('buy-3','cover-2','expect-2','rain-2','reuse-9','exit');
+  await steps('kite-roof');
+  await act('tax-7','pool-8','build-1','bench-2','access-all','exit');
+  const repeated = await check(4);
+  assert.deepEqual(repeated.flags,sheltered.flags);
+  assert.deepEqual(repeated.groveLand,sheltered.groveLand);
+  await steps('trade-0','answer-4');
+  assert.equal((await profile()).bananas, sheltered.bananas + 4);
+}
+
+async function family(page, shot) {
   await page.locator('.family-details > summary').click();
   assert.equal(await page.locator('[data-kites] b').count(),4);
   assert.equal(await page.locator('[data-stall] b').count(),5);
@@ -85,6 +135,10 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   await report.scrollIntoViewIfNeeded();
   await shot('family');
   assert.match(await report.innerText(),/9 → 5 · with help/);
-  assert.deepEqual(errors, []);
-  console.log('Kite tools, colour, gift, costs, sales, cash, profit, reserve, separate prizes, retry, reload, harvest and family review passed.');
-});
+  for (const id of ['stamp','roof']) assert.equal(await page.locator('[data-' + id + '] b').count(),5);
+  assert.match(await page.locator('[data-stamp]').innerText(),/6 → 2 · with help/);
+  const roof = page.locator('[data-roof]');
+  assert.match(await roof.innerText(),/Only sellers may enter → Everyone can come in · with help/);
+  await roof.scrollIntoViewIfNeeded();
+  await shot('village');
+}
