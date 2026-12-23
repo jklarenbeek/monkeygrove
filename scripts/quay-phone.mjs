@@ -24,7 +24,8 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   await page.evaluate(() => {
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
+      // A scheduled hub save can run while scrolling on a slow phone.
+      if (key === 'monkeygrove.save' && JSON.parse(value).profiles[0].flags.quay) {
         Storage.prototype.setItem = write;
         throw new DOMException('Storage full', 'QuotaExceededError');
       }
@@ -61,7 +62,14 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   const delivered = await profile();
   assert.deepEqual(delivered.freight.stock, [3,0]);
   const n = 2 + Number(delivered.freight.day.slice(-2)) % 2, income = 2*n - 1;
-  await steps('fr-friend-0', 'answer-' + income, 'fr-back', 'fr-quay', 'q-reset', 'q-fee');
+  await steps('fr-friend-0', 'answer-' + income);
+  const sold = await profile();
+  assert.equal(sold.groveLand.water, built.groveLand.water + 1);
+  assert.equal(sold.groveLand.seedTypes, 7);
+  assert.equal(sold.groveLand.plots.home.gardenSize, 4);
+  assert.equal(sold.bananas, built.bananas + income);
+  await page.locator('#hx-plant').waitFor();
+  await steps('fr-back', 'fr-quay', 'q-reset', 'q-fee');
   await shot('fees');
   await steps('q-credit', 'answer-12', 'answer-2', 'answer-0');
   await shot('discount');
@@ -70,7 +78,7 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   const revised = await profile();
   assert.deepEqual(revised.freight.stock, [3-n,0]);
   assert.equal(revised.bananas, built.bananas + income);
-  assert.deepEqual(revised.groveLand, built.groveLand);
+  assert.deepEqual(revised.groveLand, sold.groveLand);
   assert(revised.flags.quay.credit && revised.flags.quay.fees);
   await page.keyboard.press('Escape');
   await crane(1);

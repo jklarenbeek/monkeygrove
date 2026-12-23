@@ -65,6 +65,7 @@ test('count each seam once, keep gift across reload and undo, recover a failed d
   assert.deepEqual(state.stock, { r: 2, w: 1, v: 1, g: 2 });
   assert(state.ready && state.lit);
   assert.equal(p.groveLand.water, 1);
+  assert.equal(p.groveLand.seedTypes, 3);
   const again = JSON.parse(JSON.stringify(p));
   assert(save(again, null));
   assert(chartFor(again, 0).lit && !chartFor(again, 0).ready);
@@ -161,4 +162,26 @@ test('a village links to a real address, follows a repaint and falls back when a
   p.town.districts[0][7] = null;
   assert.deepEqual(selected(), lot('home'));
   assert.equal(district(p).coast.moves.length, 3);
+});
+
+test('a linked final tile earns a Starflower once, including write failure and undo', () => {
+  const p = build(route.slice(0, -1));
+  const garden = p.groveLand = { seedTypes: 255, starSeeds: 4, water: 2 };
+  const last = route.at(-1), site = { cell: last[0], ref: 'garden' };
+  const link = persist => saveCoast(p, p.town, p.coasts, last, persist, site);
+  const old = p.coasts;
+  assert(!link(() => false));
+  assert.equal(p.coasts, old);
+  assert.equal(p.groveLand, garden);
+  let prize;
+  assert(link(gift => { prize = gift; return true; }));
+  assert.deepEqual(prize, { seed: 8, water: 1 });
+  assert.equal(p.groveLand.starSeeds, 5);
+  assert.equal(p.groveLand.water, 3);
+  assert.deepEqual(p.coasts[0].links, [[11,'garden']]);
+  assert(save(p, null));
+  assert(link(gift => { prize = gift; return true; }));
+  assert.equal(prize, null);
+  assert.equal(p.groveLand.starSeeds, 5);
+  assert.equal(p.groveLand.water, 3);
 });

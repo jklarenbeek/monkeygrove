@@ -1,5 +1,6 @@
 import { render, closeScreen } from '../screens/core.js';
-import { say as s } from '../atlas/paper.js';
+import { t } from '../i18n.js';
+import { say as s, button } from '../atlas/paper.js';
 import { audio } from '../audio.js';
 import { activeProfile, persistNow } from '../state.js';
 import { estate, openTown } from '../atlas/estate.js';
@@ -11,7 +12,7 @@ import { label, name } from './names.js';
 import { around, crossing, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
 import { ocean, tray, tally, title } from './hex-paper.js';
 import './shore.css';
-import { showMarket, tradeAction } from './market.js';
+import { gardenButton, showMarket, tradeAction } from './market.js';
 
 function draw(a, note = '') {
   const { root, state } = a;
@@ -33,7 +34,7 @@ function draw(a, note = '') {
       s('Vul de kust voor een zwemvijver', 'Fill the coast for a duck pond') + ' · ' + (3 + state.moves.length) + '/19';
     if (a.gift) {
       get('#hx-goal').textContent = s('De eendjes zijn thuis!', 'The ducklings are home!');
-      get('.hx-stock').textContent = s('💧 +1 voor je tuin', '💧 +1 for your garden');
+      get('.hx-stock').textContent = s('Het licht brandt! Tik op Wandel.', 'The beacon is lit! Tap Walk.');
     }
   }
   const any = get('[data-slot=fit]');
@@ -44,7 +45,7 @@ function draw(a, note = '') {
   if (focus?.startsWith('hx-')) get('#' + focus)?.focus({ preventScroll: true });
 }
 
-function leave(a, visit) {
+function leave(a, visit, seed) {
   const { g } = a;
   // A freshly painted district may have opened this coast directly from
   // the editor, before the editor had a chance to refresh the live island.
@@ -58,6 +59,7 @@ function leave(a, visit) {
     g.lastHubEntry = { x, z, type: 'landing' };
     g.hub.buildHub();
   }
+  if (seed) return g.atlas.openGarden(g, seed);
   if (visit == null || !g.place.district?.coast) return a.back();
   const { x, z } = centre(visit);
   closeScreen();
@@ -110,27 +112,36 @@ function pick(a, ref) {
 }
 
 function change(a, move, site) {
-  const { p, state } = a;
-  if (!saveCoast(p, a.previous, a.source, move, persistNow, site)) {
+  const { p, root } = a;
+  let prize;
+  const commit = reward => { prize = reward; return persistNow(); };
+  if (!saveCoast(p, a.previous, a.source, move, commit, site)) {
     const error = s('Niet bewaard. Open de kaart opnieuw.', 'Save failed. Reopen the map.');
-    if (site) return panel(a, a.ref, true, error);
-    return draw(a, error);
+    if (site) panel(a, a.ref, a.placing, error);
+    else draw(a, error);
+    if (prize) {
+      a.retry = { move, site };
+      root.querySelector('.hx-hint').innerHTML = button('hx-retry', t('garden.reward_error') + ' ' + t('result.retry'));
+      root.querySelector('#hx-retry').focus();
+    }
+    return;
   }
   a.source = p.coasts;
   a.previous = p.town;
   a.changed = true;
   a.state = chartFor(p, a.index, a.tiles);
   a.newest = site?.cell ?? move?.[0];
-  const won = !state.lit && a.state.lit;
-  a.gift = won;
-  audio.sfx(won ? 'chest' : move ? 'pop' : 'boop');
+  a.gift = prize;
+  audio.sfx(prize ? 'chest' : move ? 'pop' : 'boop');
   if (site) {
     if (site.ref == null) return panel(a, null, false, s('Van de kaart gehaald. Je land blijft.', 'Off the map. Your land stays.'));
-    return panel(a, site.ref, false, won ? s('Het licht brandt! 💧 +1 voor je tuin', 'Beacon lit! 💧 +1 for your garden') :
-      s('Gelukt! Wandel erheen.', 'Placed! Take a walk.'));
+    panel(a, site.ref, false, s('Gelukt! Wandel erheen.', 'Placed! Take a walk.'));
+  } else draw(a);
+  if (prize) {
+    const hint = root.querySelector('.hx-hint');
+    hint.innerHTML = (site ? s('De eendjes zijn thuis!', 'The ducklings are home!') : '') + gardenButton(prize);
+    hint.querySelector('button')?.focus();
   }
-  if (won) return draw(a, s('Het licht brandt! Tik op Wandel.', 'The beacon is lit! Tap Walk.'));
-  draw(a);
 }
 
 function tileAction(a, id, n) {
@@ -175,6 +186,11 @@ function act(a, id) {
     return a.root.querySelector('#hx-reload').focus();
   }
   if (p.town !== a.previous || p.coasts !== a.source) return a.back();
+  const prize = a.trading ? a.paid?.prize : a.gift;
+  if (id === 'hx-plant' && prize?.seed != null) return leave(a, null, prize.seed + 1);
+  const retry = a.retry;
+  a.retry = null;
+  if (id === 'hx-retry' && retry) return change(a, retry.move, retry.site);
   if (a.trading) return tradeAction(a, id, i => {
     if (i == null && a.direct) return leave(a);
     a.trading = a.direct = false;

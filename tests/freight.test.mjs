@@ -141,9 +141,10 @@ test('honest shares, correct stock and a real purchase from a zero balance', () 
   assert(transact(p, 'home', 'plant', 1));
   trip(p, 1);
   assert(act(p, 'sell', 1, 5));
-  assert.equal(p.groveLand.water, 1);
+  assert.equal(p.groveLand.water, 2);
+  assert.equal(p.groveLand.seedTypes, 7);
   assert(transact(p, 'home', 'water', 1));
-  assert.equal(p.groveLand.water, 0);
+  assert.equal(p.groveLand.water, 1);
   assert.equal(p.freight.income, 8);
   assert.equal(p.bananas, 5);
   assert(!p.townOrders && !p.curriculum);
@@ -233,4 +234,38 @@ test('only gardens and fountains on the built street can increase a harvest', ()
   trip(p, 0);
   trip(p, 1);
   assert.deepEqual(p.freight.stock, [3,3]);
+});
+
+test('each real sale pays one seed and can inside the stock and cash transaction', () => {
+  for (const who of [0, 1, 2]) {
+    const p = player();
+    const garden = p.groveLand = { seedTypes: 255, water: 3, starSeeds: 1 };
+    trip(p, 0);
+    trip(p, 1);
+    assert.equal(p.groveLand, garden);
+    const m = quote(p), { net } = m.offers[who];
+    const sell = persist => exchange(p, m, 'sell', who, net, persist, day);
+    const before = structuredClone(p);
+    for (const fail of [() => false, () => { throw Error('full'); }]) {
+      assert(!sell(fail));
+      assert.deepEqual(p, before);
+      assert.equal(p.groveLand, garden);
+      assert.equal(p.freight, m.source);
+    }
+    let receipt;
+    assert(sell(prize => { receipt = prize; return true; }));
+    assert.deepEqual(receipt, { water: 1, seed: 8 });
+    assert(!sell(ok));
+    assert.equal(p.bananas, net);
+    assert.equal(p.freight.income, net);
+    assert.equal(p.freight.shared, 1);
+    assert.equal(p.groveLand.water, 4);
+    assert.equal(p.groveLand.starSeeds, 2);
+    trip(p, 0);
+    trip(p, 1);
+    assert(act(p, 'sell', who, quote(p).offers[who].net));
+    assert(!act(p, 'sell', who, quote(p).offers[who].net));
+    assert.equal(p.groveLand.starSeeds, 3);
+    assert.equal(p.groveLand.water, 5);
+  }
 });

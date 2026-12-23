@@ -1,3 +1,4 @@
+import { plantName, prizeText } from '../atlas/seedprize.js';
 import { character, t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { persistNow, todayString } from '../state.js';
@@ -73,14 +74,21 @@ function story(a, hint) {
     ${choices(net, who + sold + count)}${button('fr-back', s('Terug naar de markt', 'Back to market'))}`;
 }
 
-function receipt({ who, offer }, book) {
+export function gardenButton(prize) {
+  if (prize.seed == null) return prizeText(prize, false);
+  return button('hx-plant', `🌱 ${plantName(prize.seed)}${prize.water ? ' · 💧 +1' : ''}
+    <span>${t('result.plant')} ›</span>`, 'fr-green');
+}
+
+function receipt({ who, offer, prize }, book) {
   const note = [s('De wandelaars hebben hun fruit!', 'The hikers have their fruit!'),
     s('Mijn bloemen bloeien! Hier is een gieter voor je tuin.', 'My flowers are blooming! Have a watering can for your garden.'),
     offer.frozen ? s('IJsjes uit je eigen fabriek!', 'Ice lollies from your own factory!') :
       s('Limonade! Met een werkende ijssalon maken we ijsjes.', 'Lemonade! With a working ice shop we can make ice lollies.')][who];
-  return `<div class="fr-bill"><b>${neighbour(who)}</b><div>
-    <strong>${s('Voor jou', 'Your share')} +${offer.net} 🍌${who === 1 ? ' +1 💧' : ''}</strong>
-    <p>${note}</p></div></div><div class="fr-totals">${s('Alle handel', 'All trades')} · ${s('Jij', 'You')} 🍌 ${book.income} · ${s('Buren', 'Neighbours')} 🍌 ${book.shared}</div>
+  return `<div class="fr-bill" role="status"><b>${neighbour(who)}</b><div>
+    <strong>${s('Voor jou', 'Your share')} · <span>${offer.total} − ${offer.share} = ${offer.net} 🍌</span></strong>
+    <p>${note}</p></div></div><div class="fr-totals">${s('Alle handel', 'All trades')} · <span>${s('Jij', 'You')} 🍌 ${book.income}</span> · <span>${s('Buren', 'Neighbours')} 🍌 ${book.shared}</span></div>
+    ${gardenButton(prize)}
     ${button('fr-back', s('Verder handelen', 'Keep trading'), 'fr-gold')}`;
 }
 
@@ -101,6 +109,7 @@ export function showMarket(a, { note, sent, hint, paid, focus } = {}) {
     return;
   }
   a.paid = paid;
+  a.retrySale = false;
   const { book, lines } = a.market, selecting = a.who != null;
   const panel = paid ? receipt(paid, book) : selecting ? story(a, hint) : stalls(a.market);
   root.innerHTML = `<section class="hx-land">
@@ -148,22 +157,33 @@ export function tradeAction(a, id, leave) {
     a.who = null;
     return showMarket(a, { note: s('Een nieuwe marktdag!', 'A new market day!') });
   }
-  const i = Number(id.split('-').at(-1));
+  const retry = a.retrySale && id === 'fr-retry';
+  const i = retry ? m.offers[a.who].net : Number(id.split('-').at(-1));
   const fail = () => {
     a.who = null;
     showMarket(a, { note: s('Niet bewaard. Open de markt opnieuw.', 'Save failed. Reopen the market.') });
   };
-  if (a.who != null && id.startsWith('answer-')) {
+  if (a.who != null && (retry || id.startsWith('answer-'))) {
     const who = a.who, offer = m.offers[who];
     if (i !== offer.net) {
       audio.sfx('boop');
       return showMarket(a, { hint: true, focus: id });
     }
-    if (!exchange(a.p, m, 'sell', who, i, persistNow)) return fail();
+    let prize;
+    const commit = reward => { prize = reward; return persistNow(); };
+    if (!exchange(a.p, m, 'sell', who, i, commit)) {
+      if (!prize) return fail();
+      // Keep the original quote. A changed day or stock must be checked again.
+      a.retrySale = true;
+      a.root.querySelector('.fr-shelf').innerHTML = `<p role="alert">${t('garden.reward_error')}</p>
+        ${button('fr-retry', t('result.retry'), 'fr-gold')}
+        ${button('fr-back', s('Terug naar de markt', 'Back to market'))}`;
+      return a.root.querySelector('#fr-retry').focus();
+    }
     a.g.refreshHudCounts();
     audio.sfx('chest');
     a.who = null;
-    return showMarket(a, { paid: { who, offer }, focus: 'fr-back' });
+    return showMarket(a, { paid: { who, offer, prize }, focus: prize.seed == null ? 'fr-back' : 'hx-plant' });
   }
   if (id.startsWith('fr-friend-')) return choose(a, i);
   if (!id.startsWith('fr-load-')) return;

@@ -1,5 +1,5 @@
 import { readTown, area, limit, lot } from './plan.js';
-import { readGrove } from '../atlas/grove.js';
+import { nextSeed, readGrove } from '../atlas/grove.js';
 import { bridgeOf } from '../atlas/dial.js';
 
 const pier = bridgeOf('town').to;
@@ -167,6 +167,15 @@ export function sitesFor({ board, moves, links }, road) {
   return sites;
 }
 
+// The beacon and each paid order earn one seed and one can. The can
+// already given for lighting the beacon or helping Pip is part of this gift.
+export function gardenDelivery(p) {
+  const book = p.groveLand = readGrove(p.groveLand);
+  const water = book.water < 1e8 ? 1 : 0;
+  book.water += water;
+  return { seed: nextSeed(book), water };
+}
+
 // A link on existing land changes no edges or receipts. When extending
 // the coast, save both the new ground and its address in the same write.
 export function saveCoast(p, previous, source, move, persist, site) {
@@ -196,13 +205,11 @@ export function saveCoast(p, previous, source, move, persist, site) {
   if (!previous) p.town = town;
   p.coasts = Array.isArray(source) ? source.slice(0, limit) : [];
   p.coasts[i] = next;
-  if (move && state.ready && !lit) {
-    next.lit = true;
-    p.groveLand = readGrove(p.groveLand);
-    p.groveLand.water++;
-  }
+  const won = move && state.ready && !lit;
+  if (won) next.lit = true;
+  const prize = won ? gardenDelivery(p) : null;
   try {
-    if (persist()) return true;
+    if (persist(prize)) return true;
   } catch { /* Restore land, starter district and delivery as one change. */ }
   for (const key of ['town', 'coasts', 'groveLand']) {
     if (Object.hasOwn(before, key)) p[key] = before[key];

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, failSave, playFromStart } from './phone.mjs';
 
 // Real onboarding and taps only. The same journey runs offline and on Pages.
 await playFromStart('hex', async ({ page, tap, profile, errors, size, shot }) => {
@@ -32,11 +32,27 @@ await playFromStart('hex', async ({ page, tap, profile, errors, size, shot }) =>
   await shot('village');
   await steps('hx-cell-13', 'hx-piece-0');
   await fit(11);
+  const draft = await profile();
+  await failSave(page);
   await steps('hx-cell-11');
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#hx-retry:focus').waitFor();
+    assert.equal(await page.locator('#hx-plant').count(), 0);
+    assert.deepEqual((await profile()).coasts, draft.coasts);
+    assert.deepEqual((await profile()).groveLand, draft.groveLand);
+    if (!i) {
+      await shot('retry');
+      await failSave(page);
+    }
+    await page.keyboard.press('Enter');
+  }
+  await page.locator('#hx-plant').waitFor();
+  assert.match(await page.locator('#hx-plant').innerText(), /💧 \+1/);
   await shot('light');
   const p = await profile();
   assert.equal(p.bananas, before.bananas);
   assert.equal(p.groveLand.water, 1);
+  assert.equal(p.groveLand.seedTypes, 3);
   assert(p.coasts[0].lit);
   assert.deepEqual(p.coasts[0].moves, [[10,0,3], [5,1,0], [13,2,5,7], [11,0,0]]);
   await size(844,390);
@@ -63,6 +79,8 @@ await playFromStart('hex', async ({ page, tap, profile, errors, size, shot }) =>
   await fits(page);
   await steps('hx-undo','hx-undo','hx-cell-11');
   assert.deepEqual((await profile()).coasts, p.coasts);
+  assert.deepEqual((await profile()).groveLand, p.groveLand);
+  assert.equal(await page.locator('#hx-plant').count(), 0);
   assert.equal((await profile()).groveLand.water, 1);
   await steps('hx-back');
   await page.locator('#bt-lot-5').waitFor();

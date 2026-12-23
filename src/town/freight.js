@@ -1,7 +1,6 @@
-import { readGrove } from '../atlas/grove.js';
 import { todayString } from '../state.js';
 import { readTown, survey, limit, area } from './plan.js';
-import { chartFor, route } from './hex.js';
+import { chartFor, gardenDelivery, route } from './hex.js';
 import { lift, project } from './budget.js';
 
 export const capacity = 8;
@@ -58,7 +57,7 @@ function order(book, who, ice) {
   const need = [who === 1 ? 0 : count, who === 0 ? 0 : count];
   const unit = who === 2 ? frozen ? 4 : 3 : 2;
   const total = count * unit;
-  // A banana goes to the stallholder. Pip also returns a can for the garden.
+  // A banana goes to the stallholder. The garden gift is separate.
   const share = 1;
   return { count, need, unit, total, share, net: total - share, frozen, sold,
     open: sold < daily, ready: sold < daily && need.every((n, i) => book.stock[i] >= n) };
@@ -109,12 +108,6 @@ export function exchange(p, shown, action, id, answer, save, day = todayString()
     const { need, net, ready, share } = offers[id];
     if (!ready || answer !== net || !bounded(p.bananas, Number.MAX_SAFE_INTEGER - net) ||
         !Number.isSafeInteger(book.income + net) || !Number.isSafeInteger(book.shared + share)) return false;
-    if (id === 1) {
-      const garden = readGrove(p.groveLand);
-      if (garden.water >= 1e8) return false;
-      garden.water++;
-      p.groveLand = garden;
-    }
     book.deals[id]++;
     book.income += net;
     book.shared += share;
@@ -122,8 +115,9 @@ export function exchange(p, shown, action, id, answer, save, day = todayString()
     p.bananas += net;
   } else return false;
   p.freight = book;
+  const prize = action === 'sell' ? gardenDelivery(p) : null;
   try {
-    if (save()) return true;
+    if (save(prize)) return true;
   } catch { /* Restore the whole transaction below. */ }
   for (const key of ['freight', 'groveLand', 'bananas']) {
     if (Object.hasOwn(before, key)) p[key] = before[key];

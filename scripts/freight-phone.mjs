@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, failSave, playFromStart } from './phone.mjs';
 
 // Start from an empty child profile. No fixture, clock override or debug API.
 await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }) => {
@@ -9,21 +9,7 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   };
   const load = i => steps('fr-load-' + i);
   const trip = async i => { await load(i); await load(i); };
-  const inspect = async name => {
-    await shot(name);
-    const bad = await page.locator('.hx-screen').evaluate(el => {
-      const bad = [];
-      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) bad.push('overflow');
-      for (const b of el.querySelectorAll('button')) {
-        const r = b.getBoundingClientRect();
-        if (r.x < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99 ||
-            r.top < 0 || r.bottom > innerHeight + 1 || b.scrollWidth > b.clientWidth + 2) bad.push(b.id);
-      }
-      return bad;
-    });
-    assert.deepEqual(bad, [], name + ' layout');
-    assert.equal(await page.locator('#screens .screen').count(), 1);
-  };
+  const inspect = name => inspectMarket(page, shot, name);
   await steps('group-4', 'age-9', 'btn-atlas', 'coast', 'hx-trade');
   await inspect('start');
   const before = await profile();
@@ -56,11 +42,16 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   await steps('answer-' + (income - 1));
   assert.deepEqual((await profile()).freight, delivered.freight);
   await inspect('hint');
-  await steps('answer-' + income);
+  assert.deepEqual((await profile()).groveLand, before.groveLand);
+  await retrySale({ page, profile, steps, inspect }, delivered, income);
   const sold = await profile();
   assert.equal(sold.bananas, before.bananas + income);
   assert.deepEqual(sold.freight.stock, [3-n,3-n]);
   assert.deepEqual(sold.freight.deals, [0,0,1]);
+  assert.equal(sold.groveLand.water, 1);
+  assert.equal(sold.groveLand.seedTypes, 3);
+  assert.match(await page.locator('#hx-plant').innerText(), /💧 \+1/);
+  assert((await page.locator('.fr-bill strong').innerText()).includes(`${3*n} − 1 = ${income} 🍌`));
   await inspect('receipt');
   await steps('fr-back');
   await size(320,568);
@@ -69,13 +60,18 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   await steps('fr-friend-1');
   await inspect('pip');
   await steps('answer-' + ((5-n)*2-1), 'fr-back');
-  assert.equal((await profile()).groveLand.water, 1);
+  assert.equal((await profile()).groveLand.water, 2);
+  assert.equal((await profile()).groveLand.seedTypes, 7);
   await size(844,390);
   await trip(0);
   await inspect('landscape');
-  await steps('fr-friend-0', 'answer-' + (n*2-1), 'fr-back');
+  await steps('fr-friend-0', 'answer-' + (n*2-1));
+  await inspect('wide-receipt');
+  await steps('fr-back');
   const paid = await profile();
   assert.deepEqual(paid.freight.deals, [1,1,1]);
+  assert.equal(paid.groveLand.water, 3);
+  assert.equal(paid.groveLand.seedTypes, 15);
   assert.equal(paid.bananas, before.bananas + income + 8);
   await steps('hx-back', 'hx-cell-9');
   await shot('world', 1500);
@@ -85,7 +81,7 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   const ledger = await page.locator('.at-market-account').textContent();
   assert(ledger.includes('🍌' + paid.freight.income) && ledger.includes('🍌3'));
   assert(garden.groveLand.plots.home.watered);
-  assert.equal(garden.groveLand.water, 0);
+  assert.equal(garden.groveLand.water, 2);
   assert.equal(garden.groveLand.plots.home.house, 0);
   assert.equal(garden.bananas, paid.bananas - 18);
   assert.deepEqual(garden.freight, paid.freight);
@@ -102,3 +98,36 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   assert.deepEqual(errors, []);
   console.log('Both routes, loading and selling, hint, wallet, garden water, world, NL/EN, reload and undo passed.');
 });
+
+async function retrySale({ page, profile, steps, inspect }, before, income) {
+  await failSave(page);
+  await steps('answer-' + income);
+  for (let n = 0; n < 2; n++) {
+    await page.locator('#fr-retry:focus').waitFor();
+    assert.equal(await page.locator('#hx-plant').count(), 0);
+    const p = await profile();
+    for (const key of ['freight', 'groveLand', 'bananas']) assert.deepEqual(p[key], before[key]);
+    if (!n) {
+      await inspect('retry');
+      await failSave(page);
+      await steps('fr-retry');
+    } else await page.keyboard.press('Enter');
+  }
+  await page.locator('#hx-plant').waitFor();
+}
+
+async function inspectMarket(page, shot, name) {
+  await shot(name);
+  const bad = await page.locator('.hx-screen').evaluate(el => {
+    const bad = [];
+    if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) bad.push('overflow');
+    for (const b of el.querySelectorAll('button')) {
+      const r = b.getBoundingClientRect();
+      if (r.x < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99 ||
+          r.top < 0 || r.bottom > innerHeight + 1 || b.scrollWidth > b.clientWidth + 2) bad.push(b.id);
+    }
+    return bad;
+  });
+  assert.deepEqual(bad, [], name + ' layout');
+  assert.equal(await page.locator('#screens .screen').count(), 1);
+}
