@@ -101,6 +101,10 @@
 .sp-save { color:white; }
 
 .sp-result { display:grid; gap:15px; }
+#sp-garden { text-wrap:balance; background:#d5f8dc; }
+@media (orientation:portrait) and (max-height:700px) {
+  .sp-result .sp-bath { height:30dvh; width:28dvh; }
+}
 .sp-event { position:relative; }
 .sp-event h3 { margin:0; font-size:2em; color:white; text-shadow:0 3px #cc791d,0 0 6px #0a4960; letter-spacing:.03em; transform:rotate(-4deg); }
 .sp-bath { position:relative; margin:auto; width:min(78%,270px,34dvh); height:clamp(175px,37dvh,290px); isolation:isolate; }

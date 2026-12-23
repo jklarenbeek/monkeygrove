@@ -1,7 +1,7 @@
 import { at } from './origin.js';
 import { bridgeOf, hatch, placeOf, sea, span } from './dial.js';
 import { settle } from '../villages/atlas.js';
-import { plants, readSeeds, gardenSize, gardenCell, readFlowers } from './garden.js';
+import { plants, readSeeds, gardenSize, gardenCell, readFlowers, spareStars, star, seedCount } from './garden.js';
 
 // A flag follows the island the explorer entered, even when a review question
 // is borrowed from another world. Plots and the wallet belong to one profile.
@@ -40,6 +40,7 @@ export function readGrove(raw) {
     const p = raw?.plots?.[id], crop = safe(p?.crop, crops.length);
     if (p?.watered === true && crop) seedTypes |= 1 << cropSeeds[crop - 1];
   }
+  const starSeeds = seedCount(seedTypes) === plants.length ? safe(raw?.starSeeds) : 0;
   for (const id of keys) {
     const p = raw?.plots?.[id];
     const flags = safe(p?.flags), owned = safe(p?.owned, 7);
@@ -47,10 +48,10 @@ export function readGrove(raw) {
     plots[id] = { flags, owned, house: selection(p?.house, owned),
       crop, watered: !!crop && p?.watered === true, harvests: safe(p?.harvests) };
     if (Number.isInteger(p?.goal) && builds[p.goal] && !(owned & (1 << p.goal))) plots[id].goal = p.goal;
-    if (id === 'home') Object.assign(plots[id], { gardenSize: gardenSize(seedTypes), flowers: readFlowers(p?.flowers, seedTypes) });
+    if (id === 'home') Object.assign(plots[id], { gardenSize: gardenSize(seedTypes), flowers: readFlowers(p?.flowers, seedTypes, starSeeds) });
   }
   const dyes = safe(raw?.dyes, 15) | 1;
-  return { plots, seedTypes, dyes, scarf: selection(raw?.scarf, dyes), paint: selection(raw?.paint, dyes),
+  return { plots, seedTypes, starSeeds, dyes, scarf: selection(raw?.scarf, dyes), paint: selection(raw?.paint, dyes),
     shared: safe(raw?.shared), costs: safe(raw?.costs), sales: safe(raw?.sales), water: safe(raw?.water),
     streak: safe(raw?.streak), stars: safe(raw?.stars), solo: safe(raw?.solo), help: raw?.help === true };
 }
@@ -79,6 +80,9 @@ export function gardenPrize(p, bananas, completed = true) {
   const i = plants.findIndex((_, n) => !(book.seedTypes & (1 << n)));
   if (unlock(book, i)) {
     reward.seed = i;
+  } else if (book.starSeeds < 1e8) {
+    book.starSeeds++;
+    reward.seed = star - 1;
   }
   book.water++;
   return reward;
@@ -107,7 +111,9 @@ export function transact(p, id, action, i, answer) {
   if (id !== 'home' && !plot.flags) return false;
   let amount = 0;
   if (action === 'flower' && id === 'home' && gardenCell(i, plot.gardenSize)) {
-    if (!Number.isInteger(answer) || answer < 0 || answer > plants.length || (answer && !(b.seedTypes & (1 << (answer - 1))))) return false;
+    if (answer === star) {
+      if (!spareStars(b) && plot.flowers[i] !== star) return false;
+    } else if (!Number.isInteger(answer) || answer < 0 || answer > plants.length || (answer && !(b.seedTypes & (1 << (answer - 1))))) return false;
     plot.flowers[i] = answer;
   } else if (action === 'plant' && !plot.crop && crops[i]) {
     amount = -crops[i].cost;

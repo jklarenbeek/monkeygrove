@@ -222,6 +222,7 @@ export function showMap(g) {
     <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
       ${btn('clock', '🕰️ ' + s('De eilandklok', 'The island clock') + ' · ' + state.lit + '/12', 'at-gold')}
+      ${p.island?.built?.includes('stage') ? btn('stage', '🎼 ' + t('stage.songs'), 'at-mint') : ''}
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
       ${course ? btn('language', '📖 ' + s('Taalavonturen', 'English adventures') + ' · ' + (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
       ${btn('vz-open', '🌠 ' + t('voyage'), 'at-mint')}
@@ -249,6 +250,7 @@ export function showMap(g) {
       const extra = added.find(b => b.id === id);
       if (extra) return extra.open(g, back);
       if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current);
+      if (id === 'stage') return g.switchTo('stage');
       if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
       if (id === 'language' && course) {
         const mod = await loadActivity(import('../language/language.js'), () =>

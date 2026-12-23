@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromFerry } from './phone.mjs';
+import { playFromFerry, failSave } from './phone.mjs';
 import { mission } from '../src/expeditions/cases.js';
 import { roles } from '../src/expeditions/book.js';
 
@@ -10,17 +10,29 @@ async function solveCase({ book, page, fit, act, shot, view }) {
     const item = q.stages[i];
     assert.equal(await page.locator('.ex-work h3').textContent(), item.prompt);
     await fit();
+    const check = i === q.stages.length - 1 && q.role === 'restaurant';
+    let submit;
     if (item.options) {
       const k = item.options.indexOf(item.answer);
       assert.equal(await page.locator('[data-ex=choice' + k + ']').textContent(), item.answer);
-      await act('choice' + k);
+      submit = 'choice' + k;
     } else {
       for (const digit of String(item.answer)) await act('key' + digit);
       if (item.plot || (q.role === 'restaurant' && i === 4)) await shot(q.role + '-work');
-      await act('submit');
+      submit = 'submit';
     }
+    if (check) {
+      await failSave(page);
+      await act(submit);
+      await view('puzzle');
+      assert.equal((await book()).draft.index, i);
+      assert(await page.locator('.ex-tip').isVisible());
+    }
+    await act(submit);
   }
   await view('win');
+  assert.match(await page.locator('.ex-prize').innerText(), /🌱.*💧/);
+  await fit();
   console.log('Finished', d.role, d.grade, d.hard ? '1S' : '1F');
 }
 
@@ -110,6 +122,10 @@ await playFromFerry('expeditions', async ({ page, tap, profile, shot, size, erro
   await solve();
   const after = await profile();
   assert.equal(after.bananas, onIsland.bananas + 55);
+  assert.equal(after.groveLand.water, onIsland.groveLand.water + 11);
+  assert(after.groveLand.starSeeds >= 4);
+  await act('garden');
+  await page.locator('#seed-9').waitFor();
   assert.deepEqual(after.business, original.business);
   assert.equal(after.curriculum.groep, 8);
   await size(390, 844);

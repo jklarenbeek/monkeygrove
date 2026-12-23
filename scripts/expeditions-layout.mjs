@@ -29,6 +29,7 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
           }
         }
       };
+      const { prizeText } = await import('./src/atlas/seedprize.js');
       const { setLang } = await import('./src/i18n.js');
       const { languages } = await import('./src/locales.js');
       for (const lang of Object.keys(languages)) {
@@ -37,6 +38,7 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
         document.documentElement.style.setProperty('--text-scale', '1.3');
         document.documentElement.classList.add('high-contrast');
         v.grade = 8;
+        v.prize = prizeText({ seed: 2, water: 1 }, false);
         review('grades', lang);
         review('harbour', lang);
         for (const role of roles) for (const grade of [6, 7, 8]) for (const hard of [false, true]) for (const round of [0, 1]) {

@@ -6,6 +6,7 @@ import { say as s, button } from '../atlas/paper.js';
 import { activeProfile, persistNow, settings } from '../state.js';
 import { reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
+import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
 import { islandDay } from '../seasons.js';
 import { album, finish, invited, recordHelp } from './album.js';
 import { arrows, hit, move, puzzle, route } from './pool.js';
@@ -146,7 +147,7 @@ function gallery(book) {
     ${button('sp-continue', book.best.length === 8 ? encore() : turn(book.best.length), 'sp-gold')}</div>`;
 }
 
-function result(game, book, moves, reward) {
+function result(game, book, moves, receipt) {
   const i = game.index, daily = i === 8, finale = i === 7;
   const guest = daily ? game.day % 8 : i;
   const best = daily ? book.dailyBest : book.best[i];
@@ -159,7 +160,8 @@ function result(game, book, moves, reward) {
       <strong>${s(...jokes[guest])}</strong>
       <div class="sp-proof">${game.proof}</div>
       <p>${moves === game.par ? '⚡ ' + s('Kortste route!', 'Shortest route!') :
-        `👣 ${moves} · ${s('Record', 'Best')} ${best}`}${reward ? ' · 🍌 +8' : ''}</p>
+        `👣 ${moves} · ${s('Record', 'Best')} ${best}`}</p>
+      ${receipt ? `<button id="sp-garden">${receipt}<br>🌷 ${t('garden.visit')} ›</button>` : ''}
       ${finale ? `<p>${s('8 foto’s! Nu elke dag een toegift.', '8 photos! A new encore every day.')}</p>` : ''}
       ${daily ? `<p>${s('Morgen weer een nieuwe puzzel.', 'A fresh puzzle tomorrow.')}</p>` : ''}
       <div class="sp-actions">${button('sp-retry', s('Nog eens', 'Replay'))}
@@ -207,11 +209,42 @@ function save(root) {
   if (!persistNow()) root.querySelector('.sp-save').textContent = s('Alleen deze keer bewaard', 'Saved for this visit only');
 }
 
+// The album and its original banana payment share one save with the garden.
+function savePhoto(p, game, moves) {
+  const before = { splash: p.splash, bananas: p.bananas };
+  const earned = finish(p, game.index, game.day, moves);
+  if (!earned) return null;
+  const { book, reward } = earned;
+  const first = !!reward || book.day > album(before.splash).day;
+  const prize = saveGardenPrize(p, 0, first);
+  if (!prize) {
+    Object.assign(p, before);
+    return null;
+  }
+  return { book, receipt: first ? prizeText({ ...prize, bananas: reward }, !!reward) : '' };
+}
+
+function land(root, p, game, history, guided) {
+  const earned = savePhoto(p, game, history.length - 1);
+  root.querySelector('.sp-save').textContent = earned ? '' : t('business.save_failed');
+  if (!earned) {
+    history.pop();
+    update(root, game, history, guided);
+  }
+  return earned;
+}
+
+function celebrate(dunk) {
+  if (reducedMotion()) return dunk();
+  audio.sfx('crab');
+  return setTimeout(dunk, 580);
+}
+
 export function play(g, back) {
   const p = g.profile;
   const valid = () => invited(p) && g.profile === p && activeProfile() === p;
   if (!valid()) return;
-  let game, history, guided, speech, mode, previous;
+  let game, history, guided, speech, mode, previous, receipt;
   const root = render(`<section class="sp-show">
     <header><button id="sp-exit" aria-label="${s('Kaart', 'Map')}">‹</button>
       <h2>${title()}</h2><button id="sp-book"></button></header>
@@ -249,10 +282,11 @@ export function play(g, back) {
     const book = album(p.splash);
     if (id === 'sp-exit') return back();
     if (mode === 'dunk') return;
+    if (id === 'sp-garden' && mode === 'won') return g.atlas.openGarden(g);
     if (id === 'sp-book' || id === 'sp-next' && game.index === 8) {
       if (mode === 'album') {
         if (previous === 'party') return show('party', classPhoto(p));
-        if (previous === 'won') return show('won', result(game, book, history.length - 1, 0));
+        if (previous === 'won') return show('won', result(game, book, history.length - 1, receipt));
         return start(game.index, true);
       }
       previous = mode;
@@ -292,20 +326,18 @@ export function play(g, back) {
         if (pos[i] !== next[i]) el.animate([{ transform: 'none' }, { transform: 'translateY(-28%)' }, { transform: 'none' }], 210);
       });
       if (hit(game, next)) {
-        const { book: earned, reward } = finish(p, game.index, game.day, history.length - 1);
-        save(root);
+        const earned = land(root, p, game, history, guided);
+        if (!earned) return;
+        receipt = earned.receipt;
         g.refreshHudCounts();
         mode = root.dataset.mode = 'dunk';
         update(root, game, history, guided);
-        const dunk = () => {
+        return celebrate(() => {
           if (!live()) return;
           audio.sfx('splash');
           audio.comboTone(game.index + 1);
-          show('won', result(game, earned, history.length - 1, reward));
-        };
-        if (reducedMotion()) return dunk();
-        audio.sfx('crab');
-        return setTimeout(dunk, 580);
+          show('won', result(game, earned.book, history.length - 1, receipt));
+        });
       }
       audio.sfx('pop', { pitch: 1 + .07 * (history.length % 4) });
     }

@@ -32,7 +32,7 @@ const REVIEW_VIEWS = {
   },
 };
 
-export function showBusinessDaySummary({ report, till, review = [], onReview, onDone }) {
+export function showBusinessDaySummary({ report, till, prize, review = [], onReview, onDone }) {
   const tasks = review.filter(task => REVIEW_VIEWS[task.mode]), answers = [];
   let now = 0;
   const draw = open(() => [
@@ -44,6 +44,7 @@ export function showBusinessDaySummary({ report, till, review = [], onReview, on
         + ' − ' + t('business.costs') + ' ' + money(report.costCents)],
       ['div', { class: 'reward-item' }, t('business.profit') + ' ' +
         (tasks.some((task, i) => task.mode === 'profit_margin' && !answers[i]) ? '?' : money(report.profitCents))],
+      prize && ['div', { id: 'business-prize', role: 'status', class: 'reward-item' }, prize],
       till != null && ['div', { class: 'reward-item' }, t('business.balance') + ' ' + money(till)]],
     tasks.map((task, i) => ['div', { class: 'card business-review', 'data-review-index': i, hidden: i !== now },
       ['p', { class: 'business-prompt' }, REVIEW_VIEWS[task.mode].prompt(task)],
@@ -51,6 +52,7 @@ export function showBusinessDaySummary({ report, till, review = [], onReview, on
         { action: 'answer', with: String(value) }, REVIEW_VIEWS[task.mode].label(value, task),
         { 'data-review-value': value, disabled: !!answers[i] }))]]),
     ['div', { class: 'menu-row' },
+      prize && button('business-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
       button('business-done', 'green', 'done', t('business.done')),
       button('business-next', 'soft', 'next', `${t('cue.next')} ›`, { hidden: !answers[now] || now === tasks.length - 1 })],
     ['div', { style: 'flex:2' }],
@@ -61,7 +63,8 @@ export function showBusinessDaySummary({ report, till, review = [], onReview, on
       now++;
       draw().querySelector('.business-review:not([hidden]) button').focus();
     },
-    done: onDone,
+    done: () => onDone(false),
+    garden: () => onDone(true),
   });
 }
 

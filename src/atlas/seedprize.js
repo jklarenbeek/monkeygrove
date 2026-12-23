@@ -1,12 +1,15 @@
 import { t } from '../i18n.js';
-import { plants } from './garden.js';
+import { flowers, star } from './garden.js';
 import { gardenPrize } from './grove.js';
 import { persistNow } from '../state.js';
 
-export const plantName = i => t('garden.' + plants[i].id);
+export const plantName = i => t('garden.' + flowers[i].id);
 export function prizeText(prize, includeBananas = true, brief = false) {
   if (!prize) return '';
-  return [includeBananas && `🍌 +${prize.bananas}`, prize.seed != null && `🌱 ${brief ? plants[prize.seed].icon : t('garden.new_seed', { plant: plantName(prize.seed) })}`,
+  const seed = Number.isInteger(prize.seed) && flowers[prize.seed];
+  const label = seed && (brief ? seed.icon : prize.seed === star - 1 ? '+1 ' + plantName(prize.seed)
+    : t('garden.new_seed', { plant: plantName(prize.seed) }));
+  return [includeBananas && `🍌 +${prize.bananas}`, label && `🌱 ${label}`,
     prize.water && `💧 +${prize.water}`].filter(Boolean).join(' · ');
 }
 

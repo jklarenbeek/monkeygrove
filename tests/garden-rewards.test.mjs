@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readGrove, gardenPrize, fruitSeed, transact } from '../src/atlas/grove.js';
-import { plants, gardenArt } from '../src/atlas/garden.js';
+import { plants, flowers, star, spareStars, gardenArt } from '../src/atlas/garden.js';
 import { design, siteModel } from '../src/town/sites.js';
 
 test('one explorer earns an expandable, reusable seed collection without losing an old crop', () => {
@@ -52,15 +52,28 @@ test('picked berries and grown market crops contribute seed varieties once', () 
 test('collected seeds are bounded, the garden is shared by the coast, and invalid saved placements are rejected', () => {
   const p = { bananas: 0 };
   for (let i = 1; i < plants.length; i++) assert.equal(gardenPrize(p, 2).seed, i);
-  assert.deepEqual(gardenPrize(p, 2), { bananas: 2, seed: null, water: 1 });
+  assert.deepEqual(gardenPrize(p, 2), { bananas: 2, seed: star - 1, water: 1 });
   assert.equal(p.groveLand.seedTypes, 255);
   plants.forEach((_, i) => assert(transact(p, 'home', 'flower', i, i + 1)));
+  assert(transact(p, 'home', 'flower', 24, star));
+  assert(!transact(p, 'home', 'flower', 23, star));
+  assert.equal(spareStars(readGrove(p.groveLand)), 0);
+  assert(transact(p, 'home', 'flower', 24, 0));
+  assert.equal(spareStars(readGrove(p.groveLand)), 1);
+  assert(transact(p, 'home', 'flower', 23, star));
+  const copy = structuredClone(p.groveLand);
+  copy.plots.home.flowers[24] = star;
+  assert.equal(readGrove(copy).plots.home.flowers[24], 0);
+  assert.equal(readGrove({ ...copy, starSeeds: -1 }).plots.home.flowers[23], 0);
+  assert.equal(readGrove({ ...copy, seedTypes: 127 }).starSeeds, 0);
+  assert.equal(gardenPrize(p, 1).seed, star - 1);
+  assert.equal(spareStars(p.groveLand), 1);
   const plot = p.groveLand.plots.home;
   let boxes = 0;
   gardenArt(plot, () => { boxes++; });
   assert(boxes > 25);
   const preview = siteModel(design('garden', [], plot));
-  for (const plant of plants) assert(preview.includes(plant.colour));
+  for (const plant of flowers) assert(preview.includes(plant.colour));
   const bad = readGrove({ seedTypes: -1, plots: { home: { flowers: Array(25).fill(8) } } });
   assert.equal(bad.seedTypes, 1);
   assert(bad.plots.home.flowers.every(n => n === 0));

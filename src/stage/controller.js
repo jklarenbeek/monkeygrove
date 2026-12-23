@@ -9,7 +9,8 @@ import { t } from '../i18n.js';
 import * as hud from '../hud.js';
 import * as screens from '../screens/stage.js';
 import { audio } from '../audio.js';
-import { persist, persistNow, addBananas, addEggPoints } from '../state.js';
+import { persist, persistNow, activeProfile, addEggPoints } from '../state.js';
+import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { reinforceSkill } from '../mathengine.js';
@@ -92,6 +93,7 @@ export class StageController {
   showRound() {
     if (!this.round) { this.showSongs(); return; }
     audio.music(null);
+    const round = this.round;
     const shared = {
       onBeat: (units, i) => { this.game.place?.pulseStage?.(); return audio.beat(units, i); },
       round: this.round,
@@ -101,7 +103,7 @@ export class StageController {
       // the Counting Song metronome: sound each count (rising tone; marimba on multiples)
       // and pulse the 3D gong on the skip-count beats, so rhythm is embodied not just a grid
       onCount: (n, isMultiple) => { audio.count(n, isMultiple); if (isMultiple) this.game.place?.pulseStage?.(); },
-      onSubmit: (action) => this.grade(action),
+      onSubmit: action => this.round === round && this.grade(action),
       onClose: () => this.showSongs(),
     };
     if (this.round.mode === 'echo') screens.showStageEcho(shared);
@@ -110,34 +112,43 @@ export class StageController {
   }
 
   grade(action) {
+    const p = this.game.profile;
+    if (!this.round || this.game.scene !== this || activeProfile() !== p) return;
     const state = this.state();
     const result = gradeStageRound(this.round, action);
+    const before = result.correct && structuredClone({ math: p.math, stage: state, egg: p.egg });
     recordStageAttempt(state, this.songId, result.correct);
     // P2-7: a correct round also feeds the SAME mastery the chambers use — the Counting
     // Song's skip-count nudges tables_a, the Beat Bar's fraction sums nudge frac_magnitude
     // — so the stage and the worlds share one signal instead of a separate stage-only tally.
     const skill = STAGE_MODES[this.songId]?.reinforceSkill;
     if (skill && result.correct) reinforceSkill(this.game.profile.math, skill, true, { now: Date.now() });
-    persist();
     if (!result.correct) {
+      persist();
       audio.sfx('boop');
       return { correct: false }; // wrong: panel stays and offers a hint
     }
+    addEggPoints(p, BALANCE.eggPerCorrect);
+    const prize = saveGardenPrize(p, this.game.rng.int(...BALANCE.stageBananaReward));
+    if (!prize) {
+      Object.assign(p, before);
+      return { correct: false, retry: true };
+    }
+    this.round = null;
     audio.sfx('gong');
     audio.sfx('correct');
     this.reward();
     this.maybeStageWonder();
-    hud.toast(t('stage.correct'));
-    // hatch a full egg (shared result flow), then play a fresh, slightly harder round
-    this.game.afterResult(() => this.playSong(this.songId));
+    this.game.afterResult(() => screens.showStagePrize({
+      prize: prizeText(prize),
+      onNext: () => this.playSong(this.songId),
+      onGarden: () => { this.game.gardenAfterHub = p; this.leave(); },
+      onMenu: () => this.showSongs(),
+    }));
     return { correct: true };
   }
 
   reward() {
-    const bananas = this.game.rng.int(BALANCE.stageBananaReward[0], BALANCE.stageBananaReward[1]);
-    addBananas(this.game.profile, bananas);
-    addEggPoints(this.game.profile, BALANCE.eggPerCorrect);
-    persist();
     this.game.refreshHudCounts();
     const place = this.game.place;
     if (place?.fx && place.gongWorld) {

@@ -8,6 +8,20 @@ import { chromium } from 'playwright';
 import { findChrome } from './test-browser.mjs';
 import { createServer, preview } from 'vite';
 
+// Fail a single game save in this disposable browser, then restore storage.
+export async function failSave(page) {
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      return write.call(this, key, value);
+    };
+  });
+}
+
 export async function playFromFerry(name, play) {
   return playFromStart(name, async phone => {
     const { tap, page, shot, profile } = phone;

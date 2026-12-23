@@ -9,7 +9,9 @@ import { closeScreen } from '../screens/core.js';
 import * as screens from '../screens/business.js';
 import { showBusinessDaySummary } from '../screens/business-summary.js';
 import { audio } from '../audio.js';
-import { activeProfile, persist, persistNow, addBananas } from '../state.js';
+import { activeProfile, persist, persistNow } from '../state.js';
+import { gardenPrize } from '../atlas/grove.js';
+import { prizeText } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { BUSINESS_CUSTOMERS, shopById } from './data.js';
@@ -25,6 +27,7 @@ import {
   completeOrder,
   dailyBusinessReport,
   ensureShop,
+  freshBusinessDay,
   ensureOrderMakeable,
   nextBusinessOrder,
   nextBusinessReview,
@@ -267,7 +270,7 @@ export class BusinessController {
     const customer = BUSINESS_CUSTOMERS[order.customerId];
     screens.showBusinessOrder({
       order,
-      customerName: t(customer?.nameKey || 'business.order'),
+      customerName: t(customer?.nameKey || 'business.order') + ` · 🌱 ${business.day.ordersServed}/${ordersPerDay(business)}`,
       activeTask: this.nextOpenBusinessTask(order) || { kind: 'done', mode: 'ready' },
       bakeStatus: this.bakeStatus,
       refill: refillCost(business, order),
@@ -286,7 +289,7 @@ export class BusinessController {
       },
       onPrep: (task) => this.handleBusinessPrep(task),
       onPay: (task) => this.handleBusinessPayment(task),
-      onServe: () => this.serveBusinessOrder(),
+      onServe: () => order === business.activeOrder && this.serveBusinessOrder(),
       onExit: () => this.leaveBusiness(),
     });
   }
@@ -389,14 +392,29 @@ export class BusinessController {
     // A cooled dish still sells at full base price — it just misses the tip.
     const fresh = this.bakeStatus === 'ready';
     const tipCents = fresh ? BALANCE.freshTipCents : 0;
-    const result = completeOrder(business, order, { attempts: this.businessAttempts, tipCents });
-    business.queue = [];
+    const p = this.game.profile;
+    if (activeProfile() !== p || this.game.scene !== this) return;
+    // Keep the prepared order and oven intact until the sale and its prize are durable.
+    const draft = structuredClone(business);
+    const result = completeOrder(draft, draft.activeOrder, { attempts: this.businessAttempts, tipCents });
+    draft.queue = [];
+    const bananas = this.game.rng.int(...BALANCE.businessBananaReward);
+    const before = { bananas: p.bananas, groveLand: p.groveLand };
+    const fullDay = draft.day.ordersServed === ordersPerDay(draft);
+    const prize = gardenPrize(p, bananas, fullDay);
+    if (fullDay) draft.day.prize = prize;
+    p.business[this.shopId] = draft;
+    const saved = persistNow();
+    p.business[this.shopId] = business;
+    if (!saved) {
+      Object.assign(p, before);
+      hud.toast(t('business.save_failed'));
+      return;
+    }
+    Object.assign(business, draft);
     this.businessAttempts = [];
     this.resetBake();
     this.game.place?.clearCustomers?.();
-    const bananas = this.game.rng.int(BALANCE.businessBananaReward[0], BALANCE.businessBananaReward[1]);
-    addBananas(this.game.profile, bananas);
-    persist();
     this.game.refreshHudCounts();
     audio.sfx('coin');
     hud.toast(`+${bananas} 🍌 · ${t('business.profit')}: ${(result.profitCents / 100).toFixed(2)}`);
@@ -510,7 +528,9 @@ export class BusinessController {
     this.game.place?.clearCustomers?.();
     const reviewRng = new Rng(`business-review:${this.game.profile.id}:${this.shopId}:${business.currentDay}`);
     const review = nextBusinessReview(business, this.game.profile.curriculum, { rng: reviewRng });
+    const p = this.game.profile, day = business.day;
     showBusinessDaySummary({
+      prize: prizeText(day.prize, false),
       report,
       till: business.shopCoins,
       review,
@@ -520,18 +540,19 @@ export class BusinessController {
         persist();
         return result.correct;
       },
-      onDone: () => {
-        business.currentDay = (business.currentDay || 1) + 1;
-        business.day = {
-          ordersServed: 0,
-          revenueCents: 0,
-          costCents: 0,
-          profitCents: 0,
-          wasteCents: 0,
-          demand: {},
-        };
-        persistNow();
-        this.returnFromShop();
+      onDone: garden => {
+        if (activeProfile() !== p || this.game.scene !== this || business.day !== day) return;
+        const previous = business.currentDay;
+        business.currentDay = (previous || 1) + 1;
+        business.day = freshBusinessDay();
+        if (!persistNow()) {
+          Object.assign(business, { currentDay: previous, day });
+          hud.toast(t('business.save_failed'));
+          return;
+        }
+        if (!garden) return this.returnFromShop();
+        this.game.gardenAfterHub = p;
+        this.game.startHub();
       },
     });
   }

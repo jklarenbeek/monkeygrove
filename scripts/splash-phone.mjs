@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { playFromStart, failSave } from './phone.mjs';
 
 // Independent routes, played through real touch controls. The phone harness
 // verifies the package label and disables the network before touching Play.
@@ -26,31 +26,21 @@ await playFromStart('splash', async ({ page, tap, profile, shot, errors, size })
   const wallet = (await profile()).bananas;
   await shot('map');
   await open();
-  await shot('start');
-  await fits(page);
-  assert.equal(await page.locator('#screens .screen').count(), 1);
-  await steps('U');
-  await shot('pair');
-  assert.match(await page.locator('.sp-status').textContent(), /2 \+ 4/);
-  await tap('#sp-undo');
-  assert(await page.locator('#sp-undo').isDisabled());
-  await steps('U');
-  await tap('#sp-help');
-  await tap('#sp-help');
-  assert(await page.locator('#sp-d1').evaluate(b => b.classList.contains('sp-lit')));
-  await steps('R');
-  await page.locator('#sp-next').waitFor();
-  await shot('duck', 1400);
-  await fits(page);
-  assert.equal((await profile()).splash.solo, 0);
+  const before = await tryFirst({ page, shot, tap, steps, profile, wallet });
+  const garden = (await profile()).groveLand;
+  assert.equal(garden.water, before.groveLand.water + 1);
   await tap('#sp-retry');
   await steps('UR');
   assert.equal((await profile()).bananas, wallet + 8);
+  await page.locator('#sp-next').waitFor();
+  assert.deepEqual((await profile()).groveLand, garden);
+  assert.equal(await page.locator('#sp-garden').count(), 0);
   await tap('#sp-next');
   await steps('L');
   await tap('#sp-reset');
   await steps('UUL');
-  await tap('#sp-next');
+  await tap('#sp-garden');
+  await page.locator('#flower-0').waitFor();
   await shot('gap');
   await page.reload();
   await tap('#attract-start');
@@ -88,16 +78,15 @@ await playFromStart('splash', async ({ page, tap, profile, shot, errors, size })
   assert.deepEqual(completed.splash.best, [2, 3, 4, 5, 5, 6, 7, 8]);
   assert.equal(completed.splash.solo, 254);
   assert.equal(completed.bananas, wallet + 64);
+  assert.equal(completed.groveLand.water, garden.water + 7);
+  assert(completed.groveLand.starSeeds > 0);
   await tap('#sp-level-2');
   await tap('#sp-book');
   await tap('#sp-continue');
-  await tap('#sp-help');
-  await tap('#sp-help');
-  await shot('encore');
-  for (let i = 0; i < 8 && await page.locator('.sp-lit').count(); i++) await tap('.sp-lit');
-  assert((await profile()).splash.dailyBest);
-  assert.equal((await profile()).bananas, completed.bananas);
-  await tap('#sp-exit');
+  await encore({ page, profile, tap, shot, completed });
+  await page.reload();
+  await tap('#attract-start');
+  await map();
   await change(6);
   assert.equal(await page.locator('#splash').count(), 0);
   await change(8);
@@ -143,4 +132,55 @@ async function classParty(page, tap, shot) {
   assert.equal(await page.locator('.sp-wet').count(), 1);
   await tap('#sp-chaos');
   assert.equal(await page.locator('.sp-wet').count(), 0);
+}
+
+async function tryFirst({ page, shot, tap, steps, profile, wallet }) {
+  await shot('start');
+  await fits(page);
+  assert.equal(await page.locator('#screens .screen').count(), 1);
+  await steps('U');
+  await shot('pair');
+  assert.match(await page.locator('.sp-status').textContent(), /2 \+ 4/);
+  await tap('#sp-undo');
+  assert(await page.locator('#sp-undo').isDisabled());
+  await steps('U');
+  await tap('#sp-help');
+  await tap('#sp-help');
+  assert(await page.locator('#sp-d1').evaluate(b => b.classList.contains('sp-lit')));
+  const before = await profile();
+  await failSave(page);
+  await steps('R');
+  await page.locator('.sp-save').waitFor();
+  assert.equal((await profile()).bananas, wallet);
+  assert.deepEqual((await profile()).splash, before.splash);
+  assert.deepEqual((await profile()).groveLand, before.groveLand);
+  await steps('R');
+  await page.locator('#sp-next').waitFor();
+  await shot('duck', 1400);
+  await fits(page);
+  assert.equal((await profile()).splash.solo, 0);
+  assert.match(await page.locator('#sp-garden').innerText(), /🍌.*🌱.*💧/);
+  return before;
+}
+
+async function encore({ page, profile, tap, shot, completed }) {
+  for (let replay = 0; replay < 2; replay++) {
+    await tap('#sp-help');
+    await tap('#sp-help');
+    if (!replay) await shot('encore');
+    for (let i = 0; i < 8 && await page.locator('.sp-lit').count(); i++) await tap('.sp-lit');
+    await page.locator('#sp-next').waitFor();
+    assert.equal((await profile()).groveLand.starSeeds, completed.groveLand.starSeeds + 1);
+    assert((await profile()).splash.dailyBest);
+    assert.equal((await profile()).bananas, completed.bananas);
+    if (!replay) {
+      await tap('#sp-book');
+      await tap('#sp-book');
+      assert.match(await page.locator('#sp-garden').innerText(), /Sterbloem/);
+      await tap('#sp-retry');
+    } else assert.equal(await page.locator('#sp-garden').count(), 0);
+  }
+  await tap('#sp-book');
+  await tap('#sp-level-0');
+  await tap('#sp-exit');
 }

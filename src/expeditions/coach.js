@@ -18,9 +18,9 @@ export function coach(book, item, t) {
       selected = order[['first', 'second', 'third'].indexOf(state)];
       return options[selected];
     },
-    record(ok) {
+    record(ok, weights = book.weights) {
       if (selected < 0) return;
-      book.weights[base + selected] = learn(book.weights[base + selected], ok);
+      weights[base + selected] = learn(weights[base + selected], ok);
     },
   };
 }

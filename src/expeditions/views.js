@@ -1,3 +1,4 @@
+import { t as label } from '../i18n.js';
 import { yearLabel } from '../screens/school.js';
 import { getCreature } from '../mesh/creatures.js';
 import { voxelSvg } from '../voxelsvg.js';
@@ -99,7 +100,9 @@ function win(v) {
   return bar(v, t(...jobs[q.role])) + `<section class="ex-sheet ex-welcome ex-won">
     ${island(finished ? 'light' : q.role, true)}${lanterns(v)}
     <h2>${finished ? t('De feestboot legt aan!', 'The festival boat arrives!') : t('Licht aan!', 'Light up!')} +5 🍌</h2>
+    <p class="ex-prize" role="status">${esc(v.prize || '')}</p>
     <p>${esc(q.result)}</p>
+    ${btn('garden', '🌷 ' + label('garden.visit'))}
     ${btn('next', t('Op naar ', 'Go to ') + t(...jobs[next]) + ' ›', 'ex-go')}
     ${btn('again', v.helped ? t('Zelf proberen', 'Try on my own') : !q.stretch ? t('Extra uitdaging', 'Extra challenge') : t('Nieuwe opdracht', 'New case'))}
     ${btn('map', t('Naar de haven', 'To the harbour'))}</section>`;

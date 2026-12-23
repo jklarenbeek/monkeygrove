@@ -1,4 +1,6 @@
 export const en = {
+  'garden.starflower': 'Starflower',
+  'garden.star_move': 'Clear a starflower to plant it somewhere else.',
   'baskets.title': 'Apple baskets',
   'baskets.pair': 'Mimi and Tuk need 2 apples. They have 10 coins. Tap the basket they can afford.',
   'baskets.small': '2 apples for 6',
@@ -245,6 +247,8 @@ export const en = {
   'garden.carrot': 'Carrot',
 };
 export const nl = {
+  'garden.starflower': 'Sterbloem',
+  'garden.star_move': 'Haal een sterbloem weg om hem ergens anders te planten.',
   'baskets.title': 'Appels kopen',
   'baskets.pair': 'Mimi en Tuk willen 2 appels. Ze hebben 10 munten. Tik op de mand die ze kunnen betalen.',
   'baskets.small': '2 appels voor 6',

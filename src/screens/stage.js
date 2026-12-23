@@ -6,6 +6,18 @@ import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { ECHO_PADS, NOTE_TILES } from '../stage/data.js';
 
+export function showStagePrize({ prize, onNext, onGarden, onMenu }) {
+  open(() => [
+    heading(t('stage.correct')),
+    ['div', { class: 'card' },
+      ['p', { id: 'stage-prize', class: 'business-prompt', role: 'status' }, prize],
+      ['div', { class: 'menu-row' },
+        button('stage-next', 'green', 'next', t('cue.next') + ' ›'),
+        button('stage-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
+        button('stage-menu', 'soft', 'menu', '🎵 ' + t('stage.songs'))]],
+  ], { next: onNext, garden: onGarden, menu: onMenu });
+}
+
 // The song menu: every song, playable ones tappable, locked ones showing their grade.
 export function showStageSongs({ songs, gradeLabel, onPlay, onExit, onStory }) {
   const draw = open(() => [['div', { class: 'business-panel stage-menu' },
@@ -48,7 +60,8 @@ function song({ round, prompt, controls, answer, actions, onSubmit, onClose }) {
     hint() { feedback = hint(); },
     done() {
       const result = onSubmit?.(answer());
-      if (result && result.correct === false && !result.handled) feedback = `${t('stage.almost')} ${hint()}`;
+      if (result?.retry) feedback = t('business.save_failed');
+      else if (result && result.correct === false && !result.handled) feedback = `${t('stage.almost')} ${hint()}`;
     },
   });
 }

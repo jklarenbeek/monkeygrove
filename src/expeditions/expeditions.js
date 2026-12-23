@@ -1,7 +1,9 @@
 import { localSpeech } from '../locales.js';
 import { phrase } from '../i18n/text.js';
 import { functioneringsniveau, schoolStage, setCurriculumGroep } from '../curriculum/placement.js';
-import { activeProfile, persistNow, addBananas, settings } from '../state.js';
+import { t } from '../i18n.js';
+import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
+import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
 import { render, esc } from '../screens/core.js';
@@ -132,20 +134,41 @@ export class Expeditions {
     const d = this.book.draft, item = this.quest.stages[this.index];
     if (!d || d.index !== this.index || answer == null || answer === '') return;
     const ok = matches(item, answer);
-    this.guide.record(ok);
     if (!ok) {
+      this.guide.record(false);
       this.errors++;
       this.value = '';
       this.input();
       this.hint(true);
       return;
     }
-    audio.sfx('correct');
-    if (++d.index < this.quest.stages.length) return this.present();
+    if (activeProfile() !== this.profile) return;
+    if (d.index + 1 < this.quest.stages.length) {
+      this.guide.record(true);
+      d.index++;
+      audio.sfx('correct');
+      return this.present();
+    }
+    const next = structuredClone(this.book);
+    next.draft.index++;
+    if (!complete(next, this.quest)) return;
+    this.guide.record(true, next.weights);
+    this.profile.expeditions = next;
+    const prize = saveGardenPrize(this.profile, 5);
+    if (!prize) {
+      this.profile.expeditions = this.book;
+      const tip = this.root.querySelector('.ex-tip');
+      tip.hidden = false;
+      tip.textContent = t('business.save_failed');
+      tip.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     this.helped = !!d.help;
-    if (activeProfile() !== this.profile || !complete(this.book, this.quest)) return;
-    addBananas(this.profile, 5);
-    this.save();
+    this.book = next;
+    this.temporary = false;
+    this.prize = prizeText(prize, false);
+    this.game.refreshHudCounts();
+    audio.sfx('correct');
     this.show('win');
   }
 
@@ -167,6 +190,10 @@ export class Expeditions {
         this.save();
       }
       return this.show('harbour');
+    }
+    if (id === 'garden' && this.mode === 'win') {
+      this.game.gardenAfterHub = this.profile;
+      return this.game.startHub();
     }
     if (id === 'map') return this.show('harbour');
     if (id === 'track') { this.track = (this.track + 1) % 3; return this.show('harbour'); }
