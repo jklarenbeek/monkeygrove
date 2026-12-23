@@ -1,14 +1,13 @@
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
-import { localSpeech } from '../locales.js';
-import { persistNow, settings } from '../state.js';
+import { voice, readCase, stopReading } from '../atlas/read-case.js';
+import { persistNow } from '../state.js';
 import { button, say } from '../atlas/paper.js';
 import { prizeText, saveGardenPrize } from '../atlas/seedprize.js';
 import { face } from './portrait.js';
 import { answerFare, cases, startFares } from './fare-cases.js';
 
 const line = key => t('fare.' + key);
-const voice = () => localSpeech(window.speechSynthesis?.getVoices() || [], settings().lang);
 
 function harbour(done) {
   const rider = (id, x) => face(id).replace('<svg ', `<svg x="${x}" y="${done ? 22 : 14}" width="54" height="52" `);
@@ -49,23 +48,14 @@ export function drawFares({ root, fares: game }) {
 }
 
 export function fareAction(a, id, leave) {
-  if (a.fares?.reading) { window.speechSynthesis.cancel(); a.fares.reading = false; }
+  stopReading(a.fares);
   if (id === 'hx-back' || id === 'fare-exit') {
     delete a.fares;
     return leave();
   }
   if (id === 'fr-fares' || id === 'fare-again') a.fares = startFares(a.p);
   else if (id === 'fare-read') {
-    const v = voice();
-    if (!v) return;
-    const text = [...a.root.querySelectorAll('#fare-story,.pk-pair button')].map(el => el.textContent).join('. ');
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.voice = v;
-    speech.lang = v.lang;
-    speech.rate = .9;
-    window.speechSynthesis.speak(speech);
-    a.fares.reading = true;
-    return;
+    return readCase(a.fares, a.root, '#fare-story,.pk-pair button');
   } else {
     const [, key, pick] = id.split('-');
     if (answerFare(a.p, a.fares, key, pick, persistNow, saveGardenPrize)) {

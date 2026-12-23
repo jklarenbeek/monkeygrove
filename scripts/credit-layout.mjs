@@ -11,7 +11,12 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
       const { languages } = await import('./src/locales.js');
       const { trailer } = await import('./src/atlas/trailer.js');
       const { mortgage } = await import('./src/atlas/mortgage.js');
+      const { kiteShop } = await import('./src/atlas/kites.js');
+      const { kites, stall } = await import('./src/atlas/kite-cases.js');
       const g = window.__game, bad = [];
+      for (const { id, cases } of [kites, stall]) {
+        g.profile.flags[id] = Object.fromEntries(cases.map(([key,,, answer]) => [key, { first: answer, answer, helped: false }]));
+      }
       g.profile.flags.trailer = { route: 'save', storm: false, helped: false };
       let count = 0;
       for (const lang of Object.keys(languages)) for (const scale of [1,1.3,2]) {
@@ -24,6 +29,9 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
           'long','storm','hint',0,'next','next','next','next','compare','higher','longer','pay-7','pay-4']);
         sweep(mortgage, 'home-', ['','slow','borrow','save','next','next','next','compare',18,16,'borrow','save',
           'reset','regular','borrow','next','next','next','compare','hint',16,'save']);
+        sweep(kiteShop, 'kt-', ['','colour','tools-hint','tools-scissors','make-2','make-4','give-4','give-3',
+          'keep-paper','keep-scissors','sell','spend-6','spend-2','sales-6','sales-9','profit-9','profit-5',
+          'cash-5','cash-11','reserve-11','reserve-7','again']);
 
         function sweep(open, prefix, actions) {
           open(g, () => {});
@@ -32,7 +40,7 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
             const root = document.querySelector('.at-screen');
             const tag = [lang, scale, prefix, action];
             count++;
-            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home)\.[a-z]|undefined|NaN/.test(root.textContent)) {
+            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall)\.[a-z]|undefined|NaN/.test(root.textContent)) {
               bad.push([...tag, 'root']);
             }
             for (const b of root.querySelectorAll('button')) {

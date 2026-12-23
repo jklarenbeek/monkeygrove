@@ -16,7 +16,8 @@ import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 import { helpActions, helpCard } from './help.js';
-import { cases as fares } from '../town/fare-cases.js';
+import { kites, stall } from '../atlas/kite-cases.js';
+import { fares } from '../town/fare-cases.js';
 
 const SOFT = 'color:var(--ink-soft)';
 const card = (title, ...content) => ['div', { class: 'card' }, ['h3', {}, title], content];
@@ -217,15 +218,17 @@ function shortReport(profile) {
     profile.post?.mimi && readingAt <= mathAt ? letterReport(profile.post.mimi) : followUp];
 }
 
-function fareReport(records) {
-  const rows = fares.filter(([key]) => records?.[key]);
-  return rows.length > 0 && ['section', { class: 'card', 'data-fares': true },
-    ['h3', {}, '⛵ ' + t('fare.title')], paragraph(t('fare.family')),
+function caseReport(flags, { id, cases }, prefix, icon) {
+  const records = flags?.[id];
+  const label = key => /^\d+$/.test(key) ? key : t(prefix + key);
+  const rows = cases.filter(([key]) => records?.[key]);
+  return rows.length > 0 && ['section', { class: 'card', ['data-' + id]: true },
+    ['h3', {}, icon + label('title')], paragraph(label('family')),
     rows.map(([key, a, b, correct]) => {
       const { first, helped, answer } = records[key];
-      const pick = first === a || first === b ? t('fare.' + first) : '…';
-      const result = answer !== correct ? ' → …' : first === correct ? '' : ' → ' + t('fare.' + correct);
-      return ['p', {}, t('fare.' + key), ['br'], ['b', {}, pick + result],
+      const pick = first === a || first === b ? label(first) : '…';
+      const result = answer !== correct ? ' → …' : first === correct ? '' : ' → ' + label(correct);
+      return ['p', {}, label(key), ['br'], ['b', {}, pick + result],
         ' · ' + t(helped ? 'start.helped' : 'start.alone')];
     })];
 }
@@ -269,7 +272,9 @@ export function showParents({ report, details = false, profile, onReopen, busine
         paragraph(t('parentGuide.explain')),
         button(undefined, 'soft', 'clear', t('parentGuide.clear'), { 'data-clear-guide': true }),
         ['p', { role: 'status', 'data-guide-status': true }, guideFailed && t('parentGuide.failed')]],
-      fareReport(profile?.flags?.fares),
+      caseReport(profile?.flags, kites, 'kite.', '🪁 '),
+      caseReport(profile?.flags, stall, 'stall.', '🪁 '),
+      caseReport(profile?.flags, fares, 'fare.', '⛵ '),
       trailReport(profile?.trail),
       taught && curriculumStatus(profile),
       taught && onCurriculumChange && curriculumSettings(profile),

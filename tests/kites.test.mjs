@@ -1,0 +1,80 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, test, vi } from 'vitest';
+import assert from 'node:assert/strict';
+import { createProfile } from '../src/state.js';
+import { closeScreen } from '../src/screens/core.js';
+import { kites, stall } from '../src/atlas/kite-cases.js';
+import { kiteShop } from '../src/atlas/kites.js';
+import { estate } from '../src/atlas/estate.js';
+import { gardenPrize } from '../src/atlas/grove.js';
+
+beforeEach(() => {
+  localStorage.clear();
+  document.body.innerHTML = '<div id="hud"></div><div id="screens"></div>';
+});
+afterEach(() => { closeScreen(); localStorage.clear(); vi.useRealTimers(); });
+
+test('one gift out of four kites reconciles supplies, sales, cash, profit and next batch', () => {
+  const sheets = 4, gift = 1, sold = sheets - gift, cost = 4, sales = sold * 3;
+  const start = 6, after = start - cost, profit = sales - cost, cash = after + sales;
+  assert.equal(cash, start + profit);
+  assert.deepEqual(kites.cases.map(row => row[3]), ['scissors', String(sheets), String(sold), 'scissors']);
+  assert.deepEqual(stall.cases.map(row => row[3]), [after, sales, profit, cash, cash - cost].map(String));
+});
+
+test('each case remembers its first response, with atomic recovery and no cross-story rewards', () => {
+  vi.useFakeTimers();
+  const fares = { equal: { first:'match', answer:'alone', helped:true } };
+  const p = { flags: { fares }, bananas: 10 };
+  const pay = vi.fn(gardenPrize);
+  for (const [n,lesson] of [kites,stall].entries()) {
+    const { id, cases, start, answer } = lesson;
+    assert.equal(start(p).index, 0);
+    for (const [i,[key,a,b,right]] of cases.entries()) {
+      const wrong = a === right ? b : a;
+      const game = start(p);
+      const old = structuredClone(p);
+      assert(!answer(p, game, key, 'bad', () => true, pay));
+      assert(!answer(p, game, key, 'hint', () => false, pay));
+      assert.deepEqual(p, old);
+      assert(answer(p, game, key, i % 2 ? wrong : 'hint', () => true, pay));
+      assert.equal(start(p).hint, true);
+      const prev = structuredClone(p);
+      assert(!answer(p, game, key, right, () => false, () => null));
+      assert.deepEqual(p, prev);
+      assert(answer(p, start(p), key, right, () => true, pay));
+      assert.deepEqual(p.flags[id][key], { first:i % 2 ? wrong : right, helped:true, answer:right });
+      assert(!answer(p, game, key, right, () => true, pay));
+    }
+    assert.equal(pay.mock.calls.length, n + 1);
+    const saved = structuredClone(p);
+    for (const day of ['2031-02-26','2026-02-23']) {
+      vi.setSystemTime(new Date(day));
+      const game = start(p);
+      for (const [key,,,right] of cases) assert(answer(p, game, key, right, () => false, pay));
+      assert.deepEqual(p, saved);
+    }
+    assert.equal(p.flags.fares, fares);
+  }
+  assert.equal(p.bananas, 14);
+});
+
+const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
+test('a child without school placement can finish the making story and leave the stall for later', () => {
+  const p = createProfile('Explorer'), before = p.bananas;
+  const g = { profile:p, refreshHudCounts:vi.fn() };
+  kiteShop(g, closeScreen, true);
+  assert(!document.querySelector('.at-card'));
+  estate(g, 'home', closeScreen);
+  assert(!document.getElementById('kite-stall'));
+  tap('kites','kt-tools-scissors','kt-make-4','kt-give-3','kt-keep-scissors','kt-exit');
+  assert.equal(p.bananas, before + 2);
+  assert(!p.flags.stall);
+  tap('kite-stall','kt-spend-2','kt-sales-9','kt-profit-5','kt-cash-11');
+  const sibling = createProfile('Sibling'), other = sibling.bananas;
+  tap('kt-reserve-7');
+  assert.equal(p.bananas, before + 2);
+  assert.equal(sibling.bananas, other);
+  assert(!sibling.flags.stall && !p.flags.stall.reserve);
+  assert(!document.querySelector('.at-card'));
+});
