@@ -1,3 +1,4 @@
+import { en as picnic } from './picnic.js';
 import { en as garden } from './garden.js';
 import { en as welcome } from './welcome.js';
 import { en as field } from './field.js';
@@ -6,8 +7,7 @@ import { en as pizza } from './pizza.js';
 import { en as sharingCues } from './sharing.js';
 // English (en) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const en = {
-  ...field,
-  ...welcome,
+  ...field, ...welcome, ...picnic,
   ...garden,
   'ui.library': 'Storybooks', 'ui.reload_game': 'Reload game',
   'ui.activity_error': 'This activity didn’t load. Choose something else or reload the game.',

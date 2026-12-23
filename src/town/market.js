@@ -7,6 +7,7 @@ import { partners } from './visitors.js';
 import { face } from './portrait.js';
 import { capacity, daily, market, exchange } from './freight.js';
 import { port } from './port.js';
+import { picnicAction, picnicTitle } from './picnic.js';
 import './market.css';
 
 const icons = ['🍓','💧'];
@@ -103,7 +104,8 @@ export function showMarket(a, { note, sent, hint, paid, focus } = {}) {
   root.innerHTML = `<section class="hx-land">
     <header><button id="hx-back" aria-label="${s('Terug', 'Back')}">‹</button>
     <h2>${s('Havenmarkt', 'Harbour market')}</h2><strong class="fr-wallet">🍌 ${a.p.bananas}</strong></header>
-    <div class="fr-map">${port(a, lines, sent)}</div>
+    <div class="fr-map">${port(a, lines, sent)}
+      ${!selecting && !paid ? button('fr-picnic', '🧺 ' + picnicTitle(), 'fr-gold') : ''}</div>
     <div class="fr-store"><span>${s('Voorraad', 'In store')}</span>${icons.map((icon,i) =>
     `<b>${icon} ${book.stock[i]}/${capacity}</b>`).join('')}</div></section>
     <section class="fr-shelf">${!selecting && !paid ? `<div class="fr-note" role="status">${note || tip(a.market)}</div>` : ''}${panel}</section>`;
@@ -128,6 +130,7 @@ function choose(a, who) {
 // All taps run through the coast's profile and touch guards.
 export function tradeAction(a, id, leave) {
   const m = a.market;
+  if (a.picnic || id === 'fr-picnic') return picnicAction(a, id, () => showMarket(a, { focus: 'fr-picnic' }));
   if (id === 'hx-back' || id === 'fr-back') {
     if (!a.paid && a.who == null) return leave();
     const who = a.paid?.who ?? a.who;

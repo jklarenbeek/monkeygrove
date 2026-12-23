@@ -88,6 +88,8 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
   build: {
     outDir: 'dist',
     target: 'es2022',
+    // Keep room for the market stories within the installed game budget.
+    minify: 'terser',
     chunkSizeWarningLimit: 1200, // three.js in one vendor chunk is fine
   },
   test: {

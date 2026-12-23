@@ -39,6 +39,24 @@ test('touch carryover and changing profile cannot place someone else’s tile', 
   assert(get('reload'));
 });
 
+test('a picnic stays with its explorer and a sibling cannot claim the final reward', () => {
+  const g = open(), p = g.profile, cash = p.bananas;
+  const play = (...ids) => ids.forEach(id => document.getElementById('pk-' + id).click());
+  const serve = () => play('buy-1', 'buy-0', 'buy-1', 'buy-0');
+  tap('trade');
+  document.getElementById('fr-picnic').click();
+  serve();
+  play('lock', 'buy-0', 'buy-1', 'unlock');
+  serve();
+  const sibling = createProfile('Second'), otherCash = sibling.bananas;
+  play('blocked');
+  assert(get('reload'));
+  assert.equal(p.flags.picnicLock, undefined);
+  assert.equal(sibling.flags.picnicLock, undefined);
+  assert.equal(p.bananas, cash);
+  assert.equal(sibling.bananas, otherCash);
+});
+
 test('hints and turns do not spend, save or rebuild and undo cannot leave the player at sea', () => {
   const g = open(), p = g.profile, before = p.bananas;
   tap('piece-5', 'turn', 'help', 'piece-0', 'cell-10');
