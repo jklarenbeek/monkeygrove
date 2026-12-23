@@ -4,6 +4,8 @@
 // still recorded into each player's real profile (duel practice counts).
 import { createMathState, nextProblem, recordResult } from './mathengine.js';
 import { ensureHostable } from './chamber/index.js';
+import { gardenPrize } from './atlas/grove.js';
+import { prizeText } from './atlas/seedprize.js';
 import { settings, profiles, selectProfile } from './state.js';
 import { explorerName, prepareLocale, setPageLanguage, t } from './i18n.js';
 import { Rng } from './rng.js';
@@ -14,7 +16,7 @@ import { esc, render as screen, WORLD_EMOJI } from './screens/core.js';
 import { button, heading, open } from './ui.js';
 
 const ROUNDS = 3;
-const render = html => screen(html, 'opaque');
+const render = html => screen(html, 'opaque duel-round');
 
 // Pre-generate identical problem sets: rounds × problemsPerChamber.
 export function generateDuelProblems(seed, world, rounds = ROUNDS) {
@@ -53,7 +55,7 @@ export class Duel {
     this.partner = partner; // someone elsewhere: { name, score }, see openings.js
     this.onDone = onDone;
     this.players = playerIds.map((id) => ({
-      id, get name() { return explorerName(profiles().find(p => p.id === id)) || '?'; }, score: 0,
+      id, get name() { return explorerName(profiles().find(p => p.id === id)) || '?'; }, score: 0, earned: 0,
     }));
     this.roundsProblems = generateDuelProblems(seed, world);
     this.round = 0;       // 0-based
@@ -66,10 +68,17 @@ export class Duel {
 
   _scores() {
     return [...this.players, ...this.partner ? [this.partner] : []].map(p =>
-      `<span style="display:inline-block;margin:0 8px;font-weight:900">${esc(p.name)}: 🍌 ${p.score == null ? '⏳' : Number(p.score)}</span>`).join('');
+      `<span style="display:inline-block;margin:0 8px;font-weight:900">${esc(p.name)}: ⭐ ${p.score == null ? '⏳' : Number(p.score)}</span>`).join('');
   }
 
-  _interstitial() {
+  _receipt(player) {
+    if (!player?.chest) return '';
+    return `<div class="duel-receipt" role="status"><b>${esc(player.name)}</b>
+      <span>${esc(player.chest.rewards.join(' · '))}</span>
+      ${player.chest.duelPrize ? esc(prizeText(player.chest.duelPrize, false)) : ''}</div>`;
+  }
+
+  _interstitial(last) {
     const pl = this.players[this.turn];
     const el = render(`
       <div style="flex:1"></div>
@@ -79,24 +88,32 @@ export class Duel {
         <div style="font-size:22px;font-weight:900;margin:8px 0">${t('duel.turn', { name: esc(pl.name) })}</div>
         <div style="color:var(--ink-soft);font-weight:700">${t('duel.round', { n: this.round + 1, total: this.roundsProblems.length })}</div>
         <div style="margin-top:8px">${this._scores()}</div>
+        ${this._receipt(last)}
       </div>
       <button class="btn green" id="duel-go">${t('title.start')}</button>
       <div style="flex:2"></div>
     `);
     el.querySelector('#duel-go').addEventListener('click', () => {
+      if (!el.isConnected) return;
       audio.sfx('click');
-      this._playTurn();
+      this._playTurn(el);
     });
   }
 
-  async _playTurn() {
+  async _playTurn(el) {
     const pl = this.players[this.turn];
-    this.queue = this.roundsProblems[this.round].slice();
     const g = this.game;
     const chosen = profiles().find(p => p.id === pl.id);
-    if (!chosen) return;
-    await prepareLocale(settings().nextLanguage || chosen.lang);
+    if (!chosen || this.starting) return;
+    this.starting = true;
+    const token = g.flowToken;
+    try {
+      await prepareLocale(settings().nextLanguage || chosen.lang);
+    } finally { this.starting = false; }
+    if (!el.isConnected || token !== g.flowToken || !profiles().includes(chosen)) return;
+    this.queue = this.roundsProblems[this.round].slice();
     g.profile = selectProfile(pl.id);
+    pl.before = g.profile.bananas;
     setPageLanguage(g.profile.lang);
     refreshLabels();
     g.duel = this;
@@ -117,8 +134,18 @@ export class Duel {
 
   scoreWrong() { /* no penalty — kindness everywhere */ }
 
-  chamberDone() {
-    const g = this.game;
+  finishPrize(profile) {
+    if (this.game.duel !== this || this.players[this.turn]?.id !== profile.id ||
+        this.round + 1 !== this.roundsProblems.length || this.hasMore() ||
+        this.game.solvedInChamber !== BALANCE.problemsPerChamber) return;
+    return gardenPrize(profile, 0);
+  }
+
+  chamberDone(receipt) {
+    const g = this.game, player = this.players[this.turn];
+    if (g.duel !== this || player.id !== g.profile.id || this.finished) return;
+    player.chest = receipt;
+    player.earned += g.profile.bananas - player.before;
     g.duel = null; // detach while showing screens
     if (!this.solo && this.turn < this.players.length - 1) {
       this.turn++;
@@ -126,58 +153,63 @@ export class Duel {
       const el = render(`
         <div style="flex:1"></div>
         <div class="card" style="text-align:center">
+          ${this._receipt(player)}
           <div style="font-size:42px">🔄</div>
           <div style="font-size:22px;font-weight:900">${t('duel.pass', { name: esc(next.name) })}</div>
         </div>
         <button class="btn green" id="duel-go">${t('ui.ok')}</button>
         <div style="flex:2"></div>
       `);
-      el.querySelector('#duel-go').addEventListener('click', () => this._interstitial());
+      el.querySelector('#duel-go').addEventListener('click', () => { if (el.isConnected) this._interstitial(); });
       return;
     }
     this.turn = 0;
     this.round++;
     if (this.round < this.roundsProblems.length) {
-      this._interstitial();
+      this._interstitial(player);
       return;
     }
     this._finish();
   }
 
   _finish() {
-    const g = this.game;
-    let html;
-    if (this.solo) {
-      const me = this.players[0];
-      html = `
-        <div style="flex:1"></div>
-        <h2>🏁 ${t('duel.title')}</h2>
-        <div class="card" style="text-align:center">
-          <div style="font-size:48px">🍌</div>
-          <div style="font-size:26px;font-weight:900">${this.partner ? this._scores() : `${esc(me.name)}: ${me.score}`}</div>
-          ${this.code ? `<div style="margin-top:10px;font-weight:700;color:var(--ink-soft)">${t('duel.code')}: <b>${this.code}</b></div>` : ''}
-        </div>
-        <button class="btn green" id="duel-done">🏝️ ${t('result.home')}</button>
-        <div style="flex:2"></div>`;
-    } else {
-      const [a, b] = this.players;
-      const winner = a.score === b.score ? null : (a.score > b.score ? a : b);
-      audio.sfx('chest');
-      html = `
-        <div style="flex:1"></div>
-        <h2>🏆 ${t('duel.title')}</h2>
-        <div class="card" style="text-align:center">
-          <div style="font-size:48px">${winner ? '🏆' : '🤝'}</div>
-          <div style="font-size:22px;font-weight:900;margin:8px 0">
-            ${winner ? t('duel.winner', { name: esc(winner.name), score: winner.score }) : t('duel.tie')}
-          </div>
-          <div>${this.players.map((p) => `<span style="margin:0 8px;font-weight:800">${esc(p.name)}: 🍌 ${p.score}</span>`).join('')}</div>
-        </div>
-        <button class="btn green" id="duel-done">${t('ui.ok')}</button>
-        <div style="flex:2"></div>`;
-    }
-    const el = render(html);
-    el.querySelector('#duel-done').addEventListener('click', () => this.partner ? g.startHub() : g.showTitle());
+    if (this.finished) return;
+    this.finished = true;
+    const g = this.game, [a, b] = this.players;
+    const winner = !b || a.score === b.score ? null : a.score > b.score ? a : b;
+    const title = this.solo ? '🏁 ' + t('duel.title') : winner
+      ? t('duel.winner', { name: esc(winner.name), score: winner.score }) : t('duel.tie');
+    const awards = this.players.map((player, index) => {
+      const gift = player.chest?.duelPrize;
+      if (!gift) return '';
+      return `<div class="duel-receipt" role="status">
+        <b>${esc(player.name)} · 🍌 +${player.earned}</b>
+        <span>${esc(player.chest.rewards.slice(1).join(' · '))}</span>
+        <span>${esc(prizeText(gift, false))}</span>
+        ${gift.seed == null ? '' : `<button class="btn green" id="duel-plant-${index}"
+          aria-label="${esc(player.name)} · ${esc(t('result.plant'))}">🌱 ${esc(t('result.plant'))}</button>`}
+      </div>`;
+    }).join('');
+    const el = render(`
+      <div style="flex:1"></div>
+      <h2>${title}</h2>
+      <div class="card" style="text-align:center">
+        <div>${this._scores()}</div>
+        ${awards}
+        ${this.code ? `<div style="margin-top:10px;font-weight:800">${t('duel.code')} <b>${esc(this.code)}</b></div>` : ''}
+      </div>
+      <button class="btn soft" id="duel-done">${this.partner ? '🏝️ ' + t('result.home') : t('ui.ok')}</button>
+      <div style="flex:2"></div>`);
+    audio.sfx('chest');
+    const token = g.flowToken;
+    this.players.forEach((player, i) => {
+      el.querySelector('#duel-plant-' + i)?.addEventListener('click', () => {
+        if (el.isConnected && g.flowToken === token) g.plantDuelSeed(player.id, player.chest.duelPrize.seed + 1);
+      });
+    });
+    el.querySelector('#duel-done').addEventListener('click', () => {
+      if (el.isConnected && g.flowToken === token) this.partner ? g.startHub() : g.showTitle();
+    });
     this.onDone?.({ world: this.world, seed: this.seed, score: this.players[0].score });
   }
 }

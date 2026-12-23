@@ -584,7 +584,11 @@ export class ChamberFlow {
     g.pendingEcho = !g.isEcho && g.rng.chance(BALANCE.echoDoorChance);
     g.isEcho = false;
 
-    if (g.duel) { g.duel.chamberDone(); return; }
+    if (g.duel) {
+      hud.showHud(false);
+      g.duel.chamberDone(receipt);
+      return;
+    }
 
     worldStep(g.currentWorld, 'finished');
     const wonder = g.pendingWonder || null;

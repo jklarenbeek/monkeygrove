@@ -6,6 +6,7 @@ import { chamberPrize } from '../src/atlas/seedprize.js';
 import { readGrove } from '../src/atlas/grove.js';
 import { createProfile, persistNow } from '../src/state.js';
 import { setLang } from '../src/i18n.js';
+import { Duel } from '../src/duel.js';
 import { RewardService } from '../src/rewards.js';
 
 beforeEach(() => {
@@ -107,7 +108,7 @@ test('a stale chamber, deleted tab save or sibling can never collect the other p
   assert.equal(localStorage.getItem('monkeygrove.save'),null);
 });
 
-test('duel and non-portal chests keep their own prizes without an island flag or garden credit', () => {
+test('unfinished duel and non-portal chests keep their own prizes without an island flag or garden credit', () => {
   for (const overrides of [{ duel:{} },{ lastHubEntry:null }]) {
     const g = Object.assign(chamber(),overrides);
     const before = g.profile.groveLand;
@@ -117,4 +118,46 @@ test('duel and non-portal chests keep their own prizes without an island flag or
     assert.equal(g.profile.bananas,18);
     assert.equal(g.profile.stats.chambers,1);
   }
+});
+test('only the final solved duel turn pays a garden prize, with its chest, exactly once', () => {
+  const g = chamber(), p = g.profile;
+  const duel = g.duel = new Duel(g, [p.id], 'tide', 0, { soloChallenge:true });
+  p.flags.firstQuest = 'tide';
+  p.groveLand = readGrove({ seedTypes:255, water:4, starSeeds:2 });
+  g.solvedInChamber = 3;
+  for (const i of [0,1]) {
+    g.chamberIndex = duel.round = i;
+    assert.equal(chestTicket(g,true)().duelPrize,undefined);
+    assert.equal(p.groveLand.water,4);
+  }
+  g.chamberIndex = duel.round = 2;
+  duel.queue = [{},{}];
+  assert.equal(duel.finishPrize(p),undefined);
+  duel.queue = [];
+  g.solvedInChamber = 2;
+  assert.equal(duel.finishPrize(p),undefined);
+  g.solvedInChamber = 3;
+  assert.equal(duel.finishPrize({ id:'someone else' }),undefined);
+  const old = localStorage.getItem('monkeygrove.save');
+  const before = structuredClone(p);
+  const collect = chestTicket(g,false);
+  g.duel = null;
+  assert(!collect());
+  g.duel = duel;
+  vi.stubGlobal('localStorage',{ getItem: () => old, setItem: () => { throw Error('full'); } });
+  assert(!collect());
+  assert(!collect());
+  assert.deepEqual(p,before);
+  vi.unstubAllGlobals();
+  const paid = collect();
+  assert.deepEqual(paid.duelPrize,{ bananas:0,seed:8,water:1 });
+  assert.equal(collect(),paid);
+  assert.equal(p.stats.chambers,3);
+  assert.equal(p.bananas,before.bananas+20);
+  assert.equal(p.egg.points,before.egg.points+3);
+  assert.equal(p.groveLand.water,5);
+  assert.equal(p.groveLand.starSeeds,3);
+  assert.equal(p.groveLand.plots.tide.flags,0);
+  assert.equal(p.flags.firstQuest,'tide');
+  assert.deepEqual(JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0].groveLand,p.groveLand);
 });

@@ -126,7 +126,7 @@ export async function showParents(game, profileId = null, onClose = () => showTi
   });
 }
 
-async function playAs(game, pid) {
+export async function playAs(game, pid, seed) {
   const chosen = profiles().find(p => p.id === pid);
   if (!chosen) return;
   const before = game.flowToken;
@@ -145,6 +145,11 @@ async function playAs(game, pid) {
   // The start button has already been consumed. Restore it on load failure.
   if (!loaded) return showTitle(game);
   [game.atlas, game.panels] = loaded;
+  // A challenge can start from a cold title before either module is present.
+  if (seed) {
+    game.gardenAfterHub = { profile: p, seed };
+    return game.startHub();
+  }
   if (p.flags.needsWelcome) return game.atlas.welcome(game, () => arrive(game));
   arrive(game);
 }

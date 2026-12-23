@@ -299,11 +299,15 @@ class Game {
 
   // ---------- duel ----------
 
+  plantDuelSeed(id, seed) { return appflow.playAs(this, id, seed); }
+
   async startDuelSetup() {
     const token = this.flowToken;
-    const mod = await loadActivity(import('./duel.js'), () => token === this.flowToken);
-    if (!mod || (!this.chamber && !await this.prepareChamber())) return;
-    if (this.flowToken === token) mod.showDuelSetup(this);
+    const [mod, ready] = await Promise.all([
+      loadActivity(import('./duel.js'), () => token === this.flowToken),
+      this.chamber || this.prepareChamber(),
+    ]);
+    if (mod && ready && this.flowToken === token) mod.showDuelSetup(this);
   }
 
   // ---------- input intents (from InputController) ----------

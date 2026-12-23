@@ -734,13 +734,13 @@ export const en = {
 
   // duel
   'duel.title': 'Banana Duel',
-  'duel.sub': 'Two explorers, same chambers — who gathers more bananas?',
+  'duel.sub': 'Score points in the same chambers. Finish three rounds to earn a seed.',
   'duel.pick2': 'Choose two explorers',
   'duel.turn': '{name}, your turn!',
   'duel.pass': 'Pass the device to {name}',
   'duel.round': 'Round {n} of {total}',
-  'duel.winner': '🏆 {name} wins with {score} bananas!',
-  'duel.tie': "It's a tie — the monkeys share the bananas!",
+  'duel.winner': '🏆 {name} wins with {score} points!',
+  'duel.tie': "It's a tie!",
   'duel.code': 'Challenge code',
   'duel.code_desc': 'Send this code to a friend — they play the same chambers!',
   'duel.enter_code': 'Enter a challenge code',

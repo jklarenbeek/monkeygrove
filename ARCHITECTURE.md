@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2415 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2417 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -892,6 +892,12 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   Taps to the second frame took 101 and 75 ms to open the coast, 77 and
   80 ms to lay a road, 107 and 109 ms to light the beacon, 53 and 48 ms
   to open the market and 32 and 29 ms to sell. Startup limits are unchanged.
+  Banana Duel loads the chamber and duel code in parallel and adds 2 KiB
+  of offline allowance for personal garden receipts. Five alternating local
+  Chrome pairs against v1.23.31 gave median cold titles of 516 and 465 ms,
+  offline titles of 726 and 612 ms and duel setup taps of 173 and 116 ms.
+  Code play took 78 and 88 ms and entering the first room took 232 and
+  255 ms to the second frame. The first-load cap stays at 285 kB gzip.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

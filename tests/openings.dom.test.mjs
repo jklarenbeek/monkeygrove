@@ -192,10 +192,10 @@ test('a duel finishes without waiting for the partner, and reports once', async 
   map();
   $('add-otter').click();
   await vi.waitFor(() => assert($('duel-go')));
-  assert.match($('screens').textContent, /Otter <3: 🍌 ⏳/);
+  assert.match($('screens').textContent, /Otter <3: ⭐ ⏳/);
   await play();
-  assert.match($('screens').textContent, /Test: 🍌 30/);
-  assert.match($('screens').textContent, /Otter <3: 🍌 ⏳/);
+  assert.match($('screens').textContent, /Test: ⭐ 30/);
+  assert.match($('screens').textContent, /Otter <3: ⭐ ⏳/);
   assert.deepEqual(done.mock.calls, [[{ world: 'garden', seed: 12345, score: 30 }]]);
   $('duel-done').click();
   assert.equal(game.startHub.mock.calls.length, 1);
@@ -209,8 +209,8 @@ test('a known score stands beside the own score, without a winner', async () => 
   assert.equal(await startDuel(game, { world: 'tide', seed: 0, partner: { name: 'Otter', score: 90 } }), true);
   await play();
   const text = $('screens').textContent;
-  assert.match(text, /Test: 🍌 30/);
-  assert.match(text, /Otter: 🍌 90/);
+  assert.match(text, /Test: ⭐ 30/);
+  assert.match(text, /Otter: ⭐ 90/);
   assert(!text.includes('🏆') && !text.includes(t('duel.winner', { name: 'Otter', score: 90 })));
 });
 

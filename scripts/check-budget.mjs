@@ -141,7 +141,7 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // against v1.23.29 are recorded in ARCHITECTURE.md.
 // Lantern Coast and harbour rewards. Five paired local checks against
 // v1.23.30 are recorded in ARCHITECTURE.md.
-const PRECACHE_BUDGET_KIB = 2415;      // binary KiB (÷1024), matches workbox's report
+const PRECACHE_BUDGET_KIB = 2417;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
