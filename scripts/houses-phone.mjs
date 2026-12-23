@@ -1,6 +1,6 @@
 // Plays every game on Music Beach by touch on the installed build, and reads only what is on the screen.
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { failSave, playFromStart } from './phone.mjs';
 import { rounds as houseRounds } from '../src/houses/games.js';
 import { rounds as clubRounds } from '../src/houses/club/puzzles.js';
 
@@ -115,6 +115,12 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
         if (!round) await shot('won-' + game, 250);
         await tap('#house-next');
       }
+      if (game === 'beat') {
+        const earned = await profile();
+        await tap('#club-keep');
+        assert.deepEqual((await profile()).groveLand, earned.groveLand);
+        assert.equal((await profile()).bananas, earned.bananas);
+      }
       if (game !== list.at(-1)) await tap('#house-done');
     }
     const after = await profile();
@@ -147,27 +153,7 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
     if (id === 'crab') {
       assert.deepEqual(after.beach.club.games, [1, 1, 1, 1, 1]);
       assert.equal(after.beach.club.rhythms.toString(2).replaceAll('0', '').length, 4, 'four rhythms were named');
-      // The studio: another song, a bass on every step, and keep it.
-      await tap('#club-studio');
-      await tap('#song-next');
-      await tap('#tool-empty');
-      await touch(page.locator('.cl-tabs button').nth(2));
-      for (const pad of await page.locator('.cl-pad').all()) await touch(pad);
-      await tap('#tool-mixer');
-      await touch(page.locator('.cl-notch').nth(10));
-      await shot('mixer');
-      await tap('#tool-mixer');
-      await tap('#club-keep');
-      assert.deepEqual((await profile()).beach.club.beat, [0, 0, 255, 0]);
-      await shot('studio');
-      // Step on the dance floor and stamp.
-      await tap('#tool-walk');
-      await page.waitForTimeout(1500);
-      const { width, height } = page.viewportSize();
-      await page.touchscreen.tap(width / 2, height / 2);
-      await page.locator('#btn-action', { hasText: '👣' }).waitFor();
-      await shot('stamp');
-      await tap('#btn-action');
+      await studio({ page, tap, shot, profile, after, touch });
     }
     await tap('#btn-home');
     await page.locator('#btn-atlas').waitFor();
@@ -184,3 +170,67 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
   assert.equal(groveLand.plots.home.flowers[24], 7);
   assert.deepEqual(errors, []);
 });
+
+async function studio({ page, tap, shot, profile, after, touch }) {
+  // The studio: another song, a bass on every step, and keep it.
+  await tap('#club-studio');
+  await tap('#song-next');
+  await tap('#tool-empty');
+  await touch(page.locator('.cl-tabs button').nth(2));
+  for (const pad of await page.locator('.cl-pad').all()) await touch(pad);
+  await tap('#tool-mixer');
+  await touch(page.locator('.cl-notch').nth(10));
+  await shot('mixer');
+  await tap('#tool-mixer');
+  for (let retry = 0; retry < 2; retry++) {
+    await failSave(page);
+    await tap('#club-keep');
+    await page.locator('.hs-panel [role=alert]').waitFor();
+    assert.deepEqual(await profile(), after);
+  }
+  await shot('studio-retry');
+  await tap('#club-keep');
+  const saved = await profile();
+  assert.equal(saved.bananas, after.bananas + 1);
+  assert.equal(saved.groveLand.water, after.groveLand.water + 1);
+  assert.match(await page.locator('.hs-tell.won').innerText(), /🍌 \+1.*🌱.*💧 \+1/);
+  assert.deepEqual(saved.beach.club.beat, [0, 0, 255, 0]);
+  await shot('studio');
+  await tap('#club-plant');
+  await page.locator('#seed-7[aria-pressed=true]').waitFor();
+  await tap('#flower-0');
+  await shot('studio-plant');
+  await page.reload();
+  await tap('#attract-start');
+  assert.equal((await profile()).groveLand.plots.home.flowers[0], 7);
+  await tap('#btn-atlas');
+  await tap('#strand');
+  await tap('#house-crab');
+  await page.waitForFunction(() => !document.querySelector('#btn-action').classList.contains('hidden'));
+  await tap('#btn-action');
+  await page.waitForFunction(() => document.querySelector('#game-canvas').dataset.weather === 'indoors');
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  await page.waitForTimeout(600);
+  await tap('#btn-action');
+  await tap('#club-studio');
+  assert.equal(await page.locator('#club-keep,#club-plant').count(), 0);
+  // Save a preset, then recreate the first bass line. Neither pays.
+  await tap('#tool-dice');
+  await tap('#club-keep');
+  await tap('#tool-empty');
+  await touch(page.locator('.cl-tabs button').nth(2));
+  for (const pad of await page.locator('.cl-pad').all()) await touch(pad);
+  await tap('#club-keep');
+  assert.deepEqual((await profile()).beach.club.beat, [0, 0, 255, 0]);
+  assert.equal((await profile()).bananas, saved.bananas);
+  assert.equal((await profile()).groveLand.water, saved.groveLand.water);
+  assert.equal(await page.locator('#club-plant').count(), 0);
+  // Step on the dance floor and stamp.
+  await tap('#tool-walk');
+  await page.waitForTimeout(1500);
+  const { width, height } = page.viewportSize();
+  await page.touchscreen.tap(width / 2, height / 2);
+  await page.locator('#btn-action', { hasText: '👣' }).waitFor();
+  await shot('stamp');
+  await tap('#btn-action');
+}

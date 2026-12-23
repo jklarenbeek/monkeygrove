@@ -3,7 +3,10 @@
 import { open, button } from '../../ui.js';
 import { say } from '../../atlas/paper.js';
 import { audio } from '../../audio.js';
-import { persistNow } from '../../state.js';
+import { t } from '../../i18n.js';
+import { prizeText } from '../../atlas/seedprize.js';
+import { saveBeat } from '../../music/prize.js';
+import { activeProfile, persistNow } from '../../state.js';
 import { toast } from '../../hud.js';
 import { songs } from '../../music/beach/songs.js';
 import { has } from '../../music/beach/floor.js';
@@ -75,6 +78,7 @@ export class Club {
     this.apply();
   }
   toggle(row, x) {
+    this.receipt = null;
     this.own[row] ^= 1 << x;
     audio.sfx(has(this.own, row, x) ? 'pick' : 'drop');
   }
@@ -163,6 +167,7 @@ export class Club {
 
   // What ../play.js needs for game `i`.
   game(i) {
+    this.receipt = null;
     this.clear();
     const { house } = this,
       { level, rng } = house,
@@ -231,18 +236,38 @@ export class Club {
     return { ...spec, extra: () => [this.keeper('sun')], acts: { keep: () => this.keep() } };
   }
   keeper(kind) {
-    return this.kept() ? ['p', { class: 'hs-tell won', role: 'status' }, '✓ ' + say('Bewaard! De band speelt dit buiten op het strand.', 'Saved! The band plays this outside on the beach.')]
-      : button('club-keep', kind, 'keep', '💾 ' + say('Bewaar mijn ritme', 'Keep my beat'), { disabled: !this.own.some(Boolean) });
+    if (!this.kept()) {
+      const retry = this.receipt === false;
+      const label = retry ? t('result.retry') : say('Bewaar mijn ritme', 'Keep my beat');
+      return [null, retry ? ['p', { role: 'alert' }, t('garden.reward_error')] : '',
+        button('club-keep', kind, 'keep', '💾 ' + label, { disabled: !this.own.some(Boolean) })];
+    }
+    const prize = this.receipt?.prize;
+    return [null, ['p', { class: 'hs-tell won', role: 'status' }, prize ? prizeText(prize) :
+      '✓ ' + say('Bewaard! De band speelt dit buiten op het strand.', 'Saved! The band plays this outside on the beach.')],
+    prize?.seed != null ? button('club-plant', 'green', 'plant', '🌱 ' + t('result.plant')) : ''];
   }
   kept() {
     return this.saved?.join() === this.own.join();
   }
-  keep() {
-    keep(this.house.profile, { beat: [...this.own] });
+  current() {
+    const { game, profile } = this.house;
+    return game.scene === this.house && !game.transitioning && game.profile === profile && profile === activeProfile();
+  }
+  keep(studio = false) {
+    if (!this.current() || this.kept() || !this.own.some(Boolean)) return;
+    this.receipt = saveBeat(this.house.profile, this.own, studio && this.own.join() !== this.baseBeat, persistNow) || false;
+    if (!this.receipt) return;
+    this.baseBeat = this.own.join();
+    this.house.game.refreshHudCounts();
     audio.dance(this.saved);
-    persistNow();
     audio.sfx('sparkle');
     this.room.cheer();
+  }
+  preset(beat) {
+    this.own = [...beat];
+    this.baseBeat = this.own.join();
+    this.receipt = null;
   }
 
   // `fresh` starts with the beat that was kept, otherwise you go on with what lies on the floor.
@@ -252,7 +277,7 @@ export class Club {
       { rng } = house;
     let mixing = false;
     this.song = null;
-    if (fresh) this.own = [...(this.saved || this.heard())];
+    if (fresh) this.preset(this.saved || this.heard());
     const play = () => {
       this.lay(this.own);
       this.show({ beat: this.own });
@@ -290,18 +315,23 @@ export class Club {
       mixer: () => (mixing = !mixing),
       dice: () => {
         audio.sfx('sparkle');
-        this.own = [beat(rng, 2, 0).goal, beat(rng, 2, 1, 1).goal, rng.pick([0b00010001, 0b01001001, 0b01010101, 0b00110001]), rng.pick([0b10101010, 0b01000100, 0b10010010, 0b11001100])];
+        this.preset([beat(rng, 2, 0).goal, beat(rng, 2, 1, 1).goal, rng.pick([0b00010001, 0b01001001, 0b01010101, 0b00110001]), rng.pick([0b10101010, 0b01000100, 0b10010010, 0b11001100])]);
         play();
       },
       band: () => {
-        this.own = [...this.heard()];
+        this.preset(this.heard());
         play();
       },
       empty: () => {
-        this.own = [0, 0, 0, 0];
+        this.preset([0, 0, 0, 0]);
         play();
       },
-      keep: () => this.keep(),
+      keep: () => this.keep(true),
+      plant: () => {
+        if (!this.current() || this.receipt?.prize?.seed == null || !this.kept()) return;
+        house.game.gardenAfterHub = { profile: house.profile, seed: this.receipt.prize.seed + 1 };
+        house.leave();
+      },
       walk: () => this.stroll(),
     }, look);
     this.tapped = ({ row: r, x }) => {

@@ -74,7 +74,7 @@ await playFromStart('language', async phone => {
   await snap('return');
   await solve(0);
   await act('next', 'end2');
-  assert.equal((await profile()).groveLand.water, 3);
+  assert.equal((await profile()).groveLand.water, 10);
   assert.equal(await page.locator('.lt-prize').count(), 0);
   await act('home', 'grade6', 'studio');
   await size(360, 640);
@@ -100,10 +100,10 @@ await playFromStart('language', async phone => {
   assert.equal(after.language.courses.NL_NL.grade, 6);
   assert.equal(after.language.courses.NL_NL.log.length, 28);
   assert(!JSON.stringify(after).includes('onbewaarde'));
-  assert.equal(after.bananas, before.bananas + 28);
-  assert.equal(after.groveLand.water, 8);
+  assert.equal(after.bananas, before.bananas + 35);
+  assert.equal(after.groveLand.water, 15);
   assert.equal(after.groveLand.seedTypes, 255);
-  assert.equal(after.groveLand.starSeeds, 1);
+  assert.equal(after.groveLand.starSeeds, 8);
   assert.deepEqual(after.math, before.math);
   assert.deepEqual(after.curriculum, before.curriculum);
   await act('back', 'back', 'back');

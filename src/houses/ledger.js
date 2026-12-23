@@ -1,3 +1,5 @@
+import { recordings } from '../music/recordings.js';
+
 // What the save keeps about Music Beach: how often each house was played to the end, in the order of
 // `houses`, and for the Crab Club how often each of its games, which rhythms were named and the beat
 // that was kept. A beat is four numbers of eight bits, see ../music/beach/floor.js.
@@ -11,6 +13,7 @@ export const readBeach = value => {
   if (club && typeof club === 'object') {
     beach.club = { games: counts(club.games, 5), rhythms: whole(club.rhythms, 4096) ? club.rhythms : 0 };
     if (Array.isArray(club.beat) && club.beat.length === 4 && Array.from(club.beat).every(n => whole(n, 256)) && club.beat.some(Boolean)) beach.club.beat = [...club.beat];
+    if (beach.club.beat && club.recordings) beach.club.recordings = recordings(club.recordings, 2 ** 32);
   }
   return beach;
 };

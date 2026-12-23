@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2408 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2411 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -868,6 +868,12 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   panels lowered first load. Five local Chrome pairs against v1.23.24
   measured median cold starts of 500 and 467 ms, offline starts of 621
   and 601 ms and median market interactions below 100 ms in both builds.
+  The concert and studio prize update adds 3 KiB to the offline limit.
+  Five local Chrome pairs against v1.23.27 measured median cold starts
+  of 446 and 470 ms and offline starts of 572 and 554 ms. From tap to
+  the second animation frame, the concert menu took 98 and 82 ms,
+  opening the first puzzle 69 and 45 ms, the first key 69 and 84 ms
+  and checking the answer 71 and 80 ms. The startup limit stays fixed.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

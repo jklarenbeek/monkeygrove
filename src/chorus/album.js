@@ -1,3 +1,5 @@
+import { recordings } from '../music/recordings.js';
+
 // The profile stores a composition, never synthesized audio, free text,
 // the graph frontier or derived rewards. Negative lengths are rests.
 export function readAlbum(raw) {
@@ -18,5 +20,6 @@ export function readAlbum(raw) {
     && Array.from(raw.tune).every(n => Number.isInteger(n) && n >= -1 && n <= 4)
     && raw.tune.some(n => n >= 0)) result.tune = [...raw.tune];
   else plays[6] = 0;
+  if (result.tune && raw.recordings) result.recordings = recordings(raw.recordings, 6 ** 8);
   return result;
 }

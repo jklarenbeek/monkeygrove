@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { failSave, playFromStart } from './phone.mjs';
 
 // No developer hooks or edited profiles. Use a new upper-primary explorer,
 // including the original ferry-free path, so every lock matters.
@@ -14,8 +14,23 @@ await playFromStart('chorus', async ({ page, tap, profile, size, shot, errors })
     }
   }
   async function win(index) {
-    await act('check');
+    const old = await profile();
+    if (index === 1 || index === 6) {
+      for (let i = 0; i < 2; i++) {
+        await failSave(page);
+        await act('check');
+        assert.deepEqual(await profile(), old);
+        assert.equal(await page.locator('.mc-prize').count(), 0);
+        assert(await page.locator('.mc-note').innerText());
+      }
+      await shot('retry-' + index);
+      await page.keyboard.press('Enter');
+    } else await act('check');
     await page.locator('.mc-count').waitFor();
+    assert.match(await page.locator('.mc-prize').innerText(), /🍌 \+1.*🌱.*💧 \+1/);
+    const paid = await profile();
+    assert.equal(paid.bananas, old.bananas + 1);
+    assert.equal(paid.groveLand.water, (old.groveLand?.water || 0) + 1);
     assert.equal((await profile()).chorus.plays[index], 1);
     assert.equal(await page.locator('#screens .screen').count(), 1);
     await shot('win-' + index);
@@ -60,7 +75,9 @@ await playFromStart('chorus', async ({ page, tap, profile, size, shot, errors })
   await shot('orchestra');
   await win(6);
   const explorer = await profile();
-  assert.equal(explorer.bananas, before.bananas);
+  assert.equal(explorer.bananas, before.bananas + 7);
+  assert.equal(explorer.groveLand.seedTypes, 255);
+  assert.equal(explorer.groveLand.starSeeds, 0);
   assert.deepEqual(explorer.math, before.math);
   assert.deepEqual(explorer.chorus.bar, [2, -2, 1, 1, 2]);
   assert.deepEqual(explorer.chorus.tune, [1, 2, -1, 4, 3, 2, 1, 0]);
@@ -74,7 +91,31 @@ await playFromStart('chorus', async ({ page, tap, profile, size, shot, errors })
   await act('open-6');
   await shot('restored');
   assert.deepEqual((await profile()).chorus, explorer.chorus);
-  await act('back', 'back');
+  await replaySong({ page, act, tap, profile, shot, explorer });
   assert.deepEqual(errors, []);
   console.log('All seven voices, two paths, a wrong turn, assistance, bridge rest, concert, save and replay passed.');
 });
+
+async function replaySong({ page, act, tap, profile, shot, explorer }) {
+  await act('check');
+  assert.equal(await page.locator('.mc-prize').count(), 0);
+  assert.equal((await profile()).bananas, explorer.bananas);
+  await act('next', 'open-6', 0, 'check');
+  await page.locator('.mc-prize').waitFor();
+  assert.equal((await profile()).groveLand.starSeeds, 1);
+  // Return to the original score, then make something new.
+  await act('next', 'open-6', 0, 0, 0, 0, 0, 'check');
+  assert.deepEqual((await profile()).chorus.tune, explorer.chorus.tune);
+  assert.equal(await page.locator('.mc-prize').count(), 0);
+  assert.equal((await profile()).bananas, explorer.bananas + 1);
+  await act('next', 'open-6', 1, 'check', 'plant');
+  await page.locator('#seed-9[aria-pressed=true]').waitFor();
+  await tap('#flower-0');
+  await shot('planted');
+  await page.reload();
+  await page.locator('#attract-start').waitFor();
+  const planted = await profile();
+  assert.equal(planted.groveLand.starSeeds, 2);
+  assert.equal(planted.groveLand.plots.home.flowers[0], 9);
+  assert.equal(planted.bananas, explorer.bananas + 2);
+}

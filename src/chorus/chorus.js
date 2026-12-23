@@ -6,7 +6,12 @@ import { activeProfile, settings, persistNow } from '../state.js';
 import { reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
 import { story, keep } from './book.js';
-import { puzzle, accepts, length } from './games.js';
+import { t } from '../i18n.js';
+import { prizeText } from '../atlas/seedprize.js';
+import { loadActivity } from '../scenes/load.js';
+import { original } from '../music/recordings.js';
+import { saveMusic } from '../music/prize.js';
+import { puzzle, accepts, length, melody } from './games.js';
 import { names, instruments, line, prologue } from './story.js';
 import { guide, question } from './words.js';
 import { button, menu, controls } from './panel.js';
@@ -36,14 +41,16 @@ function view(q, book, voice) {
     q.id === 6 ? s('Bewaar lied', 'Save song') : s('Klaar', 'Done'), 'mc-action mc-primary')}</div>`);
 }
 
-function ending(q, book) {
+function ending(q, book, prize) {
+  const gift = prize ? `<p class="mc-prize" role="status">${prizeText(prize)}</p>` : '';
+  const plant = prize?.seed != null ? button('plant', '🌱 ' + t('result.plant'), 'mc-action') : '';
   const reveal = q.id === 6 ? `<p>${s('“Mijn kleintje zit in die schelp”, snikt de koning. “Ik stal de muziek om haar te wekken.”',
     '“My little one is in that shell,” sobs the king. “I stole the music to wake her.”')}</p>` : '';
   return shell(s(...instruments[q.id]), `<span class="mc-count">${book.found}/7</span>`, `
-    ${reveal}<p role="status">${line(s, q.id, book.clues, true, book.memories)}</p>
+    ${gift}${reveal}<p role="status">${line(s, q.id, book.clues, true, book.memories)}</p>
     ${q.id === 6 ? `<p class="mc-clue">${s('Je lied klinkt nu ook op het hoofdeiland.', 'Your song now plays on the main island too.')}</p>` : ''}
     <div class="mc-row">${button('listen', '▶ ' + s('Luister', 'Listen'), 'mc-action')}
-    ${button('next', s('Verder', 'Continue'), 'mc-action mc-primary')}</div>`);
+    ${button('next', s('Verder', 'Continue'), 'mc-action mc-primary')}</div>${plant}`);
 }
 
 function edit(q, v) {
@@ -85,12 +92,12 @@ function response(q) {
 }
 
 export function chorus(game, back) {
-  const { profile, mode } = game, course = playerCourse(settings().lang, profile.language);
+  const { profile, mode, flowToken } = game, course = playerCourse(settings().lang, profile.language);
   const root = render('', 'mc-screen', 'stage');
   const get = selector => root.querySelector(selector);
   const local = localSpeech(window.speechSynthesis?.getVoices() || [], settings().lang);
-  let book, source, q, draw, won, frame, sound, speaking;
-  const valid = () => root.isConnected && game.profile === profile && game.mode === mode && activeProfile() === profile;
+  let book, source, q, draw, won, prize, frame, sound, speaking;
+  const valid = () => root.isConnected && game.flowToken === flowToken && game.profile === profile && game.mode === mode && activeProfile() === profile;
   function stop() {
     cancelAnimationFrame(frame);
     frame = null;
@@ -113,7 +120,7 @@ export function chorus(game, back) {
     root.innerHTML = !q ? shell(title, `<span class="mc-count">${book.found}/7</span>`,
       `<p>${prologue(s, book)}</p><div class="mc-list">${menu(book)}</div>
       ${course ? button('tales', '📖 ' + s('De achtste tik · Taal', 'The Eighth Tick · English'), 'mc-primary') : ''}`) :
-      won ? ending(q, book) : view(q, book, local);
+      won ? ending(q, book, prize) : view(q, book, local);
     draw = theatre(get('canvas'), game.canvas.dataset, reducedMotion());
     draw(q || { id: 7 }, -1, won);
     if (q && !won) get('.mc-panel').innerHTML = controls(q);
@@ -121,28 +128,7 @@ export function chorus(game, back) {
   }
   function listen() {
     sound = soundtrack(q, book.album, won);
-    const dt = unit(q);
-    const spanLength = won && q.id === 5 ? 4 : span(q);
-    get('[data-song-act=listen]').textContent = '■ Stop';
-    const progress = get('.mc-progress div');
-    let previous = -1;
-    function tick() {
-      if (!root.isConnected) return stop();
-      const u = Math.max(0, sound.elapsed() / dt);
-      if (u >= spanLength) return stop();
-      const i = Math.floor(u);
-      if (previous !== i) {
-        previous = i;
-        if (q.id === 0) q.singer = q.pattern[i];
-        get('.mc-lit')?.classList.remove('mc-lit');
-        get(`[data-tick="${marker(q, i)}"]`)?.classList.add('mc-lit');
-        if (q.id === 5 && !won) get('.mc-note').textContent = String(i + 1);
-      }
-      if (progress) progress.style.width = 100 * u / spanLength + '%';
-      draw(q, u, won && q.id !== 1);
-      frame = requestAnimationFrame(tick);
-    }
-    tick();
+    playback({ q, won, sound, get, draw, valid, stop }, tick => { frame = requestAnimationFrame(tick); });
   }
   const refresh = (message = '') => redraw(get, q, draw, message);
   function act(key) {
@@ -156,6 +142,7 @@ export function chorus(game, back) {
       if (!q) return back();
       q = null;
       won = false;
+      prize = null;
       return show();
     }
     if (key.startsWith('open-')) {
@@ -165,6 +152,11 @@ export function chorus(game, back) {
       return show();
     }
     if (key === 'listen') { if (!playing) listen(); return; }
+    if (key === 'plant' && won && prize?.seed != null) {
+      const gift = prize;
+      return loadActivity(import('../atlas/map.js'), () => valid() && prize === gift)
+        .then(atlas => atlas?.openGarden(game, gift.seed + 1, mode === 'title' ? () => chorus(game, back) : undefined));
+    }
     if (!q || won) return;
     if (key === 'read' && local) {
       speaking = true;
@@ -181,8 +173,22 @@ export function chorus(game, back) {
     }
     if (key === 'check') {
       if (!accepts(q)) { q.helped = true; return refresh(response(q)); }
-      if (!keep(profile, source, q.id, q.input, persistNow, q.helped)) return refresh(s('Bewaren lukt niet. Open het spel opnieuw.',
-        'Could not save. Reopen the game.'));
+      const save = () => {
+        const earn = q.id !== 6 ||
+          (original(profile.chorus, book.album.tune, q.input, 6) && q.input.join() !== melody.join());
+        const result = saveMusic(profile, earn, persistNow);
+        prize = result?.prize;
+        return !!result;
+      };
+      if (!keep(profile, source, q.id, q.input, save, q.helped)) {
+        refresh(t('garden.reward_error'));
+        const retry = get('[data-song-act=check]');
+        retry.dataset.initial ??= retry.textContent;
+        retry.textContent = t('result.retry');
+        retry.focus();
+        return;
+      }
+      game.refreshHudCounts();
       audio.signature(profile.chorus);
       won = true;
       show();
@@ -193,9 +199,36 @@ export function chorus(game, back) {
   show();
 }
 
+function playback({ q, won, sound, get, draw, valid, stop }, schedule) {
+  const dt = unit(q);
+  const spanLength = won && q.id === 5 ? 4 : span(q);
+  get('[data-song-act=listen]').textContent = '■ Stop';
+  const progress = get('.mc-progress div');
+  let previous = -1;
+  function tick() {
+    if (!valid()) return stop();
+    const u = Math.max(0, sound.elapsed() / dt);
+    if (u >= spanLength) return stop();
+    const i = Math.floor(u);
+    if (previous !== i) {
+      previous = i;
+      if (q.id === 0) q.singer = q.pattern[i];
+      get('.mc-lit')?.classList.remove('mc-lit');
+      get(`[data-tick="${marker(q, i)}"]`)?.classList.add('mc-lit');
+      if (q.id === 5 && !won) get('.mc-note').textContent = String(i + 1);
+    }
+    if (progress) progress.style.width = 100 * u / spanLength + '%';
+    draw(q, u, won && q.id !== 1);
+    schedule(tick);
+  }
+  tick();
+}
+
 function redraw(get, q, draw, message) {
   get('.mc-panel').innerHTML = controls(q);
   get('.mc-note').textContent = message;
+  const retry = get('[data-song-act=check][data-initial]');
+  if (retry) retry.textContent = retry.dataset.initial;
   draw(q);
 }
 
