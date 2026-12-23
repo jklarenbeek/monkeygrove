@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import { playFromStart } from './phone.mjs';
 
-await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
+async function enterAtlas(page, tap) {
   await tap('#group-8');
   await tap('#age-12');
   await page.locator('#btn-atlas').waitFor();
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+}
+
+await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
+  await enterAtlas(page, tap);
   const failures = [];
   for (const [width, height] of [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]]) {
     await size(width, height);
@@ -98,6 +102,11 @@ await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
         delete home.goal;
         home.owned = 4;
         view('market-stall', '#garden');
+        g.profile.flags.bike = { wait: false, storm: false, quiet: true, helped: false };
+        for (const id of ['bike','answer-14','bike-now','bike-storm','bike-rewind','bike-wait',
+          'answer-10','bike-now','bike-storm','bike-quiet','bike-hint','answer-2','bike-busy','answer-8']) {
+          view('budget-' + id, '#' + id);
+        }
         home.owned = 0;
         g.profile.bananas = 8;
       }

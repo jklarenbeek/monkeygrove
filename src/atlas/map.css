@@ -129,3 +129,4 @@
 .at-orders .at-split { font-size:1.55em; letter-spacing:2px; }
 .at-orders del { opacity:.55; text-decoration:line-through 3px #8c371b; }
 .at-orders .at-card .at-answers button { background:#ffdf77; }
+.at-bike { display:block; width:100%; max-height:18dvh; }
