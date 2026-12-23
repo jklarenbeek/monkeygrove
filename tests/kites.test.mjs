@@ -8,6 +8,7 @@ import { contract } from '../src/atlas/credit.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
 import { gardenPrize } from '../src/atlas/grove.js';
+import { budget } from '../src/atlas/rainy-plan.js';
 
 beforeEach(() => {
   localStorage.clear();
@@ -109,7 +110,7 @@ test('each case remembers its first response, with atomic recovery and no cross-
       p.flags.mortgage = { borrow:false, slow:true, helped:true };
     }
     assert(unlocked(p,n));
-    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice || lesson === baskets || lesson === loft);
+    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice || lesson === baskets || lesson === bill || lesson === loft);
     const { id, cases, start, answer } = lesson;
     assert.equal(start(p).index, 0);
     for (const [i,[key,a,b,right]] of cases.entries()) {
@@ -250,5 +251,61 @@ test('a child without school placement can finish the making story and leave the
   assert.equal(p.bananas, before + 2);
   assert.equal(sibling.bananas, other);
   assert(!sibling.flags.stall && !p.flags.stall.reserve);
+  assert(!document.querySelector('.at-card'));
+});
+
+test('every split conserves the allowance and pays the repair only from spare coins', () => {
+  for (const [key,drum,total,need,goal,repair] of [
+    ['pack',false,12,3,4,4], ['pack',true,12,3,5,4], ['trip',false,10,4,3,3],
+  ]) {
+    for (let now = 0; now <= total; now++) for (let later = 0; later <= total - now; later++) {
+      const b = budget(key,{ now,later,drum });
+      assert.deepEqual(b.amounts,[now,later,total - now - later]);
+      assert.equal(b.total,total);
+      assert.equal(b.fits,now >= need && later >= goal && total - now - later >= repair);
+    }
+    for (const now of [-1,0.5,NaN,'4',total,null]) {
+      assert.deepEqual(budget(key,{ now,later:1 }).amounts,[0,0,total]);
+    }
+  }
+});
+
+test('a full collection earns one Starflower, even after changing goals and trying again', () => {
+  const p = createProfile('Explorer'), before = p.bananas;
+  p.groveLand = { seedTypes:255, starSeeds:2, water:4 };
+  const g = { profile:p, refreshHudCounts:vi.fn() };
+  estate(g, 'home', closeScreen);
+  const split = (now,later) => tap(...Array(now).fill('kt-needUp'),...Array(later).fill('kt-goalUp'),'kt-check');
+  tap('rainy','kt-needDown','kt-drum');
+  split(3,4);
+  assert(!p.flags.rainy.pack.answer);
+  tap('kt-kite','kt-check','kt-next','kt-hint');
+  split(4,3);
+  assert.deepEqual(p.flags.rainy.pack.firstPlan,{ now:3,later:4,drum:true });
+  assert.equal(p.flags.rainy.pack.plan.drum,false);
+  assert(p.flags.rainy.trip.helped);
+  assert.equal(p.groveLand.starSeeds,3);
+  assert.equal(p.groveLand.water,5);
+  assert.equal(p.bananas,before + 2);
+  assert.match(document.querySelectorAll('.at-receipt')[1].textContent,/🌱 \+1/);
+  const saved = structuredClone(p.flags.rainy);
+  tap('kt-again','kt-drum');
+  split(3,5);
+  tap('kt-next');
+  split(4,3);
+  assert.deepEqual(p.flags.rainy,saved);
+  assert.equal(g.refreshHudCounts.mock.calls.length,1);
+  assert.equal(p.groveLand.starSeeds,3);
+  assert.equal(p.bananas,before + 2);
+});
+
+test('a stale budget cannot pay a sibling and editing alone awards nothing', () => {
+  const p = createProfile('Explorer'), g = { profile:p };
+  estate(g,'home',closeScreen);
+  tap('rainy','kt-goalUp','kt-needUp');
+  assert(!p.flags.rainy);
+  const other = createProfile('Sibling');
+  tap('kt-check');
+  assert(!other.flags.rainy && !p.flags.rainy);
   assert(!document.querySelector('.at-card'));
 });

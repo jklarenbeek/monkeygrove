@@ -107,6 +107,11 @@ export const bill = investigation('bill', [
   ['change', '7', '3', '7'],
 ]);
 
+export const rainy = investigation('rainy', [
+  ['pack', 'short', 'fits', 'fits'],
+  ['trip', 'short', 'fits', 'fits'],
+]);
+
 export const chapters = [
   [kites, 'kite.', '🪁 ', 'kites'],
   [stall, 'stall.', '🪙 ', 'kite-stall'],
@@ -115,6 +120,7 @@ export const chapters = [
   [juice, 'juice.', '🍎 ', 'juice'],
   [baskets, 'baskets.', '🧺 ', 'baskets'],
   [bill, 'bill.', '🧾 ', 'bill'],
+  [rainy, 'rainy.', '☔ ', 'rainy'],
   [press, 'press.', '🖨️ ', 'kite-press'],
   [loft, 'loft.', '🏠 ', 'kite-loft'],
   [herbs, 'herb.', '🌿 ', 'herbs'],
@@ -122,7 +128,7 @@ export const chapters = [
 
 export function unlocked(p, index) {
   const lesson = chapters[index]?.[0];
-  if (lesson === juice || lesson === baskets || lesson === bill || lesson === herbs) return true;
+  if (lesson === juice || lesson === baskets || lesson === bill || lesson === rainy || lesson === herbs) return true;
   if (lesson === press) return canBuyHome(p);
   if (lesson === loft) {
     const r = p.flags?.mortgage;

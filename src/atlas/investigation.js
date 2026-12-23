@@ -18,6 +18,11 @@ export function investigation(id, cases) {
       const prior = records?.[key];
       const first = prior?.first ?? (pick === 'hint' ? null : pick);
       const record = { first, helped: !!prior || !correct, answer: correct ? pick : null };
+      // Preserve the actual split on a budget task, including a failed first try.
+      if (game.plan) {
+        record.plan = game.plan;
+        record.firstPlan = prior?.firstPlan ?? (pick === 'hint' ? null : game.plan);
+      }
       p.flags = { ...flags, [id]: { ...records, [key]: record } };
       const last = next(p.flags[id]) < 0;
       const saved = last ? pay(p, 2) : save();

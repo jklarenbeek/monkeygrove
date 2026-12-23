@@ -5,9 +5,10 @@ import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
 import { prizeText, saveGardenPrize, gardenStory } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, baskets, bill, herbs, juice, loft, press, unlocked } from './kite-cases.js';
+import { chapters, baskets, bill, herbs, juice, loft, press, rainy, unlocked } from './kite-cases.js';
 import { offer, picnic } from './baskets.js';
 import { shoppingSlip } from './bill.js';
+import { rainyDay } from './rainy.js';
 import { mint } from './garden.js';
 import { jar, counter } from './herbs.js';
 
@@ -68,6 +69,12 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
   const current = () => g.profile === p && p === activeProfile() && unlocked(p, chapter);
   const exit = () => { stopReading(game); return current() ? back() : closeScreen(); };
   if (!current()) return exit();
+  if (lesson === rainy) {
+    const advance = next && unlocked(p, chapter + 1) && {
+      label: next[2] + t(next[1] + 'title'), open: () => kiteShop(g, back, chapter + 1),
+    };
+    return rainyDay(g, game, current, exit, () => kiteShop(g, back, chapter), advance);
+  }
   const line = key => /^\d+$/.test(key) ? key : t(prefix + key);
   function draw() {
     const [key, a, b] = lesson.cases[game.index] || [];

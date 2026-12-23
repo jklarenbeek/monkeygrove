@@ -16,6 +16,7 @@ import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 import { helpActions, helpCard } from './help.js';
+import { budget } from '../atlas/rainy-plan.js';
 import { chapters } from '../atlas/kite-cases.js';
 import { fares } from '../town/fare-cases.js';
 
@@ -218,6 +219,17 @@ function shortReport(profile) {
     profile.post?.mimi && readingAt <= mathAt ? letterReport(profile.post.mimi) : followUp];
 }
 
+function pockets(key, row, label) {
+  function describe(plan) {
+    const { need, goal, amounts } = budget(key, plan);
+    return [need, goal, 'spare'].map((name, i) => label(name) + ' ' + amounts[i]).join(' · ');
+  }
+  const first = row.firstPlan ? describe(row.firstPlan) : '…';
+  if (!row.answer) return first + ' → …';
+  const last = describe(row.plan);
+  return first === last ? first : first + ' → ' + last;
+}
+
 function caseReport(flags, { id, cases }, prefix, icon) {
   const records = flags?.[id];
   const label = key => /^\d+$/.test(key) ? key : t(prefix + key);
@@ -228,7 +240,7 @@ function caseReport(flags, { id, cases }, prefix, icon) {
       const { first, helped, answer } = records[key];
       const pick = first === a || first === b ? label(first) : '…';
       const result = answer !== correct ? ' → …' : first === correct ? '' : ' → ' + label(correct);
-      return ['p', {}, label(key), ['br'], ['b', {}, pick + result],
+      return ['p', {}, label(key), ['br'], ['b', {}, id === 'rainy' && records[key].plan ? pockets(key, records[key], label) : pick + result],
         ' · ' + t(helped ? 'start.helped' : 'start.alone')];
     })];
 }

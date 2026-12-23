@@ -57,6 +57,7 @@
 .at-seeds button { flex-direction:row; flex-wrap:wrap; justify-content:space-between; padding-inline:10px; gap:6px; }
 .at-sprouts { font-size:1.45em; }
 .at-flower-grid { display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:4px; background:#9acb59; padding:5px; border:2px solid #fff4c2; border-radius:14px; }
+.rain-shop .at-paper header h2,
 .herb-shop .at-paper header h2,
 .flower-garden .at-paper header h2 { padding:0; min-width:0; text-wrap:balance; }
 .at-card .at-flower-grid button { min-width:0; min-height:44px; aspect-ratio:1; padding:1px; overflow:hidden; border-color:#e8c180; border-radius:10px; background:#936038; color:white; box-shadow:0 2px #64422b; font-size:clamp(22px,6vw,32px); }
@@ -148,3 +149,29 @@
 }
 .at-slip > div + div { background:#fffefa; border-bottom:3px dashed #ffcda7; }
 .at-slip small { font-size:.77em; font-weight:800; }
+
+.rain-shop .at-card { gap:7px; padding:9px; }
+.rain-shop .at-list { gap:6px; }
+.rain-shop button[aria-pressed=true] { outline:3px solid #19755b; }
+.rain-pots { display:grid; gap:5px; }
+.rain-pocket {
+  display:flex; background:#fff0c1; border-radius:17px; align-items:center;
+  gap:4px; padding:3px; border:2px solid #e6b85d;
+}
+.rain-pocket:last-child { background:#cff1ef; border-color:#6fbdb7; }
+.rain-pocket.rain-low { border:2px dashed #aa361e; color:#852509; background:#ffdfcd; }
+.rain-pocket > div { flex:1; min-width:0; }
+.rain-pocket span { display:flex; flex-wrap:wrap; justify-content:center; min-height:13px; }
+.rain-pocket i {
+  border-radius:50%; width:12px; height:12px; margin:1px;
+  background:#ffcd30; border:2px solid #bc7105; box-shadow:inset 1px 1px #fff3a2;
+}
+.rain-pocket button[aria-disabled=true] { opacity:.55; }
+.rain-shop .at-card h3 { font-size:1em; margin:0; }
+
+@media (max-width:380px) {
+  .rain-shop .at-card { gap:5px; padding:7px; }
+  .rain-shop .at-paper { gap:6px; }
+  .rain-shop .at-paper header h2 { font-size:1.16em; }
+  .rain-shop .rain-pocket { padding:1px; }
+}
