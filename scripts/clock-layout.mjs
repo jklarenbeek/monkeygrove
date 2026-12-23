@@ -51,55 +51,7 @@ await playFromStart('clock-layout', async ({ page, tap, size, errors, shot }) =>
   const sizes = process.env.SIZES ? process.env.SIZES.split(' ').map(s => s.split('x').map(Number)) : [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]];
   for (const [width, height] of sizes) {
     await size(width, height);
-    const { bad, count } = await page.evaluate(async () => {
-      const { setLang } = await import('./src/i18n.js');
-      const { prepareLocale } = await import('./src/i18n/tables.js');
-      const { languages } = await import('./src/locales.js');
-      const pages = await import('./src/clock/clock.js');
-      const g = window.__game, bad = [], none = () => {}, click = id => document.querySelector(id).click();
-      let count = 0;
-      for (const lang of Object.keys(languages)) {
-        await prepareLocale(lang);
-        setLang(lang);
-        for (const scale of [1, 1.3]) {
-          document.documentElement.style.setProperty('--text-scale', scale);
-          document.documentElement.classList.toggle('high-contrast', scale > 1);
-          const view = name => {
-            count++;
-            const tag = [lang, scale, name].join('/'), root = document.querySelector('.ck-screen,.at-screen');
-            if (root.scrollWidth > root.clientWidth + 1) bad.push([tag, 'width', root.scrollWidth]);
-            for (const b of root.querySelectorAll('button')) {
-              const r = b.getBoundingClientRect();
-              if (r.x < 0 || r.right > innerWidth + 1 || r.width < 43.9 || r.height < 47.9 || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) bad.push([tag, b.id, r.x, r.width, r.height]);
-            }
-          };
-          for (const [stage, list] of [['none', []], ['quarter', [0, 1, 8]], ['all', [...Array(12).keys()]]]) {
-            await window.__tell(list);
-            g.profile.clock = { v: 1, seen: 8191, stars: [] }; // The map opens at once.
-            g.atlas.showMap(g);
-            if (!document.querySelector('.at-chart')) bad.push([stage, 'no map']);
-            view(stage + '/map');
-            delete g.profile.clock;
-            pages.clock(g, none);
-            view(stage + '/clock');
-            document.querySelectorAll('.ck-times button').forEach(b => b.isConnected && b.click());
-            view(stage + '/time');
-            if (!list.length) continue;
-            pages.strike(g, none);
-            view(stage + '/strike');
-            pages.wheels(g, none);
-            view(stage + '/wheels');
-            click('#ck-hint');
-            view(stage + '/hint');
-            for (let i = 0; i < 12 && !document.querySelector('#ck-next'); i++) { click('#ck-hint'); click('.ck-wheels .look'); }
-            view(stage + '/star');
-            if (list.length > 11) { pages.unwritten(g, none); view(stage + '/hour'); }
-          }
-        }
-      }
-      setLang('nl');
-      return { bad, count };
-    });
+    const { bad, count } = await page.evaluate(measureClock);
     failures.push(...bad);
     console.log(width, height, count, bad.length, JSON.stringify(bad.slice(0, 6)));
     for (const page_ of ['clock', 'wheels']) {
@@ -119,3 +71,71 @@ await playFromStart('clock-layout', async ({ page, tap, size, errors, shot }) =>
   assert.deepEqual(errors, []);
   assert.equal(failures.length, 0);
 });
+
+async function measureClock() {
+  const denied = action => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
+    try { action(); } finally { Storage.prototype.setItem = write; }
+  };
+  const { setLang } = await import('./src/i18n.js');
+  const { prepareLocale } = await import('./src/i18n/tables.js');
+  const { languages } = await import('./src/locales.js');
+  const pages = await import('./src/clock/clock.js');
+  const g = window.__game, bad = [], none = () => {}, click = id => document.querySelector(id).click();
+  let count = 0;
+  for (const lang of Object.keys(languages)) {
+    await prepareLocale(lang);
+    setLang(lang);
+    for (const scale of [1, 1.3]) {
+      document.documentElement.style.setProperty('--text-scale', scale);
+      document.documentElement.classList.toggle('high-contrast', scale > 1);
+      const view = name => {
+        count++;
+        const tag = [lang, scale, name].join('/'), root = document.querySelector('.ck-screen,.at-screen');
+        if (root.scrollWidth > root.clientWidth + 1) bad.push([tag, 'width', root.scrollWidth]);
+        for (const b of root.querySelectorAll('button')) {
+          const r = b.getBoundingClientRect();
+          if (r.x < 0 || r.right > innerWidth + 1 || r.width < 43.9 || r.height < 47.9 || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) bad.push([tag, b.id, r.x, r.width, r.height]);
+        }
+      };
+      for (const [stage, list] of [['none', []], ['quarter', [0, 1, 8]], ['all', [...Array(12).keys()]]]) {
+        await window.__tell(list);
+        g.profile.clock = { v: 1, seen: 8191, stars: [] }; // The map opens at once.
+        g.atlas.showMap(g);
+        if (!document.querySelector('.at-chart')) bad.push([stage, 'no map']);
+        view(stage + '/map');
+        delete g.profile.clock;
+        pages.clock(g, none);
+        view(stage + '/clock');
+        denied(() => {
+          for (const id of [...document.querySelectorAll('.ck-times button')].map(b => b.id)) {
+            if (document.getElementById(id)) click('#' + id);
+          }
+        });
+        view(stage + '/time-retry');
+        click('#ck-retry');
+        view(stage + '/time');
+        if (!list.length) continue;
+        pages.strike(g, none);
+        view(stage + '/strike');
+        pages.wheels(g, none);
+        view(stage + '/wheels');
+        click('#ck-hint');
+        view(stage + '/hint');
+        denied(() => {
+          for (let i = 0; i < 12 && !document.querySelector('#ck-next,#ck-retry'); i++) {
+            click('#ck-hint');
+            click('.ck-wheels .look');
+          }
+        });
+        view(stage + '/star-retry');
+        click('#ck-retry');
+        view(stage + '/star');
+        if (list.length > 11) { pages.unwritten(g, none); view(stage + '/hour'); }
+      }
+    }
+  }
+  setLang('nl');
+  return { bad, count };
+}

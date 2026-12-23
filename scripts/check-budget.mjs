@@ -148,7 +148,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // Paired comparisons with v1.23.35 are in ARCHITECTURE.md.
 // Mimi’s Check saves placement with its prize and opens the earned seed.
 // See ARCHITECTURE.md for the v1.23.36 timing comparison.
-const PRECACHE_BUDGET_KIB = 2423;      // binary KiB (÷1024), matches workbox's report
+// Island Clock practice, garden receipts and retries. For the paired
+// comparison with v1.23.38 see ARCHITECTURE.md.
+const PRECACHE_BUDGET_KIB = 2425;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

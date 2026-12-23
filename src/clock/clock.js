@@ -13,7 +13,9 @@ import { playerCourse } from '../language/curricula.js';
 import { loadCourse } from '../language/course.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
-import { advice, next, reading, sum, where, within } from './wheels.js';
+import { prizeText } from '../atlas/seedprize.js';
+import { saveDiscovery } from './reward.js';
+import { advice, next, nextReading, reading, sum, where, within } from './wheels.js';
 import { clock, quarters, readClock, total } from './state.js';
 import './clock.css';
 
@@ -23,10 +25,30 @@ const paper = (title, ...content) => [['section', { class: 'at-paper ck-paper' }
 const show = (view, actions, cls) => open(view, actions, { className: 'at-screen ck-screen ' + cls });
 const round = n => Math.round(n * 100) / 100;
 const spot = (part, r, m = 100) => [round(m + r * Math.sin(part * 2 * Math.PI)), round(m - r * Math.cos(part * 2 * Math.PI))];
-const save = (p, change) => {
-  p.clock = { ...readClock(p.clock), ...change };
-  return persistNow();
-};
+function reward(g, p, kind, value) {
+  if (g.mode !== 'hub' || g.profile !== p || activeProfile() !== p) return null;
+  const result = saveDiscovery(p, kind, value, persistNow);
+  if (result?.prize) g.refreshHudCounts();
+  if (!result) queueMicrotask(() => document.getElementById('ck-retry')?.focus());
+  return result;
+}
+
+function receipt(result) {
+  if (!result) return ['div', { class: 'ck-reward' },
+    ['div', { class: 'at-receipt', role: 'alert' }, t('garden.reward_error')],
+    button('ck-retry', 'at-mint', 'retry', '↻ ' + t('result.retry'))];
+  if (!result.prize) return '';
+  return ['div', { class: 'ck-reward' },
+    ['div', { class: 'at-receipt', role: 'status' }, prizeText(result.prize)],
+    result.prize.seed == null ? '' : button('ck-plant', 'at-mint', 'plant', '🌱 ' + t('result.plant'))];
+}
+
+function plant(g, p, result, back) {
+  if (result?.prize?.seed != null && g.profile === p && p === activeProfile() && g.mode === 'hub') {
+    g.atlas.openGarden(g, result.prize.seed + 1, back);
+  }
+}
+
 const tales = i => i < 8 ? icon(i) : i < 11 ? '📖' : '🎵';
 
 // The face with its twelve lamps. `fresh` are the hours that light up now, one by one.
@@ -53,7 +75,8 @@ function face(state, { h, m }, fresh = 0) {
 }
 
 export function clockPage(g, back) {
-  const p = g.profile, state = clock(p), time = reading(new Date());
+  const p = g.profile, state = clock(p);
+  let time = reading(new Date()), result;
   const course = playerCourse(settings().lang, p.language);
   const little = (p.curriculum?.groep || 4) < 4;
   let tell = '', done = little;
@@ -62,13 +85,24 @@ export function clockPage(g, back) {
   const count = (from, to) => state.told.slice(from, to).filter(Boolean).length + '/' + (to - from);
   const stories = [['sea', '🌠', t('voyage'), 0, 8], course && ['books', '📖', say('Boeken', 'Books'), 8, 11], ['band', '🎵', say('De zevende stem', 'The seventh voice'), 11, 12]].filter(Boolean);
   const current = () => g.mode === 'hub' && g.profile === p && activeProfile() === p;
+  const collect = () => {
+    if (!done || little || result) return;
+    result = reward(g, p, 'times', time.slot);
+    if (!result) return;
+    audio.sfx('correct');
+    const late = time.h > 12 ? say(`Na twaalf uur 's middags tel je door. ${time.h - 12} + 12 = ${time.h}.`, 'After twelve noon you keep counting. {0} + 12 = {1}.', time.h - 12, time.h) : '';
+    tell = [say('Goed gelezen!', 'Well read!'), late, !result.prize && say('Dit zaadje heb je al verdiend.', 'You already earned this seed.')].filter(Boolean).join(' ');
+  };
   show(() => paper(say('De eilandklok', 'The island clock'),
     ['p', { class: 'ck-lead' }, state.struck ? say('De klok heeft dertien keer geslagen. Alle uren branden.', 'The clock has struck thirteen. Every hour is shining.')
       : say('Elk verhaal zet een uur aan. Wat gebeurt er als alle twaalf branden?', 'Every story lights an hour. What happens when all twelve shine?')],
     ['div', { class: 'ck-top' }, face(state, time),
-      ['div', { class: 'ck-ask' }, done ? ['output', {}, time.answer] : [null, ['b', {}, say('Hoe laat is het nu?', 'What time is it now?')],
+      ['div', { class: 'ck-ask' }, done ? ['output', {}, time.answer] : [null, ['b', {}, say('Hoe laat is het op de klok?', 'What time does the clock show?'),
+        ['div', {}, time.h < 12 ? '00:00 – 11:59' : '12:00 – 23:59']],
         ['div', { class: 'ck-times' }, time.options.map(v => button('time-' + v.replace(':', ''), '', { action: 'time', with: v }, v))]],
       ['p', { role: 'status' }, tell]]],
+    done && !little ? receipt(result) : '',
+    result && button('ck-another', 'at-gold', 'another', '🕒 ' + t('cue.next')),
     button('ck-wheels', state.lit ? 'at-gold' : 'at-dim', 'wheels', '🪐 ' + say('Naar de sterrenwielen', 'Down to the star wheels') + ' · ⭐ ' + state.stars.length + '/' + total, state.lit ? {} : { disabled: true }),
     state.lit ? '' : ['p', { class: 'ck-lead' }, say('De deur gaat open na je eerste verhaal.', 'The door opens after your first story.')],
     state.struck ? button('ck-hour', 'at-mint', 'hour', '✨ ' + say('Het ongeschreven uur', 'The unwritten hour')) : '',
@@ -76,10 +110,21 @@ export function clockPage(g, back) {
       button('ck-' + id, '', { action: 'story', with: id }, [null, ['b', {}, sign + ' ' + name + ' · ' + count(from, to)], lamps(from, to)]))]), {
     close: back,
     time(v) {
+      if (done || !current()) return;
       done = v === time.answer;
-      audio.sfx(done ? 'correct' : 'boop');
-      const late = time.h > 12 ? say(`Na twaalf uur 's middags tel je door. ${time.h - 12} + 12 = ${time.h}.`, 'After twelve noon you keep counting. {0} + 12 = {1}.', time.h - 12, time.h) : '';
-      tell = done ? say('Goed gelezen!', 'Well read!') + ' ' + late : say('De korte wijzer wijst de uren aan. De lange telt vijf minuten per cijfer.', 'The short hand shows the hours. The long one counts five minutes for every number.');
+      tell = '';
+      if (done) return collect();
+      audio.sfx('boop');
+      tell = say('De korte wijzer wijst de uren aan. De lange telt vijf minuten per cijfer.', 'The short hand shows the hours. The long one counts five minutes for every number.');
+    },
+    retry: collect,
+    plant: () => plant(g, p, result, again),
+    another() {
+      if (!result || !current()) return;
+      time = nextReading(result.clock.times, time.slot);
+      result = null;
+      done = false;
+      tell = '';
     },
     wheels: () => wheels(g, again),
     hour: () => unwritten(g, again),
@@ -97,7 +142,7 @@ const tints = ['#ffb16f', '#ffd451', '#8fe39a', '#6fe0cf', '#7fc4ff', '#c79bff']
 
 export function wheels(g, back) {
   const p = g.profile, state = clock(p), on = Array(6).fill(false), { turning } = state;
-  let stars = state.stars, goal = next(stars, turning, 0), won = false, look = -1, tell = '';
+  let result, stars = state.stars, goal = next(stars, turning, 0), won = false, look = -1, tell = '';
   const q = quarters.findIndex((_, i) => !state.ring[i]);
   // The picture: the light jumps from wheel to wheel, always half as far, and ends at a star.
   const picture = () => {
@@ -126,14 +171,14 @@ export function wheels(g, back) {
   };
   const tune = () => on.forEach((v, k) => v && audio.note(bells[k] + 12, k * 0.11));
   const found = () => {
+    if (result || where(on) !== goal) return;
     won = true;
     look = -1;
-    const first = !stars.includes(goal), all = within(turning);
-    if (first) {
-      stars = [...stars, goal].sort((a, b) => a - b);
-      if (!save(p, { stars })) tell = say('Bewaren lukt nu niet. Je kunt wel verder spelen.', 'Saving is not possible now. You can keep playing.');
-    }
-    if (!first || tell) tell ||= say('Daar is de ster weer!', 'There is that star again!');
+    result = reward(g, p, 'stars', goal);
+    if (!result) return;
+    stars = result.clock.stars;
+    const all = within(turning);
+    if (!result.prize) tell = say('Daar is de ster weer!', 'There is that star again!');
     else if (stars.length === total) tell = say('Alle 64 sterren! Zes wielen, aan of uit, en elke ster heeft haar eigen weg.', 'All 64 stars! Six wheels, on or off, and every star has a way of its own.');
     else if (all.every(n => stars.includes(n))) tell = say(`Met ${turning} wielen kom je bij ${all.length} sterren. Eén wiel erbij maakt er ${all.length * 2}!`, 'With {0} wheels you reach {1} stars. One more wheel makes it {2}!', turning, all.length, all.length * 2);
     else tell = say('De ster gaat aan!', 'The star lights up!');
@@ -147,8 +192,9 @@ export function wheels(g, back) {
     ['div', { class: 'ck-wheels' }, on.map((v, k) => button('wheel-' + k, (v ? 'on' : '') + (look === k ? ' look' : ''), { action: 'turn', with: k },
       k < turning ? '1/' + 2 ** (k + 1) : '🔒', { style: `--c:${tints[k]}`, 'aria-pressed': String(v), disabled: won || k >= turning }))],
     ['p', { class: 'ck-tell', role: 'status' }, tell],
-    won ? button('ck-next', 'at-gold', 'next', '⭐ ' + say('Volgende ster', 'Next star') + ' · ' + stars.length + '/' + total)
-      : button('ck-hint', 'at-mint', 'hint', '💡 ' + say('Een tip', 'A hint')),
+    won ? receipt(result) : '',
+    result ? button('ck-next', 'at-gold', 'next', '⭐ ' + say('Volgende ster', 'Next star') + ' · ' + stars.length + '/' + total)
+      : won ? '' : button('ck-hint', 'at-mint', 'hint', '💡 ' + say('Een tip', 'A hint')),
     turning < 6 && q >= 0 ? ['div', { class: 'ck-lock' }, ['span', {}, say('Deze drie verhalen draaien samen een nieuw wiel los.', 'Together these three stories set a new wheel free.')],
       ['b', {}, quarters[q].map(i => (state.told[i] ? '✅' : '') + tales(i) + ' ' + (i + 1)).join('  ')]] : '']]), {
     close: back,
@@ -164,7 +210,11 @@ export function wheels(g, back) {
       look = advice(on, goal);
       tell = on[look] ? say('Dit wiel draait te ver. Zet het terug.', 'This wheel turns too far. Set it back.') : say('Begin met het grootste wiel dat nog past. Probeer dit eens.', 'Start with the biggest wheel that still fits. Try this one.');
     },
+    retry: found,
+    plant: () => plant(g, p, result, () => wheels(g, back)),
     next() {
+      if (!result) return;
+      result = null;
       goal = next(stars, turning, where(on));
       won = false;
       tell = '';
@@ -178,7 +228,9 @@ export function strike(g, back) {
   const hours = state.told.flatMap((on, i) => on && fresh & (1 << i) ? [i + 1] : []);
   const last = !!(fresh & 4096), wheel = quarters.some((list, i) => state.ring[i] && list.some(n => fresh & (1 << n)));
   const now = new Date();
-  save(p, { seen: state.seen | fresh });
+  const before = p.clock;
+  p.clock = { ...readClock(before), seen: state.seen | fresh };
+  if (!persistNow()) p.clock = before;
   const rebuild = (cell = { x: g.player.x, z: g.player.z }) => {
     g.lastHubEntry = { type: 'landing', x: cell.x, z: cell.z };
     g.hub.buildHub();

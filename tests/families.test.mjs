@@ -55,7 +55,7 @@ test('file round trip preserves credit, skips personal details and appends atomi
     p.townOrders = [5, 7, 2];
     p.groveLand = { plots: { tide: { flags: 4 } } };
     p.beach = { plays: [2, 0, 1], club: { games: [1, 1], rhythms: 5, beat: [17, 68, 85, 170], name: 'x' } };
-    p.clock = { v: 1, seen: 3, stars: [16, 40, 99], name: 'x' };
+    p.clock = { v: 1, seen: 3, stars: [16, 40, 99], times: [287, 12, 12, 288], name: 'x' };
     const q = nextProblem(p.math, { skill: 'coordinates', rng });
     recordResult(p.math, q, { correct: true }, { now: stamp(2026, 10, 2) });
     const text = encode(p);
@@ -65,7 +65,7 @@ test('file round trip preserves credit, skips personal details and appends atomi
     assert.equal(d.town.badges, 3);
     assert.deepEqual(d.townOrders, [5, 7]);
     assert.deepEqual(d.beach, { plays: [2, 0, 1, 0, 0, 0, 0], club: { games: [1, 1, 0, 0, 0], rhythms: 5, beat: [17, 68, 85, 170] } });
-    assert.deepEqual(d.clock, { v: 1, seen: 3, stars: [16, 40] });
+    assert.deepEqual(d.clock, { v: 1, seen: 3, stars: [16, 40], times: [12, 287] });
     assert.equal(d.voyage.chapters[0].step, 3);
     assert.equal(d.math.skills.coordinates.n, 1);
     assert.deepEqual(d.math.skills.coordinates.soloHist, [1]);
@@ -75,6 +75,7 @@ test('file round trip preserves credit, skips personal details and appends atomi
     const previous = s.activeProfile().id;
     const second = s.appendExplorer(d, 2, 'Copy');
     assert(second);
+    assert.deepEqual(second.clock, d.clock);
     assert.notEqual(second.id, previous);
     assert.equal(s.activeProfile().id, previous);
     assert.equal(s.profiles().length, 2);

@@ -99,8 +99,8 @@ describe('the stories light the hours', () => {
     for (const missing of all) expect(clock(told(all.filter(i => i !== missing)))).toMatchObject({ lit: 11, struck: false, turning: 6 });
   });
   it('heals a damaged save and drops stars that do not exist', () => {
-    for (const raw of [undefined, null, 3, {}, { v: 2, stars: [1] }, { v: 1, seen: -1, stars: 'x' }]) expect(readClock(raw)).toEqual({ v: 1, seen: 0, stars: [] });
-    expect(readClock({ v: 1, seen: 8191, stars: [5, 5, 64, -1, 2.5, 0] })).toEqual({ v: 1, seen: 8191, stars: [0, 5] });
+    for (const raw of [undefined, null, 3, {}, { v: 2, stars: [1] }, { v: 1, seen: -1, stars: 'x' }]) expect(readClock(raw)).toEqual({ v: 1, seen: 0, stars: [], times: [] });
+    expect(readClock({ v: 1, seen: 8191, stars: [5, 5, 64, -1, 2.5, 0] })).toEqual({ v: 1, seen: 8191, stars: [0, 5], times: [] });
   });
 });
 

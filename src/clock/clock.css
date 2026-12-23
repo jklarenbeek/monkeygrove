@@ -1,4 +1,6 @@
 .ck-screen .ck-paper { gap: 10px; }
+.ck-reward { display:grid; gap:9px; color:#133e53; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
+.ck-clock .ck-ask { color:#133e53; }
 .ck-paper button { font: inherit; font-weight: 850; }
 .ck-lead { margin: 0; text-align: center; font-weight: 800; line-height: 1.28; color: #fff; text-shadow: 0 1px 3px #0b3550; text-wrap: balance; }
 .ck-top { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 1fr); gap: 12px; align-items: center; }

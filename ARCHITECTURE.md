@@ -827,7 +827,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2423 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2425 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -935,6 +935,13 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   121 ms to submit and 266 and 287 ms to return to the hub. From the
   final save to the second frame took 62 and 105 ms. The first-load
   limit stays at 285 kB gzip.
+  Island Clock practice and Star Wheels receipts bring the offline
+  package to 2424.51 KiB. Three alternating Chrome pairs at 360×640
+  compared v1.23.38 with the v1.23.39 candidate. Median cold title times
+  were 589 and 601 ms, offline 1583 and 1405 ms. Median tap to second
+  frame took 80 and 90 ms for the map, 118 and 87 ms for the clock and
+  78 and 84 ms for the answer. Opening the earned seed took 112 ms.
+  The first-load cap remains 285 kB gzip.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
@@ -1242,7 +1249,11 @@ combinations and packs the result into a table of sixteen rows.
 
 [state.js](src/clock/state.js) derives the lit hours from the voyage, the library and the
 album on every visit. The save only holds `profile.clock`: which hours the explorer has seen
-light up, as bits, and the stars they reached. New bits show the striking clock once, before the map
+light up, as bits, the stars they reached and which five-minute readings they solved.
+Each of the 288 readings and 64 stars can earn two bananas, one watering can and a
+seed once per explorer. The [reward](src/clock/reward.js) saves the discovery and
+the garden together. Practice gives unseen readings first, including nighttime
+hours, with no need to wait or change the device clock. New bits show the striking clock once, before the map
 opens. The [star wheels](src/clock/wheels.js) are a pure module: wheel *k* turns the light
 1/2ᵏ⁺¹ of a circle, so *n* wheels reach 2ⁿ stars, each in exactly one way. The game
 never names binary or the older book of 64 figures behind it.
