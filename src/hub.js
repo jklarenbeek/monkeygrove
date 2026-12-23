@@ -224,6 +224,7 @@ export class HubController {
     const garden = g.gardenAfterHub;
     g.gardenAfterHub = null;
     if (garden === g.profile) g.atlas?.openGarden(g);
+    else if (garden?.profile === g.profile) g.atlas?.openGarden(g, garden.seed);
   }
 
   // Build-gating inputs that make the island restoration loop age-aware. The

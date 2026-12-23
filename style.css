@@ -276,6 +276,7 @@ html, body {
   display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
+#cutscene-ui { background: linear-gradient(#0f34453b,transparent 23%,transparent 55%,#07274180); }
 #cutscene-ui.hidden { display: none; }
 #cutscene-skip {
   position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
@@ -286,9 +287,18 @@ html, body {
   display: flex; align-items: center; gap: 12px;
   width: max-content; max-width: min(92vw, 560px);
   margin-bottom: max(30px, calc(env(safe-area-inset-bottom) + 22px));
-  background: #fff; border: 4px solid var(--pink); border-radius: var(--radius);
-  box-shadow: 0 6px 14px var(--shadow); padding: 14px 30px 16px 18px;
+  background: #fff9e9; border: 3px solid white; border-radius: 26px; color: #193e43;
+  box-shadow: 0 6px 0 #c88b51, 0 13px 22px #052d4966; padding: 14px 30px 16px 18px;
+  max-height: 47dvh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  overflow-wrap: anywhere;
   animation: cutscene-page-in .35s cubic-bezier(.34,1.56,.64,1);
+}
+#cutscene-body { min-width: 0; align-self: flex-start; }
+@media (max-height: 450px) {
+  #cutscene-ui #cutscene-dialog { padding: 8px 26px 8px 12px; margin-bottom: 12px; gap: 7px; }
+  #cutscene-ui #cutscene-text { font-size: calc(16px * var(--text-scale)); line-height: 1.24; }
+  #cutscene-ui #cutscene-face { font-size: 25px; }
+  #cutscene-ui #cutscene-skip { top: 5px; }
 }
 #cutscene-dialog.hidden { display: none; }
 @keyframes cutscene-page-in { 0% { transform: translateY(26px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }

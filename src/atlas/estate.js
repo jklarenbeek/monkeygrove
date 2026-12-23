@@ -5,7 +5,7 @@ import { money } from '../screens/business-labels.js';
 import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
-import { plants, seedCount, plantShape, flowers, spareStars, star } from './garden.js';
+import { plants, seedCount, plantShape, flowers, spareStars, star, mint } from './garden.js';
 import { block } from '../town/voxel.js';
 import { plantName } from './seedprize.js';
 import { bike } from './bike.js';
@@ -135,9 +135,9 @@ const plantIcons = flowers.map(plant => {
   return `<svg viewBox="0 -23 50 76" aria-hidden="true">${art}</svg>`;
 });
 
-export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScreen)) {
+export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScreen), initial = 1) {
   const p = g.profile;
-  let selected = 1;
+  let selected = initial;
   function show(focus, message = '', scroll = null) {
     const book = readGrove(p.groveLand), plot = book.plots.home, size = plot.gardenSize;
     const spare = spareStars(book);
@@ -155,6 +155,7 @@ export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScre
       <p>${t('garden.instructions')}</p>
       <p>🌱 ${t('garden.collection')} · ${seedCount(book.seedTypes)} / ${plants.length}</p>
       <div class="at-flower-seeds">${seeds}</div>
+      ${book.peppermint ? `<button id="seed-${mint}" aria-pressed="${selected === mint}" class="${selected === mint ? 'at-gold' : ''}">🌿 ${plantName(mint - 1)}</button>` : ''}
       ${book.starSeeds ? `<button id="seed-${star}" aria-pressed="${selected === star}" class="${selected === star ? 'at-gold' : ''}" ${spare ? '' : 'disabled'}>🌟 ${plantName(star - 1)} × ${spare}</button>
         <small>${t('garden.star_move')}</small>` : ''}
       <button id="seed-0" aria-pressed="${selected === 0}" class="${selected === 0 ? 'at-gold' : ''}">↶ ${t('garden.clear')}</button>
@@ -193,6 +194,7 @@ export function estate(g, first, back, toCoast) {
         ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
+      ${plot.watered && !p.flags.firstQuest ? btn('garden-story', '🎬 ' + t('quest.reward'), 'at-gold at-wide') : ''}
       ${plot.owned & 4 ? shopStreet(p) : ''}
       ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i)
         ? btn(key, icon + t(prefix + 'title') + ' ›', 'at-mint at-wide') : '').join('')}
@@ -209,6 +211,10 @@ export function estate(g, first, back, toCoast) {
       </details>`, key => {
       if (p !== g.profile || p !== activeProfile()) return closeScreen();
       const [action, value] = key.split('-'), i = Number(value);
+      if (key === 'garden-story') {
+        closeScreen();
+        return g.playCutscene('homecoming', () => { g.gardenAfterHub = p; g.startHub(); });
+      }
       if (key === 'stall-shops') return g.switchTo('villages', { shops: true });
       if (key === 'bike') return bike(g, () => show());
       const chapter = chapters.findIndex(row => row[3] === key);

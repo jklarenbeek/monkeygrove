@@ -87,6 +87,16 @@ export const loft = investigation('loft', [
   ['risk', 'shop', 'garden', 'shop'],
 ]);
 
+// A leaf, a tradition, a study and permission each answer different questions.
+export const herbs = investigation('herbs', [
+  ['label', 'cinnamon', 'mint', 'mint'],
+  ['bark', 'wood', 'flower', 'wood'],
+  ['custom', 'use', 'proof', 'use'],
+  ['study', 'sure', 'unsure', 'unsure'],
+  ['share', 'publish', 'ask', 'ask'],
+  ['wild', 'leave', 'taste', 'leave'],
+]);
+
 export const chapters = [
   [kites, 'kite.', '🪁 ', 'kites'],
   [stall, 'stall.', '🪙 ', 'kite-stall'],
@@ -96,11 +106,12 @@ export const chapters = [
   [baskets, 'baskets.', '🧺 ', 'baskets'],
   [press, 'press.', '🖨️ ', 'kite-press'],
   [loft, 'loft.', '🏠 ', 'kite-loft'],
+  [herbs, 'herb.', '🌿 ', 'herbs'],
 ];
 
 export function unlocked(p, index) {
   const lesson = chapters[index]?.[0];
-  if (lesson === juice || lesson === baskets) return true;
+  if (lesson === juice || lesson === baskets || lesson === herbs) return true;
   if (lesson === press) return canBuyHome(p);
   if (lesson === loft) {
     const r = p.flags?.mortgage;

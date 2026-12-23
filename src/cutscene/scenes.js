@@ -79,40 +79,52 @@ const COMPASS_ROWS = [
   '#############',
 ];
 
+// Props sit outside walking lanes. Two foreground blooms bookend the planting bed.
+const grove = [
+  ['palm', 2, 5, 2.7], ['bush', 3, 5, .7], ['flowerYellow', 3, 6, .48],
+  ['palmSmall', 6, 2, 2.2], ['bush', 6, 3, .7], ['flowerPink', 6, 4, .45],
+  ['flowerBlue', 5, 7, .48], ['lantern', 7, 3, 1.15], ['palm', 9, 3, 3.1],
+];
+const bed = [
+  ...grove, ['sprout', 6, 5, .8], ['flowerPink', 7, 6, .48], ['bush', 8, 4, .72],
+];
+
 export const CUTSCENES = {
   // Chapter 0 — "The One": the theft. Mimi and the child's own explorer stand
   // in the blooming grove; the Crab King scuttles in, pinches the numbers
   // (they visibly fly off), flees to the shore, and the island drains to gray.
   intro: {
     id: 'intro',
-    place: { rows: GROVE_ROWS, theme: 'hub', seed: 11, daylight: 'golden' },
-    camera: { to: [7, 5], span: 10 },
+    place: { rows: GROVE_ROWS, theme: 'hub', props: grove, seed: 11, daylight: 'golden' },
+    camera: { to: [6, 6], span: 6 },
     actors: [
-      { id: 'mimi', kind: 'char', model: 'mimi', at: [5, 5], look: [9, 7] },
-      { id: 'hero', kind: 'avatar', at: [4, 7], look: [9, 7] },
+      { id: 'mimi', kind: 'char', model: 'mimi', at: [5, 5], look: [8, 7] },
+      { id: 'hero', kind: 'avatar', at: [4, 6], look: [8, 7] },
       { id: 'crabKing', kind: 'char', model: 'crabKing', at: [13, 9], look: [5, 5] },
     ],
     beats: [
       { pause: 600 },
-      { camera: '@crabKing', span: 8, ms: 900 },
-      { walk: 'crabKing', to: [9, 6] },
+      { camera: '@crabKing', span: 5, ms: 900, follow: true },
+      { walk: 'crabKing', to: [7, 5] },
+      { turn: 'crabKing', toward: [8, 8] },
       { say: 'story.1', who: 'mimi', face: '🐒' },
       { sfx: 'sparkle' },
       { fx: 'numbers', at: '@crabKing' },
       { emote: 'crabKing' },
       { pause: 700 },
       { turn: 'crabKing', toward: [13, 9] },
+      { camera: '@crabKing', span: 5, follow: true },
       { walk: 'crabKing', to: [13, 9] },
       { fx: 'gray', ms: 1600 },
-      { camera: [7, 5], span: 10, ms: 900 },
-      { say: 'story.2', who: 'mimi', face: '🌫️' },
-      { camera: '@hero', span: 7, ms: 900 },
-      { turn: 'mimi', toward: '@hero' },
-      { say: 'story.3', who: 'mimi', face: '🐒' },
+      { camera: [5, 5], span: 5, ms: 900 },
+      { say: 'story.2', frame: ['mimi', 'hero'], who: 'mimi', face: '🌫️' },
+      { turn: 'hero', toward: [7, 7] },
+      { turn: 'mimi', toward: [6, 8] },
+      { say: 'story.3', frame: ['mimi'], who: 'mimi', face: '🐒' },
       { sfx: 'sparkle' },
       { fx: 'sparkle', at: '@hero' },
       { fx: 'bloom', level: 0.3, ms: 1200 },
-      { say: 'story.4', who: 'mimi', face: '☯️' },
+      { say: 'story.4', frame: ['mimi', 'hero'], who: 'mimi', face: '☯️' },
     ],
   },
 
@@ -120,15 +132,16 @@ export const CUTSCENES = {
   // per direction — and a first wash of colour returns to the gray square.
   reveal: {
     id: 'reveal',
-    place: { rows: COMPASS_ROWS, theme: 'hub', seed: 22, daylight: 'morning', startGray: true },
+    place: { rows: COMPASS_ROWS, theme: 'hub', seed: 22, props: [[6, 1], [11, 4], [6, 8], [1, 4]].map(([x, z]) => ['lantern', x, z, 1.15]), daylight: 'morning', startGray: true },
     camera: { to: [6, 4], span: 9 },
     actors: [
       { id: 'mimi', kind: 'char', model: 'mimi', at: [6, 4], look: [6, 8] },
-      { id: 'hero', kind: 'avatar', at: [5, 5], look: [6, 2] },
+      { id: 'hero', kind: 'avatar', at: [5, 5], look: [8, 6] },
     ],
     beats: [
       { pause: 500 },
       { say: 'story.beat.reveal.1', who: 'mimi', face: '🧭' },
+      { camera: [6, 4], span: 9, ms: 400 },
       { sfx: 'sparkle' },
       { fx: 'sparkle', at: [6, 1] },
       { pause: 450 },
@@ -148,22 +161,56 @@ export const CUTSCENES = {
   // big pincers in the mist. He notices, holds still, and never comes closer.
   sighting: {
     id: 'sighting',
-    place: { rows: SHORE_ROWS, theme: 'tide', seed: 33, daylight: 'morning', startGray: true },
+    place: { rows: SHORE_ROWS, theme: 'tide', seed: 33,
+      props: [['palm', 1, 3, 2.4], ['bush', 2, 3, .8], ['shell', 4, 5, .32], ['rockA', 9, 2, 1.25], ['shell', 11, 3, .32]], daylight: 'morning', startGray: true },
     camera: { to: [4, 4], span: 8 },
     actors: [
-      { id: 'mimi', kind: 'char', model: 'mimi', at: [3, 4], look: [11, 2] },
+      { id: 'mimi', kind: 'char', model: 'mimi', at: [3, 4], look: [4, 6] },
       { id: 'hero', kind: 'avatar', at: [2, 5], look: [11, 2] },
       { id: 'crabKing', kind: 'char', model: 'crabKing', at: [11, 2], look: [3, 4] },
     ],
     beats: [
       { pause: 600 },
-      { camera: [9, 2], span: 6.5, ms: 1600 },
-      { say: 'story.beat.sighting.1', who: null, face: '👀' },
+      { camera: '@crabKing', span: 4, ms: 1100 },
+      { turn: 'crabKing', toward: [11, 5] },
+      { say: 'story.beat.sighting.1', frame: ['crabKing'], who: null, face: '👀' },
       { turn: 'crabKing', toward: '@mimi' },
       { pause: 600 },
-      { camera: [6, 3], span: 8, ms: 1100 },
-      { say: 'story.beat.sighting.2', who: 'mimi', face: '🌫️' },
+      { camera: '@mimi', span: 4, ms: 800 },
+      { say: 'story.beat.sighting.2', frame: ['mimi', 'hero'], who: 'mimi', face: '🌫️' },
       { turn: 'crabKing', toward: [11, 1] },
+    ],
+  },
+
+  homecoming: {
+    id: 'homecoming',
+    place: { rows: COMPASS_ROWS, theme: 'hub', props: bed, seed: 54, daylight: 'golden', startGray: true },
+    camera: { to: [6, 5], span: 5 },
+    actors: [
+      { id: 'mimi', kind: 'char', model: 'mimi', at: [7, 4], look: [7, 7] },
+      { id: 'hero', kind: 'avatar', at: [5, 6], look: [8, 7] },
+    ],
+    beats: [
+      { sfx: 'bloom' }, { fx: 'bloom', ms: 1000 },
+      { fx: 'sparkle', at: [6, 5] }, { emote: 'mimi' },
+      { say: 'quest.complete', face: '🌷' },
+      { fx: 'confetti', at: '@hero' }, { emote: 'hero' },
+      { say: 'garden.unlock', who: 'mimi', face: '🌱' },
+    ],
+  },
+
+  sprig: {
+    id: 'sprig',
+    place: { rows: COMPASS_ROWS, theme: 'garden', props: bed, seed: 49, daylight: 'morning' },
+    camera: { to: [6, 5], span: 5 },
+    actors: [
+      { id: 'mimi', kind: 'char', model: 'mimi', at: [7, 4], look: [7, 7] },
+      { id: 'hero', kind: 'avatar', at: [4, 5], look: [7, 6] },
+    ],
+    beats: [
+      { walk: 'hero', to: [5, 6] }, { turn: 'hero', toward: [8, 7] }, { fx: 'bloom', ms: 700 }, { sfx: 'sparkle' }, { fx: 'sparkle', at: [6, 5] },
+      { emote: 'mimi' }, { say: 'herb.end', who: 'mimi', face: '🌿' },
+      { emote: 'hero' }, { fx: 'confetti', at: '@hero' }, { pause: 450 },
     ],
   },
 
@@ -179,6 +226,7 @@ export const CUTSCENES = {
       { sfx: 'boop' },
       { camera: '@crabKing', span: 8, ms: 800, follow: true },
       { walk: 'crabKing', to: { nearPlayer: 1 } },
+      { turn: 'crabKing', toward: { nearPlayer: 0, dx: 1, dz: 3 } },
       { say: 'finale.1', who: 'crabking', face: '🦀' },
       { say: 'finale.2', who: 'crabking', face: '🦀' },
       { emote: 'crabKing' },

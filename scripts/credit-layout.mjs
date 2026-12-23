@@ -41,7 +41,9 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
           'discount-30','discount-10','price-10','price-30','borrow-30','borrow-20','fee-hint','fee-2',
           'repay-20','repay-22','total-22','total-32','gap-0','gap-2','plan-now','plan-wait','real-reset','real-check',
           'sell','colour','start-8','start-12','term-long','term-short','fits-short','fits-long','part-hint','part-3',
-          'left-8','left-9','share-9','share-11','fall-11','fall-8','risk-garden','risk-shop','again']);
+          'left-8','left-9','share-9','share-11','fall-11','fall-8','risk-garden','risk-shop','sell',
+          'label-cinnamon','label-mint','bark-flower','bark-wood','custom-proof','custom-use','study-sure',
+          'study-unsure','share-hint','share-ask','wild-taste','wild-leave','again']);
 
         function sweep(open, prefix, actions) {
           open(g, () => {});
@@ -50,7 +52,7 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
             const root = document.querySelector('.at-screen');
             const tag = [lang, scale, prefix, action];
             count++;
-            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall|stamp|roof|juice|baskets|press|loft)\.[a-z]|undefined|NaN/.test(root.textContent)) {
+            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall|stamp|roof|juice|baskets|press|loft|herb)\.[a-z]|undefined|NaN/.test(root.textContent)) {
               bad.push([...tag, 'root']);
             }
             for (const b of root.querySelectorAll('button')) {

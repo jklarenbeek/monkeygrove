@@ -67,6 +67,7 @@ export function showCutscenePage({ name = null, html = '', face = '✨', armMs =
   if (!state) return Promise.resolve();
   const root = ensureRoot();
   const dialog = root.querySelector('#cutscene-dialog');
+  dialog.scrollTop = 0;
   const nameEl = root.querySelector('#cutscene-name');
   root.querySelector('#cutscene-face').textContent = face;
   nameEl.textContent = name || '';

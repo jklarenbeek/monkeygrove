@@ -110,7 +110,14 @@ await playFromStart(guided ? 'first-adventure' : 'crossing', async ({ page, tap,
   await tap(guided ? '#btn-first-quest' : '#btn-action');
   await tap('#plant-0');
   await tap('#water-1');
-  await tap('#view');
+  if (guided) {
+    await tap('#garden-story');
+    await page.locator('#cutscene-dialog').waitFor();
+    await shot('homecoming', 1200);
+    await page.keyboard.press('Escape');
+    await page.locator('#flower-0').waitFor();
+    await tap('#garden-view');
+  } else await tap('#view');
   await shot('bloom', 1100);
   await page.reload();
   await tap('#attract-start');

@@ -6,6 +6,7 @@
 // a timeout so a blocked path can never trap them; Skip/Escape ends the whole
 // scene instantly; under reduced motion actors teleport and the camera snaps.
 // A director never persists anything — story latching stays in main.js.
+import { framePage } from './framing.js';
 import { Player } from '../player.js';
 import { makeCharacter, floatLabel } from '../entities.js';
 import { CHARS } from '../models.js';
@@ -35,7 +36,10 @@ export function resolvePos(spec, { place, actors = {}, playerAt = null } = {}) {
       const m = (place?.markers?.[spec.marker] || [])[0];
       return m ? { x: m.x + (spec.dx || 0), z: m.z + (spec.dz || 0) } : null;
     }
-    if (spec.nearPlayer !== undefined) return nearPlayerCell(place, playerAt, spec.nearPlayer);
+    if (spec.nearPlayer !== undefined) {
+      const cell = nearPlayerCell(place, playerAt, spec.nearPlayer);
+      return cell && { x: cell.x + (spec.dx || 0), z: cell.z + (spec.dz || 0) };
+    }
   }
   return null;
 }
@@ -47,7 +51,7 @@ function nearPlayerCell(place, playerAt, dist) {
   if (!playerAt) return null;
   if (dist <= 0) return { x: playerAt.x, z: playerAt.z };
   for (let d = dist; d >= 1; d--) {
-    for (let dx = -d; dx <= d; dx++) {
+    for (let dx = d; dx >= -d; dx--) {
       for (const dz of [d - Math.abs(dx), -(d - Math.abs(dx))]) {
         const x = playerAt.x + dx, z = playerAt.z + dz;
         const c = place?.cellAt?.(x, z);
@@ -161,7 +165,12 @@ export class CutsceneDirector {
 
   _beatSay(beat) {
     const name = WHO_NAME[beat.who]?.() || null;
-    return showCutscenePage({ name, html: t(beat.say), face: beat.face || '✨' });
+    const page = showCutscenePage({ name, html: t(beat.say), face: beat.face || '✨' });
+    // Resolve the cast after walks. Do not frame the cell they left behind.
+    const cast = (beat.frame || Object.keys(this.actors)).map(id => this.actors[id]?.mesh.position).filter(Boolean);
+    if (this.scene.staged && this.game.player) cast.push(this.game.player.mesh.position);
+    this.stopFraming = framePage(this.game.world, cast);
+    return page.finally(this.stopFraming);
   }
 
   _beatWalk(beat) {
@@ -237,10 +246,12 @@ export class CutsceneDirector {
     const wp = beat.at ? this._worldPos(beat.at, 0.5) : null;
     switch (beat.fx) {
       case 'gray':
-        this.place.bloomTo?.(beat.level ?? 0, beat.ms ?? 1400);
+        if (reducedMotion()) this.place.setBloom?.(beat.level ?? 0);
+        else this.place.bloomTo?.(beat.level ?? 0, beat.ms ?? 1400);
         break;
       case 'bloom':
-        this.place.bloomTo?.(beat.level ?? 1, beat.ms ?? 1200);
+        if (reducedMotion()) this.place.setBloom?.(beat.level ?? 1);
+        else this.place.bloomTo?.(beat.level ?? 1, beat.ms ?? 1200);
         break;
       case 'confetti':
         if (wp) particles?.confetti(wp, beat.count ?? 30);
@@ -269,6 +280,8 @@ export class CutsceneDirector {
   // Remove everything the scene added. Safe to call twice; never touches the
   // place's own props/floor (the caller owns the place's lifecycle).
   dispose() {
+    this.stopFraming?.();
+    this.game.world._shotTween?.cancel?.();
     closeCutsceneUi();
     for (const actor of Object.values(this.actors)) {
       actor.stop();

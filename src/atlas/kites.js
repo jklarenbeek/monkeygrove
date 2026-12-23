@@ -5,8 +5,18 @@ import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, baskets, juice, loft, press, unlocked } from './kite-cases.js';
+import { chapters, baskets, herbs, juice, loft, press, unlocked } from './kite-cases.js';
 import { offer, picnic } from './baskets.js';
+import { mint } from './garden.js';
+import { jar, counter } from './herbs.js';
+
+function saveHerbs(p, bananas) {
+  const prior = p.groveLand;
+  p.groveLand = { ...prior, peppermint: true };
+  const prize = saveGardenPrize(p, bananas);
+  if (!prize) p.groveLand = prior;
+  return prize;
+}
 
 function sky(key, colour, chapter) {
   const paper = key === 'tools' || key === 'make';
@@ -60,17 +70,19 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
   const line = key => /^\d+$/.test(key) ? key : t(prefix + key);
   function draw() {
     const [key, a, b] = lesson.cases[game.index] || [];
-    const shopping = lesson === baskets;
+    const shopping = lesson === baskets, herb = lesson === herbs;
+    const illustration = pick => shopping ? offer(pick) : herb ? jar(pick) : '';
     const option = pick => button('kt-' + key + '-' + pick,
-      shopping ? offer(pick) + '<span style="display:block">' + line(pick) + '</span>' : line(pick), 'at-gold');
+      shopping || herb ? illustration(pick) + '<span style="display:block">' + line(pick) + '</span>' : line(pick), 'at-gold');
     const end = `<p class="at-receipt" role="status">${line('end')}
       ${game.prize ? '<br>' + prizeText(game.prize) : ''}</p>
+      ${herb ? button('kt-sprig', '🎬 🌿 ' + line('sprig'), 'at-gold') : ''}
       ${next && unlocked(p, chapter + 1) ? button('kt-sell', next[2] + t(next[1] + 'title') + ' ›', 'at-mint') : ''}
       ${button('kt-exit', t('garden.visit'))}${button('kt-again', t('picnic.reset'))}`;
     const body = `<div class="at-card">
-      ${shopping ? picnic(key, game.hint) : sky(key, colour, chapter)}
-      ${shopping || ['tax','pool','build'].includes(key) ? '' : button('kt-colour', '🎨 ' + t('kite.colour'))}
-      ${key ? `<div class="at-purse">${chapter ? t('quay.coins') : '🪁'} · ${game.index + 1}/${lesson.cases.length}</div>
+      ${herb ? counter(key) : shopping ? picnic(key, game.hint) : sky(key, colour, chapter)}
+      ${shopping || herb || ['tax','pool','build'].includes(key) ? '' : button('kt-colour', '🎨 ' + t('kite.colour'))}
+      ${key ? `<div class="at-purse">${herb ? '🌿' : chapter ? t('quay.coins') : '🪁'} · ${game.index + 1}/${lesson.cases.length}</div>
         <div id="kt-story" role="status"><h3>${line(key)}</h3>
         ${game.hint ? '<p>💡 ' + line(key + 'Hint') + '</p>' : ''}</div>
         ${game.error ? '<b role="alert">' + t('business.save_failed') + '</b>' : ''}
@@ -80,6 +92,10 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
     const root = sheet(line('title'), body, id => {
       stopReading(game);
       if (!current()) return closeScreen();
+      if (id === 'kt-sprig' && herb && !key) {
+        closeScreen();
+        return g.playCutscene('sprig', () => { g.gardenAfterHub = { profile: p, seed: mint }; g.startHub(); });
+      }
       if (id === 'kt-exit') return exit();
       if (id === 'kt-sell' || id === 'kt-again') return kiteShop(g, back, chapter + Number(id === 'kt-sell'), colour);
       if (id === 'kt-read') return readCase(game, root, '#kt-story,.at-list button');
@@ -89,12 +105,12 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
         return;
       }
       const [, prompt, pick] = id.split('-');
-      if (lesson.answer(p, game, prompt, pick, persistNow, saveGardenPrize)) {
+      if (lesson.answer(p, game, prompt, pick, persistNow, herb ? saveHerbs : saveGardenPrize)) {
         if (game.prize) g.refreshHudCounts();
         if (pick !== 'hint') audio.sfx(game.hint ? 'boop' : game.prize ? 'chest' : 'coin');
       }
       draw();
-    }, exit, 'at-orders', 'yard');
+    }, exit, herb ? 'at-orders herb-shop' : 'at-orders', 'yard');
     root.onkeydown = e => {
       if (e.key === 'Escape' && !e.repeat && root.isConnected) { e.preventDefault(); exit(); }
     };

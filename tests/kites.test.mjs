@@ -97,7 +97,7 @@ test('each case remembers its first response, with atomic recovery and no cross-
       p.flags.mortgage = { borrow:false, slow:true, helped:true };
     }
     assert(unlocked(p,n));
-    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice);
+    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice || lesson === loft);
     const { id, cases, start, answer } = lesson;
     assert.equal(start(p).index, 0);
     for (const [i,[key,a,b,right]] of cases.entries()) {
@@ -131,6 +131,22 @@ test('each case remembers its first response, with atomic recovery and no cross-
 
 const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
 const chapter = target => chapters.findIndex(([lesson]) => lesson === target);
+
+test('herbs record a first answer and make the sprig available only to the gardener who finished', () => {
+  const p = createProfile('Explorer'), before = p.bananas;
+  const g = { profile:p, refreshHudCounts:vi.fn() };
+  estate(g, 'home', closeScreen);
+  tap('herbs', 'kt-label-cinnamon', 'kt-label-mint', 'kt-bark-wood', 'kt-custom-use', 'kt-study-unsure', 'kt-share-ask');
+  assert(!p.groveLand?.peppermint);
+  tap('kt-wild-leave');
+  assert.equal(p.flags.herbs.label.first, 'cinnamon');
+  assert.equal(p.groveLand.peppermint, true);
+  assert.equal(p.bananas, before + 2);
+  assert.equal(p.groveLand.water, 1);
+  const sibling = createProfile('Sibling');
+  tap('kt-again');
+  assert(!sibling.flags.herbs && !sibling.groveLand?.peppermint);
+});
 
 test('a new explorer can tap the pictured baskets without a credit or juice prerequisite', () => {
   const p = createProfile('Explorer');

@@ -57,6 +57,7 @@
 .at-seeds button { flex-direction:row; flex-wrap:wrap; justify-content:space-between; padding-inline:10px; gap:6px; }
 .at-sprouts { font-size:1.45em; }
 .at-flower-grid { display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:4px; background:#9acb59; padding:5px; border:2px solid #fff4c2; border-radius:14px; }
+.herb-shop .at-paper header h2,
 .flower-garden .at-paper header h2 { padding:0; min-width:0; text-wrap:balance; }
 .at-card .at-flower-grid button { min-width:0; min-height:44px; aspect-ratio:1; padding:1px; overflow:hidden; border-color:#e8c180; border-radius:10px; background:#936038; color:white; box-shadow:0 2px #64422b; font-size:clamp(22px,6vw,32px); }
 .at-card .at-flower-grid button:focus-visible { outline:3px solid #ffdc65; outline-offset:1px; }
@@ -126,6 +127,11 @@
 
 .at-orders .at-seeds button { text-align:left; gap:4px 10px; padding:9px; }
 .at-orders .at-seeds small { text-align:left; flex:1 1 140px; color:#14535c; }
+@media (orientation:landscape) and (max-height:420px) {
+  .herb-shop .at-card > [aria-hidden] { display:none; }
+  .herb-shop .at-card { gap:4px; padding:7px; }
+  .herb-shop .at-purse { display:none; }
+}
 .at-orders .at-split { font-size:1.55em; letter-spacing:2px; }
 .at-orders del { opacity:.55; text-decoration:line-through 3px #8c371b; }
 .at-orders .at-card .at-answers button { background:#ffdf77; }

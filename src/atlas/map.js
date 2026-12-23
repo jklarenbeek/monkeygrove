@@ -34,7 +34,7 @@ import { invited, album } from '../splash/album.js';
 import { earlyYears } from '../grove/content.js';
 import './map.css';
 
-export const openGarden = g => flowerGarden(g, () => estate(g, 'home', closeScreen));
+export const openGarden = (g, initial) => flowerGarden(g, () => estate(g, 'home', closeScreen), undefined, initial);
 
 export function fruitSeed(p) {
   const previous = p.groveLand, i = earnFruitSeed(p);
@@ -221,6 +221,7 @@ export function showMap(g) {
       ${btn('first-adventure', t(p.flags.firstQuest === 'garden' ? 'quest.reward' : 'quest.go'), 'at-gold at-wide')}</div>` : ''}
     <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
+      ${btn('island-story', '🎬 ' + t('start.story'), 'at-mint')}
       ${btn('clock', '🕰️ ' + s('De eilandklok', 'The island clock') + ' · ' + state.lit + '/12', 'at-gold')}
       ${p.island?.built?.includes('stage') ? btn('stage', '🎼 ' + t('stage.songs'), 'at-mint') : ''}
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
@@ -240,6 +241,10 @@ export function showMap(g) {
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
     </div>`, go, closeScreen, 'at-map');
   async function go(id) {
+      if (id === 'island-story') {
+        closeScreen();
+        return g.playCutscene('intro', () => g.startHub());
+      }
       if (id === 'first-adventure') return firstAdventure(g);
       const r = routes.find(x => id === 'sail-' + x.id);
       if (r) return travel(g, r);

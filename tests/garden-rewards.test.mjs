@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readGrove, gardenPrize, fruitSeed, transact } from '../src/atlas/grove.js';
-import { plants, flowers, star, spareStars, gardenArt } from '../src/atlas/garden.js';
+import { plants, flowers, star, mint, spareStars, gardenArt } from '../src/atlas/garden.js';
 import { design, siteModel } from '../src/town/sites.js';
 
 test('one explorer earns an expandable, reusable seed collection without losing an old crop', () => {
@@ -68,6 +68,10 @@ test('collected seeds are bounded, the garden is shared by the coast, and invali
   assert.equal(readGrove({ ...copy, seedTypes: 127 }).starSeeds, 0);
   assert.equal(gardenPrize(p, 1).seed, star - 1);
   assert.equal(spareStars(p.groveLand), 1);
+  assert(!transact(p, 'home', 'flower', 22, mint));
+  p.groveLand.peppermint = true;
+  assert(transact(p, 'home', 'flower', 22, mint));
+  assert.equal(readGrove(p.groveLand).plots.home.flowers[22], mint);
   const plot = p.groveLand.plots.home;
   let boxes = 0;
   gardenArt(plot, () => { boxes++; });
