@@ -1,3 +1,4 @@
+import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
 import { playFromStart, failSave } from './phone.mjs';
 
@@ -39,7 +40,7 @@ await playFromStart('splash', async ({ page, tap, profile, shot, errors, size })
   await steps('L');
   await tap('#sp-reset');
   await steps('UUL');
-  await tap('#sp-garden');
+  await rewardStory(page, '#sp-film', profile, true);
   await page.locator('#flower-0').waitFor();
   await shot('gap');
   await page.reload();
@@ -56,8 +57,18 @@ await playFromStart('splash', async ({ page, tap, profile, shot, errors, size })
   await shot('small');
   await fits(page);
   await steps('URULU');
+  await shot('photo-four', 1300);
+  assert(await page.locator('#sp-next').evaluate(b => {
+    const r = b.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  }), 'Next must fit on a 320 × 568 phone');
   await tap('#sp-next');
   await steps('URUUL');
+  await shot('photo-five', 1300);
+  assert(await page.locator('#sp-next').evaluate(b => {
+    const r = b.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  }), 'Next must fit on a 320 × 568 phone');
   await tap('#sp-next');
   await shot('minutes');
   await fits(page);

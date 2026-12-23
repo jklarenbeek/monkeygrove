@@ -6,16 +6,17 @@ import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { ECHO_PADS, NOTE_TILES } from '../stage/data.js';
 
-export function showStagePrize({ prize, onNext, onGarden, onMenu }) {
+export function showStagePrize({ prize, onNext, onFilm, onGarden, onMenu }) {
   open(() => [
     heading(t('stage.correct')),
     ['div', { class: 'card' },
       ['p', { id: 'stage-prize', class: 'business-prompt', role: 'status' }, prize],
       ['div', { class: 'menu-row' },
         button('stage-next', 'green', 'next', t('cue.next') + ' ›'),
+        button('stage-film', 'soft', 'film', '🎬 ' + t('tale.echoTitle') + ' → 🌷'),
         button('stage-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
         button('stage-menu', 'soft', 'menu', '🎵 ' + t('stage.songs'))]],
-  ], { next: onNext, garden: onGarden, menu: onMenu });
+  ], { next: onNext, film: onFilm, garden: onGarden, menu: onMenu });
 }
 
 // The song menu: every song, playable ones tappable, locked ones showing their grade.

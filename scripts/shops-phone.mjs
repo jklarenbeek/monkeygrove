@@ -1,3 +1,4 @@
+import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
 import { playFromFerry, failSave } from './phone.mjs';
 import { shoppingRound, adjustment, pack } from '../src/villages/groceries.js';
@@ -340,15 +341,19 @@ async function collect({ page, profile, tap, wait, act }) {
     await act('shops');
     await act(shop);
     assert.equal(await page.locator('#business-prize').innerText(), receipt);
-    await page.locator('#business-done').scrollIntoViewIfNeeded();
+    await page.locator('#business-film').scrollIntoViewIfNeeded();
     await failSave(page);
-    await tap('#business-done');
+    await tap('#business-film');
+    assert.equal(await page.locator('#cutscene-dialog').isVisible(), false);
     assert.deepEqual((await profile()).business[shop].day, day);
-    await tap('#business-done');
+    await rewardStory(page, '#business-film', profile, true);
+    await page.reload();
+    await tap('#attract-start');
+    await tap('#btn-villages');
+    await act('shops');
     await wait('[data-do=supermarket]');
   } else {
-    await page.locator('#business-garden').scrollIntoViewIfNeeded();
-    await tap('#business-garden');
+    await rewardStory(page, '#business-film', profile);
     await tap('#seed-' + (day.prize.seed + 1));
     await tap('#flower-1');
     await page.reload();

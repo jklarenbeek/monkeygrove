@@ -63,7 +63,7 @@ await playFromStart('baskets', async ({ page, tap, profile, errors, size, shot }
   assert.deepEqual(record.pair,{ first:'big', helped:true, answer:'small' });
   assert.deepEqual(record.each,{ first:'3', helped:true, answer:'3' });
   assert.deepEqual(record.bread,{ first:'four', helped:true, answer:'two' });
-  assert.equal(await page.locator('#kt-sell').count(),0);
+  assert.match(await page.locator('#kt-sell').innerText(),/Check the receipt/);
   assert.match(await page.locator('.at-receipt').innerText(),/Picnic ready!.*6.*2/);
   await shot('earned');
   await size(640,360);

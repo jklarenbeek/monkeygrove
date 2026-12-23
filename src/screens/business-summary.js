@@ -52,6 +52,7 @@ export function showBusinessDaySummary({ report, till, prize, review = [], onRev
         { action: 'answer', with: String(value) }, REVIEW_VIEWS[task.mode].label(value, task),
         { 'data-review-value': value, disabled: !!answers[i] }))]]),
     ['div', { class: 'menu-row' },
+      prize && button('business-film', 'soft', 'film', '🎬 ' + t('tale.knockTitle') + ' → 🌷'),
       prize && button('business-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
       button('business-done', 'green', 'done', t('business.done')),
       button('business-next', 'soft', 'next', `${t('cue.next')} ›`, { hidden: !answers[now] || now === tasks.length - 1 })],
@@ -65,6 +66,7 @@ export function showBusinessDaySummary({ report, till, prize, review = [], onRev
     },
     done: () => onDone(false),
     garden: () => onDone(true),
+    film: () => onDone(true, true),
   });
 }
 

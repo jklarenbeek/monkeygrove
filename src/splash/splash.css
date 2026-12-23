@@ -103,7 +103,8 @@
 .sp-result { display:grid; gap:15px; }
 #sp-garden { text-wrap:balance; background:#d5f8dc; }
 @media (orientation:portrait) and (max-height:700px) {
-  .sp-result .sp-bath { height:30dvh; width:28dvh; }
+  .sp-result .sp-bath { height:21dvh; width:20dvh; }
+  .sp-result { gap:8px; }
 }
 .sp-event { position:relative; }
 .sp-event h3 { margin:0; font-size:2em; color:white; text-shadow:0 3px #cc791d,0 0 6px #0a4960; letter-spacing:.03em; transform:rotate(-4deg); }

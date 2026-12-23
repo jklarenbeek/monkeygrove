@@ -136,3 +136,15 @@
 .at-orders del { opacity:.55; text-decoration:line-through 3px #8c371b; }
 .at-orders .at-card .at-answers button { background:#ffdf77; }
 .at-bike { display:block; width:100%; max-height:18dvh; }
+
+.at-slip {
+  display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:9px;
+  background:repeating-linear-gradient(#bb7241 0 25px,#b2693a 25px 28px);
+  border-radius:14px; color:#173d49; text-align:center; font-size:clamp(17px,5vw,25px);
+}
+.at-slip > div {
+  padding:5px 0; border-radius:6px; background:#fff1b7;
+  box-shadow:0 3px 0 #763d28; line-height:1.55;
+}
+.at-slip > div + div { background:#fffefa; border-bottom:3px dashed #ffcda7; }
+.at-slip small { font-size:.77em; font-weight:800; }

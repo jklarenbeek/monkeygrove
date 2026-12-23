@@ -129,7 +129,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // (15 KiB), the card, and the recorder of the last steps in a file of its own that is only
 // loaded after a parent turned it on. None of it is part of the first download.
 // 2026-12-23: 2360 -> 2380 KiB for the illustrated shopping stories in all languages.
-const PRECACHE_BUDGET_KIB = 2380;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-23: 2380 -> 2400 KiB for the receipt and lazy island tales. Paired
+// cold/offline starts and shopping interactions checked against v1.23.21.
+const PRECACHE_BUDGET_KIB = 2400;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

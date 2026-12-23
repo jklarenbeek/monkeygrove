@@ -97,6 +97,16 @@ export const herbs = investigation('herbs', [
   ['wild', 'leave', 'taste', 'leave'],
 ]);
 
+// A duplicate charge changes the refund, not the amount of cash handed over.
+export const bill = investigation('bill', [
+  ['double', 'bread', 'apple', 'apple'],
+  ['total', '5', '7', '5'],
+  ['refund', '3', '2', '2'],
+  ['match', 'yes', 'no', 'yes'],
+  ['drink', '1', '4', '4'],
+  ['change', '7', '3', '7'],
+]);
+
 export const chapters = [
   [kites, 'kite.', '🪁 ', 'kites'],
   [stall, 'stall.', '🪙 ', 'kite-stall'],
@@ -104,6 +114,7 @@ export const chapters = [
   [roof, 'roof.', '🎪 ', 'kite-roof'],
   [juice, 'juice.', '🍎 ', 'juice'],
   [baskets, 'baskets.', '🧺 ', 'baskets'],
+  [bill, 'bill.', '🧾 ', 'bill'],
   [press, 'press.', '🖨️ ', 'kite-press'],
   [loft, 'loft.', '🏠 ', 'kite-loft'],
   [herbs, 'herb.', '🌿 ', 'herbs'],
@@ -111,7 +122,7 @@ export const chapters = [
 
 export function unlocked(p, index) {
   const lesson = chapters[index]?.[0];
-  if (lesson === juice || lesson === baskets || lesson === herbs) return true;
+  if (lesson === juice || lesson === baskets || lesson === bill || lesson === herbs) return true;
   if (lesson === press) return canBuyHome(p);
   if (lesson === loft) {
     const r = p.flags?.mortgage;

@@ -276,7 +276,10 @@ html, body {
   display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-#cutscene-ui { background: linear-gradient(#0f34453b,transparent 23%,transparent 55%,#07274180); }
+#cutscene-ui {
+  background: radial-gradient(ellipse at 50% 45%, transparent 36%, #20153652 100%),
+              linear-gradient(155deg,#ffe49930,transparent 40%), linear-gradient(transparent 62%,#07274180);
+}
 #cutscene-ui.hidden { display: none; }
 #cutscene-skip {
   position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));

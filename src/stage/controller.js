@@ -10,7 +10,7 @@ import * as hud from '../hud.js';
 import * as screens from '../screens/stage.js';
 import { audio } from '../audio.js';
 import { persist, persistNow, activeProfile, addEggPoints } from '../state.js';
-import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
+import { saveGardenPrize, prizeText, gardenStory } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { reinforceSkill } from '../mathengine.js';
@@ -142,6 +142,7 @@ export class StageController {
     this.game.afterResult(() => screens.showStagePrize({
       prize: prizeText(prize),
       onNext: () => this.playSong(this.songId),
+      onFilm: () => gardenStory(this.game, 'echo'),
       onGarden: () => { this.game.gardenAfterHub = p; this.leave(); },
       onMenu: () => this.showSongs(),
     }));

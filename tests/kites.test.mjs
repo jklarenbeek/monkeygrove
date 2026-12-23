@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
-import { chapters, kites, stall, stamp, roof, juice, baskets, press, loft, unlocked } from '../src/atlas/kite-cases.js';
+import { chapters, kites, stall, stamp, roof, juice, baskets, bill, press, loft, unlocked } from '../src/atlas/kite-cases.js';
 import { contract } from '../src/atlas/credit.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
@@ -56,6 +56,18 @@ test('a bulk discount can exceed a budget or waste food despite saving per item'
   ].map(String));
 });
 
+test('the same bill can be right or wrong depending on the bag, and the change includes the refund', () => {
+  const apple = 2, roll = 3, charged = apple + roll + apple;
+  const juice = 4, banana = 1, paid = 12;
+  const firstChange = paid - (juice + banana + juice);
+  assert.equal(charged, 7);
+  assert.equal(firstChange + juice, paid - juice - banana);
+  assert.deepEqual(bill.cases.map(row => row[3]), [
+    'apple', String(apple + roll), String(charged - apple - roll),
+    charged === 2 * apple + roll ? 'yes' : 'no', String(juice), String(firstChange + juice),
+  ]);
+});
+
 test('the printer discount and interest use different bases and the deposit counts once', () => {
   const list = 40, discount = list * .25, price = list - discount, down = 10;
   const loan = contract(price, down, (price - down) * .1, 2);
@@ -97,7 +109,7 @@ test('each case remembers its first response, with atomic recovery and no cross-
       p.flags.mortgage = { borrow:false, slow:true, helped:true };
     }
     assert(unlocked(p,n));
-    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice || lesson === loft);
+    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice || lesson === baskets || lesson === loft);
     const { id, cases, start, answer } = lesson;
     assert.equal(start(p).index, 0);
     for (const [i,[key,a,b,right]] of cases.entries()) {

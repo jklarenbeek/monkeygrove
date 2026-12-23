@@ -102,6 +102,7 @@ function win(v) {
     <h2>${finished ? t('De feestboot legt aan!', 'The festival boat arrives!') : t('Licht aan!', 'Light up!')} +5 🍌</h2>
     <p class="ex-prize" role="status">${esc(v.prize || '')}</p>
     <p>${esc(q.result)}</p>
+    ${btn('film', '🎬 ' + label('tale.fogTitle') + ' → 🌷')}
     ${btn('garden', '🌷 ' + label('garden.visit'))}
     ${btn('next', t('Op naar ', 'Go to ') + t(...jobs[next]) + ' ›', 'ex-go')}
     ${btn('again', v.helped ? t('Zelf proberen', 'Try on my own') : !q.stretch ? t('Extra uitdaging', 'Extra challenge') : t('Nieuwe opdracht', 'New case'))}

@@ -1,3 +1,5 @@
+import { islandTales } from './island-tales.js';
+
 // Story cutscene scripts — pure data, no three.js/DOM imports (unit-testable).
 //
 // Each scene is a declarative timeline the CutsceneDirector plays on the real
@@ -90,6 +92,7 @@ const bed = [
 ];
 
 export const CUTSCENES = {
+  ...islandTales(COMPASS_ROWS, SHORE_ROWS),
   // Chapter 0 — "The One": the theft. Mimi and the child's own explorer stand
   // in the blooming grove; the Crab King scuttles in, pinches the numbers
   // (they visibly fly off), flees to the shore, and the island drains to gray.

@@ -3,10 +3,11 @@ import { t } from '../i18n.js';
 import { activeProfile, persistNow } from '../state.js';
 import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
-import { prizeText, saveGardenPrize } from './seedprize.js';
+import { prizeText, saveGardenPrize, gardenStory } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, baskets, herbs, juice, loft, press, unlocked } from './kite-cases.js';
+import { chapters, baskets, bill, herbs, juice, loft, press, unlocked } from './kite-cases.js';
 import { offer, picnic } from './baskets.js';
+import { shoppingSlip } from './bill.js';
 import { mint } from './garden.js';
 import { jar, counter } from './herbs.js';
 
@@ -70,18 +71,19 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
   const line = key => /^\d+$/.test(key) ? key : t(prefix + key);
   function draw() {
     const [key, a, b] = lesson.cases[game.index] || [];
-    const shopping = lesson === baskets, herb = lesson === herbs;
+    const shopping = lesson === baskets, herb = lesson === herbs, slip = lesson === bill;
     const illustration = pick => shopping ? offer(pick) : herb ? jar(pick) : '';
     const option = pick => button('kt-' + key + '-' + pick,
       shopping || herb ? illustration(pick) + '<span style="display:block">' + line(pick) + '</span>' : line(pick), 'at-gold');
     const end = `<p class="at-receipt" role="status">${line('end')}
       ${game.prize ? '<br>' + prizeText(game.prize) : ''}</p>
+      ${slip ? button('kt-film', '🎬 ' + t('tale.coinsTitle') + ' → 🌷', 'at-mint') : ''}
       ${herb ? button('kt-sprig', '🎬 🌿 ' + line('sprig'), 'at-gold') : ''}
       ${next && unlocked(p, chapter + 1) ? button('kt-sell', next[2] + t(next[1] + 'title') + ' ›', 'at-mint') : ''}
       ${button('kt-exit', t('garden.visit'))}${button('kt-again', t('picnic.reset'))}`;
     const body = `<div class="at-card">
-      ${herb ? counter(key) : shopping ? picnic(key, game.hint) : sky(key, colour, chapter)}
-      ${shopping || herb || ['tax','pool','build'].includes(key) ? '' : button('kt-colour', '🎨 ' + t('kite.colour'))}
+      ${slip ? shoppingSlip(key, game.hint) : herb ? counter(key) : shopping ? picnic(key, game.hint) : sky(key, colour, chapter)}
+      ${shopping || herb || slip || ['tax','pool','build'].includes(key) ? '' : button('kt-colour', '🎨 ' + t('kite.colour'))}
       ${key ? `<div class="at-purse">${herb ? '🌿' : chapter ? t('quay.coins') : '🪁'} · ${game.index + 1}/${lesson.cases.length}</div>
         <div id="kt-story" role="status"><h3>${line(key)}</h3>
         ${game.hint ? '<p>💡 ' + line(key + 'Hint') + '</p>' : ''}</div>
@@ -92,6 +94,7 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
     const root = sheet(line('title'), body, id => {
       stopReading(game);
       if (!current()) return closeScreen();
+      if (id === 'kt-film' && slip && !key) return gardenStory(g, 'refund');
       if (id === 'kt-sprig' && herb && !key) {
         closeScreen();
         return g.playCutscene('sprig', () => { g.gardenAfterHub = { profile: p, seed: mint }; g.startHub(); });

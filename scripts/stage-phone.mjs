@@ -1,3 +1,4 @@
+import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
 import { playFromStart, failSave } from './phone.mjs';
 import { encode } from '../src/voyage/transfer.js';
@@ -52,7 +53,7 @@ await playFromStart('stage', async phone => {
   assert(paid.bananas > before.bananas);
   assert.equal(paid.groveLand.starSeeds, 1);
   assert.equal(paid.groveLand.water, before.groveLand.water + 1);
-  await tap('#stage-garden');
+  await rewardStory(page, '#stage-film', player);
   await tap('#seed-9');
   await tap('#flower-0');
   assert(await page.locator('#seed-9').isDisabled());

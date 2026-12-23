@@ -1,3 +1,4 @@
+import { closeScreen } from '../screens/core.js';
 import { t } from '../i18n.js';
 import { flowers, star } from './garden.js';
 import { gardenPrize } from './grove.js';
@@ -19,4 +20,15 @@ export function saveGardenPrize(profile, bananas, completed = true) {
   if (persistNow()) return prize;
   Object.assign(profile, before);
   return null;
+}
+
+// A story is an optional path to the same garden. The caller has already
+// committed the reward. Close its controls before loading the lazy scene.
+export function gardenStory(game, id) {
+  const profile = game.profile;
+  closeScreen();
+  return game.playCutscene(id, () => {
+    if (game.profile === profile) game.gardenAfterHub = profile;
+    game.startHub();
+  });
 }

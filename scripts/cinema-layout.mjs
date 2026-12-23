@@ -8,7 +8,8 @@ await playFromStart('cinema-layout', async ({ page, tap, size, shot, errors }) =
   await tap('#age-9');
   await page.locator('#btn-atlas').waitFor();
   const dialog = page.locator('#cutscene-dialog');
-  const pages = { intro: 4, reveal: 2, sighting: 2, homecoming: 2, sprig: 1, finale: 4 };
+  const pages = { bakery: 2, pizzeria: 2, echo: 2, beacon: 2, splash: 2, refund: 2,
+    intro: 4, reveal: 2, sighting: 2, homecoming: 2, sprig: 1, finale: 4 };
   for (const [id, n] of Object.entries(pages)) {
     if (id === 'intro') {
       await tap('#btn-settings');
@@ -21,6 +22,10 @@ await playFromStart('cinema-layout', async ({ page, tap, size, shot, errors }) =
       }, id);
     }
     for (let i = 1; i <= n; i++) {
+      if (i === 2 && ['bakery','pizzeria','echo','splash','beacon','refund'].includes(id)) {
+        await page.waitForFunction(() => window.__game.place.group.getObjectByName('story-heart'));
+        await shot(id + '-reaction', 710);
+      }
       await dialog.waitFor();
       await shot(id + i, 1100);
       if (i === 1 || id === 'intro' && i === 3) {
@@ -44,5 +49,5 @@ await playFromStart('cinema-layout', async ({ page, tap, size, shot, errors }) =
     await page.locator('#scene-transition').waitFor({ state: 'hidden' });
   }
   assert.deepEqual(errors, []);
-  console.log('Six scenes returned to play with rotation, large text and keyboard input.');
+  console.log('Twelve scenes returned to play with rotation, large text and keyboard input.');
 });

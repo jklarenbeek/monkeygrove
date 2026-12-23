@@ -11,7 +11,7 @@ import { showBusinessDaySummary } from '../screens/business-summary.js';
 import { audio } from '../audio.js';
 import { activeProfile, persist, persistNow } from '../state.js';
 import { gardenPrize } from '../atlas/grove.js';
-import { prizeText } from '../atlas/seedprize.js';
+import { prizeText, gardenStory } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { BUSINESS_CUSTOMERS, shopById } from './data.js';
@@ -540,7 +540,7 @@ export class BusinessController {
         persist();
         return result.correct;
       },
-      onDone: garden => {
+      onDone: (garden, film) => {
         if (activeProfile() !== p || this.game.scene !== this || business.day !== day) return;
         const previous = business.currentDay;
         business.currentDay = (previous || 1) + 1;
@@ -550,6 +550,7 @@ export class BusinessController {
           hud.toast(t('business.save_failed'));
           return;
         }
+        if (film) return gardenStory(this.game, this.shopId);
         if (!garden) return this.returnFromShop();
         this.game.gardenAfterHub = p;
         this.game.startHub();

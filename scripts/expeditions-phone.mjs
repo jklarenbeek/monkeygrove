@@ -1,3 +1,4 @@
+import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
 import { playFromFerry, failSave } from './phone.mjs';
 import { mission } from '../src/expeditions/cases.js';
@@ -124,7 +125,7 @@ await playFromFerry('expeditions', async ({ page, tap, profile, shot, size, erro
   assert.equal(after.bananas, onIsland.bananas + 55);
   assert.equal(after.groveLand.water, onIsland.groveLand.water + 11);
   assert(after.groveLand.starSeeds >= 4);
-  await act('garden');
+  await rewardStory(page, '[data-ex=film]', profile);
   await page.locator('#seed-9').waitFor();
   assert.deepEqual(after.business, original.business);
   assert.equal(after.curriculum.groep, 8);

@@ -11,7 +11,7 @@ import { nl } from '../src/i18n/nl.js';
 // purpose: _decorate may drop a blocking palm/rock on them depending on seed.
 const SAFE_CHARS = new Set(['.', ',']);
 const BEAT_KEYS = ['say', 'walk', 'pause', 'camera', 'turn', 'fx', 'emote', 'sfx'];
-const FX_KINDS = new Set(['gray', 'bloom', 'confetti', 'sparkle', 'shake', 'numbers']);
+const FX_KINDS = new Set(['reaction', 'toss', 'gray', 'bloom', 'confetti', 'sparkle', 'shake', 'numbers']);
 const WHO_VALUES = new Set(['mimi', 'crabking', null, undefined]);
 
 const scenes = Object.entries(CUTSCENES);
@@ -103,6 +103,8 @@ test('every beat uses exactly one known verb and known fx/who values', () => {
       const verbs = BEAT_KEYS.filter((k) => beat[k] !== undefined);
       assert.equal(verbs.length, 1, `scene '${key}': beat ${JSON.stringify(beat)} has exactly one verb`);
       if (beat.fx !== undefined) assert.ok(FX_KINDS.has(beat.fx), `scene '${key}': fx '${beat.fx}' known`);
+      if (beat.fx === 'reaction') assertPos(scene, '@' + beat.actor, 'reaction');
+      if (beat.fx === 'toss') assertPos(scene, beat.to, 'landing', { walkable: true });
       if (beat.say !== undefined) assert.ok(WHO_VALUES.has(beat.who), `scene '${key}': who '${beat.who}' known`);
       if (beat.pause !== undefined) assert.ok(beat.pause > 0 && beat.pause <= 2500, `scene '${key}': pause is a moment, not a timer`);
     }

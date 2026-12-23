@@ -6,7 +6,7 @@ import { say as s, button } from '../atlas/paper.js';
 import { activeProfile, persistNow, settings } from '../state.js';
 import { reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
-import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
+import { saveGardenPrize, prizeText, gardenStory } from '../atlas/seedprize.js';
 import { islandDay } from '../seasons.js';
 import { album, finish, invited, recordHelp } from './album.js';
 import { arrows, hit, move, puzzle, route } from './pool.js';
@@ -167,6 +167,7 @@ function result(game, book, moves, receipt) {
       <div class="sp-actions">${button('sp-retry', s('Nog eens', 'Replay'))}
         ${button('sp-next', daily ? s('Foto’s', 'Photos') : i === 6 ? s('Finale!', 'Final!') :
           finale ? photoTitle() : s('Volgende', 'Next') + ' ›', 'sp-gold')}</div>
+      ${receipt ? button('sp-film', '🎬 ' + t('tale.photoTitle') + ' → 🌷') : ''}
     </div>
   </div>`;
 }
@@ -282,6 +283,7 @@ export function play(g, back) {
     const book = album(p.splash);
     if (id === 'sp-exit') return back();
     if (mode === 'dunk') return;
+    if (id === 'sp-film' && mode === 'won' && receipt) return gardenStory(g, 'splash');
     if (id === 'sp-garden' && mode === 'won') return g.atlas.openGarden(g);
     if (id === 'sp-book' || id === 'sp-next' && game.index === 8) {
       if (mode === 'album') {

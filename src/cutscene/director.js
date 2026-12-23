@@ -6,10 +6,11 @@
 // a timeout so a blocked path can never trap them; Skip/Escape ends the whole
 // scene instantly; under reduced motion actors teleport and the camera snaps.
 // A director never persists anything — story latching stays in main.js.
+import { reaction } from './reaction.js';
 import { framePage } from './framing.js';
 import { Player } from '../player.js';
-import { makeCharacter, floatLabel } from '../entities.js';
-import { CHARS } from '../models.js';
+import { makeCharacter, makeProp, floatLabel } from '../entities.js';
+import { CHARS, PROPS } from '../models.js';
 import { getCreature } from '../mesh/creatures.js';
 import { tween, ease, delay } from '../anim.js';
 import { reducedMotion } from '../a11y.js';
@@ -241,10 +242,30 @@ export class CutsceneDirector {
     return Promise.resolve();
   }
 
+  // The diorama owns the delivered item. Skip cancels the flight with the scene.
+  _toss({ prop, at, to, height }) {
+    const item = makeProp(PROPS[prop], height, 'prop:' + prop);
+    const from = this._worldPos(at, .65), end = this._worldPos(to);
+    this.place.group.add(item);
+    item.position.copy(end);
+    if (reducedMotion()) return Promise.resolve();
+    item.position.copy(from);
+    return new Promise(resolve => this._tweens.push(tween({
+      ms: 680, onDone: resolve,
+      onUpdate: (_, k) => {
+        item.position.lerpVectors(from, end, k);
+        item.position.y += 3.2 * k * (1 - k);
+        item.rotation.z = .3 * Math.sin(2 * Math.PI * k);
+      },
+    })));
+  }
+
   _beatFx(beat) {
     const { world, particles } = this.game;
     const wp = beat.at ? this._worldPos(beat.at, 0.5) : null;
     switch (beat.fx) {
+      case 'reaction': return reaction(this, beat.actor);
+      case 'toss': return this._toss(beat);
       case 'gray':
         if (reducedMotion()) this.place.setBloom?.(beat.level ?? 0);
         else this.place.bloomTo?.(beat.level ?? 0, beat.ms ?? 1400);
