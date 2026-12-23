@@ -8,13 +8,13 @@ import { showHud } from '../hud.js';
 import { earlyYears } from '../grove/content.js';
 import { narrator } from '../grove/words.js';
 import { placeOf } from '../atlas/dial.js';
-import { activities, allFound, complete, countAt, gifts, readPost, stopIndex, tend, villages, yard } from './atlas.js';
+import { activities, allFound, countAt, gifts, readPost, stopIndex, tend, villages, yard } from './atlas.js';
 import { celebrationGame, celebrateWith, nextNote } from './cove.js';
 import { steer, glide } from './airmail.js';
 import { move, solved } from './boards.js';
 import { finishRound, setLevel } from '../math/trail.js';
 import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
-import { villageRound } from './rounds.js';
+import { saveVillageWin, villageRound } from './rounds.js';
 import { LetterGuide } from './guide.js';
 import { mission, signals, ready, journey, adjust } from './moon.js';
 import { islandTime, routine } from '../seasons.js';
@@ -100,7 +100,7 @@ export class VillageScene {
       ? Array.from(this.root.querySelectorAll('footer .v-actions button'), (b) => b.textContent).join('. ') : '';
     const text = this.spoken ?? (active && this.sentence >= 0 ? active.textContent : [active?.textContent || cue.textContent,
       this.root.querySelector('.v-note .v-words, .v-note:not(button)')?.textContent,
-      options].filter(Boolean).join('. '));
+      prizeText(this.prize), options].filter(Boolean).join('. '));
     const utterance = this.speaking = new SpeechSynthesisUtterance(text);
     utterance.lang = this.voice.lang;
     utterance.voice = this.voice;
@@ -128,6 +128,7 @@ export class VillageScene {
     this.help = this.missed = false;
     this.sentence = -1;
     this.mode = mode;
+    if (mode !== 'won') this.pendingPost = null;
     if (!['won', 'delivered', 'discovery', 'gift', 'receipt'].includes(mode)) this.prize = null;
     const bay = ['moon', 'signal', 'discovery'].includes(mode);
     const region = bay ? 'moon' : shopModes.includes(mode) ? 'market' :
@@ -146,7 +147,9 @@ export class VillageScene {
     if (mode !== 'quiz') this.quiz = null;
     this.guide = this.quiz?.steps ? new LetterGuide(this.post.mimi) : null;
     if (mode !== 'flight' && mode !== 'delivered') this.flight = null;
-    if (mode === 'delivered' || (mode === 'won' && this.board)) this.landscape.celebrate();
+    if (mode === 'won' && this.board) {
+      if (this.prize) this.landscape.celebrate();
+    } else if (mode === 'delivered') this.landscape.celebrate();
     else {
       this.landscape?.dispose();
       this.landscape = new Landscape(this);
@@ -158,7 +161,7 @@ export class VillageScene {
   refresh() {
     const root = this.root;
     const focused = document.activeElement?.dataset?.do;
-    const { top, world, note, actions, spoken } = panels[this.mode](this);
+    const { top, world, note, reward, actions, spoken } = panels[this.mode](this);
     this.spoken = spoken;
     root.dataset.mode = this.mode;
     root.dataset.toy = this.board?.type || this.signal?.id || this.visit?.id || '';
@@ -169,12 +172,12 @@ export class VillageScene {
     root.classList.toggle('has-model', !!this.view.querySelector('.v-bars'));
     const msg = this.temporary && !['play', 'quiz', 'flight', 'signal', 'task', 'basket', 'till'].includes(this.mode)
       ? this.mode === 'counter' ? t('garden.reward_error') : this.say('here') : note;
-    const receipt = this.prize ? `<span class="v-prize">${esc(prizeText(this.prize, true, true))}</span>` : '';
+    const receipt = this.prize && !reward ? `<span class="v-prize">${esc(prizeText(this.prize, true, true))}</span>` : '';
     const tip = this.guide?.active
       ? `<button type="button" class="v-note v-guide" data-do="another" aria-label="${esc(msg)}. ${esc(this.say('anotherTip'))}">
         <span aria-hidden="true">🐵</span><span class="v-words">${esc(msg)}</span><span aria-hidden="true">↻</span></button>`
       : msg || receipt ? `<div class="v-note">${[msg && esc(msg), receipt].filter(Boolean).join(' · ')}</div>` : '';
-    root.querySelector('footer').innerHTML = tip +
+    root.querySelector('footer').innerHTML = tip + (reward || '') +
       (actions ? `<div class="v-actions">${actions}</div>` : '');
     if (focused && /^[a-z0-9]+$/.test(focused)) {
       const next = root.querySelector(`[data-do="${focused}"]:enabled`);
@@ -257,13 +260,29 @@ export class VillageScene {
         audio.sfx(this.missed ? 'click' : 'sparkle');
         return this.refresh();
       }
-      if (this.guide) this.post.mimi = this.guide.summary();
       const last = q.stages.at(-1);
       this.twin = q.id === 'flowers';
       this.result = q.steps ? reflection(q, this.say) : this.say('result', { n: last.answer });
     } else return;
-    this.first = complete(this.post, this.town.id, this.activity);
-    this.finish();
+    this.pendingPost = readPost(this.post);
+    if (this.guide) this.pendingPost.mimi = this.guide.summary();
+    this.saveWin();
+  }
+
+  saveWin() {
+    const p = this.profile;
+    if (!this.pendingPost || p !== activeProfile() || p !== this.game.profile || this.attempt.finished) return;
+    const win = saveVillageWin(p, this.pendingPost, this.town.id, this.activity, this.attempt, persistNow);
+    this.temporary = false;
+    if (!win) {
+      this.show('won');
+      this.root.querySelector('[data-do=retrywin]').focus({ preventScroll: true });
+      return;
+    }
+    this.pendingPost = null;
+    this.post = readPost(p.post);
+    Object.assign(this, win);
+    this.game.refreshHudCounts();
     audio.sfx('correct');
     this.show('won');
   }
@@ -363,6 +382,12 @@ export class VillageScene {
   }
 
   act(action) {
+    if (action === 'retrywin' && this.mode === 'won') return this.saveWin();
+    if (action === 'plant' && this.mode === 'won' && this.prize?.seed != null) {
+      if (this.profile !== activeProfile() || this.game.profile !== this.profile) return;
+      this.game.gardenAfterHub = { profile: this.profile, seed: this.prize.seed + 1 };
+      return this.act('home');
+    }
     if (action === 'expeditions') return this.game.switchTo('expeditions');
     if (action === 'shops' || (shopModes.includes(this.mode) && !['read', 'explore', 'home', 'level'].includes(action))) {
       return shopAction(this, action);

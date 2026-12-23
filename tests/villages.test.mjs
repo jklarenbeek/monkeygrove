@@ -1,7 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
-import { archipelago } from '../src/atlas/grove.js';
+import { saveVillageWin, villageRound } from '../src/villages/rounds.js';
+import { archipelago, readGrove } from '../src/atlas/grove.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
 import { route, steer, glide } from '../src/villages/airmail.js';
 import { games, solved, move, suggest, opposite, weight } from '../src/villages/boards.js';
@@ -266,4 +267,39 @@ test('the cove responds to play without changing stamps or storing a tune', () =
   assert(!celebrateWith(kite, -1));
   assert(celebrateWith(kite, 2));
   assert.equal(kite.direction, 2);
+});
+
+test('a village stamp, skill and prize save once together, even after repeated failure', () => {
+  for (const { id } of villages) for (const kind of activities) {
+    const post = readPost(null);
+    const p = { bananas: 13, groveLand: readGrove({ seedTypes: 255, starSeeds: 2 }) };
+    const { attempt } = villageRound(p, post, id, kind);
+    const original = structuredClone(p);
+    const save = persist => saveVillageWin(p, post, id, kind, attempt, persist);
+    assert.equal(saveVillageWin(p, post, 'elsewhere', kind, attempt, () => assert.fail()), null);
+    for (let n = 0; n < 2; n++) {
+      assert.equal(save(() => {
+        assert.equal(countAt(p.post, id), 1);
+        assert.equal(p.trail[attempt.id].done, 1);
+        assert.equal(p.groveLand.starSeeds, 3);
+        assert.equal(p.bananas, 15);
+        return false;
+      }), null);
+      assert.deepEqual(p, original);
+      assert.equal(countAt(post, id), 0);
+      assert(!attempt.finished);
+    }
+    const win = save(() => true);
+    assert(win.first);
+    assert.deepEqual(win.prize, { bananas: 2, seed: 8, water: 1 });
+    assert.equal(save(() => assert.fail()), null);
+    assert.equal(p.bananas, 15);
+    assert.equal(p.groveLand.water, original.groveLand.water + 1);
+    const replay = villageRound(p, p.post, id, kind);
+    assert(!saveVillageWin(p, p.post, id, kind, replay.attempt, () => true).first);
+    assert.equal(p.trail[attempt.id].done, 2);
+    assert.equal(countAt(p.post, id), 1);
+    assert.equal(p.bananas, 17);
+    assert.equal(p.groveLand.starSeeds, 4);
+  }
 });

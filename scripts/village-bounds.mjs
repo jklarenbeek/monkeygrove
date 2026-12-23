@@ -67,6 +67,10 @@ export function checkTownGame(v, town, check) {
   check(town.id + ' help');
   v.result = v.say('matched');
   v.first = true;
+  v.pendingPost = v.post;
+  v.show('won');
+  check(town.id + ' reward retry');
+  v.pendingPost = null;
   showPrize(v, 'won');
   check(town.id + ' won');
 }

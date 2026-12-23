@@ -1,5 +1,6 @@
-import { dealRound } from '../math/trail.js';
-import { stopIndex } from './atlas.js';
+import { gardenPrize } from '../atlas/grove.js';
+import { dealRound, finishRound } from '../math/trail.js';
+import { activities, complete, readPost, stopIndex } from './atlas.js';
 import { games } from './boards.js';
 import { route } from './airmail.js';
 import { quiz } from './quiz.js';
@@ -26,4 +27,26 @@ export function villageRound(profile, post, town, kind, pair = null) {
     return next;
   }
   return dealRound(profile, id, count, post.level, generate, puzzleKey);
+}
+
+// Keep the solved attempt available until its stamp, skill and garden all save.
+export function saveVillageWin(profile, post, town, kind, attempt, persist) {
+  if (!activities.includes(kind) || attempt?.id !== town + kind || attempt.finished) return null;
+  const draft = { post: readPost(post), trail: { ...profile.trail },
+    bananas: profile.bananas, groveLand: profile.groveLand };
+  const change = finishRound(draft, { ...attempt });
+  if (change === undefined) return null;
+  const first = complete(draft.post, town, kind);
+  const prize = gardenPrize(draft, 2);
+  const before = { ...profile };
+  Object.assign(profile, draft);
+  if (!persist()) {
+    for (const key of Object.keys(draft)) {
+      if (Object.hasOwn(before, key)) profile[key] = before[key];
+      else delete profile[key];
+    }
+    return null;
+  }
+  attempt.finished = true;
+  return { change, first, prize };
 }

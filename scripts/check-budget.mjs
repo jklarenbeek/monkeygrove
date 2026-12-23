@@ -137,7 +137,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // and interaction checks against v1.23.27 in ARCHITECTURE.md.
 // Build Bay saved wishes and partner prizes. Five local Chrome pairs
 // against v1.23.28 are recorded in ARCHITECTURE.md.
-const PRECACHE_BUDGET_KIB = 2412;      // binary KiB (÷1024), matches workbox's report
+// Village prize retries and direct planting. Five paired local checks
+// against v1.23.29 are recorded in ARCHITECTURE.md.
+const PRECACHE_BUDGET_KIB = 2414;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

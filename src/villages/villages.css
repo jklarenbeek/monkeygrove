@@ -36,6 +36,16 @@
 .village-screen footer { grid-area:footer; width:min(100%,505px); }
 .v-note { margin:0 auto 10px; width:fit-content; font-weight:850; line-height:1.23; }
 .v-prize { color:#ffe28b; font-weight:900; }
+.village-screen .v-plant {
+  width:100%; min-height:48px; margin-bottom:10px; border-radius:20px;
+  color:var(--deep); background:#a1f2cf; font-size:calc(16px * var(--text-scale));
+}
+.v-plant span { display:block; text-decoration:underline; }
+.village-screen[data-mode=won] .v-world { container-type:size; }
+.village-screen[data-mode=won] .v-sky { --cell:min(84px,14.8vw,33cqh); }
+.village-screen[data-mode=won][data-toy=river] .v-tag {
+  top:min(calc(100% - 19px),calc(50% + var(--u) * 2.37));
+}
 .high-contrast .village-screen .v-prize { color:black; }
 .v-actions button, .v-row button { flex:1; border-radius:22px; min-height:56px; padding:5px; }
 .v-actions .v-choice {
@@ -138,8 +148,6 @@
   .v-actions .v-choice { font-size:calc(14px * var(--text-scale)); padding:4px 2px; min-height:49px; }
   .v-actions .v-choice span { font-size:21px; margin-bottom:0; }
   .village-screen[data-mode=play] .v-actions button { min-height:48px; }
-  .village-screen[data-mode=won] .v-world { container-type:size; }
-  .village-screen[data-mode=won] .v-sky { --cell:min(48px,33cqh); }
   .village-screen[data-toy=scales] .v-actions button span { display:inline; font-size:21px; }
   .village-screen[data-mode=quiz] .v-cue { max-width:calc(100% - 135px); padding:5px 9px; line-height:1.22; }
   .village-screen[data-mode=quiz] .v-cue > span { display:none; }

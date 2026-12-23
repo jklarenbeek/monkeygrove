@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2412 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2414 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -880,6 +880,12 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   Taps to the second frame took 111 and 103 ms to open Build Bay, 38 and
   41 ms to place the first road, 29 and 30 ms to plant the final garden
   and 29 and 27 ms to save the completed street. Startup limits are unchanged.
+  Village reward retries and the planting button add 2 KiB of offline allowance.
+  In five alternating local Chrome pairs against v1.23.29, median cold title
+  times were 435 and 486 ms and offline title times were 641 and 560 ms.
+  Taps to the second frame took 30 and 29 ms to enter Reedmill, 36 and 39 ms
+  to open the game, 30 and 29 ms on the first jump and 31 ms in both builds
+  on the winning jump. The village scene still loads on demand.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

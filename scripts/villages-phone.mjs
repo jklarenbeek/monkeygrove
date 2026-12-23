@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromFerry } from './phone.mjs';
+import { failSave, playFromFerry } from './phone.mjs';
 import { route } from '../src/villages/airmail.js';
 import { games, suggest, solved, move } from '../src/villages/boards.js';
 import { quiz } from '../src/villages/quiz.js';
@@ -95,14 +95,17 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
     while (!solved(board)) {
       const index = suggest(board);
       assert(move(board, index));
+      if (!i && solved(board)) await failSave(page);
       await act('pick' + index);
     }
+    if (!i) await retry({ page, profile, shot }, 'game', before);
     await scene('won');
-    assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
+    assert.match(await page.locator('[data-do=plant]').innerText(), /🍌 \+2.*💧 \+1/);
     await shot(id + '-won');
     for (const kind of ['letter', 'riddle']) {
       await act('next');
       await scene('quiz');
+      const prior = await profile();
       const q = quiz(kind, id, 1, 0);
       await shot(id + '-' + kind);
       if (kind === 'letter') {
@@ -141,8 +144,10 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
           assert.match(await page.locator('.v-guide').textContent(), /te hoog/i);
           await shot('mimi-count');
         }
+        if (!i && stage === q.stages.at(-1)) await failSave(page);
         await act('pick' + stage.options.indexOf(stage.answer));
       }
+      if (!i) await retry({ page, profile, shot }, kind, prior);
       await scene('won');
       assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
       if (kind === 'letter') {
@@ -153,12 +158,42 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
       }
     }
     await shot(id + '-stamp');
-    await act('next');
+    if (!i) {
+      await act('plant');
+      await page.locator('#seed-6[aria-pressed=true]').waitFor();
+      await tap('#flower-0');
+      assert.equal((await profile()).groveLand.plots.home.flowers[0], 6);
+      await shot('mill-planted');
+      await tap('#garden-view');
+      await tap('#btn-villages');
+    } else await act('next');
     await scene(i < 2 ? 'map' : 'ending');
   }
   await coveAndReload({ page, profile, size, tap, shot, act, scene, before });
   assert.deepEqual(errors, []);
   console.log('Three villages, tutor, nine stamps, garden, alternate endings and reload passed', { production, portable });
+}
+
+async function retry({ page, profile, shot }, kind, prior) {
+  const button = page.locator('[data-do=retrywin]');
+  for (let n = 0; n < 2; n++) {
+    await button.waitFor();
+    assert(await button.evaluate(el => el === document.activeElement));
+    assert.equal(await page.locator('.v-prize,[data-do=next],[data-do=again]').count(), 0);
+    const unsaved = await profile();
+    for (const key of ['post', 'bananas', 'trail', 'groveLand']) assert.deepEqual(unsaved[key], prior[key]);
+    if (!n) {
+      await shot('mill-retry-' + kind);
+      await failSave(page);
+    }
+    await page.keyboard.press('Enter');
+  }
+  await page.locator('[data-do=plant]').waitFor();
+  const saved = await profile();
+  assert.equal(saved.bananas, prior.bananas + 2);
+  assert.equal(saved.groveLand.water, prior.groveLand.water + 1);
+  assert.equal(saved.groveLand.seedTypes, prior.groveLand.seedTypes * 2 + 1);
+  assert.equal(saved.trail['mill' + kind].done, 1);
 }
 
 async function coveAndReload({ page, profile, size, tap, shot, act, scene, before }) {
@@ -180,6 +215,8 @@ async function coveAndReload({ page, profile, size, tap, shot, act, scene, befor
   assert.equal(after.bananas, before.bananas + 18);
   assert.equal(after.groveLand.water, before.groveLand.water + 9);
   assert.equal(after.groveLand.seedTypes, 255);
+  assert.equal(after.groveLand.starSeeds, 4);
+  assert.equal(after.groveLand.plots.home.flowers[0], 6);
   assert.deepEqual(after.post.plays, Array(9).fill(1));
   assert.equal(after.post.gift, 'kite');
   assert.equal(after.post.yards[0].water, 4);
