@@ -1,5 +1,5 @@
 import { investigation } from './investigation.js';
-import { canBuyHome } from './credit.js';
+import { canBuyHome, cottage, homePlan } from './credit.js';
 
 export const kites = investigation('kites', [
   ['tools', 'ruler', 'scissors', 'scissors'],
@@ -48,13 +48,35 @@ export const press = investigation('press', [
   ['real', 'check', 'reset', 'check'],
 ]);
 
+// Both offers finance 12 against the same workshop. The longer plan
+// repays 3 of the original loan and 1 in interest each month.
+export const loft = investigation('loft', [
+  ['start', '8', '12', '12'],
+  ['term', 'short', 'long', 'short'],
+  ['fits', 'short', 'long', 'long'],
+  ['part', '3', '4', '3'],
+  ['left', '8', '9', '9'],
+  ['share', '11', '9', '11'],
+  ['fall', '11', '8', '8'],
+  ['risk', 'shop', 'garden', 'shop'],
+]);
+
 export const chapters = [
   [kites, 'kite.', '🪁 ', 'kites'],
   [stall, 'stall.', '🪙 ', 'kite-stall'],
   [stamp, 'stamp.', '⭐ ', 'kite-stamp'],
   [roof, 'roof.', '🎪 ', 'kite-roof'],
   [press, 'press.', '🖨️ ', 'kite-press'],
+  [loft, 'loft.', '🏠 ', 'kite-loft'],
 ];
 
-export const unlocked = (p, index) => chapters[index]?.[0] === press ? canBuyHome(p)
-  : !!chapters[index] && chapters.slice(0, index).every(([lesson]) => lesson.start(p).replay);
+export function unlocked(p, index) {
+  const lesson = chapters[index]?.[0];
+  if (lesson === press) return canBuyHome(p);
+  if (lesson === loft) {
+    const r = p.flags?.mortgage;
+    return canBuyHome(p) && typeof r?.helped === 'boolean'
+      && homePlan(r.borrow, r.slow)?.at(-1).equity === cottage.price;
+  }
+  return !!lesson && chapters.slice(0, index).every(([entry]) => entry.start(p).replay);
+}

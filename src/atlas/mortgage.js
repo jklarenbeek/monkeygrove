@@ -5,6 +5,8 @@ import { closeScreen } from '../screens/core.js';
 import { button, choices, sheet, tip } from './paper.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { canBuyHome, cottage as c, finishHome, homePlan } from './credit.js';
+import { chapters, loft } from './kite-cases.js';
+import { kiteShop } from './kites.js';
 
 const line = key => t('home.' + key);
 const pick = (key, label = line(key), cls = 'at-mint') => button('home-' + key, label, cls);
@@ -65,7 +67,7 @@ function compare(game) {
   const proof = badge(line('equity') + ' · ' + c.price + ' − ' + second.debt + ' = ' + second.equity);
   if (game.step === 'risk') return proof + `<h3>${line('risk')}</h3>` + pick('save') + pick('borrow') + hint();
   return `<div class="at-receipt" role="status">✓ ${line('why')}<p>${prizeText(game.prize)}</p></div>`
-    + result + pick('exit', t('garden.visit'), 'at-gold');
+    + result + pick('loft', '🏠 ' + t('loft.title') + ' ›') + pick('exit', t('garden.visit'), 'at-gold');
 }
 
 export function mortgage(g, back) {
@@ -85,6 +87,7 @@ export function mortgage(g, back) {
       ${step === 'menu' ? '' : pick('reset', '↶ ' + t('bike.again'), '')}</div>`, id => {
       if (!current()) return closeScreen();
       const key = id.slice(5);
+      if (key === 'loft') return kiteShop(g, back, chapters.findIndex(([lesson]) => lesson === loft));
       if (key === 'exit') return exit();
       if (key === 'reset') return mortgage(g, back);
       if (step === 'menu') Object.assign(game, { slow: key === 'slow', step: 'plans' });

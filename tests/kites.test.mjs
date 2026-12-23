@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
-import { kites, stall, stamp, roof, press, unlocked } from '../src/atlas/kite-cases.js';
+import { kites, stall, stamp, roof, press, loft, unlocked } from '../src/atlas/kite-cases.js';
 import { contract } from '../src/atlas/credit.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
@@ -44,17 +44,36 @@ test('the printer discount and interest use different bases and the deposit coun
   ].map(String));
 });
 
+test('the workshop compares the same loan, principal, equity and a fall in value', () => {
+  const short = contract(20,8,2,2), long = contract(20,8,4,4);
+  assert.deepEqual(short.payments,[7,7]);
+  assert.deepEqual(long.payments,[4,4,4,4]);
+  assert.equal(short.borrowed,long.borrowed);
+  assert(short.cost < long.cost && short.payments[0] > 5 && long.payments[0] <= 5);
+  const repaid = long.payments[0] - long.interest / long.months;
+  const debt = long.borrowed - repaid;
+  assert.deepEqual(loft.cases.map(row => row[3]), [
+    long.borrowed, 'short', 'long', repaid, debt, long.price - debt, 17 - debt, 'shop',
+  ].map(String));
+});
+
 test('each case remembers its first response, with atomic recovery and no cross-story rewards', () => {
   vi.useFakeTimers();
   const fares = { equal: { first:'match', answer:'alone', helped:true } };
   const p = { flags: { fares }, bananas: 10 };
   const pay = vi.fn(gardenPrize);
-  for (const [n,lesson] of [kites,stall,stamp,roof,press].entries()) {
+  for (const [n,lesson] of [kites,stall,stamp,roof,press,loft].entries()) {
     if (lesson === press) {
       assert(!unlocked(p,n));
       p.curriculum = { groep:8 };
       assert(!unlocked(p,n));
       p.flags.trailer = { route:'save', storm:false, helped:false };
+    }
+    if (lesson === loft) {
+      assert(!unlocked(p,n));
+      p.flags.mortgage = { borrow:true, slow:true, helped:false };
+      assert(!unlocked(p,n));
+      p.flags.mortgage = { borrow:false, slow:true, helped:true };
     }
     assert(unlocked(p,n));
     assert(!unlocked(p,n+1));
@@ -86,10 +105,33 @@ test('each case remembers its first response, with atomic recovery and no cross-
     }
     assert.equal(p.flags.fares, fares);
   }
-  assert.equal(p.bananas, 20);
+  assert.equal(p.bananas, 22);
 });
 
 const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
+test('the workshop is independent of the printer and rechecks school and explorer', () => {
+  const p = createProfile('Explorer'), before = p.bananas;
+  const g = { profile:p, refreshHudCounts:vi.fn() };
+  p.curriculum = { groep:8 };
+  p.flags.trailer = { route:'save', storm:false, helped:true };
+  p.flags.mortgage = { borrow:true, slow:false };
+  estate(g, 'home', closeScreen);
+  assert(!document.getElementById('kite-loft'));
+  p.flags.mortgage.helped = false;
+  estate(g, 'home', closeScreen);
+  tap('kite-loft','kt-start-12');
+  p.curriculum = { groep:3 };
+  tap('kt-term-short');
+  assert(!document.querySelector('.at-card'));
+  assert(!p.flags.loft.term);
+  p.curriculum = { groep:7 };
+  kiteShop(g, closeScreen, 5);
+  const other = createProfile('Sibling');
+  tap('kt-term-short');
+  assert(!other.flags.loft && !p.flags.loft.term && !p.flags.press);
+  assert.equal(p.bananas,before);
+});
+
 test('the printer requires an older stage and completed trailer even after a screen opens', () => {
   const p = createProfile('Explorer'), before = p.bananas;
   const g = { profile:p, refreshHudCounts:vi.fn() };

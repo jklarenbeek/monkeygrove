@@ -5,7 +5,7 @@ import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, press, unlocked } from './kite-cases.js';
+import { chapters, loft, press, unlocked } from './kite-cases.js';
 
 function sky(key, colour, chapter) {
   const paper = key === 'tools' || key === 'make';
@@ -13,6 +13,7 @@ function sky(key, colour, chapter) {
   const rain = key === 'rain';
   const prints = { expect: 3, rain: 1, reuse: 2 }[key] ?? 4;
   const shelter = chapter === 3;
+  const workshop = chapters[chapter][0] === loft;
   const printing = chapters[chapter][0] === press;
   const built = shelter && !['tax','pool','build'].includes(key);
   return `<svg viewBox="0 0 320 116" aria-hidden="true" style="width:100%">
@@ -20,7 +21,12 @@ function sky(key, colour, chapter) {
     ${rain ? '<text x="250" y="46" font-size="40">🌧️</text>' : '<circle cx="280" cy="24" r="17" fill="#fff689"/>'}
     <path d="M0 94Q54 41 132 83T320 66V108H0" fill="#4ab58b"/>
     <path d="M0 83Q81 106 174 84T320 88V111H0" fill="#a2d949"/>
-    ${shelter ? `<path d="M66 103V46H254V103" fill="none" stroke="#975327" stroke-width="8"/>
+    ${workshop ? `<path d="M80 99V43L160 12L240 43V99Z" fill="#ffe2a1"/>
+      <path d="M72 45L160 9L248 45" fill="none" stroke="${colours[colour]}" stroke-width="12"/>
+      <path d="M141 99V57H179V99" fill="#915235"/>
+      ${[97,196].map(x => `<rect x="${x}" y="57" width="27" height="27" rx="4" fill="${key ? '#45abc5' : '#ffeb38'}"/>`).join('')}
+      <text x="140" y="52" font-size="31">🪁</text><text x="32" y="99" font-size="34">🐢${key ? '' : '🔑'}</text>`
+    : shelter ? `<path d="M66 103V46H254V103" fill="none" stroke="#975327" stroke-width="8"/>
       ${built ? `<path d="M45 51L160 6L275 51V61H45Z" fill="${colours[colour]}"/>
         <path d="M160 6L88 51V61H130V51ZM160 6L232 51V61H190V51Z" fill="#fff9cd"/>` : ''}
       <text x="89" y="98" font-size="28">🐢 🐒 🐻 🐰</text>` : colours.map((_, i) => {
@@ -36,7 +42,7 @@ function sky(key, colour, chapter) {
       ${printing ? '<path d="M-15 24L0 34L15 24M-15 13L0 22L15 13" fill="none" stroke="white" stroke-width="4"/>'
         : chapter === 2 ? '<text x="-10" y="26" font-size="18">⭐</text>' : ''}</g>`;
   }).join('')}
-    <text x="12" y="108" font-size="21">${shelter ? '' : printing ? '🐒 🖨️' : paper ? '✂️ 📏' : key === 'give' || chapter === 2 ? '🐒 🐢' :
+    <text x="12" y="108" font-size="21">${shelter || workshop ? '' : printing ? '🐒 🖨️' : paper ? '✂️ 📏' : key === 'give' || chapter === 2 ? '🐒 🐢' :
     '🐢 🎁<tspan x="109">🪙</tspan><tspan x="184">🪙</tspan><tspan x="259">🪙</tspan>'}</text></svg>`;
 }
 
