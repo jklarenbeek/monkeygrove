@@ -2,7 +2,7 @@ import { writtenPrompt } from '../screens/written-prompt.js';
 import { mathText, t } from '../i18n.js';
 import { nextProblem, recordResult } from '../mathengine.js';
 import { FIELD } from '../math/generators/field.js';
-import { card, ask, commit, button, panel, grid, esc } from './ui.js';
+import { card, ask, button, panel, grid, esc } from './ui.js';
 import { trips, walk } from './walk.js';
 
 export const topics = [...Object.keys(FIELD), 'scale'];
@@ -36,7 +36,7 @@ export function maths(ctx, skill, next, back, lead = '') {
     score(help, tries) {
       const math = structuredClone(p.math);
       recordResult(math, q, { correct: tries === 0, usedHint: help, ms: Date.now() - start }, { now: Date.now() });
-      return commit(ctx, { math });
+      return { math };
     },
   }, next, back);
   if (numberline) markLine(root, q.meta.d);
@@ -45,20 +45,21 @@ export function maths(ctx, skill, next, back, lead = '') {
 function exercise(ctx, skill, back) {
   const { rng, w } = ctx;
   const repeat = () => exercise(ctx, skill, back);
+  const finish = () => maths({ ...ctx, complete: true }, skill, repeat, back);
   if (skill === 'estimate') {
     const n = rng.int(2, 8), a = rng.int(1, 8) * 10 + rng.int(1, 4), near = Math.round(a / 10) * 10;
     const correct = rng.chance(.5);
     ask(ctx, { title: w.reality, body: card(`<h3>${n} × ${a} ≈ ${near * n * (correct ? 1 : 10)}</h3>`),
       options: [w.yes, w.no], answer: correct ? w.yes : w.no, hint: a + ' ≈ ' + near,
-      why: n + ' × ' + near + ' = ' + n * near }, () => maths(ctx, skill, repeat, back), back);
+      why: n + ' × ' + near + ' = ' + n * near }, finish, back);
   } else if (skill === 'frac_terms') {
     const d = rng.int(3, 5), n = rng.int(1, d - 1);
     const options = Array.from({ length: d + 1 }, (_, i) => i);
     const root = ask(ctx, { title: w.line, solution: n + '/' + d, body: card(`<h3>${n}/${d}</h3>`), options, sorted: true,
       labels: options.map(i => i === d ? '1' : i ? '●' : '0'), answer: n, hint: '0 → ' + n + ' × 1/' + d,
-      why: n + ' × 1/' + d + ' = ' + n + '/' + d }, () => maths(ctx, skill, repeat, back), back);
+      why: n + ' × 1/' + d + ' = ' + n + '/' + d }, finish, back);
     markLine(root, d);
-  } else maths(ctx, skill, repeat, back);
+  } else finish();
 }
 
 export function studio(ctx, back) {

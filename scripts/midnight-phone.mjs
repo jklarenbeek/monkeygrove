@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart, chooseLanguage } from './phone.mjs';
+import { playFromStart, chooseLanguage, failSave } from './phone.mjs';
 import { loadCourse } from '../src/language/course.js';
 import { GB } from '../src/language/curricula.js';
 
@@ -28,7 +28,18 @@ await playFromStart('midnight', async ({ page, tap, size, shot, profile, errors 
   const word = course.bank.find(q => prompt.includes(q.prompt) && !q.options);
   assert(word, prompt);
   await page.locator('.vz input[type=text]').fill(word.answer);
+  const before = await profile();
+  await failSave(page);
   await tap('#vz-send');
+  await page.locator('#vz-retry').waitFor();
+  assert.deepEqual(await profile(), before);
+  await failSave(page);
+  await tap('#vz-retry');
+  assert.deepEqual(await profile(), before);
+  await page.keyboard.press('Enter');
+  await page.locator('#vz-next').waitFor();
+  assert.equal((await profile()).bananas, before.bananas + 1);
+  assert.equal((await profile()).voyage.chapters[0].step, 3);
   await tap('#vz-next');
   assert.equal((await profile()).voyage.chapters[0].step, 3);
   await size(320, 568);
@@ -49,12 +60,24 @@ await playFromStart('midnight', async ({ page, tap, size, shot, profile, errors 
     assert(await page.locator('#vz-note' + n).evaluate(el => el.classList.contains('at-mint')));
     await tap('#vz-note' + n);
   }
+  const last = await profile();
+  assert.equal(last.bananas, before.bananas + 2);
+  await failSave(page);
   await tap('#vz-end1');
+  await page.locator('#vz-retry').waitFor();
+  assert.deepEqual(await profile(), last);
+  await tap('#vz-retry');
   assert.equal((await profile()).voyage.chapters[0].last, 1);
-  await tap('#vz-finish');
+  await tap('#vz-plant');
+  await page.locator('#seed-2[aria-pressed=true]').waitFor();
+  await tap('#flower-0');
   await page.reload();
   await tap('#attract-start');
   assert.equal((await profile()).voyage.chapters[0].last, 1);
+  const saved = await profile();
+  assert.equal(saved.groveLand.water, 1);
+  assert.equal(saved.groveLand.plots.home.flowers[0], 2);
+  assert.equal(saved.bananas, last.bananas);
   assert.deepEqual(errors, []);
   console.log('English midnight clue, maths, spelling, named music controls, incorrect retry, ending and offline bookmark passed.');
 });

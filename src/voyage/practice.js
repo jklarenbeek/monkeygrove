@@ -3,7 +3,7 @@ import { readLibrary } from '../language/state.js';
 import { checkAnswer } from '../language/answers.js';
 import { recordResult } from '../language/results.js';
 import { maths } from './field.js';
-import { ask, card, panel, bar, button, commit, esc } from './ui.js';
+import { ask, card, panel, bar, button, receipt, esc } from './ui.js';
 
 export function answer(ctx, q, help) {
   const { course, grade, p } = ctx;
@@ -12,7 +12,7 @@ export function answer(ctx, q, help) {
   recordResult(state, { ...q, grade }, { correct: true, usedHint: help }, { now: Date.now() });
   language.courses[course.id] = state;
   if (course.region.lang === 'en') language.english = course.id;
-  return commit(ctx, { language });
+  return { language };
 }
 
 export function languageQuestion(ctx, q, next, back, lead = '') {
@@ -39,20 +39,20 @@ export function mixed(ctx, back) {
     rng.pick(['scale', 'percent_of', 'frac_of_n']), rng.pick(['area', 'volume', 'perimeter']),
     rng.pick(['chart', 'average']), rng.pick(['coordinates', 'estimate', 'frac_terms'])];
   const wins = [0, 0, 0], gaps = new Set();
-  function turn(i) {
+  function turn(i, prize) {
     if (i === set.length) {
-      return panel(w.mixed, card('⭐ ' + w.done + sections.map((s, j) => `<h3>${s}</h3>` + bar(wins[j], 4)).join('')) +
-        (gaps.size ? card('💡 ' + [...gaps].join(' · ')) : '') + button('vz-again', w.again, 'at-gold'), { 'vz-again': home }, back);
+      return receipt(ctx, w.mixed, card('⭐ ' + w.done + sections.map((s, j) => `<h3>${s}</h3>` + bar(wins[j], 4)).join('')) +
+        (gaps.size ? card('💡 ' + [...gaps].join(' · ')) : '') + button('vz-again', w.again, 'at-gold'), { 'vz-again': home }, back, { ...prize, bananas: 0 });
     }
     const index = Math.floor(i / 4);
     const lead = card(sections[index] + bar(i + 1, set.length));
     const q = set[i], number = typeof q === 'string';
-    const next = solo => {
+    const next = (solo, paid) => {
       if (solo) wins[index]++;
       else gaps.add(number ? t('skill.' + q) : course.goal(q.level, q.skillId));
-      turn(i + 1);
+      turn(i + 1, paid);
     };
-    (number ? maths : languageQuestion)(ctx, q, next, back, lead);
+    (number ? maths : languageQuestion)({ ...ctx, summary: true, complete: i === set.length - 1 }, q, next, back, lead);
   }
   panel(w.mixed, card(`<p>${w.mixNote}</p>` + sections.map(s => `<h3>4 × ${s}</h3>`).join('')) +
     button('vz-begin', w.begin, 'at-gold'), { 'vz-begin': () => turn(0) }, back);

@@ -25,7 +25,7 @@ export async function words(lang) {
   return Object.fromEntries(Object.entries(copy).map(([k, v]) => [k, regional(v, lang)]));
 }
 
-export async function voyage(p, back, current, parent = false) {
+export async function voyage(p, back, current, { parent = false, game } = {}) {
   const lang = settings().lang;
   const region = playerCourse(parent ? p?.lang || lang : lang, p?.language);
   if (parent) {
@@ -41,7 +41,7 @@ export async function voyage(p, back, current, parent = false) {
   const [w, course] = loaded;
   const group = p.curriculum?.groep || Number(schoolStage(p.curriculum)?.split('_')[1]) || 6;
   const grade = course.state(p.language).grade || initialYear(region, group, currentCurriculumAge(p.curriculum));
-  const ctx = { p, w, course, grade, lang, rng: new Rng(Date.now()) };
+  const ctx = { game, token: game.flowToken, p, w, course, grade, lang, rng: new Rng(Date.now()) };
   function home() {
     const actions = {
       'vz-pilot': () => pilot(ctx, home),

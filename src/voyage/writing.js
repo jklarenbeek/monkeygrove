@@ -1,5 +1,5 @@
 import { localSpeech } from '../locales.js';
-import { ask, button, card, panel, bar, tip, esc } from './ui.js';
+import { ask, button, card, panel, receipt, bar, tip, esc } from './ui.js';
 
 export function writing(ctx, back) {
   const { w } = ctx;
@@ -18,9 +18,9 @@ function dictate(ctx, back) {
   const synth = globalThis.speechSynthesis;
   const stop = () => synth?.cancel();
   const exit = () => { stop(); back(); };
-  function turn(i, wins) {
-    if (i === words.length) return panel(w.dict, card(w.done + bar(wins, words.length)) +
-      button('vz-again', w.again), { 'vz-again': () => dictate(ctx, back) }, back);
+  function turn(i, wins, prize) {
+    if (i === words.length) return receipt(ctx, w.dict, card(w.done + bar(wins, words.length)) +
+      button('vz-again', w.again), { 'vz-again': () => dictate(ctx, back) }, back, { ...prize, bananas: 0 });
     const word = words[i];
     const voice = localSpeech(synth?.getVoices() || [], lang);
     const read = () => {
@@ -40,8 +40,8 @@ function dictate(ctx, back) {
     };
     const promptWord = spoken => {
       if (spoken) read();
-      const root = ask(ctx, { title: w.dict, body: intro, answer: word, hint: word, why: word,
-        matches: v => v === word }, solo => { stop(); turn(i + 1, wins + solo); }, exit);
+      const root = ask({ ...ctx, summary: true, complete: i === words.length - 1 }, { title: w.dict, body: intro, answer: word, hint: word, why: word,
+        matches: v => v === word }, (solo, paid) => { stop(); turn(i + 1, wins + solo, paid); }, exit);
       if (spoken) {
         const play = document.createElement('button');
         play.textContent = '🔊 ' + w.hear;
@@ -61,7 +61,7 @@ function investigate(ctx, index, back) {
   const rows = w['case' + index].split('~');
   const prompt = rows.at(-1);
   function stage(n) {
-    if (n < 10) return ask(ctx, {
+    if (n < 10) return ask({ ...ctx, complete: n === 5 }, {
       title: w.compare, body: facts + card(rows[n]), options: rows.slice(n + 1, n + 4),
       answer: rows[n + 1], why: rows[n + 4], hint: w.track,
     }, () => stage(n + 5), back);

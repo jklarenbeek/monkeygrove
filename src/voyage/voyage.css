@@ -45,3 +45,10 @@
 .vz .vz-line { overflow-x:auto; touch-action:pan-x pan-y; }
 .vz .vz-observe { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block:7px; text-align:left; }
 .vz .vz-observe select { color:#133e53; background:#fff; border:1px solid #608b94; border-radius:11px; height:45px; font:inherit; }
+
+.vz-prize {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:6px; font-weight:850;
+  color:#123e40; text-align:center; overflow-wrap:anywhere;
+}
+.vz-prize span { padding:7px 12px; background:#fff3b5; border:2px solid #fff; border-radius:18px; }
+.vz-prize span + span { background:#ccf7dd; }

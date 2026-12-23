@@ -9,7 +9,8 @@ const dutch = await loadCourse(NL);
 const gb = await loadCourse(GB);
 const all = process.argv.includes('--all');
 
-async function solve({ page, tap }) {
+async function solve({ page, tap, profile }) {
+  const before = (await profile()).bananas;
   // The text of the question is the only input to the answer key.
   if (await page.locator('.vz input[type=text]').count()) {
     const body = await page.locator('.vz').innerText();
@@ -21,6 +22,8 @@ async function solve({ page, tap }) {
     const count = await page.locator('.vz-options button').count();
     for (let i = 0; i < count && !await page.locator('#vz-next').count(); i++) await tap('#vz-a' + i);
   }
+  assert.equal((await profile()).bananas, before + 1);
+  assert.match(await page.locator('.vz-prize').innerText(), /🍌 .1/);
   await tap('#vz-next');
 }
 
@@ -31,6 +34,7 @@ async function tours(phone) {
   assert(await page.locator('#vz-book7').isDisabled());
   const close = () => tap('#atlas-close');
   for (let i = 0; i < (all ? 8 : 2); i++) {
+    const before = await profile();
     await tap('#vz-book' + i);
     if (!i) await shot('midnight');
     await solve(phone);
@@ -57,40 +61,61 @@ async function tours(phone) {
       await shot('secret');
     }
     await tap('#vz-end' + ending);
-    assert.equal((await profile()).voyage.chapters[i].last, ending);
+    const after = await profile();
+    assert.equal(after.voyage.chapters[i].last, ending);
+    assert.equal(after.bananas, before.bananas + 4);
+    assert.equal(after.groveLand.water, i + 1);
+    assert.equal(after.groveLand.seedTypes, Math.min(255, 2 ** (i + 2) - 1));
+    assert.equal(after.groveLand.starSeeds, i === 7 ? 1 : 0);
+    await page.locator('#vz-plant').waitFor();
     await tap('#vz-finish');
   }
   await close();
 }
 
 async function studios(phone) {
-  const { page, tap, shot } = phone;
+  const { page, tap, shot, size, profile } = phone;
   await tap('#vz-math');
   await tap('#volume');
   await shot('box');
   await solve(phone);
   await tap('#atlas-close');
+  const water = async () => (await profile()).groveLand.water;
+  const start = await water();
+  assert.equal(start, (all ? 8 : 2) + 1);
   await tap('#quotient');
   await shot('division');
   for (let i = 0; i < 10 && !await page.locator('#vz-walk').count(); i++) await solve(phone);
+  assert.equal(await water(), start + 1);
+  await tap('#vz-walk');
+  for (let i = 0; i < 10 && !await page.locator('#vz-walk').count(); i++) await solve(phone);
+  assert.equal(await water(), start + 2);
   await tap('#vz-walk');
   await tap('#atlas-close');
   await tap('#atlas-close');
   await tap('#vz-write');
   await tap('#vz-dict');
-  await tap('#vz-show');
-  const word = await page.locator('.vz-card strong').innerText();
-  await tap('#vz-hide');
-  assert(!(await page.locator('.vz').innerText()).includes(word));
-  await page.locator('.vz input').fill(word);
-  await tap('#vz-send');
-  await tap('#vz-next');
+  for (let i = 0; i < 6; i++) {
+    await tap('#vz-show');
+    const word = await page.locator('.vz-card strong').innerText();
+    await tap('#vz-hide');
+    assert(!(await page.locator('.vz').innerText()).includes(word));
+    await page.locator('.vz input').fill(word);
+    assert.equal(await water(), start + 2);
+    await tap('#vz-send');
+    await tap('#vz-next');
+  }
+  assert.equal(await water(), start + 3);
+  await page.locator('#vz-again').waitFor();
   await tap('#atlas-close');
   await tap('#vz-case0');
   await solve(phone);
   await solve(phone);
   await page.locator('.vz textarea').fill('Pip, kom bij de molen. De brug is dicht.');
+  const written = await profile();
   await tap('#vz-review');
+  assert.equal(await water(), start + 4);
+  assert.equal((await profile()).bananas, written.bananas);
   const contrast = await page.locator('.vz .at-note:visible').evaluate(el => {
     const luminance = colour => colour.match(/\d+/g).slice(0, 3).reduce((sum, n, i) => {
       const c = n / 255;
@@ -105,14 +130,30 @@ async function studios(phone) {
   await tap('#atlas-close');
   await tap('#atlas-close');
   await tap('#vz-mixed');
+  await size(390, 844);
+  await shot('practice');
+  assert.equal(await page.locator('.vz h2').innerText(), 'Doorstroomtoets oefenen');
+  assert.equal(await page.locator('#vz-begin').innerText(), 'Op pad');
+  const before = await profile();
   await tap('#vz-begin');
+  await tap('#vz-hint');
   for (let i = 0; i < 12; i++) await solve(phone);
   await page.locator('#vz-again').waitFor();
   await shot('mixed');
+  assert.equal((await profile()).bananas, before.bananas + 12);
+  assert.equal(await water(), start + 5);
+  assert.equal(await page.locator('.vz progress').count(), 3);
+  assert(Number(await page.locator('.vz progress').first().getAttribute('value')) < 4);
+  await tap('#vz-again');
+  assert.equal(await water(), start + 5);
   await tap('#atlas-close');
   await tap('#vz-focus');
-  await page.locator('#vz-verbal').waitFor();
-  await tap('#atlas-close');
+  await tap('#vz-verbal');
+  await solve(phone);
+  await tap('#vz-focus');
+  await tap('#vz-number');
+  await solve(phone);
+  assert.equal(await water(), start + 7);
 }
 
 async function transfer({ page, tap, shot, profile }) {
@@ -133,6 +174,7 @@ async function transfer({ page, tap, shot, profile }) {
   await tap('#vz-add');
   const copy = await page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[1]);
   assert.deepEqual(copy.voyage, (await profile()).voyage);
+  assert.deepEqual(copy.groveLand, (await profile()).groveLand);
   assert.notEqual(copy.id, (await profile()).id);
 }
 

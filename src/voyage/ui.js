@@ -1,6 +1,9 @@
 import { sheet, button, tip } from '../atlas/paper.js';
 import { esc } from '../screens/core.js';
-import { persistNow } from '../state.js';
+import { t } from '../i18n.js';
+import { loadSave, persistNow } from '../state.js';
+import { gardenPrize } from '../atlas/grove.js';
+import { prizeText } from '../atlas/seedprize.js';
 import { audio } from '../audio.js';
 
 export const card = body => '<div class="vz-card">' + body + '</div>';
@@ -12,14 +15,55 @@ export function panel(title, body, actions, back) {
   return sheet(title, body, (id, btn) => actions[id]?.(btn), back, 'vz');
 }
 
-export function commit(ctx, changes) {
-  const { p, w } = ctx;
-  const before = Object.fromEntries(Object.keys(changes).map(k => [k, p[k]]));
-  Object.assign(p, changes);
-  if (persistNow()) return true;
-  Object.assign(p, before);
-  tip(w.save);
-  return false;
+// Keep the learning record, bookmark and prize in the same write. One
+// callback belongs to one solved screen, even across repeated save failures.
+export function ticket({ p, game, token }, changes, complete, bananas = 1) {
+  let paid;
+  return () => {
+    const save = loadSave();
+    if (game.profile !== p || game.mode !== 'hub' || game.flowToken !== token ||
+        save.activeProfile !== p.id || !save.profiles.includes(p)) return;
+    if (paid) return paid;
+    const keys = [...Object.keys(changes), 'groveLand', 'bananas'];
+    const before = new Map();
+    for (const key of keys) {
+      if (Object.hasOwn(p, key)) before.set(key, p[key]);
+    }
+    Object.assign(p, changes);
+    const prize = gardenPrize(p, bananas, complete);
+    if (!persistNow()) {
+      for (const key of keys) {
+        if (before.has(key)) p[key] = before.get(key);
+        else delete p[key];
+      }
+      return;
+    }
+    paid = prize;
+    game.refreshHudCounts();
+    return paid;
+  };
+}
+
+export function award(ctx, changes, complete, show, back, bananas = 1) {
+  const collect = ticket(ctx, changes, complete, bananas);
+  function retry() {
+    const paid = collect();
+    if (paid) return show(paid);
+    const root = panel(ctx.w.save, button('vz-retry', '🎁 ' + t('result.retry'), 'at-gold') +
+      button('vz-leave', t('result.leave')), { 'vz-retry': retry, 'vz-leave': back }, back);
+    root.querySelector('#vz-retry').focus();
+  }
+  retry();
+}
+
+export function receipt(ctx, title, body, actions, back, prize) {
+  const garden = Number.isInteger(prize.seed);
+  const items = prizeText(prize, !!prize.bananas).split(' · ').map(s => '<span>' + esc(s) + '</span>');
+  panel(title, '<div class="vz-prize" role="status">' + items.join('') + '</div>' + body +
+    (garden ? button('vz-plant', '🌱 ' + t('result.plant'), 'at-mint') : ''), {
+    ...actions,
+    'vz-plant': () => ctx.game.atlas.openGarden(ctx.game, prize.seed + 1),
+  }, back);
 }
 
 // Record once, after a solution. Preserve assistance across retries. The
@@ -40,10 +84,16 @@ export function ask(ctx, q, next, back) {
       tell(w.retry + ' ' + (tries > 1 ? (why || hint) + ' · ' + solution : hint));
       return;
     }
-    if (score && !score(help, tries)) return;
-    audio.sfx('correct');
-    panel(title, body + card('✓ <strong>' + esc(solution) + '</strong><p>' + esc(why || hint) + '</p>') +
-      button('vz-next', w.next + ' ›', 'at-mint'), { 'vz-next': () => next(!help) }, back);
+    const changes = score ? score(help, tries) : {};
+    if (ctx.advance) {
+      changes.voyage = ctx.advance();
+      if (!changes.voyage) return;
+    }
+    award(ctx, changes, !!ctx.complete, prize => {
+      audio.sfx('correct');
+      receipt(ctx, title, body + card('✓ <strong>' + esc(solution) + '</strong><p>' + esc(why || hint) + '</p>') +
+        button('vz-next', w.next + ' ›', 'at-mint'), { 'vz-next': () => next(!help, prize) }, back, ctx.summary ? { bananas: prize.bananas } : prize);
+    }, back);
   };
   const actions = { 'vz-hint': () => tell(hint) };
   const choices = q.options && (q.sorted ? q.options : rng.shuffle(q.options));

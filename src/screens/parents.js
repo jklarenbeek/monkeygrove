@@ -53,7 +53,7 @@ const familyLink = () => button('vz-family', 'soft', 'family', `📊 ${t('voyage
 async function family(root, profile, back) {
   const current = () => root.isConnected;
   const mod = await loadActivity(import('../voyage/voyage.js'), current);
-  return mod?.voyage(profile, back, current, true);
+  return mod?.voyage(profile, back, current, { parent: true });
 }
 
 export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {

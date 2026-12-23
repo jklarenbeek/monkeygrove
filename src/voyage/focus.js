@@ -18,9 +18,9 @@ export function recommended(ctx, back) {
     actions[key] = () => {
       if (verbal) {
         const q = rng.pick(course.bank.filter(q => q.level === grade && q.skillId === id));
-        return languageQuestion(ctx, q, back, back);
+        return languageQuestion({ ...ctx, complete: true }, q, back, back);
       }
-      return maths(ctx, id, back, back);
+      return maths({ ...ctx, complete: true }, id, back, back);
     };
     return button(key, (verbal ? '📖 ' : '📐 ') + text, 'at-mint');
   });

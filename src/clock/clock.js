@@ -84,7 +84,7 @@ export function clockPage(g, back) {
     wheels: () => wheels(g, again),
     hour: () => unwritten(g, again),
     async story(id) {
-      if (id === 'sea') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, again, current);
+      if (id === 'sea') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, again, current, { game: g });
       if (id === 'books') return (await loadActivity(import('../language/language.js'), current))?.language(g, again);
       (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, again);
     },

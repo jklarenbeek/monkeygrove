@@ -2,7 +2,7 @@ import { story } from '../chorus/book.js';
 import { audio } from '../audio.js';
 import { change } from './book.js';
 import { sky, icon } from './sky.js';
-import { card, grid, button, panel, ask, commit, bar } from './ui.js';
+import { card, grid, button, panel, ask, award, receipt, bar } from './ui.js';
 import { maths, topics } from './field.js';
 import { languageQuestion } from './practice.js';
 import { eligibleSkillIds } from '../curriculum/placement.js';
@@ -35,10 +35,8 @@ function chapter(ctx, i, back) {
   const graph = story(p), { islands } = graph.sea;
   const island = islands[i];
   if (!island.open) return back();
-  const next = () => {
-    const voyage = change(p.voyage, island, i);
-    if (voyage && commit(ctx, { voyage })) chapter(ctx, i, back);
-  };
+  const progress = { ...ctx, advance: () => change(p.voyage, island, i) };
+  const next = () => chapter(ctx, i, back);
   const title = name(w, i);
   const lead = sky(i) + bar(island.step + 1, 5);
   if (!island.step) {
@@ -48,18 +46,18 @@ function chapter(ctx, i, back) {
     ][i];
     const j = graph.sea.recent.find(index => index !== i);
     const echo = j === undefined ? '' : card(`<small>${w.echo} · ${icon(j)}</small><p>${endings(w, j)[islands[j].last * 2 - 1]}</p>`);
-    ask(ctx, { title, body: lead + echo + card(w['a' + i]), options, answer: options[0],
+    ask(progress, { title, body: lead + echo + card(w['a' + i]), options, answer: options[0],
       hint: w.track, why: options[0] + ' ✓' }, next, back);
   } else if (island.step === 1) {
     const allowed = eligibleSkillIds(p.curriculum).filter(id => skillSupportsKind(id, 'fetch'));
     const field = topics.filter(id => allowed.includes(id));
     const skill = field[i % field.length] || rng.pick(allowed) || 'add_20';
-    maths(ctx, skill, next, back, card(w['b' + i]));
+    maths(progress, skill, next, back, card(w['b' + i]));
   } else if (island.step === 2) {
     const skill = ['spell', 'verb', 'marks', 'syntax', 'meaning', 'read', 'source', 'edit'][i];
     const q = rng.pick(course.bank.filter(q => q.level === grade && q.skillId === skill && !q.parts));
-    languageQuestion(ctx, q, next, back, lead);
-  } else if (island.step === 3) melody(ctx, i, graph, next, back);
+    languageQuestion(progress, q, next, back, lead);
+  } else if (island.step === 3) melody(progress, i, graph, back);
   else finale(ctx, i, island, back);
 }
 
@@ -71,7 +69,7 @@ export function pattern(i, graph) {
     notes?.length ? notes[i % notes.length] % 3 : (i + 2) % 3];
 }
 
-function melody(ctx, i, graph, next, back) {
+function melody(ctx, i, graph, back) {
   const { w } = ctx;
   const tune = pattern(i, graph);
   const keys = ['☀️', '🌙', '⭐'];
@@ -93,9 +91,9 @@ function melody(ctx, i, graph, next, back) {
       const good = j === tune[at];
       at = good ? at + 1 : 0;
       if (at === tune.length) {
-        at = 0;
-        next();
-        if (!root.isConnected) return;
+        const voyage = ctx.advance();
+        if (voyage) award(ctx, { voyage }, false, prize => finale(ctx, i, story(ctx.p).sea.islands[i], back, prize), back);
+        return;
       }
       draw(good ? '' : w.againMusic);
     };
@@ -117,7 +115,7 @@ function melody(ctx, i, graph, next, back) {
   draw();
 }
 
-function finale(ctx, i, island, back) {
+function finale(ctx, i, island, back, music) {
   const { w, p, course } = ctx;
   const lines = endings(w, i);
   const actions = {};
@@ -130,13 +128,15 @@ function finale(ctx, i, island, back) {
     const id = 'vz-end' + n;
     actions[id] = () => {
       const voyage = change(p.voyage, island, i, n);
-      if (!voyage || !commit(ctx, { voyage })) return;
-      audio.sfx('chest');
-      panel(name(w, i), sky(i) + card(lines[n * 2 - 1]) + card('🗝️ ' + w.return + ' · ' + towards) +
-        button('vz-finish', w.graph, 'at-gold'), { 'vz-finish': back }, back);
+      if (!voyage) return;
+      award(ctx, { voyage }, true, prize => {
+        audio.sfx('chest');
+        receipt(ctx, name(w, i), sky(i) + card(lines[n * 2 - 1]) + card('🗝️ ' + w.return + ' · ' + towards) +
+          button('vz-finish', w.graph, 'at-gold'), { 'vz-finish': back }, back, prize);
+      }, back, 0);
     };
     return button(id, (island.seen & (1 << (n - 1)) ? '✓ ' : '') + lines[n * 2 - 2], n === 3 ? 'at-gold' : '');
   });
-  panel(w.choose, sky(i) + card(w['b' + i]) + grid(choices.slice(0, 2).join('')) +
+  panel(w.choose, (music ? '<div class="vz-prize" role="status"><span>♫ ✓ 🍌 +1</span></div>' : '') + sky(i) + card(w['b' + i]) + grid(choices.slice(0, 2).join('')) +
     (island.secret ? card('🗝️ ' + w.secret + ' · ' + w['s' + i]) : '') + choices[2], actions, back);
 }

@@ -1,4 +1,4 @@
-import { button, bar, card, ask, panel } from './ui.js';
+import { button, bar, card, ask, receipt } from './ui.js';
 import { buildChoices } from '../math/choices.js';
 
 export const trips = ['sum', 'difference', 'product', 'quotient', 'share'];
@@ -62,23 +62,23 @@ export function steps(type, rng) {
 export function walk(ctx, type, back) {
   const { w, rng } = ctx, { layout, result } = steps(type, rng);
   const title = w[type];
-  const visit = (i, recall, wins) => {
+  const visit = (i, recall, wins, prize) => {
     if (i === result.length) {
       const action = recall ? w.again : w.recall;
-      return panel(title, card(`<h3>${w.done} · ${wins}/${i}</h3>` + result.map((s, j) =>
+      return receipt(ctx, title, card(`<h3>${w.done} · ${wins}/${i}</h3>` + result.map((s, j) =>
         `<p>${marks[j]} ${s.line.replace('?', s.answer)}</p>`).join('')) + button('vz-walk', action, 'at-gold'),
-      { 'vz-walk': () => recall ? walk(ctx, type, back) : visit(0, true, 0) }, back);
+      { 'vz-walk': () => recall ? walk(ctx, type, back) : visit(0, true, 0) }, back, { ...prize, bananas: 0 });
     }
     const { line, answer, hint } = result[i];
     const path = marks.slice(0, result.length).map((mark, j) => j === i ? '<b>' + mark + '</b>' : mark).join(' ');
     const last = i ? result[i - 1] : null;
     const cue = hint ? w[hint] : line.replace('?', answer);
     const previous = !recall && last ? '<small>' + last.line.replace('?', last.answer) + '</small>' : '';
-    ask(ctx, { title, body: card(bar(i + 1, result.length) + `<div class="vz-path">${path}</div>
+    ask({ ...ctx, summary: true, complete: i === result.length - 1 }, { title, body: card(bar(i + 1, result.length) + `<div class="vz-path">${path}</div>
       <pre>${layout}</pre>${previous}<h3>${line}</h3>${!recall && hint ? w[hint] : ''}`),
     answer, hint: cue, why: line.replace('?', answer), narrow: true,
     options: buildChoices(rng, answer, [], { min: 0 }).map(c => c.value) },
-    solo => visit(i + 1, recall, wins + solo), back);
+    (solo, paid) => visit(i + 1, recall, wins + solo, paid), back);
   };
   visit(0, false, 0);
 }

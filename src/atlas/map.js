@@ -255,7 +255,7 @@ export function showMap(g) {
       const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
       const extra = added.find(b => b.id === id);
       if (extra) return extra.open(g, back);
-      if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current);
+      if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current, { game: g });
       if (id === 'stage') return g.switchTo('stage');
       if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
       if (id === 'language' && course) {
@@ -377,7 +377,7 @@ export function enterHouse(g, id) {
 async function land(g, id) {
   const p = g.profile, current = () => g.mode === 'hub' && g.profile === p && activeProfile() === p;
   g.player.stop();
-  if (id === 'stars') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, closeScreen, current);
+  if (id === 'stars') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, closeScreen, current, { game: g });
   if (id === 'moon') return g.switchTo('villages', { moon: true });
   if (id === 'coast') return openCoast(g, null, closeScreen);
   return openTown({ isConnected: true }, g, p, closeScreen);
