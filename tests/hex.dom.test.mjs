@@ -39,6 +39,19 @@ test('touch carryover and changing profile cannot place someone else’s tile', 
   assert(get('reload'));
 });
 
+test('switching explorers before crane funding keeps both budgets and prizes untouched', () => {
+  const p = open().profile, cash = p.bananas;
+  tap('trade');
+  for (const id of ['fr-quay','q-fee','q-credit','answer-12']) document.getElementById(id).click();
+  const sibling = createProfile('Second'), otherCash = sibling.bananas;
+  document.getElementById('answer-0').click();
+  assert(get('reload'));
+  assert.equal(p.flags.quay, undefined);
+  assert.equal(sibling.flags.quay, undefined);
+  assert.equal(p.bananas, cash);
+  assert.equal(sibling.bananas, otherCash);
+});
+
 test('a picnic stays with its explorer and a sibling cannot claim the final reward', () => {
   const g = open(), p = g.profile, cash = p.bananas;
   const play = (...ids) => ids.forEach(id => document.getElementById('pk-' + id).click());

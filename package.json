@@ -1,7 +1,7 @@
 {
   "name": "monkeygrove",
   "private": true,
-  "version": "1.23.8",
+  "version": "1.23.9",
   "type": "module",
   "description": "Monkey Grove — a cozy island adventure that secretly teaches arithmetic",
   "author": "Johannes Klarenbeek <jklarenbeek@gmail.com>",
@@ -24,6 +24,7 @@
     "test:dress": "node scripts/dress-phone.mjs",
     "test:freight": "node scripts/freight-phone.mjs",
     "test:picnic": "node scripts/picnic-phone.mjs",
+    "test:quay": "node scripts/quay-phone.mjs",
     "test:weave": "node scripts/weave-phone.mjs",
     "test:welcome": "node scripts/welcome-phone.mjs",
     "test:clock": "node scripts/clock-phone.mjs",
@@ -69,6 +70,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@gfx/zopfli": "^1.0.15",
     "@jarenjs/flow": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-flow-0.277.1.tgz",
     "@jarenjs/json": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-json-0.277.1.tgz",
     "@jarenjs/validate": "https://github.com/jklarenbeek/jarenjs/releases/download/v0.277.1/jarenjs-validate-0.277.1.tgz",

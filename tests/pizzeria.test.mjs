@@ -8,7 +8,7 @@ import { createShopState, nextBusinessOrder, completeOrder, refillOrder, applyPr
 import { RECIPES } from '../src/business/data.js';
 
 test('the offline message table restores every English and Dutch line', async () => {
-  const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(packMessages()));
+  const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(await packMessages()));
   assert.deepEqual(packed.en, en);
   assert.deepEqual(packed.nl, nl);
 });

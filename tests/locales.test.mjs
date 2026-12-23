@@ -27,7 +27,7 @@ const locales = Object.keys(languages);
 const noLatinWords = s => assert.doesNotMatch(s.replace(/\{\w+\}|<[^>]*>/g, ''), /[A-Za-z]{2,}/);
 
 test('the offline build loads complete additional language packs independently', async () => {
-  const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(packMessages()));
+  const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(await packMessages()));
   assert.deepEqual(packed.ru, {});
   await packed.prepareLocale('de');
   assert.deepEqual(packed.de, de);

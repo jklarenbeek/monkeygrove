@@ -2,6 +2,16 @@ import { reducedMotion } from '../a11y.js';
 import { carrier } from './haul.js';
 import { block } from './models.js';
 import { ocean, point } from './hex-paper.js';
+import { lift } from './budget.js';
+
+// The same little hoist appears in the budget preview and on the quay.
+export const crane = `<g class="fr-crane" stroke="#573422" stroke-width="1.5" stroke-linejoin="round">
+  <path fill="#d77b21" d="M-25 1h14v5h-14zM-22 1v-42h7V1z"/>
+  <path fill="#ffcd38" d="M-26 -34h44v-6h-44zM-23 -4l8 -8 -8 -8 8 -8 -8 -6z"/>
+  <path fill="#3ec6c7" d="M-26 -34h14v11h-14z"/>
+  <path fill="none" d="M13 -34v9l-5 5m5 -5 5 5"/>
+  <path fill="#ed9846" d="M6 -20h14v11H6z"/><path fill="#ffed92" d="M11 -20h4v11h-4z"/>
+</g>`;
 
 const canopy = `<path fill="#84482b" d="M-14 -12H14V13H-14Z"/>
   <path fill="#ffb238" d="M-16 4H16V12H-16Z"/>
@@ -40,5 +50,5 @@ export function port(a, lines, sent) {
         dur="${Math.min(3.2,.9 + path.length*.32)}s" fill="freeze" calcMode="paced"/>${cargo[i]}</g>`;
     } else if (load) flags += at(stop, `<g transform="translate(${shift} 10) scale(${shift ? .66 : 1})">${cargo[i]}</g>`);
   });
-  return ocean(a, trails + at(9, canopy) + flags + trip);
+  return ocean(a, trails + at(9, canopy + (lift(a.p) ? '<g transform="translate(-13 -6)">' + crane + '</g>' : '')) + flags + trip);
 }

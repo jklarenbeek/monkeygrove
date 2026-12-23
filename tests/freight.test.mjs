@@ -5,6 +5,7 @@ import { lot, saveDistrict, readTown } from '../src/town/plan.js';
 import { chooseDistrict } from '../src/town/life.js';
 import { market, exchange, traffic, capacity } from '../src/town/freight.js';
 import { transact } from '../src/atlas/grove.js';
+import { budget, project, fundQuay, switchLift } from '../src/town/budget.js';
 
 const day = '2026-12-12';
 const ok = () => true;
@@ -23,6 +24,64 @@ function trip(p, i) {
 }
 const paths = p => quote(p).lines.map(l => l.path);
 const trips = p => traffic(p, 0, chartFor(p, 0).board);
+
+test('households and village reconcile for both rules and both crate choices', () => {
+  for (const fees of [false, true]) for (const credit of [false, true]) {
+    const b = budget(fees, credit);
+    const tuk = (fees ? 2 : 4) - (credit ? 2 : 0), pip = fees ? 6 : 4;
+    assert.deepEqual(b.homes.map(h => h.paid), [tuk, pip]);
+    assert.deepEqual(b.homes.map(h => h.left), [12 - tuk, 18 - pip]);
+    assert.equal(b.fund, b.reserve + tuk + pip);
+    assert.equal(b.left, credit ? 0 : 2);
+    assert.equal(b.homes[0].left + b.homes[1].left + b.wages + b.parts + b.left, 32);
+  }
+});
+
+test('a budget retry is atomic and only the first completed plan can earn a prize', () => {
+  const p = player(), original = structuredClone(p);
+  const game = { phase: 'fund', fees: true, credit: true, helped: true };
+  const fail = () => { throw new Error('disk full'); };
+  const pay = (owner, amount) => { owner.bananas += amount; return { bananas: amount }; };
+  assert(!fundQuay(p, game, 1, pay, ok));
+  assert(!fundQuay(p, game, 0, () => { pay(p, 2); return fail(); }, ok));
+  assert.deepEqual(p, original);
+  assert(fundQuay(p, game, 0, pay, ok));
+  assert(!fundQuay(p, game, 0, pay, ok));
+  const saved = project(p);
+  assert(!switchLift(p, game, fail));
+  assert.equal(project(p), saved);
+  const next = { phase: 'fund', source: saved, fees: false, credit: false };
+  assert(!fundQuay(p, next, 2, pay, () => false));
+  assert.equal(project(p), saved);
+  assert(fundQuay(p, next, 2, pay, ok));
+  assert(!switchLift(p, game, ok));
+  assert.equal(p.bananas, 2);
+  assert.equal(next.before.left, 0);
+  assert.equal(project(p).helped, true);
+});
+
+test('a shared crane respects cargo, edited links, stale offers, route caps and storage', () => {
+  const p = player(), game = { phase: 'fund', fees: false, credit: false };
+  assert(act(p, 'pick', 0));
+  const old = quote(p);
+  assert(fundQuay(p, game, 2, ok, ok));
+  assert(!exchange(p, old, 'ship', 0, 0, ok, day));
+  assert(act(p, 'ship', 0));
+  assert.deepEqual(p.freight.stock, [3,0]);
+  assert.deepEqual(quote(p).lines.map(l => l.pick), [4,4]);
+  for (const i of [1,0,1,0]) trip(p, i);
+  assert.deepEqual(p.freight.stock, [8,8]);
+  assert(!act(p, 'pick', 1));
+  assert(act(p, 'sell', 1, quote(p).offers[1].net));
+  assert(undo(p));
+  assert.equal(quote(p).lines[1].pick, 3);
+  assert(switchLift(p, game, ok));
+  assert.equal(quote(p).lines[1].pick, 2);
+  assert(switchLift(p, game, ok));
+  assert(undo(p));
+  assert(!act(p, 'pick', 1));
+  assert.equal(project(p).paused, false);
+});
 
 test('the starter causeway, meadow and disconnected bridge arms produce nothing', () => {
   const p = player([]);

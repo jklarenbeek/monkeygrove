@@ -10,6 +10,7 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
       const { setLang } = await import('./src/i18n.js');
       const { languages } = await import('./src/locales.js');
       const { drawPicnic } = await import('./src/town/picnic.js');
+      const { drawQuay } = await import('./src/town/quay.js');
       const { deal } = await import('./src/town/loaves.js');
       const root = document.querySelector('.hx-screen'), p = window.__game.profile;
       const full = { ...deal(), sold: [2,2] };
@@ -23,6 +24,11 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
         { round: full, before: pact, done: true, prize: { bananas: 2, water: 1, seed: 1 } },
         { round: deal('oven'), setup: 'access' }, { round: deal('oven'), setup: 'price' },
         { round: { ...deal('club'), sold: [2,2] }, before: full }, { round: oven, before: full },
+        ...['choose', 'home', 'fund', 'built'].map(phase => ({
+          phase, source: { paused: false }, fees: true, credit: true, missed: true,
+          before: { homes: [{left: 8}, {left: 14}], left: 2 },
+          error: phase === 'fund', prize: { bananas: 2, water: 1, seed: 1 },
+        })),
       ];
       const bad = [];
       let count = 0;
@@ -32,10 +38,11 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
         document.documentElement.classList.toggle('high-contrast', scale > 1);
         document.documentElement.classList.toggle('large-text', scale >= 1.6);
         for (const [i,picnic] of cases.entries()) {
-          drawPicnic({ root, picnic, p });
+          if (picnic.phase) drawQuay({ root, quay: picnic, p });
+          else drawPicnic({ root, picnic, p });
           count++;
           const tag = [lang, scale, i];
-          if (root.scrollWidth > root.clientWidth + 1 || /picnic\.|undefined|NaN/.test(root.textContent)) bad.push([...tag, 'root']);
+          if (root.scrollWidth > root.clientWidth + 1 || /picnic\.|quay\.|undefined|NaN/.test(root.textContent)) bad.push([...tag, 'root']);
           for (const b of root.querySelectorAll('button')) {
             const r = b.getBoundingClientRect();
             if (r.left < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99

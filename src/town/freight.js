@@ -2,6 +2,7 @@ import { readGrove } from '../atlas/grove.js';
 import { todayString } from '../state.js';
 import { readTown, survey, limit, area } from './plan.js';
 import { chartFor, route } from './hex.js';
+import { lift, project } from './budget.js';
 
 export const capacity = 8;
 export const daily = 2;
@@ -78,11 +79,14 @@ export function market(p, day = todayString()) {
     const load = yard.crates[i];
     const space = capacity - book.stock[i];
     const bonus = built && connected.has(i ? 'fountain' : 'garden');
-    const size = built && path.length > 1 ? Math.min(4, path.length + Number(bonus), space) : 0;
-    return { path, load, bonus: bonus && size > path.length, pick: load ? 0 : size, ship: Math.min(load, size) };
+    const base = built && path.length > 1 ? Math.min(4, path.length + Number(bonus), space) : 0;
+    const raised = base ? Math.min(4, base + 1, space) : 0;
+    const size = lift(p) ? raised : base;
+    return { path, load, base, raised, lifted: size > base, bonus: bonus && base > path.length,
+      pick: load ? 0 : size, ship: Math.min(load, size) };
   });
   const offers = book.deals.map((_, who) => order(book, who, ice));
-  return { p, day, source: p.freight, town: p.town, coasts: p.coasts, index, lines, offers, book };
+  return { p, day, source: p.freight, town: p.town, coasts: p.coasts, quay: project(p), index, lines, offers, book };
 }
 
 // Use references as revision tokens. Never trust a displayed price, load,
@@ -91,7 +95,7 @@ export function exchange(p, shown, action, id, answer, save, day = todayString()
   if (!p || shown?.p !== p || shown.source !== p.freight || shown.town !== p.town ||
       shown.coasts !== p.coasts || shown.day !== day || !bounded(id, 2)) return false;
   const quote = market(p, day);
-  if (!quote || quote.index !== shown.index) return false;
+  if (!quote || quote.index !== shown.index || quote.quay !== shown.quay) return false;
   const { book, lines, offers, index } = quote;
   const yard = book.yards[index], line = lines[id];
   const before = { ...p };

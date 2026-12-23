@@ -1,3 +1,4 @@
+import { nl as quay } from './quay.js';
 import { nl as picnic } from './picnic.js';
 import { nl as garden } from './garden.js';
 import { nl as welcome } from './welcome.js';
@@ -7,8 +8,7 @@ import { nl as pizza } from './pizza.js';
 import { nl as sharingCues } from './sharing.js';
 // Dutch (nl) dictionary. Keys with {vars} are interpolated by t() in ../i18n.js.
 export const nl = {
-  ...field, ...welcome, ...picnic,
-  ...garden,
+  ...field, ...welcome, ...picnic, ...quay, ...garden,
   'ui.library': 'Verhalenboeken', 'ui.reload_game': 'Spel opnieuw laden',
   'ui.activity_error': 'Dit onderdeel kon niet worden geladen. Kies iets anders of laad het spel opnieuw.',
   'ui.load_language': 'De taal kon niet worden geladen. Probeer het opnieuw.',

@@ -10,10 +10,11 @@
 .fr-map { height:clamp(124px,37dvh,350px); margin:0 auto; max-width:475px; }
 .fr-map svg { width:100%; height:100%; display:block; filter:drop-shadow(0 6px 0 #12537a36); }
 .fr-map { position:relative; }
-#fr-picnic {
-  position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
-  width:max-content; max-width:100%; padding:6px 12px;
+.fr-stories {
+  position:absolute; bottom:4px; width:100%; display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
 }
+.fr-stories button { padding:5px 2px; overflow-wrap:anywhere; }
 .pk-board,.pk-panel { min-width:0; overflow-wrap:anywhere; }
 .pk-board { display:grid; gap:9px; }
 .pk-board header button { font-size:26px; }
@@ -45,7 +46,20 @@
 .large-text .pk-board h2 { font-size:1.04em; }
 .large-text .fr-map:has(#fr-picnic) { height:auto; }
 .large-text .fr-map:has(#fr-picnic) svg { height:32dvh; }
-.large-text #fr-picnic { position:static; transform:none; margin-bottom:8px; }
+.large-text .fr-stories { position:static; grid-template-columns:1fr; margin-bottom:8px; }
+.q-scene,.q-note,.q-paper,.q-credit {
+  padding:7px; color:#103e53; background:#fff8df; border-radius:17px; line-height:1.25;
+}
+.q-scene { display:flex; align-items:center; background:linear-gradient(#8ee1ff,#effbff 75%,#9ce5df); }
+.q-scene svg { width:27%; max-width:104px; flex:none; }
+.q-scene strong,.q-note b,.q-paper b,.q-paper strong,.q-credit b { display:block; color:#075d53; }
+.q-paper strong,.q-paper b { font-size:1.2em; }
+.q-home { display:flex; align-items:center; justify-content:space-evenly; border-top:2px dashed #e6ca8b; margin-top:5px; }
+.q-home span { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; }
+.q-home .bt-animal { width:39px; height:40px; }
+.q-board .fr-store { display:flex; flex-wrap:wrap; }
+.q-credit,#q-credit[aria-pressed=true] { background:#a6ffd4; }
+.large-text .q-home,.large-text .q-actions .fr-pair { display:grid; grid-template-columns:minmax(0,1fr); }
 @media (max-height:605px) {
   .pk-board { gap:6px; }
   .pk-cloth { padding:3px 0; }

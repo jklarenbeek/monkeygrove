@@ -1,4 +1,4 @@
-import { character } from '../i18n.js';
+import { character, t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { persistNow, todayString } from '../state.js';
 import { say as s, button, choices } from '../atlas/paper.js';
@@ -8,6 +8,7 @@ import { face } from './portrait.js';
 import { capacity, daily, market, exchange } from './freight.js';
 import { port } from './port.js';
 import { picnicAction, picnicTitle } from './picnic.js';
+import { quayAction } from './quay.js';
 import './market.css';
 
 const icons = ['🍓','💧'];
@@ -30,7 +31,7 @@ function source(line, i) {
   } else if (line.pick) {
     label = i ? s('Pomp water', 'Pump water') : s('Pluk aardbeien', 'Pick berries');
     const extra = i ? s(' met fontein', ' with fountain') : s(' met tuin', ' with garden');
-    sub = '+' + line.pick + ' ' + icons[i] + (line.bonus ? extra :
+    sub = '+' + line.pick + ' ' + icons[i] + (line.lifted ? ' 🏗️' : line.bonus ? extra :
       i ? s(' voor de boot', ' for the boat') : s(' voor de kar', ' for the cart'));
   } else {
     label = s('Kist vol', 'Crate full') + ' ' + icons[i];
@@ -105,7 +106,8 @@ export function showMarket(a, { note, sent, hint, paid, focus } = {}) {
     <header><button id="hx-back" aria-label="${s('Terug', 'Back')}">‹</button>
     <h2>${s('Havenmarkt', 'Harbour market')}</h2><strong class="fr-wallet">🍌 ${a.p.bananas}</strong></header>
     <div class="fr-map">${port(a, lines, sent)}
-      ${!selecting && !paid ? button('fr-picnic', '🧺 ' + picnicTitle(), 'fr-gold') : ''}</div>
+      ${!selecting && !paid ? `<div class="fr-stories">${button('fr-picnic', '🧺 ' + picnicTitle(), 'fr-gold')}
+      ${button('fr-quay', '🏗️ ' + t('quay.title'))}</div>` : ''}</div>
     <div class="fr-store"><span>${s('Voorraad', 'In store')}</span>${icons.map((icon,i) =>
     `<b>${icon} ${book.stock[i]}/${capacity}</b>`).join('')}</div></section>
     <section class="fr-shelf">${!selecting && !paid ? `<div class="fr-note" role="status">${note || tip(a.market)}</div>` : ''}${panel}</section>`;
@@ -130,6 +132,7 @@ function choose(a, who) {
 // All taps run through the coast's profile and touch guards.
 export function tradeAction(a, id, leave) {
   const m = a.market;
+  if (a.quay || id === 'fr-quay') return quayAction(a, id, () => showMarket(a, { focus: 'fr-quay' }));
   if (a.picnic || id === 'fr-picnic') return picnicAction(a, id, () => showMarket(a, { focus: 'fr-picnic' }));
   if (id === 'hx-back' || id === 'fr-back') {
     if (!a.paid && a.who == null) return leave();
