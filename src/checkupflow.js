@@ -11,9 +11,11 @@ import {
 import {
   createCheckup, checkupNext, checkupRecord, checkupAbort, checkupResult,
 } from './curriculum/checkup.js';
-import { showCheckup } from './screens/checkup.js';
+import { showChangedCheck, showCheckup } from './screens/checkup.js';
 import { WORLD_EMOJI } from './screens/core.js';
-import { persist, persistNow, todayString, addBananas } from './state.js';
+import { activeProfile, persist, persistNow, todayString } from './state.js';
+import { gardenPrize } from './atlas/grove.js';
+import { prizeText } from './atlas/seedprize.js';
 import { Rng } from './rng.js';
 
 // Onboarding forces a check exactly once; a completed check (or a legacy
@@ -31,7 +33,13 @@ export function needsCheckup(profile) {
 // Elo calibration is batched at settle so a rushed streak or an unscored
 // bookend never writes ratings (docs/05 §3.4).
 export function runCheckup(game, { onDone }) {
-  const profile = game.profile;
+  const { profile, flowToken } = game;
+  const current = () => {
+    if (game.flowToken !== flowToken || game.profile !== profile) return false;
+    if (activeProfile() === profile) return true;
+    showChangedCheck();
+    return false;
+  };
   let machine = null;
   let settled = false;
   const settleOnce = (fn) => {
@@ -53,15 +61,15 @@ export function runCheckup(game, { onDone }) {
     onStop: () => {
       if (!machine || settled) return;
       checkupAbort(machine);
-      settleOnce(() => settleCheckup(game, machine, screen, onDone, { quit: true }));
+      settleOnce(() => settleCheckup(game, machine, screen, onDone, current));
     },
   });
 
   const stepLoop = () => {
-    if (settled) return;
+    if (settled || !current()) return;
     const req = checkupNext(machine);
     if (req.type !== 'item') {
-      settleOnce(() => settleCheckup(game, machine, screen, onDone, {}));
+      settleOnce(() => settleCheckup(game, machine, screen, onDone, current));
       return;
     }
     const problem = nextProblem(profile.math, {
@@ -77,8 +85,9 @@ export function runCheckup(game, { onDone }) {
     });
     const count = machine.answers.filter((a) => !a.unscored).length;
     screen.presentItem(problem, { count }, ({ correct, ms, tag }) => {
+      if (settled || !current()) return;
       checkupRecord(machine, { correct, ms, tag, difficulty: problem.difficulty });
-      profile.curriculum = { ...profile.curriculum, checkupDraft: { ...machine, on: todayString() } };
+      profile.curriculum = { ...profile.curriculum, checkupDraft: { ...structuredClone(machine), on: todayString() } };
       persist();
       setTimeout(stepLoop, 600); // let the praise flash land before the next card
     });
@@ -105,7 +114,7 @@ export function runCheckup(game, { onDone }) {
     const draft = profile.curriculum.checkupDraft;
     const packId = profile.curriculum.packId;
     machine = draft?.v === 1 && draft.targetBand === targetBand && (draft.packId || 'NL_PO') === packId
-      ? draft
+      ? { ...structuredClone(draft), flags: { ...draft.flags, quit: false } }
       : Object.assign(createCheckup({ targetBand, ageBand, packId }), { runId: Date.now().toString(36) });
     stepLoop();
   };
@@ -143,45 +152,59 @@ export function runCheckup(game, { onDone }) {
 
 // Conclude a check: batch the Elo calibration from the accepted evidence, then
 // either apply the measured placement (complete) or keep the draft (interrupted).
-function settleCheckup(game, machine, screen, onDone, { quit = false } = {}) {
+function settleCheckup(game, machine, screen, onDone, current) {
+  if (!current()) return;
   const profile = game.profile;
   const result = checkupResult(machine);
   const now = Date.now();
-  const from = machine.calibratedUpTo || 0;
-  for (const a of machine.answers.slice(from)) {
+  const math = structuredClone(profile.math);
+  for (const a of machine.answers.slice(machine.calibratedUpTo || 0)) {
     if (a.unscored || a.rushed || a.difficulty == null) continue;
     recordCalibration(
-      profile.math,
+      math,
       { skillId: a.skillId, difficulty: a.difficulty, answer: null, meta: {} },
       { correct: a.correct, ms: a.ms ?? 0 },
       { now },
     );
   }
-  machine.calibratedUpTo = machine.answers.length;
 
-  if (result.complete) {
-    profile.curriculum = applyCheckupResult(profile.curriculum, result, { mode: 'probe' });
-    if (profile.flags) {
-      profile.flags.needsPlacementWarmup = false;
-      profile.flags.checkupRequested = false;
-    }
-    addBananas(profile, 10); // completion reward — identical whatever the frontier
-    persistNow();
-    if (quit || result.flags.rushed) {
-      onDone();
-      return;
-    }
-    const world = result.frontier != null ? stepForPack(result.frontier, machine.packId)?.world : null;
-    const worldEmoji = { ...WORLD_EMOJI, business: '🥐', hub: '🌴' }[world] || '🌈';
-    screen.showDone({ reward: 10, worldEmoji }, () => onDone());
+  // A pause on the last unscored card still leaves that card to play.
+  if (!result.complete || result.flags.quit || result.flags.rushed) {
+    profile.math = math;
+    profile.curriculum = {
+      ...profile.curriculum,
+      checkupDraft: result.flags.rushed ? null : { ...machine, calibratedUpTo: machine.answers.length, on: todayString() },
+    };
+    persist();
+    onDone();
     return;
   }
-  // Interrupted before the frontier was bracketed: partial evidence is already
-  // calibrated; the draft resumes next time (a rushed run starts over fresh).
-  profile.curriculum = {
-    ...profile.curriculum,
-    checkupDraft: result.flags.rushed ? null : { ...machine, on: todayString() },
+
+  // Freeze the evidence once. A retry never trains the same items again.
+  const curriculum = applyCheckupResult(profile.curriculum, result, { mode: 'probe' });
+  const world = result.frontier != null ? stepForPack(result.frontier, machine.packId)?.world : null;
+  const worldEmoji = { ...WORLD_EMOJI, business: '🥐', hub: '🌴' }[world] || '🌈';
+  let paid = false;
+  const save = () => {
+    if (paid || !current()) return;
+    const before = { ...profile };
+    profile.math = math;
+    profile.curriculum = curriculum;
+    profile.flags = { ...profile.flags, needsPlacementWarmup: false, checkupRequested: false };
+    const reward = gardenPrize(profile, 10);
+    if (!persistNow()) {
+      Object.assign(profile, before);
+      if (!Object.hasOwn(before, 'groveLand')) delete profile.groveLand;
+      screen.showDone({ retry: save }, onDone);
+      return;
+    }
+    paid = true;
+    game.refreshHudCounts();
+    screen.showDone({ receipt: prizeText(reward), worldEmoji, plant: () => {
+      if (!current()) return;
+      game.gardenAfterHub = { profile, seed: reward.seed + 1 };
+      onDone();
+    } }, onDone);
   };
-  persist();
-  onDone();
+  save();
 }

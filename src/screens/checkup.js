@@ -8,6 +8,7 @@
 // progress, every answer gets the same warm nod, and stopping is always a
 // visible, shame-free button.
 import { open, heading, button, numpad, press } from '../ui.js';
+import { say } from '../atlas/paper.js';
 import { flash } from './core.js';
 import { writtenPrompt } from './written-prompt.js';
 import { yearLabel } from './school.js';
@@ -48,16 +49,17 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
       skip && button('checkup-skip', 'soft', 'skip', t('checkup.skip')),
       stop && button('checkup-stop', 'soft', 'stop', t('checkup.stop'), { disabled: off() })],
     ['div', { style: 'flex:2' }],
-  ], { ...actions, skip: () => finish(onSkip), stop: () => finish(onStop) });
+  ], { ...actions, skip: () => finish(onSkip), stop: () => finish(onStop) }, { className: 'mimi-check' });
 
-  // A picture, two lines and one button that starts the game.
-  const closing = (face, name, icon, onPlay, more) => page(() => [
+  // A completed check also offers a direct path to the earned seed.
+  const closing = (face, name, icon, onPlay, receipt, plant) => page(() => [
     ['div', { style: 'font-size:56px' }, face],
     task(t(`checkup.${name}_title`)),
     line(t(`checkup.${name}_body`), 'margin-bottom:12px'),
-    more,
+    receipt && ['div', { class: 'placement-step', role: 'status' }, receipt],
     button(`checkup-${name}-play`, 'green', 'play', `${t(`checkup.${name}_play`)} ${icon}`),
-  ], { play: () => finish(onPlay) });
+    plant && button('checkup-plant', 'soft', 'plant', '🌱 ' + t('result.plant')),
+  ], { play: () => finish(onPlay), plant: () => finish(plant) });
 
   return {
     // "Welke groep zit je in?" — the one question worth asking (docs/05 §3.2).
@@ -75,24 +77,7 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
     // Birthday keeps the age floor growing over the years — optional, one tap out.
     askBirthday({ onPick }) {
       if (finished) return;
-      const pick = once(onPick), today = new Date();
-      const root = page(() => [
-        task(t('checkup.bday_title')),
-        line(t('checkup.bday_body'), 'margin-bottom:12px'),
-        ['input', {
-          type: 'date', id: 'checkup-bday', class: 'wizard-input',
-          min: `${today.getFullYear() - 14}-01-01`, max: today.toISOString().slice(0, 10),
-        }],
-        ['div', { class: 'menu-row', style: 'margin-top:14px' },
-          button('checkup-bday-later', 'soft', 'later', t('checkup.bday_later')),
-          button('checkup-bday-ok', 'green', 'ok', t('ui.ok'))],
-      ], {
-        later: () => pick(null),
-        ok() {
-          const date = root.querySelector('#checkup-bday').value;
-          pick(/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null);
-        },
-      })();
+      birthdayPage(page, once(onPick));
     },
 
     // Groep 1-2 / young ones are never probed (docs/05 §2.5) — Mimi just plays.
@@ -143,10 +128,48 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
 
     // Close on a win: the result is a story, the reward is for finishing
     // (identical whatever the frontier — docs/05 §3.8).
-    showDone({ reward = 0, worldEmoji = '🌴' } = {}, onPlay) {
-      if (!finished) closing(worldEmoji, 'done', '🎉', onPlay, reward > 0 && ['div', { class: 'placement-step' }, `🍌 +${reward}`]);
+    showDone({ retry, receipt, plant, worldEmoji = '🌴' }, onPlay) {
+      if (finished) return;
+      if (retry) {
+        page(() => [
+          ['p', { role: 'alert' }, t('garden.reward_error')],
+          button('checkup-retry', 'green', 'retry', '↻ ' + t('result.retry')),
+          button('checkup-leave', 'soft', 'leave', t('checkup.stop')),
+        ], { retry: once(retry), leave: () => finish(onPlay) });
+      } else {
+        closing(worldEmoji, 'done', '🎉', onPlay, receipt, plant);
+      }
+      document.getElementById(retry ? 'checkup-retry' : 'checkup-done-play')?.focus();
     },
   };
+}
+
+function birthdayPage(page, pick) {
+  const today = new Date();
+  const root = page(() => [
+    task(t('checkup.bday_title')),
+    line(t('checkup.bday_body'), 'margin-bottom:12px'),
+    ['input', {
+      type: 'date', id: 'checkup-bday', class: 'wizard-input',
+      min: `${today.getFullYear() - 14}-01-01`, max: today.toISOString().slice(0, 10),
+    }],
+    ['div', { class: 'menu-row', style: 'margin-top:14px' },
+      button('checkup-bday-later', 'soft', 'later', t('checkup.bday_later')),
+      button('checkup-bday-ok', 'green', 'ok', t('ui.ok'))],
+  ], {
+    later: () => pick(null),
+    ok() {
+      const date = root.querySelector('#checkup-bday').value;
+      pick(/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null);
+    },
+  })();
+}
+
+export function showChangedCheck() {
+  open(() => [
+    ['p', { class: 'card', role: 'alert' }, say('Het spel is ergens anders veranderd.', 'The game changed elsewhere.')],
+    button('checkup-reload', 'green', 'reload', t('ui.reload_game')),
+  ], { reload: () => location.reload() });
 }
 
 // The sum, with every a/b as a stacked fraction and ? as an empty place.

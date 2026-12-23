@@ -100,7 +100,7 @@ test('the two closing cards start the game once', () => {
   q('#checkup-kleuter-play').click();
   q('#checkup-kleuter-play')?.click();
   const done = showCheckup({ packId: 'NL_PO' });
-  done.showDone({ reward: 10, worldEmoji: '🌊' }, play);
+  done.showDone({ receipt: '🍌 +10', worldEmoji: '🌊' }, play);
   assert.match(q('.placement-step').textContent, /\+10/);
   q('#checkup-done-play').click();
   assert.equal(played, 2);

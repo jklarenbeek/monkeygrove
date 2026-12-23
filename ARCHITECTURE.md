@@ -542,8 +542,13 @@ items); `checkupRecord` takes `{ correct, ms, tag, difficulty }`; `checkupResult
 derives the conclusion from the evidence trail. The machine is evidence-driven —
 every step recomputes from the answers — so a persisted draft resumes exactly,
 and the fast-wrong rush guard can drop a streak without corrupting state.
-main.js batches `recordCalibration` (uncertainty-boosted Elo K) from the accepted
-trail at settle, so rushed or unscored answers never write ratings.
+`checkupflow.js` batches `recordCalibration` from the accepted trail at settle.
+Pausing saves the calibration cursor. Reopening clears the pause flag on a
+working copy, including for previously stuck drafts. A finished check gives
+ten bananas, a seed and water at every placement level. Ratings, placement,
+wallet and garden save together. A failed write keeps the completed draft
+for retry. No reward is shown before the write succeeds. Skipping, pausing
+or ending a rushed check does not earn a completion prize.
 
 For a child starting in groep 6 or higher, moving through the upper bands
 requires evidence across the distinct skills in each band. The completed
@@ -822,7 +827,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2421 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2423 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -921,6 +926,15 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   65 and 62 ms for starting a rhythm, 42 and 63 ms for the first answer,
   47 and 51 ms for the last and 52 and 85 ms for planting from the
   receipt. The first-load cap stays at 285 kB gzip.
+  Mimi’s Check adds 2 KiB of offline allowance for safe resume, save
+  retries, readable receipts and direct planting. In three alternating
+  Chrome pairs at 360×640, v1.23.36 and the v1.23.37 candidate reached
+  the title in 655 and 594 ms cold, 1527 and 1534 ms offline (medians).
+  Median tap to second frame took 136 and 121 ms to open the check,
+  90 and 87 ms to start, 99 and 82 ms for the first digit, 143 and
+  121 ms to submit and 266 and 287 ms to return to the hub. From the
+  final save to the second frame took 62 and 105 ms. The first-load
+  limit stays at 285 kB gzip.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

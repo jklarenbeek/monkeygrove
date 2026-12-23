@@ -67,6 +67,8 @@ await playFromStart('maths', async ({ page, tap, profile, size, shot, errors }) 
     if (i === 1 || req.skillId === 'percent_of') await shot(req.skillId);
     await submit(problem.answer);
   }
+  await page.locator('#checkup-done-play').waitFor();
+  assert.match(await page.locator('.placement-step').innerText(), /🍌 \+10.*🌱.*💧 \+1/s);
   await press('#checkup-done-play');
   const before = await profile();
   assert.equal(before.curriculum.checkup.itemsAsked, 13);

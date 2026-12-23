@@ -486,6 +486,11 @@ html.reduce-motion #cutscene-next { animation: none; }
 }
 .parent-profile-tile .t-icon { font-size: calc(42px * var(--text-scale)); }
 
+.mimi-check h2, .mimi-check .tagline { color:#133e53; text-shadow:none; }
+.mimi-check .card { flex-shrink:0; overflow-wrap:anywhere; }
+.mimi-check .btn { max-width:100%; overflow-wrap:anywhere; }
+.mimi-check .placement-step { font-size:calc(16px * var(--text-scale)); text-transform:none; color:var(--ink); }
+.mimi-check .placement-card > .btn { display:block; margin:10px auto 0; padding:10px 16px; }
 .placement-card {
   text-align: center;
 }
