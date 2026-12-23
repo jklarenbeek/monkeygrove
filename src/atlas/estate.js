@@ -9,7 +9,8 @@ import { plants, seedCount, plantShape } from './garden.js';
 import { block } from '../town/voxel.js';
 import { plantName } from './seedprize.js';
 import { bike } from './bike.js';
-import { canCompare } from './credit.js';
+import { canBuyHome, canCompare } from './credit.js';
+import { mortgage } from './mortgage.js';
 import { trailer } from './trailer.js';
 import { home } from './terrain.js';
 import { tradeTotals } from '../town/freight.js';
@@ -189,6 +190,7 @@ export function estate(g, first, back, toCoast) {
       ${plot.owned & 4 ? shopStreet(p) : ''}
       ${btn('bike', '🚲 ' + t('bike.title') + ' ›', 'at-mint at-wide')}
       ${canCompare(p) ? btn('trailer', '🥖 ' + t('loan.title') + ' ›', 'at-mint at-wide') : ''}
+      ${canBuyHome(p) ? btn('mortgage', '🏡 ' + t('home.title') + ' ›', 'at-mint at-wide') : ''}
       ${id === 'home' ? btn('coast-garden', '🌷 ' + s('Mijn tuin in Lichtbaai', 'My garden on the coast') + ' ›', 'at-gold at-wide') : ''}
       ${btn('view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}
       <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
@@ -202,6 +204,7 @@ export function estate(g, first, back, toCoast) {
       if (key === 'stall-shops') return g.switchTo('villages', { shops: true });
       if (key === 'bike') return bike(g, () => show());
       if (key === 'trailer') return trailer(g, () => show());
+      if (key === 'mortgage') return mortgage(g, () => show());
       if (key === 'town-ferry') return openTown(root, g, p, () => show());
       if (key === 'flower-garden') return flowerGarden(g, () => show(), toCoast ? () => toCoast('garden') : () => returnTo(g, 'home', closeScreen));
       if (key === 'coast-garden') {

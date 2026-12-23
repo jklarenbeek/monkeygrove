@@ -52,3 +52,41 @@ export function finishTrailer(p, game, answer, reward) {
     || answer !== offers.long.payments[0]) return false;
   return finishDelivery(p, game, 'trailer', { route, storm, helped }, reward);
 }
+
+export function canBuyHome(p) {
+  const record = p.flags?.trailer;
+  return canCompare(p) && typeof record?.helped === 'boolean'
+    && trailerPlan(record.route, record.storm)?.rows.at(-1).missing === 0;
+}
+
+// Fixed value and equal principal in this story. Only principal changes equity.
+export const cottage = contract(24, 8, 4, 4);
+export function homePlan(borrow, slow) {
+  if (typeof borrow !== 'boolean' || typeof slow !== 'boolean') return;
+  const { price, deposit, borrowed, payments, interest, months } = cottage;
+  let debt = borrow ? borrowed : 0, cash = borrow ? 0 : deposit, owned = borrow;
+  const rows = [];
+  for (const [i, payment] of payments.entries()) {
+    const opening = cash, income = i === 0 && slow ? 6 : 10, food = 4;
+    cash += income - food;
+    const due = borrow ? payment : 0, missing = Math.max(0, due - cash);
+    const paid = missing ? 0 : due, fee = paid ? interest / months : 0;
+    const purchase = !owned && cash >= price ? price : 0;
+    owned ||= !!purchase;
+    cash -= purchase + paid;
+    debt -= paid - fee;
+    rows.push({ month: i + 1, opening, income, food, cash, due, missing, paid, fee, purchase,
+      owned, debt, equity: owned ? price - debt : 0 });
+    if (missing) break;
+  }
+  return rows;
+}
+
+export function finishHome(p, game, choice, reward) {
+  const { step, borrow, slow, index, helped, equity } = game;
+  const rows = homePlan(borrow, slow);
+  if (!canBuyHome(p) || step !== 'risk' || choice !== 'save' || typeof helped !== 'boolean'
+    || !rows || index !== rows.length - 1 || rows[index].equity !== cottage.price
+    || equity !== homePlan(true, false)[1].equity) return false;
+  return finishDelivery(p, game, 'mortgage', { borrow, slow, helped }, reward);
+}

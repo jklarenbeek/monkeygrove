@@ -10,6 +10,7 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
       const { setLang } = await import('./src/i18n.js');
       const { languages } = await import('./src/locales.js');
       const { trailer } = await import('./src/atlas/trailer.js');
+      const { mortgage } = await import('./src/atlas/mortgage.js');
       const g = window.__game, bad = [];
       g.profile.flags.trailer = { route: 'save', storm: false, helped: false };
       let count = 0;
@@ -18,19 +19,28 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
         document.documentElement.style.setProperty('--text-scale', scale);
         document.documentElement.classList.toggle('high-contrast', scale > 1);
         document.documentElement.classList.toggle('large-text', scale >= 1.6);
-        trailer(g, () => {});
-        for (const action of ['','short','storm',3,'reset','save','regular',24,'next','reset',
-          'long','storm','hint',0,'next','next','next','next','compare','higher','longer','pay-7','pay-4']) {
-          if (action !== '') document.getElementById((typeof action === 'number' ? 'answer-' : 'loan-') + action).click();
-          const root = document.querySelector('.at-screen');
-          const tag = [lang, scale, action];
-          count++;
-          if (root.scrollWidth > root.clientWidth + 1 || /loan\.|undefined|NaN/.test(root.textContent)) bad.push([...tag, 'root']);
-          for (const b of root.querySelectorAll('button')) {
-            const r = b.getBoundingClientRect();
-            if (r.left < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
-              || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2
-              || r.top + root.scrollTop < -1 || r.bottom + root.scrollTop > root.scrollHeight + 1) bad.push([...tag, b.id]);
+        g.profile.flags.mortgage = { borrow: false, slow: true, helped: false };
+        sweep(trailer, 'loan-', ['','short','storm',3,'reset','save','regular',24,'next','reset',
+          'long','storm','hint',0,'next','next','next','next','compare','higher','longer','pay-7','pay-4']);
+        sweep(mortgage, 'home-', ['','slow','borrow','save','next','next','next','compare',18,16,'borrow','save',
+          'reset','regular','borrow','next','next','next','compare','hint',16,'save']);
+
+        function sweep(open, prefix, actions) {
+          open(g, () => {});
+          for (const action of actions) {
+            if (action !== '') document.getElementById((typeof action === 'number' ? 'answer-' : prefix) + action).click();
+            const root = document.querySelector('.at-screen');
+            const tag = [lang, scale, prefix, action];
+            count++;
+            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home)\.[a-z]|undefined|NaN/.test(root.textContent)) {
+              bad.push([...tag, 'root']);
+            }
+            for (const b of root.querySelectorAll('button')) {
+              const r = b.getBoundingClientRect();
+              if (r.left < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
+                || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2
+                || r.top + root.scrollTop < -1 || r.bottom + root.scrollTop > root.scrollHeight + 1) bad.push([...tag, b.id]);
+            }
           }
         }
       }

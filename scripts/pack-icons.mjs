@@ -2,9 +2,10 @@
 // only the compressed stream in dist, preserving scanlines and metadata.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { crc32, deflateSync, inflateSync } from 'node:zlib';
+import { crc32, inflateSync } from 'node:zlib';
 
-export function packIcons(dir) {
+export async function packIcons(dir) {
+  const { zlibAsync } = await import('@gfx/zopfli');
   for (const name of readdirSync(dir).filter((n) => /^(pwa-[\w-]+|apple-touch-icon)\.png$/.test(n))) {
     const file = join(dir, name);
     const input = readFileSync(file);
@@ -21,7 +22,7 @@ export function packIcons(dir) {
     }
     if (!data.length) continue;
     const decoded = inflateSync(Buffer.concat(data));
-    const stream = deflateSync(decoded, { level: 9 });
+    const stream = Buffer.from(await zlibAsync(decoded, { numiterations: 5 }));
     if (stream.length + 12 >= end - start || !inflateSync(stream).equals(decoded)) continue;
     const chunk = Buffer.alloc(stream.length + 12);
     chunk.writeUInt32BE(stream.length);

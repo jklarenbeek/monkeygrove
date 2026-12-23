@@ -31,7 +31,7 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
     {
       name: 'monkeygrove-notices',
       apply: 'build',
-      writeBundle({ dir }) { packIcons(dir); },
+      writeBundle({ dir }) { return packIcons(dir); },
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'licenses.txt', source: gameNotices() });
       },
