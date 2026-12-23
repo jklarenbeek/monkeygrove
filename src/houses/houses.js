@@ -3,22 +3,20 @@ import { mountPlace } from '../scenes/mount.js';
 import { houses } from '../atlas/strand.js';
 import { say } from '../atlas/paper.js';
 import { schoolStage } from '../curriculum/placement.js';
-import { activeProfile, persistNow, addEggPoints } from '../state.js';
-import { gardenPrize } from '../atlas/grove.js';
+import { activeProfile, persistNow } from '../state.js';
+import { saveBeachRound } from './reward.js';
 import { prizeText } from '../atlas/seedprize.js';
-import { t } from '../i18n.js';
 import { closeScreen } from '../screens/core.js';
 import { audio } from '../audio.js';
 import { Rng } from '../rng.js';
 import { Room, gifts } from './rooms.js';
 import { deal, rounds } from './games.js';
-import { keep, played, readBeach, readClub } from './ledger.js';
+import { readBeach } from './ledger.js';
 import { welcome, play, party } from './play.js';
 import { Club } from './club/club.js';
 import { ClubRoom } from './club/room.js';
 import './houses.css';
 
-const prize = 3;
 export const levelFor = curriculum => {
   const group = Number(schoolStage(curriculum)?.split('_')[1]) || 4;
   return group < 3 ? 0 : group < 5 ? 1 : group < 7 ? 2 : 3;
@@ -166,51 +164,40 @@ export class Houses {
         }
         return puzzle;
       },
-      onWin: done => {
-        audio.sfx('correct');
-        g.place.cheer?.();
-        return this.reward(i, done);
-      },
+      onWin: attempt => this.reward(i, attempt),
       onDone: () => g.afterResult(() => this.celebrate(i)),
       onBack: () => (this.club ? this.open() : this.close()),
       ...this.club?.game(i),
     });
   }
 
-  // Every solved round pays, even if the child stops before the last one.
-  // Keep the old completion bonus, and add a real garden seed and water.
-  reward(i, done) {
-    const p = this.profile;
-    if (p !== activeProfile() || this.game.scene !== this) return '';
-    const before = { bananas: p.bananas, groveLand: p.groveLand, beach: p.beach, egg: { ...p.egg } };
-    const reward = gardenPrize(p, 1 + (done ? prize : 0), done);
-    let n;
-    if (done) {
-      n = played(p, this.index);
-      if (this.club) {
-        const { games } = readClub(p);
-        games[i]++;
-        keep(p, { games });
-      }
-      addEggPoints(p, 1);
-    }
-    if (!persistNow()) {
-      Object.assign(p, before);
-      return t('garden.reward_error');
-    }
-    this.earnings += reward.bananas;
-    if (done) this.seedReward = prizeText(reward, false);
-    this.game.refreshHudCounts();
-    this.gift = done && gifts.includes(n);
-    if (this.gift) this.game.place.present(n);
-    return prizeText(reward, true, true);
+  reward(i, attempt) {
+    const p = this.profile, g = this.game;
+    if (p !== activeProfile() || g.profile !== p || g.scene !== this || g.transitioning) return null;
+    const saved = saveBeachRound(p, this.index, i, attempt, persistNow);
+    if (!saved) return null;
+    const { prize, plays } = saved;
+    this.earnings += prize.bananas;
+    if (attempt.done) this.seedReward = prize;
+    g.refreshHudCounts();
+    audio.sfx('correct');
+    g.place.cheer?.();
+    this.gift = gifts.includes(plays);
+    if (this.gift) g.place.present(plays);
+    return prizeText(prize, true, true);
   }
 
   celebrate(i) {
     if (this.game.scene !== this) return;
     audio.sfx('sparkle');
-    this.repaint = party(this.house, { bananas: this.earnings, seed: this.seedReward, gift: this.gift,
-      onGarden: () => { this.game.gardenAfterHub = this.profile; this.leave(); },
+    const reward = this.seedReward;
+    this.repaint = party(this.house, { bananas: this.earnings, seed: prizeText(reward, false), gift: this.gift,
+      onGarden: reward?.seed == null ? null : () => {
+        const { game, profile } = this;
+        if (game.scene !== this || game.transitioning || game.profile !== profile || activeProfile() !== profile) return;
+        game.gardenAfterHub = { profile, seed: reward.seed + 1 };
+        this.leave();
+      },
       onAgain: () => this.play(i), onBack: () => (this.club ? this.open() : this.close()), ...this.club?.finish(i) });
   }
 

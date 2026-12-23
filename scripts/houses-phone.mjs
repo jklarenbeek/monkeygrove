@@ -1,14 +1,13 @@
 // Plays every game on Music Beach by touch on the installed build, and reads only what is on the screen.
 import assert from 'node:assert/strict';
-import { failSave, playFromStart } from './phone.mjs';
+import { failSave, playFromStart, refusePayouts } from './phone.mjs';
 import { rounds as houseRounds } from '../src/houses/games.js';
 import { rounds as clubRounds } from '../src/houses/club/puzzles.js';
 
 const ids = ['crab', 'mango', 'goat', 'hammock', 'pier', 'boats', 'coconut'];
 
-await playFromStart('houses', async ({ page, tap, shot, profile, errors, size }) => {
-  page.setDefaultTimeout(25000);
-  const won = () => page.locator('#house-next').isVisible();
+function houseSolver(page, tap) {
+  const won = () => page.locator('#house-next,#house-retry').isVisible();
   const touch = async target => {
     const box = await target.boundingBox();
     assert.ok(box && box.width >= 43 && box.height >= 43, 'large enough to tap');
@@ -77,7 +76,12 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
       for (const i of combination(await numbers('.hs-game .scoop'), goal, true)) await touch(tiles.nth(i));
     },
   };
+  return { solve, touch };
+}
 
+await playFromStart('houses', async ({ page, tap, shot, profile, errors, size }) => {
+  page.setDefaultTimeout(25000);
+  const { solve, touch } = houseSolver(page, tap);
   await tap('#group-4');
   await tap('#age-9');
   await page.locator('#btn-atlas').waitFor();
@@ -106,8 +110,11 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
       for (let round = 0; !await page.locator('#house-again').isVisible(); round++) {
         assert(round < 4, id + ' ends');
         if (!round) await shot('game-' + game);
-        const wallet = (await profile()).bananas;
+        const prior = await profile(), wallet = prior.bananas;
+        const retry = game === 'coconut' && round + 1 === rounds;
+        if (retry) await refusePayouts(page, wallet);
         await solve[game]();
+        if (retry) await retryHouse({ page, profile, tap, shot, prior });
         await page.locator('#house-next').waitFor();
         const paid = wallet + 1 + (round + 1 === rounds ? 3 : 0);
         assert.equal((await profile()).bananas, paid, 'each right round is paid before pressing Next');
@@ -115,6 +122,10 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
         if (!round) await shot('won-' + game, 250);
         await tap('#house-next');
       }
+      const finished = await profile();
+      assert.equal(finished.groveLand.water, before.groveLand.water + list.indexOf(game) + 1);
+      assert.match(await page.locator('#house-seed').innerText(), /🌱 .*💧 \+1/s);
+      assert.match(await page.locator('.hs-cheer').innerText(), new RegExp('🍌 \\+' + (rounds + 3)));
       if (game === 'beat') {
         const earned = await profile();
         await tap('#club-keep');
@@ -129,7 +140,10 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
     if (id === 'coconut') {
       assert.equal(after.groveLand.seedTypes, 255);
       await tap('#house-garden');
-      await page.locator('#flower-0').waitFor();
+      await page.locator('#seed-9[aria-pressed=true]').waitFor();
+      await tap('#flower-0');
+      assert.equal((await profile()).groveLand.plots.home.flowers[0], 9);
+      assert.equal((await profile()).groveLand.starSeeds, after.groveLand.starSeeds);
       assert.equal(await page.locator('.at-flower-grid button').count(), 25);
       await size(320, 568);
       const design = [7, 6, 2, 6, 7, 5, 1, 3, 1, 5, 2, 4, 8, 4, 2, 5, 1, 3, 1, 5, 7, 6, 2, 6, 7];
@@ -186,7 +200,10 @@ async function studio({ page, tap, shot, profile, after, touch }) {
     await failSave(page);
     await tap('#club-keep');
     await page.locator('.hs-panel [role=alert]').waitFor();
-    assert.deepEqual(await profile(), after);
+    // A regular play-time checkpoint may land during the mixer steps.
+    const current = await profile();
+    assert(current.stats.msPlayed >= after.stats.msPlayed);
+    assert.deepEqual(current, { ...after, stats: { ...after.stats, msPlayed: current.stats.msPlayed } });
   }
   await shot('studio-retry');
   await tap('#club-keep');
@@ -233,4 +250,16 @@ async function studio({ page, tap, shot, profile, after, touch }) {
   await page.locator('#btn-action', { hasText: '👣' }).waitFor();
   await shot('stamp');
   await tap('#btn-action');
+}
+
+async function retryHouse({ page, profile, tap, shot, prior }) {
+  for (let n = 1; n <= 2; n++) {
+    await page.locator('#house-retry:focus').waitFor();
+    assert.equal(await page.evaluate(() => window.refused.length), n);
+    const current = await profile();
+    for (const key of ['beach', 'egg', 'groveLand', 'bananas']) assert.deepEqual(current[key], prior[key]);
+    if (n === 1) await tap('#house-retry');
+  }
+  await shot('coconut-retry');
+  await page.keyboard.press('Enter');
 }

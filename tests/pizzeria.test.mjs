@@ -7,7 +7,8 @@ import { Rng } from '../src/rng.js';
 import { createShopState, nextBusinessOrder, completeOrder, refillOrder, applyPrepAction } from '../src/business/engine.js';
 import { RECIPES } from '../src/business/data.js';
 
-test('the offline message table restores every English and Dutch line', async () => {
+// Build every language pack with production Zopfli before checking the decoded text.
+test('the offline message table restores every English and Dutch line', { timeout: 12_000 }, async () => {
   const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(await packMessages()));
   assert.deepEqual(packed.en, en);
   assert.deepEqual(packed.nl, nl);

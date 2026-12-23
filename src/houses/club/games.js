@@ -299,9 +299,8 @@ export const games = {
           return tell(`${say(...x.name)}? ` + say(...x.listen));
         }
         club.hear(r, true);
-        club.name(answer);
         club.room.cheer();
-        win(`${r.icon} ${say(...r.name)} · ${say(...r.from)}. ` + (clue ? '' : say(...r.listen)));
+        win(`${r.icon} ${say(...r.name)} · ${say(...r.from)}. ` + (clue ? '' : say(...r.listen)), 1 << rhythms.indexOf(r));
       },
       hint() {
         if (clue) look = answer;

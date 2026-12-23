@@ -11,7 +11,7 @@ import { toast } from '../../hud.js';
 import { songs } from '../../music/beach/songs.js';
 import { has } from '../../music/beach/floor.js';
 import { deal as oldDeal } from '../games.js';
-import { keep, readClub } from '../ledger.js';
+import { readClub } from '../ledger.js';
 import { frame, levels, look, tile } from '../play.js';
 import { band, games, pads, sheet } from './games.js';
 import { beat, chord, groups, pitch, quarters, rhythm, rounds, speeds, wish } from './puzzles.js';
@@ -116,13 +116,6 @@ export class Club {
     const song = audio.desk && songs.find(s => s.id === r.song);
     if (song && !full) audio.desk.cut(song);
   }
-  name(id) {
-    const { profile } = this.house,
-      known = readClub(profile).rhythms;
-    keep(profile, { rhythms: known | (1 << rhythms.findIndex(r => r.id === id)) });
-    persistNow();
-  }
-
   // Everyone goes home and the band does as it likes.
   clear() {
     for (const id of this.timers) clearTimeout(id);

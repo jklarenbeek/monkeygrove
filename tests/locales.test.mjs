@@ -26,7 +26,8 @@ import { puzzle } from '../src/splash/pool.js';
 const locales = Object.keys(languages);
 const noLatinWords = s => assert.doesNotMatch(s.replace(/\{\w+\}|<[^>]*>/g, ''), /[A-Za-z]{2,}/);
 
-test('the offline build loads complete additional language packs independently', async () => {
+// Build every language pack with production Zopfli before checking the decoded text.
+test('the offline build loads complete additional language packs independently', { timeout: 12_000 }, async () => {
   const packed = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(await packMessages()));
   assert.deepEqual(packed.ru, {});
   await packed.prepareLocale('de');

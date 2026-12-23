@@ -22,6 +22,25 @@ export async function failSave(page) {
   });
 }
 
+// Refuse the next two payouts, leaving the periodic play-time save alone.
+export async function refusePayouts(page, wallet) {
+  await page.evaluate(bananas => {
+    window.refused = [];
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save') {
+        const profile = JSON.parse(value).profiles[0];
+        if (profile.bananas > bananas) {
+          window.refused.push(profile);
+          if (window.refused.length === 2) Storage.prototype.setItem = write;
+          throw new DOMException('Full', 'QuotaExceededError');
+        }
+      }
+      return write.call(this, key, value);
+    };
+  }, wallet);
+}
+
 export async function playFromFerry(name, play) {
   return playFromStart(name, async phone => {
     const { tap, page, shot, profile } = phone;

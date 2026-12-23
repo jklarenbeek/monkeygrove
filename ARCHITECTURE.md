@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2420 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2421 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -912,6 +912,15 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   entry, 41 and 36 ms for loading a basket, 38 and 34 ms for the last
   coconut, 87 and 85 ms for workshop entry, 57 and 26 ms for adding a
   light and 38 and 31 ms for the final lights. The entry cap is unchanged.
+  Music Beach adds 1 KiB of offline allowance to save each prize with
+  the rhythm book and let children retry and plant. In six alternating
+  Chrome pairs at 360×640, median cold titles took 693 ms on v1.23.35
+  and 655 ms on v1.23.36. Offline titles took 1408 and 1229 ms. Median
+  times from tap to second frame were 104 and 105 ms for the atlas,
+  116 and 108 ms for the beach, 180 and 94 ms for entering the club,
+  65 and 62 ms for starting a rhythm, 42 and 63 ms for the first answer,
+  47 and 51 ms for the last and 52 and 85 ms for planting from the
+  receipt. The first-load cap stays at 285 kB gzip.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
@@ -1023,9 +1032,13 @@ The normalised collection determines the visible 3, 4 or 5 square width.
 [Garden transactions](src/atlas/grove.js) validate placement and preserve the
 original market crops and balances. [Plant shapes](src/atlas/garden.js) feed the
 same home, coast and editor art through Build Bay's [voxel projection](src/town/voxel.js).
-Music Beach rounds pay at resolution, and completed house games, ferry
-crossings, lantern arrangements and village activities discover seeds through
-the shared reward contract. Village learning rounds pay two bananas, with the
+[Music Beach](src/houses/reward.js) saves one banana per solved round.
+The last round adds three bananas, an egg point, a seed and water. A rhythm
+book entry and a play count belong to the same write as the prize. A refused
+write keeps the solved puzzle open for retry. The celebration totals only
+saved earnings and opens the garden with the exact variety selected.
+Ferry crossings, lantern arrangements and village activities discover seeds
+through the shared reward contract. Village learning rounds pay two bananas, with the
 daily visitor's seed and water limited to the first star of an island day.
 Collecting berries or tending a market crop also discovers a
 corresponding variety. Prize receipts reflect a successful save.

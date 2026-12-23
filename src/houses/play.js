@@ -277,43 +277,58 @@ export function welcome(house, { level, plays, onLevel, onPlay, onBack }) {
 export function play(house, { rounds, deal, houses, onWin, onDone, onBack, title = house, make = games[house.id] }) {
   let round = 0,
     note = '',
-    won = false,
-    game,
-    draw;
+    closed = false,
+    solved, receipt, game, draw;
+  const collect = () => {
+    if (!solved || receipt || closed) return;
+    receipt = onWin(solved);
+    note = [solved.text, receipt || t('garden.reward_error')].join(' · ');
+    // The tiles are inert now. Reveal the next action after the panel redraws,
+    // including wins from a delayed beat or a tap on the dance floor.
+    queueMicrotask(() => {
+      if (!closed && solved) document.getElementById(receipt ? 'house-next' : 'house-retry')?.focus();
+    });
+  };
   const start = () => {
     const current = round;
     note = '';
-    won = false;
+    solved = receipt = null;
     game = make(deal(round), {
       houses,
       // For a game that changes by itself, for example when the band reaches the next bar.
       draw: () => draw?.(),
       // The same as a tap on the panel, for a tap in the room.
       act(value) {
-        if (!won) game.go(value);
+        if (!solved && !closed && current === round) game.go(value);
         draw();
       },
-      tell: text => (note = text),
-      win(text) {
-        if (won || round !== current) return;
-        won = true;
+      tell: text => { if (!solved && current === round) note = text; },
+      win(text, rhythm) {
+        if (closed || solved || round !== current) return;
         round++;
-        const receipt = onWin(round === rounds);
-        note = [text, receipt].filter(Boolean).join(' · ');
+        solved = { text, rhythm, done: round === rounds };
+        collect();
       },
     });
   };
   start();
   return (draw = open(() => frame(title.icon + ' ' + say(...title.name), count(round) + '☆'.repeat(rounds - round), [
     ['p', { class: 'hs-ask' }, game.ask()],
-    ['div', { class: 'hs-game', inert: won }, ...game.body()],
-    ['p', { class: 'hs-tell' + (won ? ' won' : ''), role: 'status' }, note || ' '],
-    won ? button('house-next', 'green big', 'next', say('Verder', 'Next')) : '',
-  ], !won), {
-    back: onBack,
+    ['div', { class: 'hs-game', inert: !!solved }, ...game.body()],
+    ['p', { class: 'hs-tell' + (solved ? ' won' : ''), role: solved && !receipt ? 'alert' : 'status' }, note || ' '],
+    receipt ? button('house-next', 'green big', 'next', say('Verder', 'Next')) :
+      solved ? button('house-retry', 'sun big', 'retry', '↻ ' + t('result.retry')) : '',
+  ], !solved), {
+    back: () => { closed = true; onBack(); },
     hint: () => game.hint(),
-    go: value => won || game.go(value),
-    next: () => (round === rounds ? onDone() : start()),
+    go: value => solved || game.go(value),
+    retry: collect,
+    next: () => {
+      if (!receipt || closed) return;
+      if (!solved.done) return start();
+      closed = true;
+      onDone();
+    },
   }, look));
 }
 
@@ -325,7 +340,7 @@ export function party(house, { bananas, seed, gift, onGarden, onAgain, onBack, t
     seed ? ['p', { class: 'hs-tell won', id: 'house-seed' }, seed] : '',
     gift ? ['p', { class: 'hs-tell won' }, '🎁 ' + say('Kijk, er staat iets nieuws in huis!', 'Look, there is something new in the house!')] : '',
     ...extra(),
-    onGarden ? button('house-garden', 'green', 'garden', '🌷 ' + t('garden.visit')) : '',
+    onGarden ? button('house-garden', 'green', 'garden', '🌱 ' + t('result.plant')) : '',
     ['div', { class: 'hs-row' }, button('house-done', 'soft', 'back', away), button('house-again', 'green', 'again', say('Nog eens', 'Again'))],
   ]), { back: onBack, again: onAgain, garden: onGarden, ...acts }, look);
 }

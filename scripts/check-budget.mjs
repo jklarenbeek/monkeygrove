@@ -144,7 +144,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // Sun Pier forest inspection and recovery for outdated saves.
 // Ferry, picnic and lantern save retries and planting. Six local phone
 // comparisons with v1.23.34 are recorded in ARCHITECTURE.md.
-const PRECACHE_BUDGET_KIB = 2420;      // binary KiB (÷1024), matches workbox's report
+// Music Beach and Crab Club save retries and exact seed selection.
+// Paired comparisons with v1.23.35 are in ARCHITECTURE.md.
+const PRECACHE_BUDGET_KIB = 2421;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

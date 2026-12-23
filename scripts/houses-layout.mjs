@@ -8,22 +8,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
   await tap('#age-12');
   await page.locator('#btn-atlas').waitFor();
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
-  // With every palm, parasol and house in place, each door can still be reached on foot.
-  const closed = await page.evaluate(async () => {
-    const { houses } = await import('./src/atlas/strand.js');
-    const { buskers } = await import('./src/atlas/buskers.js');
-    const { place, player } = window.__game, queue = [[player.x, player.z]], seen = new Set();
-    for (const [x, z] of queue) {
-      if (seen.has(x + ',' + z)) continue;
-      seen.add(x + ',' + z);
-      for (const [a, b] of [[x - 1, z], [x + 1, z], [x, z + 1], [x, z - 1]]) {
-        const to = place.cellAt(a, b);
-        if (to?.walk && place.canWalk(place.cellAt(x, z), to)) queue.push([a, b]);
-      }
-    }
-    return [...houses, ...buskers.map(b => ({ ...b, z: b.z - 1 }))].filter(h => !seen.has(h.x + ',' + h.z)).map(h => h.id);
-  });
-  assert.deepEqual(closed, []);
+  await checkDoors(page);
   await page.evaluate(() => window.__game.switchTo('houses', { house: 'crab' }));
   const failures = [];
   for (const [width, height] of process.env.SIZES ? process.env.SIZES.split(' ').map(s => s.split('x').map(Number)) : [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]]) {
@@ -38,7 +23,6 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
       const { Rng } = await import('./src/rng.js');
       const { wishes } = await import('./src/houses/club/puzzles.js');
       const { rhythms } = await import('./src/houses/club/rhythms.js');
-      const { prizeText } = await import('./src/atlas/seedprize.js');
       const texts = await import('./src/houses/club/wishes.js');
       const { scene } = window.__game, { club } = scene, tap = id => document.querySelector(id).click();
       const bad = [], none = () => {};
@@ -94,7 +78,20 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
           for (const [kind, numbers, goal] of [['back', [], 146], ['slide', [1], 146], ['rest', [], 182]]) game(0, () => ({ row: 1, kind, numbers, goal, four: false }), 'drum-reference', kind);
           for (const wish of wishes) game(1, () => ({ wish, guest: texts.guests[1], words: texts.wishes[wish.id], level: wish.levels.at(-1) }), 'wish', wish.id);
           for (const [k, r] of rhythms.entries()) game(3, () => ({ answer: r.id, options: [0, 1, 2, 3].map(n => rhythms[(k + n) % 12].id) }), 'rhythm', r.id);
-          Object.assign(scene, { gift: true, earnings: 7, seedReward: prizeText({ seed: 1, water: 1 }, false) });
+          let saved = false;
+          play(houses[0], {
+            rounds: 1, houses, deal: none, onWin: () => saved && '🍌 +4 · 🌱 🌟 · 💧 +1',
+            make: (_, { win }) => ({ ask: () => '', body: () => [], hint: () => win('🎵') }),
+          });
+          tap('#house-hint');
+          view('retry');
+          saved = true;
+          tap('#house-retry');
+          view('saved');
+          Object.assign(scene, { gift: true, earnings: 7, seedReward: { seed: 8, water: 1 } });
+          scene.celebrate(3);
+          view('starflower');
+          scene.seedReward = { seed: 1, water: 1 };
           scene.celebrate(0);
           view('keep');
           club.studio();
@@ -114,3 +111,22 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
   assert.deepEqual([...new Set(failures)].slice(0, 60), []);
   assert.deepEqual(errors, []);
 });
+
+async function checkDoors(page) {
+  // With every palm, parasol and house in place, each door can still be reached on foot.
+  const closed = await page.evaluate(async () => {
+    const { houses } = await import('./src/atlas/strand.js');
+    const { buskers } = await import('./src/atlas/buskers.js');
+    const { place, player } = window.__game, queue = [[player.x, player.z]], seen = new Set();
+    for (const [x, z] of queue) {
+      if (seen.has(x + ',' + z)) continue;
+      seen.add(x + ',' + z);
+      for (const [a, b] of [[x - 1, z], [x + 1, z], [x, z + 1], [x, z - 1]]) {
+        const to = place.cellAt(a, b);
+        if (to?.walk && place.canWalk(place.cellAt(x, z), to)) queue.push([a, b]);
+      }
+    }
+    return [...houses, ...buskers.map(b => ({ ...b, z: b.z - 1 }))].filter(h => !seen.has(h.x + ',' + h.z)).map(h => h.id);
+  });
+  assert.deepEqual(closed, []);
+}
