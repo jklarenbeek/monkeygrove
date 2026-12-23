@@ -161,7 +161,7 @@ export function setProximityPrompt(text) {
   const p = $('proximity-prompt');
   if (!p) return;
   if (text) {
-    p.textContent = text;
+    if (p.textContent !== text) p.textContent = text;
     p.classList.remove('hidden');
   } else {
     p.textContent = '';

@@ -1292,7 +1292,7 @@ html.reduce-motion #scene-transition .scene-transition-core {
   min-height:56px; padding:0 16px; background:#ffdf71; color:#173951; font-size:calc(18px * var(--text-scale));
 }
 #hud[data-task="hub"] #hud-bottom-right { bottom:max(100px,calc(env(safe-area-inset-bottom) + 90px)); }
-#hud[data-task="hub"] #proximity-prompt { bottom:max(174px,calc(env(safe-area-inset-bottom) + 166px)); }
+#hud[data-task="hub"] #proximity-prompt { pointer-events:auto; cursor:pointer; bottom:max(174px,calc(env(safe-area-inset-bottom) + 166px)); }
 #hud[data-task="hub"] #btn-atlas span:first-child { font-size:24px; }
 /* Keep the hit area still when a press starts on the top edge. */
 #btn-atlas:active { transform:none; box-shadow:inset 0 3px 0 var(--shadow); }

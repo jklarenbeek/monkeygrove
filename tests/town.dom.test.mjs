@@ -202,3 +202,36 @@ test('the district menu always sends the whole district, even with one square se
   assert.equal(g.profile.town, undefined);
   assert.equal(g.profile.bananas, 0);
 });
+
+test('the forest shows the contribution and the path back to building', () => {
+  const g = street();
+  orders(g, { i: 4 });
+  assert.equal(document.querySelector('.at-orders h2').textContent, 'Forest');
+  assert.match(document.querySelector('.at-card p').textContent, /Green 5\/25.*blue flag/);
+  document.getElementById('walk-back').click();
+  assert.equal(document.querySelector('.at-orders'), null);
+});
+
+test('outdated street prompts offer recovery and never spend or sell against another save', () => {
+  const g = street();
+  const old = structuredClone(g.profile);
+  const other = createProfile('Other');
+  for (const mark of [{ i: 4 }, { who: 0 }, {}]) {
+    orders(g, mark);
+    assert(document.getElementById('town-reload'));
+    assert(document.querySelector('[role=alert]'));
+    assert(!document.getElementById('order-0'));
+    assert(!document.getElementById('answer-3'));
+    assert(!document.getElementById('improve'));
+    document.getElementById('atlas-close').click();
+  }
+  assert.deepEqual(g.profile, old);
+  assert.equal(other.bananas, 0);
+  selectProfile(g.profile.id);
+  orders(g, { who: 0 });
+  g.profile.town = structuredClone(g.profile.town);
+  document.getElementById('answer-3').click();
+  assert(document.getElementById('town-reload'));
+  assert.deepEqual(g.profile, old);
+  assert.equal(g.place.deliver.mock.calls.length, 0);
+});

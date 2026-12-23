@@ -110,6 +110,8 @@ function intro(g, i) {
   if (i == null) return s('Kies een buur en verdien samen bananen!', 'Choose a neighbour and earn bananas together!');
   const { tiles, info } = g.place.district;
   const { id } = tiles[i];
+  if (id === 'wood' && !info.connected.has(i)) return '🌳 ' + effect(id, info) + ' · ' +
+    s('Zet me naast een weg naar de blauwe vlag.', 'Put me by a road to the blue flag.');
   if (!info.connected.has(i)) return s('Mijn bezoekers komen via de weg vanaf de brug.', 'Visitors follow the road from the bridge.');
   if (!working(tiles, info, i) && info.used > info.power) return '⚡ ' + info.used + ' / ' + info.power + ' · ' +
     s('Zet Energie langs de weg.', 'Add Power by the road.');
@@ -137,8 +139,15 @@ function overview(g, i) {
 
 export function orders(g, { who, i, paid } = {}) {
   const p = g.profile, place = g.place, d = place.district;
-  const valid = () => g.mode === 'hub' && g.place === place && g.profile === p && p === activeProfile() && p.town === d.source;
-  if (!d || !valid()) return;
+  if (!d || g.mode !== 'hub') return;
+  // Another tab can replace the save while this street is still visible.
+  // Never run an order against a different explorer or an old plan.
+  const current = () => p === activeProfile() && p.town === d.source;
+  const changed = () => sheet(i == null ? name(d.index) : label(d.tiles[i].id),
+    `<p class="at-card" role="alert">${s('Het spel is ergens anders veranderd.', 'The game changed elsewhere.')}</p>
+     ${btn('town-reload', t('ui.reload_game'), 'at-mint')}`,
+    key => { if (key === 'town-reload') location.reload(); }, closeScreen);
+  if (!current()) return changed();
   g.player.stop();
   hideBubble();
   const back = () => orders(g, { i });
@@ -148,7 +157,8 @@ export function orders(g, { who, i, paid } = {}) {
   const root = sheet(title, `<div class="at-card">${body}</div>
     ${btn('to-market', '🍓 ' + s('Handelen met de buren', 'Trade with neighbours'), 'at-mint')}
     ${btn('walk-back', s('Verder lopen', 'Keep walking'), 'at-link')}`, (key, button) => {
-    if (!valid()) return closeScreen();
+    if (g.mode !== 'hub' || g.place !== place || g.profile !== p) return closeScreen();
+    if (!current()) return changed();
     if (key === 'next-bus' && d.info.route) {
       if (!chooseDistrict(p, d.source, d.index + 1, persistNow)) {
         return tip(s('De bus wacht. Open de wijk opnieuw.', 'Reopen your district to try again.'));
@@ -166,7 +176,7 @@ export function orders(g, { who, i, paid } = {}) {
     }
     if (key === 'order-plant' && paid?.seed != null) return g.atlas.openGarden(g, paid.seed + 1);
     if (key === 'to-market') return g.atlas.openCoast(g, root, back, true);
-    if (key === 'improve') return openTown(root, g, p, closeScreen);
+    if (key === 'improve') return openTown(root, g, p, closeScreen, who == null ? i : undefined);
     if (key === 'walk-back') return closeScreen();
     if (key === 'go-village' && who != null) return move(g, { x: villages[who].x + 1, z: villages[who].z + 1 });
     const n = Number(key.split('-')[1]);
