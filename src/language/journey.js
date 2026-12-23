@@ -142,6 +142,9 @@ function advance(course, state, i, action, mask, rng) {
   const d = state.books[i];
   if (state.course !== course.region.id || !d?.level) return false;
   if (action === 'next' && d.solved && current(course, state, i)) {
+    // Distinguish a full reread from revisiting the ending menu. Preserve
+    // this evidence through the secret page and a reload before choosing.
+    if (d.at === 3 && d.last) d.reread = true;
     turnPage(course, state, i, d.at + 1, d.level, rng);
   } else if (action === 'secret' && d.at === 4 && (mask & 3)) {
     turnPage(course, state, i, 5, d.level, rng);
@@ -150,6 +153,7 @@ function advance(course, state, i, action, mask, rng) {
   } else if (/^end[012]$/.test(action) && (d.at === 4 || d.at === 6)) {
     const ending = Number(action.at(-1));
     if (ending && (d.at !== 6 || !door(mask, ending))) return false;
+    delete d.reread;
     d.last = ending + 1;
     d.seen |= 1 << ending;
     reset(d, 7, d.level, rng);

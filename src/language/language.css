@@ -89,3 +89,10 @@
 .high-contrast .lt-wrap button { border-color:black; }
 .high-contrast .lt-wrap button.lt-night { border-color:white; }
 .high-contrast .lt-wrap button[aria-pressed=true] { color:white; background:black; border-color:white; }
+
+.lt-wrap .lt-prize {
+  background:var(--gold); color:var(--night); border-radius:14px;
+  padding:8px 12px; font-weight:850; text-align:center; overflow-wrap:anywhere;
+}
+.lt-callout .lt-prize { margin-bottom:8px; }
+.lt-wrap .lt-retry { display:block; margin:8px auto 0; }

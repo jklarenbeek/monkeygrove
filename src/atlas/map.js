@@ -34,7 +34,9 @@ import { invited, album } from '../splash/album.js';
 import { earlyYears } from '../grove/content.js';
 import './map.css';
 
-export const openGarden = (g, initial) => flowerGarden(g, () => estate(g, 'home', closeScreen), undefined, initial);
+// The standalone bookshelf has no running island or HUD to return to.
+export const openGarden = (g, initial, reader) => reader ? flowerGarden(g, reader, null, initial) :
+  flowerGarden(g, () => estate(g, 'home', closeScreen), undefined, initial);
 
 export function fruitSeed(p) {
   const previous = p.groveLand, i = earnFruitSeed(p);

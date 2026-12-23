@@ -29,7 +29,8 @@ export function reader({ page, profile, tap, shot, errors }, course) {
     assert.deepEqual(errors, []);
   }
   async function solve(i) {
-    const q = course.current(course.state((await profile()).language), i);
+    const before = await profile();
+    const q = course.current(course.state(before.language), i);
     assert.equal(await page.locator('#lt-prompt').innerText(), q.prompt);
     if (q.options) await act('opt' + q.options.indexOf(q.answer));
     else if (q.parts) {
@@ -47,7 +48,13 @@ export function reader({ page, profile, tap, shot, errors }, course) {
       await page.keyboard.press('Enter');
     }
     await page.locator('.lt-task [role=status]').waitFor();
-    assert.equal(course.state((await profile()).language).log.at(-1).id, q.id);
+    const after = await profile();
+    assert.equal(course.state(after.language).log.at(-1).id, q.id);
+    assert.equal(after.bananas, before.bananas + 1);
+    const complete = i < 0 && (!q.sources || q.step + 1 === (q.total ?? course.harbour.length));
+    assert.equal(after.groveLand?.water ?? 0, (before.groveLand?.water ?? 0) + Number(complete));
+    assert.match(await page.locator('.lt-prize').innerText(), /🍌 .1/);
+    assert.equal(await page.locator(target('plant')).count(), Number(complete));
   }
 
   return { press, snap, act, solve, target };

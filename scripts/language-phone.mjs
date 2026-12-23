@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { courseFor, loadCourse } from '../src/languageengine.js';
 import { reader } from './book-reader.mjs';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
 
 const dutch = await loadCourse(courseFor('nl'));
 const english = await loadCourse(courseFor('en'));
@@ -30,7 +30,7 @@ await playFromStart('language', async phone => {
   await act('book0');
   assert.deepEqual(dutch.current(dutch.state((await profile()).language), 0), first);
   assert.equal(await page.locator('.lt-hint').innerText(), first.hint);
-  await solve(0);
+  await saveRetry(phone, first, act);
   assert.equal(dutch.state((await profile()).language).skills.read.solo, 0);
   await snap('found');
   await act('next');
@@ -49,7 +49,7 @@ await playFromStart('language', async phone => {
       await solve(i);
       await act('next');
     }
-    await act(['end0', 'end2', 'end1'][i]);
+    await finishBook(phone, act, i);
     await snap('ending-' + i);
     if (!i) {
       await press('.lt-paper summary');
@@ -73,7 +73,10 @@ await playFromStart('language', async phone => {
   await act('book0', 'choose', 'secret');
   await snap('return');
   await solve(0);
-  await act('next', 'end2', 'home', 'grade6', 'studio');
+  await act('next', 'end2');
+  assert.equal((await profile()).groveLand.water, 3);
+  assert.equal(await page.locator('.lt-prize').count(), 0);
+  await act('home', 'grade6', 'studio');
   await size(360, 640);
   await snap('studio');
   await act('skill-verb', 'hint');
@@ -97,7 +100,10 @@ await playFromStart('language', async phone => {
   assert.equal(after.language.courses.NL_NL.grade, 6);
   assert.equal(after.language.courses.NL_NL.log.length, 28);
   assert(!JSON.stringify(after).includes('onbewaarde'));
-  assert.equal(after.bananas, before.bananas);
+  assert.equal(after.bananas, before.bananas + 28);
+  assert.equal(after.groveLand.water, 8);
+  assert.equal(after.groveLand.seedTypes, 255);
+  assert.equal(after.groveLand.starSeeds, 1);
   assert.deepEqual(after.math, before.math);
   assert.deepEqual(after.curriculum, before.curriculum);
   await act('back', 'back', 'back');
@@ -110,6 +116,44 @@ await playFromStart('language', async phone => {
   await checkFamily(phone, { press, snap, act });
   console.log('All books, replay, locked routes, visitors, concert, save/reload, practice, parent report and Dutch/NZ/US isolation passed.');
 });
+
+async function finishBook({ page, profile }, act, i) {
+  const choice = ['end0', 'end2', 'end1'][i];
+  if (!i) await failSave(page);
+  await act(choice);
+  if (!i) {
+    await page.locator('.lt-retry').waitFor();
+    assert.equal((await profile()).language.courses.NL_NL.books[0].at, 4);
+    assert.equal((await profile()).groveLand?.water ?? 0, 0);
+    await act('retry');
+  }
+  assert.equal((await profile()).groveLand.water, i + 1);
+  assert.match(await page.locator('.lt-prize').innerText(), /🌱.*💧/);
+}
+
+async function saveRetry({ page, profile, shot, tap }, first, act) {
+  const before = await profile();
+  await failSave(page);
+  await act('opt' + first.options.indexOf(first.answer));
+  await page.locator('.lt-retry').waitFor();
+  assert.deepEqual(await profile(), before);
+  await shot('save-retry');
+  await failSave(page);
+  await act('retry');
+  assert.deepEqual(await profile(), before);
+  await page.keyboard.press('Enter');
+  await page.locator('.lt-prize').waitFor();
+  const paid = await profile();
+  assert.equal(paid.bananas, before.bananas + 1);
+  await page.reload();
+  await tap('#attract-start');
+  await tap('#btn-atlas');
+  await tap('#language');
+  await act('book0');
+  assert.equal(await page.locator('.lt-prize').count(), 0);
+  assert.equal((await profile()).bananas, paid.bananas);
+  assert.equal(dutch.state((await profile()).language).log.length, 1);
+}
 
 async function checkFamily(phone, { press, snap, act }) {
   const { page, tap, size, shot, errors, profile } = phone;

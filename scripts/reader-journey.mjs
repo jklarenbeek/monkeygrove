@@ -45,11 +45,22 @@ export async function playLibrary({ id, lang, reference, trySpelling, draft, ass
       await solve(-1);
       if (n < 5) await act('next');
     }
-    await act('studio', 'back', 'back');
+    const earned = await profile();
+    assert.equal(earned.groveLand.water, 5);
+    assert.equal(earned.bananas, before.bananas + 22);
+    await act('plant');
+    await page.locator('#seed-6[aria-pressed=true]').waitFor();
+    assert.equal(await page.locator('#garden-view').count(), 0);
+    await tap('#flower-0');
+    await phone.shot('planted');
+    await tap('#atlas-close');
+    await act('back');
     const done = await profile(), book = await state();
     assert.deepEqual(book.books.map(b => b.seen), [5, 4, 2]);
     assert.deepEqual(book.books.map(b => b.level), levels);
     assert.equal(book.log.length, 22);
+    assert.equal(done.groveLand.plots.home.flowers[0], 6);
+    assert.equal(done.flags.needsWelcome, true);
     assert.equal(book.log[0].solo, false);
     assert(!JSON.stringify(done).includes(draft));
     assert.deepEqual(done.math, before.math);
@@ -84,6 +95,8 @@ export async function playLibrary({ id, lang, reference, trySpelling, draft, ass
     await act('grade5', 'book2');
     const players = await page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles);
     assert.equal(players.length, 2);
+    assert.deepEqual(players[0].groveLand, done.groveLand);
+    assert.equal(players[1].groveLand?.water ?? 0, 0);
     assert.deepEqual(players[1].language.gifts, [0, 0, 0]);
     assert.deepEqual(await state(), book);
     assert.deepEqual(errors, []);

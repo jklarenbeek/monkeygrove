@@ -40,6 +40,7 @@ export function readLanguage(value, region = curricula.find(c => c.id === value?
     const d = bookmark(b, grade);
     if (!d.level || !d.seed) return { ...bookmark(null, grade), last: 0, seen: 0 };
     if (!last || !(seen & (1 << (last - 1)))) return { ...d, at: d.at === 7 ? 0 : d.at, last: 0, seen: 0 };
+    if (b.reread === true && d.at >= 4 && d.at <= 6) d.reread = true;
     return { ...d, last, seen };
   });
   const a = raw.practice;

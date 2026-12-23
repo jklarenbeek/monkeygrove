@@ -12,6 +12,10 @@ import { askRow } from '../openings.js';
 import { story } from '../chorus/book.js';
 import { soundtrack } from '../chorus/music.js';
 import { home, studio, reading, feedback, lastDoor, journal } from './views.js';
+import { t } from '../i18n.js';
+import { prizeText } from '../atlas/seedprize.js';
+import { loadActivity } from '../scenes/load.js';
+import { saveReading } from './rewards.js';
 import './language.css';
 
 function narrator(region) {
@@ -39,7 +43,7 @@ function narrator(region) {
 }
 
 export async function language(game, back, fromConcert = false) {
-  const { profile, mode } = game;
+  const { profile, mode, flowToken } = game;
   const selected = () => playerCourse(settings().lang, profile?.language);
   const region = selected();
   const labels = readers[region?.lang];
@@ -47,7 +51,7 @@ export async function language(game, back, fromConcert = false) {
   const root = render('', 'lt-screen', 'moon');
   root.lang = region.lang === 'nl' ? region.lang : region.locale;
   const valid = () => root.isConnected && selected() === region &&
-    game.profile === profile && game.mode === mode && activeProfile() === profile;
+    game.flowToken === flowToken && game.profile === profile && game.mode === mode && activeProfile() === profile;
   root.textContent = labels?.opening ?? say('De boeken gaan open…', 'Opening the books…');
   let course;
   try {
@@ -62,26 +66,60 @@ export async function language(game, back, fromConcert = false) {
   if (valid()) mount({ game, course, profile, valid, root, back, fromConcert });
 }
 
+function retry(error, message, key) {
+  const button = document.createElement('button');
+  button.dataset.lt = 'retry';
+  button.dataset.retry = key;
+  button.className = 'lt-retry';
+  button.textContent = '🎁 ' + t('result.retry');
+  error.replaceChildren(message, button);
+  button.focus();
+  return false;
+}
+
+function receipt(root, prize) {
+  const answer = root.querySelector('.lt-task [role=status]');
+  const paper = root.querySelector('.lt-paper:not(article)');
+  const stamp = document.createElement('div');
+  stamp.className = 'lt-prize';
+  stamp.textContent = prizeText(prize, !!prize.bananas);
+  if (!answer) {
+    stamp.setAttribute('role', 'status');
+    stamp.tabIndex = -1;
+  }
+  (answer || paper).prepend(stamp);
+  if (!Number.isInteger(prize.seed)) return;
+  const plant = document.createElement('button');
+  plant.dataset.lt = 'plant';
+  plant.className = 'lt-mint';
+  plant.textContent = '🌱 ' + t('result.plant');
+  if (answer) paper.append(plant);
+  else stamp.after(plant);
+}
+
+async function plantSeed(game, page, valid, seed, resume) {
+  const atlas = await loadActivity(import('../atlas/map.js'), () => valid() && page.isConnected);
+  atlas?.openGarden(game, seed, game.mode === 'title' ? resume : undefined);
+}
+
 function mount({ game, course, profile, valid, root, back, fromConcert }) {
-  const { region, words: w, answer, current, commit, start, practise, advance } = course;
+  const { region, words: w, answer, current, start, practise, advance } = course;
   const get = selector => root.querySelector(selector);
   const rng = new Rng(Date.now()), speech = narrator(region);
   let source = profile.language, state = course.state(source);
   const group = schoolYear(profile.curriculum);
   let grade = state.grade || initialYear(region, group, currentCurriculumAge(profile.curriculum));
-  let view, i = -1, q, handle, song;
+  let view, i = -1, q, handle, song, prize, lastKey;
   const mark = () => i < 0 ? state.practice : state.books[i];
   const edit = update => {
-    const result = valid() && commit(profile, source, update, persistNow);
-    if (!result) {
-      const error = get('.lt-error');
-      error.textContent = w.save;
-      error.scrollIntoView({ block: 'nearest' });
-      return false;
-    }
+    const saved = valid() && saveReading(course, profile, source, i, update, persistNow);
+    if (!saved) return retry(get('.lt-error'), w.save, lastKey);
+    get('.lt-error').replaceChildren();
+    prize = saved.prize;
+    if (prize) game.refreshHudCounts();
     source = profile.language;
     state = source.courses[region.id];
-    return result;
+    return saved.result;
   };
 
   function show(next, answered = false) {
@@ -102,9 +140,10 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
     }, true);
     handle = q && question({ answer, w, q, get, mark, edit, i, show, region, group });
     root.scrollTop = 0;
-    const target = answered && get('[role=status]') || root;
+    if (view === 'read' && prize) receipt(root, prize);
+    const target = (answered || prize) && get('[role=status]') || root;
     target.focus({ preventScroll: true });
-    if (answered) get('.lt-task .lt-gold').scrollIntoView({ block: 'nearest' });
+    if (target !== root) target.scrollIntoView({ block: 'nearest' });
   }
 
   function practice(skill) {
@@ -129,6 +168,12 @@ function mount({ game, course, profile, valid, root, back, fromConcert }) {
       }
       return;
     }
+    lastKey = key;
+    if (key === 'plant' && Number.isInteger(prize?.seed)) {
+      speech.stop();
+      return plantSeed(game, get('section'), valid, prize.seed + 1, () => language(game, back, fromConcert));
+    }
+    prize = null;
     if (key === 'song') {
       const { album } = story(profile);
       if (album.tune) song = soundtrack({ id: 6, input: album.tune }, album, true);
@@ -245,7 +290,7 @@ function bind(root, act) {
       }
       return;
     }
-    act(button.dataset.lt);
+    act(button.dataset.retry || button.dataset.lt);
   };
   root.onsubmit = e => { e.preventDefault(); act('submit'); };
   root.onkeydown = e => {

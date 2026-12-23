@@ -162,7 +162,7 @@ export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScre
       <div class="at-flower-grid" style="--garden-size:${size}">${cells}</div>
       ${message ? `<p role="status">${message}</p>` : ''}
       <p>${t('garden.unlock')}</p></div>
-      ${btn('garden-view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}`, key => {
+      ${view ? btn('garden-view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide') : ''}`, key => {
       if (p !== g.profile || p !== activeProfile()) return closeScreen();
       if (key === 'garden-view') return view();
       const [action, value] = key.split('-'), index = Number(value);
