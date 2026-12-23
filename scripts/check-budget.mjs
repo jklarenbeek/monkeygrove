@@ -155,8 +155,10 @@ if (!indexJs) {
 } else {
   const messages = findAsset(/^messages-.*\.bin$/);
   const shaders = findAsset(/^glsl-.*\.bin$/);
-  const gzipKb = (gzipSync(readFileSync(indexJs)).length + statSync(messages).size + statSync(shaders).size) / 1000;
-  const label = `first-load JS + shaders + base messages: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
+  const sequences = findAsset(/^sequences-.*\.bin$/);
+  const packed = [messages, shaders, sequences].reduce((sum, file) => sum + statSync(file).size, 0);
+  const gzipKb = (gzipSync(readFileSync(indexJs)).length + packed) / 1000;
+  const label = `first-load JS + shaders + base messages + curriculum: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
   checks.push(gzipKb <= INDEX_JS_GZIP_BUDGET_KB ? pass(label) : fail(label));
 }
 
@@ -235,7 +237,7 @@ if (!precache) {
     checks.push(file && seen.has('assets/' + file) && !indexHtml.includes(file)
       ? pass(lang + ' Star Sea data available offline') : fail('Missing or eager Star Sea pack ' + lang));
   }
-  for (const name of ['glsl', 'messages', 'narration', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
+  for (const name of ['glsl', 'sequences', 'messages', 'narration', 'ui-keys', 'ui-de', 'ui-ru', 'ui-es', 'ui-pt', 'ui-fr']) {
     const file = assets.find(f => f.startsWith(name + '-') && f.endsWith('.bin'));
     checks.push(file && seen.has('assets/' + file)
       ? pass(name + ' interface available offline') : fail('Missing interface ' + name));

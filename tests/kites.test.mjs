@@ -3,7 +3,8 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
-import { kites, stall, stamp, roof, unlocked } from '../src/atlas/kite-cases.js';
+import { kites, stall, stamp, roof, press, unlocked } from '../src/atlas/kite-cases.js';
+import { contract } from '../src/atlas/credit.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
 import { gardenPrize } from '../src/atlas/grove.js';
@@ -34,12 +35,27 @@ test('one slow fair delays payback, the second leaves the reserve intact and the
   assert.equal(final - tax + reserve, 11);
 });
 
+test('the printer discount and interest use different bases and the deposit counts once', () => {
+  const list = 40, discount = list * .25, price = list - discount, down = 10;
+  const loan = contract(price, down, (price - down) * .1, 2);
+  assert.deepEqual(loan.payments,[11,11]);
+  assert.deepEqual(press.cases.map(row => row[3]), [
+    discount, price, loan.borrowed, loan.interest, loan.total, loan.cost, loan.payments[0] - 9, 'wait', 'check',
+  ].map(String));
+});
+
 test('each case remembers its first response, with atomic recovery and no cross-story rewards', () => {
   vi.useFakeTimers();
   const fares = { equal: { first:'match', answer:'alone', helped:true } };
   const p = { flags: { fares }, bananas: 10 };
   const pay = vi.fn(gardenPrize);
-  for (const [n,lesson] of [kites,stall,stamp,roof].entries()) {
+  for (const [n,lesson] of [kites,stall,stamp,roof,press].entries()) {
+    if (lesson === press) {
+      assert(!unlocked(p,n));
+      p.curriculum = { groep:8 };
+      assert(!unlocked(p,n));
+      p.flags.trailer = { route:'save', storm:false, helped:false };
+    }
     assert(unlocked(p,n));
     assert(!unlocked(p,n+1));
     const { id, cases, start, answer } = lesson;
@@ -70,10 +86,35 @@ test('each case remembers its first response, with atomic recovery and no cross-
     }
     assert.equal(p.flags.fares, fares);
   }
-  assert.equal(p.bananas, 18);
+  assert.equal(p.bananas, 20);
 });
 
 const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
+test('the printer requires an older stage and completed trailer even after a screen opens', () => {
+  const p = createProfile('Explorer'), before = p.bananas;
+  const g = { profile:p, refreshHudCounts:vi.fn() };
+  p.curriculum = { groep:8 };
+  p.flags.trailer = { route:'short', storm:true, helped:false };
+  kiteShop(g, closeScreen, 4);
+  assert(!document.querySelector('.at-card'));
+  p.flags.trailer = { route:'save', storm:false, helped:true };
+  estate(g, 'home', closeScreen);
+  tap('kite-press','kt-discount-10');
+  p.curriculum = { groep:4 };
+  tap('kt-price-30');
+  assert(!document.querySelector('.at-card'));
+  assert.equal(p.bananas,before);
+  assert(!p.flags.press.price);
+  estate(g, 'home', closeScreen);
+  assert(!document.getElementById('kite-press'));
+  p.curriculum = { groep:8 };
+  kiteShop(g, closeScreen, 4);
+  const other = createProfile('Sibling');
+  tap('kt-price-30');
+  assert(!other.flags.press && !p.flags.press.price);
+  assert(!document.querySelector('.at-card'));
+});
+
 test('a child without school placement can finish the making story and leave the stall for later', () => {
   const p = createProfile('Explorer'), before = p.bananas;
   const g = { profile:p, refreshHudCounts:vi.fn() };

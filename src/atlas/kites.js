@@ -5,7 +5,7 @@ import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, unlocked } from './kite-cases.js';
+import { chapters, press, unlocked } from './kite-cases.js';
 
 function sky(key, colour, chapter) {
   const paper = key === 'tools' || key === 'make';
@@ -13,6 +13,7 @@ function sky(key, colour, chapter) {
   const rain = key === 'rain';
   const prints = { expect: 3, rain: 1, reuse: 2 }[key] ?? 4;
   const shelter = chapter === 3;
+  const printing = chapters[chapter][0] === press;
   const built = shelter && !['tax','pool','build'].includes(key);
   return `<svg viewBox="0 0 320 116" aria-hidden="true" style="width:100%">
     <rect width="320" height="116" rx="15" fill="${rain ? '#84a7c7' : '#9de7ff'}"/>
@@ -32,9 +33,10 @@ function sky(key, colour, chapter) {
       <path d="M-19 57l15 10v-9l-15 8" fill="${fill}"/>
       <path d="M0 0L24 19L0 49L-24 19Z" fill="${fill}" stroke="#fff" stroke-width="3"/>
       <path d="M0 0V19H-24ZM0 19H24L0 49Z" fill="#ffdf53"/>
-      ${chapter === 2 ? '<text x="-10" y="26" font-size="18">⭐</text>' : ''}</g>`;
+      ${printing ? '<path d="M-15 24L0 34L15 24M-15 13L0 22L15 13" fill="none" stroke="white" stroke-width="4"/>'
+        : chapter === 2 ? '<text x="-10" y="26" font-size="18">⭐</text>' : ''}</g>`;
   }).join('')}
-    <text x="12" y="108" font-size="21">${shelter ? '' : paper ? '✂️ 📏' : key === 'give' || chapter === 2 ? '🐒 🐢' :
+    <text x="12" y="108" font-size="21">${shelter ? '' : printing ? '🐒 🖨️' : paper ? '✂️ 📏' : key === 'give' || chapter === 2 ? '🐒 🐢' :
     '🐢 🎁<tspan x="109">🪙</tspan><tspan x="184">🪙</tspan><tspan x="259">🪙</tspan>'}</text></svg>`;
 }
 
@@ -50,7 +52,7 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
     const option = pick => button('kt-' + key + '-' + pick, line(pick), 'at-gold');
     const end = `<p class="at-receipt" role="status">${line('end')}
       ${game.prize ? '<br>' + prizeText(game.prize) : ''}</p>
-      ${next ? button('kt-sell', next[2] + t(next[1] + 'title') + ' ›', 'at-mint') : ''}
+      ${next && unlocked(p, chapter + 1) ? button('kt-sell', next[2] + t(next[1] + 'title') + ' ›', 'at-mint') : ''}
       ${button('kt-exit', t('garden.visit'))}${button('kt-again', t('picnic.reset'))}`;
     const body = `<div class="at-card">
       ${sky(key, colour, chapter)}

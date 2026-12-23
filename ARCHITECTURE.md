@@ -799,7 +799,9 @@ The first download has to stay light for kids on slow school Wi-Fi / cheap Andro
 so `npm run build` runs `scripts/check-budget.mjs` after `vite build` and **fails the
 build** if the first load re-bloats (re-run alone with `npm run build:check`). The
 guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
-- **First-load `index` JS plus compressed base messages ≤ 280 kB gzip — a HARD cap.** Lowered 300 → 280 on
+- **First-load `index` JS plus compressed base messages, shaders and curriculum sequences ≤ 280 kB gzip.**
+  The installed game reads the 64 ladder steps and regional sequences from one cached data pack.
+  The limit was lowered from 300 to 280 on
   2026-12-16, when Settings and the island panels left the first download (274.58 kB).
   Earlier steps, for the record: story mode pulls in the
   `@yijingjs/core` engine and per-chapter content (raised 217 → 235 on 2026-06-27); the

@@ -33,7 +33,9 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
           'keep-paper','keep-scissors','sell','spend-6','spend-2','sales-6','sales-9','profit-9','profit-5',
           'cash-5','cash-11','reserve-11','reserve-7','sell','buy-7','buy-3','cover-hint','cover-2',
           'expect-6','expect-2','rain-0','rain-2','reuse-5','reuse-9','sell','tax-9','tax-7','pool-hint',
-          'pool-8','build-3','build-1','colour','bench-3','bench-2','access-few','access-all','again']);
+          'pool-8','build-3','build-1','colour','bench-3','bench-2','access-few','access-all','sell','colour',
+          'discount-30','discount-10','price-10','price-30','borrow-30','borrow-20','fee-hint','fee-2',
+          'repay-20','repay-22','total-22','total-32','gap-0','gap-2','plan-now','plan-wait','real-reset','real-check','again']);
 
         function sweep(open, prefix, actions) {
           open(g, () => {});
@@ -42,7 +44,7 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
             const root = document.querySelector('.at-screen');
             const tag = [lang, scale, prefix, action];
             count++;
-            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall|stamp|roof)\.[a-z]|undefined|NaN/.test(root.textContent)) {
+            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall|stamp|roof|press)\.[a-z]|undefined|NaN/.test(root.textContent)) {
               bad.push([...tag, 'root']);
             }
             for (const b of root.querySelectorAll('button')) {

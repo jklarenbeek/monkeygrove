@@ -1,4 +1,5 @@
 import { investigation } from './investigation.js';
+import { canBuyHome } from './credit.js';
 
 export const kites = investigation('kites', [
   ['tools', 'ruler', 'scissors', 'scissors'],
@@ -33,11 +34,27 @@ export const roof = investigation('roof', [
   ['access', 'few', 'all', 'all'],
 ]);
 
+// The printer is a separate transfer problem after the trailer. The
+// discount applies to the price, the one-off interest to the amount borrowed.
+export const press = investigation('press', [
+  ['discount', '10', '30', '10'],
+  ['price', '30', '10', '30'],
+  ['borrow', '30', '20', '20'],
+  ['fee', '3', '2', '2'],
+  ['repay', '22', '20', '22'],
+  ['total', '22', '32', '32'],
+  ['gap', '2', '0', '2'],
+  ['plan', 'now', 'wait', 'wait'],
+  ['real', 'check', 'reset', 'check'],
+]);
+
 export const chapters = [
   [kites, 'kite.', '🪁 ', 'kites'],
   [stall, 'stall.', '🪙 ', 'kite-stall'],
   [stamp, 'stamp.', '⭐ ', 'kite-stamp'],
   [roof, 'roof.', '🎪 ', 'kite-roof'],
+  [press, 'press.', '🖨️ ', 'kite-press'],
 ];
 
-export const unlocked = (p, index) => chapters.slice(0, index).every(([lesson]) => lesson.start(p).replay);
+export const unlocked = (p, index) => chapters[index]?.[0] === press ? canBuyHome(p)
+  : !!chapters[index] && chapters.slice(0, index).every(([lesson]) => lesson.start(p).replay);

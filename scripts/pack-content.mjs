@@ -10,6 +10,10 @@ export function contentPacks() {
     name: 'grove-content',
     apply: 'build',
     async load(id) {
+      if (id.endsWith('/src/curriculum/sequences.js')) {
+        const sequences = await import(pathToFileURL(id).href);
+        return packed(this, 'sequences', sequences, 'export const { STEP_DATA, routes, fieldYears } =');
+      }
       if (id.endsWith('/src/help/texts.js')) {
         const { helpTexts, subjects } = await import(pathToFileURL(id).href);
         return packed(this, 'help', { helpTexts, subjects }, 'export const { helpTexts, subjects } =');
