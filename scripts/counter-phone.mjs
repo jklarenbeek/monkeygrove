@@ -1,5 +1,6 @@
+import { retryWin } from './village-retry.mjs';
 import assert from 'node:assert/strict';
-import { playFromFerry } from './phone.mjs';
+import { playFromFerry, failSave } from './phone.mjs';
 import { counterRound, counterSale } from '../src/villages/counter.js';
 
 await playFromFerry('counter', async ({ page, tap, profile, size, shot, errors }) => {
@@ -36,22 +37,10 @@ await playFromFerry('counter', async ({ page, tap, profile, size, shot, errors }
       assert.equal((await profile()).trail?.counter, undefined);
       assert.equal((await profile()).bananas, before.bananas);
     }
-    if (level === 2) {
-      await page.evaluate(() => {
-        const write = Storage.prototype.setItem;
-        Storage.prototype.setItem = function (key, value) {
-          if (key === 'monkeygrove.save') {
-            Storage.prototype.setItem = write;
-            throw new DOMException('Storage full', 'QuotaExceededError');
-          }
-          return write.call(this, key, value);
-        };
-      });
-      await act(pick);
-      assert.equal((await profile()).trail.counter.done, level);
-      assert.equal(await page.locator('.v-prize').count(), 0);
-    }
+    const prior = await profile();
+    if (level === 2) await failSave(page);
     await act(pick);
+    if (level === 2) await retryWin({ page, profile, shot }, 'counter', prior);
     await page.locator('[data-mode=receipt]').waitFor();
     await shot('result' + level);
     if (s.profit < 0) assert((await page.locator('.v-cue').innerText()).includes('Verlies ' + money(-s.profit)));

@@ -57,7 +57,7 @@ export function checkBounds(v, label, errors) {
 }
 
 export function showPrize(v, mode) {
-  v.prize = { bananas: 2, seed: 1, water: 1 };
+  v.prize = { bananas: 2, seed: 8, water: 1 };
   v.show(mode);
 }
 
@@ -121,8 +121,13 @@ export function checkDaily(v, dailyRound, invitation, check) {
         v.act('help');
         check(season + '-help-' + level);
       }
+      v.newStar = true;
       showPrize(v, 'gift');
       check(season + '-guest');
+      v.newStar = false;
+      v.prize = { bananas: 2, seed: null, water: 0 };
+      v.refresh();
+      check(season + '-repeat');
     }
   } finally {
     v.game.clock.today = saved;

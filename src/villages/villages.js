@@ -12,19 +12,19 @@ import { activities, allFound, countAt, gifts, readPost, stopIndex, tend, villag
 import { celebrationGame, celebrateWith, nextNote } from './cove.js';
 import { steer, glide } from './airmail.js';
 import { move, solved } from './boards.js';
-import { finishRound, setLevel } from '../math/trail.js';
-import { saveGardenPrize, prizeText } from '../atlas/seedprize.js';
-import { saveVillageWin, villageRound } from './rounds.js';
+import { setLevel } from '../math/trail.js';
+import { prizeText } from '../atlas/seedprize.js';
+import { resultMode, saveVillageWin, villageRound } from './rounds.js';
 import { LetterGuide } from './guide.js';
 import { mission, signals, ready, journey, adjust } from './moon.js';
 import { islandTime, routine } from '../seasons.js';
 import narration from './narration.js';
 import { shopModes, shopAction } from './shops.js';
-import { invitation, dailyRound, awardStar, completeTask, tryPiece } from './daily.js';
+import { invitation, dailyRound, completeTask, tryPiece } from './daily.js';
 import { sentences, reflection } from './reading.js';
 import { choose } from './quiz.js';
 import { Landscape } from './landscape.js';
-import { panels } from './panels.js';
+import { villagePanel } from './panels.js';
 import '../grove/ferry.css';
 import './villages.css';
 
@@ -128,7 +128,7 @@ export class VillageScene {
     this.help = this.missed = false;
     this.sentence = -1;
     this.mode = mode;
-    if (mode !== 'won') this.pendingPost = null;
+    if (mode !== resultMode(this.activity)) this.pendingPost = null;
     if (!['won', 'delivered', 'discovery', 'gift', 'receipt'].includes(mode)) this.prize = null;
     const bay = ['moon', 'signal', 'discovery'].includes(mode);
     const region = bay ? 'moon' : shopModes.includes(mode) ? 'market' :
@@ -147,6 +147,11 @@ export class VillageScene {
     if (mode !== 'quiz') this.quiz = null;
     this.guide = this.quiz?.steps ? new LetterGuide(this.post.mimi) : null;
     if (mode !== 'flight' && mode !== 'delivered') this.flight = null;
+    if (this.pendingPost) {
+      // Keep the solved scene in place without celebrating an unpaid win.
+      this.root.focus({ preventScroll: true });
+      return this.refresh();
+    }
     if (mode === 'won' && this.board) {
       if (this.prize) this.landscape.celebrate();
     } else if (mode === 'delivered') this.landscape.celebrate();
@@ -161,9 +166,9 @@ export class VillageScene {
   refresh() {
     const root = this.root;
     const focused = document.activeElement?.dataset?.do;
-    const { top, world, note, reward, actions, spoken } = panels[this.mode](this);
+    const { top, world, note, reward, actions, spoken } = villagePanel(this);
     this.spoken = spoken;
-    root.dataset.mode = this.mode;
+    root.dataset.mode = this.pendingPost ? 'retrywin' : this.mode;
     root.dataset.toy = this.board?.type || this.signal?.id || this.visit?.id || '';
     root.classList.toggle('has-letter', !!this.quiz?.steps);
     root.classList.toggle('find-meaning', !!this.quiz?.stages[this.quiz.index].meaning);
@@ -216,16 +221,6 @@ export class VillageScene {
     this.show('quiz');
   }
 
-  finish(seed = true) {
-    const p = this.profile;
-    if (activeProfile() !== p || !this.attempt || this.attempt.finished) return;
-    this.change = finishRound(p, this.attempt);
-    if (this.change === undefined) return;
-    p.post = readPost(this.post);
-    this.prize = saveGardenPrize(p, 2, seed);
-    this.temporary = !this.prize;
-  }
-
   pick(i) {
     const b = this.board, q = this.quiz;
     this.stopVoice();
@@ -269,22 +264,28 @@ export class VillageScene {
     this.saveWin();
   }
 
-  saveWin() {
+  saveWin(kind = this.activity) {
     const p = this.profile;
-    if (!this.pendingPost || p !== activeProfile() || p !== this.game.profile || this.attempt.finished) return;
-    const win = saveVillageWin(p, this.pendingPost, this.town.id, this.activity, this.attempt, persistNow);
+    if (p !== activeProfile() || p !== this.game.profile || !this.attempt || this.attempt.finished) return;
+    const mode = resultMode(kind);
+    if (!mode) return;
+    this.activity = kind;
+    this.pendingPost ??= readPost(this.post);
+    const before = mode === 'discovery' && journey(p.trail).trips;
+    const win = saveVillageWin(p, this.pendingPost, this.town?.id, kind, this.attempt, persistNow, this.visit);
     this.temporary = false;
     if (!win) {
-      this.show('won');
+      this.show(mode);
       this.root.querySelector('[data-do=retrywin]').focus({ preventScroll: true });
       return;
     }
     this.pendingPost = null;
     this.post = readPost(p.post);
     Object.assign(this, win);
+    if (mode === 'discovery') this.reunited = journey(p.trail).trips > before;
     this.game.refreshHudCounts();
-    audio.sfx('correct');
-    this.show('won');
+    audio.sfx(mode === 'receipt' ? 'coin' : 'correct');
+    this.show(mode);
   }
 
   moonAction(action) {
@@ -309,13 +310,7 @@ export class VillageScene {
       this.help = !this.help;
       this.missed = false;
     } else if (action === 'send') {
-      if (ready(b)) {
-        const before = journey(this.profile.trail).trips;
-        this.finish();
-        this.reunited = journey(this.profile.trail).trips > before;
-        audio.sfx('correct');
-        return this.show('discovery');
-      }
+      if (ready(b)) return this.saveWin();
       this.help = false;
       this.missed = this.attempt.helped = true;
     } else if (action.startsWith('pick') && adjust(b, Number(action.at(-1)))) {
@@ -371,19 +366,15 @@ export class VillageScene {
       this.missed = this.attempt.helped = true;
       return this.refresh();
     }
-    if (activeProfile() !== this.profile || this.attempt.finished) return;
-    // Keep an unfinished puzzle on its original day, even through 05:00.
-    this.newStar = awardStar(this.profile, this.visit.day);
-    // Replaying the job still earns bananas. The seed and watering can follow
-    // the same first-visit-per-day rule as the star.
-    this.finish(this.newStar);
-    audio.sfx('correct');
-    this.show('gift');
+    this.saveWin(this.visit.id);
   }
 
   act(action) {
-    if (action === 'retrywin' && this.mode === 'won') return this.saveWin();
-    if (action === 'plant' && this.mode === 'won' && this.prize?.seed != null) {
+    if (this.pendingPost) {
+      if (action === 'retrywin') return this.saveWin();
+      if (!['back', 'explore', 'home', 'read'].includes(action)) return;
+    }
+    if (action === 'plant' && this.prize?.seed != null) {
       if (this.profile !== activeProfile() || this.game.profile !== this.profile) return;
       this.game.gardenAfterHub = { profile: this.profile, seed: this.prize.seed + 1 };
       return this.act('home');
@@ -498,10 +489,7 @@ export class VillageScene {
     if (this.mode === 'flight' && glide(this.flight, seconds, this.calm)) {
       this.stopVoice();
       if (this.flight.index === this.flight.legs.length) {
-        this.post.flights = this.post.flights % 999 + 1;
-        this.finish();
-        audio.sfx('correct');
-        this.show('delivered');
+        this.saveWin();
       } else this.refresh();
     }
     this.landscape.draw(this.game.world.renderer, seconds);

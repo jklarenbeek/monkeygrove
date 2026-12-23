@@ -1,3 +1,4 @@
+import { retryWin } from './village-retry.mjs';
 import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
 import { playFromFerry, failSave } from './phone.mjs';
@@ -77,7 +78,10 @@ await playFromFerry(pizza ? 'pizza' : 'shops', async ({ page, tap, profile, size
       await act('back');
       await act('check');
     }
+    const prior = await profile();
+    if (level === 2) await failSave(page);
     await act('pick' + b.options.indexOf(b.answer));
+    if (level === 2) await retryWin({ page, profile, shot }, 'groceries', prior);
     await wait('[data-mode=receipt]');
     await shot('receipt' + level);
     assert.equal((await profile()).trail.groceries.done, level + 1);

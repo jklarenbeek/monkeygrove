@@ -1,5 +1,6 @@
+import { retryWin } from './village-retry.mjs';
 import assert from 'node:assert/strict';
-import { playFromFerry } from './phone.mjs';
+import { playFromFerry, failSave } from './phone.mjs';
 import { mission, nudge, adjust, signals } from '../src/villages/moon.js';
 
 await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedSharing, errors }) => {
@@ -50,7 +51,10 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
         await act('pick' + move);
       }
       assert.equal(nudge(b), 'send');
+      const retry = trip === 0 || (trip === 2 && id === 'pilot');
+      if (retry) await failSave(page);
       await act('send');
+      if (retry) await retryWin({ page, profile, shot }, id, old);
       await scene('discovery');
       const earned = (await profile()).trail[id];
       assert.equal((await profile()).bananas, old.bananas + 2);
@@ -65,6 +69,7 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
     await shot('surprise' + trip, 800);
     await act('splash');
     if (!trip) await shot('seasonal', 800);
+    if (trip === 2) await plantStar({ page, profile, act, tap, shot });
     await act('moon');
     await shot('chapter' + (trip + 1));
     if (trip === 0) {
@@ -100,3 +105,16 @@ await playFromFerry('bay', async ({ page, profile, size, tap, shot, load, savedS
   assert.deepEqual(errors, []);
   console.log('Three rescues, new items, automatic levels, hints, manual choice, reload, parent ledger passed');
 });
+
+async function plantStar({ page, profile, act, tap, shot }) {
+  const completed = await profile();
+  await act('plant');
+  await page.locator('#seed-9[aria-pressed=true]').waitFor();
+  await tap('#flower-0');
+  await shot('starflower');
+  await page.reload();
+  await tap('#attract-start');
+  await tap('#btn-villages');
+  assert.equal((await profile()).groveLand.plots.home.flowers[0], 9);
+  assert.equal((await profile()).bananas, completed.bananas);
+}

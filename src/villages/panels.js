@@ -153,19 +153,11 @@ function party(v) {
 
 function won(v) {
   const { say, post, town } = v;
-  if (v.pendingPost) return {
-    top: nav(v, name(town)) + prompt(v, t('garden.reward_error')),
-    actions: button('retrywin', t('result.retry')),
-  };
-  const prize = v.prize;
   const onward = allFound(post) ? 'finish' : countAt(post, town.id) === 3 ? 'explore' : 'next';
   return {
     top: nav(v, say(v.change > 0 ? 'stepUp' : v.first ? 'earned' : 'repeat')) + prompt(v, v.chapter()),
     world: v.board ? gamePanel(v).world : null,
     note: v.result,
-    reward: prize?.seed != null && button('plant', prizeText(prize) + '. ' + t('result.plant'),
-      `<b>🍌 +${prize.bananas} · 🌱 ${esc(plantName(prize.seed))} · 💧 +${prize.water}</b>
-       <span>${esc(t('result.plant'))} ›</span>`, 'class="v-prize v-plant"'),
     actions: button('again', say(v.twin ? 'twin' : 'fresh')) + button('next', say(onward), say(onward) + ' ›'),
   };
 }
@@ -456,3 +448,21 @@ function task(v) {
 export const panels = { today, task, gift: today, moon: bay, discovery, signal, map, flight, delivered: flight, town: townHome, garden, quiz: quizPanel, play: gamePanel, won, ending, party };
 
 for (const mode of shopModes) panels[mode] = (v) => shopPanel(v, { nav, prompt, button, iconButton });
+
+export function villagePanel(v) {
+  if (v.pendingPost) {
+    const title = { delivered: 'flight', discovery: 'moonBay', gift: 'starTree', receipt: 'supermarket' };
+    return {
+      top: nav(v, v.mode === 'won' ? name(v.town) : v.say(title[v.mode])) + prompt(v, t('garden.reward_error')),
+      actions: button('retrywin', t('result.retry')),
+    };
+  }
+  const panel = panels[v.mode](v);
+  const prize = v.prize;
+  if (prize?.seed != null) {
+    panel.reward = button('plant', prizeText(prize) + '. ' + t('result.plant'),
+      `<b>🍌 +${prize.bananas} · 🌱 ${esc(plantName(prize.seed))} · 💧 +${prize.water}</b>
+       <span>${esc(t('result.plant'))} ›</span>`, 'class="v-prize v-plant"');
+  }
+  return panel;
+}

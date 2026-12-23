@@ -22,6 +22,18 @@ export async function inspectVillages(page, size, shot) {
       const check = (label) => {
         count++;
         checkBounds(v, label, errors);
+        if (v.prize && v.root.querySelector('[data-do=plant]')) {
+          v.pendingPost = v.post;
+          v.prize = null;
+          v.refresh();
+          checkBounds(v, label + ' retry', errors);
+          count++;
+          v.pendingPost = null;
+          v.prize = { bananas: 2, seed: 1, water: 1 };
+          v.refresh();
+          checkBounds(v, label + ' seed', errors);
+          count++;
+        }
       };
       v.calm = true;
       document.documentElement.style.setProperty('--text-scale', '1.3');

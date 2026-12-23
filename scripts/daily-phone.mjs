@@ -1,5 +1,6 @@
+import { retryWin } from './village-retry.mjs';
 import assert from 'node:assert/strict';
-import { playFromFerry } from './phone.mjs';
+import { playFromFerry, failSave } from './phone.mjs';
 import { dailyRound, nextPiece, tryPiece, completeTask, invitation } from '../src/villages/daily.js';
 import { islandDay, seasons, phases } from '../src/seasons.js';
 
@@ -8,16 +9,7 @@ await playFromFerry('daily', async ({ page, tap, profile, size, shot, errors }) 
   const scene = (mode) => page.locator(`.village-screen[data-mode="${mode}"]`).waitFor();
   await tap('#trip-home');
   await page.locator('#btn-settings').waitFor();
-  await page.evaluate(() => {
-    const Real = window.Date;
-    let instant;
-    window.visitAt = (iso) => { instant = new Real(iso).getTime(); };
-    window.visitAt('2027-01-03T04:59');
-    window.Date = class extends Real {
-      constructor(...args) { super(...(args.length ? args : [instant])); }
-      static now() { return instant; }
-    };
-  });
+  await setVisitTime(page);
   const firstDay = islandDay(new Date('2027-01-03T04:59'));
   const before = await profile();
   for (const [i, season] of seasons.entries()) {
@@ -68,14 +60,20 @@ await playFromFerry('daily', async ({ page, tap, profile, size, shot, errors }) 
       const k = nextPiece(b);
       assert(Number.isInteger(k));
       assert(tryPiece(b, k));
+      if (b.id === 'mittens' && completeTask(b)) await failSave(page);
       await act('pick' + k);
       if (j === 1) await shot(season + '-move');
     }
     assert(completeTask(b));
-    if (b.id !== 'mittens') await act('check');
+    if (b.id !== 'mittens') {
+      await failSave(page);
+      await act('check');
+    }
+    await retryWin({ page, profile, shot }, b.id, p, i === 0 || i === 2);
     await scene('gift');
     await shot(season + '-gift');
     const message = await page.locator('.v-note').textContent();
+    if (i % 2) assert.match(message, /volgende ster.*zaadje/);
     await act('dance');
     await shot(season + '-dance', 950);
     assert.notEqual(await page.locator('.v-note').textContent(), message);
@@ -119,4 +117,17 @@ function checkPrize(saved, before, receipt, first) {
   else assert.equal(saved.groveLand.seedTypes, before.groveLand.seedTypes);
   assert.match(receipt, /🍌 \+2/);
   assert.equal(receipt.includes('💧'), first);
+}
+
+async function setVisitTime(page) {
+  await page.evaluate(() => {
+    const Real = window.Date;
+    let instant;
+    window.visitAt = (iso) => { instant = new Real(iso).getTime(); };
+    window.visitAt('2027-01-03T04:59');
+    window.Date = class extends Real {
+      constructor(...args) { super(...(args.length ? args : [instant])); }
+      static now() { return instant; }
+    };
+  });
 }

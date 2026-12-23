@@ -28,16 +28,7 @@ function serveCounter(v, action) {
       v.missed = v.attempt.helped = true;
       return v.refresh();
     }
-    const trail = v.profile.trail && { ...v.profile.trail };
-    const post = v.profile.post;
-    v.finish();
-    if (!v.prize) {
-      Object.assign(v.profile, { trail, post });
-      v.attempt.finished = false;
-      return v.refresh();
-    }
-    audio.sfx('coin');
-    return v.show('receipt');
+    return v.saveWin('counter');
   } else return;
   v.missed = false;
   v.refresh();
@@ -122,9 +113,7 @@ export function shopAction(v, action) {
     audio.sfx('sparkle');
     return v.show('till');
   } else if (v.mode === 'till' && action.startsWith('pick') && b.options[Number(action.at(-1))] === b.answer) {
-    v.finish();
-    audio.sfx('coin');
-    return v.show('receipt');
+    return v.saveWin('groceries');
   } else {
     v.missed = v.attempt.helped = true;
     audio.sfx('click');

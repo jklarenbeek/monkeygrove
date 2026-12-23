@@ -1,3 +1,4 @@
+import { retryWin } from './village-retry.mjs';
 import assert from 'node:assert/strict';
 import { failSave, playFromFerry } from './phone.mjs';
 import { route } from '../src/villages/airmail.js';
@@ -35,9 +36,12 @@ await playFromFerry('villages', async ({ page, profile, size, tap, shot, load, s
     for (const leg of legs) {
       const pick = leg.options.indexOf(leg.answer);
       await page.locator(`.v-ring[data-do="pick${pick}"][aria-disabled=false]`).waitFor();
+      if (leg === legs.at(-1)) await failSave(page);
       await act('pick' + pick);
     }
+    await retryWin({ page, profile, shot }, 'flight', before);
     await scene('delivered');
+    await shot('delivered');
     assert.equal((await profile()).post.flights, 1);
     assert.deepEqual((await profile()).post.plays, Array(9).fill(0));
     assert.equal((await profile()).bananas, before.bananas + 2);
@@ -98,7 +102,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
       if (!i && solved(board)) await failSave(page);
       await act('pick' + index);
     }
-    if (!i) await retry({ page, profile, shot }, 'game', before);
+    if (!i) await retryWin({ page, profile, shot }, 'millgame', before);
     await scene('won');
     assert.match(await page.locator('[data-do=plant]').innerText(), /🍌 \+2.*💧 \+1/);
     await shot(id + '-won');
@@ -147,7 +151,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
         if (!i && stage === q.stages.at(-1)) await failSave(page);
         await act('pick' + stage.options.indexOf(stage.answer));
       }
-      if (!i) await retry({ page, profile, shot }, kind, prior);
+      if (!i) await retryWin({ page, profile, shot }, 'mill' + kind, prior);
       await scene('won');
       assert.match(await page.locator('.v-prize').innerText(), /🍌 \+2/);
       if (kind === 'letter') {
@@ -172,28 +176,6 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
   await coveAndReload({ page, profile, size, tap, shot, act, scene, before });
   assert.deepEqual(errors, []);
   console.log('Three villages, tutor, nine stamps, garden, alternate endings and reload passed', { production, portable });
-}
-
-async function retry({ page, profile, shot }, kind, prior) {
-  const button = page.locator('[data-do=retrywin]');
-  for (let n = 0; n < 2; n++) {
-    await button.waitFor();
-    assert(await button.evaluate(el => el === document.activeElement));
-    assert.equal(await page.locator('.v-prize,[data-do=next],[data-do=again]').count(), 0);
-    const unsaved = await profile();
-    for (const key of ['post', 'bananas', 'trail', 'groveLand']) assert.deepEqual(unsaved[key], prior[key]);
-    if (!n) {
-      await shot('mill-retry-' + kind);
-      await failSave(page);
-    }
-    await page.keyboard.press('Enter');
-  }
-  await page.locator('[data-do=plant]').waitFor();
-  const saved = await profile();
-  assert.equal(saved.bananas, prior.bananas + 2);
-  assert.equal(saved.groveLand.water, prior.groveLand.water + 1);
-  assert.equal(saved.groveLand.seedTypes, prior.groveLand.seedTypes * 2 + 1);
-  assert.equal(saved.trail['mill' + kind].done, 1);
 }
 
 async function coveAndReload({ page, profile, size, tap, shot, act, scene, before }) {

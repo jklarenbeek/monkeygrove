@@ -4,6 +4,10 @@ import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { saveVillageWin, villageRound } from '../src/villages/rounds.js';
 import { archipelago, readGrove } from '../src/atlas/grove.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
+import { mission, signals } from '../src/villages/moon.js';
+import { dailyRound, jobs } from '../src/villages/daily.js';
+import { counterRound } from '../src/villages/counter.js';
+import { shoppingRound } from '../src/villages/groceries.js';
 import { route, steer, glide } from '../src/villages/airmail.js';
 import { games, solved, move, suggest, opposite, weight } from '../src/villages/boards.js';
 import { quiz, choose, barModel } from '../src/villages/quiz.js';
@@ -302,4 +306,75 @@ test('a village stamp, skill and prize save once together, even after repeated f
     assert.equal(p.bananas, 17);
     assert.equal(p.groveLand.starSeeds, 4);
   }
+});
+test('flight, moon, visitor and shop progress save together with one plantable prize', () => {
+  const post = readPost(null);
+  post.flights = 999;
+  post.plays[0] = 4;
+  const visit = { day: 44 };
+  const make = {
+    flight: p => villageRound(p, post, null, 'flight'),
+    groceries: p => shoppingRound(p, 1),
+    counter: p => counterRound(p, 1),
+  };
+  for (const id of signals) make[id] = p => mission(p, id, 1);
+  for (const id of Object.values(jobs)) make[id] = p => dailyRound(p, { ...visit, id }, 1);
+  for (const [id, round] of Object.entries(make)) {
+    const daily = Object.values(jobs).includes(id);
+    const p = { bananas: 13, groveLand: readGrove({ seedTypes: 255, starSeeds: 2 }), business: { profit: 5 } };
+    const { attempt } = round(p);
+    attempt.helped = true;
+    const original = structuredClone(p);
+    const save = persist => saveVillageWin(p, post, null, id, attempt, persist, daily && { ...visit, id });
+    assert.equal(saveVillageWin(p, post, null, 'other', attempt, () => assert.fail()), null);
+    if (daily) assert.equal(saveVillageWin(p, post, null, id, attempt, () => assert.fail(), { id }), null);
+    for (let n = 0; n < 2; n++) {
+      assert.equal(save(() => {
+        assert.equal(p.trail[id].done, 1);
+        assert.equal(p.trail[id].solo, 0);
+        assert.equal(p.post.flights, id === 'flight' ? 1 : 999);
+        assert.equal(p.starTree?.stars, daily ? 1 : undefined);
+        assert.equal(p.groveLand.starSeeds, 3);
+        assert.equal(p.bananas, 15);
+        return false;
+      }), null);
+      assert.deepEqual(p, original);
+      assert.equal(post.flights, 999);
+      assert(!attempt.finished);
+    }
+    const win = save(() => true);
+    assert.deepEqual(win.prize, { bananas: 2, seed: 8, water: 1 });
+    assert.equal(win.newStar, daily);
+    assert.equal(save(() => assert.fail()), null);
+    assert.deepEqual(p.post.plays, post.plays);
+    assert.equal(p.bananas, 15);
+    assert.equal(p.groveLand.water, 1);
+    assert.equal(p.groveLand.starSeeds, 3);
+    assert.deepEqual(p.business, original.business);
+    assert.equal(p.trail[id].done, 1);
+  }
+});
+
+test('retrying a visit respects the original day, including a previous day and a changed season', () => {
+  const p = { bananas: 0 };
+  for (const [id,day,first] of [['buds',9,true],['pool',9,false],['market',8,false],['mittens',10,true]]) {
+    const visit = { id, day };
+    const { attempt } = dailyRound(p, visit, 1);
+    const before = structuredClone(p);
+    const save = persist => saveVillageWin(p, p.post, null, id, attempt, persist, visit);
+    assert.equal(save(() => false), null);
+    assert.deepEqual(p,before);
+    const win = save(() => true);
+    assert.equal(win.newStar, first);
+    assert.equal(win.prize.water, Number(first));
+    if (!first) {
+      assert.equal(win.prize.seed, null);
+      assert.deepEqual(p.groveLand, before.groveLand);
+    }
+    assert.equal(save(() => assert.fail()), null);
+  }
+  assert.equal(p.bananas, 8);
+  assert.deepEqual(p.starTree, { last:10, stars:2 });
+  assert.equal(p.groveLand.water, 2);
+  assert.equal(p.groveLand.seedTypes, 7);
 });

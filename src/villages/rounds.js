@@ -1,6 +1,8 @@
 import { gardenPrize } from '../atlas/grove.js';
 import { dealRound, finishRound } from '../math/trail.js';
 import { activities, complete, readPost, stopIndex } from './atlas.js';
+import { awardStar, jobs } from './daily.js';
+import { signals } from './moon.js';
 import { games } from './boards.js';
 import { route } from './airmail.js';
 import { quiz } from './quiz.js';
@@ -29,15 +31,30 @@ export function villageRound(profile, post, town, kind, pair = null) {
   return dealRound(profile, id, count, post.level, generate, puzzleKey);
 }
 
-// Keep the solved attempt available until its stamp, skill and garden all save.
-export function saveVillageWin(profile, post, town, kind, attempt, persist) {
-  if (!activities.includes(kind) || attempt?.id !== town + kind || attempt.finished) return null;
+export function resultMode(kind) {
+  if (activities.includes(kind)) return 'won';
+  if (kind === 'flight') return 'delivered';
+  if (signals.includes(kind)) return 'discovery';
+  if (Object.values(jobs).includes(kind)) return 'gift';
+  if (kind === 'counter' || kind === 'groceries') return 'receipt';
+}
+
+// Keep the solved attempt available until progress, wallet and garden all save.
+export function saveVillageWin(profile, post, town, kind, attempt, persist, visit) {
+  const mode = resultMode(kind);
+  if (!mode || attempt?.id !== (mode === 'won' ? town + kind : kind) || attempt.finished) return null;
+  if (mode === 'gift' && (visit?.id !== kind || !Number.isSafeInteger(visit.day))) return null;
   const draft = { post: readPost(post), trail: { ...profile.trail },
     bananas: profile.bananas, groveLand: profile.groveLand };
   const change = finishRound(draft, { ...attempt });
   if (change === undefined) return null;
-  const first = complete(draft.post, town, kind);
-  const prize = gardenPrize(draft, 2);
+  const first = mode === 'won' && complete(draft.post, town, kind);
+  if (mode === 'delivered') draft.post.flights = draft.post.flights % 999 + 1;
+  // A retry across 05:00 belongs to the original invitation. Another job
+  // on the same island day still pays for the work, without a second star.
+  if (mode === 'gift') draft.starTree = profile.starTree;
+  const newStar = mode === 'gift' && awardStar(draft, visit.day);
+  const prize = gardenPrize(draft, 2, mode !== 'gift' || newStar);
   const before = { ...profile };
   Object.assign(profile, draft);
   if (!persist()) {
@@ -48,5 +65,5 @@ export function saveVillageWin(profile, post, town, kind, attempt, persist) {
     return null;
   }
   attempt.finished = true;
-  return { change, first, prize };
+  return { change, first, prize, newStar };
 }
