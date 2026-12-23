@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { playFromStart, refusePayouts } from './phone.mjs';
 import { puzzle } from '../src/atlas/academy.js';
 
 // Use Chrome's actual audio graph. Deny the first start attempt and require
@@ -86,41 +86,67 @@ async function garden({ tap, shot, profile, page }) {
   await shot('my-land');
 }
 
-async function retryStarSave(page, tap, profile, answer) {
+async function retryStarSave({ page, tap, profile, shot }, answer, name) {
   const before = await profile();
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
-  await tap('#check');
-  assert.match(await page.locator('.at-note').innerText(), /Opslaan lukt nu niet/);
-  assert.equal(await page.locator('output').innerText(), String(answer));
-  assert.equal(await page.locator('#again').count(), 0);
-  assert.deepEqual(await profile(), before);
+  await refusePayouts(page, before.bananas);
+  for (let count = 1; count <= 2; count++) {
+    await tap('#check');
+    assert.equal(await page.evaluate(() => window.refused.length), count);
+    assert.match(await page.locator('.at-note').innerText(), /beloning.*bewaard/);
+    assert.equal(await page.locator('output').innerText(), String(answer));
+    assert.equal(await page.locator('#again,#academy-plant,.at-receipt,.at-pad button:enabled,#clue:enabled').count(), 0);
+    const unpaid = await profile();
+    assert(unpaid.stats.msPlayed >= before.stats.msPlayed);
+    assert.deepEqual(unpaid, { ...before, stats: { ...before.stats, msPlayed: unpaid.stats.msPlayed } });
+  }
+  await shot('retry-' + name);
+  await page.locator('#check').press('Enter');
+  const paid = await profile();
+  for (const attempt of await page.evaluate(() => window.refused)) {
+    assert.equal(attempt.bananas, paid.bananas);
+    assert.deepEqual(attempt.groveLand, paid.groveLand);
+  }
 }
 
-async function sky({ tap, shot, profile, page }) {
+async function plantStar({ page, tap, profile, shot }, seed, slot) {
+  const saved = await profile();
+  await shot('star-' + seed);
+  await tap('#academy-plant');
+  await page.locator('#seed-' + seed + '[aria-pressed=true]').waitFor();
+  await tap('#flower-' + slot);
+  await shot('flower-' + seed);
+  await tap('#atlas-close');
+  await page.locator('.at-formula').waitFor();
+  const next = await profile();
+  assert.equal(next.groveLand.plots.home.flowers[slot], seed);
+  assert.equal(next.bananas, saved.bananas);
+  assert.equal(next.groveLand.stars, saved.groveLand.stars);
+  assert.equal(next.groveLand.starSeeds, saved.groveLand.starSeeds);
+}
+
+async function sky(phone) {
+  const { tap, shot, profile, page } = phone;
   await tap('#academy');
-  const balance = (await profile()).bananas;
+  const { bananas: balance, groveLand: start } = await profile();
+  assert.equal(start.seedTypes, 133); // Tulips, strawberries and carrots.
   for (let k = 0; k < 6; k++) {
     const q = puzzle(k, 'nl');
     assert.equal(await page.locator('.at-formula').innerText(), q.line.replace(/ +/g, ' '));
     if (k === 0) await tap('#clue');
     if (k === 1) await shot('negative');
     for (const c of String(q.answer)) await tap('#digit' + c);
-    if (k < 2) await retryStarSave(page, tap, profile, q.answer);
-    await tap('#check');
+    if (k < 2 || k === 5) await retryStarSave(phone, q.answer, k);
+    else await tap('#check');
+    assert.match(await page.locator('.at-paper h2').innerText(), /⭐ \+1.*🍌 \+6/);
+    assert.match(await page.locator('.at-receipt').innerText(), /🌱.*💧 \+1/s);
     const saved = await profile();
     assert.equal(saved.bananas, balance + 6 * (k + 1));
     assert.equal(saved.groveLand.stars, k + 1);
     assert.equal(saved.groveLand.solo, k);
-    await tap('#again');
+    assert.equal(saved.groveLand.water, start.water + k + 1);
+    assert.equal(saved.groveLand.starSeeds, Number(k === 5));
+    if (k === 0 || k === 5) await plantStar(phone, k === 0 ? 2 : 9, Number(k === 5));
+    else await tap('#again');
   }
   assert.equal((await profile()).groveLand.stars, 6);
   assert.equal((await profile()).groveLand.solo, 5);
@@ -209,6 +235,11 @@ await playFromStart('atlas', async phone => {
   assert.equal(after.groveLand.scarf, 0);
   assert.equal(after.groveLand.paint, 2);
   assert.equal(after.groveLand.shared, 3);
+  assert.equal(after.groveLand.stars, 6);
+  assert.equal(after.groveLand.solo, 5);
+  assert.equal(after.groveLand.seedTypes, 255);
+  assert.equal(after.groveLand.starSeeds, 1);
+  assert.deepEqual(after.groveLand.plots.home.flowers.slice(0, 2), [2, 9]);
   await size(320, 568);
   await shot('small');
   await tap('#sail-tide');

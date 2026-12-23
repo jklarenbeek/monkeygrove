@@ -1057,6 +1057,12 @@ daily visitor's seed and water limited to the first star of an island day.
 Collecting berries or tending a market crop also discovers a
 corresponding variety. Prize receipts reflect a successful save.
 
+[Year 1 +](src/atlas/academy.js) records a star, six bananas, one seed
+and water per solved problem. Hints and corrections count as assisted
+without changing that reward. A failed write keeps the solved number
+on screen for retry. Planting opens the awarded variety, including a
+Starflower for a full collection. Back returns to the next problem.
+
 A link can travel to another cell without rewriting the terrain turns.
 Undoing land drops its link. The town draft tracks the original square
 of each object in memory across colour changes, moves and undo. On

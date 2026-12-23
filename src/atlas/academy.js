@@ -4,6 +4,7 @@ import { phrase } from '../i18n/text.js';
 import { functioneringsniveau } from '../curriculum/placement.js';
 import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
+import { prizeText, saveGardenPrize } from './seedprize.js';
 import { readGrove } from './grove.js';
 import { say as s, sheet, button as btn, tip } from './paper.js';
 
@@ -66,12 +67,14 @@ export function academy(g, back) {
   const index = b.stars, q = puzzle(index, settings().lang);
   const keys = '123456789-0X'.split('').map(k => btn('digit' + k, k === 'X' ? '⌫' : k === '-' ? '±' : k)).join('');
   const title = s('Brugklas', 'Secondary school') + ' · ⭐ ' + index;
+  const current = () => g.profile === p && activeProfile() === p;
+  const changed = () => tip(s('Het spel is ergens anders veranderd.', 'The game changed elsewhere.'));
   let input = '', misses = 0;
   const screen = sheet(title, `<div class="at-card"><h3>${q.icon}  ${index % 6 + 1} / 6</h3>
       <p>${q.story}</p><b class="at-formula">${q.line}</b>
       <output>?</output><div class="at-pad">${keys}</div></div>
       <div class="at-list">${btn('clue', '💡 ' + s('Tip', 'Hint')) + btn('check', s('Klaar', 'Check'), 'at-mint')}</div>`, key => {
-    if (activeProfile() !== p || b !== p.groveLand || b.stars !== index) return;
+    if (!current() || b !== p.groveLand || b.stars !== index) return changed();
     if (key.startsWith('digit')) {
       const k = key.at(-1);
       if (k === 'X') input = input.slice(0, -1);
@@ -91,22 +94,31 @@ export function academy(g, back) {
       persistNow();
       return tip(misses >= 2 ? q.solution : q.hint);
     }
-    const before = { stars: b.stars, solo: b.solo, help: b.help };
-    const balance = p.bananas;
-    b.stars++;
-    if (!b.help) b.solo++;
-    b.help = false;
-    p.bananas += 6;
-    if (!persistNow()) {
-      Object.assign(b, before);
-      p.bananas = balance;
-      return tip(t('parentGuide.failed'));
+    // Save the learning record and the child's whole reward together.
+    p.groveLand = { ...b, stars: index + 1, solo: b.solo + Number(!b.help), help: false };
+    const prize = saveGardenPrize(p, 6);
+    if (!prize) {
+      p.groveLand = b;
+      // Keep the solved number visible and give the retry its own full row.
+      const retry = screen.querySelector('#check');
+      screen.querySelector('.at-pad')?.remove();
+      retry.closest('.at-list')?.replaceWith(retry);
+      retry.textContent = '↻ ' + t('result.retry');
+      retry.focus();
+      return tip(t('garden.reward_error'));
     }
     g.refreshHudCounts();
     audio.sfx('correct');
-    sheet('⭐ +1  🍌 +6', `<div class="at-card"><p>${q.story}</p><h3>${q.solution}</h3>
-      <p>${s('Zelf gelukt', 'Independent')}  ${b.solo} / ${b.stars}</p></div>
-      ${btn('again', s('Volgende ster', 'Next star') + ' ›', 'at-mint at-wide')}`,
-    () => academy(g, back), back);
+    const { solo, stars } = p.groveLand;
+    sheet(`⭐ +1 · 🍌 +${prize.bananas}`, `<div class="at-receipt" role="status">${prizeText(prize, false)}</div>
+      <div class="at-card"><p>${q.story}</p><h3>${q.solution}</h3>
+      <p>${s('Zelf gelukt', 'Independent')}  ${solo} / ${stars}</p></div>
+      ${btn('again', s('Volgende ster', 'Next star') + ' ›', 'at-mint at-wide')}
+      ${prize.seed == null ? '' : btn('academy-plant', '🌱 ' + t('result.plant'), 'at-gold at-wide')}`, action => {
+      if (!current()) return changed();
+      const next = () => academy(g, back);
+      if (action === 'academy-plant') return g.atlas.openGarden(g, prize.seed + 1, next);
+      next();
+    }, back);
   }, back);
 }
