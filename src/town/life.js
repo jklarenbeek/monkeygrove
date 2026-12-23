@@ -1,9 +1,9 @@
 import { chartFor, extend } from './hex.js';
-import { readGrove } from '../atlas/grove.js';
+import { gardenPrize } from '../atlas/grove.js';
 import { bridgeOf } from '../atlas/dial.js';
 import { at } from '../atlas/origin.js';
 import { villages } from '../villages/atlas.js';
-import { area, limit, west, east, row, col, neighbours, readTown, survey } from './plan.js';
+import { area, limit, earned, orderFlags, west, east, row, col, neighbours, readTown, survey } from './plan.js';
 
 // Build Bay lies at three on the island clock. Its west flag always meets the bridge from home.
 // Alternating rows and columns are public footpaths, even in a full district.
@@ -115,10 +115,7 @@ export function chooseDistrict(p, previous, index, save) {
   return false;
 }
 
-export function earned(p, index) {
-  const flags = p.townOrders?.[index];
-  return Array.isArray(p.townOrders) && Number.isInteger(flags) && flags >= 0 && flags <= 7 ? flags : 0;
-}
+export { earned };
 
 export function contract(d, who) {
   const { info, index } = d;
@@ -143,15 +140,12 @@ export function settle(p, previous, who, answer, save) {
   if (!ready || answer !== profit || !Number.isSafeInteger(p.bananas) || p.bananas < 0 ||
       !Number.isSafeInteger(p.bananas + profit)) return false;
   const before = { ...p };
-  p.townOrders = Array.from({ length: Math.min(limit, p.town.districts.length) }, (_, i) => earned(p, i));
+  p.townOrders = orderFlags(p, p.town.districts.length);
   p.townOrders[d.index] |= 1 << who;
-  p.bananas += profit;
-  if (who === 1) {
-    p.groveLand = readGrove(p.groveLand);
-    p.groveLand.water++;
-  }
+  // Pip's watering can is included in this single award.
+  const prize = gardenPrize(p, profit);
   try {
-    if (save()) return true;
+    if (save(prize)) return true;
   } catch { /* Restore the three affected fields below. */ }
   for (const key of ['bananas', 'townOrders', 'groveLand']) {
     if (Object.hasOwn(before, key)) p[key] = before[key];

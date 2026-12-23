@@ -86,15 +86,17 @@ test('a visit is free, orders pay only the margin, and the flower delivery water
   assert.equal(p.bananas, 15);
   assert.equal(earned(p, 0), 7);
   assert.equal(earned(p, 1), 0);
-  assert.equal(p.groveLand.water, 1);
+  assert.equal(p.groveLand.water, 4);
+  assert.equal(p.groveLand.seedTypes, 31);
   assert(transact(p, 'home', 'plant', 0));
   assert(transact(p, 'home', 'water', 1));
-  assert.equal(p.groveLand.water, 0);
+  assert.equal(p.groveLand.water, 3);
   const saved = JSON.parse(JSON.stringify(p));
   assert(saveDistrict(saved, saved.town, 0, saved.town.districts[0], 0, yes));
   for (const [who, profit] of [3, 4, 4].entries()) assert(!settle(saved, saved.town, who, profit, yes));
   assert.equal(saved.bananas, 15);
-  assert.equal(saved.groveLand.water, 0);
+  assert.equal(saved.groveLand.water, 3);
+  assert.equal(saved.groveLand.seedTypes, 31);
   assert.equal(earned(planned(), 0), 0);
   assert.equal(earned({ townOrders: [8] }, 0), 0);
 });
@@ -133,4 +135,55 @@ test('a bus journey cannot mint land, charge bananas or leave the active distric
   assert.equal(p.bananas, 4);
   assert(chooseDistrict(p, p.town, 0, yes));
   assert.deepEqual(p.town, old);
+});
+
+test('a saved wish award and a paid plan commit once, even with full seeds and a linked coast', () => {
+  const tiles = starter(0);
+  tiles[13] = tiles[14] = lot('road');
+  tiles[18] = lot('garden');
+  tiles[8] = lot('factory');
+  const p = { bananas: 6, coasts: [{ links: [[7, 5]] }], groveLand: { seedTypes: 255, starSeeds: 2, water: 4 } };
+  const sibling = structuredClone(p);
+  for (const fail of [() => false, () => { throw Error('full'); }]) {
+    assert(!saveDistrict(p, undefined, 0, tiles, 6, fail));
+    assert.deepEqual(p, sibling);
+  }
+  assert(!saveDistrict(p, undefined, 0, tiles, 0, yes));
+  assert(saveDistrict(p, undefined, 0, tiles, 6, prize => {
+    assert.deepEqual(prize, { bananas: 0, water: 1, seed: 8 });
+    return true;
+  }));
+  assert.equal(p.bananas, 0);
+  assert.deepEqual(p.coasts, sibling.coasts);
+  const old = p.town;
+  const reset = starter(0);
+  assert(saveDistrict(p, old, 0, reset, 0, yes));
+  assert(!saveDistrict(p, old, 0, tiles, 0, yes));
+  assert(saveDistrict(p, p.town, 0, tiles, 0, yes));
+  assert.equal(p.groveLand.starSeeds, 3);
+  assert.equal(p.groveLand.water, 5);
+  assert.deepEqual(p.town.plans, ['factory']);
+  assert(settle(p, p.town, 1, 4, yes));
+  assert.equal(p.groveLand.starSeeds, 4);
+  assert.equal(p.groveLand.water, 6);
+  assert.equal(p.bananas, 4);
+  assert(!settle(p, p.town, 1, 4, yes));
+  assert.equal(sibling.groveLand.starSeeds, 2);
+});
+
+test('legacy completed streets, repainting and previously settled orders are not new work', () => {
+  const p = planned();
+  delete p.town.badges;
+  p.townOrders = [3];
+  delete p.groveLand;
+  const design = structuredClone(p.town.districts[0]);
+  design[5].paint = 2;
+  assert(saveDistrict(p, p.town, 0, design, 0, yes));
+  assert(!settle(p, p.town, 0, 3, yes));
+  assert(!settle(p, p.town, 1, 4, yes));
+  assert(!settle(p, p.town, 2, 4, () => false));
+  assert(!Object.hasOwn(p, 'groveLand'));
+  assert(settle(p, p.town, 2, 4, yes));
+  assert.equal(p.groveLand.water, 1);
+  assert.equal(p.groveLand.seedTypes, 3);
 });

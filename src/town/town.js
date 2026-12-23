@@ -2,11 +2,11 @@ import { render } from '../screens/core.js';
 import { say as s } from '../atlas/paper.js';
 import { audio } from '../audio.js';
 import { activeProfile, persistNow } from '../state.js';
-import { limit, colours, kit, kits, encode, lot, readTown, price, saveDistrict, survey, roadHint, neighbours } from './plan.js';
+import { limit, colours, kit, kits, encode, lot, readTown, price, openWishes, saveDistrict, survey, roadHint, neighbours } from './plan.js';
 import { chooseDistrict } from './life.js';
 import { paintBay } from './bay.js';
 import {
-  btn, icon, bay, face, name, catalogue, tip, footer, editing, districts, requests, leave, wishes,
+  btn, icon, bay, face, name, catalogue, tip, footer, editing, districts, requests, leave, wishes, award,
 } from './panels.js';
 import './town.css';
 
@@ -27,8 +27,11 @@ function open(g, back) {
 }
 
 function enter(a, index) {
+  a.prize = null;
+  a.dirty = false;
   a.index = index;
   a.tiles = a.town.districts[index];
+  a.openWishes = openWishes(a.town, index);
   a.origins = new WeakMap();
   a.tiles.forEach((t, i) => { if (t) a.origins.set(t, i); });
   a.selected = a.raised = null;
@@ -51,7 +54,7 @@ function update(a) {
   if (!page.hidden) {
     // Drop the hidden Done button before focusing the panel's return button.
     get('.bt-options').replaceChildren();
-    page.innerHTML = { districts, requests, leave }[mode](a);
+    page.innerHTML = { districts, requests, leave, award }[mode](a);
     root.scrollTop = 0;
     return get('#bt-close').focus({ preventScroll: true });
   }
@@ -119,7 +122,9 @@ function checkout(a) {
     a.mode = 'districts';
     return;
   }
-  if (!saveDistrict(p, a.previous, index, tiles, quote.total, persistNow, a.origins)) {
+  let prize;
+  const commit = reward => { prize = reward; return persistNow(); };
+  if (!saveDistrict(p, a.previous, index, tiles, quote.total, commit, a.origins)) {
     a.note = s('Niet bewaard. Je bananen zijn veilig.', 'Could not save. You kept your bananas.');
     return;
   }
@@ -129,6 +134,10 @@ function checkout(a) {
   const selected = a.selected;
   enter(a, index);
   a.selected = selected;
+  if (prize) {
+    a.prize = prize;
+    a.mode = 'award';
+  }
   const next = a.town.districts.length > town.districts.length;
   a.note = next ? s('Wandel naar je buren of neem de bus naar ', 'Walk to your neighbours or ride to ') + name(index + 1) + '!' :
     selected == null ? s('Bewaard! Tik op je bouwwerk voor Lichtbaai.', 'Saved! Tap your build for the coast.') :
@@ -190,7 +199,7 @@ function changedPlayer(root) {
 
 // Rebuild the covered hub once on exit. Drafts never change the real streets.
 // Walking into an earlier saved district also chooses it for the next visit.
-function leaveTown(a, walk) {
+function leaveTown(a, walk, seed) {
   const { p, g, index } = a;
   if (walk && index !== a.town.current) {
     if (!chooseDistrict(p, a.previous, index, persistNow)) {
@@ -202,6 +211,7 @@ function leaveTown(a, walk) {
     g.lastHubEntry = { x: g.player.x, z: g.player.z, type: 'landing' };
     g.hub.buildHub();
   }
+  if (seed) return g.atlas.openGarden(g, seed);
   if (walk) return g.atlas.walk(g);
   return a.back();
 }
@@ -216,6 +226,7 @@ function act(a, id) {
   a.raised = null;
   a.guest = null;
   root.querySelector('.bt-party')?.remove();
+  if (id === 'plant' && a.mode === 'award' && a.prize?.seed != null && a.previous === p.town) return leaveTown(a, false, a.prize.seed + 1);
   if (id === 'back' && (a.selected != null || a.mode !== 'play')) id = 'close';
   if (id === 'discard' && a.destination === 'map') {
     enter(a, a.index);

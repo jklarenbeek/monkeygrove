@@ -47,7 +47,9 @@ test('one screen, free at zero bananas, keyboard navigation, accessible labels a
   assert.equal(g.profile.town.districts.length, 2);
   assert.equal(g.profile.bananas, 0);
   assert(!document.querySelector('animateMotion'));
-  tap('back');
+  assert.match(el('prize').textContent, /🌱.*💧/);
+  assert.equal(document.activeElement, el('close'));
+  tap('close', 'back');
   assert(!document.querySelector('.bt-screen'));
   assert(!document.getElementById('hud').inert);
 });
@@ -55,7 +57,7 @@ test('one screen, free at zero bananas, keyboard navigation, accessible labels a
 test('draft ownership and payment are isolated when a sibling selects their own explorer', () => {
   const other = game(), g = game();
   build(g, closeScreen);
-  tap('pick-factory', 'lot-8');
+  tap('lot-13', 'lot-14', 'tab-3', 'pick-garden', 'lot-18', 'tab-0', 'pick-factory', 'lot-8');
   assert.equal(g.profile.bananas, 8);
   selectProfile(other.profile.id);
   tap('save');
@@ -63,6 +65,7 @@ test('draft ownership and payment are isolated when a sibling selects their own 
   for (const p of [g.profile, other.profile]) {
     assert.equal(p.bananas, 8);
     assert.equal(p.town, undefined);
+    assert(!p.groveLand?.water);
   }
   assert.equal(g.refreshHudCounts.mock.calls.length, 0);
 });
@@ -125,7 +128,12 @@ test('every neighbourhood party is attainable on the original eight bananas, wit
     for (const [yes, question] of wishes({ tiles, index, info })) assert(yes, index + ' ' + question);
     const cost = index === 2 ? 2 : index === 3 ? 6 : 0;
     assert(saveDistrict(p, p.town, index, tiles, cost, () => true));
+    assert.equal(p.groveLand.water, index + 1);
+    assert(saveDistrict(p, p.town, index, tiles, 0, () => true));
+    assert.equal(p.groveLand.water, index + 1);
   }
+  assert.equal(p.town.badges, 2 ** 32 - 1);
+  assert.equal(p.groveLand.starSeeds, 25);
   assert.equal(p.bananas, 0);
 });
 

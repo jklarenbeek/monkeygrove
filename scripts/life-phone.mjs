@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { failSave, playFromStart } from './phone.mjs';
 
 // One installed explorer, starting on the main island. Never seed the town.
 await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) => {
@@ -19,20 +19,37 @@ await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) =
   assert.equal(await page.locator('#bt-walk').count(), 0);
   await steps('bt-save');
   await shot('saved');
-  await steps('bt-walk');
+  await steps('bt-plant');
+  await page.locator('#seed-2[aria-pressed=true]').waitFor();
+  await steps('flower-0');
+  await shot('planted');
+  await page.reload();
+  await steps('attract-start', 'btn-atlas', 'town', 'bt-walk');
+  assert.equal((await profile()).groveLand.plots.home.flowers[0], 2);
   await shot('pier', 1600);
   await board();
   await shot('board');
   await steps('order-0', 'answer-5');
   assert.equal((await profile()).bananas, before.bananas);
   assert.match(await page.locator('.at-note').innerText(), /4 − 1/);
-  await steps('answer-3');
+  const pending = await profile();
+  for (let i = 0; i < 2; i++) {
+    await failSave(page);
+    await steps('answer-3');
+    assert.deepEqual(await profile(), pending);
+    assert.equal(await page.locator('#order-prize').count(), 0);
+    assert.equal(await page.locator('[id^=answer-]').count(), 1);
+  }
+  await shot('retry');
+  await page.keyboard.press('Enter');
+  await page.locator('#order-plant').waitFor();
+  assert.match(await page.locator('#order-prize').innerText(), /🌱.*💧 \+1/);
   await shot('receipt');
   assert.equal((await profile()).bananas, before.bananas + 3);
   await steps('atlas-close', 'order-1', 'answer-4', 'go-village');
   await shot('bloom', 900);
   const floral = await profile();
-  assert.equal(floral.groveLand.water, 1);
+  assert.equal(floral.groveLand.water, 3);
   assert.equal(floral.townOrders[0], 3);
   await steps('btn-atlas');
   await shot('chart');
@@ -45,15 +62,21 @@ await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) =
   await board();
   await steps('order-2');
   await shot('ice');
-  await steps('answer-4', 'walk-back');
+  await steps('answer-4', 'order-plant');
+  await page.locator('#seed-5[aria-pressed=true]').waitFor();
+  await steps('flower-1');
+  await page.reload();
+  await steps('attract-start');
   const sale = await profile();
   assert.equal(sale.bananas, before.bananas + 3 + 4 - 6 + 4);
   assert.equal(sale.townOrders[0], 7);
+  assert.equal(sale.groveLand.water, 4);
+  assert.deepEqual(sale.groveLand.plots.home.flowers.slice(0, 2), [2, 5]);
   assert.deepEqual(sale.town.plans, ['factory']);
   await steps('btn-atlas', 'my-plot', 'plant-0', 'water-1');
   const watered = await profile();
   assert(watered.groveLand.plots.home.watered);
-  assert.equal(watered.groveLand.water, 0);
+  assert.equal(watered.groveLand.water, 3);
   await page.reload();
   await steps('attract-start', 'btn-atlas', 'town-walk');
   await size(844, 390);
@@ -61,6 +84,8 @@ await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) =
   await board();
   await steps('order-2');
   assert.equal(await page.locator('.at-answers').count(), 0);
+  assert.equal(await page.locator('#order-plant,#order-prize').count(), 0);
+  assert.deepEqual((await profile()).groveLand, watered.groveLand);
   await steps('go-village');
   await shot('cart', 750);
   const saved = await profile();

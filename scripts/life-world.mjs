@@ -112,6 +112,10 @@ async function layouts(page, size) {
           g.profile.townOrders = [7];
           orders(g, { who });
           check('receipt-' + who);
+          for (const seed of [1, 8]) {
+            orders(g, { who, paid: { seed, water: 1 } });
+            check('seed-' + seed + '-' + who);
+          }
           delete g.profile.townOrders;
         }
       }

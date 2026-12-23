@@ -51,6 +51,8 @@ test('file round trip preserves credit, skips personal details and appends atomi
     const p = s.createProfile('Private Name', { lang: 'en-GB', birthDate: '2016-01-21' });
     p.curriculum = setCurriculumGroep(p.curriculum, 8);
     p.voyage = { v: 1, chapters: [{ seen: 1, last: 1, step: 3 }] };
+    p.town = { districts: [[], []], badges: 3 };
+    p.townOrders = [5, 7, 2];
     p.groveLand = { plots: { tide: { flags: 4 } } };
     p.beach = { plays: [2, 0, 1], club: { games: [1, 1], rhythms: 5, beat: [17, 68, 85, 170], name: 'x' } };
     p.clock = { v: 1, seen: 3, stars: [16, 40, 99], name: 'x' };
@@ -60,6 +62,8 @@ test('file round trip preserves credit, skips personal details and appends atomi
     assert.doesNotMatch(text, /Private Name|2016-01-21|birthDate|observation|prompt/);
     const d = decode(text);
     assert.equal(d.groveLand.plots.tide.flags, 4);
+    assert.equal(d.town.badges, 3);
+    assert.deepEqual(d.townOrders, [5, 7]);
     assert.deepEqual(d.beach, { plays: [2, 0, 1, 0, 0, 0, 0], club: { games: [1, 1, 0, 0, 0], rhythms: 5, beat: [17, 68, 85, 170] } });
     assert.deepEqual(d.clock, { v: 1, seen: 3, stars: [16, 40] });
     assert.equal(d.voyage.chapters[0].step, 3);
@@ -79,6 +83,11 @@ test('file round trip preserves credit, skips personal details and appends atomi
     assert.equal(s.profiles().length, 2);
     assert.equal(s.activeProfile().id, previous);
     const modified = JSON.parse(text);
+    modified.data.town.badges = 8;
+    modified.data.townOrders = [8, '7'];
+    const safe = decode(JSON.stringify(modified));
+    assert.equal(safe.town.badges, undefined);
+    assert.deepEqual(safe.townOrders, [0, 0]);
     modified.data.avatar.creature = 'other';
     modified.data.math.skills.area.extra = 'never';
     modified.data.name = 'never';

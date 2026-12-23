@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart } from './phone.mjs';
+import { failSave, playFromStart } from './phone.mjs';
 
 // Start on the real island, including the installed PWA when offline or public.
 await playFromStart('town', async ({ page, tap, profile, errors, size, shot }) => {
@@ -32,7 +32,7 @@ await playFromStart('town', async ({ page, tap, profile, errors, size, shot }) =
   await steps('party');
   await shot('party', 1400);
   assert.equal(await page.locator('.bt-sea .bt-animal').count(), 1);
-  await steps('save');
+  await checkAward({ page, profile, before, steps, shot, size });
   let saved = await profile();
   assert.equal(saved.bananas, wallet);
   assert.equal(saved.town.districts.length, 2);
@@ -76,7 +76,10 @@ await playFromStart('town', async ({ page, tap, profile, errors, size, shot }) =
   assert.equal(after.town.districts[1][11].id, 'spa');
   assert.equal(after.town.districts[0][15].id, 'porch');
   assert.equal(after.bananas, wallet - 6);
-  for (const key of ['groveLand', 'island', 'avatar', 'math']) assert.deepEqual(after[key], before[key], key);
+  assert.deepEqual(after.groveLand, saved.groveLand);
+  assert.equal(after.groveLand.water, 1);
+  assert.equal(after.town.badges, 1);
+  for (const key of ['island', 'avatar', 'math']) assert.deepEqual(after[key], before[key], key);
   await steps('back');
   await tap('#my-plot');
   await tap('#design');
@@ -92,6 +95,39 @@ await playFromStart('town', async ({ page, tap, profile, errors, size, shot }) =
   assert.deepEqual(errors, []);
   console.log('Free bus, party, new land, two spas for one price, move, undo, discard, denied purchase, reload, reuse, old garden and return passed');
 });
+
+async function checkAward({ page, profile, before, steps, shot, size }) {
+  // A party is a preview. Neither a failed save nor a replay pays.
+  assert.deepEqual((await profile()).groveLand, before.groveLand);
+  assert.match(await page.locator('#bt-save').innerText(), /🌱/);
+  for (let i = 0; i < 2; i++) {
+    await failSave(page);
+    await steps('save');
+    assert.equal((await profile()).town, undefined);
+    assert.deepEqual((await profile()).groveLand, before.groveLand);
+    assert.equal(await page.locator('#bt-prize').count(), 0);
+    assert.match(await page.locator('#bt-wishes').innerText(), /Niet bewaard/);
+  }
+  await shot('retry');
+  await page.locator('#bt-save').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#bt-plant').waitFor();
+  assert.match(await page.locator('#bt-prize').innerText(), /🌱.*💧 \+1/);
+  await fits(page);
+  await shot('award');
+  await size(320, 568);
+  await fits(page);
+  await size(568, 320);
+  await fits(page);
+  await size(360, 640);
+  const saved = await profile();
+  assert.equal(saved.town.badges, 1);
+  assert.equal(saved.groveLand.seedTypes, 3);
+  assert.equal(saved.groveLand.water, 1);
+  await steps('close', 'wishes', 'party');
+  assert.equal(await page.locator('#bt-prize').count(), 0);
+  assert.deepEqual((await profile()).groveLand, saved.groveLand);
+}
 
 async function fits(page) {
   const problems = await page.locator('.bt-screen').evaluate(el => {

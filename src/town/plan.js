@@ -1,3 +1,4 @@
+import { gardenPrize } from '../atlas/grove.js';
 import { canSpend } from '../state.js';
 
 // The two ends point at real road squares. New land remains accessible even if
@@ -58,7 +59,18 @@ export function readTown(raw) {
       return t && valid(t) && owned(plans, t.id) ? lot(t.id, t.paint, t.style) : null;
     }) : starter(index)) : [];
   if (!districts.length) districts.push(starter(0));
-  return { v: 1, plans, districts, current: integer(raw?.current, districts.length) ? raw.current : 0 };
+  const town = { v: 1, plans, districts, current: integer(raw?.current, districts.length) ? raw.current : 0 };
+  if (integer(raw?.badges, 2 ** districts.length) && raw.badges) town.badges = raw.badges;
+  return town;
+}
+
+export function earned(p, index) {
+  const flags = p.townOrders?.[index];
+  return Array.isArray(p.townOrders) && Number.isInteger(flags) && flags >= 0 && flags <= 7 ? flags : 0;
+}
+
+export function orderFlags(p, length) {
+  return Array.from({ length: Math.min(limit, length) }, (_, i) => earned(p, i));
 }
 
 // A portable design only describes the placed pieces. Importing it into a
@@ -143,6 +155,30 @@ export function survey(tiles, index) {
   return { connected, roads: paths, route: paths.get(end), people: homes * 3, power, used, ice, shops, sales, visitors, green };
 }
 
+export function wishChecks(tiles, index, r = survey(tiles, index)) {
+  const wants = [
+    !!r.route,
+    r.people >= 6,
+    r.green >= 5,
+    r.power >= 4 && r.used <= r.power,
+    tiles.some((t, i) => t?.id === 'porch' && neighbours(i).some(j => tiles[j]?.id === 'home')),
+    r.visitors >= 4,
+    r.people >= 12,
+    r.green >= 10,
+    r.people >= 9 && r.green >= 6,
+  ];
+  const order = [[0, 1, 2], [0, 1, 3], [0, 2, 4], [0, 3, 5], [0, 6, 3], [0, 7, 1], [0, 5, 6], [0, 3, 8]];
+  return order[index % order.length].map(i => [wants[i], i]);
+}
+
+// A party previews a draft. Only the first saved transition to three
+// fulfilled wishes earns a prize. Repainting an old street is free.
+const complete = (tiles, index) => wishChecks(tiles, index).every(([met]) => met);
+
+export function openWishes(town, index) {
+  return !(town.badges & (1 << index)) && !complete(town.districts[index], index);
+}
+
 // One purchase unlocks all copies and paints, on every island for this player.
 export function price(town, tiles) {
   const needed = kits.filter(k => k.price && !town.plans.includes(k.id) && tiles.some(t => t?.id === k.id));
@@ -174,6 +210,8 @@ export function saveDistrict(p, previous, index, tiles, expected, save, origins)
   if (!copy) return false;
   const q = price(town, copy);
   if (q.total !== expected || !canSpend(p, q.total)) return false;
+  const award = complete(copy, index) && openWishes(town, index);
+  if (award) town.badges = ((town.badges || 0) | (1 << index)) >>> 0;
   town.plans.push(...q.plans);
   town.districts[index] = copy;
   town.current = index;
@@ -181,16 +219,19 @@ export function saveDistrict(p, previous, index, tiles, expected, save, origins)
     town.districts.push(starter(index + 1));
   }
   const had = Object.hasOwn(p, 'town'), before = p.bananas;
-  const coasts = p.coasts;
+  const { coasts, groveLand } = p;
   if (Array.isArray(coasts) && Array.isArray(coasts[index]?.links)) {
     p.coasts = coasts.slice(0, limit);
     p.coasts[index] = relocate(coasts[index], tiles, origins);
   }
   p.town = town;
   p.bananas -= q.total;
+  const prize = award ? gardenPrize(p, 0) : null;
   try {
-    if (save()) return true;
+    if (save(prize)) return true;
   } catch { /* The draft stays editable when storage is unavailable. */ }
+  if (groveLand === undefined) delete p.groveLand;
+  else p.groveLand = groveLand;
   if (coasts !== p.coasts) p.coasts = coasts;
   p.bananas = before;
   if (had) p.town = previous;

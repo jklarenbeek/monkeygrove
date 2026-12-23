@@ -2,7 +2,9 @@ import { name, label, effect } from './names.js';
 export { name };
 import { say as s } from '../atlas/paper.js';
 export { face } from './portrait.js';
-import { colours, kits, limit, tabs, neighbours, lot, survey } from './plan.js';
+import { colours, kits, limit, tabs, wishChecks, lot, survey } from './plan.js';
+import { t } from '../i18n.js';
+import { prizeText } from '../atlas/seedprize.js';
 import { postcard } from './bay.js';
 import { thumbnail } from './models.js';
 
@@ -12,21 +14,19 @@ export const icon = (id, value, title, attrs = '') =>
 const pressed = yes => `aria-pressed="${yes}"`;
 export const bay = () => s('Bouwbaai', 'Build Bay');
 
-export function wishes({ tiles, index, info: r }) {
-  const wants = [
-    [r.route, s('Verbind de twee vlaggen met een weg.', 'Join both flags with a road.')],
-    [r.people >= 6, s('Plek voor 6 buren langs de weg. Per huis 3.', 'Room for 6 by the road. Each house holds 3.')],
-    [r.green >= 5, s('Maak minstens een vijfde van 25 vakjes groen.', 'Make at least a fifth of 25 plots green.')],
-    [r.power >= 4 && r.used <= r.power, s('Zorg voor 4 stroom en genoeg voor alles.', 'Supply 4 power and cover all needs.')],
-    [tiles.some((t, i) => t?.id === 'porch' && neighbours(i).some(j => tiles[j]?.id === 'home')),
-      s('Bouw een veranda naast een huis.', 'Put a porch next to a house.')],
-    [r.visitors >= 4, s('Verkoop 4 ijsjes. Elke salon verkoopt er 2.', 'Sell 4 ice creams. Each shop sells 2.')],
-    [r.people >= 12, s('Plek voor 12. Een flat telt als twee huizen.', 'Room for 12. Flats count as two houses.')],
-    [r.green >= 10, s('Maak minstens 40% van de 25 vakjes groen.', 'Make at least 40% of the 25 plots green.')],
-    [r.people >= 9 && r.green >= 6, s('Ruimte voor 9 buren en 6 groene vakjes.', 'Room for 9 neighbours and 6 green plots.')],
+export function wishes({ tiles, index, info }) {
+  const labels = [
+    s('Verbind de twee vlaggen met een weg.', 'Join both flags with a road.'),
+    s('Plek voor 6 buren langs de weg. Per huis 3.', 'Room for 6 by the road. Each house holds 3.'),
+    s('Maak minstens een vijfde van 25 vakjes groen.', 'Make at least a fifth of 25 plots green.'),
+    s('Zorg voor 4 stroom en genoeg voor alles.', 'Supply 4 power and cover all needs.'),
+    s('Bouw een veranda naast een huis.', 'Put a porch next to a house.'),
+    s('Verkoop 4 ijsjes. Elke salon verkoopt er 2.', 'Sell 4 ice creams. Each shop sells 2.'),
+    s('Plek voor 12. Een flat telt als twee huizen.', 'Room for 12. Flats count as two houses.'),
+    s('Maak minstens 40% van de 25 vakjes groen.', 'Make at least 40% of the 25 plots green.'),
+    s('Ruimte voor 9 buren en 6 groene vakjes.', 'Room for 9 neighbours and 6 green plots.'),
   ];
-  const order = [[0, 1, 2], [0, 1, 3], [0, 2, 4], [0, 3, 5], [0, 6, 3], [0, 7, 1], [0, 5, 6], [0, 3, 8]];
-  return order[index % order.length].map(i => wants[i]);
+  return wishChecks(tiles, index, info).map(([met, i]) => [met, labels[i]]);
 }
 
 export function tip(state) {
@@ -86,6 +86,7 @@ export function editing({ tiles, selected, moving }) {
 
 export function footer(state) {
   const { quote, dirty, town, index, history, p } = state;
+  const gift = dirty && state.openWishes && state.lastCount === 3 ? ' 🌱' : '';
   const owed = quote.total, short = owed - p.bananas;
   const accept = dirty ? owed ? short > 0 ? s('Nog ', 'Need ') + '🍌 ' + short :
     (quote.plans.length > 1 ? s('Koop plannen', 'Buy plans') : s('Koop plan', 'Buy plan')) + ' · 🍌 ' + owed :
@@ -96,12 +97,22 @@ export function footer(state) {
     ${p.town && !dirty ? btn('walk', s('Wandel', 'Walk')) : ''}
     ${!dirty && state.selected != null && !state.moving ?
       btn('link', s('Naar Lichtbaai', 'To the coast') + ' ›', 'class="bt-yellow"') :
-      btn('save', accept, 'class="bt-yellow"' + (short > 0 ? ' disabled' : ''))}</footer>`;
+      btn('save', accept + gift, 'class="bt-yellow"' + (short > 0 ? ' disabled' : ''))}</footer>`;
 }
 
 export function stats({ info: r, index }) {
   return `<h2>${name(index)}</h2><p class="bt-stats">
     <span>🏠 ${r.people}</span><span>⚡ ${r.used}/${r.power}</span><span>🍦 ${r.visitors}/${r.ice}</span><span>🌳 ${r.green}/25</span></p>`;
+}
+
+export function award(state) {
+  const { prize } = state;
+  return `${stats(state)}
+    <h3>🎉 ${s('Buurtwensen', 'Neighbourhood wishes')} · 3/3</h3>
+    <p id="bt-prize" class="bt-job" role="status">${prizeText(prize, false)}</p>
+    ${prize.seed == null ? '' : btn('plant', '🌱 ' + t('result.plant'), 'class="bt-yellow"')}
+    ${btn('close', s('Verder bouwen', 'Keep building'))}
+    ${btn('walk', s('Wandel', 'Walk'))}`;
 }
 
 export function requests(state) {
