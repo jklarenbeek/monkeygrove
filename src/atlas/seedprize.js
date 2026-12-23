@@ -29,13 +29,20 @@ export function saveGardenPrize(profile, bananas, completed = true) {
   return null;
 }
 
+// Receipts use a zero-based seed index. The garden uses one-based slots
+// and reserves zero for clearing a bed. Old receipts may have no seed.
+export function gardenTarget(profile, prize) {
+  const i = prize?.seed;
+  return { profile, seed: Number.isInteger(i) && i >= 0 && i < star ? i + 1 : undefined };
+}
+
 // A story is an optional path to the same garden. The caller has already
 // committed the reward. Close its controls before loading the lazy scene.
-export function gardenStory(game, id) {
-  const profile = game.profile;
+export function gardenStory(game, id, prize) {
+  const target = gardenTarget(game.profile, prize);
   closeScreen();
   return game.playCutscene(id, () => {
-    if (game.profile === profile) game.gardenAfterHub = profile;
+    if (game.profile === target.profile) game.gardenAfterHub = target;
     game.startHub();
   });
 }

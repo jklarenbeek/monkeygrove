@@ -101,7 +101,7 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
     const root = sheet(line('title'), body, id => {
       stopReading(game);
       if (!current()) return closeScreen();
-      if (id === 'kt-film' && slip && !key) return gardenStory(g, 'refund');
+      if (id === 'kt-film' && slip && !key) return gardenStory(g, 'refund', game.prize);
       if (id === 'kt-sprig' && herb && !key) {
         closeScreen();
         return g.playCutscene('sprig', () => { g.gardenAfterHub = { profile: p, seed: mint }; g.startHub(); });

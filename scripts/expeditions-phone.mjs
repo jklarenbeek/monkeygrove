@@ -125,8 +125,7 @@ await playFromFerry('expeditions', async ({ page, tap, profile, shot, size, erro
   assert.equal(after.bananas, onIsland.bananas + 55);
   assert.equal(after.groveLand.water, onIsland.groveLand.water + 11);
   assert(after.groveLand.starSeeds >= 4);
-  await rewardStory(page, '[data-ex=film]', profile);
-  await page.locator('#seed-9').waitFor();
+  await rewardStory(page, '[data-ex=film]', profile, 9);
   assert.deepEqual(after.business, original.business);
   assert.equal(after.curriculum.groep, 8);
   await size(390, 844);

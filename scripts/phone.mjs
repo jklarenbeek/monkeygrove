@@ -23,13 +23,13 @@ export async function failSave(page) {
 }
 
 // Refuse the next two payouts, leaving the periodic play-time save alone.
-export async function refusePayouts(page, wallet) {
-  await page.evaluate(bananas => {
+export async function refusePayouts(page, wallet, index = 0) {
+  await page.evaluate(([bananas, index]) => {
     window.refused = [];
     const write = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
       if (key === 'monkeygrove.save') {
-        const profile = JSON.parse(value).profiles[0];
+        const profile = JSON.parse(value).profiles[index];
         if (profile.bananas > bananas) {
           window.refused.push(profile);
           if (window.refused.length === 2) Storage.prototype.setItem = write;
@@ -38,7 +38,7 @@ export async function refusePayouts(page, wallet) {
       }
       return write.call(this, key, value);
     };
-  }, wallet);
+  }, [wallet, index]);
 }
 
 export async function playFromFerry(name, play) {

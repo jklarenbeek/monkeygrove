@@ -11,7 +11,7 @@ import { showBusinessDaySummary } from '../screens/business-summary.js';
 import { audio } from '../audio.js';
 import { activeProfile, persist, persistNow } from '../state.js';
 import { gardenPrize } from '../atlas/grove.js';
-import { prizeText, gardenStory } from '../atlas/seedprize.js';
+import { prizeText, gardenStory, gardenTarget } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { BUSINESS_CUSTOMERS, shopById } from './data.js';
@@ -97,6 +97,7 @@ export class BusinessController {
   // ---------- oven / bake step ----------
 
   resetBake() {
+    this.saleBananas = null;
     this.bakeStatus = 'raw';
     this.bakeTimer = 0;
     this.bakeSteam = 0;
@@ -398,7 +399,8 @@ export class BusinessController {
     const draft = structuredClone(business);
     const result = completeOrder(draft, draft.activeOrder, { attempts: this.businessAttempts, tipCents });
     draft.queue = [];
-    const bananas = this.game.rng.int(...BALANCE.businessBananaReward);
+    // A refused sale keeps the prepared order and its original payment.
+    const bananas = this.saleBananas ??= this.game.rng.int(...BALANCE.businessBananaReward);
     const before = { bananas: p.bananas, groveLand: p.groveLand };
     const fullDay = draft.day.ordersServed === ordersPerDay(draft);
     const prize = gardenPrize(p, bananas, fullDay);
@@ -550,9 +552,9 @@ export class BusinessController {
           hud.toast(t('business.save_failed'));
           return;
         }
-        if (film) return gardenStory(this.game, this.shopId);
+        if (film) return gardenStory(this.game, this.shopId, day.prize);
         if (!garden) return this.returnFromShop();
-        this.game.gardenAfterHub = p;
+        this.game.gardenAfterHub = gardenTarget(p, day.prize);
         this.game.startHub();
       },
     });

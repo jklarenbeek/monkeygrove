@@ -1,6 +1,6 @@
 import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
-import { playFromStart, failSave } from './phone.mjs';
+import { playFromStart, refusePayouts } from './phone.mjs';
 import { encode } from '../src/voyage/transfer.js';
 
 // Import a synthetic returning explorer through the same family transfer as a real save.
@@ -40,7 +40,8 @@ await playFromStart('stage', async phone => {
   await page.waitForTimeout(500);
   const before = await player();
   assert.equal(before.groveLand.starSeeds, 0);
-  await failSave(page);
+  await refusePayouts(page, before.bananas, 1);
+  await tap('#stage-done');
   await tap('#stage-done');
   await shot('retry');
   const retry = await player();
@@ -49,12 +50,17 @@ await playFromStart('stage', async phone => {
   assert.match(await page.locator('#stage-prize').innerText(), /🍌.*🌱.*Sterbloem.*💧/);
   await shot('song');
   const paid = await player();
+  const attempts = await page.evaluate(() => window.refused);
+  assert.equal(attempts.length, 2);
+  for (const attempt of attempts) {
+    assert.equal(attempt.bananas, paid.bananas);
+    assert.deepEqual(attempt.groveLand, paid.groveLand);
+  }
   assert.equal(paid.stage.progress.beat.correct, 1);
   assert(paid.bananas > before.bananas);
   assert.equal(paid.groveLand.starSeeds, 1);
   assert.equal(paid.groveLand.water, before.groveLand.water + 1);
-  await rewardStory(page, '#stage-film', player);
-  await tap('#seed-9');
+  await rewardStory(page, '#stage-film', player, 9);
   await tap('#flower-0');
   assert(await page.locator('#seed-9').isDisabled());
   await tap('#flower-1');

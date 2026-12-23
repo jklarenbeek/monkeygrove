@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
 
 // Follow the optional movie exit from a saved prize, never grant it here.
-export async function rewardStory(page, selector, profile, skip = false) {
+export async function rewardStory(page, selector, profile, seed, skip = false) {
   const prior = await profile();
+  const direct = process.argv.includes('--direct') && selector !== '#kt-film';
+  if (direct) await page.locator(selector.replace('film', 'garden')).tap();
+  else await film(page, selector, skip);
+  await page.locator('#flower-0').waitFor();
+  assert.equal(await page.locator('[id^=seed-][aria-pressed=true]').getAttribute('id'), 'seed-' + seed);
+  const after = await profile();
+  assert.equal(after.bananas, prior.bananas);
+  assert.deepEqual(after.groveLand, prior.groveLand);
+  console.log(selector, direct ? 'direct' : skip ? 'skipped' : 'completed', 'and entered garden with seed', seed);
+}
+
+async function film(page, selector, skip) {
   const button = page.locator(selector);
   await button.scrollIntoViewIfNeeded();
   await button.tap();
@@ -22,9 +34,4 @@ export async function rewardStory(page, selector, profile, skip = false) {
     await page.waitForTimeout(380);
     await dialog.tap();
   }
-  await page.locator('#flower-0').waitFor();
-  const after = await profile();
-  assert.equal(after.bananas, prior.bananas);
-  assert.deepEqual(after.groveLand, prior.groveLand);
-  console.log(selector, first, skip ? 'skipped' : 'completed', 'and entered garden with exact prize.');
 }

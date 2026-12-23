@@ -40,8 +40,7 @@ await playFromStart('splash', async ({ page, tap, profile, shot, errors, size })
   await steps('L');
   await tap('#sp-reset');
   await steps('UUL');
-  await rewardStory(page, '#sp-film', profile, true);
-  await page.locator('#flower-0').waitFor();
+  await rewardStory(page, '#sp-film', profile, 3, true);
   await shot('gap');
   await page.reload();
   await tap('#attract-start');

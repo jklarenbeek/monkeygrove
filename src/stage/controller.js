@@ -10,7 +10,7 @@ import * as hud from '../hud.js';
 import * as screens from '../screens/stage.js';
 import { audio } from '../audio.js';
 import { persist, persistNow, activeProfile, addEggPoints } from '../state.js';
-import { saveGardenPrize, prizeText, gardenStory } from '../atlas/seedprize.js';
+import { saveGardenPrize, prizeText, gardenStory, gardenTarget } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
 import { BALANCE } from '../config.js';
 import { reinforceSkill } from '../mathengine.js';
@@ -86,6 +86,7 @@ export class StageController {
     const level = state.level?.[songId] || 0;
     const rng = new Rng(`stage:${this.game.profile.id}:${songId}:${state.currentDay}:${this.roundSeq++}`);
     this.songId = songId;
+    this.roundBananas = null;
     this.round = nextStageRound(songId, this.game.profile.curriculum, { rng, level });
     this.showRound();
   }
@@ -129,7 +130,8 @@ export class StageController {
       return { correct: false }; // wrong: panel stays and offers a hint
     }
     addEggPoints(p, BALANCE.eggPerCorrect);
-    const prize = saveGardenPrize(p, this.game.rng.int(...BALANCE.stageBananaReward));
+    this.roundBananas ??= this.game.rng.int(...BALANCE.stageBananaReward);
+    const prize = saveGardenPrize(p, this.roundBananas);
     if (!prize) {
       Object.assign(p, before);
       return { correct: false, retry: true };
@@ -142,8 +144,8 @@ export class StageController {
     this.game.afterResult(() => screens.showStagePrize({
       prize: prizeText(prize),
       onNext: () => this.playSong(this.songId),
-      onFilm: () => gardenStory(this.game, 'echo'),
-      onGarden: () => { this.game.gardenAfterHub = p; this.leave(); },
+      onFilm: () => gardenStory(this.game, 'echo', prize),
+      onGarden: () => { this.game.gardenAfterHub = gardenTarget(p, prize); this.leave(); },
       onMenu: () => this.showSongs(),
     }));
     return { correct: true };

@@ -1,7 +1,7 @@
 import { retryWin } from './village-retry.mjs';
 import { rewardStory } from './reward-story.mjs';
 import assert from 'node:assert/strict';
-import { playFromFerry, failSave } from './phone.mjs';
+import { playFromFerry, failSave, refusePayouts } from './phone.mjs';
 import { shoppingRound, adjustment, pack } from '../src/villages/groceries.js';
 import { stockPlan } from '../src/business/engine.js';
 import { UPGRADES } from '../src/business/data.js';
@@ -323,8 +323,10 @@ async function retrySlice({ e, state, tap, wait, shot, prep }) {
 
 async function failedSale(page, tap, profile) {
   const before = await profile();
-  await failSave(page);
+  await refusePayouts(page, before.bananas);
   await tap('#business-serve');
+  await tap('#business-serve');
+  assert.equal(await page.evaluate(() => window.refused.length), 2);
   const after = await profile();
   assert.equal(after.bananas, before.bananas);
   assert.deepEqual(after.business, before.business);
@@ -337,6 +339,11 @@ async function collect({ page, profile, tap, wait, act }) {
   const receipt = await page.locator('#business-prize').innerText();
   assert.match(receipt, /🌱.*💧/);
   assert.equal(day.prize.water, 1);
+  for (const attempt of await page.evaluate(() => window.refused)) {
+    assert.equal(attempt.bananas, paid.bananas);
+    assert.deepEqual(attempt.groveLand, paid.groveLand);
+    assert.deepEqual(attempt.business[shop].day.prize, day.prize);
+  }
   assert(paid.groveLand.seedTypes & (1 << day.prize.seed));
   if (pizza) {
     await page.reload();
@@ -350,15 +357,14 @@ async function collect({ page, profile, tap, wait, act }) {
     await tap('#business-film');
     assert.equal(await page.locator('#cutscene-dialog').isVisible(), false);
     assert.deepEqual((await profile()).business[shop].day, day);
-    await rewardStory(page, '#business-film', profile, true);
+    await rewardStory(page, '#business-film', profile, day.prize.seed + 1, true);
     await page.reload();
     await tap('#attract-start');
     await tap('#btn-villages');
     await act('shops');
     await wait('[data-do=supermarket]');
   } else {
-    await rewardStory(page, '#business-film', profile);
-    await tap('#seed-' + (day.prize.seed + 1));
+    await rewardStory(page, '#business-film', profile, day.prize.seed + 1);
     await tap('#flower-1');
     await page.reload();
     await tap('#attract-start');

@@ -6,7 +6,7 @@ import { say as s, button } from '../atlas/paper.js';
 import { activeProfile, persistNow, settings } from '../state.js';
 import { reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
-import { saveGardenPrize, prizeText, gardenStory } from '../atlas/seedprize.js';
+import { saveGardenPrize, prizeText, gardenStory, gardenTarget } from '../atlas/seedprize.js';
 import { islandDay } from '../seasons.js';
 import { album, finish, invited, recordHelp } from './album.js';
 import { arrows, hit, move, puzzle, route } from './pool.js';
@@ -161,7 +161,7 @@ function result(game, book, moves, receipt) {
       <div class="sp-proof">${game.proof}</div>
       <p>${moves === game.par ? '⚡ ' + s('Kortste route!', 'Shortest route!') :
         `👣 ${moves} · ${s('Record', 'Best')} ${best}`}</p>
-      ${receipt ? `<button id="sp-garden">${receipt}<br>🌷 ${t('garden.visit')} ›</button>` : ''}
+      ${receipt ? `<button id="sp-garden">${prizeText(receipt, !!receipt.bananas)}<br>🌷 ${t('garden.visit')} ›</button>` : ''}
       ${finale ? `<p>${s('8 foto’s! Nu elke dag een toegift.', '8 photos! A new encore every day.')}</p>` : ''}
       ${daily ? `<p>${s('Morgen weer een nieuwe puzzel.', 'A fresh puzzle tomorrow.')}</p>` : ''}
       <div class="sp-actions">${button('sp-retry', s('Nog eens', 'Replay'))}
@@ -222,7 +222,7 @@ function savePhoto(p, game, moves) {
     Object.assign(p, before);
     return null;
   }
-  return { book, receipt: first ? prizeText({ ...prize, bananas: reward }, !!reward) : '' };
+  return { book, receipt: first ? { ...prize, bananas: reward } : null };
 }
 
 function land(root, p, game, history, guided) {
@@ -283,8 +283,8 @@ export function play(g, back) {
     const book = album(p.splash);
     if (id === 'sp-exit') return back();
     if (mode === 'dunk') return;
-    if (id === 'sp-film' && mode === 'won' && receipt) return gardenStory(g, 'splash');
-    if (id === 'sp-garden' && mode === 'won') return g.atlas.openGarden(g);
+    if (id === 'sp-film' && mode === 'won' && receipt) return gardenStory(g, 'splash', receipt);
+    if (id === 'sp-garden' && mode === 'won' && receipt) return g.atlas.openGarden(g, gardenTarget(p, receipt).seed);
     if (id === 'sp-book' || id === 'sp-next' && game.index === 8) {
       if (mode === 'album') {
         if (previous === 'party') return show('party', classPhoto(p));

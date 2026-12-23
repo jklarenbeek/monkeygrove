@@ -2,7 +2,7 @@ import { localSpeech } from '../locales.js';
 import { phrase } from '../i18n/text.js';
 import { functioneringsniveau, schoolStage, setCurriculumGroep } from '../curriculum/placement.js';
 import { t } from '../i18n.js';
-import { saveGardenPrize, prizeText, gardenStory } from '../atlas/seedprize.js';
+import { saveGardenPrize, prizeText, gardenStory, gardenTarget } from '../atlas/seedprize.js';
 import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
@@ -166,6 +166,7 @@ export class Expeditions {
     this.helped = !!d.help;
     this.book = next;
     this.temporary = false;
+    this.reward = prize;
     this.prize = prizeText(prize, false);
     this.game.refreshHudCounts();
     audio.sfx('correct');
@@ -191,9 +192,9 @@ export class Expeditions {
       }
       return this.show('harbour');
     }
-    if (id === 'film' && this.mode === 'win') return gardenStory(this.game, 'beacon');
+    if (id === 'film' && this.mode === 'win') return gardenStory(this.game, 'beacon', this.reward);
     if (id === 'garden' && this.mode === 'win') {
-      this.game.gardenAfterHub = this.profile;
+      this.game.gardenAfterHub = gardenTarget(this.profile, this.reward);
       return this.game.startHub();
     }
     if (id === 'map') return this.show('harbour');
