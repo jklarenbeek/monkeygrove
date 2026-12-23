@@ -789,7 +789,7 @@ export const en = {
   'memory.walk_sub': 'Walk the island and skip-count — one number at each place.',
   'memory.walk_step': 'Count by {step}s',
   'memory.walk_start': "Let's skip-count by {step}s — walk to each place I call out! 🚶",
-  'memory.walk_go': 'Walk to the {place}! ✨',
+  'memory.walk_go': '{place} · Tap {icon} to walk there',
   'memory.walk_progress': 'Stop {n} of {total}',
   'memory.walk_prompt': 'Skip-count by {step} — what comes next?',
   'memory.walk_first': 'Start at {step}!',

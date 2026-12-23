@@ -1280,7 +1280,7 @@
   "memory.walk_sub": "Geh über die Insel und zähle in Schritten. An jedem Ort eine Zahl.",
   "memory.walk_step": "In Schritten von {step} zählen",
   "memory.walk_start": "Zähle in Schritten von {step}. Geh zu jedem Ort, den ich nenne! 🚶",
-  "memory.walk_go": "Dein nächstes Ziel · {place}! ✨",
+  "memory.walk_go": "{place} · Tippe auf {icon}, um dorthin zu gehen",
   "memory.walk_progress": "Halt {n} von {total}",
   "memory.walk_prompt": "Zähle in Schritten von {step}. Was kommt als Nächstes?",
   "memory.walk_first": "Fang bei {step} an!",

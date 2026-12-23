@@ -19,19 +19,19 @@ const lociLabel = (id) => `${LOCI_EMOJI[id] || '🧠'} ${t('memory.loci.' + id)}
 
 // `submit` returns false on a wrong answer → clear and let them try again.
 function ask({ above, task, question, exit, submit, onExit }) {
-  let typed = '';
+  let typed = '', retry = false;
   open(() => [['div', { class: 'card placement-card' },
-    ['div', { class: 'tagline' }, above],
+    ['div', { class: 'tagline', role: 'status' }, retry ? t('stage.almost') : above],
     ['div', { class: 'placement-task' }, task],
     ['div', { class: 'placement-eq' }, question],
     numpad('mem-np-val', typed),
     button(exit, 'soft', 'exit', t('memory.walk_exit'), { style: 'margin-top:10px' })]], {
     key(key) {
       if (key !== 'ok') typed = press(typed, key, 4);
-      else if (typed && submit(typed) === false) typed = '';
+      else if (typed && submit(typed) === false) { typed = ''; retry = true; }
     },
     exit: () => onExit?.(),
-  });
+  }, { className: 'mem-panel' });
 }
 
 // One stop on a skip-counting walk. The eq shows the running count so far
@@ -60,22 +60,28 @@ export function showProbeItem({ index, total, a, b, onSubmit, onExit }) {
 
 // ---------- closing cards ----------
 
-const done = (face, id, onClose, ...lines) => open(() => [['div', { class: 'card placement-card' },
-  ['div', { style: 'font-size:52px' }, face], lines,
-  button(id, 'green', 'home', `🏝️ ${t('result.home')}`, { style: 'margin-top:12px' })]], { home: () => onClose?.() });
+const done = (face, id, { onClose, prize, onGarden, onContinue }, ...lines) => open(() => [['div', { class: 'card placement-card' },
+  ['div', { style: 'font-size:40px' }, face], lines,
+  prize && ['div', { class: 'placement-task', id: 'mem-prize' }, prize.split(' · ').map(item => ['div', {}, item])],
+  onGarden && button('mem-garden', 'green', 'garden', '🌱 ' + t('result.plant')),
+  onContinue && button('mem-more', 'soft', 'more', '🧠 ' + t('memory.title')),
+  button(id, 'soft', 'home', `🏝️ ${t('result.home')}`)]], {
+  home: () => onClose?.(), garden: onGarden, more: onContinue,
+}, { className: 'mem-panel mem-done' });
 
 // The end-of-walk card: how many stops were right, and the shareable challenge
 // code (docs/06 §5) — a friend who enters it walks the identical skip-count.
-export function showWalkDone({ correct, total, code, onClose }) {
-  done('🌳', 'mem-walk-home', onClose,
+export function showWalkDone({ correct, total, code, bananas, points, ...actions }) {
+  done('🌳', 'mem-walk-home', actions,
     ['div', { class: 'placement-task' }, t('memory.walk_done', { n: correct, total })],
+    bananas && ['div', { class: 'placement-task' }, `🍌 +${bananas} · 🥚 +${points}`],
     code && [
       ['div', { class: 'tagline', style: 'margin-top:8px' }, t('memory.code_share')],
       ['div', { class: 'placement-step', style: 'font-size:26px;letter-spacing:2px' }, code]]);
 }
 
-export function showProbeDone({ n, ok, phase, onClose }) {
-  done('✨', 'mem-probe-home', onClose,
+export function showProbeDone({ n, ok, phase, ...actions }) {
+  done('✨', 'mem-probe-home', actions,
     ['div', { class: 'placement-task' }, t('memory.probe_done')],
     ['div', { class: 'tagline', style: 'margin-top:6px' }, t(phase === 'pre' ? 'memory.probe_pre' : 'memory.probe_post', { ok, n })]);
 }
@@ -98,7 +104,7 @@ export function showMemory({ anchors = [], loci = [], walkSteps = [], probe = fa
       ['h3', {}, `🚶 ${t('memory.walk_title')}`],
       tagline('4px 0 10px', t('memory.walk_sub')),
       ['div', { style: 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center' },
-        walkSteps.map(step => button(undefined, 'green', { action: 'walk', with: step }, t('memory.walk_step', { step }), { 'data-walk': step }))],
+        walkSteps.map(step => button(undefined, 'green', { action: 'walk', with: step }, '+' + step, { 'data-walk': step, 'aria-label': t('memory.walk_step', { step }) }))],
       tagline('12px 0 6px', t('memory.code_play_sub')),
       ['div', { class: 'menu-row', style: 'justify-content:center;gap:8px' },
         ['input', { id: 'mem-code-in', placeholder: 'MW7-5', maxlength: 8, style: CODE_STYLE }],
@@ -128,5 +134,5 @@ export function showMemory({ anchors = [], loci = [], walkSteps = [], probe = fa
     walk(step) { audio.sfx('click'); onStartWalk?.(step); },
     code(_, event) { audio.sfx('click'); onPlayCode?.(event.currentTarget.previousElementSibling.value); },
     probe() { audio.sfx('click'); onProbe?.(); },
-  });
+  }, { className: 'mem-panel' });
 }

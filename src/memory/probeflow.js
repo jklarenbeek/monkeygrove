@@ -6,8 +6,8 @@
 // the device (no backend, docs/06 §4.8).
 import * as screens from '../screens.js';
 import { audio } from '../audio.js';
-import { persistNow } from '../state.js';
-import { buildProbe, gradeProbeItem, recordProbe } from './engine.js';
+import { finishMemory, memoryTicket } from './completion.js';
+import { buildProbe, gradeProbeItem } from './engine.js';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : 0);
 
@@ -23,7 +23,8 @@ export class MemoryProbe {
     this.i = 0;
     this.results = [];
     g.mode = 'probe';
-    g.flowToken++;
+    this.token = ++g.flowToken;
+    this.collect = memoryTicket(g);
     screens.closeScreen();
     this.next();
   }
@@ -31,18 +32,20 @@ export class MemoryProbe {
   next() {
     const item = this.items[this.i];
     if (!item) { this.finish(); return; }
+    const index = this.i;
     this.startedAt = now();
     this.game.panels.showProbeItem({
       index: this.i,
       total: this.items.length,
       a: item.a,
       b: item.b,
-      onSubmit: (value) => this.answer(value),
-      onExit: () => this.finish(),
+      onSubmit: (value) => index === this.i && this.answer(value),
+      onExit: () => this.game.startHub(),
     });
   }
 
   answer(value) {
+    if (this.token !== this.game.flowToken || this.i >= this.items.length) return;
     const item = this.items[this.i];
     const { correct } = gradeProbeItem(item, value);
     this.results.push({ ...item, correct, ms: now() - (this.startedAt || 0) });
@@ -54,14 +57,8 @@ export class MemoryProbe {
 
   finish() {
     const g = this.game;
-    if (!this.results.length) { g.startHub(); return; }
-    const rec = recordProbe(g.profile.memory, { items: this.results, now: Date.now() });
-    persistNow();
-    this.game.panels.showProbeDone({
-      n: rec.n,
-      ok: rec.ok,
-      phase: rec.phase,
-      onClose: () => { screens.closeScreen(); g.startHub(); },
-    });
+    finishMemory(g, this.collect, {
+      items: this.results, total: this.items.length, now: Date.now(),
+    }, g.panels.showProbeDone);
   }
 }

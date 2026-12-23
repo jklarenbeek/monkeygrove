@@ -243,8 +243,9 @@ test('a cleared letter guide leaves the screen at once', () => {
 });
 
 
-test('a recent reading session gets a reading-related family follow-up', () => {
+test('a recent reading session gets a reading-related family follow-up', async () => {
   profile.language = { courses: { NL_NL: { log: [{ t: Date.now() }] } } };
   showParents({ report: report(), profile, onClose() {} });
+  await vi.dynamicImportSettled(); // Wait for the reading report and its redraw before teardown.
   assert.match(q('.family-summary').textContent, /short story together/);
 });

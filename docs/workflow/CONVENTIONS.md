@@ -53,6 +53,7 @@ suites sequentially when they share ports or output directories.
 
 | Change | Add to the gate |
 |---|---|
+| Memory Grove walks and optional recall | Run `npm run test:recall -- --offline` and `node scripts/recall-layout.mjs`. Include `recall` in public replays. Check the full collection, save retry and return to planting. |
 | Hint order, recall, progress, save format or parent reporting | `npm run test:e2e:memory -- --require-browser` and a [save and upgrade check](RELEASE.md#upgrade-rehearsal) for persisted changes |
 | Sharing Stump baskets and remainders | `npm run test:share` and `npm run test:share -- --offline`. Include `share` in public phone replays. |
 | Ferry, picnic, workshop or village hints | `npm run test:phone -- --offline` and `npm run test:villages -- --offline` as applicable |

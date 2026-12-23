@@ -5,3 +5,5 @@ export { showShop, showPets, showHatch, showIsland } from './cosmetics.js';
 export { showGems } from './gems.js';
 export { showLineCeremony, showStoryBeat, showAltar } from './story.js';
 export { showWalkStep, showWalkDone, showMemory, showProbeItem, showProbeDone } from './memory.js';
+export { MemoryWalk } from '../memory/walkflow.js';
+export { MemoryProbe } from '../memory/probeflow.js';

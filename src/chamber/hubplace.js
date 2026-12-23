@@ -169,6 +169,7 @@ export class HubPlace extends Place {
           const want = Math.atan2(p.x - this.mimiPos.x, p.z - this.mimiPos.z);
           mesh.rotation.y += (want - mesh.rotation.y) * Math.min(1, dt / 160);
         }
+        if (this.memoryWalk) return; // Stay beside the route, without blocking a step mid-hop.
         st.wait -= dt;
         if (st.wait > 0) return;
         st.wait = 2200 + Math.random() * 3800;

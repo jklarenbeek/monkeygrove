@@ -1280,7 +1280,7 @@
   "memory.walk_sub": "Parcours l’île en comptant par bonds. Un nombre à chaque lieu.",
   "memory.walk_step": "Compter par bonds de {step}",
   "memory.walk_start": "Compte par bonds de {step} et va où je te dis ! 🚶",
-  "memory.walk_go": "Va à cet endroit · {place} ✨",
+  "memory.walk_go": "{place} · Touche {icon} pour y aller",
   "memory.walk_progress": "Arrêt {n} sur {total}",
   "memory.walk_prompt": "Compte par bonds de {step}. Quel nombre vient ensuite ?",
   "memory.walk_first": "Commence à {step} !",

@@ -1280,7 +1280,7 @@
   "memory.walk_sub": "Гуляй по острову и считай с шагом. В каждом месте по числу.",
   "memory.walk_step": "Считай с шагом {step}",
   "memory.walk_start": "Считай с шагом {step}. Иди туда, куда я скажу! 🚶",
-  "memory.walk_go": "Следующая остановка — {place}! ✨",
+  "memory.walk_go": "{place} · Нажми {icon}, чтобы пойти туда",
   "memory.walk_progress": "Остановка {n} из {total}",
   "memory.walk_prompt": "Считай с шагом {step}. Что дальше?",
   "memory.walk_first": "Начни с {step}!",

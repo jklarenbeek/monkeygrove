@@ -775,7 +775,7 @@ export const nl = {
   'memory.walk_sub': 'Loop over het eiland en springtel — één getal op elke plek.',
   'memory.walk_step': 'Tel met sprongen van {step}',
   'memory.walk_start': 'Laten we springtellen met {step} — loop naar elke plek die ik roep! 🚶',
-  'memory.walk_go': 'Loop naar de {place}! ✨',
+  'memory.walk_go': '{place} · Tik op {icon} om erheen te lopen',
   'memory.walk_progress': 'Halte {n} van {total}',
   'memory.walk_prompt': 'Springtel met {step} — wat komt er nu?',
   'memory.walk_first': 'Begin bij {step}!',

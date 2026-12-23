@@ -228,6 +228,7 @@ export function showMap(g) {
       ${course ? btn('language', '📖 ' + s('Taalavonturen', 'English adventures') + ' · ' + (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
       ${btn('vz-open', '🌠 ' + t('voyage'), 'at-mint')}
       ${btn('strand', '🎶 ' + s('Muziekstrand', 'Music Beach') + ' · ' + readBeach(p.beach).plays.filter(Boolean).length + '/7', 'at-mint')}
+      ${p.memory?.enabled ? btn('memory-grove', '🧠 ' + t('memory.title'), 'at-mint') : ''}
       ${btn('my-plot', '🌷 ' + s('Mijn tuin', 'My garden'), 'at-gold')}
       ${btn('wardrobe', '🧣 ' + s('Aankleden', 'Dress up'), 'at-gold')}
       ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
@@ -263,6 +264,7 @@ export function showMap(g) {
         return mod?.language(g, back);
       }
       if (id === 'strand') return beach(g, back);
+      if (id === 'memory-grove' && p.memory?.enabled) return g.hub.openMemory();
       if (id === 'my-plot') return estate(g, 'home', back);
       if (id === 'town-walk') return walk(g);
       if (id === 'coast') return openCoast(g, root, back);

@@ -483,6 +483,18 @@ html.reduce-motion #cutscene-next { animation: none; }
   text-align: center;
 }
 
+#hud[data-task="walk"] #proximity-prompt { display:none; }
+.mem-panel .tagline,.mem-panel h2 { color:#133e53; text-shadow:none; }
+.mem-panel .screen-close { font-size: min(28px, calc(20px * var(--text-scale))); }
+.mem-panel .card { overflow-wrap:anywhere; flex-shrink:0; }
+.mem-panel .btn { white-space:normal; }
+.mem-panel [data-walk] { padding:6px 10px; min-width:56px; }
+.mem-panel .skill-row { flex-wrap:wrap; }
+.mem-panel select { max-width:100%; min-height:48px; }
+.mem-panel .checkup-numpad { grid-template-columns:repeat(3,minmax(0,88px)); }
+.mem-done .card { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; justify-items:center; }
+.mem-done .btn { padding:9px 16px; }
+.mem-done .tagline { margin-bottom:0; font-size:calc(16px * var(--text-scale)); }
 .placement-step {
   color: var(--ink-soft);
   font-size: calc(13px * var(--text-scale));

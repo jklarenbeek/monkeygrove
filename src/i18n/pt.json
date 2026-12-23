@@ -1280,7 +1280,7 @@
   "memory.walk_sub": "Percorre a ilha a contar aos saltos. Um número em cada lugar.",
   "memory.walk_step": "Contar aos saltos de {step}",
   "memory.walk_start": "Conta aos saltos de {step} e vai a cada lugar que eu disser! 🚶",
-  "memory.walk_go": "Vai a este lugar · {place} ✨",
+  "memory.walk_go": "{place} · Toca em {icon} para lá chegar",
   "memory.walk_progress": "Paragem {n} de {total}",
   "memory.walk_prompt": "Conta aos saltos de {step}. O que vem a seguir?",
   "memory.walk_first": "Começa em {step}!",

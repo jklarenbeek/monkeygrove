@@ -27,8 +27,6 @@ import {
   memoryUnlocked, adoptableFacts, adoptedAnchors, adoptAnchor, setMemoryEnabled,
   availableLoci, availableWalkSteps, swapAnchorLoci, parseWalkCode, makeWalkCode,
 } from './memory/engine.js';
-import { MemoryWalk } from './memory/walkflow.js';
-import { MemoryProbe } from './memory/probeflow.js';
 import { nextWonderFor } from './story/wonders.js';
 import { eligibleSkillIds } from './curriculum/placement.js';
 import {
@@ -575,6 +573,7 @@ export class HubController {
   }
 
   onAction() {
+    if (this.game.mode === 'walk') return this.game.memoryWalk.go();
     if (this.game.mode !== 'hub') return false;
     this.hubAction();
     return true;
@@ -608,6 +607,7 @@ export class HubController {
 
   // The contextual action button: 💬 beside a friend, idle otherwise.
   controlPrompt() {
+    if (this.game.mode === 'walk') return this.game.memoryWalk.prompt;
     if (this.game.mode !== 'hub') return undefined;
     const near = this.hubNpcNear();
     return near ? { icon: '💬', label: t('controls.talk') } : this.game.atlas?.nearby(this.game) || null;
@@ -708,7 +708,7 @@ export class HubController {
       onStartWalk: (step) => this.startMemoryWalk(step),
       onPlayCode: (code) => this.playWalkCode(code),
       onProbe: () => this.startMemoryProbe(),
-      onClose: () => screens.closeScreen(),
+      onClose: () => g.mode === 'hub' ? screens.closeScreen() : g.startHub(),
     });
   }
 
@@ -716,7 +716,7 @@ export class HubController {
   // mode and hands back with startHub() when it finishes or the child leaves.
   startMemoryWalk(step, opts = {}) {
     screens.closeScreen();
-    this.game.memoryWalk = new MemoryWalk(this.game); // debug/e2e surface, like g.stage
+    this.game.memoryWalk = new this.game.panels.MemoryWalk(this.game); // debug/e2e surface, like g.stage
     this.game.memoryWalk.start(step, opts);
   }
 
@@ -730,7 +730,7 @@ export class HubController {
   // The opt-in pre/post recall probe (docs/06 §7).
   startMemoryProbe() {
     screens.closeScreen();
-    this.game.memoryProbe = new MemoryProbe(this.game); // debug/e2e surface
+    this.game.memoryProbe = new this.game.panels.MemoryProbe(this.game); // debug/e2e surface
     this.game.memoryProbe.start();
   }
 

@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2400 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2408 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -863,7 +863,11 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   for six answers in seven languages, its card and the recorder of the last steps.
   The shopping stories brought the limit to 2380 KiB. The receipt lesson and
   optional island films bring it to 2400 KiB after paired checks of fresh
-  and offline starts and taps against v1.23.21.
+  and offline starts and taps against v1.23.21. Memory Grove adds 8 KiB
+  of offline allowance. Moving its walks and recall checks to the island
+  panels lowered first load. Five local Chrome pairs against v1.23.24
+  measured median cold starts of 500 and 467 ms, offline starts of 621
+  and 601 ms and median market interactions below 100 ms in both builds.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
