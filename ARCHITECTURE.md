@@ -827,7 +827,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2425 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2426 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -942,6 +942,15 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   frame took 80 and 90 ms for the map, 118 and 87 ms for the clock and
   78 and 84 ms for the answer. Opening the earned seed took 112 ms.
   The first-load cap remains 285 kB gzip.
+  Harbour lesson receipts link to the earned flower and retain the lesson
+  and cargo on return. The first candidate reached 2425.47 KiB offline.
+  Three alternating 360×640 Chrome pairs compared v1.23.40 with v1.23.41.
+  Median cold title times were 624 and 586 ms, offline 1278 and 1254 ms.
+  Tap to second frame took 77 and 178 ms for the map, 110 and 89 ms for
+  Lantern Coast, 138 and 139 ms for Boat fares, 27 and 31 ms for the first
+  answer and 31 and 30 ms to earn the prize. The garden opened in 33 ms and
+  returned in 86 ms. The map varied across trials. The initial download
+  cap stays at 285 kB gzip.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js

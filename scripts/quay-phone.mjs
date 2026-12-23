@@ -1,3 +1,4 @@
+import { plantLesson, retryLesson } from './harbour-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -21,28 +22,14 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   await steps('answer-8', 'q-reset-plan', 'q-tax', 'answer-8');
   await shot('fund');
   await size(320,568);
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      // A scheduled hub save can run while scrolling on a slow phone.
-      if (key === 'monkeygrove.save' && JSON.parse(value).profiles[0].flags.quay) {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
-  await steps('answer-2');
-  await page.locator('.q-actions [role=alert]').waitFor();
-  assert.equal((await profile()).flags.quay, undefined);
-  assert.equal((await profile()).bananas, before.bananas);
-  await steps('answer-2');
+  await retryLesson(page, profile, () => steps('answer-2'));
   const built = await profile();
   assert.equal(built.bananas, before.bananas + 2);
   assert.equal(built.groveLand.water, before.groveLand.water + 1);
   assert.equal(built.flags.quay.fees, false);
   assert.deepEqual(built.coasts, before.coasts);
   await shot('built');
+  await plantLesson(page, profile, tap, 2, 0);
   await page.reload();
   await chooseLanguage(page, 'en-GB');
   await size(360,640);
@@ -75,7 +62,9 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   await shot('discount');
   assert.match(await page.locator('.q-actions .q-credit').innerText(), /Tuk 8 → 12 · Pip 14 → 12/);
   assert.match(await page.locator('.q-actions .q-credit').innerText(), /2 → 0/);
+  assert.equal(await page.locator('#hx-plant').count(), 0);
   const revised = await profile();
+  assert.equal(revised.groveLand.plots.home.flowers[0], 2);
   assert.deepEqual(revised.freight.stock, [3-n,0]);
   assert.equal(revised.bananas, built.bananas + income);
   assert.deepEqual(revised.groveLand, sold.groveLand);

@@ -1,3 +1,4 @@
+import { plantLesson, retryLesson } from './harbour-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -55,23 +56,11 @@ await playFromStart('picnic', async ({ page, tap, profile, errors, size, shot })
   await steps('pk-agreed');
   await check(0);
   await shot('explain');
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
-  await steps('pk-blocked');
-  await page.locator('.pk-panel [role=alert]').waitFor();
-  await check(0);
-  await steps('pk-blocked');
+  await retryLesson(page, profile, () => steps('pk-blocked'));
   await check(1);
   assert.equal((await profile()).flags.picnicLock, 'help');
   await shot('earned');
+  await plantLesson(page, profile, tap, 2, 0);
   await size(640, 360);
   await steps('pk-pact');
   await shot('pact');
@@ -81,9 +70,10 @@ await playFromStart('picnic', async ({ page, tap, profile, errors, size, shot })
   await all();
   await steps('pk-agreed');
   await shot('both');
+  await plantLesson(page, profile, tap, 3, 1);
   await check(2);
   assert.equal((await profile()).flags.picnicPact, 'solo');
-  await tryOven({ steps, shot, totals, all, check, profile, size });
+  await tryOven({ steps, shot, totals, all, check, profile, size, tap, page });
   await page.reload();
   await chooseLanguage(page, 'en-GB');
   await steps('attract-start');
@@ -97,6 +87,8 @@ await playFromStart('picnic', async ({ page, tap, profile, errors, size, shot })
   await all();
   await steps('pk-blocked');
   await shot('replay');
+  assert.deepEqual((await profile()).groveLand.plots.home.flowers.slice(0, 3), [2,3,4]);
+  assert.equal(await page.locator('#hx-plant').count(), 0);
   await check(3);
   await page.keyboard.press('Escape');
   await steps('fr-load-0');
@@ -105,7 +97,7 @@ await playFromStart('picnic', async ({ page, tap, profile, errors, size, shot })
   console.log('Open entry, late boat, monopoly, cartel, oven, save retry, three prizes, reload and stored cargo passed.');
 });
 
-async function tryOven({ steps, shot, totals, all, check, profile, size }) {
+async function tryOven({ steps, shot, totals, all, check, profile, size, tap, page }) {
   await size(360, 640);
   await steps('pk-bake', 'pk-club');
   await all();
@@ -120,6 +112,7 @@ async function tryOven({ steps, shot, totals, all, check, profile, size }) {
   await check(3);
   assert.equal((await profile()).flags.picnicOven, 'help');
   await shot('savings');
+  await plantLesson(page, profile, tap, 4, 2);
   await steps('pk-bake', 'pk-share', 'pk-keep');
   await all();
   await totals(4, 2);

@@ -1,3 +1,4 @@
+import { plantButton } from './prize.js';
 import { audio } from '../audio.js';
 import { t, character } from '../i18n.js';
 import { persistNow } from '../state.js';
@@ -53,6 +54,7 @@ function receipt(game, plan, lines) {
   const stopped = game.source.paused;
   return `<div class="q-note" role="status">${stopped ? '⏸ ' + line('paused') : '✅ ' + line('ready')}
     ${game.prize ? '<b>' + prizeText(game.prize) + '</b>' : ''}</div>
+    ${plantButton(game.prize)}
     ${accounts(plan, game)}${comparison(game.before, plan)}
     <div class="fr-pair">${control('switch', stopped ? 'start' : 'stop')}${control('reset', 'compare')}</div>
     ${control('trade', lines.every(l => l.path.length < 2) ? 'road' : 'trade', 'fr-green')}`;
@@ -86,7 +88,7 @@ export function drawQuay({ root, quay: game, p }, focus) {
   root.querySelector('#hx-back').ariaLabel = say('Terug', 'Back');
   root.querySelector('#q-reset-plan').ariaLabel = t('picnic.reset');
   root.scrollTop = 0;
-  const target = focus && root.querySelector('#' + focus);
+  const target = root.querySelector(focus ? '#' + focus : '#hx-plant');
   (target || root).focus({ preventScroll: true });
   target?.scrollIntoView({ block: 'nearest' });
 }

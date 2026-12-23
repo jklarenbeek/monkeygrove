@@ -12,7 +12,11 @@ import { label, name } from './names.js';
 import { around, crossing, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
 import { ocean, tray, tally, title } from './hex-paper.js';
 import './shore.css';
-import { gardenButton, showMarket, tradeAction } from './market.js';
+import { showMarket, tradeAction } from './market.js';
+import { gardenButton } from './prize.js';
+import { drawFares } from './fares.js';
+import { drawPicnic } from './picnic.js';
+import { drawQuay } from './quay.js';
 
 function draw(a, note = '') {
   const { root, state } = a;
@@ -175,6 +179,25 @@ function tileAction(a, id, n) {
   }
 }
 
+// Keep the receipt and cargo while the child plants. Redrawing the completed
+// lesson must never submit the winning answer or reopen a new scenario.
+function plantLesson(a) {
+  const { g, p, fares, picnic, quay } = a;
+  const seed = (fares || picnic || quay).prize?.seed;
+  if (seed == null) return;
+  g.atlas.openGarden(g, seed + 1, () => {
+    if (g.mode !== 'hub' || g.profile !== p || p !== activeProfile()) return closeScreen();
+    if (p.town !== a.previous || p.coasts !== a.source) return a.back();
+    const root = g.builder = render('', 'hx-screen', 'market');
+    // Keep old event handlers bound to their detached screen.
+    const view = { ...a, root, plot: readGrove(p.groveLand).plots.home };
+    bind(view);
+    if (fares) drawFares(view);
+    else if (picnic) drawPicnic(view, 'hx-plant');
+    else drawQuay(view, 'hx-plant');
+  });
+}
+
 function act(a, id) {
   if (!a.root.isConnected) return;
   const { p, g, state } = a;
@@ -186,6 +209,7 @@ function act(a, id) {
     return a.root.querySelector('#hx-reload').focus();
   }
   if (p.town !== a.previous || p.coasts !== a.source) return a.back();
+  if (id === 'hx-plant' && (a.fares || a.picnic || a.quay)) return plantLesson(a);
   const prize = a.trading ? a.paid?.prize : a.gift;
   if (id === 'hx-plant' && prize?.seed != null) return leave(a, null, prize.seed + 1);
   const retry = a.retry;
@@ -279,6 +303,11 @@ export function shore(g, back, trade = false, ref) {
   if (trade) showMarket(a);
   else if (ref != null) pick(a, ref);
   else draw(a);
+  bind(a);
+}
+
+function bind(a) {
+  const { root } = a;
   let touched = false;
   root.onpointerdown = () => { touched = true; };
   root.onpointercancel = () => { touched = false; };

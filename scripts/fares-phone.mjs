@@ -1,3 +1,4 @@
+import { plantLesson, retryLesson } from './harbour-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -42,29 +43,19 @@ await playFromStart('fares', async ({ page, tap, profile, errors, size, shot }) 
   await page.keyboard.press('Enter');
   await act('choice-four');
   await shot('choice');
-  const pending = await check(0);
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
-  await act('choice-free');
-  await page.locator('.hx-screen [role="alert"]').waitFor();
-  assert.deepEqual(await check(0), pending);
-  await act('choice-free');
+  await check(0);
+  await retryLesson(page, profile, () => act('choice-free'));
   await shot('earned');
+  await plantLesson(page, profile, tap, 2, 0);
   const records = await check(1);
   assert.deepEqual(records.entry, { first:'paint', helped:true, answer:'open' });
   assert.deepEqual(records.dock, { first:'bear', helped:true, answer:'bear' });
   assert.deepEqual(records.choice, { first:'four', helped:true, answer:'free' });
   for (const key of ['equal','rider','deal']) assert.equal(records[key].helped, false);
   await size(640,360);
-  await act('again','equal-match','equal-alone','dock-bear','entry-open','rider-mimi','deal-pact','choice-free','exit');
+  await act('again','equal-match','equal-alone','dock-bear','entry-open','rider-mimi','deal-pact','choice-free');
+  assert.equal(await page.locator('#hx-plant').count(), 0);
+  await act('exit');
   assert.deepEqual(await check(1), records);
   await page.reload();
   await size(360,640);

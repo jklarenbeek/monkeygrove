@@ -150,7 +150,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // See ARCHITECTURE.md for the v1.23.36 timing comparison.
 // Island Clock practice, garden receipts and retries. For the paired
 // comparison with v1.23.38 see ARCHITECTURE.md.
-const PRECACHE_BUDGET_KIB = 2425;      // binary KiB (÷1024), matches workbox's report
+// Planting from the harbour lessons and returning to the same receipt.
+// See ARCHITECTURE.md for the v1.23.40 comparison.
+const PRECACHE_BUDGET_KIB = 2426;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

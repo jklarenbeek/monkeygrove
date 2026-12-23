@@ -1,3 +1,4 @@
+import { plantButton } from './prize.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { voice, readCase, stopReading } from '../atlas/read-case.js';
@@ -41,10 +42,10 @@ export function drawFares({ root, fares: game }) {
     ${key ? `<div class="pk-pair">${option(a)}${option(b)}</div>
       <div class="pk-choices">${button('fare-' + key + '-hint', '💡 ' + t('hud.hint'))}
       ${voice() ? button('fare-read', t('stage.listen')) : ''}</div>` :
-    button('fare-again', t('picnic.reset')) + button('fare-exit', say('Terug', 'Back'))}</section>`;
+    plantButton(game.prize) + button('fare-again', t('picnic.reset')) + button('fare-exit', say('Terug', 'Back'))}</section>`;
   root.querySelector('#hx-back').ariaLabel = say('Terug', 'Back');
   root.scrollTop = 0;
-  root.focus({ preventScroll: true });
+  (root.querySelector('#hx-plant') || root).focus();
 }
 
 export function fareAction(a, id, leave) {

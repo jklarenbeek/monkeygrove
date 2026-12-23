@@ -70,6 +70,38 @@ test('a picnic stays with its explorer and a sibling cannot claim the final rewa
   assert.equal(sibling.bananas, otherCash);
 });
 
+test('a completed fare opens its own Starflower and a later profile cannot resume that receipt', () => {
+  const g = open(), p = g.profile, cash = p.bananas;
+  p.groveLand = { seedTypes: 255, starSeeds: 2, water: 3 };
+  g.refreshHudCounts = vi.fn();
+  g.atlas = { openGarden: vi.fn(() => closeScreen()) };
+  tap('trade');
+  document.getElementById('fr-fares').click();
+  for (const id of ['equal-alone', 'dock-bear', 'entry-open', 'rider-mimi', 'deal-pact', 'choice-free']) {
+    assert.equal(get('plant'), null);
+    document.getElementById('fare-' + id).click();
+  }
+  assert.equal(p.bananas, cash + 2);
+  assert.equal(p.groveLand.starSeeds, 3);
+  assert.equal(p.groveLand.water, 4);
+  const old = get('plant');
+  old.click();
+  const [game, seed, resume] = g.atlas.openGarden.mock.calls[0];
+  assert.equal(game, g);
+  assert.equal(seed, 9);
+  resume();
+  assert.equal(document.activeElement, get('plant'));
+  old.click();
+  assert.equal(g.atlas.openGarden.mock.calls.length, 1);
+  tap('plant');
+  g.profile = createProfile('Second');
+  g.atlas.openGarden.mock.calls[1][2]();
+  assert.equal(get('plant'), null);
+  assert.equal(g.profile.flags.fares, undefined);
+  assert.equal(p.groveLand.starSeeds, 3);
+  assert.equal(p.bananas, cash + 2);
+});
+
 test('hints and turns do not spend, save or rebuild and undo cannot leave the player at sea', () => {
   const g = open(), p = g.profile, before = p.bananas;
   tap('piece-5', 'turn', 'help', 'piece-0', 'cell-10');

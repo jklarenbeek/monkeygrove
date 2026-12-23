@@ -1,3 +1,4 @@
+import { plantButton } from './prize.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { button as btn, say } from '../atlas/paper.js';
@@ -54,7 +55,7 @@ function decision(p, game, b) {
   if (b.fed === 4) {
     if (rule === 'club') return choice('share', '🤝');
     if (!before || done) return `<div class="hx-quest" role="status">${done ? '🎉 ' : ''}${line(done && rule !== 'oven' ? 'restored' : 'fed')}
-      ${prize ? '<b>' + prizeText(prize) + '</b>' : ''}</div>${stories(p.flags)}`;
+      ${prize ? '<b>' + prizeText(prize) + '</b>' : ''}</div>${plantButton(prize)}${stories(p.flags)}`;
     if (rule === 'oven') return `<div class="hx-quest">${line('what')}</div>
       <div class="pk-pair">${choice('fixed', '🤝', 'agreed')}${choice('tool', '🔥')}</div>`;
     return `<div class="hx-quest">${line('why')}</div>
@@ -88,7 +89,7 @@ export function drawPicnic({ root, picnic: game, p }, focus) {
   root.querySelector('#hx-back').ariaLabel = say('Terug', 'Back');
   root.querySelector('#pk-reset').ariaLabel = line('reset');
   root.scrollTop = 0;
-  const target = root.querySelector('#' + focus + ':enabled');
+  const target = root.querySelector('#' + focus + ':enabled') || root.querySelector('#hx-plant');
   (target || root).focus({ preventScroll: true });
   target?.scrollIntoView({ block: 'nearest' });
 }

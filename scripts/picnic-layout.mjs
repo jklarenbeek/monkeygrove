@@ -8,6 +8,7 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
     await size(w,h);
     const result = await page.evaluate(async () => {
       const { setLang } = await import('./src/i18n.js');
+      const { prepareLocale } = await import('./src/i18n/tables.js');
       const { languages } = await import('./src/locales.js');
       const { drawPicnic } = await import('./src/town/picnic.js');
       const { drawQuay } = await import('./src/town/quay.js');
@@ -38,9 +39,16 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
           error: phase === 'fund', prize: { bananas: 2, water: 1, seed: 1 },
         })),
       ];
+      for (const sample of [...cases]) {
+        if (sample.prize && (!sample.phase || sample.phase === 'built')) {
+          cases.push({ ...sample, prize: { bananas: 2, water: 1, seed: 8 } });
+          cases.push({ ...sample, prize: null });
+        }
+      }
       const bad = [];
       let count = 0;
       for (const lang of Object.keys(languages)) for (const scale of [1,1.3,2]) {
+        await prepareLocale(lang);
         setLang(lang);
         document.documentElement.style.setProperty('--text-scale', scale);
         document.documentElement.classList.toggle('high-contrast', scale > 1);
@@ -52,14 +60,21 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
           else drawPicnic({ root, picnic, p });
           count++;
           const tag = [lang, scale, i];
+          const canPlant = !!picnic.prize && (!picnic.phase || picnic.phase === 'built');
+          if (root.querySelectorAll('#hx-plant').length !== Number(canPlant)) bad.push([...tag, 'plant']);
           if (root.scrollWidth > root.clientWidth + 1 || /(?:fare|picnic|quay)\.[a-z]|undefined|NaN/.test(root.textContent)) {
             bad.push([...tag, 'root']);
           }
           for (const b of root.querySelectorAll('button')) {
             const r = b.getBoundingClientRect();
+            // Focusing the prize can scroll long receipts. Measure the other
+            // controls in content coordinates and the prize in the viewport.
+            if (b.id === 'hx-plant' && (r.top < -1 || r.bottom > innerHeight + 1 || b !== document.activeElement)) {
+              bad.push([...tag, 'plant visibility', r.top, r.bottom]);
+            }
             if (r.left < 0 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99
               || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2
-              || r.top < -1 || r.bottom > root.scrollHeight + 1) bad.push([...tag, b.id, r.x, r.y, r.width, r.height]);
+              || r.top + root.scrollTop < -1 || r.bottom + root.scrollTop > root.scrollHeight + 1) bad.push([...tag, b.id, r.x, r.y, r.width, r.height]);
           }
         }
       }

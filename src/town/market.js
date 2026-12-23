@@ -1,4 +1,4 @@
-import { plantName, prizeText } from '../atlas/seedprize.js';
+import { gardenButton } from './prize.js';
 import { character, t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { persistNow, todayString } from '../state.js';
@@ -72,12 +72,6 @@ function story(a, hint) {
     <small>${stock(need)} · ${s('Bestelling', 'Order')} ${sold + 1}/${daily}</small>
     <p>${intro} ${question}</p></div></div>${help}
     ${choices(net, who + sold + count)}${button('fr-back', s('Terug naar de markt', 'Back to market'))}`;
-}
-
-export function gardenButton(prize) {
-  if (prize.seed == null) return prizeText(prize, false);
-  return button('hx-plant', `🌱 ${plantName(prize.seed)}${prize.water ? ' · 💧 +1' : ''}
-    <span>${t('result.plant')} ›</span>`, 'fr-green');
 }
 
 function receipt({ who, offer, prize }, book) {
