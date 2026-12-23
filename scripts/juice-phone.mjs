@@ -62,7 +62,7 @@ await playFromStart('juice', async ({ page, tap, profile, errors, size, shot }) 
   assert.deepEqual(record.pact,{ first:'yes', helped:true, answer:'no' });
   assert.deepEqual(record.fee,{ first:'1', helped:true, answer:'1' });
   assert.deepEqual(record.change,{ first:'more', helped:true, answer:'less' });
-  assert.equal(await page.locator('#kt-sell').count(),0);
+  assert.match(await page.locator('#kt-sell').innerText(),/Apple baskets/);
   assert.match(await page.locator('.at-receipt').innerText(),/9.*5.*14/);
   await shot('earned');
   await size(640,360);

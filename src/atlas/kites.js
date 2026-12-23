@@ -5,7 +5,8 @@ import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, juice, loft, press, unlocked } from './kite-cases.js';
+import { chapters, baskets, juice, loft, press, unlocked } from './kite-cases.js';
+import { offer, picnic } from './baskets.js';
 
 function sky(key, colour, chapter) {
   const paper = key === 'tools' || key === 'make';
@@ -59,14 +60,16 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
   const line = key => /^\d+$/.test(key) ? key : t(prefix + key);
   function draw() {
     const [key, a, b] = lesson.cases[game.index] || [];
-    const option = pick => button('kt-' + key + '-' + pick, line(pick), 'at-gold');
+    const shopping = lesson === baskets;
+    const option = pick => button('kt-' + key + '-' + pick,
+      shopping ? offer(pick) + '<span style="display:block">' + line(pick) + '</span>' : line(pick), 'at-gold');
     const end = `<p class="at-receipt" role="status">${line('end')}
       ${game.prize ? '<br>' + prizeText(game.prize) : ''}</p>
       ${next && unlocked(p, chapter + 1) ? button('kt-sell', next[2] + t(next[1] + 'title') + ' ›', 'at-mint') : ''}
       ${button('kt-exit', t('garden.visit'))}${button('kt-again', t('picnic.reset'))}`;
     const body = `<div class="at-card">
-      ${sky(key, colour, chapter)}
-      ${['tax','pool','build'].includes(key) ? '' : button('kt-colour', '🎨 ' + t('kite.colour'))}
+      ${shopping ? picnic(key, game.hint) : sky(key, colour, chapter)}
+      ${shopping || ['tax','pool','build'].includes(key) ? '' : button('kt-colour', '🎨 ' + t('kite.colour'))}
       ${key ? `<div class="at-purse">${chapter ? t('quay.coins') : '🪁'} · ${game.index + 1}/${lesson.cases.length}</div>
         <div id="kt-story" role="status"><h3>${line(key)}</h3>
         ${game.hint ? '<p>💡 ' + line(key + 'Hint') + '</p>' : ''}</div>

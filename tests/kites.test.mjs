@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
-import { chapters, kites, stall, stamp, roof, juice, press, loft, unlocked } from '../src/atlas/kite-cases.js';
+import { chapters, kites, stall, stamp, roof, juice, baskets, press, loft, unlocked } from '../src/atlas/kite-cases.js';
 import { contract } from '../src/atlas/credit.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
@@ -44,6 +44,16 @@ test('a shared juice press permits independent prices and a discount shifts only
   assert.equal((household - paid) - (household - shared), discount);
   assert.equal((town + shared) - (town + paid), discount);
   for (const fee of [shared,paid]) assert.equal(household - fee + town + fee,14);
+});
+
+test('a bulk discount can exceed a budget or waste food despite saving per item', () => {
+  const budget = 10, pair = 6, six = 12, rolls = [6, 8];
+  assert(pair <= budget && budget < six);
+  assert(pair / 2 > six / 6 && 3 * pair > six);
+  assert(rolls[0] / 2 > rolls[1] / 4 && rolls[0] < rolls[1]);
+  assert.deepEqual(baskets.cases.map(row => row[3]), [
+    'small', budget - pair, 6 - 2, pair / 2, six / 6, 'big', 3 * pair - six, 'two',
+  ].map(String));
 });
 
 test('the printer discount and interest use different bases and the deposit counts once', () => {
@@ -87,7 +97,7 @@ test('each case remembers its first response, with atomic recovery and no cross-
       p.flags.mortgage = { borrow:false, slow:true, helped:true };
     }
     assert(unlocked(p,n));
-    assert.equal(unlocked(p,n+1),lesson === roof);
+    assert.equal(unlocked(p,n+1),lesson === roof || lesson === juice);
     const { id, cases, start, answer } = lesson;
     assert.equal(start(p).index, 0);
     for (const [i,[key,a,b,right]] of cases.entries()) {
@@ -116,11 +126,23 @@ test('each case remembers its first response, with atomic recovery and no cross-
     }
     assert.equal(p.flags.fares, fares);
   }
-  assert.equal(p.bananas, 24);
+  assert.equal(p.bananas, 10 + 2 * chapters.length);
 });
 
 const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
 const chapter = target => chapters.findIndex(([lesson]) => lesson === target);
+
+test('a new explorer can tap the pictured baskets without a credit or juice prerequisite', () => {
+  const p = createProfile('Explorer');
+  estate({ profile:p }, 'home', closeScreen);
+  tap('baskets');
+  document.querySelector('#kt-pair-small svg').dispatchEvent(new MouseEvent('click', { bubbles:true }));
+  assert.equal(p.flags.baskets.pair.answer,'small');
+  const sibling = createProfile('Sibling');
+  tap('kt-left-4');
+  assert(!sibling.flags.baskets && !p.flags.baskets.left);
+  assert(!p.flags.juice && !unlocked(p,chapter(press)));
+});
 
 test('juice day needs no placement, separates sibling responses and does not unlock credit', () => {
   const p = createProfile('Explorer'), before = p.bananas;

@@ -799,7 +799,7 @@ The first download has to stay light for kids on slow school Wi-Fi / cheap Andro
 so `npm run build` runs `scripts/check-budget.mjs` after `vite build` and **fails the
 build** if the first load re-bloats (re-run alone with `npm run build:check`). The
 guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
-- **First-load `index` JS plus compressed base messages, shaders and curriculum sequences ≤ 280 kB gzip.**
+- **First-load `index` JS plus compressed base messages, shaders and curriculum sequences ≤ 285 kB gzip.**
   The installed game reads the 64 ladder steps and regional sequences from one cached data pack.
   The limit was lowered from 300 to 280 on
   2026-12-16, when Settings and the island panels left the first download (274.58 kB).
@@ -822,7 +822,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2360 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2380 KiB** covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -861,13 +861,13 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   songs and their texts add another 58 KiB. The island clock adds 33 KiB for the
   dial, four landmarks, the star wheels and their texts. Help for parents adds 19 KiB
   for six answers in seven languages, its card and the recorder of the last steps.
-  The limit is now 2360 KiB.
+  The practical shopping stories bring the limit to 2380 KiB.
   Family reports load on demand. The base message table counts toward the
   original entry limit. The reader decompresses the chosen pack on demand. Menu and course data
   both use DecompressionStream with a lazy offline fallback from Three.js
   ([fflate](assets/fflate.LICENSE)). The standalone HTML uses the same sources inline.
   The build checks all eight packs, their loaders, the fallback decoder and the shared script and styles.
-  First-load JS is capped at 280 kB. The build
+  The 285 kB startup limit leaves room for the shopping activities. Compare fresh and offline starts with the previous release when changing these limits. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The
   build rejects duplicate URLs and missing or stale icon revisions. See [the authoring checks](src/grove/README.md).

@@ -47,6 +47,19 @@ export const juice = investigation('juice', [
   ['change', 'less', 'more', 'less'],
 ]);
 
+// The same apples cost less per piece in bulk. The two trips have
+// different budgets and different numbers of hungry friends.
+export const baskets = investigation('baskets', [
+  ['pair', 'small', 'big', 'small'],
+  ['left', '6', '4', '4'],
+  ['extra', '4', '2', '4'],
+  ['each', '3', '6', '3'],
+  ['bulk', '6', '2', '2'],
+  ['party', 'three', 'big', 'big'],
+  ['saved', '6', '12', '6'],
+  ['bread', 'four', 'two', 'two'],
+]);
+
 // The printer is a separate transfer problem after the trailer. The
 // discount applies to the price, the one-off interest to the amount borrowed.
 export const press = investigation('press', [
@@ -80,13 +93,14 @@ export const chapters = [
   [stamp, 'stamp.', '⭐ ', 'kite-stamp'],
   [roof, 'roof.', '🎪 ', 'kite-roof'],
   [juice, 'juice.', '🍎 ', 'juice'],
+  [baskets, 'baskets.', '🧺 ', 'baskets'],
   [press, 'press.', '🖨️ ', 'kite-press'],
   [loft, 'loft.', '🏠 ', 'kite-loft'],
 ];
 
 export function unlocked(p, index) {
   const lesson = chapters[index]?.[0];
-  if (lesson === juice) return true;
+  if (lesson === juice || lesson === baskets) return true;
   if (lesson === press) return canBuyHome(p);
   if (lesson === loft) {
     const r = p.flags?.mortgage;

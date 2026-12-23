@@ -110,6 +110,9 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
       await page.evaluate(async () => { await navigator.serviceWorker.ready; });
       await page.reload();
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      // Let the controlled document finish loading its startup packs before
+      // cutting the network and navigating away for the offline check.
+      await page.locator('#attract-start').waitFor();
       await page.context().setOffline(true);
       await page.reload();
     }

@@ -75,7 +75,9 @@ import { join } from 'node:path';
 // precache grew. Bumped DELIBERATELY with jitter room; the cap stays a guardrail.
 // 2026-12-16: 300 -> 280 (first-load). Settings and the island panels moved out of the
 // startup chunk, which brought it to 274.58 kB. The lower cap keeps that gain.
-const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's report
+// 2026-12-23: 280 -> 285 kB for practical shopping stories. Keep the existing
+// startup path and compare fresh and offline launches on a phone viewport.
+const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's report
 // 2026-12-12: 1370 -> 1400 KiB for four seasonal voxel games, stories in
 // Dutch and English, hints, villagers and the star tree. Keep every activity
 // available offline and the first-load cap unchanged. The toys stay in villages.
@@ -126,7 +128,8 @@ const INDEX_JS_GZIP_BUDGET_KB = 280;   // decimal kB (÷1000), matches Vite's re
 // 2026-12-19: 2340 -> 2360 KiB for Help under "For parents": six answers in seven languages
 // (15 KiB), the card, and the recorder of the last steps in a file of its own that is only
 // loaded after a parent turned it on. None of it is part of the first download.
-const PRECACHE_BUDGET_KIB = 2360;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-23: 2360 -> 2380 KiB for the illustrated shopping stories in all languages.
+const PRECACHE_BUDGET_KIB = 2380;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

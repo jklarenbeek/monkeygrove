@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { chooseLanguage, playFromStart } from './phone.mjs';
+
+await playFromStart('baskets', async ({ page, tap, profile, errors, size, shot }) => {
+  const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
+  const act = (...ids) => steps(...ids.map(id => 'kt-' + id));
+  await steps('group-4','age-9','btn-atlas','my-plot','plant-0','answer-8','design','goal-0','garden');
+  const before = await profile();
+  const check = async n => {
+    const p = await profile();
+    assert.equal(p.bananas,before.bananas + 2*n);
+    assert.equal(p.groveLand.water,before.groveLand.water + n);
+    assert(p.groveLand.plots.home.watered);
+    assert.equal(p.groveLand.plots.home.goal,0);
+    assert(!p.flags.juice && !p.flags.kites && !p.flags.press);
+    for (const key of ['business','town','coasts','freight']) assert.deepEqual(p[key],before[key]);
+    return p;
+  };
+  await size(320,568);
+  await steps('baskets');
+  await shot('pair');
+  await act('pair-big');
+  await page.keyboard.press('Escape');
+  await page.locator('#baskets').waitFor();
+  assert.equal((await check(0)).flags.baskets.pair.first,'big');
+  await page.reload();
+  await chooseLanguage(page,'en-GB');
+  await size(360,640);
+  await steps('attract-start','btn-atlas','my-plot','baskets');
+  assert.match(await page.locator('#kt-story').innerText(),/at most 10/);
+  await page.locator('#kt-pair-small').focus();
+  await page.keyboard.press('Space');
+  await act('left-4','extra-4','each-hint');
+  assert.equal(await page.locator('.at-card circle').count(),6);
+  await shot('grouping');
+  await act('each-3','bulk-hint');
+  assert.equal(await page.locator('.at-card circle').count(),12);
+  await act('bulk-2');
+  await shot('party');
+  await act('party-big','saved-6');
+  await shot('bread');
+  await act('bread-four');
+  const pending = await check(0);
+  assert.equal(pending.flags.baskets.party.helped,false);
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      return write.call(this,key,value);
+    };
+  });
+  await act('bread-two');
+  await page.locator('.at-card [role="alert"]').waitFor();
+  const failed = await check(0);
+  assert.deepEqual(failed.flags.baskets,pending.flags.baskets);
+  assert.deepEqual(failed.groveLand,pending.groveLand);
+  await act('bread-two');
+  const paid = await check(1);
+  const record = paid.flags.baskets;
+  assert.deepEqual(record.pair,{ first:'big', helped:true, answer:'small' });
+  assert.deepEqual(record.each,{ first:'3', helped:true, answer:'3' });
+  assert.deepEqual(record.bread,{ first:'four', helped:true, answer:'two' });
+  assert.equal(await page.locator('#kt-sell').count(),0);
+  assert.match(await page.locator('.at-receipt').innerText(),/Picnic ready!.*6.*2/);
+  await shot('earned');
+  await size(640,360);
+  await act('again','pair-small','left-4','extra-4','each-3','bulk-2','party-big','saved-6','bread-two','exit');
+  const replay = await check(1);
+  assert.deepEqual(replay.flags,paid.flags);
+  assert.deepEqual(replay.groveLand,paid.groveLand);
+  await steps('trade-0','answer-4');
+  assert.equal((await profile()).bananas,paid.bananas+4);
+  await page.reload();
+  await size(360,640);
+  await steps('btn-parents');
+  await page.locator('.family-details > summary').click();
+  const report = page.locator('[data-baskets]');
+  assert.equal(await report.locator('b').count(),8);
+  assert.match(await report.innerText(),/6 apples for 12 → 2 apples for 6 · with help/);
+  assert.match(await report.innerText(),/4 rolls for 8 → 2 rolls for 6 · with help/);
+  await report.locator('b').last().scrollIntoViewIfNeeded();
+  await shot('family');
+  assert.deepEqual(errors,[]);
+  console.log('Apple baskets, unit price, leftovers, bread, retry, prize, replay, harvest and family review passed.');
+});
