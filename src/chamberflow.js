@@ -22,11 +22,12 @@ import {
   anchorForProblem, recordAnchorRecall, echoTargetFact, pickHintArm, recordHintArm,
 } from './memory/engine.js';
 import { LOCI_EMOJI } from './memory/data.js';
-import { addBananas, persist, persistNow, settings } from './state.js';
+import { addBananas, persist, settings } from './state.js';
 import { t } from './i18n.js';
 import * as hud from './hud.js';
 import { closeScreen } from './screens/core.js';
-import { showResult } from './screens/result.js';
+import { chestTicket } from './chamber/chest.js';
+import { showChestRetry, showResult } from './screens/result.js';
 import { showStoryBeat } from './screens/story.js';
 import { audio } from './audio.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
@@ -79,6 +80,7 @@ export class ChamberFlow {
     closeScreen();
     g.solvedInChamber = 0;
     g.chamberIndex++;
+    this.completing = false;
     this.independent = true;
     let problem;
     if (g.duel) {
@@ -387,6 +389,7 @@ export class ChamberFlow {
   }
 
   onResolve(correct, info) {
+    if (this.completing) return;
     const g = this.game;
     const ms = performance.now() - g.problemStart;
     const res = recordResult(g.profile.math, g.problem, {
@@ -434,17 +437,19 @@ export class ChamberFlow {
       if (g.flowToken === undefined || g.mode !== 'chamber') return;
       fxCorrectGlow(g.place, g.altar?.mesh.position || g.player?.mesh.position, g.currentWorld);
     });
-    // confetti, banana fountain, egg fill, gem/mastery toasts (egg-just-filled
-    // result decides whether completeChamber hatches)
-    const eggFull = g.rewards.payCorrect(g.combo, res);
+    g.rewards.payCorrect(g.combo, res);
     this.maybeStashWonder(res); // a gentle "did you know?" for this moment (opt-in, once)
     this.dismissCameo(); // the watching Crab King scuttles off — with nothing
     const tok = g.flowToken;
     // last answer of the chamber: the board itself blooms during the
     // celebration beat, so "Chamber complete!" is a place transformed, not just
     // a toast. Never in duels (both boards must stay identical mid-round).
-    const chamberGoal = g.isEcho ? BALANCE.echoProblems : BALANCE.problemsPerChamber;
-    if (!g.duel && g.solvedInChamber >= chamberGoal) {
+    const goal = !g.duel && g.isEcho ? BALANCE.echoProblems : BALANCE.problemsPerChamber;
+    this.completing = g.solvedInChamber >= goal || !!(g.duel && !g.duel.hasMore());
+    // Home or reload during the celebration must not lose a solved room.
+    const claim = this.completing && chestTicket(g, this.independent);
+    const receipt = claim && claim();
+    if (!g.duel && claim) {
       delay(reducedMotion() ? 0 : 250, () => {
         if (tok === g.flowToken && g.mode === 'chamber') {
           fxChamberBloom(g.place, g.currentWorld, new Rng(g.rng.int(1, 1e9)));
@@ -456,10 +461,8 @@ export class ChamberFlow {
       // this pending transition — without the guard it would pop a result
       // screen over the hub
       if (tok !== g.flowToken) return;
-      const goal = g.duel ? BALANCE.problemsPerChamber
-        : (g.isEcho ? BALANCE.echoProblems : BALANCE.problemsPerChamber);
-      if (g.solvedInChamber >= goal || (g.duel && !g.duel.hasMore())) {
-        this.completeChamber(eggFull);
+      if (claim) {
+        this.completeChamber(claim, receipt);
       } else {
         let next;
         if (g.duel) {
@@ -567,26 +570,16 @@ export class ChamberFlow {
     hud.toast('✨ ' + t(card.titleKey));
   }
 
-  completeChamber(eggFull) {
+  completeChamber(claim, receipt) {
     const g = this.game;
-    g.profile.stats.chambers++;
     g.verb?.destroy();
     g.verb = null;
-    audio.music('celebrate');
-    // chest rewards: bananas, a chance at a hat, egg points
-    const rewards = g.rewards.payChest(g.chamberIndex);
-    const landing = !g.duel && g.lastHubEntry?.type === 'portal' && g.lastHubEntry.worldId;
-    const guided = landing && g.profile.flags.firstQuest === 'tide';
-    if (landing && g.atlas) {
-      const count = g.atlas.flag(g.profile, landing, this.independent);
-      rewards.push('🚩 ' + t('world.' + landing) + ' × ' + count, '💧 +1');
-      if (guided || g.profile.flags.firstQuest === 'ready') {
-        g.profile.flags.firstQuest = 'garden';
-        g.profile.flags.questPlot = landing;
-        rewards.push('🌷 ' + t('quest.reward'));
-      }
+    if (!receipt) {
+      hud.showHud(false);
+      return showChestRetry(() => this.completeChamber(claim, claim()), () => g.showTitle());
     }
-    persistNow();
+    const { rewards, guided, seed } = receipt;
+    audio.music('celebrate');
     g.refreshHudCounts();
     g.pendingEcho = !g.isEcho && g.rng.chance(BALANCE.echoDoorChance);
     g.isEcho = false;
@@ -611,6 +604,10 @@ export class ChamberFlow {
         this.runChamber();
       }),
       onHome: () => g.afterResult(() => g.startHub()),
+      onGarden: Number.isInteger(seed) && (() => g.afterResult(() => {
+        g.gardenAfterHub = { profile: g.profile, seed: seed + 1 };
+        g.startHub();
+      })),
     });
   }
 
@@ -698,6 +695,7 @@ export class ChamberFlow {
   // specific fact ('7x8') via the §4.5 targeting — used by the memory e2e to land
   // exactly on an anchored fact so the memory hint fires.
   debugChamber(skill, kind, targetFact = null) {
+    this.completing = false;
     const g = this.game;
     const opts = targetFact
       ? { targetFact, kind, rng: g.rng, now: Date.now() }
@@ -722,7 +720,7 @@ export class ChamberFlow {
   // them as recoverable pickups, shakes the camera, and knocks the player back.
   updateChamber(dt) {
     const g = this.game;
-    if (g.mode !== 'chamber' || !g.player || g.player.locked) return;
+    if (this.completing || g.mode !== 'chamber' || !g.player || g.player.locked) return;
     for (const crab of g.crabs) {
       // carrying an answer stone keeps you safe — crabs still amble about, they
       // just won't snatch while you're focused on reaching the altar

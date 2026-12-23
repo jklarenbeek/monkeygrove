@@ -78,15 +78,18 @@ export function gardenPrize(p, bananas, completed = true) {
   const reward = { bananas, seed: null, water: completed ? 1 : 0 };
   if (!completed) return reward;
   const book = p.groveLand = readGrove(p.groveLand);
-  const i = plants.findIndex((_, n) => !(book.seedTypes & (1 << n)));
-  if (unlock(book, i)) {
-    reward.seed = i;
-  } else if (book.starSeeds < 1e8) {
-    book.starSeeds++;
-    reward.seed = star - 1;
-  }
+  reward.seed = nextSeed(book);
   book.water++;
   return reward;
+}
+
+// Also used by a chamber flag, which already carries its own watering can.
+export function nextSeed(book) {
+  const i = plants.findIndex((_, n) => !(book.seedTypes & (1 << n)));
+  if (unlock(book, i)) return i;
+  if (book.starSeeds >= 1e8) return null;
+  book.starSeeds++;
+  return star - 1;
 }
 export function flag(profile, id, solo) {
   if (!id || id === 'home' || !keys.includes(id)) return;

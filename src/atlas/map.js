@@ -72,7 +72,7 @@ function ticket(p) {
 
 export { dressed } from './terrain.js';
 export { ready };
-export { flag } from './grove.js';
+export { chamberPrize } from './seedprize.js';
 export { district } from '../town/life.js';
 export { walk };
 

@@ -3,12 +3,22 @@ import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 
-export function showResult({ rewards, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
+export function showChestRetry(retry, leave) {
+  const draw = open(() => [
+    ['div', { class: 'card', role: 'alert' }, t('business.save_failed')],
+    button('res-retry', 'green', 'retry', '🎁 ' + t('result.retry')),
+    button('res-leave', 'soft', 'leave', t('result.leave')),
+  ], { retry, leave }, { className: 'chest-retry' });
+  draw().querySelector('#res-retry').focus();
+}
+
+export function showResult({ rewards, onGarden, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
   let opened = false, told = false;
   const shown = (on, name) => on ? name : name + ' hidden';
   const actions = [button('res-next', guided ? 'soft' : 'green', 'next', `${t('result.next')} →`),
     button('res-home', guided ? 'green' : 'soft', 'home', guided ? `🌷 ${t('quest.reward')}` : `🏝️ ${t('result.home')}`)];
   if (guided) actions.reverse();
+  if (onGarden) actions.push(button('res-garden', 'soft', 'garden', '🌱 ' + t('result.plant')));
   const draw = open(() => [
     ['div', { style: 'flex:1' }],
     heading(t('result.title')),
@@ -38,7 +48,7 @@ export function showResult({ rewards, guided = false, wonder = null, onWonderOpe
       audio.sfx('correct');
       onWonderOpen?.(wonder.id);
     },
-    next: onNext, home: onHome,
+    next: onNext, home: onHome, garden: onGarden,
   }, { className: 'result-screen' });
 }
 

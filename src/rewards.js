@@ -66,26 +66,23 @@ export class RewardService {
   }
 
   // The end-of-chamber treasure chest: bananas (scaling with depth), a chance
-  // at a fresh hat, and a few egg points. Mutates the profile and returns the
-  // reward lines for the result screen. Persisting + HUD refresh stay with the
-  // caller, which sequences the rest of the completion.
-  payChest(chamberIndex) {
+  // at a fresh hat, and a few egg points. Roll once even if saving needs a retry.
+  rollChest(chamberIndex) {
     const g = this.game;
     const chestBananas = BALANCE.bananasChestBase + g.rng.int(0, 6) + Math.min(12, chamberIndex * 2);
-    addBananas(g.profile, chestBananas);
+    let hatId;
     const rewards = [`🍌 +${chestBananas}`];
     if (g.rng.chance(BALANCE.hatRandomChestChance)) {
       const unowned = HATS.filter((h) => !g.profile.owned.hats.includes(h.id));
       if (unowned.length) {
         const hat = g.rng.pick(unowned);
-        g.profile.owned.hats.push(hat.id);
+        hatId = hat.id;
         rewards.push(`${screens.HAT_EMOJI[hat.id] || '🎩'} ${t(hat.nameKey)}!`);
       }
     }
     const r2 = g.rng.int(1, 3);
-    addEggPoints(g.profile, r2);
     rewards.push(`🥚 +${r2}`);
-    return rewards;
+    return { bananas: chestBananas, points: r2, hatId, rewards };
   }
 
   // A treat picked up in the world flies to its HUD counter: bananas to the

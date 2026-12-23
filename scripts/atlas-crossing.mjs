@@ -1,40 +1,6 @@
 import assert from 'node:assert/strict';
 import { playFromStart } from './phone.mjs';
-
-async function tapStone(page, which) {
-  // Read only the choice attached to the visible touch-board button. Use its
-  // screen position, so picking it, walking and delivering all go through play.
-  const pos = await page.locator('#touch-board button:visible').evaluateAll((buttons, kind) => {
-    const b = buttons.find(n => kind === 'altar' ? n.innerText === '✨' : n.cell?.choice &&
-      (kind === 'stone' ? n.cell.choice.tag === 'correct' : n.cell.choice.tag !== 'correct'));
-    if (!b) return null;
-    const r = b.getBoundingClientRect();
-    return [r.left + r.width / 2, r.top + r.height / 2];
-  }, which);
-  if (!pos) return false;
-  await page.touchscreen.tap(...pos);
-  return true;
-}
-
-async function clear(page, shot) {
-  const end = Date.now() + 140000;
-  let last = '';
-  for (let tries = 0; Date.now() < end; tries++) {
-    if (await page.locator('#result-chest').isVisible()) return;
-    if (await page.locator('#bubble-next').isVisible()) {
-      await page.locator('#bubble-next').evaluate(e => e.click());
-      continue;
-    }
-    const eq = await page.locator('#banner-equation').textContent();
-    if (eq !== last) console.log('Chamber', eq);
-    last = eq;
-    if (!await tapStone(page, 'stone')) await tapStone(page, 'altar');
-    if (tries === 0) await shot('problem');
-    await page.waitForTimeout(1450);
-  }
-  await shot('stuck');
-  assert.fail('The chest did not open');
-}
+import { clear, tapStone } from './solve-chamber.mjs';
 
 const guided = process.argv.includes('--guided');
 await playFromStart(guided ? 'first-adventure' : 'crossing', async ({ page, tap, shot, profile, errors, production, size }) => {
@@ -96,6 +62,12 @@ await playFromStart(guided ? 'first-adventure' : 'crossing', async ({ page, tap,
   }
   await tap('#result-chest');
   await shot('treasure');
+  const treasure = await page.locator('#reward-row').innerText();
+  assert.match(treasure,/🌱/);
+  assert.equal(treasure.match(/💧/gu)?.length, 1);
+  assert.equal((await profile()).groveLand.water, 1);
+  assert((await profile()).groveLand.seedTypes & 2);
+  assert(await page.locator('#res-garden').isVisible());
   assert.equal((await profile()).groveLand.plots.tide.flags, 1);
   assert(await page.locator('#res-home').evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
   await tap('#res-home');

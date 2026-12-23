@@ -1,4 +1,7 @@
 export const en = {
+  'result.plant': 'Plant my seed',
+  'result.retry': 'Save my treasure',
+  'result.leave': 'Leave without the treasure',
   'rainy.title': 'Save for a rainy day',
   'rainy.pack': 'Mimi has 12 coins. Pick a gift for Tuk. Tap + for lunch and the gift. Keep some for surprises.',
   'rainy.trip': 'Tuk has 10 coins. The bus costs 4 and a book costs 3. How much can he keep for surprises?',
@@ -329,6 +332,9 @@ export const en = {
   'garden.carrot': 'Carrot',
 };
 export const nl = {
+  'result.plant': 'Mijn zaadje planten',
+  'result.retry': 'Mijn schat opslaan',
+  'result.leave': 'Weg zonder de schat',
   'rainy.title': 'Een appeltje voor de dorst',
   'rainy.pack': 'Mimi heeft 12 munten. Kies een cadeau voor Tuk. Tik op + voor de lunch en het cadeau. Bewaar wat voor pech.',
   'rainy.trip': 'Tuk heeft 10 munten. Leg 4 opzij voor de bus en spaar 3 voor een boek. Wat blijft er over voor pech?',

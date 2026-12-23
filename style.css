@@ -643,6 +643,13 @@ html.reduce-motion #cutscene-next { animation: none; }
 .world-pill .w-progress { font-size: calc(13px * var(--text-scale)); color: var(--ink-soft); font-weight: 800; }
 
 /* result screen */
+.result-screen h2,.result-screen .tagline { color:#133e53; text-shadow:0 1px #fff9; }
+.result-screen .reward-item { text-align:center; overflow-wrap:anywhere; max-width:100%; }
+.result-screen .btn,.chest-retry .btn { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.result-screen > *,.chest-retry > * { flex-shrink:0; }
+.large-text .result-screen #result-btns .btn { flex:1 1 270px; }
+.chest-retry { gap:16px; justify-content:safe center; text-align:center; }
+.chest-retry .card { font-weight:800; overflow-wrap:anywhere; }
 #result-chest { border:0; background:none; padding:0; font-size: calc(92px * var(--text-scale)); animation: chest-bounce .9s cubic-bezier(.34,1.56,.64,1); cursor: pointer; }
 @keyframes chest-bounce { 0% { transform: scale(0) rotate(-15deg); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .reward-row { display: flex; gap: 16px; justify-content: center; font-size: calc(26px * var(--text-scale)); font-weight: 900; flex-wrap: wrap; }
