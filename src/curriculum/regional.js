@@ -4,8 +4,7 @@
 // Lead with representative check questions, then include supporting practice.
 // Shops list the first year for money, measures, change, conversions, prices,
 // profit, recipe scaling and charts (in the order of shopTopics below).
-import { NL_PO } from './nl_po.js';
-import { routes, fieldYears } from './sequences.js';
+import { NL_PO, routes, fieldYears } from './sequences.js';
 
 const fieldSkills = 'estimate frac_terms coordinates perimeter area volume chart average'.split(' ');
 

@@ -12,7 +12,7 @@ export function contentPacks() {
     async load(id) {
       if (id.endsWith('/src/curriculum/sequences.js')) {
         const sequences = await import(pathToFileURL(id).href);
-        return packed(this, 'sequences', sequences, 'export const { STEP_DATA, routes, fieldYears } =');
+        return packed(this, 'sequences', sequences, 'export const { NL_PO, STEP_DATA, routes, fieldYears } =');
       }
       if (id.endsWith('/src/help/texts.js')) {
         const { helpTexts, subjects } = await import(pathToFileURL(id).href);

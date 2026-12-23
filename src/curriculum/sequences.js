@@ -1,4 +1,6 @@
-// Data shared by ladder.js and regional.js. The installed game reads one gzip pack.
+// The installed game reads one gzip pack for the ladder and all school routes.
+export { NL_PO } from './nl_po.js';
+
 // Each entry: [domain, world, name (author level-of-thinking), model, legacyGroup,
 // misconception[]]. world is where it is *played* (tide/garden/stump/vines/business/hub);
 // legacyGroup is the engine skill that seeds it (null = cold-start, no 18-skill parent,

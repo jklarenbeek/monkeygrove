@@ -5,14 +5,15 @@ import { closeScreen } from '../screens/core.js';
 import { button, sheet } from './paper.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
-import { chapters, loft, press, unlocked } from './kite-cases.js';
+import { chapters, juice, loft, press, unlocked } from './kite-cases.js';
 
 function sky(key, colour, chapter) {
   const paper = key === 'tools' || key === 'make';
   const colours = ['#fa5142','#1987d8','#9e52da','#15a678'];
   const rain = key === 'rain';
   const prints = { expect: 3, rain: 1, reuse: 2 }[key] ?? 4;
-  const shelter = chapter === 3;
+  const fruit = chapters[chapter][0] === juice;
+  const shelter = chapter === 3 || fruit;
   const workshop = chapters[chapter][0] === loft;
   const printing = chapters[chapter][0] === press;
   const built = shelter && !['tax','pool','build'].includes(key);
@@ -29,7 +30,10 @@ function sky(key, colour, chapter) {
     : shelter ? `<path d="M66 103V46H254V103" fill="none" stroke="#975327" stroke-width="8"/>
       ${built ? `<path d="M45 51L160 6L275 51V61H45Z" fill="${colours[colour]}"/>
         <path d="M160 6L88 51V61H130V51ZM160 6L232 51V61H190V51Z" fill="#fff9cd"/>` : ''}
-      <text x="89" y="98" font-size="28">🐢 🐒 🐻 🐰</text>` : colours.map((_, i) => {
+      ${fruit ? `<path d="M92 93H228" stroke="#985839" stroke-width="9"/>
+        <text x="36" y="92" font-size="26">🐒</text><text x="252" y="92" font-size="26">🐢</text>
+        <text x="103" y="88" font-size="23">${key ? '🍎 🍏 🍎 🍏' : '🧃 🧃 🧃 🧃'}</text>`
+        : '<text x="89" y="98" font-size="28">🐢 🐒 🐻 🐰</text>'}` : colours.map((_, i) => {
     if (i >= prints) return '';
     const fill = colours[(i + colour) % 4];
     const x = 33 + (i + (4 - prints) / 2) * 75, y = 8 + (i % 2) * 13;

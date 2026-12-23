@@ -34,6 +34,19 @@ export const roof = investigation('roof', [
   ['access', 'few', 'all', 'all'],
 ]);
 
+// One fee moves between two accounts. Reusing bottles reduces the fee
+// by two coins, without creating any extra money.
+export const juice = investigation('juice', [
+  ['saving', '3', '2', '2'],
+  ['pact', 'no', 'yes', 'no'],
+  ['free', 'agree', 'apart', 'apart'],
+  ['join', 'open', 'club', 'open'],
+  ['fee', '1', '2', '1'],
+  ['keep', '7', '9', '9'],
+  ['town', '7', '5', '5'],
+  ['change', 'less', 'more', 'less'],
+]);
+
 // The printer is a separate transfer problem after the trailer. The
 // discount applies to the price, the one-off interest to the amount borrowed.
 export const press = investigation('press', [
@@ -66,12 +79,14 @@ export const chapters = [
   [stall, 'stall.', '🪙 ', 'kite-stall'],
   [stamp, 'stamp.', '⭐ ', 'kite-stamp'],
   [roof, 'roof.', '🎪 ', 'kite-roof'],
+  [juice, 'juice.', '🍎 ', 'juice'],
   [press, 'press.', '🖨️ ', 'kite-press'],
   [loft, 'loft.', '🏠 ', 'kite-loft'],
 ];
 
 export function unlocked(p, index) {
   const lesson = chapters[index]?.[0];
+  if (lesson === juice) return true;
   if (lesson === press) return canBuyHome(p);
   if (lesson === loft) {
     const r = p.flags?.mortgage;

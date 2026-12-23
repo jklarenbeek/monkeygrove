@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { chooseLanguage, playFromStart } from './phone.mjs';
+
+await playFromStart('juice', async ({ page, tap, profile, errors, size, shot }) => {
+  const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
+  const act = (...ids) => steps(...ids.map(id => 'kt-' + id));
+  await steps('group-4','age-9','btn-atlas','my-plot','plant-0','answer-8','design','goal-0','garden');
+  const before = await profile();
+  const check = async n => {
+    const p = await profile();
+    assert.equal(p.bananas,before.bananas + 2*n);
+    assert.equal(p.groveLand.water,before.groveLand.water + n);
+    assert(p.groveLand.plots.home.watered);
+    assert.equal(p.groveLand.plots.home.goal,0);
+    assert(!p.flags.kites && !p.flags.press);
+    for (const key of ['business','town','coasts','freight']) assert.deepEqual(p[key],before[key]);
+    return p;
+  };
+  await size(320,568);
+  await steps('juice');
+  const picture = () => page.locator('.at-card svg').innerHTML();
+  const original = await picture();
+  await act('colour');
+  assert.notEqual(await picture(),original);
+  await act('saving-2');
+  await shot('shared');
+  await act('pact-yes');
+  await page.keyboard.press('Escape');
+  await page.locator('#juice').waitFor();
+  assert.equal((await check(0)).flags.juice.pact.first,'yes');
+  await page.reload();
+  await chooseLanguage(page,'en-GB');
+  await size(360,640);
+  await steps('attract-start','btn-atlas','my-plot','juice');
+  assert.match(await page.locator('#kt-story').innerText(),/Did they agree on prices/);
+  await page.locator('#kt-pact-no').focus();
+  await page.keyboard.press('Space');
+  await shot('pact');
+  await act('free-apart','join-open','fee-hint','fee-1','keep-9','town-7');
+  await shot('village');
+  await act('town-5','change-more');
+  const pending = await check(0);
+  assert.equal(pending.flags.juice.free.helped,false);
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      return write.call(this,key,value);
+    };
+  });
+  await act('change-less');
+  await page.locator('.at-card [role="alert"]').waitFor();
+  const failed = await check(0);
+  assert.deepEqual(failed.flags.juice,pending.flags.juice);
+  assert.deepEqual(failed.groveLand,pending.groveLand);
+  await act('change-less');
+  const paid = await check(1);
+  const record = paid.flags.juice;
+  assert.deepEqual(record.pact,{ first:'yes', helped:true, answer:'no' });
+  assert.deepEqual(record.fee,{ first:'1', helped:true, answer:'1' });
+  assert.deepEqual(record.change,{ first:'more', helped:true, answer:'less' });
+  assert.equal(await page.locator('#kt-sell').count(),0);
+  assert.match(await page.locator('.at-receipt').innerText(),/9.*5.*14/);
+  await shot('earned');
+  await size(640,360);
+  await act('again','saving-2','pact-no','free-apart','join-open','fee-1','keep-9','town-5','change-less','exit');
+  const replay = await check(1);
+  assert.deepEqual(replay.flags,paid.flags);
+  assert.deepEqual(replay.groveLand,paid.groveLand);
+  await steps('trade-0','answer-4');
+  assert.equal((await profile()).bananas,paid.bananas+4);
+  await page.reload();
+  await size(360,640);
+  await steps('btn-parents');
+  await page.locator('.family-details > summary').click();
+  const report = page.locator('[data-juice]');
+  assert.equal(await report.locator('b').count(),8);
+  assert.match(await report.innerText(),/Yes → No · with help/);
+  assert.match(await report.innerText(),/It gets 2 more → It gets 2 less · with help/);
+  await report.locator('b').last().scrollIntoViewIfNeeded();
+  await shot('family');
+  assert.deepEqual(errors,[]);
+  console.log('Juice day, shared tools, price fixing, open access, both accounts, retry, prize, harvest and family review passed.');
+});

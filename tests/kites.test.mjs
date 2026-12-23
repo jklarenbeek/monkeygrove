@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createProfile } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
-import { kites, stall, stamp, roof, press, loft, unlocked } from '../src/atlas/kite-cases.js';
+import { chapters, kites, stall, stamp, roof, juice, press, loft, unlocked } from '../src/atlas/kite-cases.js';
 import { contract } from '../src/atlas/credit.js';
 import { kiteShop } from '../src/atlas/kites.js';
 import { estate } from '../src/atlas/estate.js';
@@ -35,6 +35,17 @@ test('one slow fair delays payback, the second leaves the reserve intact and the
   assert.equal(final - tax + reserve, 11);
 });
 
+test('a shared juice press permits independent prices and a discount shifts only the fee', () => {
+  const alone = 5, shared = 3, discount = 2, paid = shared - discount;
+  const household = 10, town = 4;
+  assert.deepEqual(juice.cases.map(row => row[3]), [
+    alone - shared, 'no', 'apart', 'open', paid, household - paid, town + paid, 'less',
+  ].map(String));
+  assert.equal((household - paid) - (household - shared), discount);
+  assert.equal((town + shared) - (town + paid), discount);
+  for (const fee of [shared,paid]) assert.equal(household - fee + town + fee,14);
+});
+
 test('the printer discount and interest use different bases and the deposit counts once', () => {
   const list = 40, discount = list * .25, price = list - discount, down = 10;
   const loan = contract(price, down, (price - down) * .1, 2);
@@ -62,7 +73,7 @@ test('each case remembers its first response, with atomic recovery and no cross-
   const fares = { equal: { first:'match', answer:'alone', helped:true } };
   const p = { flags: { fares }, bananas: 10 };
   const pay = vi.fn(gardenPrize);
-  for (const [n,lesson] of [kites,stall,stamp,roof,press,loft].entries()) {
+  for (const [n,[lesson]] of chapters.entries()) {
     if (lesson === press) {
       assert(!unlocked(p,n));
       p.curriculum = { groep:8 };
@@ -76,7 +87,7 @@ test('each case remembers its first response, with atomic recovery and no cross-
       p.flags.mortgage = { borrow:false, slow:true, helped:true };
     }
     assert(unlocked(p,n));
-    assert(!unlocked(p,n+1));
+    assert.equal(unlocked(p,n+1),lesson === roof);
     const { id, cases, start, answer } = lesson;
     assert.equal(start(p).index, 0);
     for (const [i,[key,a,b,right]] of cases.entries()) {
@@ -105,10 +116,26 @@ test('each case remembers its first response, with atomic recovery and no cross-
     }
     assert.equal(p.flags.fares, fares);
   }
-  assert.equal(p.bananas, 22);
+  assert.equal(p.bananas, 24);
 });
 
 const tap = (...ids) => ids.forEach(id => document.getElementById(id).click());
+const chapter = target => chapters.findIndex(([lesson]) => lesson === target);
+
+test('juice day needs no placement, separates sibling responses and does not unlock credit', () => {
+  const p = createProfile('Explorer'), before = p.bananas;
+  const g = { profile:p, refreshHudCounts:vi.fn() };
+  estate(g, 'home', closeScreen);
+  tap('juice','kt-saving-2','kt-pact-yes');
+  const other = createProfile('Sibling');
+  tap('kt-pact-no');
+  assert(!other.flags.juice && !p.flags.juice.pact.answer);
+  assert.equal(p.flags.juice.pact.first,'yes');
+  assert.equal(p.bananas,before);
+  assert(!unlocked(p,chapter(press)));
+  assert(!document.querySelector('.at-card'));
+});
+
 test('the workshop is independent of the printer and rechecks school and explorer', () => {
   const p = createProfile('Explorer'), before = p.bananas;
   const g = { profile:p, refreshHudCounts:vi.fn() };
@@ -125,7 +152,7 @@ test('the workshop is independent of the printer and rechecks school and explore
   assert(!document.querySelector('.at-card'));
   assert(!p.flags.loft.term);
   p.curriculum = { groep:7 };
-  kiteShop(g, closeScreen, 5);
+  kiteShop(g, closeScreen, chapter(loft));
   const other = createProfile('Sibling');
   tap('kt-term-short');
   assert(!other.flags.loft && !p.flags.loft.term && !p.flags.press);
@@ -137,7 +164,7 @@ test('the printer requires an older stage and completed trailer even after a scr
   const g = { profile:p, refreshHudCounts:vi.fn() };
   p.curriculum = { groep:8 };
   p.flags.trailer = { route:'short', storm:true, helped:false };
-  kiteShop(g, closeScreen, 4);
+  kiteShop(g, closeScreen, chapter(press));
   assert(!document.querySelector('.at-card'));
   p.flags.trailer = { route:'save', storm:false, helped:true };
   estate(g, 'home', closeScreen);
@@ -150,7 +177,7 @@ test('the printer requires an older stage and completed trailer even after a scr
   estate(g, 'home', closeScreen);
   assert(!document.getElementById('kite-press'));
   p.curriculum = { groep:8 };
-  kiteShop(g, closeScreen, 4);
+  kiteShop(g, closeScreen, chapter(press));
   const other = createProfile('Sibling');
   tap('kt-price-30');
   assert(!other.flags.press && !p.flags.press.price);

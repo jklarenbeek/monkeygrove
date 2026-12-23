@@ -1,4 +1,4 @@
-import { NL_PO } from './nl_po.js';
+import { NL_PO } from './sequences.js';
 import { regionalPacks } from './regional.js';
 
 export const CURRICULUM_PACKS = { NL_PO, ...regionalPacks };

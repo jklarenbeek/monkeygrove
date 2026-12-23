@@ -34,6 +34,8 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
           'cash-5','cash-11','reserve-11','reserve-7','sell','buy-7','buy-3','cover-hint','cover-2',
           'expect-6','expect-2','rain-0','rain-2','reuse-5','reuse-9','sell','tax-9','tax-7','pool-hint',
           'pool-8','build-3','build-1','colour','bench-3','bench-2','access-few','access-all','sell','colour',
+          'saving-3','saving-2','pact-yes','pact-no','free-agree','free-apart','join-club','join-open',
+          'fee-2','fee-1','keep-7','keep-9','town-7','town-5','change-more','change-less','sell','colour',
           'discount-30','discount-10','price-10','price-30','borrow-30','borrow-20','fee-hint','fee-2',
           'repay-20','repay-22','total-22','total-32','gap-0','gap-2','plan-now','plan-wait','real-reset','real-check',
           'sell','colour','start-8','start-12','term-long','term-short','fits-short','fits-long','part-hint','part-3',
@@ -46,7 +48,7 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
             const root = document.querySelector('.at-screen');
             const tag = [lang, scale, prefix, action];
             count++;
-            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall|stamp|roof|press|loft)\.[a-z]|undefined|NaN/.test(root.textContent)) {
+            if (root.scrollWidth > root.clientWidth + 1 || /(?:loan|home|kite|stall|stamp|roof|juice|press|loft)\.[a-z]|undefined|NaN/.test(root.textContent)) {
               bad.push([...tag, 'root']);
             }
             for (const b of root.querySelectorAll('button')) {
