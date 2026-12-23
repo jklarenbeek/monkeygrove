@@ -10,7 +10,7 @@ const line = key => t('bike.' + key);
 const pick = (key, icon, detail = '') => button('bike-' + key,
   icon + ' ' + line(key) + (detail ? '<small>' + detail + '</small>' : ''), 'at-mint');
 
-function picture(owned, rain) {
+export function picture(owned, rain, trailer = false) {
   return `<svg viewBox="0 0 240 78" aria-hidden="true" class="at-bike">
     <rect width="240" height="78" rx="14" fill="${rain ? '#92b8d5' : '#9eeaff'}"/>
     <path d="M0 48Q40 0 98 50T240 39V64H0" fill="#6abe68"/>
@@ -24,7 +24,12 @@ function picture(owned, rain) {
     <path d="M67 18H96L93 31H70Z" fill="#ffb135"/></g>
     <g font-size="24"><text x="68" y="24">🥖</text><text x="100" y="26">🐒</text>
     <text x="195" y="32">${rain ? '⛈️' : owned ? '⭐' : '☀️'}</text>
-    <text x="15" y="55">🌻</text></g></svg>`;
+    ${trailer ? `<path d="M56 48H91" stroke="#173f5a" stroke-width="4"/>
+      <text x="9" y="43">🥖🥖</text>
+      <path d="M9 35H64L60 54H13Z" stroke="#753828" stroke-width="3" fill="#ffb135"/>
+      <path d="M11 41H62" stroke="#fff1a7" stroke-width="4"/>
+      <circle cx="35" cy="58" r="8" fill="white" stroke="#173f5a" stroke-width="4"/>`
+    : '<text x="15" y="55">🌻</text>'}</g></svg>`;
 }
 
 const ask = (label, amount, salt) => `<b>${line(label)}</b>${choices(amount, salt)}

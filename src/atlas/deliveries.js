@@ -23,9 +23,13 @@ export function finishRide(p, game, answer, reward) {
   if (game.step !== 'work' || ![wait, storm, quiet, helped].every(v => typeof v === 'boolean')) return false;
   const { left } = deliveryPlan(wait, storm, quiet);
   if (left === null || answer !== left) return false;
-  if (!p.flags?.bike) {
+  return finishDelivery(p, game, 'bike', { wait, storm, quiet, helped }, reward);
+}
+
+export function finishDelivery(p, game, key, record, reward) {
+  if (!p.flags?.[key]) {
     const before = { ...p };
-    p.flags = { ...p.flags, bike: { wait, storm, quiet, helped } };
+    p.flags = { ...p.flags, [key]: record };
     try {
       game.prize = reward(p, 2);
     } catch { /* Restore the original references below. */ }

@@ -1,18 +1,11 @@
-import { gunzipSync } from 'node:zlib';
+import { packJSON } from './pack-json.mjs';
 import { en, nl, de, ru, es, pt, fr } from '../src/i18n/tables.js';
 
 const slots = s => s.match(/\{\w+\}/g)?.sort().join() || '';
 
 export async function packMessages(reader = new URL('../src/language/unpack.js', import.meta.url).href, plugin) {
-  // Loading the WASM wrapper registers process handlers. Keep it out of
-  // preview, development and other callers that only read the Vite config.
-  const { gzipAsync } = await import('@gfx/zopfli');
   async function packed(name, values) {
-    // Spend a little more build time on the multilingual tables. The phone
-    // still receives plain gzip, with the same decoder and offline support.
-    const bytes = Buffer.from(JSON.stringify(values));
-    const source = Buffer.from(await gzipAsync(bytes, { numiterations: 5 }));
-    if (!gunzipSync(source).equals(bytes)) throw new Error('Bad language pack ' + name);
+    const source = await packJSON(name, values);
     if (!plugin) return `readPack(new Response(Uint8Array.from(atob('${source.toString('base64')}'), c => c.charCodeAt(0))))`;
     const ref = plugin.emitFile({ type: 'asset', name: name + '.bin', source });
     return `unpack(import.meta.ROLLUP_FILE_URL_${ref})`;
