@@ -60,6 +60,7 @@ export class Player {
     this.x = x; this.z = z;
     this.queue.length = 0;
     this.hopping = false;
+    this.landing = null;
     const p = place.worldPos(x, z);
     this.mesh.position.copy(p);
     place.group.add(this.mesh);
@@ -146,6 +147,7 @@ export class Player {
     const m = this.mesh;
     const start = m.position.clone();
     const end = this.place.worldPos(nx, nz);
+    this.landing = { x: nx, z: nz };
     const hop = moveIntentHopTuning(this.moveIntent?.strength || 0);
     if (this.sfx) {
       const sand = to.alt || ['tide', 'stump'].includes(this.place.theme);
@@ -165,6 +167,7 @@ export class Player {
         m.position.copy(end);
         m.scale.setScalar(this.baseScale);
         this.x = nx; this.z = nz;
+        this.landing = null;
         this.hopping = false;
         this.onArrive?.(nx, nz);
         this._next();
@@ -190,8 +193,11 @@ export class Player {
     const inb = (x, z) => x >= 0 && z >= 0 && x < w && z < d;
     const idx = (x, z) => z * w + x;
     const prev = new Int32Array(w * d).fill(-2);
-    const q = [[this.x, this.z]];
-    prev[idx(this.x, this.z)] = -1;
+    // In the air the way starts where the monkey comes down. From the tile it just left, quick
+    // taps on a slow tablet could turn it back and forth for ever.
+    const start = this.landing || this;
+    const q = [[start.x, start.z]];
+    prev[idx(start.x, start.z)] = -1;
     let found = false;
     while (q.length && !found) {
       const [cx, cz] = q.shift();
@@ -248,6 +254,7 @@ export class Player {
 
   // BFS path to target cell; walks as far as reachable.
   pathTo(tx, tz) {
+    if (!this.locked && this.landing?.x === tx && this.landing.z === tz) { this.queue = []; return true; }
     const path = this._findPathTo(tx, tz);
     if (!path) return false;
     this.queue = path.map((p) => ({ x: p.x, z: p.z }));

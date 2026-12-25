@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { Player, moveIntentHopTuning } from '../src/player.js';
+import { cancelAllTweens, updateTweens } from '../src/anim.js';
 
 function fakeMesh() {
   return {
@@ -102,4 +103,51 @@ test('moveIntentHopTuning makes strong joystick movement look quicker and liveli
   assert.ok(strong.ms < weak.ms, `strong move ms ${strong.ms} should be lower than weak ${weak.ms}`);
   assert.ok(strong.arc > weak.arc, `strong move arc ${strong.arc} should be higher than weak ${weak.arc}`);
   assert.ok(strong.ms >= 145, 'hop animation keeps enough time to read as a hop');
+});
+
+// A monkey in the middle of its first hop, from 0,0 to 1,0.
+function playerInTheAir() {
+  cancelAllTweens();
+  const p = new Player(fakeMesh());
+  p.place = { ...makePlace(), worldPos: (x, z) => ({ x, y: 0, z }) };
+  p.x = 0;
+  p.z = 0;
+  p.pathTo(3, 0);
+  updateTweens(20);
+  assert.equal(p.hopping, true);
+  assert.deepEqual([p.x, p.z], [0, 0], 'the tile only counts once the monkey has landed');
+  return p;
+}
+
+const land = () => { for (let i = 0; i < 40; i++) updateTweens(50); };
+
+test('a tap during a hop plans the way from the tile where the monkey lands', () => {
+  const p = playerInTheAir();
+
+  assert.equal(p.pathTo(1, 2), true);
+  assert.deepEqual(p.queue, [{ x: 1, z: 1 }, { x: 1, z: 2 }], 'no step back to the tile it left');
+
+  land();
+  assert.deepEqual([p.x, p.z], [1, 2]);
+  assert.equal(p.landing, null);
+});
+
+test('a tap on the landing tile lets the monkey stop there', () => {
+  const p = playerInTheAir();
+
+  assert.equal(p.pathTo(1, 0), true);
+  assert.deepEqual(p.queue, []);
+
+  land();
+  assert.deepEqual([p.x, p.z], [1, 0]);
+});
+
+test('the same tap again and again during every hop still brings the monkey there', () => {
+  const p = playerInTheAir();
+  for (let i = 0; i < 60 && !(p.x === 3 && p.z === 2); i++) {
+    p.pathTo(3, 2);
+    updateTweens(50);
+  }
+
+  assert.deepEqual([p.x, p.z], [3, 2]);
 });
