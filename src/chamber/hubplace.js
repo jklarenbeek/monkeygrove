@@ -23,6 +23,7 @@ import { beachRim } from './layout.js';
 export class HubPlace extends Place {
   constructor(world, masteryPct, island = {}, gateStages = {}, storyBloom = 0) {
     super(world, 'hub');
+    this.lawns = true; // the painted island: soft tiles, green terraces, flower drifts
     this.island = { built: [], unlocked: [], crabKing: false, festival: false, ...island };
     // story-mode wholeness (0..1): an island-wide bloom floor so the whole grove
     // — including the village center far from any world portal — gently gains
@@ -403,5 +404,6 @@ export class HubPlace extends Place {
     }
     if (this.floor.instanceColor) this.floor.instanceColor.needsUpdate = true;
     this.woods?.wake();
+    this.meadow?.wake();
   }
 }

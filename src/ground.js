@@ -73,7 +73,7 @@ export function groundAttributes(list, place, geo, { sand = false, dunes = false
       const n = place.cellAt(x + dx, z + dz);
       edges[i * 4 + k] = n ? Math.min(1, Math.max(0, (n.h - c.h) * .75)) : place.indoors ? 0 : -1;
     });
-    kinds[i] = place.indoors ? 3 : KINDS[c.ch] ?? (c.wild?.crop ? 3 : c.wild || c.scenery ? (dunes || c.alt ? 1 : 0) : c.h > 0 ? 2 : c.alt || sand ? 1 : 0);
+    kinds[i] = place.indoors ? 3 : KINDS[c.ch] ?? (c.wild?.crop ? 3 : c.wild || c.scenery ? (dunes || c.alt ? 1 : 0) : c.h > 0 ? (place.lawns ? 0 : 2) : c.alt || sand ? 1 : 0);
   });
   geo.setAttribute('aEdge', new THREE.InstancedBufferAttribute(edges, 4));
   geo.setAttribute('aKind', new THREE.InstancedBufferAttribute(kinds, 1));

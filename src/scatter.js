@@ -124,6 +124,7 @@ export function buildScatter(place, opts = {}) {
     inst.receiveShadow = false;
     inst.frustumCulled = false;
     if (key.startsWith('grass')) inst.foliage = geo; // turns with the seasons, see climate.js
+    if (key.startsWith('flower') && place.lawns) inst.seasons = ['spring', 'summer', 'autumn'];
     place.group.add(inst);       // shared geo (_cached) + shared material → dispose-safe
   }
 }

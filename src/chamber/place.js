@@ -14,8 +14,9 @@ import { reducedMotion } from '../a11y.js';
 import { makeContactShadow } from '../blobshadow.js';
 import { createWaterSurface } from '../water.js';
 import { groundAttributes, groundMaterial } from '../ground.js';
-import { beyond } from './land.js';
+import { beyond, noise } from './land.js';
 import { plantWoods } from './woods.js';
+import { plantMeadow } from './meadow.js';
 import { parseLayout } from './layout.js';
 
 // Hero props that may gently sway (CPU path A). Rocks/coconuts/lanterns/shells stay
@@ -75,6 +76,7 @@ export class Place {
     this._decorate(opts);
     this._scatter(opts);
     this.woods = plantWoods(this, opts);
+    this.meadow = plantMeadow(this);
     this._charm();
     return this;
   }
@@ -86,6 +88,12 @@ export class Place {
     if (GFX.toneMap && !opts?.shade) {
       const near = _shadeA.setHex(this._floorColors(cell, x, z, { ...opts, shade: true }));
       const far = _shadeB.setHex(this._floorColors(cell, x + 1, z, { ...opts, shade: true }));
+      // The lawns of the island are for walking, not for counting: softer tiles, with
+      // lighter and darker patches as in a real meadow.
+      if (this.lawns) {
+        near.lerp(far, .4);
+        return (cell.alt ? near : this._meadowColor(near, cell, x, z)).getHex();
+      }
       return near.lerp(far, .24).getHex();
     }
     const checker = (x + z) % 2 === 0;
@@ -96,9 +104,17 @@ export class Place {
     else if (theme.floor === 'sand') base = checker ? PALETTE.sand : PALETTE.sandDark;
     else if (theme.floor === 'soil') base = checker ? PALETTE.soil : PALETTE.soilDark;
     else base = this.turf?.[checker ? 0 : 1] ?? (checker ? PALETTE.grass : PALETTE.grassDark);
-    if (cell.h > 0) base = checker ? PALETTE.stone : PALETTE.sandDark;
+    // Painted terraces on the island are green, and white in winter. Low keeps bare stone.
+    if (cell.h > 0 && !(GFX.toneMap && this.lawns)) base = checker ? PALETTE.stone : PALETTE.sandDark;
     if (cell.alt) base = PALETTE.sandDark;
     return base;
+  }
+
+  _meadowColor(color, cell, x, z) {
+    const patch = noise(x, z, 4.6, 21) - .5;
+    if (this.season === 'autumn') color.lerp(_shadeB.setHex(0xe59a3a), Math.max(0, patch) * 1.1); // fallen leaves
+    else if (this.season !== 'winter') color.lerp(_shadeB.setHex(patch > 0 ? 0xd3e676 : 0x4faa62), Math.abs(patch) * .75);
+    return color.lerp(_shadeB.setHex(0xffffff), .06 * cell.h);
   }
 
   _wildColor(cell, theme, x, z) {

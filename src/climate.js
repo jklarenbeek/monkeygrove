@@ -20,6 +20,9 @@ const tints = {
   winter: [0xc0eaff, 0xf5fbff, 0xbcdff6, 0xffffff],
 };
 
+// Painted ground keeps some green under the autumn leaves. Low keeps the tints above.
+const painted = { autumn: [0xb4c45c, 0x93ae50] };
+
 // Overcast scenes lose some direct light but retain readable foregrounds.
 const skies = {
   rain: [0x426e85, 0x92b5c5, .61], snow: [0xa2c6d6, 0xe9f7ff, .67],
@@ -55,6 +58,7 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
 const trees = new WeakMap();
 function colourPlants(group, sky) {
   group.traverse((mesh) => {
+    if (mesh.seasons) mesh.visible = mesh.seasons.includes(sky.season);
     const source = mesh.foliage;
     if (!source) return;
     if (sky.season === 'summer' || (mesh.evergreen && sky.season !== 'winter')) { mesh.geometry = source; return; }
@@ -109,7 +113,7 @@ function applyWorld(world, place, p) {
   place.water?.setMood?.(p.water);
   if (place.theme === 'hub' && place.applyBloom && place.season !== p.season) {
     place.season = p.season;
-    place.turf = [p.grass, p.shade];
+    place.turf = (world.toneMap && painted[p.season]) || [p.grass, p.shade];
     place.applyBloom(place.bloomLevels);
   }
 }
