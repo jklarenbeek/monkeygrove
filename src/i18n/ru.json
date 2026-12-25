@@ -1328,7 +1328,7 @@
   "parents.memory_probe_pre": "Раньше — {n} %",
   "parents.memory_probe_post": "Сейчас — {n} %",
   "activities": {
-    "Run the supermarket": "Управляй супермаркетом",
+    "Run the supermarket": "Управляй супер\u00adмаркетом",
     "Help Rin! Pick what to sell today. Each buyer wants one. Give extras to the village.": "Помоги Рин! Что продашь? Каждый купит одну штуку. Остаток подари деревне.",
     "Buyers: {n} × {price}": "Покупатели: {n} × {price}",
     "Loss": "Убыток",
@@ -2633,7 +2633,7 @@
     "That’s too much. Take some back.": "Слишком много. Убери немного.",
     "Shops": "Магазины",
     "Shop with Rin, bake bread or make pizza with Olli?": "За покупками к Рин, печь хлеб или готовить пиццу с Олли?",
-    "Supermarket": "Супермаркет",
+    "Supermarket": "Супер\u00adмаркет",
     "Till": "Касса",
     "Receipt": "Чек",
     "apple": "яблоко",
