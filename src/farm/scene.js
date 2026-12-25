@@ -123,7 +123,9 @@ export class FarmPlace extends Place {
     mill.group.scale.setScalar(1.15);
     if (mill.wheel) this.addEntity({ update: dt => { if (!reducedMotion()) mill.wheel.rotation.z -= dt * .0007; } });
     this._barn(b);
-    this._stall(b);
+    const stall = art.batch(this.group); // its vegetables stay dry
+    this._stall(stall);
+    stall.finish();
     const { x, z } = stations.cow, pen = [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.4], [-1.45, 1.4]].map(([i, k]) => ({ x: x + i, z: z + k }));
     fence(b, this, pen[0], pen[1]);
     fence(b, this, pen[0], pen[3]);
@@ -140,7 +142,7 @@ export class FarmPlace extends Place {
     b.box(0xd99c3a, s.x, 1.28, s.z, .56, .06, .52);
     b.box(0xd99c3a, s.x, 1.38, s.z, .3, .16, .28);
     this.cellAt(at(11, 9).x, at(11, 9).z).walk = false;
-    b.finish();
+    b.finish().snow = true;
     this._animals(art);
   }
 
