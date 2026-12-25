@@ -16,6 +16,10 @@ const lights = [
 const lamps = [.35, 0, .7, 1];
 // The path of light on the sea: how bright, and how far it leans to the left or the right.
 const glints = [[.55, -.16], [0, 0], [.8, .16], [.5, -.08]];
+// How low the sun stands. Orange light makes green land golden but white snow brown, so in
+// winter a low sun turns rosy, with lilac in the shade.
+const lows = [1, 0, 1, 0];
+const rosy = new T.Color(0xffa69c), lilac = new T.Color(0xc3c4ff);
 // Leaf colour, light and dark turf, airborne detail.
 const tints = {
   spring: [0xff91b5, 0xacf07d, 0x80cf68, 0xffb3d3],
@@ -45,13 +49,14 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
     k < 7 ? new T.Color(a[k]).lerp(new T.Color(val), t) : T.MathUtils.lerp(a[k], val, t));
   const late = T.MathUtils.lerp(lamps[blend < .5 ? (i + 3) % 4 : i], lamps[blend < .5 ? i : (i + 1) % 4], t);
   const [leaf, grass, shade, particle] = tints[season];
-  const [high, low, overcast = 0] = skies[weather] || [];
+  const [high, pale, overcast = 0] = skies[weather] || [];
   const [g, h] = [glints[blend < .5 ? (i + 3) % 4 : i], glints[blend < .5 ? i : (i + 1) % 4]];
   const glint = sun.clone().lerp(new T.Color(0xffffff), .4 * stars).multiplyScalar(T.MathUtils.lerp(g[0], h[0], t) * (1 - overcast));
+  const low = T.MathUtils.lerp(lows[blend < .5 ? (i + 3) % 4 : i], lows[blend < .5 ? i : (i + 1) % 4], t) * (1 - overcast * .5);
   const lean = T.MathUtils.lerp(g[1], h[1], t);
   if (overcast) {
     const light = 1 - .8 * stars;
-    const grey = new T.Color(low).multiplyScalar(light);
+    const grey = new T.Color(pale).multiplyScalar(light);
     sky.lerp(new T.Color(high).multiplyScalar(light), overcast);
     rim.lerp(grey, overcast);
     sun.lerp(grey, overcast * .64);
@@ -61,7 +66,7 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
   }
   // Clouds hide the stars, yet the night below them stays a night. A grey day has the lamps lit too.
   const night = stars * (1 - overcast * .35), lamp = Math.max(late, overcast > .5 ? .45 : 0);
-  return { season, phase, night, lamp, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
+  return { season, phase, night, lamp, low, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
     offset, stars: stars * (1 - overcast), leaf, grass, shade, particle, weather };
 }
 
@@ -129,13 +134,16 @@ function applyWorld(world, place, p) {
   world.sun.color.copy(p.sun);
   world.sun.intensity = GFX_TUNING.sunIntensity * p.power * (base?.sunMul ?? 1);
   world.hemi.color.copy(p.fill);
+  const frost = p.season === 'winter' ? p.low : 0; // on Low too: a colour costs nothing
+  world.sun.color.lerp(rosy, frost * .7);
+  world.hemi.color.lerp(lilac, frost * .75);
   world.hemi.groundColor.setHex(p.season === 'winter' ? 0xddeff7 : base?.hemiGround ?? 0xcdeac0);
   // With graded colours a night may really fall: moonlight, stars in the sea and
   // pools of lamplight. Low has no lamplight and stays as bright as it was.
   const night = world.toneMap ? p.night : 0;
   place.night = world.toneMap ? p.stars : 0;
   place.lamp = world.toneMap ? p.lamp : 0;
-  world.hemi.intensity = GFX_TUNING.hemiIntensity * (1 - .3 * night);
+  world.hemi.intensity = GFX_TUNING.hemiIntensity * (1 - .3 * night + .16 * frost);
   world.sun.intensity *= 1 - .12 * night;
   // The island may be dark between its lamps. Where there is work to do, everybody and
   // every tile stays easy to see: a bright moon.

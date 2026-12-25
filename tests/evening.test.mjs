@@ -44,3 +44,12 @@ test('a low sun and the moon lay a path of light on the sea, a high sun and clou
   assert.ok(at('dusk').glint.r > at('dusk').glint.b * 1.5, 'golden in the evening');
   assert.ok(at('night').glint.b > at('night').glint.r, 'silver at night');
 });
+
+test('the sun stands low in the morning and the evening, and clouds hide it', () => {
+  assert.equal(at('day').low, 0);
+  assert.equal(at('night').low, 0);
+  for (const phase of ['dawn', 'dusk']) {
+    assert.equal(at(phase).low, 1, phase);
+    assert.ok(at(phase, 'snow').low < 1, phase);
+  }
+});
