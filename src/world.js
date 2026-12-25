@@ -101,6 +101,9 @@ export class World {
     this.renderer = new THREE.WebGLRenderer({
       canvas, antialias: true, alpha: true, powerPreference: 'high-performance',
     });
+    // Asking for error reports makes the browser wait for every shader, up to half a second
+    // of the start on a slow phone. Only somebody who writes shaders needs them.
+    this.renderer.debug.checkShaderErrors = !!import.meta.env?.DEV;
     // Half the pixels on Low. The words and buttons are not on the canvas and stay sharp.
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, GFX.tier === 'low' ? 1.4 : 2);
     this.renderer.setPixelRatio(this.pixelRatio);
