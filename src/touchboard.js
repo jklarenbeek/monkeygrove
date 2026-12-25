@@ -88,7 +88,7 @@ export class TouchBoard {
       return;
     }
     const items = markers(g.verb, g.problem.kind);
-    const points = [];
+    const spots = [];
     const size = document.documentElement.classList.contains('large-text') ? 64 : 48;
     const h = window.innerHeight, w = window.innerWidth;
     const mobile = w <= 760 || h <= 480;
@@ -113,8 +113,15 @@ export class TouchBoard {
       if (btn.firstChild.textContent !== text) btn.firstChild.textContent = text;
       if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
       btn.classList.toggle('undo-share', !!undo);
-      if (undo) continue;
-      const p = g.world.screenPos(g.place.worldPos(cell.x, cell.z, .83));
+      if (!undo) spots.push({ btn, p: g.world.screenPos(g.place.worldPos(cell.x, cell.z, .83)) });
+    }
+    while (buttons.length > items.length) buttons.pop().remove();
+    // Most of the time nobody moves and every label can stay where it is.
+    const sight = [w, h, top, size, ...spots.flatMap(({ p }) => [Math.round(p.x * 2), Math.round(p.y * 2)])].join();
+    if (sight === this.sight) return;
+    this.sight = sight;
+    const points = [];
+    for (const { btn, p } of spots) {
       // Keep each 48px button clear of the others and of the cue. A small
       // stem still points to the exact stone when a label needs offsetting.
       const { x, y } = separate(points, p, w, top, floor, size);
@@ -126,7 +133,6 @@ export class TouchBoard {
       btn.style.setProperty('--stem', Math.hypot(dx, dy) + 'px');
       btn.style.setProperty('--angle', (Math.atan2(dy, dx) - Math.PI / 2) + 'rad');
     }
-    while (buttons.length > items.length) buttons.pop().remove();
   }
 
   destroy() { this.host.remove(); }
