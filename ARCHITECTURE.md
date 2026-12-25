@@ -313,6 +313,8 @@ scripts/
 - **Snow on the roofs** (`snowed()` in `climate.js`, Medium and High). A mesh with `snow`
   gets a second shape in winter. Music Beach stays warm, the town keeps the child's paint,
   and the clock in the square stays readable.
+- **Snowmen** (`snowmen.js`, loaded with `charm.js`). One on every island in winter. He fills
+  no cell: whoever walks into him sees him hop to a free one.
 - **A wave of joy** (`cheer()` in `voxel.js`). One uniform of the wind shader: after a right
   answer every plant hops once as the wave passes. Off with less motion and on Low.
 - **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:

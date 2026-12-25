@@ -18,6 +18,7 @@ const KINDS = {
   grassB: { h: .27, leafy: true },
   rockB: { h: .2 },
   crystal: { h: .24 },
+  snowdrop: { h: .24, seasons: ['winter'] }, // between the flowers that sleep
   shell: { h: .15 },
 };
 const FLOWERS = ['flowerPink', 'flowerYellow', 'flowerBlue'];
@@ -70,6 +71,7 @@ export function planMeadow({ cells, size, markers, theme = 'hub' }, density = 1)
     for (let i = 0; i < Math.min(count, 3 + 2 * density); i++) {
       const k = 120 + i * 9, kind = pick(x, z, k) < .78 ? main : main + 1;
       add(kinds[kind % kinds.length], x, z, (pick(x, z, k + 1) - .5) * .9, (pick(x, z, k + 2) - .5) * .9, k);
+      if (i < 1 + density) add('snowdrop', x, z, (pick(x, z, k + 3) - .5) * .8, (pick(x, z, k + 4) - .5) * .8, k + 2);
     }
   }
   return out;

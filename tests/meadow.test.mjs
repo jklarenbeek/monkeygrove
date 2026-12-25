@@ -22,7 +22,11 @@ test('the meadow is the same on every visit and changes no cell', () => {
   assert.deepEqual(planMeadow(place, 1), field);
   assert.equal(JSON.stringify(place.cells), before);
   assert.ok(planMeadow(place, 2).length > field.length, 'High shows more');
-  assert.ok(planMeadow(place, 2).length < 5000, 'and stays light enough to draw');
+  // Snowdrops bloom while the other flowers sleep, so nobody ever sees both.
+  const asleep = ['flowerPink', 'flowerBlue', 'flowerYellow', 'mushroom'];
+  for (const hidden of [['snowdrop'], asleep]) {
+    assert.ok(planMeadow(place, 2).filter(o => !hidden.includes(o.key)).length < 5000, 'and stays light enough to draw');
+  }
 });
 
 test('doors, friends, signs and the landing place stay clear', () => {

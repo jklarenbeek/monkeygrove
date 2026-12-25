@@ -181,6 +181,16 @@ const mushroom = {
     ['.C.', 'CcC', '.C.'],
   ],
 };
+const snowdrop = {
+  palette: { G: '#4f9d6b', g: '#6fbf86', W: '#ffffff', w: '#dfeaf6' },
+  layers: [
+    ['.G.', 'GGG', '.G.'],
+    ['...', '.g.', '...'],
+    ['...', 'Wg.', '...'],
+    ['.W.', '.g.', '..W'],
+    ['.w.', '...', '..w'],
+  ],
+};
 const crystal = {
   palette: { C: '#c9a6ff', t: '#e6d6ff' },
   layers: [
@@ -662,5 +672,5 @@ export const PROPS = {
   lantern, shell, sprout, berry, stall, oven, lighthouse, vineArch,
   counter, prepBoard, pizzaPan, doughBowl, toppingCrate, coinTray, orderBoard, shopTable,
   bakeryBuilding, pizzeriaBuilding,
-  grassA, grassB, pebble, mushroom, crystal,
+  grassA, grassB, pebble, mushroom, crystal, snowdrop,
 };

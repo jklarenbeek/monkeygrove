@@ -10,6 +10,7 @@ import { audio } from './audio.js';
 import { buildVoxelMesh } from './voxel.js';
 import { noiseTexture } from './ground.js';
 import { tagBloom } from './glow.js';
+import { snowmen } from './snowmen.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -186,7 +187,7 @@ function footprints(place) {
       // Beaches and the sandy terraces hold a print, turf only under snow, planks and rooms never.
       const planks = cell && (cell.ch === 'V' || cell.ch === 'X');
       const sandy = cell && (cell.alt || (cell.h > 0 && !cell.wild) || cell.ch === 'o' || place.theme === 'tide' || place.theme === 'stump');
-      const snow = place.season === 'winter' && !sandy;
+      const snow = place.season === 'winter' && !sandy && (place.lawns || cell?.wild); // the board of a lesson is swept
       const from = last;
       last = { x, z };
       if (!cell || planks || place.indoors || !(snow || sandy) || !from) return;
@@ -467,9 +468,11 @@ export function attachCharm(place) {
   const outdoors = ring && place.landmarks !== undefined;
   const friend = outdoors ? whale(place, ring) : null;
   const sky = outdoors ? fireworks(place) : null;
-  let time = 0;
+  const snow = outdoors ? snowmen(place) : null;
+  let time = 0, was = null;
   return {
     whale: friend,
+    snow,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -480,13 +483,17 @@ export function attachCharm(place) {
       glass?.update(place.lamp || 0);
       beam?.update(time, place.lamp || 0);
       prints.update(time);
+      snow?.update(dt);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       sky?.update(dt, near, night > .5 && calm && (place.festive ?? festiveNight()));
     },
     react(type, { x, z } = {}) {
-      if (type === 'player-hop' && !reducedMotion() && GFX.ambientScale > .5) prints.step(place.cellAt(x, z), x, z, time);
+      if (type !== 'player-hop') return;
+      if (!reducedMotion() && GFX.ambientScale > .5) prints.step(place.cellAt(x, z), x, z, time);
+      snow?.step(x, z, was);
+      was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.
     touch(x, z) {
