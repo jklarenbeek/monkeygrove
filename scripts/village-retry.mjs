@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { failSave } from './phone.mjs';
+import { refuseReward } from './phone.mjs';
 
 // The caller rejects the final write. Nothing from this attempt may leak
 // into the next save, even if the player needs more than one retry.
@@ -15,7 +15,7 @@ export async function retryWin({ page, profile, shot }, id, prior, seed = true) 
     }
     if (!n) {
       await shot('retry-' + id);
-      await failSave(page);
+      await refuseReward(page, prior.bananas);
       await button.tap();
     } else await page.keyboard.press('Enter');
   }

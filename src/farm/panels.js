@@ -93,11 +93,13 @@ export function showLoad({ bedId, job, onBring, onClose }) {
 }
 
 // What the work was worth. The way to the shop is right there, where it will be used.
-export function showReceipt({ title, lines, prize, shopId, onShop, onClose }) {
+export function showReceipt({ title, lines, prize, progress, goal, shopId, onShop, onPlant, onClose }) {
   open(() => [closeButton('←'), heading(title), ['div', { class: 'card farm-load', role: 'status' },
     lines.filter(Boolean).map(line => ['p', {}, line]), ['p', { class: 'reward-item' }, prize],
+    onPlant ? button('farm-plant', 'gold', 'plant', '🌱 ' + t('result.plant'))
+      : ['p', { class: 'farm-goal' }, '✓ ' + progress + ' / ' + goal + ' → 🌱 💧'],
     shopId && button('farm-shop', 'soft', 'shop', bedOf(shopId).face + ' ' + t('farm.visit', { shop: shopName(shopId) })),
-    button('farm-on', 'green', 'close', t('farm.back'))]], { close: onClose, shop: onShop }, { className: 'business-task pizza-task farm-task' });
+    button('farm-on', 'green', 'close', t('farm.back'))]], { close: onClose, plant: onPlant, shop: onShop }, { className: 'business-task pizza-task farm-task' });
 }
 
 export function showBarn({ shops, onShop, onClose }) {

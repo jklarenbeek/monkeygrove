@@ -1,6 +1,6 @@
 import { retryWin } from './village-retry.mjs';
 import assert from 'node:assert/strict';
-import { failSave, playFromFerry } from './phone.mjs';
+import { refuseReward, playFromFerry } from './phone.mjs';
 import { route } from '../src/villages/airmail.js';
 import { games, suggest, solved, move } from '../src/villages/boards.js';
 import { quiz } from '../src/villages/quiz.js';
@@ -36,7 +36,7 @@ await playFromFerry('villages', async ({ page, profile, size, tap, shot, load, s
     for (const leg of legs) {
       const pick = leg.options.indexOf(leg.answer);
       await page.locator(`.v-ring[data-do="pick${pick}"][aria-disabled=false]`).waitFor();
-      if (leg === legs.at(-1)) await failSave(page);
+      if (leg === legs.at(-1)) await refuseReward(page, before.bananas);
       await act('pick' + pick);
     }
     await retryWin({ page, profile, shot }, 'flight', before);
@@ -99,7 +99,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
     while (!solved(board)) {
       const index = suggest(board);
       assert(move(board, index));
-      if (!i && solved(board)) await failSave(page);
+      if (!i && solved(board)) await refuseReward(page, before.bananas);
       await act('pick' + index);
     }
     if (!i) await retryWin({ page, profile, shot }, 'millgame', before);
@@ -148,7 +148,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
           assert.match(await page.locator('.v-guide').textContent(), /te hoog/i);
           await shot('mimi-count');
         }
-        if (!i && stage === q.stages.at(-1)) await failSave(page);
+        if (!i && stage === q.stages.at(-1)) await refuseReward(page, prior.bananas);
         await act('pick' + stage.options.indexOf(stage.answer));
       }
       if (!i) await retryWin({ page, profile, shot }, 'mill' + kind, prior);

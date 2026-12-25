@@ -14,6 +14,8 @@ export function open(view, actions, { className = '', music = null } = {}) {
   const props = { class: className ? 'screen ' + className : 'screen', tabindex: -1 };
   const paint = createDomRenderer(box, {
     onEvent(binding, event) {
+      // A late second activation must not resubmit a job after its receipt opened.
+      if (!root.isConnected || !root.contains(event.currentTarget)) return;
       const { action = binding, with: value } = binding;
       actions[action](value, event);
       draw();

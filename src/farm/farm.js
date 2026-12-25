@@ -10,12 +10,14 @@ import { mountPlace } from '../scenes/mount.js';
 import { BALANCE } from '../config.js';
 import { curriculumStage } from '../curriculum/placement.js';
 import { gardenPrize } from '../atlas/grove.js';
-import { prizeText } from '../atlas/seedprize.js';
+import { gardenTarget, prizeText } from '../atlas/seedprize.js';
 import { money } from '../screens/business-labels.js';
 import { ensureShop } from '../business/engine.js';
 import { FarmPlace } from './scene.js';
 import * as panels from './panels.js';
 import { bedOf, beds, boxesOf, bring, fillChurn, icons, levelOf, milkRound, newJob, openStall, readFarm, stallRound, stockOf, supply, work } from './fields.js';
+
+const jobsPerSeed = 5;
 
 export class Farm {
   constructor(game, from = 'hub') {
@@ -100,7 +102,11 @@ export class Farm {
   }
 
   // Every job pays like one customer. Every fifth one earns a seed and a watering can.
-  prize(p) { return gardenPrize(p, this.game.rng.int(...BALANCE.businessBananaReward), p.farm.done % 5 === 0); }
+  prize(p) {
+    // Keep the same draw if storage refuses the payment and the child retries.
+    this.bananas ??= this.game.rng.int(...BALANCE.businessBananaReward);
+    return gardenPrize(p, this.bananas, p.farm.done % jobsPerSeed === 0);
+  }
 
   bed(id) {
     const p = this.game.profile, bed = bedOf(id), job = this.farm().beds[id], onClose = () => closeScreen();
@@ -139,11 +145,22 @@ export class Farm {
   exit() { clearTimeout(this.timer); }
 
   finish(result, title, lines, shopId) {
-    const g = this.game;
+    this.bananas = null;
+    const g = this.game, target = gardenTarget(g.profile, result.prize);
     g.place.show(this.farm());
     g.refreshHudCounts();
     audio.sfx('chest');
-    panels.showReceipt({ title, lines, prize: prizeText(result.prize), shopId, onClose: () => closeScreen(), onShop: () => this.visit(shopId) });
+    panels.showReceipt({
+      title, lines, prize: prizeText(result.prize), shopId,
+      progress: g.profile.farm.done % jobsPerSeed, goal: jobsPerSeed,
+      onClose: () => closeScreen(), onShop: () => this.visit(shopId),
+      onPlant: target.seed && (() => {
+        if (g.scene !== this || g.profile !== target.profile || activeProfile() !== target.profile) return;
+        closeScreen();
+        g.gardenAfterHub = target;
+        g.startHub();
+      }),
+    });
   }
 
   deliver(id) {
