@@ -301,6 +301,19 @@ scripts/
   by tier × region bloom. Eligible cells keep a 1-tile clearance ring from every
   interactable, and scatter **never** sets `cell.walk` (pathing/duel-safe). Build plots
   are dressed into small "places" via `decorateSpot()`. Off at low → floor unchanged.
+- **Home island lawns** (`chamber/meadow.js`, `Place.lawns`, Medium and High). The island
+  map has softer tiles than a lesson board, green terraces that take snow, and patches of
+  colour. Flower drifts and the ferns and stones along the ledges are planned from the map,
+  the same on every visit, and never on or beside a door, a friend or the landing place.
+  `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
+- **Less to draw, the same picture.** `settle.js` joins the things on the home island that
+  stand still and share a material, per neighbourhood of 12 units, on every tier. The things
+  stay in the scene for taps and for their owners and are only skipped while drawing. All
+  are checked several times a second. One that moves, hides, leaves or changes shape sets its
+  neighbourhood free. Whoever breathes is marked `userData.alive` and is never joined.
+  `nearby.js` hands the renderer only the small plants in and around the picture. `shadow.js`
+  blends a shadow only at its edge. Code that runs for every frame reads settings with
+  `renderSettings()`, never with `settings()`, which looks in storage.
 - **Water** (`water.js`, `GFX.water` — 'flat' low / 'animated' med-high): `Place` owns a
   `createWaterSurface()` handle (`{group, update, setMood, react, dispose, spawn*}`).
   'flat' reproduces the original two Lambert planes + bob exactly. 'animated' is **one
