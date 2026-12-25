@@ -1,7 +1,8 @@
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { persistNow } from '../state.js';
-import { sheet, button } from './paper.js';
+import { button } from './paper.js';
+import { lessonSheet } from './lesson.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
 import { rainy } from './kite-cases.js';
@@ -54,7 +55,7 @@ export function rainyDay(g, game, current, exit, again, advance) {
       ${button('kt-exit', t('garden.visit'), 'at-mint')}
       ${button('kt-again', t('picnic.reset'))}
       ${advance ? button('kt-sell', advance.label + ' ›') : ''}` : '';
-    const root = sheet(line('title'), `<div class="at-card">
+    const root = lessonSheet({ g, game, current, draw: show, exit }, line('title'), `<div class="at-card">
       <div class="at-purse">${t('quay.coins')} · ${b.total} 🪙</div>
       <div id="kt-story" role="status">
         ${checked ? '' : '<h3>' + line(key) + '</h3>'}
@@ -98,14 +99,11 @@ export function rainyDay(g, game, current, exit, again, advance) {
         return show(id, root.scrollTop);
       }
       show();
-    }, exit, 'at-orders rain-shop', 'yard');
+    }, 'at-orders rain-shop');
     if (focus) {
       root.scrollTop = scroll;
       root.querySelector('#' + focus).focus({ preventScroll: true });
     }
-    root.onkeydown = e => {
-      if (e.key === 'Escape' && !e.repeat && root.isConnected) { e.preventDefault(); exit(); }
-    };
   }
   show();
 }

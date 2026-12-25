@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -31,6 +32,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   await steps('kites');
   await act('give-3','keep-scissors');
   await shot('flying');
+  await visitPrize(page, profile, tap, 2);
   const made = await check(1);
   assert.deepEqual(made.flags.kites.give, { first:'4', helped:true, answer:'3' });
   assert.equal(made.flags.kites.tools.helped,false);
@@ -60,6 +62,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   await failWrite();
   await act('reserve-7');
   await page.locator('.at-card [role="alert"]').waitFor();
+  assert.equal(await page.locator('#lesson-plant').count(), 0);
   assert.deepEqual((await check(1)).flags.stall, pending.flags.stall);
   await act('reserve-7');
   const paid = await check(2);
@@ -67,6 +70,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   assert.deepEqual(paid.flags.stall.sales, { first:'9', helped:true, answer:'9' });
   assert.deepEqual(paid.flags.kites, made.flags.kites);
   await shot('earned');
+  await visitPrize(page, profile, tap, 3);
   await size(640,360);
   await act('exit');
   await steps('kites');
@@ -74,7 +78,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   const replay = await check(2);
   assert.deepEqual(replay.flags, paid.flags);
   assert.deepEqual(replay.groveLand, paid.groveLand);
-  await fair({ page, steps, act, size, paper, shot, check, paid, failWrite, profile });
+  await fair({ page, tap, steps, act, size, paper, shot, check, paid, failWrite, profile });
   await page.reload();
   await size(360,640);
   await steps('btn-parents');
@@ -83,7 +87,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   console.log('Kite workshop, stall, delayed payback, shelter budget, access, four prizes, retry, reload, harvest and family review passed.');
 });
 
-async function fair({ page, steps, act, size, paper, shot, check, paid, failWrite, profile }) {
+async function fair({ page, tap, steps, act, size, paper, shot, check, paid, failWrite, profile }) {
   assert.equal(await page.locator('#kite-roof').count(),0);
   await size(360,640);
   await steps('kite-stamp');
@@ -97,6 +101,7 @@ async function fair({ page, steps, act, size, paper, shot, check, paid, failWrit
   assert.match(await page.locator('#kt-story').innerText(),/4 − 2/);
   await act('rain-2','reuse-9');
   const invested = await check(3);
+  await visitPrize(page, profile, tap, 4);
   assert.deepEqual(invested.flags.stamp.rain,{ first:'0', helped:true, answer:'2' });
   assert.deepEqual(invested.flags.stall,paid.flags.stall);
   await act('sell','tax-7','pool-8','build-1');
@@ -109,12 +114,14 @@ async function fair({ page, steps, act, size, paper, shot, check, paid, failWrit
   await failWrite();
   await act('access-all');
   await page.locator('.at-card [role="alert"]').waitFor();
+  assert.equal(await page.locator('#lesson-plant').count(), 0);
   assert.deepEqual((await check(3)).flags.roof,beforeRoof.flags.roof);
   await act('access-all');
   const sheltered = await check(4);
   assert.deepEqual(sheltered.flags.roof.access,{ first:'few', helped:true, answer:'all' });
   assert.equal(sheltered.flags.roof.build.helped,false);
   await shot('shared');
+  await visitPrize(page, profile, tap, 5);
   await act('exit');
   await steps('kite-stamp');
   await act('buy-3','cover-2','expect-2','rain-2','reuse-9','exit');

@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { playFromStart, chooseLanguage, failSave } from './phone.mjs';
 
@@ -36,6 +37,7 @@ await playFromStart('herbs', async ({ page, tap, profile, errors, size, shot }) 
   assert.deepEqual(failed.groveLand, before.groveLand);
   await act('wild-leave');
   await shot('earned');
+  await visitPrize(page, profile, tap, 2);
   assert.match(await page.locator('.at-receipt').innerText(), /🍌.*🌱.*💧/);
   const paid = await profile();
   assert.equal(paid.bananas, before.bananas + 2);

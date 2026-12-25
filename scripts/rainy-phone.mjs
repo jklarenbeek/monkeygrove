@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { playFromStart, chooseLanguage, failSave } from './phone.mjs';
 
@@ -58,6 +59,8 @@ await playFromStart('rainy', async ({ page, tap, profile, errors, size, shot }) 
   assert.equal(answers.pack.firstPlan.later,6);
   assert.equal(answers.pack.plan.later,5);
   assert(answers.pack.helped && !answers.trip.helped);
+  await visitPrize(page, profile, tap, 2, 0);
+  const planted = await profile();
   await act('again','hint');
   await split(3,4);
   await act('check','next');
@@ -65,9 +68,9 @@ await playFromStart('rainy', async ({ page, tap, profile, errors, size, shot }) 
   await act('check');
   assert.equal(await page.locator('.at-receipt').filter({ hasText: /🍌/ }).count(),0);
   assert.deepEqual((await profile()).flags.rainy,answers);
-  assert.deepEqual((await profile()).groveLand,paid.groveLand);
+  assert.equal(await page.locator('#lesson-plant').count(), 0);
+  assert.deepEqual((await profile()).groveLand,planted.groveLand);
   await act('exit');
-  await steps('flower-garden','seed-2','flower-0');
   await page.reload();
   await steps('btn-parents');
   await page.locator('.family-details > summary').click();

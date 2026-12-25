@@ -1,5 +1,6 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseReward } from './phone.mjs';
 
 await playFromStart('loft', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -48,16 +49,7 @@ await playFromStart('loft', async ({ page, tap, profile, errors, size, shot }) =
   await shot('security');
   const pending = await check(0);
   assert.equal(pending.flags.loft.fits.helped,false);
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this,key,value);
-    };
-  });
+  await refuseReward(page, (await profile()).bananas);
   await act('risk-shop');
   await page.locator('.at-card [role="alert"]').waitFor();
   const failed = await check(0);
@@ -70,6 +62,7 @@ await playFromStart('loft', async ({ page, tap, profile, errors, size, shot }) =
   assert.deepEqual(record.term,{ first:'long', helped:true, answer:'short' });
   assert.deepEqual(record.part,{ first:'3', helped:true, answer:'3' });
   await shot('earned');
+  await visitPrize(page, profile, tap, 4);
   await size(640,360);
   await act('again','start-12','term-short','fits-long','part-3','left-9','share-11','fall-8','risk-shop','exit');
   const replay = await check(1);

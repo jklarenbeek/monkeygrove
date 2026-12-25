@@ -2,7 +2,8 @@ import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile } from '../state.js';
 import { closeScreen } from '../screens/core.js';
-import { button, choices, sheet, tip } from './paper.js';
+import { button, choices, tip } from './paper.js';
+import { lessonSheet } from './lesson.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { canBuyHome, cottage as c, finishHome, homePlan } from './credit.js';
 import { chapters, loft } from './kite-cases.js';
@@ -81,7 +82,7 @@ export function mortgage(g, back) {
     const r = homePlan(borrow, slow)?.[index];
     const body = step === 'menu' ? `<h3>${line('goal')}</h3>` + pick('regular', '☀️ ' + t('loan.regular')) +
       pick('slow', '🌧️ ' + line('slow')) : step === 'plans' ? plans() : step === 'month' ? month(r) : compare(game);
-    const root = sheet(line('title'), `<div class="at-card">
+    lessonSheet({ g, game, current, draw, exit }, line('title'), `<div class="at-card">
       ${scene(step === 'equity' ? second.equity : r?.equity ?? 0, slow && step !== 'equity')}
       <b>${t('quay.coins')}</b>${body}
       ${step === 'menu' ? '' : pick('reset', '↶ ' + t('bike.again'), '')}</div>`, id => {
@@ -106,10 +107,7 @@ export function mortgage(g, back) {
         return tip(step === 'risk' ? line('why') : line('equity') + ' · 8 + 4 + 4 = ?');
       }
       draw();
-    }, exit, 'at-orders', 'yard');
-    root.onkeydown = e => {
-      if (e.key === 'Escape' && !e.repeat && root.isConnected) { e.preventDefault(); exit(); }
-    };
+    });
   }
   draw();
 }

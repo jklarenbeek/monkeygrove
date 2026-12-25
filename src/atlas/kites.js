@@ -2,7 +2,8 @@ import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile, persistNow } from '../state.js';
 import { closeScreen } from '../screens/core.js';
-import { button, sheet } from './paper.js';
+import { button } from './paper.js';
+import { lessonSheet } from './lesson.js';
 import { prizeText, saveGardenPrize, gardenStory } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
 import { chapters, baskets, bill, herbs, juice, loft, press, rainy, unlocked } from './kite-cases.js';
@@ -98,7 +99,7 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
         <div class="at-list">${option(a)}${option(b)}</div>
         ${button('kt-' + key + '-hint', '💡 ' + t('hud.hint'))}
         ${voice() ? button('kt-read', t('stage.listen')) : ''}` : end}</div>`;
-    const root = sheet(line('title'), body, id => {
+    const root = lessonSheet({ g, game, current, draw, exit }, line('title'), body, id => {
       stopReading(game);
       if (!current()) return closeScreen();
       if (id === 'kt-film' && slip && !key) return gardenStory(g, 'refund', game.prize);
@@ -120,10 +121,7 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
         if (pick !== 'hint') audio.sfx(game.hint ? 'boop' : game.prize ? 'chest' : 'coin');
       }
       draw();
-    }, exit, herb ? 'at-orders herb-shop' : 'at-orders', 'yard');
-    root.onkeydown = e => {
-      if (e.key === 'Escape' && !e.repeat && root.isConnected) { e.preventDefault(); exit(); }
-    };
+    }, herb ? 'at-orders herb-shop' : 'at-orders');
   }
   draw();
 }

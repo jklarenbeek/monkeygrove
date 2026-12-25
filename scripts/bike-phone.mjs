@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -60,6 +61,7 @@ await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) =
   assert.equal(after.groveLand.plots.home.crop, 2);
   assert(after.groveLand.plots.home.watered);
   await shot('earned');
+  await visitPrize(page, profile, tap, 2);
   await ride('busy', 8);
   await unchanged(after);
   await size(640,360);

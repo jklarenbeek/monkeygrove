@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { playFromStart, chooseLanguage, failSave } from './phone.mjs';
 import { rewardStory } from './reward-story.mjs';
@@ -37,6 +38,7 @@ await playFromStart('bill', async ({ page, tap, profile, errors, size, shot }) =
   for (const key of ['bananas','groveLand','flags']) assert.deepEqual(failed[key],pending[key]);
   await act('change-7');
   await shot('earned');
+  await visitPrize(page, profile, tap, 2);
   assert.match(await page.locator('.at-receipt').innerText(), /🍌.*🌱.*💧/);
   const paid = await profile();
   assert.equal(paid.bananas, before.bananas + 2);

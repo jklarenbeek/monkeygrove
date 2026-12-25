@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -65,6 +66,7 @@ await playFromStart('juice', async ({ page, tap, profile, errors, size, shot }) 
   assert.match(await page.locator('#kt-sell').innerText(),/Apple baskets/);
   assert.match(await page.locator('.at-receipt').innerText(),/9.*5.*14/);
   await shot('earned');
+  await visitPrize(page, profile, tap, 2);
   await size(640,360);
   await act('again','saving-2','pact-no','free-apart','join-open','fee-1','keep-9','town-5','change-less','exit');
   const replay = await check(1);

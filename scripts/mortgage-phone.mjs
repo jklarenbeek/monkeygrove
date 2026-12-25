@@ -1,5 +1,6 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseReward } from './phone.mjs';
 
 await playFromStart('mortgage', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -31,16 +32,7 @@ await playFromStart('mortgage', async ({ page, tap, profile, errors, size, shot 
   await shot('equity');
   await act(16,'borrow');
   await unchanged(old);
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
+  await refuseReward(page, (await profile()).bananas);
   await act('save');
   await page.locator('.at-note').filter({ hasText: 'bewaard' }).waitFor();
   await unchanged(old);
@@ -55,6 +47,7 @@ await playFromStart('mortgage', async ({ page, tap, profile, errors, size, shot 
   assert.deepEqual(paid.flags.trailer, old.flags.trailer);
   assert.deepEqual(paid.flags.mortgage, { borrow: false, slow: true, helped: true });
   await shot('earned');
+  await visitPrize(page, profile, tap, 3);
   await size(640,360);
   await act('reset','regular','save','next','next');
   assert.match(await card(), /🪙 2/);

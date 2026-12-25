@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -60,6 +61,7 @@ await playFromStart('press', async ({ page, tap, profile, errors, size, shot }) 
   assert.deepEqual(record.discount,{ first:'30', helped:true, answer:'10' });
   assert.deepEqual(record.fee,{ first:'2', helped:true, answer:'2' });
   await shot('earned');
+  await visitPrize(page, profile, tap, 3);
   await size(640,360);
   await act('again','discount-10','price-30','borrow-20','fee-2','repay-22','total-32','gap-2','plan-wait','real-check','exit');
   const replay = await check(1);

@@ -2,7 +2,8 @@ import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile } from '../state.js';
 import { closeScreen } from '../screens/core.js';
-import { sheet, button, choices, tip } from './paper.js';
+import { button, choices, tip } from './paper.js';
+import { lessonSheet } from './lesson.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { deliveryPlan, finishRide } from './deliveries.js';
 
@@ -84,7 +85,7 @@ export function bike(g, back) {
     const b = deliveryPlan(game.wait, game.storm, game.quiet);
     const start = game.step === 'start', reserve = game.step === 'reserve';
     const art = picture(['weather','orders','work','done'].includes(game.step), game.storm);
-    const root = sheet(line('title'), `<div class="at-card">${art}<b>${t('quay.coins')}</b>
+    lessonSheet({ g, game, current, draw, exit }, line('title'), `<div class="at-card">${art}<b>${t('quay.coins')}</b>
       ${story(game, b)}</div>`, id => {
       if (!current()) return closeScreen();
       if (id === 'bike-back') return exit();
@@ -122,13 +123,7 @@ export function bike(g, back) {
         }
       }
       draw();
-    }, exit, 'at-orders', 'yard');
-    root.onkeydown = e => {
-      if (e.key === 'Escape' && !e.repeat && root.isConnected) {
-        e.preventDefault();
-        exit();
-      }
-    };
+    });
   }
   draw();
 }

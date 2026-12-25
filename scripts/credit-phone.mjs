@@ -1,3 +1,4 @@
+import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -68,6 +69,7 @@ await playFromStart('credit', async ({ page, tap, profile, errors, size, shot })
   assert.equal(paid.groveLand.plots.home.goal, 0);
   assert.deepEqual(paid.flags.trailer, { route: 'long', storm: true, helped: true });
   await shot('earned');
+  await visitPrize(page, profile, tap, 2);
   await size(640,360);
   await act('reset','save','storm',10);
   await last(16);
