@@ -272,7 +272,9 @@ scripts/
 - **Charm** (`charm.js`, a lazy chunk, Medium and High). Pools of lamplight at night,
   footprints on sand and snow, rings where a finger touches open water, a whale that
   visits the home island and answers a tap with a rainbow, and quiet fireworks on the
-  nights of 31 December and 1 January. It only looks. It never writes a save, a cell or
+  nights of 31 December and 1 January (`fireworks.js`). A flower opens dim and never
+  flashes, a touch of the sea sends up a rocket, and the forecast keeps the sky clear from
+  17:00 on those two days. It only looks. It never writes a save, a cell or
   a score and never uses the random numbers of a game. The whale and the fireworks stay
   out of lessons. Reduced motion switches off everything that moves.
 - **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time

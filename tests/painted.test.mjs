@@ -7,7 +7,8 @@ vi.mock('../src/a11y.js', () => ({ reducedMotion: () => calm }));
 let calm = false;
 
 const { groundAttributes, noiseTexture } = await import('../src/ground.js');
-const { attachCharm, festiveNight } = await import('../src/charm.js');
+const { attachCharm } = await import('../src/charm.js');
+const { festiveNight, forecast } = await import('../src/seasons.js');
 const { createWaterSurface } = await import('../src/water.js');
 
 function island(w, d, extra = {}) {
@@ -88,6 +89,21 @@ test('the whale waits outside lessons and stays away with reduced motion', () =>
   assert.equal(quiet.greet(quiet.at.x, quiet.at.z), true);
 });
 
+test('a touch of the sea sends up a rocket, on the nights of the fireworks only', () => {
+  const place = island(6, 6, { landmarks: [], night: 1, festive: false }), charm = attachCharm(place);
+  const touch = () => { charm.update(50); charm.touch(9, 9); charm.update(50); return charm.sky.flying; };
+  assert.equal(touch(), 0);
+  place.festive = true;
+  assert.equal(touch(), 1);
+  calm = true;
+  const still = island(6, 6, { landmarks: [], night: 1, festive: true }), quiet = attachCharm(still);
+  quiet.update(50);
+  assert.equal(quiet.touch(9, 9), true, 'the water still answers');
+  quiet.update(50);
+  calm = false;
+  assert.equal(quiet.sky.flying, 0);
+});
+
 test('fireworks belong to the nights around New Year', () => {
   const at = (y, m, d, h) => festiveNight(new Date(y, m, d, h));
   assert.equal(at(2026, 11, 31, 21), true);
@@ -95,4 +111,10 @@ test('fireworks belong to the nights around New Year', () => {
   assert.equal(at(2027, 0, 1, 20), true);
   assert.equal(at(2026, 11, 30, 21), false);
   assert.equal(at(2027, 0, 3, 20), false);
+  // No fog or cloud in front of them, whatever the year brings.
+  for (let y = 2026; y < 2040; y++) for (const h of [17, 20, 23]) {
+    assert.equal(forecast(new Date(y, 11, 31, h), 'winter'), 'clear');
+    assert.equal(forecast(new Date(y, 0, 1, h), 'winter'), 'clear');
+  }
+  assert.notEqual(new Set(Array.from({ length: 14 }, (_, d) => forecast(new Date(2026, 11, 8 + d, 20), 'winter'))).size, 1);
 });

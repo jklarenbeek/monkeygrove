@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
-import { islandDay } from './seasons.js';
+import { festiveNight } from './seasons.js';
 import { audio } from './audio.js';
 import { buildVoxelMesh } from './voxel.js';
 import { noiseTexture } from './ground.js';
@@ -13,6 +13,7 @@ import { tagBloom } from './glow.js';
 import { snowmen } from './snowmen.js';
 import { playthings } from './playthings.js';
 import { festiveTree } from './festivetree.js';
+import { fireworks } from './fireworks.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -405,58 +406,6 @@ function whale(place, ring) {
   };
 }
 
-// ---------- fireworks ----------
-
-// Nights around New Year. No bangs, no flash: slow flowers of light.
-export function festiveNight(date = new Date()) {
-  // The island day turns at 05:00, so just after midnight it is still the old year.
-  const year = date.getFullYear(), day = islandDay(date);
-  return [[year - 1, 11, 31], [year, 0, 1], [year, 11, 31]].some(([y, m, d]) => day === islandDay(new Date(y, m, d, 12)));
-}
-
-function fireworks(place) {
-  const N = 300, sparks = [];
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.19, .19, .19), new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }), N);
-  mesh.material._owned = true;
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  mesh.setColorAt(0, new THREE.Color());
-  place.group.add(mesh);
-  const m = new THREE.Matrix4(), c = new THREE.Color(), s = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Quaternion();
-  let wait = 1.5;
-  return {
-    update(dt, near, on) {
-      wait -= dt;
-      if (on && near && wait <= 0 && !reducedMotion()) {
-        wait = 1.4 + Math.random() * 2.2;
-        // Measured on the screen, not on the ground: a little above the child, left or right.
-        const side = (Math.random() - .5) * 6, back = Math.random() * 2.4;
-        const x = near.x + side * .7 - back, z = near.z - side * .7 - back, y = 2.6 + Math.random();
-        const hue = Math.random(), n = 90;
-        for (let i = 0; i < n; i++) {
-          const h = 1 - 2 * (i + .5) / n, a = i * 2.39996, r = Math.sqrt(1 - h * h), v = (i % 3 ? 3.6 : 2.1) + Math.random() * .3;
-          sparks.push({ x, y, z, vx: Math.cos(a) * r * v, vy: h * v, vz: Math.sin(a) * r * v, t: 0, hue: (hue + (i % 3 ? 0 : .14)) % 1 });
-        }
-        sparks.splice(0, Math.max(0, sparks.length - N));
-      }
-      let n = 0;
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const k = sparks[i];
-        k.t += dt / 1.9;
-        if (k.t >= 1) { sparks.splice(i, 1); continue; }
-        const drag = Math.exp(-1.7 * dt);
-        k.vx *= drag; k.vy = k.vy * drag - .9 * dt; k.vz *= drag;
-        k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt;
-        mesh.setMatrixAt(n, m.compose(p.set(k.x, k.y, k.z), q, s.setScalar(1 - k.t * k.t)));
-        mesh.setColorAt(n++, c.setHSL(k.hue, 1, .74 - k.t * .16));
-      }
-      mesh.count = n;
-      mesh.visible = n > 0;
-      if (n) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; }
-    },
-  };
-}
-
 // ---------- together ----------
 
 export function attachCharm(place) {
@@ -472,9 +421,10 @@ export function attachCharm(place) {
   const sky = outdoors ? fireworks(place) : null;
   const snow = outdoors ? snowmen(place) : null;
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
-  let time = 0, was = null;
+  let time = 0, was = null, party = false;
   return {
     whale: friend,
+    sky,
     snow,
     toys,
     tree,
@@ -494,7 +444,8 @@ export function attachCharm(place) {
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
-      sky?.update(dt, near, night > .5 && calm && (place.festive ?? festiveNight()));
+      party = !!sky && night > .5 && calm && !reducedMotion() && (place.festive ?? festiveNight());
+      sky?.update(dt, near, party);
     },
     react(type, { x, z } = {}) {
       if (type !== 'player-hop') return;
@@ -510,6 +461,8 @@ export function attachCharm(place) {
       if (friend?.greet(x, z)) return true;
       ring.add(x, z, 1.7);
       audio.sfx('splash');
+      // On the nights of the fireworks a rocket goes up from there.
+      if (party && sky.launch(x, z, { ground: SEA, heard: true })) audio.sfx('swoosh');
       return true;
     },
   };

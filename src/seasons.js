@@ -52,9 +52,18 @@ const weights = {
   winter: [26, 38, 72, 86, 99],
 };
 
+// The nights around New Year, when there are fireworks above the island (charm.js).
+export function festiveNight(date = new Date()) {
+  // The island day turns at 05:00, so just after midnight it is still the old year.
+  const year = date.getFullYear(), day = islandDay(date);
+  return [[year - 1, 11, 31], [year, 0, 1], [year, 11, 31]].some(([y, m, d]) => day === islandDay(new Date(y, m, d, 12)));
+}
+
 export function forecast(date, season, preview) {
   if (weatherTypes.includes(preview)) return preview;
   const slot = Math.floor(((date.getHours() + 19) % 24) / 3);
+  // From 17:00 the sky is clear for the fireworks.
+  if (slot > 3 && festiveNight(date)) return 'clear';
   let seed = islandDay(date) * 8 + slot;
   seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
   seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b);
