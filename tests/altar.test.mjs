@@ -42,3 +42,36 @@ test('a new destination cancels automatic delivery', () => {
   verb.onArrive(3, 5);
   assert.equal(verb.delivery, undefined);
 });
+
+// The monkey stands on 5,5 with the right answer under its feet and a wrong one in its hands.
+function standingOnAnswer() {
+  const verb = setup();
+  const { player } = verb.ctx;
+  Object.assign(player, { x: 5, z: 5, carrying: null, hopping: false,
+    carry(mesh, data) { this.carrying = mesh; this.carryData = data; } });
+  verb.stones = [{ x: 5, z: 5, choice: { value: 6, tag: 'correct' }, taken: false,
+    pickUpMesh() { this.taken = true; return {}; } }];
+  return { verb, player };
+}
+
+test('tapping the stone under the monkey picks it up', () => {
+  const { verb, player } = standingOnAnswer();
+  assert.equal(verb.onCellTap(5, 5), true);
+  assert.equal(player.carryData.value, 6);
+});
+
+test('impatient taps right after picking a stone do not swap it back', () => {
+  const { verb, player } = standingOnAnswer();
+  verb.onArrive(5, 5);
+  verb.stones.push({ x: 5, z: 5, choice: { value: 8 }, taken: false,
+    pickUpMesh() { assert.fail('the extra tap swapped the stone back'); } });
+  assert.equal(verb.onCellTap(5, 5), true);
+  assert.equal(player.carryData.value, 6);
+});
+
+test('a tap on the stone the monkey is just leaving is left to the walk', () => {
+  const { verb, player } = standingOnAnswer();
+  player.hopping = true;
+  assert.equal(verb.onCellTap(5, 5), false);
+  assert.equal(player.carrying, null);
+});

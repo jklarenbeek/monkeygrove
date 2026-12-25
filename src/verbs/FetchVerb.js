@@ -76,6 +76,7 @@ export class FetchVerb extends VerbBase {
     const stone = this._stoneAt(x, z);
     if (stone) {
       audio.sfx('pick');
+      this.pickedAt = performance.now();
       const mesh = stone.pickUpMesh();
       if (player.carrying) {
         // changed your mind? swap — the stone in hand takes this pedestal
@@ -128,6 +129,12 @@ export class FetchVerb extends VerbBase {
     // the altar while carrying walks beside it and offers — the touch-screen
     // twin of bumping into it.
     const { player, place } = this.ctx;
+    // No walk leads to the tile under the monkey, so a stone put down or swapped there answers
+    // the tap itself. Impatient taps right after a swap must not swap it back.
+    if (!player.hopping && !player.locked && x === player.x && z === player.z && this._stoneAt(x, z)) {
+      if (performance.now() - (this.pickedAt ?? -Infinity) > 700) this.onArrive(x, z);
+      return true;
+    }
     const aSpot = (place.markers.A || [])[0];
     if (!aSpot || x !== aSpot.x || z !== aSpot.z) return false;
     if (!player.carrying) { this.onBump(x, z); return true; }

@@ -105,7 +105,8 @@ export class TouchBoard {
       const btn = buttons[i];
       if (btn.cell !== cell) {
         btn.cell = cell;
-        btn.onclick = () => g.inputTapCell(cell);
+        // On a slow device the label can outlive its stone for a moment.
+        btn.onclick = () => { if (!cell.taken) g.inputTapCell(cell); };
       }
       if (btn.firstChild.textContent !== text) btn.firstChild.textContent = text;
       if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
