@@ -134,8 +134,9 @@ function applyWorld(world, place, p) {
   world.sun.color.copy(p.sun);
   world.sun.intensity = GFX_TUNING.sunIntensity * p.power * (base?.sunMul ?? 1);
   world.hemi.color.copy(p.fill);
-  // On Low too: a colour costs nothing. Rooms have their own light.
-  const frost = p.season === 'winter' && !place.indoors ? p.low : 0;
+  // Only where snow lies: on Low that is the island, not the country around a lesson.
+  const snowy = p.season === 'winter' && !place.indoors && (world.toneMap || place.theme === 'hub');
+  const frost = snowy ? p.low : 0;
   world.sun.color.lerp(rosy, frost * .7);
   world.hemi.color.lerp(lilac, frost * .75);
   world.hemi.groundColor.setHex(p.season === 'winter' ? 0xddeff7 : base?.hemiGround ?? 0xcdeac0);
