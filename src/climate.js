@@ -60,10 +60,41 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
     offset, stars: stars * (1 - overcast), leaf, grass, shade, particle, weather };
 }
 
+// Snow lies on whatever looks up, from a third of the height of a house upwards.
+const white = new T.Color(0xf6fbff);
+export function snowed(source) {
+  const geo = source.clone(), { position, normal, color } = geo.attributes, tint = new T.Color();
+  source.computeBoundingBox();
+  const { min, max } = source.boundingBox, high = max.y - min.y, from = min.y + high * .3;
+  // Four corners make one side of a block. On a low step of a roof the snow hangs over the edge.
+  for (let i = 0; i < color.count; i += 4) {
+    const ys = [0, 1, 2, 3].map(k => position.getY(i + k)), top = Math.max(...ys), tall = top - Math.min(...ys);
+    const up = normal.getY(i) > .7;
+    if (top < from || normal.getY(i) < -.7 || (!up && tall > high * .09)) continue;
+    for (let k = 0; k < 4; k++) {
+      const much = up ? .88 : ys[k] === top ? .8 : .25;
+      tint.fromBufferAttribute(color, i + k).lerp(white, much);
+      color.setXYZ(i + k, tint.r, tint.g, tint.b);
+    }
+  }
+  geo._cached = source._cached; // the shape of one house leaves with its scene
+  return geo;
+}
+
+function snowOn(mesh, season) {
+  if (!mesh.snow || !GFX.toneMap) return;
+  mesh.bare ??= mesh.geometry;
+  if (season === 'winter' && !mesh.white) mesh.white = mesh.bare._cached ? shared(mesh.bare) : snowed(mesh.bare);
+  mesh.geometry = season === 'winter' ? mesh.white : mesh.bare;
+}
+const roofs = new WeakMap();
+const shared = geo => roofs.get(geo) || roofs.set(geo, snowed(geo)).get(geo);
+
 const trees = new WeakMap();
 function colourPlants(group, sky) {
   group.traverse((mesh) => {
     if (mesh.seasons) mesh.visible = mesh.seasons.includes(sky.season);
+    snowOn(mesh, sky.season);
     const source = mesh.foliage;
     if (!source) return;
     if (sky.season === 'summer' || (mesh.evergreen && sky.season !== 'winter')) { mesh.geometry = source; return; }

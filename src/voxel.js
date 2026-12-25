@@ -219,6 +219,7 @@ export function buildVoxelMesh(model, opts = {}) {
   if (/^prop:(palm|palmSmall|bigpalm|bush|tree)$/.test(opts.cacheKey)) mesh.foliage = geo;
   if (opts.cacheKey === 'prop:lantern') mesh.lamp = true; // charm.js lights the ground below
   mesh.glass = GLASS[opts.cacheKey];                      // and these colours, after dark
+  mesh.snow = /^prop:(bakeryBuilding|pizzeriaBuilding|stall|stump|rockA|sign)$/.test(opts.cacheKey); // climate.js, in winter
   mesh.castShadow = opts.castShadow !== false;
   mesh.receiveShadow = opts.receiveShadow === true;
   return mesh;

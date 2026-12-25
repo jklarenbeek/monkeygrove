@@ -122,7 +122,7 @@ function door(place, art, state) {
     const a = (i + 1) * Math.PI / 6, on = state.told[i];
     (on ? light : b).box(on ? 0xffb52b : 0x8fa7b5, Math.sin(a) * 0.4, 1.5 + Math.cos(a) * 0.4, 0.32, 0.1, 0.1, 0.03);
   }
-  b.finish();
+  b.finish(); // no snow here: the hours on its face stay easy to read
   light.finish();
   g.rotation.y = Math.PI / 4;
   const hands = [[0.2, 0.07], [0.32, 0.05]].map(([long, wide]) => {
@@ -194,7 +194,7 @@ export function settleHours(place, state) {
     if (id === 'town' && place.district) continue;
     const { x, z } = placeOf(id), g = landmark(place, art, id, x, z), solid = art.batch(g), glow = art.batch(g, true);
     build[id](solid, glow);
-    solid.finish();
+    solid.finish().snow = true;
     const top = glow.finish();
     if (id === 'coast') top.beacon = 2.34; // charm.js turns a beam of light at this height
     const p = place.worldPos(x, z);
@@ -205,6 +205,6 @@ export function settleHours(place, state) {
     unwritten(place, art);
     lamp(place, b, light, { x: hidden.x + 2, z: hidden.z + 3 }, 13, true);
   }
-  b.finish();
+  b.finish().snow = true;
   light.finish().lights.push(...shining);
 }

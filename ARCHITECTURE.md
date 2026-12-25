@@ -310,6 +310,9 @@ scripts/
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
 - **Seasons around a lesson** (`Place.dress`, Medium and High). Only the wild land takes the
   colours of the season. The board with the numbers keeps its own, and so does a story.
+- **Snow on the roofs** (`snowed()` in `climate.js`, Medium and High). A mesh with `snow`
+  gets a second shape in winter. Music Beach stays warm, the town keeps the child's paint,
+  and the clock in the square stays readable.
 - **A wave of joy** (`cheer()` in `voxel.js`). One uniform of the wind shader: after a right
   answer every plant hops once as the wave passes. Off with less motion and on Low.
 - **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:

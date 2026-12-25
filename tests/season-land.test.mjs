@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import { Place, TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { CutscenePlace } from '../src/cutscene/place.js';
 import { surround } from '../src/chamber/land.js';
-import { cheer, setWind, windMaterial } from '../src/voxel.js';
+import { snowed } from '../src/climate.js';
+import { PROPS } from '../src/models/props.js';
+import { buildVoxelMesh, cheer, setWind, windMaterial } from '../src/voxel.js';
 
 const colours = (place) => place.floorList.map(({ c }) => { const k = new THREE.Color(); place.floor.getColorAt(c.instanceId, k); return k.getHexString(); });
 const lesson = () => {
@@ -51,4 +53,19 @@ test('a wave of joy starts here and now, and never where the plants stand still'
   setWind(6, .06);
   cheer(3, 4);
   assert.deepEqual(uCheer.value.toArray(), [3, 4, 6]);
+});
+
+test('snow lies on the roof, never on the walls or in the windows', () => {
+  for (const id of ['bakeryBuilding', 'pizzeriaBuilding']) {
+    const { geometry } = buildVoxelMesh(PROPS[id], { cacheKey: 'prop:' + id }), white = snowed(geometry);
+    const { normal, position, color } = geometry.attributes, top = Math.max(...Array.from({ length: position.count }, (_, i) => position.getY(i)));
+    let snow = 0;
+    for (let i = 0; i < color.count; i++) {
+      const same = [0, 1, 2].every(k => white.attributes.color.array[i * 3 + k] === color.array[i * 3 + k]);
+      if (normal.getY(i) < .7 || position.getY(i) < top * .3) assert.ok(same, id);
+      else snow += !same;
+    }
+    assert.ok(snow > 20);
+    assert.notEqual(white, geometry);
+  }
 });
