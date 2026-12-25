@@ -12,6 +12,7 @@ import {
 import { SCENES } from './scenes/registry.js';
 import { enterScene, loadActivity } from './scenes/load.js';
 import { enterHub } from './story/flow.js';
+import { Cover } from './cover.js';
 import { rememberFilm } from './story/films.js';
 import * as appflow from './appflow.js';
 import * as hud from './hud.js';
@@ -133,11 +134,12 @@ class Game {
       window.addEventListener(event, unlock, { capture: true, passive: true });
     }
     // main loop
+    const cover = new Cover(document.getElementById('screens'));
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
       const dt = Math.min(50, now - last);
-      this.world.keepPace(now - last);
+      if (!cover.resting) this.world.keepPace(now - last); // a page without an island says nothing about it
       last = now;
       if (this.builder?.isConnected) return;
       if (this.builder) this.builder = null;
@@ -147,7 +149,7 @@ class Game {
       this.update(dt);
       this.clock.tick(this, dt);
       if (this.scene?.draw) this.scene.draw(dt);
-      else this.world.update(dt);
+      else if (!cover.hides(now)) this.world.update(dt);
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);

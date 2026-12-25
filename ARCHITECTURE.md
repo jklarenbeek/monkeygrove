@@ -281,6 +281,10 @@ scripts/
   crawls (over 120 ms a frame) starts on Low. The note stays 21 days in
   `monkeygrove.pace`. A quality that the family chose is never changed, and choosing
   Auto again forgets the note. Loading pauses and hidden tabs do not count.
+- **Resting picture** (`cover.js`). While a full page that hides the island is open (map,
+  settings), the island is drawn once a second instead of with every frame. Pages that show
+  the island keep it moving. The rest of the game goes on as usual, and the speed guard does
+  not judge these moments.
 - **Island clock** (`seasons.js`, `climate.js`). The render loop samples
   local device time once a second and reacts immediately to setting or
   scene changes. Two 130-minute windows shift by a cosine of the day
