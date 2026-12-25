@@ -55,6 +55,9 @@ test('the still sea is painted but does not move', () => {
   assert.equal(u.uWave.value, 0);
   water.setNight(1);
   assert.notEqual(read(), before, 'night still falls');
+  water.setGlint({ r: .8, g: .5, b: .2 }, .16);
+  assert.equal(u.uLean.value, .16);
+  assert.equal(u.uGlint.value.x, .8);
 });
 
 test('charm never touches the game', () => {

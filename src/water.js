@@ -105,7 +105,9 @@ const WATER_VERT = /* glsl */`
 #include <fog_pars_vertex>
 uniform float uTime;
 uniform float uWave;
+uniform float uLean;
 varying vec2 vXZ;
+varying vec2 vPath;
 void main() {
   // PlaneGeometry local (x, y) maps to world (x, -z) after the -90° X tilt.
   vXZ = vec2(position.x, -position.y);
@@ -115,6 +117,11 @@ void main() {
   p.z += (w1 * 0.6 + w2 * 0.4) * uWave;
   vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
+  // How far to the right of the viewer, and how far ahead.
+  vec2 ahead = normalize(-vec2(viewMatrix[0][2], viewMatrix[2][2]));
+  vec2 from = (modelMatrix * vec4(position, 1.)).xz - cameraPosition.xz;
+  vPath.y = dot(from, ahead);
+  vPath.x = dot(from, vec2(-ahead.y, ahead.x)) - uLean * vPath.y;
   #include <fog_vertex>
 }
 `;
@@ -132,8 +139,10 @@ uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uFoamColor;
 uniform vec3 uMood;
+uniform vec3 uGlint;
 uniform sampler2D uShore;
 varying vec2 vXZ;
+varying vec2 vPath;
 
 void main() {
   float t = uTime * uMotion;
@@ -168,7 +177,19 @@ void main() {
     col += star * uNight * depth * (.45 + .45 * sin(t * (1. + h.y) + h.x * 40.)) * vec3(1., .95, .74);
   }
 
-  gl_FragColor = vec4(col * uMood * (1. - (1. - cloudShade(vXZ)) * .7), 1.);
+  col *= uMood;
+  // A low sun or the moon lays a glittering path on the water. As on a real sea it always
+  // runs towards the one who looks, and travels along.
+  if (uGlint.r + uGlint.b > .01) {
+    float wide = vPath.x / (1.2 + .07 * vPath.y);
+    float path = exp(-wide * wide) * smoothstep(.04, .4, d);
+    if (path > .02) {
+      float dash = texture2D(uNoise, vPath * vec2(.055, .21) + vec2(t * .006, t * .013)).g;
+      col += uGlint * path * (.07 + .95 * smoothstep(.62 - .14 * path, .74 - .12 * path, dash * .72 + chop.r * .28));
+    }
+  }
+
+  gl_FragColor = vec4(col * (1. - (1. - cloudShade(vXZ)) * .7), 1.);
   #include <fog_fragment>
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -195,6 +216,8 @@ function shaderSurface(place, span, theme, reduced) {
       uDeep: { value: new THREE.Color(tint.deep) },
       uFoamColor: { value: new THREE.Color(0xf2fdff) },
       uMood: { value: new THREE.Vector3(1, 1, 1) },
+      uGlint: { value: new THREE.Vector3() },
+      uLean: { value: 0 },
       uShore: { value: field.tex },
     },
     fog: true,
@@ -259,6 +282,12 @@ export function createWaterSurface(place, { size, quality, palette, theme = 'hub
     // How far the night has fallen (0..1): the stars come out in the sea.
     setNight(level) {
       if (surface.material.isShaderMaterial) surface.material.uniforms.uNight.value = level;
+    },
+    // The path of light on the water: its colour (black is none) and how far it leans.
+    setGlint(color, lean) {
+      if (!surface.material.isShaderMaterial) return;
+      surface.material.uniforms.uGlint.value.set(color.r, color.g, color.b);
+      surface.material.uniforms.uLean.value = lean;
     },
     react(type, payload) { fx?.react?.(type, payload); },
     dispose() {

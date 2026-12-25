@@ -326,6 +326,13 @@ scripts/
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
   height of a turning beam. A village house or an hour lamp only shines when its task or
   story is done.
+- **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
+  water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
+  leans left or right. The shader takes the direction from the camera, so the path always
+  runs towards the viewer.
+- **Islets.** `surround(..., islets)` puts up to two little islands in the open sea of a
+  lesson, at least two tiles from any land. They are ordinary wild land: same turf, foam,
+  flowers and snow.
 - **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the
   camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
   with headroom for a stone and its number below the sum.

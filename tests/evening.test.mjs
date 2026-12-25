@@ -35,3 +35,12 @@ test('only glass lights up, just in front of the wall', () => {
   assert.ok(Math.max(...position.filter((_, i) => i % 3 === 2)) - front < .01);
   assert.ok(doorways[0].z > front - 1);
 });
+
+test('a low sun and the moon lay a path of light on the sea, a high sun and clouds do not', () => {
+  const bright = p => p.glint.r + p.glint.g + p.glint.b;
+  for (const phase of ['dawn', 'dusk', 'night']) assert.ok(bright(at(phase)) > .5, phase);
+  assert.equal(bright(at('day')), 0);
+  assert.ok(bright(at('dusk', 'storm')) < bright(at('dusk')) * .25);
+  assert.ok(at('dusk').glint.r > at('dusk').glint.b * 1.5, 'golden in the evening');
+  assert.ok(at('night').glint.b > at('night').glint.r, 'silver at night');
+});

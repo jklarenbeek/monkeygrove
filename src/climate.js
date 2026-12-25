@@ -14,6 +14,8 @@ const lights = [
 ];
 // How brightly lamps and windows burn at dawn, by day, at dusk and at night.
 const lamps = [.35, 0, .7, 1];
+// The path of light on the sea: how bright, and how far it leans to the left or the right.
+const glints = [[.55, -.16], [0, 0], [.8, .16], [.5, -.08]];
 // Leaf colour, light and dark turf, airborne detail.
 const tints = {
   spring: [0xff91b5, 0xacf07d, 0x80cf68, 0xffb3d3],
@@ -44,6 +46,9 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
   const late = T.MathUtils.lerp(lamps[blend < .5 ? (i + 3) % 4 : i], lamps[blend < .5 ? i : (i + 1) % 4], t);
   const [leaf, grass, shade, particle] = tints[season];
   const [high, low, overcast = 0] = skies[weather] || [];
+  const [g, h] = [glints[blend < .5 ? (i + 3) % 4 : i], glints[blend < .5 ? i : (i + 1) % 4]];
+  const glint = sun.clone().lerp(new T.Color(0xffffff), .4 * stars).multiplyScalar(T.MathUtils.lerp(g[0], h[0], t) * (1 - overcast));
+  const lean = T.MathUtils.lerp(g[1], h[1], t);
   if (overcast) {
     const light = 1 - .8 * stars;
     const grey = new T.Color(low).multiplyScalar(light);
@@ -56,7 +61,7 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
   }
   // Clouds hide the stars, yet the night below them stays a night. A grey day has the lamps lit too.
   const night = stars * (1 - overcast * .35), lamp = Math.max(late, overcast > .5 ? .45 : 0);
-  return { season, phase, night, lamp, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
+  return { season, phase, night, lamp, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
     offset, stars: stars * (1 - overcast), leaf, grass, shade, particle, weather };
 }
 
@@ -140,6 +145,7 @@ function applyWorld(world, place, p) {
   }
   world.hemi.groundColor.lerp(moon, night * .7);
   place.water?.setNight?.(place.night);
+  place.water?.setGlint?.(p.glint, p.lean);
   world.sunOffset = p.offset;
   if (world.fog) world.fog.color.copy(p.rim);
   if (world.sky) {
