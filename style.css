@@ -138,15 +138,14 @@ html, body {
   background: rgba(255,253,244,.68);
   box-shadow: 0 8px 18px rgba(74,63,53,.28), 0 0 0 7px rgba(255,217,102,.28);
 }
-#joystick:not(.active) #joystick-base {
-  animation: joystick-idle-pulse 2.1s ease-in-out infinite;
+/* The glow is a ring of its own that fades. Moving a shadow makes the browser paint again
+   for every picture, and this one never stops. */
+#joystick-base::before {
+  content: ""; position: absolute; width: 112px; height: 112px; border-radius: 50%; opacity: 0;
+  box-shadow: 0 0 0 8px rgba(255,255,255,.24), 0 0 0 15px rgba(255,217,102,.18);
 }
-@keyframes joystick-idle-pulse {
-  50% {
-    transform: scale(1.04);
-    box-shadow: 0 8px 18px rgba(74,63,53,.26), 0 0 0 8px rgba(255,255,255,.24), 0 0 0 15px rgba(255,217,102,.18);
-  }
-}
+#joystick:not(.active) #joystick-base::before { animation: joystick-idle-glow 2.1s ease-in-out infinite; }
+@keyframes joystick-idle-glow { from, to { transform: scale(.92); } 50% { opacity: 1; transform: scale(1.03); } }
 #proximity-prompt {
   position: absolute;
   right: max(18px, env(safe-area-inset-right));
@@ -589,7 +588,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
   justify-content: center; font-size: clamp(8px, 1.9vw, 13px); font-weight: 900; color: var(--ink-soft);
 }
 .gem-cell.head { background: var(--sun); color: var(--ink); }
-.gem-cell.lit { background: linear-gradient(135deg, #b8f5c0, #7ce3a0); box-shadow: 0 0 6px #7ce3a0cc; color: #2c6e49; animation: gem-glow 2.4s ease-in-out infinite; }
+.gem-cell.lit { background: linear-gradient(135deg, #b8f5c0, #7ce3a0); box-shadow: 0 0 6px #7ce3a0cc; color: #2c6e49; animation: gem-glow 2.4s steps(5) infinite; }
 @keyframes gem-glow { 50% { box-shadow: 0 0 12px #7ce3a0; } }
 
 /* mastery bars */
@@ -994,11 +993,14 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
   animation: start-pulse 1.3s ease-in-out infinite;
 }
 .attract-start::after {
-  content: ""; position: absolute; top: -20%; bottom: -20%; left: -60px; width: 38px;
-  transform: skewX(-22deg); background: rgba(255, 255, 255, .5); filter: blur(2px);
+  content: ""; position: absolute; inset: -20% 0; transform: translateX(-75%) skewX(-22deg);
+  background: linear-gradient(90deg, #fff0 calc(50% - 21px), #ffffff80 calc(50% - 16px) calc(50% + 16px), #fff0 calc(50% + 21px));
   animation: start-shine 2.9s ease-in-out infinite;
 }
-@keyframes start-shine { 0%, 55% { left: -60px; } 85%, 100% { left: calc(100% + 30px); } }
+@keyframes start-shine {
+  0%, 55% { transform: translateX(-75%) skewX(-22deg); }
+  85%, 100% { transform: translateX(75%) skewX(-22deg); }
+}
 @keyframes start-pulse { 50% { transform: translateY(-3px) scale(1.04); } }
 .attract-menu { margin-top: 2px; cursor: default; }
 .attract-version > span { font-weight: 800; }
@@ -1132,13 +1134,16 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; }
+  *, ::before, ::after {
+    animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .001s !important;
+  }
 }
 
 /* ---- Accessibility & comfort (toggled in Settings, applied via src/a11y.js) ---- */
 
 /* Manual "Calm motion" toggle — same effect as the OS preference above, on demand. */
-:root.reduce-motion * {
+:root.reduce-motion *, :root.reduce-motion ::before, :root.reduce-motion ::after {
   animation-duration: .001s !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
