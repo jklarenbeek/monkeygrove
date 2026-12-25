@@ -95,7 +95,7 @@ export function buildScatter(place, opts = {}) {
   const rng = new Rng((opts.seed ?? 1234) ^ 0x5ca77e7);
   const eligible = eligibleScatterCells(place.cells, place.size.w, place.size.d);
   if (!eligible.length) return;
-  const plan = planScatter(eligible, scatterTypes(place.theme), rng, mult);
+  const plan = planScatter(eligible, scatterTypes(place.theme), rng, mult).filter(p => !place.clear?.has(p.x + ',' + p.z));
   if (!plan.length) return;
   const byKey = new Map();
   for (const p of plan) { if (!byKey.has(p.key)) byKey.set(p.key, []); byKey.get(p.key).push(p); }

@@ -36,9 +36,11 @@ export function roomy(scene) {
   if (!scene.place) return scene;
   const { rows, theme = 'hub', seed = 4242, props = [] } = scene.place;
   const shift = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, move(v)]));
+  // Nobody stands with their legs in a tuft of grass, on a spot the camera looks at.
+  const stands = [...scene.actors.map(a => a.at), ...scene.beats.filter(b => b.walk).map(b => b.to)].filter(isCell);
   return {
     ...scene,
-    place: { ...scene.place, board: rows, rows: surround(rows, theme, seed), props: props.map(([key, x, z, ...rest]) => [key, x + RIM, z + RIM, ...rest]) },
+    place: { ...scene.place, clear: new Set(stands.map(at => move(at).join())), board: rows, rows: surround(rows, theme, seed), props: props.map(([key, x, z, ...rest]) => [key, x + RIM, z + RIM, ...rest]) },
     camera: shift(scene.camera), actors: scene.actors.map(shift), beats: scene.beats.map(shift),
   };
 }
@@ -47,6 +49,7 @@ export class CutscenePlace extends Place {
   constructor(world, spec = {}) {
     super(world, spec.theme || 'hub');
     this.tidy = spec.tidy; // where something is counted, no grass or stones in between
+    this.clear = spec.clear;
     this.buildFrom(spec.rows, { seed: spec.seed ?? 4242, board: spec.board });
     this.light = spec.light || { phase: 'day' }; // read by climate.js
     this.sets = {};

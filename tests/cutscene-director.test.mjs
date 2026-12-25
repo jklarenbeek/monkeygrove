@@ -29,6 +29,8 @@ test('the country around a stage moves every written cell along and leaves the s
     board.forEach((row, z) => [...row].forEach((ch, x) => { if (ch !== '#') assert.equal(rows[z + RIM][x + RIM], ch, scene.id); }));
     assert.deepEqual(wide.camera.to, scene.camera.to.map(n => n + RIM));
     wide.actors.forEach((a, i) => assert.deepEqual(a.at, scene.actors[i].at.map(n => n + RIM)));
+    wide.actors.forEach(a => assert.ok(wide.place.clear.has(a.at.join()), 'no plants where somebody stands'));
+    wide.beats.filter(b => b.walk && Array.isArray(b.to)).forEach(b => assert.ok(wide.place.clear.has(b.to.join())));
     wide.beats.forEach((beat, i) => {
       for (const [key, value] of Object.entries(scene.beats[i])) {
         const cell = Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);

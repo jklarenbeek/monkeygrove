@@ -81,6 +81,7 @@ export function plantMeadow(place) {
   if (!GFX.decorDensity || !(place.lawns || DRIFTS[place.theme]) || place.indoors) return null;
   const batches = new Map();
   for (const spot of planMeadow(place, GFX.decorDensity)) {
+    if (place.clear?.has(spot.x + ',' + spot.z)) continue;
     if (!batches.has(spot.key)) batches.set(spot.key, []);
     batches.get(spot.key).push(spot);
   }
