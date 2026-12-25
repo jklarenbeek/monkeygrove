@@ -90,7 +90,8 @@ export function plantMeadow(place) {
         mesh.setMatrixAt(i, m.compose(p, q.setFromAxisAngle(up, it.turn), size.setScalar(s)));
       });
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
+      mesh.count = spots.length;
+      if (place.nearby) place.nearby.add(mesh); else mesh.computeBoundingSphere();
     }
   }
   wake();

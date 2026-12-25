@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { TILE } from './config.js';
 import { GFX, GFX_TUNING, ambientMotionScale, isAuto } from './gfx.js';
+import { useQuickShadows } from './shadow.js';
 import { Pace, rememberTier } from './pace.js';
 import { makeSky, SKY_HORIZON } from './sky.js';
 import { setWind } from './voxel.js';
@@ -106,6 +107,7 @@ export class World {
     this.pace = new Pace({ apply: (step) => this.ease(step), remember: (down) => rememberTier(tier, down) });
     this.shadows = GFX.shadows;
     if (this.shadows) {
+      useQuickShadows();
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }

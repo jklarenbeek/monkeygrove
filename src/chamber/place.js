@@ -17,6 +17,7 @@ import { groundAttributes, groundMaterial } from '../ground.js';
 import { beyond, noise } from './land.js';
 import { plantWoods } from './woods.js';
 import { plantMeadow } from './meadow.js';
+import { Nearby } from '../nearby.js';
 import { parseLayout } from './layout.js';
 
 // Hero props that may gently sway (CPU path A). Rocks/coconuts/lanterns/shells stay
@@ -71,6 +72,7 @@ export class Place {
     if (opts.board) cells.forEach((row, z) => row.forEach((c, x) => {
       if (c && beyond(opts.board, x, z)) { c.scenery = true; c.walk = false; }
     }));
+    if (this.lawns) this.addEntity(this.nearby = new Nearby(this.world));
     this._buildFloor(opts);
     this._buildWater();
     this._decorate(opts);
