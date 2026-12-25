@@ -57,7 +57,9 @@ export function cottage(art, parent, town, index, lit) {
     box(0xffdf52, 0, 3.06, -.13, .17, .46, .18);
     box(0xffdf52, 0, 3.09, -.13, .44, .156, .18);
   }
-  finish();
+  const walls = finish();
+  // Only a house with a finished task has its lights on.
+  if (lit) walls.glass = [0xffe75a, 0xffe070, 0xffeb93];
   let wheel;
   if (centre && id === 'mill') {
     wheel = art.group(group, 0, 1.923, 1.005);

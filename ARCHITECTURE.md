@@ -307,6 +307,11 @@ scripts/
   the same on every visit, and never on or beside a door, a friend, the landing place or
   the middle of an island. `DRIFTS` says what grows where.
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
+- **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:
+  at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
+  model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
+  height of a turning beam. A village house or an hour lamp only shines when its task or
+  story is done.
 - **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the
   camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
   with headroom for a stone and its number below the sum.

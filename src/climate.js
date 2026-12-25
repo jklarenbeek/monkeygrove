@@ -12,6 +12,8 @@ const lights = [
   [0xefa85c, 0xffbd73, 0xffb16f, 0xffe6cc, 0xffdfae, 0x38848a, 0x16465b, .96, 13, 0],
   [0x093441, 0x28627a, 0x8bc4dc, 0x93c6dc, 0x76bfdb, 0x124f64, 0x071f30, .75, -3, 1],
 ];
+// How brightly lamps and windows burn at dawn, by day, at dusk and at night.
+const lamps = [.35, 0, .7, 1];
 // Leaf colour, light and dark turf, airborne detail.
 const tints = {
   spring: [0xff91b5, 0xacf07d, 0x80cf68, 0xffb3d3],
@@ -39,6 +41,7 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
   const t = T.MathUtils.smoothstep(blend * 2 - (blend < .5 ? 0 : 1), 0, 1);
   const [sky, rim, sun, fill, water, sea, deep, power, offset, stars] = b.map((val, k) =>
     k < 7 ? new T.Color(a[k]).lerp(new T.Color(val), t) : T.MathUtils.lerp(a[k], val, t));
+  const late = T.MathUtils.lerp(lamps[blend < .5 ? (i + 3) % 4 : i], lamps[blend < .5 ? i : (i + 1) % 4], t);
   const [leaf, grass, shade, particle] = tints[season];
   const [high, low, overcast = 0] = skies[weather] || [];
   if (overcast) {
@@ -51,7 +54,9 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
     sea.lerp(grey, overcast * .72);
     deep.lerp(grey, overcast * .4);
   }
-  return { season, phase, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
+  // Clouds hide the stars, yet the night below them stays a night. A grey day has the lamps lit too.
+  const night = stars * (1 - overcast * .35), lamp = Math.max(late, overcast > .5 ? .45 : 0);
+  return { season, phase, night, lamp, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
     offset, stars: stars * (1 - overcast), leaf, grass, shade, particle, weather };
 }
 
@@ -91,11 +96,13 @@ function applyWorld(world, place, p) {
   world.hemi.groundColor.setHex(p.season === 'winter' ? 0xddeff7 : base?.hemiGround ?? 0xcdeac0);
   // With graded colours a night may really fall: moonlight, stars in the sea and
   // pools of lamplight. Low has no lamplight and stays as bright as it was.
-  const night = place.night = world.toneMap ? p.stars : 0;
+  const night = world.toneMap ? p.night : 0;
+  place.night = world.toneMap ? p.stars : 0;
+  place.lamp = world.toneMap ? p.lamp : 0;
   world.hemi.intensity = GFX_TUNING.hemiIntensity * (1 - .3 * night);
   world.sun.intensity *= 1 - .12 * night;
   world.hemi.groundColor.lerp(moon, night * .7);
-  place.water?.setNight?.(night);
+  place.water?.setNight?.(place.night);
   world.sunOffset = p.offset;
   if (world.fog) world.fog.color.copy(p.rim);
   if (world.sky) {

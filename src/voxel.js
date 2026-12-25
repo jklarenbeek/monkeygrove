@@ -187,6 +187,10 @@ const geoCache = new Map();
 
 // cacheKey: pass a stable string to reuse geometry across instances (e.g. 'crab').
 // Models with palette overrides (skins) should include the override in the key.
+const GLASS = {
+  'prop:lantern': [0xffdf8a, 0xf0b94f], 'prop:bakeryBuilding': [0xbfe3f0], 'prop:pizzeriaBuilding': [0xbfe3f0],
+};
+
 export function buildVoxelMesh(model, opts = {}) {
   let geo;
   if (opts.cacheKey && geoCache.has(opts.cacheKey)) {
@@ -201,6 +205,7 @@ export function buildVoxelMesh(model, opts = {}) {
   const mesh = new THREE.Mesh(geo, voxelMaterial());
   if (/^prop:(palm|palmSmall|bigpalm|bush|tree)$/.test(opts.cacheKey)) mesh.foliage = geo;
   if (opts.cacheKey === 'prop:lantern') mesh.lamp = true; // charm.js lights the ground below
+  mesh.glass = GLASS[opts.cacheKey];                      // and these colours, after dark
   mesh.castShadow = opts.castShadow !== false;
   mesh.receiveShadow = opts.receiveShadow === true;
   return mesh;

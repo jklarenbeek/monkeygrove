@@ -182,19 +182,21 @@ function unwritten(place, art) {
 }
 
 export function settleHours(place, state) {
-  const art = sculptor(), b = art.batch(place.group), light = art.batch(place.group, true);
+  const art = sculptor(), b = art.batch(place.group), light = art.batch(place.group, true), shining = [];
   for (const bridge of bridges) if (bridge.id !== 'town' || !place.district) buildBridge(place, art, bridge);
   for (const { id, x, z, hour } of places) {
     const [dx, dz] = lampAt[id] || [2, -2], cell = { x: x + dx, z: z + dz };
     if (place.landmarks.has(cell.x + ',' + cell.z) || !place.cellAt(cell.x, cell.z)?.walk) continue;
     lamp(place, b, light, cell, hour, state.told[hour - 1]);
+    if (state.told[hour - 1]) shining.push(place.worldPos(cell.x, cell.z));
   }
   for (const id of Object.keys(spots)) {
     if (id === 'town' && place.district) continue;
     const { x, z } = placeOf(id), g = landmark(place, art, id, x, z), solid = art.batch(g), glow = art.batch(g, true);
     build[id](solid, glow);
     solid.finish();
-    glow.finish();
+    const top = glow.finish();
+    if (id === 'coast') top.beacon = 2.34; // charm.js turns a beam of light at this height
     const p = place.worldPos(x, z);
     label(place, () => spots[id].icon + ' ' + spots[id].name(), p.x, 3.05, p.z);
   }
@@ -204,5 +206,5 @@ export function settleHours(place, state) {
     lamp(place, b, light, { x: hidden.x + 2, z: hidden.z + 3 }, 13, true);
   }
   b.finish();
-  light.finish();
+  light.finish().lights.push(...shining);
 }
