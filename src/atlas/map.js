@@ -203,6 +203,9 @@ export function firstAdventure(g) {
     persistNow();
   }
   if (p.flags.firstQuest === 'ferry') return g.switchTo('ferry');
+  // Whoever already stands at the gate, and asks again, goes in.
+  const { x, z } = g.player, door = g.place.portals?.tide;
+  if (door && Math.abs(door.x - x) + Math.abs(door.z - z) === 1) return g.enterWorldFromPortal('tide');
   return travel(g, routes.find(r => r.id === 'tide'));
 }
 
