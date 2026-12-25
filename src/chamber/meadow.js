@@ -1,5 +1,5 @@
-// Flower drifts on the lawns of the home island, and stones and ferns along the foot of
-// its terraces. Only to look at: no cell changes, and a child walks straight through.
+// Flower drifts on the lawns of every island, and stones and ferns along the foot of the
+// terraces. Only to look at: no cell changes, and a child walks straight through.
 // Medium and High only. Low keeps its own plain ground.
 import * as THREE from 'three';
 import { GFX } from '../gfx.js';
@@ -7,16 +7,25 @@ import { TILE } from '../config.js';
 import { PROPS } from '../models.js';
 import { buildVoxelMesh, windMaterial } from '../voxel.js';
 import { landAt, noise } from './land.js';
+import { placeOf } from '../atlas/dial.js';
 
 const KINDS = {
   flowerPink: { h: .22, seasons: ['spring', 'summer'] },
   flowerBlue: { h: .2, seasons: ['spring', 'summer'] },
   flowerYellow: { h: .22, seasons: ['spring', 'summer', 'autumn'] },
-  mushroom: { h: .17, seasons: ['autumn'] },
+  mushroom: { h: .17, seasons: ['spring', 'summer', 'autumn'] },
   grassB: { h: .27, leafy: true },
   rockB: { h: .2 },
+  crystal: { h: .24 },
+  shell: { h: .15 },
 };
 const FLOWERS = ['flowerPink', 'flowerYellow', 'flowerBlue'];
+// What grows in drifts on each island. A walk around the clock shows something new at every hour.
+const DRIFTS = {
+  home: FLOWERS, tide: ['flowerYellow', 'shell'], garden: ['flowerYellow', 'flowerPink'], stump: ['mushroom', 'flowerYellow'],
+  vines: ['flowerBlue', 'flowerPink'], coast: ['flowerYellow', 'shell', 'flowerPink'], moon: ['flowerBlue', 'mushroom'],
+  mill: ['flowerPink', 'flowerYellow'], bloom: ['flowerPink'], cape: ['flowerBlue', 'crystal', 'flowerPink'], stars: ['crystal', 'flowerBlue'],
+};
 const lawn = c => !!c && (c.wild ? !c.wild.tree && !c.wild.crop : '.,12'.includes(c.ch));
 // Always the same number for the same cell and question, between 0 and 1.
 const pick = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -28,8 +37,12 @@ export function planMeadow({ cells, size, markers }, density = 1) {
   const add = (key, x, z, dx, dz, k) => out.push({ key, x, z, dx, dz, s: .8 + pick(x, z, k + 5) * .5, turn: pick(x, z, k + 6) * Math.PI * 2 });
   for (let z = 1; z < size.d - 1; z++) for (let x = 1; x < size.w - 1; x++) {
     const c = at(x, z);
-    if (!lawn(c) || c.walk === false || landAt(x, z).id !== 'home') continue;
+    if (!lawn(c) || c.walk === false) continue;
+    const { id } = landAt(x, z), kinds = DRIFTS[id];
+    if (!kinds) continue;
     if (spawn && Math.abs(x - spawn.x) < 5 && Math.abs(z - spawn.z) < 4) continue;
+    // The lighthouse, the whale, the telescope: every island has its own middle, seen from all sides.
+    if (id !== 'home' && Math.hypot(x - placeOf(id).x, z - placeOf(id).z) < 3) continue;
     let clear = true;
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
       const n = at(x + dx, z + dz);
@@ -50,11 +63,11 @@ export function planMeadow({ cells, size, markers }, density = 1) {
     if (c.ch === ',') continue; // sand
     const drift = noise(x, z, 3.2, 11);
     if (drift < .53) continue;
-    const mix = noise(x, z, 7, 12), main = mix < .42 ? 0 : mix < .58 ? 1 : 2;
+    const mix = noise(x, z, 7, 12), main = kinds.length < 3 ? Number(mix > .55) : mix < .42 ? 0 : mix < .58 ? 1 : 2;
     const count = Math.round((drift - .47) * 12 * density);
     for (let i = 0; i < Math.min(count, 3 + 2 * density); i++) {
-      const k = 120 + i * 9, kind = pick(x, z, k) < .78 ? main : (main + 1) % 3;
-      add(FLOWERS[kind], x, z, (pick(x, z, k + 1) - .5) * .9, (pick(x, z, k + 2) - .5) * .9, k);
+      const k = 120 + i * 9, kind = pick(x, z, k) < .78 ? main : main + 1;
+      add(kinds[kind % kinds.length], x, z, (pick(x, z, k + 1) - .5) * .9, (pick(x, z, k + 2) - .5) * .9, k);
     }
   }
   return out;

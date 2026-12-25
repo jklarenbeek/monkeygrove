@@ -301,18 +301,24 @@ scripts/
   by tier × region bloom. Eligible cells keep a 1-tile clearance ring from every
   interactable, and scatter **never** sets `cell.walk` (pathing/duel-safe). Build plots
   are dressed into small "places" via `decorateSpot()`. Off at low → floor unchanged.
-- **Home island lawns** (`chamber/meadow.js`, `Place.lawns`, Medium and High). The island
+- **Island lawns** (`chamber/meadow.js`, `Place.lawns`, Medium and High). The island
   map has softer tiles than a lesson board, green terraces that take snow, and patches of
   colour. Flower drifts and the ferns and stones along the ledges are planned from the map,
-  the same on every visit, and never on or beside a door, a friend or the landing place.
+  the same on every visit, and never on or beside a door, a friend, the landing place or
+  the middle of an island. `DRIFTS` says what grows where.
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
+- **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the
+  camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
+  with headroom for a stone and its number below the sum.
+- **Music stage** (`stage/set.js`). The theatre is two draws of plain blocks. While a song
+  panel is open, `StageController.update` moves the theatre into the part it leaves free.
 - **Less to draw, the same picture.** `settle.js` joins the things on the home island that
   stand still and share a material, per neighbourhood of 12 units, on every tier. The things
   stay in the scene for taps and for their owners and are only skipped while drawing. All
   are checked several times a second. One that moves, hides, leaves or changes shape sets its
   neighbourhood free. Whoever breathes is marked `userData.alive` and is never joined.
   `nearby.js` hands the renderer only the small plants in and around the picture. `shadow.js`
-  blends a shadow only at its edge. Code that runs for every frame reads settings with
+  blends a shadow only at its edge, and the shadow map is drawn for every second picture. Code that runs for every frame reads settings with
   `renderSettings()`, never with `settings()`, which looks in storage.
 - **Water** (`water.js`, `GFX.water` — 'flat' low / 'animated' med-high): `Place` owns a
   `createWaterSurface()` handle (`{group, update, setMood, react, dispose, spawn*}`).
