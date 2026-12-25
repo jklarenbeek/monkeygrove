@@ -355,6 +355,13 @@ scripts/
   `nearby.js` hands the renderer only the small plants in and around the picture. `shadow.js`
   blends a shadow only at its edge, and the shadow map is drawn for every second picture. Code that runs for every frame reads settings with
   `renderSettings()`, never with `settings()`, which looks in storage.
+- **Short list** (`crowd.js`, the island only). Of eight hundred things a phone shows a
+  tenth, yet the renderer walks past all of them twice for each picture. `Crowd.draw`
+  leaves out whoever rests in a joined shape or stands more than five steps outside the
+  view, only while drawing. A twelfth of the things is looked at again for every picture,
+  and all of them at once after a jump of the camera. It saves 13 to 18 % of the time for
+  a picture on the processor. The matrix of a thing that is left out can be some pictures
+  old, so ask `getWorldPosition()` and not `matrixWorld`.
 - **Water** (`water.js`, `GFX.water` — 'flat' low / 'animated' med-high): `Place` owns a
   `createWaterSurface()` handle (`{group, update, setMood, react, dispose, spawn*}`).
   'flat' reproduces the original two Lambert planes + bob exactly. 'animated' is **one

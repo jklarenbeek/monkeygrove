@@ -583,11 +583,12 @@ export class World {
     shadowMap.autoUpdate = false;
     shadowMap.needsUpdate = this._shade = !this._shade;
     const dof = !!(this.composer && GFX.dof && this.camera.isPerspectiveCamera && !this.flight);
-    if (this.composer && this.glow !== false && (GFX.bloom || dof)) {
-      this.composer.render(this.scene, this.camera, { dof });
-    } else {
-      this.renderer.render(this.scene, this.camera);
-    }
+    const picture = () => {
+      if (this.composer && this.glow !== false && (GFX.bloom || dof)) this.composer.render(this.scene, this.camera, { dof });
+      else this.renderer.render(this.scene, this.camera);
+    };
+    if (this.crowd) this.crowd.draw(this.camera, picture);
+    else picture();
     shadowMap.autoUpdate = true; // other scenes draw with this renderer too
   }
 

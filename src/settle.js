@@ -79,7 +79,10 @@ export class Settle {
     if (this.queue.length) {
       if (this.pause > 0) return;
       this.pause = PAUSE;
-      const things = this.queue.shift().filter(t => this.still(t) && plain(t.o));
+      const things = this.queue.shift().filter((t) => {
+        t.o.updateWorldMatrix(true, false); // crowd.js may have left it out for a while
+        return this.still(t) && plain(t.o);
+      });
       if (things.length > 1) this.unite(things);
     } else if (this.scan <= 0) {
       this.scan = SCAN;
