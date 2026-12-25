@@ -172,7 +172,7 @@ const country = {
 };
 // Everything that was sea on the board itself is there to look at, its outer edge too.
 export const beyond = (board, x, z) => (board[z - RIM]?.[x - RIM] ?? '#') === '#';
-export function surround(rows, theme, seed) {
+export function surround(rows, theme, seed, islets = 0) {
   const { hill, wood, rows: orchard, steps, water } = country[theme] || country.garden;
   const w = rows[0].length, d = rows.length, s = seed % 9973;
   const board = (x, z) => rows[z]?.[x] ?? '#';
@@ -195,7 +195,32 @@ export function surround(rows, theme, seed) {
     }
     out.push(line);
   }
-  return tidy(out, board);
+  const land = tidy(out, board);
+  return islets ? settle(land, board, s, islets) : land;
+}
+
+// Little islands of their own in the open water of a lesson: company on the horizon, with
+// a clear channel around them. A tree only where it stands in front of nothing.
+const shape = ['#..#', '.G3.', '#33.', '##..'];
+function settle(rows, board, s, count) {
+  const grid = rows.map(row => [...row]), n = shape.length;
+  const free = [];
+  for (let z = 0; z + n <= grid.length; z++) for (let x = 0; x + n <= grid[0].length; x++) free.push([hash(x, z, s + 3), x, z]);
+  for (const [, x, z] of free.sort((a, b) => a[0] - b[0])) {
+    if (!count) break;
+    let open = true;
+    for (let b = -2; b < n + 2; b++) for (let a = -2; a < n + 2; a++) if ((grid[z + b]?.[x + a] ?? '#') !== '#') open = false;
+    if (!open) continue;
+    const turn = hash(x, z, s + 4) < .5;
+    shape.forEach((row, b) => [...row].forEach((_, a) => {
+      let ch = turn ? shape[a][b] : row[a];
+      if (ch === '#') return;
+      if (ch === 'G' && [1, 2, 3, 4, 5].some(k => board(x + a - k - RIM, z + b - k - RIM) !== '#')) ch = '3';
+      grid[z + b][x + a] = ch;
+    }));
+    count--;
+  }
+  return grid.map(row => row.join(''));
 }
 
 // A few loose blocks in the sea look like a mistake. Land that hangs together with the

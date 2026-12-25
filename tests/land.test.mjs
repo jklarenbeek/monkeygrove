@@ -111,8 +111,8 @@ test('the country around a lesson leaves the board itself alone', () => {
   for (const [kind, templates] of Object.entries(TEMPLATES)) {
     if (kind === 'hub') continue;
     for (const theme of ['tide', 'garden', 'stump', 'vines']) for (let seed = 1; seed < 12; seed++) {
-      const board = varyLayout(templates[seed % templates.length], new Rng(seed)), rows = surround(board, theme, seed * 977);
-      assert.deepEqual(rows, surround(board, theme, seed * 977), 'both players of a duel see the same');
+      const board = varyLayout(templates[seed % templates.length], new Rng(seed)), rows = surround(board, theme, seed * 977, 2);
+      assert.deepEqual(rows, surround(board, theme, seed * 977, 2), 'both players of a duel see the same');
       const w = board[0].length, d = board.length;
       board.forEach((row, z) => [...row].forEach((ch, x) => { if (ch !== '#') assert.equal(rows[z + RIM][x + RIM], ch); }));
       const height = (x, z) => { const ch = rows[z]?.[x]; return (WILD[ch]?.h ?? 0) + (WILD[ch]?.tree ? 4 : 0); };
@@ -176,4 +176,18 @@ test('no loose crumbs lie in the sea around a lesson', () => {
       assert.ok(part.length >= 5 || part.some(([a, b]) => (rows[b - RIM]?.[a - RIM] ?? '#') !== '#'), theme);
     }));
   }
+});
+
+test('islets lie apart in the open sea and change nothing else', () => {
+  let some = 0;
+  for (const [i, board] of boards.entries()) for (const theme of ['tide', 'garden', 'stump', 'vines']) {
+    const plain = surround(board, theme, i * 31 + 5), rows = surround(board, theme, i * 31 + 5, 2);
+    rows.forEach((row, z) => [...row].forEach((ch, x) => {
+      if (ch === plain[z][x]) return;
+      some++;
+      assert.equal(plain[z][x], '#');
+      for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) assert.equal(plain[z + b]?.[x + a] ?? '#', '#', `${theme} ${x},${z} touches the land`);
+    }));
+  }
+  assert.ok(some > 500, String(some));
 });

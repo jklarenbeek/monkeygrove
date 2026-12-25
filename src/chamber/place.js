@@ -275,7 +275,6 @@ export class Place {
       if (key === 'palm' || key === 'rockA' || key === 'rockB') cell.walk = false;
     }
     if (this.theme !== 'hub') this._landmark(rng);
-    this._islets(rng);
   }
 
   // Every walkable tile reachable from (any) start over the |dh|<=1 hop graph —
@@ -367,35 +366,6 @@ export class Place {
       this.cellAt(spot.x, spot.z).walk = false;
       this.addGroundShadow(spot.x, spot.z, { radius: 0.42, opacity: 0.22 });
       return;
-    }
-  }
-
-  // A few tiny uninhabited islets drifting past the board — they fill the open
-  // water that portrait screens frame around the island, and give every
-  // chamber a slightly different horizon. Pure backdrop: never walkable, never
-  // pickable, skipped entirely at decorDensity 0 (low tier stays lean).
-  _islets(rng) {
-    if (!GFX.decorDensity) return;
-    const { w, d } = this.size;
-    const n = rng.int(2, 3 + Math.min(1, GFX.decorDensity));
-    for (let i = 0; i < n; i++) {
-      const a = rng.float() * Math.PI * 2;
-      const dist = Math.max(w, d) * 0.5 + 2.5 + rng.float() * 3.5;
-      const cx = Math.cos(a) * dist, cz = Math.sin(a) * dist;
-      const size = 0.9 + rng.float() * 0.8;
-      const geo = new THREE.BoxGeometry(size * 1.25, 0.6, size);
-      const mat = new THREE.MeshLambertMaterial({ color: rng.chance(0.5) ? PALETTE.sand : PALETTE.sandDark });
-      mat._owned = true;
-      const base = new THREE.Mesh(geo, mat);
-      base.rotation.y = rng.float() * Math.PI * 2;
-      base.position.set(cx, -0.32, cz);
-      this.group.add(base);
-      const key = rng.pick(['palmSmall', 'palmSmall', 'palm', 'rockB', 'bush']);
-      const prop = makeProp(PROPS[key], undefined, 'prop:' + key);
-      prop.scale.setScalar(key === 'palm' ? 0.06 : 0.05 + rng.float() * 0.012);
-      prop.position.set(cx, -0.02, cz);
-      prop.rotation.y = rng.float() * Math.PI * 2;
-      this.group.add(prop);
     }
   }
 
