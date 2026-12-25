@@ -9,6 +9,8 @@ import { audio } from '../audio.js';
 import { settings, persistNow } from '../state.js';
 import { seasons, phases, islandTime, weatherTypes, forecast } from '../seasons.js';
 import { GRAPHICS_SETTINGS, refreshGfx } from '../gfx.js';
+import { version } from '../../package.json';
+import { canLook, lookForUpdate } from '../update/notice.js';
 
 const SIZES = [1, 1.15, 1.3, 1.6, 2];
 const strong = { style: 'font-weight:800' };
@@ -28,6 +30,8 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
   const soft = (id, action, label, pressed) => button(id, 'soft', action, label, { 'aria-pressed': pressed });
   const comfort = (id, key, label, on, off = on) =>
     soft('tg-' + id, { action: 'flip', with: key }, `${s[key] ? on : off} ${t('settings.' + label)}`, !!s[key]);
+
+  let news = '';
 
   const view = () => [
     closeButton(),
@@ -58,6 +62,8 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
       onStory && soft('watch-intro', 'story', `🦀 ${t('start.story')}`),
       onCheck && soft('check-now', 'check', `🐒 ${t('checkup.title')}`),
       soft('switch-player', 'player', `👥 ${t('settings.switch_player')}`),
+      canLook() && soft('look-update', 'update', `✨ ${t('ui.update_look')}`),
+      ['p', { class: 'parent-note', role: 'status' }, news && t('ui.update_' + news) + ' · ', `v${version}`],
       devTools && markup(devTools.toggleHtml)]],
     devTools && markup(devTools.panelHtml),
   ];
@@ -74,6 +80,14 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
     size: () => set('textScale', SIZES[(SIZES.findIndex(v => Math.abs(v - (s.textScale || 1)) < .01) + 1) % SIZES.length]),
     // Density, ambient life and sway change at once. The rest applies at the next launch.
     graphics: g => set('graphics', g, refreshGfx),
+    update: async () => {
+      news = 'coming';
+      draw();
+      const found = await lookForUpdate();
+      if (found === 'ready' || !document.getElementById('look-update')) return;
+      news = found;
+      draw();
+    },
   });
   // A new language replaces the picker, so bind the button that is there now.
   const language = () => bindLanguage(draw(), () => {

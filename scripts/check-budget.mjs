@@ -152,7 +152,7 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // comparison with v1.23.38 see ARCHITECTURE.md.
 // Planting from the harbour lessons and returning to the same receipt.
 // See ARCHITECTURE.md for the v1.23.40 comparison.
-const PRECACHE_BUDGET_KIB = 2426;      // binary KiB (÷1024), matches workbox's report
+const PRECACHE_BUDGET_KIB = 2432;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -200,19 +200,17 @@ if (!indexCss) {
   checks.push(pass('no always-loaded webfont in CSS'));
 }
 
-// Parse the workbox precache manifest from the generated service worker. generateSW
-// emits `precacheAndRoute([{url,revision},...])`; the array is a JS object literal
-// (unquoted keys), so quote them before JSON.parse. No nested arrays → the first ']'
-// after the '[' closes it.
+// Parse the list of files that vite-plugin-pwa writes into src/update/sw.js. It is JSON
+// without nested arrays, so the first ']' closes it.
 const swPath = join(DIST, 'sw.js');
 let precache = null;
 if (existsSync(swPath)) {
   const sw = readFileSync(swPath, 'utf8');
-  const open = sw.indexOf('[', sw.indexOf('precacheAndRoute('));
+  const open = sw.search(/\[\{"(url|revision)":/);
   const close = open === -1 ? -1 : sw.indexOf(']', open);
   if (open !== -1 && close !== -1) {
     try {
-      precache = JSON.parse(sw.slice(open, close + 1).replace(/([{,])(\w+):/g, '$1"$2":'));
+      precache = JSON.parse(sw.slice(open, close + 1));
     } catch { /* fall through to the failure below */ }
   }
 }

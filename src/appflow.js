@@ -3,6 +3,7 @@
 // from main.js; each flow takes the Game and drives screens.js, reaching back
 // into the shell only through its public surface (startHub, playCutscene,
 // startCheckupFromHub, startDuelSetup, afterLanguageChange, refreshHudCounts).
+import { drawUpdate, refreshOnTitle } from './update/notice.js';
 import { settings, profiles, activeProfile, selectProfile, persist, persistNow, todayString } from './state.js';
 import { prepareLocale, setPageLanguage } from './i18n.js';
 import { masteryReport } from './mathengine.js';
@@ -26,6 +27,7 @@ async function loadPanels(game) {
 }
 
 export function showTitle(game, books = false) {
+  if (refreshOnTitle()) return;
   game.mode = 'title';
   game.setScene(null);
   game.flowToken++;
@@ -62,8 +64,9 @@ export function showTitle(game, books = false) {
     },
     onParents: () => showParentSelect(game),
     onDuel: () => game.startDuelSetup(),
-    onLangChange: () => game.place?.refreshLanguage?.(),
+    onLangChange: () => { game.place?.refreshLanguage?.(); setTimeout(drawUpdate); },
   });
+  drawUpdate();
 }
 
 export async function showParentSelect(game, onBack = () => showTitle(game)) {

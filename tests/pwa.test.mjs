@@ -13,13 +13,42 @@ test('PWA app icons are present (generated into public/)', () => {
 test('vite config registers an offline-capable, installable PWA', () => {
   const cfg = readFileSync(root('vite.config.js'), 'utf8');
   assert.match(cfg, /VitePWA\(/, 'the VitePWA plugin is configured');
-  assert.match(cfg, /registerType:\s*'autoUpdate'/, 'auto-updates so users are never cache-trapped on a stale build');
+  assert.match(cfg, /filename: 'sw\.js'/, 'devices with an older game only ask for this name');
   assert.ok(cfg.includes('pwa-maskable-512.png') && cfg.includes("purpose: 'maskable'"), 'declares a maskable icon for Android');
   // The opt-in dyslexia font is kept OUT of the precache glob and runtime-cached instead, so
   // it still works offline once enabled without bloating every kid's first load (TODO_01).
   assert.doesNotMatch(cfg, /globPatterns:[^\]]*woff2/, 'the heavy dyslexia font is not in the precache glob');
-  assert.match(cfg, /runtimeCaching:[\s\S]*woff2[\s\S]*CacheFirst/, 'the dyslexia font is runtime-cached for offline use');
+  assert.match(readFileSync(root('src/update/sw.js'), 'utf8'), /woff2[\s\S]*CacheFirst/, 'the dyslexia font is runtime-cached for offline use');
 
   const html = readFileSync(root('index.html'), 'utf8');
   assert.match(html, /rel="apple-touch-icon"/, 'iOS home-screen icon is linked');
+});
+
+test('a new version reaches a page without a page load, and a child in play is asked', async () => {
+  const listeners = {}, on = (name, fn) => { (listeners[name] ??= []).push(fn); };
+  let updates = 0, reloads = 0, now = 1e6;
+  const registration = { active: {}, installing: null, update: async () => { updates++; }, addEventListener: (name, fn) => on('reg:' + name, fn) };
+  const store = new Map(), told = [];
+  let playing = true;
+  const document = { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener: on };
+  const window = { caches: null, addEventListener: on, dispatchEvent: event => { told.push(event.detail); return !(playing && event.detail === 'ready'); } };
+  const code = readFileSync(root('src/update/page.js'), 'utf8');
+  new Function('window', 'document', 'navigator', 'location', 'sessionStorage', 'CustomEvent', 'setInterval', 'Date', code)(
+    window, document, { serviceWorker: { controller: {}, register: async () => registration, addEventListener: (name, fn) => on('sw:' + name, fn) } },
+    { reload: () => reloads++ }, { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    class { constructor(type, init) { this.detail = init.detail; } }, () => 0, { now: () => now });
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.equal(updates, 1, 'asks at the start');
+  listeners.visibilitychange[0]();
+  assert.equal(updates, 1, 'not more than once a minute');
+  now += 61000;
+  listeners.visibilitychange[0]();
+  assert.equal(updates, 2, 'asks when the app comes back');
+  listeners['sw:controllerchange'][0]();
+  assert.deepEqual([told.at(-1), reloads], ['ready', 0], 'a child in play keeps the game');
+  playing = false;
+  listeners['sw:controllerchange'][0]();
+  assert.equal(reloads, 1, 'the start screen changes by itself');
+  listeners['sw:controllerchange'][0]();
+  assert.equal(reloads, 1, 'and never keeps reloading');
 });

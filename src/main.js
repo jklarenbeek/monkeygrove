@@ -24,6 +24,7 @@ import { RewardService } from './rewards.js';
 import { HubController } from './hub.js';
 import { runSceneTransition } from './scene-transition.js';
 import { placeStep, startSteps, worldStep } from './steps.js';
+import { drawUpdate, watchUpdates } from './update/notice.js';
 
 class Game {
   constructor() {
@@ -114,6 +115,7 @@ class Game {
       onResetCamera: () => this.world.resetCamera(),
     });
     this.input.bind();
+    watchUpdates(this);
     appflow.showTitle(this);
     // A mobile browser may only allow playback at the end of the tap.
     // Keep retrying on genuine gestures if it rejected or interrupted audio.
@@ -181,6 +183,7 @@ class Game {
 
   afterLanguageChange() {
     hud.refreshLabels();
+    drawUpdate();
     this.refreshHudCounts();
     this.scene?.refreshLanguage?.();
   }

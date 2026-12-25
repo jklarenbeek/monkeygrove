@@ -65,6 +65,11 @@ wc -l "$receipt/build.sha256"
 
 ## Upgrade rehearsal
 
+Run `npm run test:update` after each build. Before a release add
+`-- --from <folder>` with the files of the release that is live now
+(`git archive origin/gh-pages`), and `-- --webkit` for the engine of Safari. That engine
+is not an iPhone. After publishing, open the installed app on a real one.
+
 When saves or caching change, test an existing explorer as well as a fresh
 install. Use one disposable browser profile and a local server that can
 serve the previous and candidate build at the **same origin and base path**.

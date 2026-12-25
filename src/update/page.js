@@ -1,0 +1,101 @@
+// Brings an installed game up to date. This is a classic script of its own, beside the
+// game (see vite.config.js): when a version cannot start, this still fetches the next one.
+// It announces 'groveupdate' with 'coming', 'ready' or 'idle'. The game answers a ready
+// version with preventDefault() when a child is playing, and calls apply() later.
+(function () {
+  var worker = navigator.serviceWorker;
+  if (!worker) return;
+  var base = document.currentScript.getAttribute('data-base');
+  var minute = 60000, checked = 0, registration = null;
+  // The first installation also brings a new worker, but not a new version.
+  var installed = !!worker.controller;
+  var update = window.groveUpdate = { state: 'idle', check: check, apply: apply, look: look };
+
+  function tell(state) {
+    update.state = state;
+    var free = window.dispatchEvent(new CustomEvent('groveupdate', { cancelable: true, detail: state }));
+    if (state === 'ready' && free) apply(true);
+  }
+
+  // By itself the game reloads once in half a minute at most, so it can never keep reloading.
+  function apply(auto) {
+    if (auto) {
+      try {
+        if (Date.now() - Number(sessionStorage.getItem('grove-updated')) < minute / 2) return false;
+        sessionStorage.setItem('grove-updated', Date.now());
+      } catch (e) { return false; }
+    }
+    location.reload();
+    return true;
+  }
+
+  function follow(next) {
+    if (!next || !installed) return;
+    tell('coming');
+    next.addEventListener('statechange', function () {
+      if (next.state === 'redundant' && update.state === 'coming') tell('idle');
+    });
+  }
+
+  function check(soon) {
+    if (!registration || (!soon && Date.now() - checked < minute)) return Promise.resolve();
+    checked = Date.now();
+    return registration.update().catch(function () {});
+  }
+
+  var entry = function (html) { return (/assets\/index-[\w-]+\.js/.exec(html) || [])[0]; };
+
+  // A parent asks. Compare with the server itself, past every cache. When the normal way
+  // brings nothing, fetch the game again. Only its files go, never what a child has saved.
+  function look() {
+    if (update.state === 'ready') return Promise.resolve(apply() && 'ready');
+    return fetch(base + '?now=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var theirs = entry(html), script = document.querySelector('script[src*="assets/index-"]');
+      if (!theirs) return 'offline';
+      if (script && entry(script.src) === theirs) return 'newest';
+      return check(true).then(function () {
+        return new Promise(function (resolve) {
+          var tries = 0, timer = setInterval(function () {
+            var busy = registration && registration.installing;
+            if (update.state !== 'ready' && busy && ++tries < 120) return;
+            clearInterval(timer);
+            if (update.state === 'ready') return resolve(apply() && 'ready');
+            resolve(again());
+          }, 500);
+        });
+      });
+    }).catch(function () { return 'offline'; });
+  }
+
+  function again() {
+    return worker.getRegistrations().then(function (all) {
+      return Promise.all(all.filter(function (r) { return r.scope === new URL(base, location.href).href; }).map(function (r) { return r.unregister(); }));
+    }).then(function () { return caches.keys(); }).then(function (names) {
+      return Promise.all(names.filter(function (name) { return name.indexOf('workbox-precache') === 0 && name.indexOf(new URL(base, location.href).href) > 0; }).map(function (name) { return caches.delete(name); }));
+    }).then(function () { return apply() && 'ready'; });
+  }
+
+  worker.addEventListener('controllerchange', function () {
+    if (installed) tell('ready');
+    installed = true;
+  });
+  // An app on a home screen comes back without loading a page, so nothing else would ask.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.addEventListener('pageshow', function (event) { if (event.persisted) check(); });
+  window.addEventListener('online', function () { check(); });
+  setInterval(function () { if (!document.hidden) check(); }, 20 * minute);
+
+  // This mark tells the worker that the page looks after its own updates (sw.js).
+  var mark = window.caches ? caches.open('grove-update').then(function (cache) { return cache.put(base + 'pages', new Response('1')); }) : Promise.resolve();
+  function register() {
+    mark.catch(function () {}).then(function () { return worker.register(base + 'sw.js', { scope: base, updateViaCache: 'none' }); }).then(function (r) {
+      registration = r;
+      if (r.active) installed = true;
+      if (r.installing) follow(r.installing);
+      r.addEventListener('updatefound', function () { follow(r.installing); });
+      check(true);
+    }).catch(function () {});
+  }
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register);
+}());
