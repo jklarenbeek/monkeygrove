@@ -212,7 +212,7 @@ function shaderSurface(place, span, theme, reduced) {
 
 export function createWaterSurface(place, { size, quality, palette, theme = 'hub' } = {}) {
   const group = new THREE.Group();
-  const span = Math.max(size.w, size.d) * 3;
+  const span = Math.max(size.w, size.d, 26) * 3; // a small island lies in the same wide sea
   const lifeAnchors = [];
   let t = 0;
   let fx = null;

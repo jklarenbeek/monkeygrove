@@ -3,6 +3,7 @@ import { makeCharacter, makeProp, makeTextSprite } from '../entities.js';
 import { PROPS, getCreature } from '../models.js';
 import { t } from '../i18n.js';
 import { reducedMotion } from '../a11y.js';
+import { buildSet } from './set.js';
 
 // Kiki the Kitten's music stage: a small raised platform with a golden gong at the back,
 // footlight lanterns, and Kiki herself waiting to play. The whole minigame is screen-driven
@@ -74,9 +75,12 @@ export class StagePlace extends Place {
         const dt = dtMs / 1000;
         this._gongPulse = Math.max(0, this._gongPulse - dt * 2.6);
         this._kikiPulse = Math.max(0, this._kikiPulse - dt * 2.4);
+        this.set.hop(this._kikiPulse);
         this.gongMesh.scale.copy(this._gongBase).multiplyScalar(1 + this._gongPulse * 0.18);
       },
     });
+
+    this.set = buildSet(this);
 
     // footlight lanterns at the platform corners
     for (const spot of LANTERNS) {
@@ -92,7 +96,7 @@ export class StagePlace extends Place {
     const kiki = makeCharacter(creature.full, 0.66, null, 'creature:kitten:f');
     const kikiPos = this.worldPos(KIKI.x, KIKI.z);
     kiki.position.copy(kikiPos);
-    kiki.rotation.y = Math.PI;
+    kiki.rotation.y = .45; // towards the child
     this.group.add(kiki);
     this.registerPickable(kiki, KIKI, { anchorY: 0.35, magnet: 30 });
     const kikiCell = this.cellAt(KIKI.x, KIKI.z);
@@ -109,8 +113,8 @@ export class StagePlace extends Place {
     };
     this.addEntity(bob);
 
-    // stage sign
-    this._textSprite('build.stage', t('build.stage'), { bg: '#fff8ecdd', scale: 0.6, fontSize: 42 }, this.worldPos(6, 1, 1.3));
+    // stage sign, on the lawn
+    this._textSprite('build.stage', t('build.stage'), { bg: '#fff8ecdd', scale: 0.6, fontSize: 42 }, this.worldPos(10, 5, .7));
   }
 
   // True when grid cell (x,z) is the gong (or right beside it) — the tap that opens songs.

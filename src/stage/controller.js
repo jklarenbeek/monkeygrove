@@ -9,6 +9,7 @@ import { t } from '../i18n.js';
 import * as hud from '../hud.js';
 import * as screens from '../screens/stage.js';
 import { audio } from '../audio.js';
+import { reducedMotion } from '../a11y.js';
 import { persist, persistNow, activeProfile, addEggPoints } from '../state.js';
 import { saveGardenPrize, prizeText, gardenStory, gardenTarget } from '../atlas/seedprize.js';
 import { Rng } from '../rng.js';
@@ -51,6 +52,7 @@ export class StageController {
     g.stage = this; // debug/e2e surface, like g.business
     mountPlace(g, () => new StagePlace(g.world, { seed: 808 }), {
       music: 'score:stage',
+      zoom: 1, // the whole little theatre, also on a phone
       spawn: (place) => ({ x: 6, z: Math.max(1, place.size.d - 2) }),
       onBump: (x, z) => this.stageTap(x, z),
     });
@@ -179,6 +181,26 @@ export class StageController {
     this.game.startHub();
     return true;
   }
+
+  // The songs cover a part of the screen. Kiki and her theatre move into what is left.
+  update(dt) {
+    const { world } = this.game;
+    this.wait = (this.wait ?? 0) - dt;
+    if (this.wait <= 0) {
+      this.wait = 250;
+      const box = document.querySelector('#screens .stage-menu, #screens .stage-screen .card')?.getBoundingClientRect();
+      const wide = innerWidth > innerHeight * 1.2;
+      this.free = !box?.height ? { right: 0, bottom: 0 } : wide
+        ? { right: Math.min(.55, 1 - box.left / innerWidth), bottom: 0 } : { right: 0, bottom: Math.min(.62, 1 - box.top / innerHeight) };
+    }
+    const { right, bottom } = world.cover, { free } = this;
+    if (Math.abs(free.right - right) + Math.abs(free.bottom - bottom) < .003) return;
+    const k = reducedMotion() ? 1 : 1 - .004 ** (dt / 1000);
+    world.uncover(right + (free.right - right) * k, bottom + (free.bottom - bottom) * k);
+    world.setZoom(1 - .38 * world.cover.right);
+  }
+
+  exit() { this.game.world.uncover(); }
 
   // A tap on the gong (or Kiki) opens the song menu.
   stageTap(x, z) {

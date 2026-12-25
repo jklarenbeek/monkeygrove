@@ -36,7 +36,7 @@ export function showStageSongs({ songs, gradeLabel, onPlay, onExit, onStory }) {
     play: id => onPlay?.(id),
     story: () => onStory(draw()),
     exit: onExit,
-  }, { className: 'business-screen' });
+  }, { className: 'business-screen stage-screen' });
 }
 
 // The frame of a song: the prompt, the song's own controls, the 💡 hint and the Done
@@ -64,7 +64,7 @@ function song({ round, prompt, controls, answer, actions, onSubmit, onClose }) {
       if (result?.retry) feedback = t('business.save_failed');
       else if (result && result.correct === false && !result.handled) feedback = `${t('stage.almost')} ${hint()}`;
     },
-  });
+  }, { className: 'stage-screen' });
 }
 
 const listen = () => button('stage-listen', 'soft', 'listen', t('stage.listen'));

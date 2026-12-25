@@ -733,6 +733,14 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .business-steps [hidden] { display: none; }
 .business-steps .btn { padding: 8px; min-height: 48px; font-size: calc(16px * var(--text-scale)); }
 .business-screen .business-panel { width: min(460px, 100%); }
+/* Kiki's theatre stays in sight: above the songs on a phone, beside them on a wide screen. */
+.screen.stage-screen { background: linear-gradient(rgba(9, 60, 92, 0) 30%, rgba(9, 60, 92, .28)); backdrop-filter: none; }
+.stage-screen > h2:first-of-type { margin-top: auto; }
+@media (min-aspect-ratio: 5/4) {
+  .screen.stage-screen { align-items: flex-end; padding-right: max(3vw, 14px); }
+  .stage-screen > .card, .screen.stage-screen .stage-menu { width: min(460px, 50vw); margin-inline: auto 0; }
+  .stage-screen > h2 { margin-right: 64px; }
+}
 .business-screen .card { width: 100%; padding: 14px; }
 .business-order-card h3 { margin-top: 10px; }
 .business-task .card { padding: 12px; }
