@@ -10,6 +10,7 @@ import { TouchBoard } from './touchboard.js';
 // through `this.game`.
 import * as THREE from 'three';
 import { Place, TEMPLATES, ensureHostable, varyLayout, scatterFetchSpots } from './chamber/index.js';
+import { surround } from './chamber/land.js';
 import { Particles, Crab, Altar, makeCharacter, makeProp, floatLabel } from './entities.js';
 import { VERBS } from './verbs/index.js';
 import { PROPS, CHARS, getCreature } from './models.js';
@@ -58,14 +59,15 @@ export class ChamberFlow {
   runChamber() {
     const g = this.game;
     // The Gray Echo Realm introduces itself ONCE, at the first Echo Door: a
-    // quiet two-page beat showing the island's inversion (echoShadow) — the
+    // quiet scene in which the child meets a gray twin — the
     // shadow world where lines you drew are tended so they stay warm. After
     // that, the recurring toast in _enterChamber is enough. Never in duels.
     if (g.isEcho && !g.duel) {
       const story = ensureStory(g.profile);
       if (markBeat(story, 'echo_intro')) {
         persist();
-        showStoryBeat('echo', { story }, () => this._enterChamber());
+        const enter = () => this._enterChamber();
+        g.playCutscene('gray', enter, () => showStoryBeat('echo', { story }, enter));
         return;
       }
     }
@@ -121,7 +123,8 @@ export class ChamberFlow {
     // scattered to new spots — all seeded, so duels stay perfectly fair
     const rows = varyLayout(g.chamberRng.pick(templates), g.chamberRng);
     g.place = new Place(g.world, g.currentWorld || 'garden');
-    g.place.buildFrom(rows, { seed: g.chamberRng.int(1, 1e9) });
+    const seed = g.chamberRng.int(1, 1e9);
+    g.place.buildFrom(surround(rows, g.place.theme, seed), { seed, board: rows });
     scatterFetchSpots(g.place, g.chamberRng);
     g.particles = new Particles(g.place.group);
     // a touch of life, kept subtle in chambers (AmbientLife forks its own
@@ -147,7 +150,8 @@ export class ChamberFlow {
     // full number line) stays on screen at any window aspect. Passing the player
     // lets the camera trail them after an explicit pinch. Open on all targets.
     g.world.defaultZoom = g.input.userZoom ?? 1;
-    g.world.frameBoard(new THREE.Vector3(0, 0, 0), g.place.size.w, g.place.size.d, g.player.mesh);
+    // The country around it may run off the screen. The lesson never does.
+    g.world.frameBoard(new THREE.Vector3(0, 0, 0), rows[0].length, rows.length, g.player.mesh);
     // seeded atmosphere: every chamber gets its own hour of the day (subtle sun/
     // hemisphere/water retune). Drawn from chamberRng so duels light identically.
     const mood = g.world.setDaylight(g.chamberRng.pick(['noon', 'morning', 'golden', 'breezy']));

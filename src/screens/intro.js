@@ -19,6 +19,7 @@ export function newExplorer() {
   p.aliasNumber = n;
   p.flags.atFerry = true;
   p.flags.needsWelcome = true;
+  p.flags.introDue = true; // the opening of the story still has to play
   persistNow();
   return p;
 }

@@ -22,6 +22,21 @@ export async function failSave(page) {
   });
 }
 
+// Refuse one payout. The play time is saved every ten seconds as well, and must
+// not use up the failure meant for the reward.
+export async function refuseReward(page, bananas) {
+  await page.evaluate((wallet) => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'monkeygrove.save' && JSON.parse(value).profiles[0].bananas > wallet) {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      }
+      return write.call(this, key, value);
+    };
+  }, bananas);
+}
+
 // Refuse the next two payouts, leaving the periodic play-time save alone.
 export async function refusePayouts(page, wallet, index = 0) {
   await page.evaluate(([bananas, index]) => {
@@ -39,6 +54,26 @@ export async function refusePayouts(page, wallet, index = 0) {
       return write.call(this, key, value);
     };
   }, [wallet, index]);
+}
+
+// A new explorer first sees how the story begins. Journeys about something else skip it.
+export async function skipOpening(page) {
+  const skip = page.locator('#cutscene-skip');
+  await skip.waitFor({ timeout: 30000 });
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  await skip.tap();
+  await page.locator('#cutscene-ui').waitFor({ state: 'hidden' });
+}
+
+// Coming home can bring a story card, a scene or an egg first. Tap them away.
+export async function arriveHome(page) {
+  const more = page.locator('#story-next:visible, #cutscene-skip:visible, #hatch-egg:visible').first();
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate(() => window.__game?.mode === 'hub')) return;
+    if (await more.isVisible()) await more.tap().catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  throw new Error('Never came home: ' + await page.evaluate(() => window.__game?.mode + ' ' + document.querySelector('#screens')?.innerText.slice(0, 90)));
 }
 
 export async function playFromFerry(name, play) {
@@ -105,7 +140,10 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       if (sel.startsWith('#age-')) {
         await page.locator('.at-arrive').waitFor({ state: 'detached' });
-        if (await page.locator('.dress').count()) await tap('#wear');
+        if (await page.locator('.dress').count()) {
+          await tap('#wear');
+          await skipOpening(page);
+        }
       }
     };
     const profile = () => page.evaluate(() => JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0]);

@@ -15,6 +15,7 @@
 // place resumes the exact same phase, so the water never visibly "resets"
 // between hub, chambers, and shops.
 import * as THREE from 'three';
+import { CLOUD_GLSL, clouds, noiseTexture } from './ground.js';
 
 // One clock for every water surface of the session (see header).
 const EPOCH = (typeof performance !== 'undefined' && performance.now)
@@ -27,11 +28,11 @@ function waterTime() {
 // Per-world water personality (used by the animated shader; 'flat' always
 // keeps the plain base palette).
 export const WATER_TINT = {
-  hub: { shallow: 0x86cfe6, deep: 0x4f9fc9, foam: 1.0 },
-  tide: { shallow: 0x8fd6ea, deep: 0x4f9fc9, foam: 1.35 },
-  garden: { shallow: 0x84cbe2, deep: 0x54a3c8, foam: 0.8 },
-  stump: { shallow: 0x8ccbdd, deep: 0x569fc0, foam: 1.0 },
-  vines: { shallow: 0x7fbde4, deep: 0x5b86cf, foam: 0.8 },
+  hub: { shallow: 0x5fd6d2, deep: 0x1c80bd, foam: 1.0 },
+  tide: { shallow: 0x66dcdc, deep: 0x1a7cc0, foam: 1.15 },
+  garden: { shallow: 0x64d8c2, deep: 0x1d86b0, foam: 0.9 },
+  stump: { shallow: 0x74d8c6, deep: 0x2288ac, foam: 1.0 },
+  vines: { shallow: 0x7ccdec, deep: 0x4a83cc, foam: 0.9 },
 };
 
 function flatPlane(geo, color, y, opts = {}) {
@@ -46,40 +47,58 @@ function flatPlane(geo, color, y, opts = {}) {
 // Bake the island's shore-distance field into a small one-channel texture:
 // 0 under/at land, rising to 1 in open water (normalized by MAX_SHORE_DIST
 // world units). The fragment shader reads it for the depth gradient and the
-// foam band — so the foam hugs the REAL coastline, coves and all.
+// foam band, so the foam hugs the REAL coastline, coves and all.
+//
+// The field covers the board plus a margin. Everything outside reads "deep".
+// Two passes of a distance transform fill it, so the cost follows the texture
+// and not the number of tiles. The big island gets about five samples a tile.
 const MAX_SHORE_DIST = 5;
-function bakeShoreField(place, span, texSize = 96) {
+const SHORE_MARGIN = 6;
+function bakeShoreField(place) {
   const { w, d } = place.size;
-  const land = [];
-  for (let z = 0; z < d; z++) {
-    for (let x = 0; x < w; x++) {
-      if (place.cellAt(x, z)) {
-        const wp = place.worldPos(x, z);
-        land.push(wp.x, wp.z);
-      }
+  const span = Math.max(w, d) + SHORE_MARGIN * 2;
+  const n = Math.min(320, Math.max(96, Math.round(span * 5)));
+  const step = span / n, FAR = 1e6;
+  const field = new Float32Array(n * n);
+  for (let iz = 0; iz < n; iz++) {
+    const z = Math.floor((iz + .5) * step - span / 2 + d / 2);
+    for (let ix = 0; ix < n; ix++) {
+      const x = Math.floor((ix + .5) * step - span / 2 + w / 2);
+      field[iz * n + ix] = place.cellAt(x, z) ? 0 : FAR;
     }
   }
-  const data = new Uint8Array(texSize * texSize);
-  for (let iz = 0; iz < texSize; iz++) {
-    const wz = ((iz + 0.5) / texSize - 0.5) * span;
-    for (let ix = 0; ix < texSize; ix++) {
-      const wx = ((ix + 0.5) / texSize - 0.5) * span;
-      let best = Infinity;
-      for (let i = 0; i < land.length; i += 2) {
-        const dx = land[i] - wx, dz = land[i + 1] - wz;
-        const dd = dx * dx + dz * dz;
-        if (dd < best) best = dd;
-      }
-      // half a tile of the distance belongs to the tile body itself
-      const dist = Math.max(0, Math.sqrt(best) - 0.5);
-      data[iz * texSize + ix] = Math.min(255, Math.round((dist / MAX_SHORE_DIST) * 255));
+  // Exact squared distance, one axis at a time (Felzenszwalb and Huttenlocher).
+  const line = new Float32Array(n), v = new Int32Array(n), edge = new Float32Array(n + 1);
+  const sweep = (start, stride) => {
+    for (let i = 0; i < n; i++) line[i] = field[start + i * stride];
+    let k = 0;
+    v[0] = 0; edge[0] = -Infinity; edge[1] = Infinity;
+    for (let q = 1; q < n; q++) {
+      let s;
+      do {
+        const p = v[k];
+        s = ((line[q] + q * q) - (line[p] + p * p)) / (2 * q - 2 * p);
+      } while (s <= edge[k] && --k > -1);
+      v[++k] = q; edge[k] = s; edge[k + 1] = Infinity;
     }
+    k = 0;
+    for (let q = 0; q < n; q++) {
+      while (edge[k + 1] < q) k++;
+      field[start + q * stride] = (q - v[k]) ** 2 + line[v[k]];
+    }
+  };
+  for (let x = 0; x < n; x++) sweep(x, n);
+  for (let y = 0; y < n; y++) sweep(y * n, 1);
+  const data = new Uint8Array(n * n);
+  for (let i = 0; i < data.length; i++) {
+    data[i] = Math.min(255, Math.round(Math.max(0, Math.sqrt(field[i]) - .5) * step / MAX_SHORE_DIST * 255));
   }
-  const tex = new THREE.DataTexture(data, texSize, texSize, THREE.RedFormat, THREE.UnsignedByteType);
+  const tex = new THREE.DataTexture(data, n, n, THREE.RedFormat, THREE.UnsignedByteType);
+  tex.unpackAlignment = 1;
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
-  return tex;
+  return { tex, span };
 }
 
 const WATER_VERT = /* glsl */`
@@ -100,12 +119,15 @@ void main() {
 }
 `;
 
-const WATER_FRAG = /* glsl */`
+// All movement comes from sliding one shared noise texture (ground.js). The sea
+// reads it six times, which even a modest phone can afford over a full screen.
+const WATER_FRAG = CLOUD_GLSL + /* glsl */`
 #include <fog_pars_fragment>
 uniform float uTime;
 uniform float uSpan;
 uniform float uMotion;
 uniform float uFoam;
+uniform float uNight;
 uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uFoamColor;
@@ -113,41 +135,40 @@ uniform vec3 uMood;
 uniform sampler2D uShore;
 varying vec2 vXZ;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-float vnoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
 void main() {
   float t = uTime * uMotion;
-  float d = texture2D(uShore, vXZ / uSpan + 0.5).r;
+  float d = texture2D(uShore, vXZ / uSpan + .5).r;
+  vec2 swell = texture2D(uNoise, vXZ * .031 + vec2(t * .005, t * .0035)).rg;
+  vec2 chop = texture2D(uNoise, vXZ * .083 - vec2(t * .008, -t * .006)).rg;
 
-  // shallow -> deep gradient off the real coastline
-  vec3 col = mix(uShallow, uDeep, smoothstep(0.04, 0.72, d));
+  float depth = smoothstep(.0, .78, d + (swell.r - .5) * .22 * smoothstep(.0, .2, d));
+  vec3 col = mix(uShallow, uDeep, depth);
+  col *= .93 + .28 * (swell.r * .55 + chop.r * .45 - .22);
 
-  // two drifting low-frequency highlight layers (open-water life)
-  float n1 = vnoise(vXZ * 0.55 + vec2(t * 0.11, t * 0.07));
-  float n2 = vnoise(vXZ * 1.60 - vec2(t * 0.16, -t * 0.10));
-  col += (n1 * 0.5 + n2 * 0.5 - 0.5) * 0.07;
+  vec2 bent = vXZ * .115 + (chop - .5) * .11;
+  float a = texture2D(uNoise, bent + vec2(t * .009, t * .006)).r;
+  float b = texture2D(uNoise, bent * 1.37 - vec2(t * .007, -t * .010) + .43).r;
+  float web = 1. - smoothstep(.0, .075, abs(a - b));
+  col += web * web * mix(.17, .035, depth) * (1. - .6 * uNight) * vec3(.8, 1., .92);
 
-  // sparse sun glints that twinkle as the field drifts (kept rare — a dense
-  // field reads as static noise on a still screen)
-  float sp = vnoise(vXZ * 3.1 + vec2(-t * 0.22, t * 0.18)) * vnoise(vXZ * 1.1 + vec2(t * 0.13, -t * 0.09));
-  col += smoothstep(0.62, 0.85, sp) * 0.20 * uMotion;
+  float wobble = (chop.g - .5) * .035;
+  float shore = 1. - smoothstep(.012, .042 + wobble, d);
+  float roll = fract(d * 4.6 + t * .085 + swell.g * .5);
+  float line = smoothstep(.0, .09, roll) * smoothstep(.24, .09, roll);
+  float wave = line * smoothstep(.36, .58, chop.g + swell.r * .22) * (1. - smoothstep(.06, .5, d));
+  col = mix(col, uFoamColor, clamp(shore * .85 + wave * .6, 0., 1.) * min(uFoam, 1.15) * .82);
 
-  // animated foam band hugging the shore + a soft breathing outer ring
-  float wob = (vnoise(vXZ * 2.2 + vec2(t * 0.35, -t * 0.28)) - 0.5) * 0.10;
-  float band = 1.0 - smoothstep(0.015, 0.14 + wob, d);
-  float ringAt = 0.24 + 0.045 * sin(t * 0.8) + wob;
-  float ring = (1.0 - smoothstep(0.0, 0.045, abs(d - ringAt)))
-    * (0.45 + 0.55 * vnoise(vXZ * 1.3 + vec2(t * 0.2, -t * 0.15)));
-  float foam = clamp(band + ring * 0.55, 0.0, 1.0) * uFoam;
-  col = mix(col, uFoamColor, foam * (0.55 + 0.12 * sin(t * 1.3)));
+  float spark = texture2D(uNoise, vXZ * vec2(.36, .5) + vec2(t * .021, -t * .016)).g;
+  col += smoothstep(.76, .82, spark) * smoothstep(.54, .66, chop.g) * .42 * depth * (1. - uNight);
 
-  gl_FragColor = vec4(col * uMood, 1.0);
+  if (uNight > .01) {
+    vec2 cell = floor(vXZ * .8), at = fract(vXZ * .8) - .5;
+    vec2 h = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+    float star = (1. - smoothstep(.0, .075, length(at - (h - .5) * .7))) * step(.8, h.x);
+    col += star * uNight * depth * (.45 + .45 * sin(t * (1. + h.y) + h.x * 40.)) * vec3(1., .95, .74);
+  }
+
+  gl_FragColor = vec4(col * uMood * (1. - (1. - cloudShade(vXZ)) * .7), 1.);
   #include <fog_fragment>
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -156,21 +177,25 @@ void main() {
 
 function shaderSurface(place, span, theme, reduced) {
   const tint = WATER_TINT[theme] || WATER_TINT.hub;
+  const field = bakeShoreField(place);
   const mat = new THREE.ShaderMaterial({
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
       uTime: { value: waterTime() },
-      uSpan: { value: span },
-      uMotion: { value: reduced ? 0.25 : 1 },
-      uWave: { value: reduced ? 0.008 : 0.035 },
+      uSpan: { value: field.span },
+      uNoise: { value: noiseTexture() },
+      uCloud: clouds,
+      uNight: { value: 0 },
+      uMotion: { value: reduced ? 0 : 1 },
+      uWave: { value: reduced ? 0 : 0.035 },
       uFoam: { value: tint.foam },
       uShallow: { value: new THREE.Color(tint.shallow) },
       uDeep: { value: new THREE.Color(tint.deep) },
       uFoamColor: { value: new THREE.Color(0xf2fdff) },
       uMood: { value: new THREE.Vector3(1, 1, 1) },
-      uShore: { value: bakeShoreField(place, span) },
+      uShore: { value: field.tex },
     },
     fog: true,
   });
@@ -194,9 +219,11 @@ export function createWaterSurface(place, { size, quality, palette, theme = 'hub
   let disposed = false;
   let surface;
 
-  if (quality === 'animated') {
-    // a11y module stays out of this first-load file; callers pass 'flat' under
-    // reduced motion (gfx.js folds it down), so animated here means motion is ok
+  if (quality === 'still') {
+    // Reduced motion: the same painted sea, holding its breath.
+    surface = shaderSurface(place, span, theme, true);
+    group.add(surface);
+  } else if (quality === 'animated') {
     surface = shaderSurface(place, span, theme, false);
     group.add(surface);
     import('./waterfx.js').then((mod) => {
@@ -228,6 +255,10 @@ export function createWaterSurface(place, { size, quality, palette, theme = 'hub
       if (surface.material.isShaderMaterial && rgb) {
         surface.material.uniforms.uMood.value.set(rgb.r ?? 1, rgb.g ?? 1, rgb.b ?? 1);
       }
+    },
+    // How far the night has fallen (0..1): the stars come out in the sea.
+    setNight(level) {
+      if (surface.material.isShaderMaterial) surface.material.uniforms.uNight.value = level;
     },
     react(type, payload) { fx?.react?.(type, payload); },
     dispose() {

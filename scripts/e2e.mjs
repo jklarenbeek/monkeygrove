@@ -73,6 +73,10 @@ try {
   await click('#age-skip');
   await waitSel('#wear');
   await click('#wear');
+  // the opening of the story plays by itself for a new explorer
+  await waitSel('#cutscene-skip', 20000);
+  await pause(1500);
+  await click('#cutscene-skip');
   await waitSel('#trip-home');
   await click('#trip-home');
   await waitSel('#btn-atlas');
@@ -166,7 +170,7 @@ try {
   const panel = await text();
   assert.ok(/oven|🍞|🔥/i.test(panel), `order panel shows a bake status (got: ${panel.slice(0, 80)})`);
   assert.equal(await evalp('window.__game.business.shopId'), 'bakery', 'the bakery controller is the bakery');
-  assert.equal(await evalp("['flatbread','berry_tart'].includes(window.__game.business.shop().activeOrder.recipeId)"),
+  assert.equal(await evalp("['flatbread','berry_tart','rolls'].includes(window.__game.business.shop().activeOrder.recipeId)"),
     true, 'the bakery only serves bakery recipes');
 
   // 7b. the pizzeria is its OWN shop, own footprint, and serves only pizza
@@ -177,7 +181,7 @@ try {
   await pause(1000);
   assert.equal(await evalp('window.__game.business.shopId'), 'pizzeria', 'the pizzeria controller is the pizzeria');
   assert.equal(await evalp('window.__game.place.shopId'), 'pizzeria', 'the pizzeria scene is the pizzeria');
-  assert.equal(await evalp("['margherita','tomato_pizza'].includes(window.__game.business.shop().activeOrder.recipeId)"),
+  assert.equal(await evalp("['margherita','tomato_pizza','party_pizza'].includes(window.__game.business.shop().activeOrder.recipeId)"),
     true, 'the pizzeria only serves pizza recipes');
   // different footprint from the bakery (the two shops are not the same room)
   const pizzaRoom = await evalp('({ w: window.__game.place.size.w, d: window.__game.place.size.d })');

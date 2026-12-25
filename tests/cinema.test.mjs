@@ -8,7 +8,6 @@ import { herbs } from '../src/atlas/kite-cases.js';
 
 test('dialogue shots keep the actors between Skip and the text after walks and rotation', () => {
   for (const scene of Object.values(CUTSCENES)) {
-    if (scene.staged) continue;
     const at = Object.fromEntries(scene.actors.map(a => [a.id, a.at]));
     for (const beat of scene.beats) {
       if (beat.walk) at[beat.walk] = beat.to;

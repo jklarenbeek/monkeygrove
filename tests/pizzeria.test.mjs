@@ -43,7 +43,12 @@ test('Olli varies the sharing problem and teaches with pizza ingredients across 
       assert.equal(RECIPES[o.recipeId].kind, 'pizza');
       assert.notEqual(o.customerId, 'owl');
       modes.add(mode);
-      if (e.slices) {
+      if (e.parts) {
+        const { tomato, mushroom, cheese } = e.parts;
+        assert.equal(tomato + mushroom + cheese, e.slices);
+        assert(e.slices === (grade >= 6 ? 8 : 4) && (tomato || mushroom));
+        assert.equal(o.recipeId, 'party_pizza');
+      } else if (e.slices) {
         assert.ok([2,4].includes(e.slices));
         assert.notEqual(e.slices, previous[mode]);
         previous[mode] = e.slices;
@@ -64,7 +69,7 @@ test('Olli varies the sharing problem and teaches with pizza ingredients across 
       }
       shop.activeOrder = o;
       refillOrder(shop, o);
-      const action = e.slices || e.ingredient ? e : e.perTray ? { total: e.trays * e.perTray }
+      const action = e.parts ? { layout: Object.entries(e.parts).flatMap(([food, n]) => Array(n).fill(food)) } : e.slices || e.ingredient ? e : e.perTray ? { total: e.trays * e.perTray }
         : e.of ? { amount: e.of * e.numerator / e.denominator }
         : { ingredients: Object.fromEntries(Object.entries(e.base).map(([id,n]) => [id, n * e.factor])) };
       const before = { ...shop.stock };
@@ -75,6 +80,6 @@ test('Olli varies the sharing problem and teaches with pizza ingredients across 
       completeOrder(shop, o);
     }
   }
-  assert.equal(modes.size, 5);
+  assert.equal(modes.size, 6);
   assert.deepEqual(shares, new Set([.25,.5,.75]));
 });

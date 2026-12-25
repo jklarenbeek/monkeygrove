@@ -230,7 +230,19 @@ async function bakeDay({ page, profile, tap, shot, wait, act, card, dry, checkFi
       await wait('#business-feedback');
     }
     if (pizza && !i) await retrySlice({ e, state, tap, wait, shot, prep });
-    if (e.slices) {
+    if (e.parts) {
+      let piece = 0;
+      for (const [food, n] of Object.entries(e.parts)) {
+        await tap(`[data-brush=${food}]`);
+        for (let k = 0; k < n; k++) await tap(`[data-piece="${piece++}"]`);
+      }
+      await shot('topped' + i);
+    } else if (e.total) {
+      const rows = [2, 3, 4, 5, 6].find(n => e.total % n === 0 && e.total / n <= 10);
+      for (let k = 2; k < rows; k++) await tap('#hand-rows-more');
+      for (let k = 2; k < e.total / rows; k++) await tap('#hand-inRow-more');
+      await shot('tray' + i);
+    } else if (e.slices) {
       await tap(`[data-slices="${e.slices}"]`);
       await tap(`[data-topping="${e.topping}"]`);
       if (pizza) await shot('slices' + i);

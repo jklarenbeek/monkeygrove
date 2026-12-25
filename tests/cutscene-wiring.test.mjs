@@ -1,6 +1,6 @@
 // Wiring guards (source-level, like chamber.test.mjs): the cutscene chunk must
-// stay lazy, every story dialog must route through playCutscene WITH its DOM
-// fallback, and the staged path must hand the hub back exactly as it found it.
+// stay lazy and every story dialog must route through playCutscene WITH its DOM
+// fallback.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,6 @@ const hub = read('../src/hub.js');
 // themselves live inside the lazy chunk (cutscene/run.js).
 const appflow = read('../src/appflow.js');
 const storyflow = read('../src/story/flow.js');
-const run = read('../src/cutscene/run.js');
 
 test('main.js reaches the cutscenes ONLY via the dynamic import (stays a lazy chunk)', () => {
   assert.match(main, /await import\('\.\/cutscene\.js'\)/);
@@ -41,7 +40,7 @@ test('the reveal and sighting beats keep their latch-then-show order and DOM fal
   );
 });
 
-test('the finale interrupts the plaza funding on the LIVE hub with showFinale as fallback', () => {
+test('the finale interrupts the plaza funding, with showFinale as fallback, and returns to the island to build', () => {
   assert.match(
     hub,
     /g\.playCutscene\('finale', afterConfession, \(\) => screens\.showFinale\(afterConfession\)\)/,
@@ -52,13 +51,4 @@ test('the finale interrupts the plaza funding on the LIVE hub with showFinale as
 test('a failed load falls back to the DOM cards; a mid-scene failure still reaches onDone', () => {
   assert.match(main, /if \(!scene\) \{ \(fallback \|\| onDone\)\(\); return; \}/);
   assert.match(main, /catch \(e\) \{\s*if \(import\.meta\.env\.DEV\) console\.error\('\[cutscene\] play failed:', e\);\s*\}\s*onDone\(\);/s);
-});
-
-test('the staged path freezes the player and restores camera, lock, mode, and HUD', () => {
-  const staged = run.slice(run.indexOf('export async function playStaged'));
-  assert.match(staged, /game\.player\.stop\(\); game\.player\.locked = true;/);
-  assert.match(staged, /world\.followObj = prev\.followObj;/);
-  assert.match(staged, /world\.setSpan\(prev\.span\);/);
-  assert.match(staged, /game\.mode = prev\.mode;/);
-  assert.match(staged, /hud\.showHud\(true\);/);
 });

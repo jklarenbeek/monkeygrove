@@ -135,6 +135,9 @@ export class InputController {
     this.canvas.addEventListener('pointerup', endPointer);
     this.canvas.addEventListener('pointercancel', endPointer);
     this.canvas.addEventListener('lostpointercapture', endPointer);
+    // A tap can open a screen at once. The browser sends its click a moment later, and
+    // that would press the button that has just appeared under the finger.
+    this.canvas.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     this.cancelPointers = () => {
       this._endJoystick();
       state.pointers.clear();
@@ -282,7 +285,7 @@ export class InputController {
     if (e.type !== 'pointerup' || this.game.mode === 'title' || wasGesture || this.joystick) return;
     if (!wasDrag) {
       const cell = this.pickCell(e.clientX, e.clientY);
-      if (!cell) return;
+      if (!cell) { this._touchSea(e.clientX, e.clientY); return; }
       this.previewTapCell(cell);
       this.game.inputTapCell(cell);
     } else {
@@ -460,6 +463,13 @@ export class InputController {
       }
     }
     return null;
+  }
+
+  // Nothing to walk to under this finger. Let the water answer.
+  _touchSea(cx, cy) {
+    const { place, world } = this.game;
+    const at = place?.charm && world.groundPoint(cx, cy);
+    if (at) place.charm.touch(at.x, at.z);
   }
 
   _pickCellAt(cx, cy) {

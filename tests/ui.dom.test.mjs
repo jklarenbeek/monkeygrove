@@ -92,7 +92,7 @@ async function title(panels) {
   vi.doMock('../src/atlas/map.js', () => ({}));
   const { showTitle, openSettings } = await import('../src/appflow.js');
   const game = {
-    flowToken: 0, setScene() {}, clearPlace() {}, startHub: vi.fn(), hub: { buildAttractIsland() {} },
+    flowToken: 0, setScene() {}, clearPlace() {}, startHub: vi.fn(), hub: { openTitle() {} },
   };
   showTitle(game);
   return { game, openSettings };

@@ -16,12 +16,13 @@ import { settleStreet } from '../town/street.js';
 import { guestAt, orders, townPrompt, walk } from '../town/orders.js';
 import { furnish as gardens } from './terrain.js';
 import { chart } from './chart.js';
+import { grow, islandAt } from '../chamber/land.js';
 import { routes, readGrove, fruitSeed as earnFruitSeed, archipelago as islands } from './grove.js';
 import { plantName } from './seedprize.js';
 import { estate, flowerGarden, openTown } from './estate.js';
 import { houses, settleStrand, strand, tune } from './strand.js';
 import { greet, tell } from './buskers.js';
-import { hidden, hourAt, placeOf, places } from './dial.js';
+import { hidden, placeOf, places } from './dial.js';
 import { settleHours, spots } from './hours.js';
 import { clock } from '../clock/state.js';
 import { crossing } from '../town/hex.js';
@@ -32,6 +33,7 @@ import { ready, academy } from './academy.js';
 import { mapButtons } from '../openings.js';
 import { invited, album } from '../splash/album.js';
 import { earlyYears } from '../grove/content.js';
+import { filmShelf } from '../story/films.js';
 import './map.css';
 
 // The standalone bookshelf has no running island or HUD to return to.
@@ -50,7 +52,7 @@ export function walkingScore({ x, z }) {
   const song = tune({ x, z });
   if (song) return song;
   if (x >= crossing.x) return 'score:coast';
-  const place = places[hourAt({ x, z }) - 1];
+  const place = places[islandAt({ x, z }) - 1];
   if (!place) return 'beach:crab';
   if (routes.some(r => r.id === place.id)) return 'chamber:' + place.id;
   return { mill: 'score:mill', bloom: 'score:bloom', cape: 'score:cape', stars: 'score:cape', town: 'score:town', coast: 'score:coast', moon: 'score:cape' }[place.id] || 'beach:crab';
@@ -78,8 +80,8 @@ export { chamberPrize } from './seedprize.js';
 export { district } from '../town/life.js';
 export { walk };
 
-export function archipelago(rows, d) {
-  return join(strand(islands(rows, clock(activeProfile()).struck)), d);
+export function archipelago(rows, d, p = activeProfile()) {
+  return grow(join(strand(islands(rows, clock(p).struck)), d));
 }
 
 export function furnish(place, p, d) {
@@ -215,6 +217,7 @@ export function showMap(g) {
     return btn('sail-' + r.id, `<span>${r.icon} ${islandName(r)}</span>
       <small>${count ? '🚩 ' + count : s('Over de brug', 'Cross the bridge')}</small>`);
   }).join('');
+  const unseen = filmShelf(p).filter(film => film.fresh).length;
   const added = mapButtons(), star = ready(p), spawn = g.place.markers.P[0];
   const atHome = g.player.x === spawn.x && g.player.z === spawn.z;
   const root = sheet(title, `<div class="at-purse"><b>🍌 ${p.bananas}</b><span>🥚 ${p.egg.points}/${p.egg.goal}</span>
@@ -223,7 +226,7 @@ export function showMap(g) {
       ${btn('first-adventure', t(p.flags.firstQuest === 'garden' ? 'quest.reward' : 'quest.go'), 'at-gold at-wide')}</div>` : ''}
     <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list">
-      ${btn('island-story', '🎬 ' + t('start.story'), 'at-mint')}
+      ${btn('island-story', '🎬 ' + t('film.all') + (unseen ? ' · ✨ ' + unseen : ''), 'at-mint')}
       ${btn('clock', '🕰️ ' + s('De eilandklok', 'The island clock') + ' · ' + state.lit + '/12', 'at-gold')}
       ${p.island?.built?.includes('stage') ? btn('stage', '🎼 ' + t('stage.songs'), 'at-mint') : ''}
       ${btn('chorus', '🎵 ' + s('De zevende stem', 'The seventh voice') + ' · ' + (p.chorus?.plays.filter(Boolean).length || 0) + '/7', 'at-gold')}
@@ -236,6 +239,7 @@ export function showMap(g) {
       ${btn('town', '🏗️ ' + s('Bouwbaai', 'Build Bay'), 'at-mint')}
       ${btn('coast', '🏝️ ' + s('Lichtbaai', 'Lantern Coast'), 'at-mint')}
       ${g.place.district ? btn('town-walk', '👣 ' + s('Wandel in wijk ', 'Walk district ') + (g.place.district.index + 1), 'at-mint') : ''}
+      ${btn('farm', '🚜 ' + t('farm.title'), 'at-mint')}
       ${btn('btn-villages', '🏡 ' + t('village.map'))}
       ${btn('btn-upper', '🧭 ' + t('math.trips'))}
       ${atHome ? '' : btn('back-home', '🏝️ ' + s('Naar huis', 'Go home'))}
@@ -244,10 +248,6 @@ export function showMap(g) {
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
     </div>`, go, closeScreen, 'at-map');
   async function go(id) {
-      if (id === 'island-story') {
-        closeScreen();
-        return g.playCutscene('intro', () => g.startHub());
-      }
       if (id === 'first-adventure') return firstAdventure(g);
       const r = routes.find(x => id === 'sail-' + x.id);
       if (r) return travel(g, r);
@@ -255,10 +255,11 @@ export function showMap(g) {
       if (id === 'clock') return openClock(g, () => showMap(g));
       const back = () => showMap(g);
       const current = () => root.isConnected && g.mode === 'hub' && g.profile === p && activeProfile() === p;
+      if (id === 'island-story') return (await loadActivity(import('../screens/films.js'), current))?.showFilms(g, back);
       const extra = added.find(b => b.id === id);
       if (extra) return extra.open(g, back);
       if (id === 'vz-open') return (await loadActivity(import('../voyage/voyage.js'), current))?.voyage(p, back, current, { game: g });
-      if (id === 'stage') return g.switchTo('stage');
+      if (id === 'stage' || id === 'farm') return g.switchTo(id);
       if (id === 'chorus') return (await loadActivity(import('../chorus/chorus.js'), current))?.chorus(g, back);
       if (id === 'language' && course) {
         const mod = await loadActivity(import('../language/language.js'), () =>

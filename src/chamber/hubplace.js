@@ -124,6 +124,7 @@ export class HubPlace extends Place {
       const theme = WORLD_THEME[worldId];
       gate.updateLabel(`${theme.emoji} ${t('world.' + worldId)}`);
     }
+    this.flight?.hush(); // the title shows no signs
   }
 
   // Gentle idle bounce shared by every standing friend in the hub.
@@ -395,10 +396,12 @@ export class HubPlace extends Place {
       // Unrestored tiles still show the season in their muted base colour.
       color.setHex(this._floorColors(it.c, it.x, it.z, {}));
       color.lerpColors(gray, color, 0.68 + 0.32 * p);
+      it.c.life = p;
       const plaza = spawn && it.c.h === 0 && Math.abs(it.x - spawn.x) <= 2 && Math.abs(it.z - spawn.z) <= 1;
       if (plaza || it.c.ch === 'L') color.setHex((it.x + it.z) % 2 ? 0xe3b98a : 0xf0d4ac);
       this.floor.setColorAt(it.c.instanceId, color);
     }
     if (this.floor.instanceColor) this.floor.instanceColor.needsUpdate = true;
+    this.woods?.wake();
   }
 }

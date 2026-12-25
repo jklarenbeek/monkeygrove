@@ -21,14 +21,16 @@
 import { QUALITY } from './config.js';
 import { settings } from './state.js';
 import { reducedMotion as a11yReducedMotion } from './a11y.js';
+import { knownTier } from './pace.js';
 
 // The valid values for the user-facing "Graphics" setting.
 export const GRAPHICS_SETTINGS = ['auto', 'low', 'medium', 'high'];
 
 // Auto device tier == the QUALITY heuristic (config.js): desktops → 'high',
 // capable phones/tablets → 'medium', genuinely weak or tiny touch devices →
-// 'low'. The Graphics setting overrides in either direction.
-export function detectDeviceTier() { return QUALITY; }
+// 'low'. A device that could not keep up before starts lower (pace.js). The
+// Graphics setting overrides in either direction.
+export function detectDeviceTier() { return knownTier(QUALITY); }
 
 // Per-tier flag sets. Tune per feature; keep the `low` column == today's renderer.
 const TIERS = {
@@ -109,6 +111,8 @@ function currentReducedMotion() {
   try { return a11yReducedMotion(); } catch { return false; }
 }
 
+export const isAuto = () => readSetting() === 'auto';
+
 // Resolve once at module load from the live inputs.
 export let GFX = resolveGfx({
   tier: detectDeviceTier(),
@@ -139,7 +143,7 @@ export const GFX_TUNING = {
   sunIntensity: 1.25,     // world.js DirectionalLight (today's low-tier value)
   fillIntensity: 0.25,    // world.js fill light (today's low-tier value)
   hemiIntensity: 0.95,    // world.js HemisphereLight (today's low-tier value)
-  exposure: 1.18,         // P1 ACES toneMappingExposure (only when GFX.toneMap)
+  exposure: 1.18,         // toneMappingExposure (only when GFX.toneMap)
   bloomIntensity: 1.0,    // P6
   waterSpeed: 1.0,        // P7
   ambientScale: 1.0,      // multiplier on GFX.ambientScale (P4/P5)

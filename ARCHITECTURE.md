@@ -256,13 +256,31 @@ scripts/
   nothing (snap only) → Low = today; never runs during chamber solving. The optional
   perspective-hub + depth-of-field high tier is deferred (open decision #5; DoF needs
   the deferred postprocessing composer).
-- **Atmosphere** (medium/high tier, `GFX.toneMap`/`GFX.fog`): ACES filmic tone mapping
-  with a bright, warm exposure; a shared procedural gradient skydome (`sky.js` — vertex
+- **Atmosphere** (medium/high tier, `GFX.toneMap`/`GFX.fog`): neutral tone mapping, which
+  keeps the painted colours where the filmic curve greyed them; a shared procedural gradient skydome (`sky.js` — vertex
   colors, no asset, built once, rides with the camera); and gentle distance fog colored
   to the sky horizon, with near/far derived from the framing in `_applyProjection` so
   the fully-framed board never hazes a number, stone, or number-line end. The light-rig
   intensities + exposure flow through `GFX_TUNING` so the dev panel dials them by eye.
   Low tier uses a CSS gradient and direct lighting.
+- **Painted ground** (`ground.js`, wherever `GFX.toneMap` is on). The floor stays one
+  `InstancedMesh`. Two instance attributes tell each tile its kind (turf, sand, stone,
+  soil) and the height of its four neighbours. The shader paints a grass lip over earth,
+  soft corners below a step and a light rim at the shore. One 128² noise texture, made at
+  start, serves the ground, the sea and the cloud shadows. The checker is softer and
+  still countable. Low keeps the plain floor.
+- **Charm** (`charm.js`, a lazy chunk, Medium and High). Pools of lamplight at night,
+  footprints on sand and snow, rings where a finger touches open water, a whale that
+  visits the home island and answers a tap with a rainbow, and quiet fireworks on the
+  nights of 31 December and 1 January. It only looks. It never writes a save, a cell or
+  a score and never uses the random numbers of a game. The whale and the fireworks stay
+  out of lessons. Reduced motion switches off everything that moves.
+- **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time
+  between frames and gives up pixels, then the glow, then the sun shadows until play is
+  smooth. A device that is still slow starts one tier lower next time, and one that
+  crawls (over 120 ms a frame) starts on Low. The note stays 21 days in
+  `monkeygrove.pace`. A quality that the family chose is never changed, and choosing
+  Auto again forgets the note. Loading pauses and hidden tabs do not count.
 - **Island clock** (`seasons.js`, `climate.js`). The render loop samples
   local device time once a second and reacts immediately to setting or
   scene changes. Two 130-minute windows shift by a cosine of the day
@@ -290,8 +308,8 @@ scripts/
   island's real cell footprint (a small one-channel `DataTexture`) drives a
   shallow→deep gradient, an animated foam band hugging the actual coastline, and a
   breathing outer foam ring; low-frequency vertex waves move the surface itself, and
-  two drifting highlight layers + rare sun glints come from cheap hash noise in the
-  fragment shader. The shader includes the fog/tone-mapping/colorspace chunks so it
+  a web of light over the shallows, rolling foam and rare sun glints come from the
+  shared noise texture. 'still' draws the same sea without movement for reduced motion. The shader includes the fog/tone-mapping/colorspace chunks so it
   grades identically to the rest of the scene, and the mesh extends past the shore
   field so its edge sits out in the fog. The time uniform reads a **session-global
   clock** (module epoch), so scene rebuilds resume the same phase — the water never
@@ -804,7 +822,9 @@ The first download has to stay light for kids on slow school Wi-Fi / cheap Andro
 so `npm run build` runs `scripts/check-budget.mjs` after `vite build` and **fails the
 build** if the first load re-bloats (re-run alone with `npm run build:check`). The
 guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
-- **First-load `index` JS plus compressed base messages, shaders and curriculum sequences ≤ 285 kB gzip.**
+- **First-load `index` JS plus compressed base messages, shaders and curriculum sequences ≤ 320 kB gzip.**
+  Raised from 285 on 2026-12-25 for the painted island. The first download went from
+  283.6 to about 287 kB. The rest of the space is deliberate room for growth.
   The installed game reads the 64 ladder steps and regional sequences from one cached data pack.
   The limit was lowered from 300 to 280 on
   2026-12-16, when Settings and the island panels left the first download (274.58 kB).
@@ -827,7 +847,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2426 KiB** covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2700 KiB** (2426 until 2026-12-25; about 2546 KiB in use) covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -956,7 +976,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   both use DecompressionStream with a lazy offline fallback from Three.js
   ([fflate](assets/fflate.LICENSE)). The standalone HTML uses the same sources inline.
   The build checks all eight packs, their loaders, the fallback decoder and the shared script and styles.
-  The 285 kB startup limit leaves room for the shopping activities. Compare fresh and offline starts with the previous release when changing these limits. The build
+  The former 285 kB startup limit left room for the shopping activities. Compare fresh and offline starts with the previous release when changing these limits. The build
   checks that the map and optional scenes still load on demand. `scripts/pack-icons.mjs` recompresses
   the PNG data in `dist` losslessly before Workbox hashes each file. The
   build rejects duplicate URLs and missing or stale icon revisions. See [the authoring checks](src/grove/README.md).
@@ -1120,6 +1140,46 @@ share vehicle shapes. The island rebuilds active routes from the current
 coast. No clock tick, scene change or animation callback can pay a player.
 Reduced motion keeps the vehicles parked and skips animated trips.
 
+## Title flight
+
+`src/flight.js` flies a parrot over the whole sea behind the title. One closed round
+(`ROUTE`, cells of the home island) is evened out into gentle bends. `SHOTS` says when the
+camera leaves the eyes of the bird and floats above it. `World.fly()` gives the title its own
+perspective lens. Every other framing puts the normal camera back.
+
+`HubController.openTitle()` draws the buttons first and then lets the island rise from the
+sky. It loads the same `map-*` chunk that Play needs. If that is late or fails, the title
+shows the home island from close by. Less motion always shows that still picture. The world on
+the title belongs to the last explorer, but nothing on it is saved.
+
+## Story scenes
+
+`src/story/films.js` lists every scene, its chapter, its title and when an older save has
+earned it. `playCutscene(id)` in `main.js` notes the scene in `profile.films` as soon as it
+opens and plays its script from the lazy `cutscene-*` chunk. The DOM cards remain the
+fallback when that chunk cannot load.
+
+| Moment | Scene |
+|---|---|
+| A new explorer leaves the dressing room (`flags.introDue`) | `intro` |
+| A world is mastered and the child comes home | `dot`, `kiki`, `mo` or `olli`, then the card with the new line |
+| The next homecoming after Dot, and after Kiki | `reveal`, `sighting` |
+| The first Echo Door | `gray` |
+| Paying for the plaza, and the evening after it | `finale`, `festival` |
+| A button on a receipt | eight short reward scenes |
+
+At most one friend arrives per homecoming. Lines that were drawn without a scene wait on
+the shelf (`src/screens/films.js`, **Map → Watch the stories**) with a "New" mark.
+Watching again pays nothing and changes nothing but `films`.
+
+A script is data: actors, a small stage in characters, and beats. `roomy()` in
+`cutscene/place.js` puts the country around the stage and moves every written cell along.
+A scene brings its own hour, weather and music, whatever the clock says. The page never
+turns by itself. Only the title card does. Calm mode keeps the story and drops the
+movement. `tests/cutscene-scenes.test.mjs` checks each script, also that the shares are
+fair and the rows equal. `npm run test:story` plays the chapters in order and
+`node scripts/cinema-layout.mjs` reviews every page on a phone.
+
 ## New versions
 
 A device keeps one complete version of the game. Three files in `src/update/` replace it.
@@ -1136,7 +1196,7 @@ A device keeps one complete version of the game. Three files in `src/update/` re
   and a button that compares with the server and, if nothing else works, fetches the
   game again. It never touches what is saved in localStorage.
 
-Keep the address `sw.js`, a classic script. Games from before 1.23.42 have no
+Keep the address `sw.js`, a classic script. Games from before 1.24.0 have no
 `page.js` and only ever ask for that file. When it starts for the first time, the worker
 reloads their open pages once. `npm run test:update` tests all of this, also with
 `-- --webkit` and `-- --from <folder of an older release>`.

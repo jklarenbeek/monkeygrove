@@ -12,6 +12,7 @@ import {
 import { SCENES } from './scenes/registry.js';
 import { enterScene, loadActivity } from './scenes/load.js';
 import { enterHub } from './story/flow.js';
+import { rememberFilm } from './story/films.js';
 import * as appflow from './appflow.js';
 import * as hud from './hud.js';
 import { audio } from './audio.js';
@@ -135,7 +136,8 @@ class Game {
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
-      let dt = Math.min(50, now - last);
+      const dt = Math.min(50, now - last);
+      this.world.keepPace(now - last);
       last = now;
       if (this.builder?.isConnected) return;
       if (this.builder) this.builder = null;
@@ -211,6 +213,7 @@ class Game {
   // ceremony gate, the chamber flow, the title) register through here so the
   // dispatch below always has one current scene (or null).
   setScene(scene) {
+    this.world.pace?.rest();
     if (this.scene && this.scene !== scene) this.scene.exit?.();
     this.scene = scene;
   }
@@ -292,8 +295,8 @@ class Game {
     const scene = mod?.CUTSCENES?.[id];
     if (!scene) { (fallback || onDone)(); return; }
     try {
-      if (scene.staged) await mod.playStaged(this, scene);
-      else await mod.playPlaced(this, scene);
+      if (rememberFilm(this.profile, id)) persist();
+      await mod.playPlaced(this, scene);
     } catch (e) {
       if (import.meta.env.DEV) console.error('[cutscene] play failed:', e);
     }
@@ -365,6 +368,7 @@ class Game {
   }
 
   clearPlace() {
+    this.world.pace?.rest();
     hud.setTask(null);
     this.touchBoard?.destroy();
     this.touchBoard = null;

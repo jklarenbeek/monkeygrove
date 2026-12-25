@@ -64,7 +64,7 @@ test('world.js wires tone mapping, sky, and fog behind the tier flags', () => {
   const w = read('world.js');
   assert.match(w, /import \{ makeSky, SKY_HORIZON \} from '\.\/sky\.js'/, 'imports the shared sky');
   assert.match(w, /this\.toneMap = GFX\.toneMap/, 'tone mapping tracks the tier flag');
-  assert.match(w, /if \(this\.toneMap\)[\s\S]*ACESFilmicToneMapping/, 'ACES filmic tone mapping gated by toneMap');
+  assert.match(w, /if \(this\.toneMap\)[\s\S]*NeutralToneMapping/, 'the neutral curve keeps painted colours, gated by toneMap');
   assert.match(w, /toneMappingExposure = GFX_TUNING\.exposure/, 'exposure is tunable');
   assert.match(w, /if \(this\.toneMap\)[\s\S]*makeSky\(\)/, 'the dome is added only when grading is on');
   assert.match(w, /if \(GFX\.fog\)[\s\S]*new THREE\.Fog\(SKY_HORIZON/, 'fog gated by GFX.fog, colored to the horizon');

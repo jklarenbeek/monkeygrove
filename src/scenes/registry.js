@@ -59,8 +59,13 @@ export const SCENES = {
     load: () => import('../business.js'),
     // Village shifts are open to visitors. Island doors still need the build.
     canEnter: (game, params) => !!game.profile && (isBuilt(game.profile, params.buildId || 'bakery')
-      || (game.mode === 'villages' && params.fromVillage === true && ['bakery', 'pizzeria'].includes(params.buildId))),
-    make: (mod, game, params) => new mod.BusinessController(game, params.buildId || 'bakery', params.fromVillage),
+      || (['villages', 'farm'].includes(game.mode) && params.fromVillage === true && ['bakery', 'pizzeria'].includes(params.buildId))),
+    make: (mod, game, params) => new mod.BusinessController(game, params.buildId || 'bakery', params.fromVillage, params.from),
+  },
+  farm: {
+    load: () => import('../farm/farm.js'),
+    canEnter: (game) => !!game.profile,
+    make: (mod, game, params) => new mod.Farm(game, params.from),
   },
   stage: {
     load: () => import('../stage.js'),

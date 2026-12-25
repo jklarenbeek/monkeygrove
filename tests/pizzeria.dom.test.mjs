@@ -115,7 +115,7 @@ test('the shift review uses this kitchen, shows actual sales and recognises a ti
   assert.equal(review.length, 4);
   const demand = review.find(t => t.mode === 'demand_chart');
   assert.equal(demand.answer, 'tie');
-  assert.deepEqual(new Set(demand.options), new Set(['margherita', 'tomato_pizza', 'tie']));
+  assert.deepEqual(new Set(demand.options), new Set(['margherita', 'tomato_pizza', 'party_pizza', 'tie']));
   showBusinessDaySummary({
     report: shop.day, review, onDone() {},
     onReview: (task, value) => applyReviewAction(shop, task, value).correct,

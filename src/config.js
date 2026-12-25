@@ -123,7 +123,11 @@ export const MOBILE_DEFAULT_ZOOM = { hub: 1.8, chamber: 1.5 };
 
 export const QUALITY = (() => {
   if (typeof window === 'undefined') return 'high';
-  if (!IS_TOUCH) return 'high';
+  if (!IS_TOUCH) {
+    // An old school laptop is no gaming PC. pace.js corrects a wrong guess.
+    const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+    return mem <= 4 && cores <= 4 ? 'medium' : 'high';
+  }
   // Touch devices: judge by capability, not by CSS pixels or DPR. The old
   // heuristic (`min(screen dimension) < 480 || dpr > 2.5`) classed EVERY modern
   // phone as low — an iPhone 14 Pro Max is 430 CSS px wide at dpr 3, so one of

@@ -36,7 +36,7 @@ export function resultMode(kind) {
   if (kind === 'flight') return 'delivered';
   if (signals.includes(kind)) return 'discovery';
   if (Object.values(jobs).includes(kind)) return 'gift';
-  if (kind === 'counter' || kind === 'groceries') return 'receipt';
+  if (kind === 'counter' || kind === 'groceries' || kind === 'weigh') return 'receipt';
 }
 
 // Keep the solved attempt available until progress, wallet and garden all save.
@@ -46,6 +46,8 @@ export function saveVillageWin(profile, post, town, kind, attempt, persist, visi
   if (mode === 'gift' && (visit?.id !== kind || !Number.isSafeInteger(visit.day))) return null;
   const draft = { post: readPost(post), trail: { ...profile.trail },
     bananas: profile.bananas, groveLand: profile.groveLand };
+  // The carrots that Rin weighs come off the shelf that the farm filled.
+  if (kind === 'weigh' && profile.farm?.shelf > 0) draft.farm = { ...profile.farm, shelf: profile.farm.shelf - 1 };
   const change = finishRound(draft, { ...attempt });
   if (change === undefined) return null;
   const first = mode === 'won' && complete(draft.post, town, kind);

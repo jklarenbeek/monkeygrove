@@ -1,0 +1,143 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { archipelago } from '../src/atlas/grove.js';
+import { strand } from '../src/atlas/strand.js';
+import { places, bridges, planks, hourAt } from '../src/atlas/dial.js';
+import { pinAt } from '../src/atlas/chart.js';
+import { at } from '../src/atlas/origin.js';
+import { TEMPLATES, parseLayout, varyLayout, scatterFetchSpots } from '../src/chamber/index.js';
+import { RIM, WILD, beyond, grow, islandAt, landAt, surround } from '../src/chamber/land.js';
+import { applyIslandRows, BUILDS } from '../src/island.js';
+import { join } from '../src/town/life.js';
+import { Rng } from '../src/rng.js';
+
+const near = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function reached({ cells, markers }) {
+  const queue = [...markers.P], seen = new Set();
+  for (const { x, z } of queue) {
+    if (seen.has(x + ',' + z)) continue;
+    seen.add(x + ',' + z);
+    for (const [a, b] of near) {
+      const c = cells[z + b]?.[x + a];
+      if (c?.walk && Math.abs(c.h - cells[z][x].h) <= 1) queue.push({ x: x + a, z: z + b });
+    }
+  }
+  return seen;
+}
+const builds = [[], ['westbridge'], ['bridge'], BUILDS.map(b => b.id)];
+const maps = builds.flatMap(built => [false, true].flatMap(struck => [null, { index: 0 }].map(d =>
+  ({ built, struck, rows: join(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built), struck)), d) }))));
+
+test('wild land only takes the place of open sea', () => {
+  for (const { rows } of maps) {
+    const land = grow(rows);
+    assert.equal(land.length, rows.length);
+    rows.forEach((row, z) => [...row].forEach((ch, x) => {
+      if (ch !== '#') assert.equal(land[z][x], ch, `${x},${z} was already in use`);
+      else assert.ok(land[z][x] === '#' || land[z][x] === '.' || WILD[land[z][x]], `${x},${z}`);
+    }));
+  }
+});
+
+test('every place that could be reached still can, and the islets still wait for their bridge', () => {
+  for (const { rows, built } of maps) {
+    const before = reached(parseLayout(rows)), after = reached(parseLayout(grow(rows)));
+    for (const cell of before) assert.ok(after.has(cell), cell);
+    // And no back door: whatever was out of reach on the old map still is.
+    rows.forEach((row, z) => [...row].forEach((ch, x) => {
+      if (ch !== '#' && !before.has(x + ',' + z)) assert.ok(!after.has(x + ',' + z), `${x},${z} opened by itself`);
+    }));
+    assert.equal(after.has(Object.values(at(36, 9)).join()), built.includes('bridge'));
+    assert.equal(after.has(Object.values(at(3, 14)).join()), built.includes('westbridge'));
+  }
+});
+
+test('islands stay islands: two tiles of sea between them and open water beside every plank', () => {
+  for (const { rows } of maps) {
+    const land = grow(rows), fresh = (x, z) => rows[z]?.[x] === '#' && land[z][x] !== '#';
+    for (const b of bridges) for (const { x, z } of planks(b)) for (let i = 0; i < 9; i++) assert.ok(!fresh(x - 1 + i % 3, z - 1 + Math.floor(i / 3)), b.id);
+    land.forEach((row, z) => [...row].forEach((ch, x) => {
+      if (!fresh(x, z)) return;
+      for (const [a, b] of near) for (const n of [1, 2]) {
+        const other = land[z + b * n]?.[x + a * n] ?? '#';
+        if (other !== '#' && other !== 'V') assert.equal(landAt(x + a * n, z + b * n).id, landAt(x, z).id, `${x},${z}`);
+      }
+    }));
+  }
+});
+
+test('the map and the music know on which island the new land lies', () => {
+  for (const { rows } of maps) grow(rows).forEach((row, z) => [...row].forEach((ch, x) => {
+    if (ch === '#') return;
+    const [a, b] = pinAt({ x, z });
+    assert.ok(Math.min(a, b) > 12 && Math.max(a, b) < 392, `${x},${z} falls off the paper`);
+    if (rows[z][x] === '#') assert.equal(islandAt({ x, z }), landAt(x, z).hour ?? 0, `${x},${z}`);
+  }));
+  for (const p of places) assert.equal(islandAt(p), hourAt(p), p.id);
+});
+
+test('nothing gives away the thirteenth hour before it strikes', () => {
+  const raw = struck => maps.find(m => m.struck === struck && !m.built.length).rows;
+  const calm = grow(raw(false)), struck = grow(raw(true));
+  let hour = 0;
+  calm.forEach((row, z) => [...row].forEach((ch, x) => {
+    if (raw(true)[z][x] !== raw(false)[z][x]) { hour++; assert.equal(ch, '#', `${x},${z} already shows land`); }
+    // Elsewhere at most a tree makes room for the view of the new bridge.
+    else if (ch !== struck[z][x]) assert.ok(WILD[ch]?.tree && WILD[ch].h === (WILD[struck[z][x]]?.h ?? 0), `${x},${z}`);
+  }));
+  assert.ok(hour > 40, 'the hour itself did strike');
+});
+
+test('the islands are bigger and each has its own country', () => {
+  const rows = maps.at(-1).rows, land = grow(rows), count = map => map.join('').replace(/#/g, '').length;
+  assert.ok(count(land) > count(rows) * 1.5);
+  const kinds = {};
+  land.forEach((row, z) => [...row].forEach((ch, x) => { if (WILD[ch]) (kinds[landAt(x, z).id] ??= new Set()).add(ch); }));
+  for (const { id } of places.filter(p => !['town', 'strand'].includes(p.id))) assert.ok(kinds[id]?.size, id);
+  assert.ok(kinds.mill.has('C'), 'wheat beside the mill');
+  assert.ok(kinds.vines.has('5'), 'high terraces');
+  assert.equal(grow(rows), land, 'a second visit does not calculate again');
+});
+
+test('the fruit trees of the times-table island stand in rows and columns', () => {
+  const land = grow(maps[0].rows), trees = [];
+  land.forEach((row, z) => [...row].forEach((ch, x) => { if (WILD[ch]?.tree && landAt(x, z).id === 'garden') trees.push([x, z]); }));
+  assert.ok(trees.length >= 12);
+  assert.equal(new Set(trees.map(([x]) => x % 2)).size, 1);
+  assert.equal(new Set(trees.map(([, z]) => z % 3)).size, 1);
+});
+
+test('the country around a lesson leaves the board itself alone', () => {
+  for (const [kind, templates] of Object.entries(TEMPLATES)) {
+    if (kind === 'hub') continue;
+    for (const theme of ['tide', 'garden', 'stump', 'vines']) for (let seed = 1; seed < 12; seed++) {
+      const board = varyLayout(templates[seed % templates.length], new Rng(seed)), rows = surround(board, theme, seed * 977);
+      assert.deepEqual(rows, surround(board, theme, seed * 977), 'both players of a duel see the same');
+      const w = board[0].length, d = board.length;
+      board.forEach((row, z) => [...row].forEach((ch, x) => { if (ch !== '#') assert.equal(rows[z + RIM][x + RIM], ch); }));
+      const height = (x, z) => { const ch = rows[z]?.[x]; return (WILD[ch]?.h ?? 0) + (WILD[ch]?.tree ? 4 : 0); };
+      // The camera looks from the south-east. Nothing tall stands on that side of a board tile.
+      board.forEach((row, z) => [...row].forEach((ch, x) => {
+        if (ch !== '#') for (let k = 1; k < 5; k++) {
+          const [a, b] = [x + RIM + k, z + RIM + k];
+          if (board[b - RIM]?.[a - RIM] === undefined || board[b - RIM][a - RIM] === '#') assert.ok(height(a, b) < k, `${theme} ${x},${z}`);
+        }
+      }));
+      assert.equal(rows[0].length, w + 2 * RIM);
+      assert.equal(rows.length, d + 2 * RIM);
+    }
+  }
+});
+
+test('every stone of a lesson lies where it lay without the country around it', () => {
+  const scatter = (rows, board, seed) => {
+    const { w, d, cells, markers } = parseLayout(rows);
+    if (board) cells.forEach((row, z) => row.forEach((c, x) => { if (c && beyond(board, x, z)) c.walk = false; }));
+    scatterFetchSpots({ size: { w, d }, markers, cellAt: (x, z) => cells[z]?.[x] || null }, new Rng(seed));
+    return [...markers.s, ...markers.p];
+  };
+  for (const theme of ['tide', 'garden', 'stump', 'vines']) for (let seed = 1; seed < 20; seed++) {
+    const board = varyLayout(TEMPLATES.fetch[seed % TEMPLATES.fetch.length], new Rng(seed));
+    assert.deepEqual(scatter(surround(board, theme, seed), board, seed).map(({ x, z }) => ({ x: x - RIM, z: z - RIM })), scatter(board, null, seed));
+  }
+});

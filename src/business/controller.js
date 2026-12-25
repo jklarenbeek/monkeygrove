@@ -38,8 +38,9 @@ import {
 
 export class BusinessController {
   // Each controller drives ONE shop (bakery or pizzeria) — its own independent economy.
-  constructor(game, shopId = 'bakery', fromVillage = false) {
+  constructor(game, shopId = 'bakery', fromVillage = false, from = null) {
     this.fromVillage = fromVillage;
+    this.from = from;
     this.game = game;
     this.shopId = shopById(shopId).id;
     this.businessAttempts = [];
@@ -57,6 +58,17 @@ export class BusinessController {
     return ensureShop(this.game.profile, this.shopId);
   }
 
+  // Today's guests are the last rows of the sales book.
+  today() {
+    const { history, day, upgrades } = this.shop();
+    return { today: day.ordersServed ? history.slice(-day.ordersServed) : [], upgrades };
+  }
+
+  showDay() {
+    const { today, upgrades } = this.today();
+    this.game.place?.showDay?.(today, upgrades);
+  }
+
   // ---------- scene contract (Game.switchTo dispatch) ----------
 
   // Mount the shop and start (or resume) the order flow. The shell has already
@@ -66,7 +78,7 @@ export class BusinessController {
     const g = this.game;
     audio.ambience(this.shopId);
     g.business = this; // debug/e2e surface, like g.stage
-    mountPlace(g, () => new BusinessPlace(g.world, { seed: 606, shopId: this.shopId }), {
+    mountPlace(g, () => new BusinessPlace(g.world, { seed: 606, shopId: this.shopId, ...this.today() }), {
       music: 'score:' + this.shopId,
       // Each shop has its own footprint, so it names its own spawn cell; fall back
       // to the generic bottom-left only if a scene ever omits one.
@@ -124,6 +136,8 @@ export class BusinessController {
     if (this.bakeTicker || !this.game.place?.addEntity) return;
     this.bakeTicker = {
       update: (dtMs) => {
+        const { place } = this.game, goal = this.bakeStatus === 'baking' ? 1 : 0;
+        place.heat += (goal - place.heat) * Math.min(1, dtMs / 400);
         if (this.bakeStatus === 'baking') {
           this.bakeTimer -= dtMs;
           this.bakeSteam -= dtMs;
@@ -417,6 +431,7 @@ export class BusinessController {
     this.businessAttempts = [];
     this.resetBake();
     this.game.place?.clearCustomers?.();
+    this.showDay();
     this.game.refreshHudCounts();
     audio.sfx('coin');
     hud.toast(`+${bananas} 🍌 · ${t('business.profit')}: ${(result.profitCents / 100).toFixed(2)}`);
@@ -463,6 +478,7 @@ export class BusinessController {
       return false;
     }
     Object.assign(business, draft);
+    this.showDay();
     audio.sfx('coin');
     return true;
   }
@@ -474,6 +490,7 @@ export class BusinessController {
       shopId: this.shopId,
       onRestock: id => this.purchase(business, draft => restockIngredient(draft, id, 1)),
       onUpgrades: () => this.openBusinessUpgrades(),
+      onFarm: () => this.game.switchTo('farm', { from: this.fromVillage ? 'shops' : 'hub' }),
       onClose: () => this.showBusinessOrderPanel(),
     });
   }
@@ -489,7 +506,8 @@ export class BusinessController {
   }
 
   returnFromShop() {
-    if (this.fromVillage) this.game.switchTo('villages', { shops: true });
+    if (this.from === 'farm') this.game.switchTo('farm');
+    else if (this.fromVillage) this.game.switchTo('villages', { shops: true });
     else this.game.startHub();
   }
 

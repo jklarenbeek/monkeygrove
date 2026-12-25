@@ -46,7 +46,7 @@ export function showTitle(game, books = false) {
   }
   // the island itself is the title screen: a fully bloomed grove, alive
   // behind the logo — the game advertising the game
-  game.hub.buildAttractIsland();
+  game.hub.openTitle();
   screens.showAttract({
     onLibrary: () => showTitle(game, true),
     onStart: () => {
@@ -157,7 +157,22 @@ export async function playAs(game, pid, seed) {
   arrive(game);
 }
 
+// A new explorer first sees how the story begins. The mark stays until the scene has
+// ended or was skipped, so a closed tab opens on it again. Explorers from before this
+// never get it by surprise: it waits for them on the map.
 function arrive(game) {
+  const { flags } = game.profile;
+  if (flags.introDue) {
+    const done = () => {
+      delete flags.introDue;
+      flags.introSeen = true;
+      persistNow();
+      game.mode = 'title'; // still the first arrival: no other pop-ups yet
+      arrive(game);
+    };
+    game.playCutscene('intro', done, () => screens.showStory(done));
+    return;
+  }
   if (game.profile.flags.atFerry) {
     game.switchTo('ferry').catch(() => game.startHub());
   } else game.startHub();

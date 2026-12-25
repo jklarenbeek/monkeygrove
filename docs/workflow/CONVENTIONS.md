@@ -53,6 +53,10 @@ suites sequentially when they share ports or output directories.
 
 | Change | Add to the gate |
 |---|---|
+| Title flight, its route or its camera | Look at the whole round on a phone and a wide screen, on Low and High. Check the title with less motion and `npm run test:welcome -- --offline`. |
+| Story scenes, their moment or the shelf with stories | Run `npm run test:cinema -- --offline`, `npm run test:welcome -- --offline`, `npm run test:story` and `node scripts/cinema-layout.mjs`. Check that a replay pays nothing. Include `cinema` in public replays. |
+| Farm, Rin's scales or what the shops get from the fields | Run `npm run test:farm`, `npm run test:shops -- --offline` and `npm run test:villages -- --offline`. |
+| Service worker, start file or the notice of a new version | Run `npm run test:update`, also with `-- --webkit` and `-- --from <folder of the live release>`. |
 | Memory Grove walks and optional recall | Run `npm run test:recall -- --offline` and `node scripts/recall-layout.mjs`. Include `recall` in public replays. Check the full collection, save retry and return to planting. |
 | Hint order, recall, progress, save format or parent reporting | `npm run test:e2e:memory -- --require-browser` and a [save and upgrade check](RELEASE.md#upgrade-rehearsal) for persisted changes |
 | Sharing Stump baskets and remainders | `npm run test:share` and `npm run test:share -- --offline`. Include `share` in public phone replays. |

@@ -30,6 +30,9 @@ function prop(parent, id, x, y, z, height, yaw = 0) {
   return mesh;
 }
 
+// The small warm boxes that glow are lamps. charm.js lays light under them at night.
+const isLamp = (hex, w, h) => h > .1 && h < .36 && w < .36 && hex >> 16 > 0xf0 && (hex >> 8 & 255) > 0xc8 && (hex & 255) < 0xa8;
+
 export function sculptor() {
   const buffers = new Set();
   const skies = [], lawns = [];
@@ -45,7 +48,9 @@ export function sculptor() {
   };
   function batch(parent, unlit = false) {
     const verts = [], normals = [], colors = [], ids = [];
+    const lights = [];
     function box(hex, x, y, z, w, h, d) {
+      if (unlit && isLamp(hex, w, h)) lights.push(new T.Vector3(x, y, z));
       const base = verts.length / 3;
       colour.set(hex);
       const { position, normal } = cube.attributes;
@@ -64,6 +69,7 @@ export function sculptor() {
       geo.setIndex(ids);
       buffers.add(geo);
       const mesh = new T.Mesh(geo, unlit ? ink : voxelMaterial());
+      mesh.lights = lights;
       parent.add(mesh);
       return mesh;
     }

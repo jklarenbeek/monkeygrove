@@ -10,9 +10,9 @@ import { nl } from '../src/i18n/nl.js';
 // Chars an actor can reliably stand on / walk to. 'd' cells are excluded on
 // purpose: _decorate may drop a blocking palm/rock on them depending on seed.
 const SAFE_CHARS = new Set(['.', ',']);
-const BEAT_KEYS = ['say', 'walk', 'pause', 'camera', 'turn', 'fx', 'emote', 'sfx'];
-const FX_KINDS = new Set(['reaction', 'toss', 'gray', 'bloom', 'confetti', 'sparkle', 'shake', 'numbers']);
-const WHO_VALUES = new Set(['mimi', 'crabking', null, undefined]);
+const BEAT_KEYS = ['say', 'walk', 'pause', 'camera', 'turn', 'fx', 'emote', 'sfx', 'music', 'light'];
+const FX_KINDS = new Set(['reaction', 'toss', 'gray', 'bloom', 'confetti', 'sparkle', 'shake', 'numbers', 'tide', 'clear']);
+const WHO_VALUES = new Set(['mimi', 'crabking', 'dot', 'kiki', 'mo', 'olli', null, undefined]);
 
 const scenes = Object.entries(CUTSCENES);
 
@@ -20,11 +20,12 @@ function charAt(rows, x, z) {
   return rows?.[z]?.[x] ?? '#';
 }
 
-// Literal positions must land on safe floor; symbolic specs ('@actor',
-// {marker}, {nearPlayer}) are resolved at runtime against the live place.
-function assertPos(scene, spec, label, { walkable = false } = {}) {
+// Literal positions must land on safe floor. '@actor' is resolved at runtime.
+// `direction` is only looked at: an actor may look out over the sea.
+function assertPos(scene, spec, label, { walkable = false, direction = false } = {}) {
   if (Array.isArray(spec)) {
     assert.equal(spec.length, 2, `${label}: literal position is [x, z]`);
+    if (direction) return;
     if (scene.place) {
       const ch = charAt(scene.place.rows, spec[0], spec[1]);
       assert.notEqual(ch, '#', `${label}: [${spec}] is not a wall`);
@@ -38,12 +39,7 @@ function assertPos(scene, spec, label, { walkable = false } = {}) {
     assert.ok(scene.actors.some((a) => a.id === id), `${label}: '${spec}' names a declared actor`);
     return;
   }
-  assert.ok(spec && typeof spec === 'object', `${label}: has a position`);
-  assert.ok(spec.marker !== undefined || spec.nearPlayer !== undefined,
-    `${label}: object positions use {marker} or {nearPlayer}`);
-  if (spec.nearPlayer !== undefined) {
-    assert.ok(scene.staged, `${label}: {nearPlayer} only makes sense on a staged (live-place) scene`);
-  }
+  assert.fail(`${label}: a position is [x, z] or '@actorId'`);
 }
 
 test('every cutscene id matches its registry key and has actors + beats', () => {
@@ -52,8 +48,7 @@ test('every cutscene id matches its registry key and has actors + beats', () => 
     assert.equal(scene.id, key, `scene '${key}' id matches its key`);
     assert.ok(Array.isArray(scene.actors) && scene.actors.length, `scene '${key}' declares actors`);
     assert.ok(Array.isArray(scene.beats) && scene.beats.length, `scene '${key}' has beats`);
-    assert.ok(scene.staged || scene.place, `scene '${key}' is staged or brings its own place`);
-    assert.ok(!(scene.staged && scene.place), `scene '${key}' is not both staged and placed`);
+    assert.ok(scene.place, `scene '${key}' brings its own place`);
   }
 });
 
@@ -77,7 +72,7 @@ test('every actor spawns on safe floor and every walk target is reachable floor'
       assert.ok(['char', 'creature', 'avatar'].includes(actor.kind), `scene '${key}': actor '${actor.id}' kind known`);
       assert.ok(actor.kind === 'avatar' || actor.model, `scene '${key}': actor '${actor.id}' names a model`);
       assertPos(scene, actor.at, `scene '${key}' actor '${actor.id}' at`, { walkable: true });
-      if (actor.look) assertPos(scene, actor.look, `scene '${key}' actor '${actor.id}' look`);
+      if (actor.look) assertPos(scene, actor.look, `scene '${key}' actor '${actor.id}' look`, { direction: true });
     }
     for (const beat of scene.beats) {
       if (beat.walk !== undefined) {
@@ -86,7 +81,7 @@ test('every actor spawns on safe floor and every walk target is reachable floor'
       }
       if (beat.turn !== undefined) {
         assert.ok(scene.actors.some((a) => a.id === beat.turn), `scene '${key}': turn names actor '${beat.turn}'`);
-        assertPos(scene, beat.toward, `scene '${key}' turn '${beat.turn}' toward`);
+        assertPos(scene, beat.toward, `scene '${key}' turn '${beat.turn}' toward`, { direction: true });
       }
       if (beat.emote !== undefined) {
         assert.ok(scene.actors.some((a) => a.id === beat.emote), `scene '${key}': emote names actor '${beat.emote}'`);
@@ -122,10 +117,38 @@ test('every say key resolves in BOTH dictionaries (the cutscenes speak Dutch too
   assert.ok(en['cutscene.skip'] && nl['cutscene.skip'], 'the Skip button is translated');
 });
 
-test('the cutscenes retell the SAME story pages the DOM cards show (no fork in canon)', () => {
-  const saidKeys = (id) => CUTSCENES[id].beats.filter((b) => b.say).map((b) => b.say);
-  assert.deepEqual(saidKeys('intro'), ['story.1', 'story.2', 'story.3', 'story.4']);
-  assert.deepEqual(saidKeys('finale'), ['finale.1', 'finale.2', 'finale.3', 'finale.4']);
-  assert.deepEqual(saidKeys('reveal'), ['story.beat.reveal.1', 'story.beat.reveal.2']);
-  assert.deepEqual(saidKeys('sighting'), ['story.beat.sighting.1', 'story.beat.sighting.2']);
+test('the cutscenes tell every page of the DOM cards, in the same order', () => {
+  const cards = {
+    intro: ['story.1', 'story.2', 'story.3', 'story.4'],
+    finale: ['finale.1', 'finale.2', 'finale.3', 'finale.4'],
+    reveal: ['story.beat.reveal.1', 'story.beat.reveal.2'],
+    sighting: ['story.beat.sighting.1', 'story.beat.sighting.2'],
+    gray: ['story.beat.echo.1', 'story.beat.echo.2'],
+  };
+  for (const [id, pages] of Object.entries(cards)) {
+    const said = CUTSCENES[id].beats.map(b => b.say).filter(key => pages.includes(key));
+    assert.deepEqual(said, pages, id);
+  }
+});
+
+test('the stage of a scene may hold a named heap, and every heap that is cleared exists', () => {
+  for (const [key, scene] of scenes) {
+    const named = scene.place.props?.map(([, , , , name]) => name).filter(Boolean) || [];
+    for (const beat of scene.beats) if (beat.fx === 'clear') assert.ok(named.includes(beat.name), key);
+  }
+});
+
+test('the friends share fairly, plant equal rows and find the numbers in between', () => {
+  const landed = (id, prop) => CUTSCENES[id].beats.filter(b => b.fx === 'toss' && b.prop === prop).map(b => b.to);
+  const rows = Object.values(Object.groupBy(landed('kiki', 'bananas'), ([, z]) => z));
+  assert.deepEqual(rows.map(row => row.length), [3, 3, 3]);
+  // Three friends, six coconuts: one by one in turn, two each.
+  const coconuts = landed('mo', 'coconut');
+  assert.equal(coconuts.length, 6);
+  const places = { hero: [4, 5], mimi: [6, 7], mo: [7, 3] };
+  const near = ([x, z]) => Object.keys(places).sort((a, b) => Math.hypot(x - places[a][0], z - places[a][1]) - Math.hypot(x - places[b][0], z - places[b][1]))[0];
+  assert.deepEqual(coconuts.map(near), ['hero', 'mimi', 'mo', 'hero', 'mimi', 'mo']);
+  // 0 stands on x = 4 and 1 on x = 8.
+  const marks = CUTSCENES.olli.beats.filter(b => b.fx === 'numbers').map(b => [b.digits[0], (b.at[0] - 4) / 4]);
+  assert.deepEqual(marks, [['0', 0], ['1', 1], ['½', .5], ['¼', .25], ['¾', .75]]);
 });

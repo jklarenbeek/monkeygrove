@@ -38,7 +38,7 @@ import { BLOOM_LAYER } from './glow.js';
 // Default bloom look — a GENTLE accent, never flashy. `threshold` is high on purpose:
 // only the brightest magic cores bloom, so dim props/decor (and the rest of the scene)
 // keep their crisp voxel shapes instead of washing out. `amount` is the master dial:
-// it is the opacity of the additive composite quad, so it scales the ENTIRE bloom
+// it is the strength of the additive composite quad, so it scales the ENTIRE bloom
 // contribution (core + halo) from 0 (off) up — this is what the dev "bloom" slider
 // drives, and why moving it now visibly works across its whole range.
 const BLOOM_DEFAULTS = { strength: 0.55, radius: 0.35, threshold: 0.55 };
@@ -50,15 +50,20 @@ function bloomOverlay(texture, amount) {
   // --- Additive composite quad: draws the bloom texture over the canvas, no clear. ---
   const quadScene = new THREE.Scene();
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  // `opacity` is the master bloom amount: with additive blending the halo's screen
+  // `amount` is the master bloom amount: with additive blending the halo's screen
   // contribution scales linearly with it, so amount=0 means literally no bloom and the
   // canvas is the untouched direct render. The bright glow sprites already live in that
   // direct render, so keeping `amount` modest also stops the composite from re-adding
   // them at full strength (the old blowout that buried every shape).
-  const quadMat = new THREE.MeshBasicMaterial({
-    map: texture,
+  // The canvas already holds display colours. Tone mapping and encoding this
+  // quad a second time would lift a faint halo to a white disc, so the halo
+  // goes out as it is, with a soft shoulder.
+  const quadMat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: texture }, amount: { value: clamp01(amount) } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D map; uniform float amount; varying vec2 vUv;
+      void main() { vec3 c = texture2D(map, vUv).rgb; gl_FragColor = vec4(c / (1. + c) * amount, 1.); }`,
     blending: THREE.AdditiveBlending, transparent: true,
-    opacity: clamp01(amount),
     depthTest: false, depthWrite: false,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMat);
@@ -173,7 +178,7 @@ export async function createComposer(renderer, { width, height, halfRes = true, 
       dofComposer?.setSize(W, H);
     },
     setBloom({ amount, strength, radius, threshold } = {}) {
-      if (amount != null) quadMat.opacity = clamp01(amount); // master dial (0 = off)
+      if (amount != null) quadMat.uniforms.amount.value = clamp01(amount); // master dial (0 = off)
       if (strength != null) bloomPass.strength = strength;
       if (radius != null) bloomPass.radius = radius;
       if (threshold != null) bloomPass.threshold = threshold;

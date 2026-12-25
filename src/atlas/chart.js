@@ -2,7 +2,8 @@ import { centre, crossing } from '../town/hex.js';
 import { corners } from '../town/hex-art.js';
 import { address } from '../town/life.js';
 import { colours } from '../town/plan.js';
-import { hidden, hourAt, placeOf, places } from './dial.js';
+import { hidden, placeOf, places } from './dial.js';
+import { islandAt, landAt, reach } from '../chamber/land.js';
 import { at } from './origin.js';
 import { say } from './paper.js';
 
@@ -10,26 +11,30 @@ import { say } from './paper.js';
 // size in the world. `scale` is one cell on paper. The pin is the explorer's real cell.
 const M = 200, f = n => Math.round(n * 10) / 10;
 export const polar = (hour, r) => [f(M + r * Math.sin(hour * Math.PI / 6)), f(M - r * Math.cos(hour * Math.PI / 6))];
-const fills = ['#93dc70', '#ffe6a4', '#78b2a1', '#c88950'];
-const home = { hour: 0, ...at(20, 9), w: 19, d: 9, scale: [3.35, 3.7], seat: [M, M], hit: 0 };
+// Grass, sand, stone, planks, green hills and woods.
+const fills = ['#93dc70', '#ffe6a4', '#78b2a1', '#c88950', '#6fc45a', '#2f9e57', '#f4c95d'];
+const fit = (land, [wide, deep]) => ({ ...land, scale: [wide / (land.w + .5), deep / (land.d + .5)] });
+const home = { hour: 0, ...fit(reach('home'), [66, 37]), seat: [M, M], hit: 0 };
 const patches = [home, ...places.map(p => {
-  const beach = p.id === 'strand', village = ['mill', 'bloom', 'cape'].includes(p.id);
-  return { ...p, w: beach ? 19 : village ? 5 : 3, d: beach ? 7 : village ? 4 : 3,
-    scale: beach ? [2.25, 2.7] : village ? [4.7, 4.9] : [6.1, 6], seat: polar(p.hour, beach ? 143 : 136), hit: 32 };
+  const beach = p.id === 'strand';
+  return { ...p, ...(beach ? { w: 19, d: 7, scale: [2.25, 2.7] } : fit(reach(p.id), [26, 24])), seat: polar(p.hour, beach ? 143 : 136), hit: 32 };
 }), { ...hidden, w: 4, d: 3, scale: [4.6, 4.6], seat: [366, 34], hit: 30 }];
 
 const spot = ({ x, z, scale, seat }, cell) => [f(seat[0] + (cell.x - x) * scale[0]), f(seat[1] + (cell.z - z) * scale[1])];
 
 function land(place, patch) {
-  const paths = ['', '', '', ''], [sx, sy] = patch.scale;
-  for (let z = patch.z - patch.d; z <= patch.z + patch.d; z++) {
+  const paths = fills.map(() => ''), [sx, sy] = patch.scale;
+  const west = Math.floor(patch.x - patch.w), east = Math.ceil(patch.x + patch.w);
+  for (let z = Math.floor(patch.z - patch.d); z <= Math.ceil(patch.z + patch.d); z++) {
     const kind = x => {
-      const c = Math.abs(x - patch.x) <= patch.w && place.cellAt(x, z);
-      return !c ? -1 : c.ch === 'V' ? (patch.hour ? -1 : 3) : c.h ? 2 : c.alt || patch.id === 'strand' ? 1 : 0;
+      const c = x >= west && x <= east && place.cellAt(x, z);
+      if (c && patch.id && patch.id !== 'strand' && patch.id !== 'hour' && patch.id !== 'town' && landAt(x, z).id !== patch.id) return -1;
+      if (c && !patch.hour && landAt(x, z).id !== 'home') return -1;
+      return !c ? -1 : c.ch === 'V' ? (patch.hour ? -1 : 3) : c.wild ? (c.wild.tree ? 5 : c.wild.crop ? 6 : 4) : c.h ? 2 : c.alt || patch.id === 'strand' ? 1 : 0;
     };
-    for (let x = patch.x - patch.w; x <= patch.x + patch.w;) {
+    for (let x = west; x <= east;) {
       const k = kind(x), start = x;
-      do x++; while (x <= patch.x + patch.w && kind(x) === k);
+      do x++; while (x <= east && kind(x) === k);
       if (k < 0) continue;
       const [a, b] = spot(patch, { x: start - .5, z: z - .5 });
       paths[k] += `M${a} ${b}h${f((x - start) * sx + .2)}v${f(sy + .3)}H${a}Z`;
@@ -98,7 +103,7 @@ export function pinAt(player) {
     const mid = centre(9), [X, Y] = polar(2, 136);
     return [f(X + (player.x - mid.x) * 1.75), f(Y + (player.z - mid.z) * 1.65)];
   }
-  const patch = patches.find(p => p.hour === hourAt(player));
+  const patch = patches.find(p => p.hour === islandAt(player));
   const [x, y] = spot(patch, player);
   if (!patch.hour) return [x, y];
   const [X, Y] = patch.seat, dx = x - X, dy = y - Y, far = Math.hypot(dx, dy), most = patch.id === 'strand' ? 46 : 27;
@@ -107,7 +112,7 @@ export function pinAt(player) {
 
 export function chart(g, book, state, now = new Date()) {
   const { place } = g, d = place.district;
-  const pin = pinAt(g.player), away = hourAt(g.player);
+  const pin = pinAt(g.player), away = islandAt(g.player);
   const hour = now.getHours() % 12 + now.getMinutes() / 60;
   const spokes = ['stump', 'town', 'moon', 'vines', 'strand', 'tide', 'bloom', 'garden', 'stars'].map(id => {
     const { hour: h } = placeOf(id);

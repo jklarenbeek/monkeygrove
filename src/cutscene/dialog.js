@@ -4,10 +4,17 @@
 // never trapped in a movie. Text mirrors into #sr-announce for screen readers.
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
+import { reader } from '../reader.js';
 
 // Taps landing right after a page appears are ignored briefly, so a double-tap
 // on the previous page can never blow through the next one unread.
 export const PAGE_ARM_MS = 280;
+
+// The name of the scene fills the screen for a moment. A tap goes on at once.
+const TITLE_MS = 2700;
+
+let voice = null;   // this device can read the language of the game aloud
+let aloud = false;  // once a child asks for the voice, it reads every page
 
 let state = null; // { onSkip, resolve, armAt } while the overlay is open
 
@@ -21,6 +28,8 @@ function ensureRoot() {
   root.className = 'hidden';
   root.innerHTML = `
     <button class="btn soft" id="cutscene-skip"></button>
+    <button class="round-btn" id="cutscene-read" hidden>🔊</button>
+    <div id="cutscene-title" class="hidden"><small></small><b></b></div>
     <div id="cutscene-dialog" class="hidden">
       <div id="cutscene-face"></div>
       <div id="cutscene-body">
@@ -36,7 +45,32 @@ function ensureRoot() {
     audio.sfx('click');
     state?.onSkip?.();
   });
+  root.querySelector('#cutscene-read').addEventListener('click', (e) => {
+    e.stopPropagation();
+    aloud = !aloud;
+    showVoice(root);
+    if (aloud) speak(); else voice?.stop();
+  });
   return root;
+}
+
+function showVoice(root) {
+  const button = root.querySelector('#cutscene-read');
+  button.hidden = !voice;
+  button.setAttribute('aria-label', t('pizza.read'));
+  button.setAttribute('aria-pressed', String(aloud));
+}
+
+function findVoice() {
+  voice ||= reader();
+  const root = el('cutscene-ui');
+  if (root) showVoice(root);
+}
+
+function speak() {
+  const text = el('cutscene-text')?.textContent;
+  // Pictures in the text are there to look at.
+  if (text && state?.resolve) voice?.read(text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, ''));
 }
 
 function onKey(e) {
@@ -57,8 +91,31 @@ export function openCutsceneUi({ onSkip } = {}) {
   state = { onSkip, resolve: null, armAt: 0 };
   root.querySelector('#cutscene-skip').textContent = `⏭ ${t('cutscene.skip')}`;
   root.querySelector('#cutscene-dialog').classList.add('hidden');
+  root.querySelector('#cutscene-title').classList.add('hidden');
+  findVoice();
+  // Many browsers only know their voices a moment after the first question.
+  window.speechSynthesis?.addEventListener?.('voiceschanged', findVoice);
   root.classList.remove('hidden');
   window.addEventListener('keydown', onKey);
+}
+
+export function showCutsceneTitle({ title, chapter = '', ms = TITLE_MS }) {
+  if (!state) return Promise.resolve();
+  const card = ensureRoot().querySelector('#cutscene-title');
+  card.querySelector('small').textContent = chapter;
+  card.querySelector('b').textContent = title;
+  card.classList.remove('hidden');
+  announce(chapter ? `${chapter}: ${title}` : title);
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, ms);
+    function done() {
+      clearTimeout(timer);
+      card.classList.add('hidden');
+      if (state) state.title = null;
+      resolve();
+    }
+    state.title = done;
+  });
 }
 
 // Show one prose page; resolves when the child taps it onward. `armMs` is
@@ -80,12 +137,16 @@ export function showCutscenePage({ name = null, html = '', face = '✨', armMs =
   void dialog.offsetWidth;
   dialog.style.animation = '';
   state.armAt = performance.now() + armMs;
-  return new Promise((resolve) => { state.resolve = resolve; });
+  const page = new Promise((resolve) => { state.resolve = resolve; });
+  if (aloud) speak();
+  return page;
 }
 
 export function advancePage() {
+  if (state?.title) { state.title(); return; }
   if (!state?.resolve || performance.now() < state.armAt) return;
   audio.sfx('click');
+  voice?.stop();
   // hide the bar between pages so the choreography plays unobstructed
   el('cutscene-ui')?.querySelector('#cutscene-dialog')?.classList.add('hidden');
   const resolve = state.resolve;
@@ -97,6 +158,10 @@ export function cutsceneUiOpen() { return !!state; }
 
 export function closeCutsceneUi() {
   window.removeEventListener('keydown', onKey);
+  window.speechSynthesis?.removeEventListener?.('voiceschanged', findVoice);
+  voice?.stop();
+  voice = null; // the next scene can be in another language
+  state?.title?.();
   state = null;
   const root = el('cutscene-ui');
   if (!root) return;

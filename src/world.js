@@ -1,9 +1,11 @@
 // Renderer, isometric ortho camera rig, lighting, picking.
 import * as THREE from 'three';
 import { TILE } from './config.js';
-import { GFX, GFX_TUNING, ambientMotionScale } from './gfx.js';
+import { GFX, GFX_TUNING, ambientMotionScale, isAuto } from './gfx.js';
+import { Pace, rememberTier } from './pace.js';
 import { makeSky, SKY_HORIZON } from './sky.js';
 import { setWind } from './voxel.js';
+import { driftClouds } from './ground.js';
 import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
 
@@ -97,19 +99,23 @@ export class World {
     this.renderer = new THREE.WebGLRenderer({
       canvas, antialias: true, alpha: true, powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Half the pixels on Low. The words and buttons are not on the canvas and stay sharp.
+    this.pixelRatio = Math.min(window.devicePixelRatio || 1, GFX.tier === 'low' ? 1.4 : 2);
+    this.renderer.setPixelRatio(this.pixelRatio);
+    const { tier } = GFX;
+    this.pace = new Pace({ apply: (step) => this.ease(step), remember: (down) => rememberTier(tier, down) });
     this.shadows = GFX.shadows;
     if (this.shadows) {
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
-    // Tone-mapping atmosphere — ALL gated so low tier is byte-identical to before:
-    // ACES filmic tone mapping gives the world gentle warmth; exposure is tuned
-    // bright (cheerful storybook morning, never dusky). outputColorSpace stays the
-    // three.js default sRGB. Off at low tier → today's flat-but-cheap linear look.
+    // Tone-mapping atmosphere, ALL gated so low tier is byte-identical to before.
+    // The neutral curve keeps the painted colours and only rolls off what is too
+    // bright. The filmic curve used before it drained grass, sand and labels to a
+    // milky pastel. outputColorSpace stays the three.js default sRGB.
     this.toneMap = GFX.toneMap;
     if (this.toneMap) {
-      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMapping = THREE.NeutralToneMapping;
       this.renderer.toneMappingExposure = GFX_TUNING.exposure;
     }
 
@@ -171,9 +177,10 @@ export class World {
     // friendly beats moody for young learners). At low tier GFX_TUNING holds today's
     // exact values, so the rig is byte-identical to before.
     if (this.toneMap) {
-      GFX_TUNING.sunIntensity = 1.45;
-      GFX_TUNING.fillIntensity = 0.36;
-      GFX_TUNING.hemiIntensity = 1.05;
+      GFX_TUNING.sunIntensity = 2.05;
+      GFX_TUNING.fillIntensity = 0.3;
+      GFX_TUNING.hemiIntensity = 1.32;
+      this.renderer.toneMappingExposure = GFX_TUNING.exposure = 1;
     }
     const hemi = new THREE.HemisphereLight(0xeaf6ff, 0xcdeac0, GFX_TUNING.hemiIntensity);
     this.hemi = hemi; // kept for the dev tuning panel (gfxdev.js)
@@ -224,6 +231,18 @@ export class World {
         this.composer = c;
       }
     } catch { this.composer = null; }
+  }
+
+  // One reading of the clock per frame. A family that chose a quality keeps it.
+  keepPace(ms) { if (isAuto()) this.pace.frame(ms); }
+
+  // Lighten the picture without rebuilding the scene (pace.js decides when).
+  ease({ ratio, glow, shadows }) {
+    this.renderer.setPixelRatio(Math.max(.75, this.pixelRatio * ratio));
+    this.glow = glow;
+    this.sun.castShadow = this.shadows && shadows;
+    this.renderer.domElement.dataset.pace = String(ratio);
+    this.resize();
   }
 
   resize() {
@@ -289,6 +308,14 @@ export class World {
     // the frame at PERSP_FOV — so both projections frame the same board, only the
     // perspective one adds gentle depth falloff.
     let camDist = CAM_DIST;
+    if (this.flight) {
+      // A real lens for the title. Upright phones get a taller view, not a narrower one.
+      this.camera.fov = aspect < 1 ? 62 : 48;
+      this.camera.aspect = aspect;
+      this.camera.updateProjectionMatrix();
+      if (this.fog) { this.fog.near = 26; this.fog.far = 118; }
+      return;
+    }
     if (this.camera.isPerspectiveCamera) {
       camDist = this.perspDist = vSpan / (2 * PERSP_TAN);
       this.camera.fov = PERSP_FOV;
@@ -323,6 +350,7 @@ export class World {
   // chambers force ortho (math must stay perfectly readable); hub/static scenes use the
   // perspective camera when the feature flag built one. A no-op when already active.
   _useCamera(cam) {
+    this.flight = null;
     if (!cam || this.camera === cam) return;
     this.camera = cam;
   }
@@ -423,6 +451,15 @@ export class World {
     this._place();
   }
 
+  // The title only: a moving picture with its own lens (flight.js). Every other framing ends it.
+  fly(flight) {
+    this.follow(flight.focus, 13);
+    this.flight = flight;
+    this.camera = flight.camera;
+    this._applyProjection();
+    this._place();
+  }
+
   // Centered framing that keeps a whole w×d tile board on screen (re-fitted on
   // resize). When a followObj is given, the camera follows it once the player
   // zooms in past the fit, while min zoom keeps the whole board in view.
@@ -459,8 +496,10 @@ export class World {
     const lx = this.target.x + this.pan.x + sx;
     const ly = this.target.y;
     const lz = this.target.z + this.pan.z + sz;
-    this.camera.position.set(lx + off.x, ly + off.y, lz + off.z);
-    this.camera.lookAt(lx, ly, lz);
+    if (!this.flight) {
+      this.camera.position.set(lx + off.x, ly + off.y, lz + off.z);
+      this.camera.lookAt(lx, ly, lz);
+    }
     // The shared skydome rides with the camera so it always surrounds the view.
     if (this.sky) this.sky.position.copy(this.camera.position);
     // Sun follows the action so the shadow camera stays tight.
@@ -522,12 +561,13 @@ export class World {
     // field. Fully static under reduced-motion or low tier (amp 0).
     const windAmp = (this.gust ? .148 : .06) * ambientMotionScale(GFX, reducedMotion());
     setWind((this._windT = (this._windT || 0) + dtMs / 1000), windAmp);
+    driftClouds(reducedMotion() ? 0 : this._windT, this.shade ?? 0);
     this._place();
     // High tier renders through the lazy selective-bloom composer (DoF only when the
     // perspective hub camera is active). Everywhere else — and until/if the composer
     // loads — this is the exact direct render path as before.
-    const dof = !!(this.composer && GFX.dof && this.camera.isPerspectiveCamera);
-    if (this.composer && (GFX.bloom || dof)) {
+    const dof = !!(this.composer && GFX.dof && this.camera.isPerspectiveCamera && !this.flight);
+    if (this.composer && this.glow !== false && (GFX.bloom || dof)) {
       this.composer.render(this.scene, this.camera, { dof });
     } else {
       this.renderer.render(this.scene, this.camera);
@@ -555,6 +595,14 @@ export class World {
     this.raycaster.setFromCamera(ndc, this.camera);
     const hits = this.raycaster.intersectObjects(this.pickables, true);
     return hits[0] || null;
+  }
+
+  // Where a tap meets the surface of the sea, or null.
+  groundPoint(clientX, clientY, y = -.2) {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    this.raycaster.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1,
+      -((clientY - r.top) / r.height) * 2 + 1), this.camera);
+    return this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
   }
 
   // Client-pixel screen position of a world-space point (canvas-rect aware,

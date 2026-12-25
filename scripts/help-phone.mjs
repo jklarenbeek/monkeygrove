@@ -6,6 +6,8 @@ import { playFromFerry } from './phone.mjs';
 await playFromFerry('help', async ({ page, tap, shot, errors }) => {
   // What the page itself loads. The installed game also keeps a copy of every file for playing without a connection.
   const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /steps-recorder/.test(entry.name)).length);
+  // The browser keeps the first 250 entries and drops the rest, unless it is asked for more.
+  await page.evaluate(() => performance.setResourceTimingBufferSize(4000));
   const entry = () => page.evaluate(() => localStorage.getItem('monkeygrove.steps'));
   const card = page.locator('[data-help]'), steps = page.locator('#help-steps'), lines = card.locator('ol li');
   const toParents = async () => {

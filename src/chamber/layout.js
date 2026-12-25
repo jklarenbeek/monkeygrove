@@ -4,6 +4,7 @@
 // All pure over their (rows, rng) / (problem, math) inputs — no THREE, no scene.
 import { FLOOR_CHARS } from '../config.js';
 import { nextProblem } from '../mathengine.js';
+import { WILD } from './land.js';
 
 // What the hand-authored templates can physically host.
 export const HOST_LIMITS = { arrayRows: 8, arrayCols: 10, baskets: 6 };
@@ -186,8 +187,9 @@ export function parseLayout(rows) {
     for (let x = 0; x < w; x++) {
       const ch = rows[z][x] || '#';
       if (ch === '#') { cells[z].push(null); continue; }
-      const h = HEIGHTS[ch] ?? 0;
-      const cell = { h, walk: ch !== 'H' && ch !== 'Q', ch, alt: ch === ',' };
+      const wild = WILD[ch], h = wild?.h ?? HEIGHTS[ch] ?? 0;
+      const cell = { h, walk: ch !== 'H' && ch !== 'Q' && !wild?.tree, ch, alt: ch === ',' };
+      if (wild) cell.wild = wild;
       cells[z].push(cell);
       if (MARKER_CHARS.includes(ch)) {
         (markers[ch] = markers[ch] || []).push({ x, z });

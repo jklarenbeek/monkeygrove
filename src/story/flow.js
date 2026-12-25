@@ -9,6 +9,7 @@ import { ensureStory, refreshStoryLines, worldBands, drawNarrativeLine, markBeat
 import { lineCeremonies, dueNarrativeBeat, dueSightingBeat, NARRATIVE_BEATS } from './chapters.js';
 import { advanceMimiPhase } from '../mimi.js';
 import { persist } from '../state.js';
+import { FRIEND_FILMS } from './films.js';
 
 // Mode entry point the Game shell routes startHub() through.
 //
@@ -18,9 +19,10 @@ import { persist } from '../state.js';
 // title->hub bootstrap the lines are drawn silently (a remembered older-child
 // batch shouldn't front-load a pile of pop-ups before the kid even arrives).
 export function enterHub(game) {
-  // 'cutscene' counts as bootstrap: the only cutscene->hub path is the intro
-  // (via Mimi's Check), and the first arrival must stay pop-up-free.
-  const ceremonial = game.mode !== 'ferry' && game.mode !== 'title' && game.mode !== 'hub' && game.mode !== 'cutscene';
+  // After a scene the child goes straight home. A line that was earned just before
+  // it waits for the next homecoming, so its friend is never drawn in silence.
+  if (game.mode === 'cutscene') { game.hub.startHub(); return; }
+  const ceremonial = game.mode !== 'ferry' && game.mode !== 'title' && game.mode !== 'hub';
   const queue = advanceStory(game, ceremonial);
   if (queue.length) { runStoryQueue(queue, () => game.hub.startHub()); return; }
   game.hub.startHub();
@@ -39,7 +41,7 @@ export function advanceStory(game, withCeremony) {
     const report = masteryReport(game.profile.math, { now: Date.now() });
     const eligible = eligibleSkillIds(game.profile.curriculum);
     const story = ensureStory(game.profile);
-    let changed = false;
+    let changed = false, scene = false;
 
     const newly = refreshStoryLines(story, report, eligible);
     // Mimi's healing arc tracks the returning friends (monotonic; never relapses).
@@ -54,7 +56,15 @@ export function advanceStory(game, withCeremony) {
           kindByWorld[world] = info.band === 'below' ? 'remembered' : 'earned';
         }
         const events = lineCeremonies(newly, kindByWorld);
-        if (events.length) queue.push((done) => game.panels.showLineCeremony(events, { story }, done));
+        if (events.length) {
+          // The friend comes home in a scene of its own, then the card shows the line.
+          // One scene per homecoming: a second friend waits with the stories on the map.
+          const friend = events.find(ev => ev.kind === 'earned' && FRIEND_FILMS[ev.world]);
+          const card = (done) => game.panels.showLineCeremony(events, { story }, done);
+          if (friend) queue.push((done) => game.playCutscene(FRIEND_FILMS[friend.world], done));
+          scene = !!friend;
+          queue.push(card);
+        }
       }
     }
 
@@ -62,9 +72,9 @@ export function advanceStory(game, withCeremony) {
     // home — but ONLY ever through its ceremony. The beat is keyed off the line
     // state (dueNarrativeBeat), so latching the line silently on the title->hub
     // bootstrap would consume the beat and the child would never see it. On the
-    // silent bootstrap we leave it pending; the next real hub transition (after a
+    // silent bootstrap, or right after a friend's scene, we leave it pending; the next real hub transition (after a
     // chamber/business) plays it with the honest "2 of 6".
-    if (withCeremony && dueNarrativeBeat(story) === 'reveal') {
+    if (withCeremony && !scene && dueNarrativeBeat(story) === 'reveal') {
       const revealIdx = NARRATIVE_BEATS.reveal.lineIndex;
       queue.push((done) => {
         drawNarrativeLine(story, revealIdx);
@@ -78,7 +88,7 @@ export function advanceStory(game, withCeremony) {
     // watching from the gray shore. One-shot, ceremony-gated like the reveal
     // (a silent bootstrap leaves it pending so the child never misses it),
     // and marked only when it actually shows.
-    if (withCeremony && dueSightingBeat(story)) {
+    if (withCeremony && !scene && dueSightingBeat(story)) {
       queue.push((done) => {
         markBeat(story, 'crab_sighting');
         persist();

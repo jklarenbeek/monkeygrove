@@ -57,7 +57,7 @@ function colourPlants(group, sky) {
   group.traverse((mesh) => {
     const source = mesh.foliage;
     if (!source) return;
-    if (sky.season === 'summer') { mesh.geometry = source; return; }
+    if (sky.season === 'summer' || (mesh.evergreen && sky.season !== 'winter')) { mesh.geometry = source; return; }
     // Never mutate cached models, or recolour another scene's plant in place.
     if (!trees.has(source)) trees.set(source, {});
     const variants = trees.get(source);
@@ -78,12 +78,20 @@ function colourPlants(group, sky) {
   });
 }
 
+const moon = new T.Color(0x2c4a7c);
 function applyWorld(world, place, p) {
   const base = world.mood;
   world.sun.color.copy(p.sun);
   world.sun.intensity = GFX_TUNING.sunIntensity * p.power * (base?.sunMul ?? 1);
   world.hemi.color.copy(p.fill);
   world.hemi.groundColor.setHex(p.season === 'winter' ? 0xddeff7 : base?.hemiGround ?? 0xcdeac0);
+  // With graded colours a night may really fall: moonlight, stars in the sea and
+  // pools of lamplight. Low has no lamplight and stays as bright as it was.
+  const night = place.night = world.toneMap ? p.stars : 0;
+  world.hemi.intensity = GFX_TUNING.hemiIntensity * (1 - .3 * night);
+  world.sun.intensity *= 1 - .12 * night;
+  world.hemi.groundColor.lerp(moon, night * .7);
+  place.water?.setNight?.(night);
   world.sunOffset = p.offset;
   if (world.fog) world.fog.color.copy(p.rim);
   if (world.sky) {
@@ -174,6 +182,14 @@ function dust() {
   };
 }
 
+// A story scene brings its own hour and weather, whatever the clock says.
+const scenes = new Map();
+function sceneSky({ phase = 'day', weather = 'clear', season = 'summer', blend = .5 }) {
+  const key = phase + weather + season + blend;
+  if (!scenes.has(key)) scenes.set(key, palette({ season, phase, weather, blend }));
+  return scenes.get(key);
+}
+
 export class IslandClock {
   tick(game, dt) {
     const scene = game.scene;
@@ -205,12 +221,15 @@ export class IslandClock {
       : !host.fixedLight && !host.indoors;
     // The title is a curated sunny spring postcard. The playable island still follows local time.
     const title = game.mode === 'title';
-    const sky = title ? (this.attract ??= palette({ season: 'spring', phase: 'day', blend: .5 }))
-      : outside ? this.sky : this.dry;
+    const sky = title ? (this.attract ??= { ...palette({ season: 'spring', phase: 'day', blend: .5 }), sky: new T.Color(0x4fb4ee), rim: new T.Color(0xcdeefb) })
+      : host.light ? sceneSky(host.light) : outside ? this.sky : this.dry;
     if (outside && game.place) host.routine = title ? (this.attractRoutine ??= routine(new Date(), sky)) : this.today;
     if (game.place) host.calm = calm;
     const root = game.place ? host.group : host.scene;
     world.setMist?.(sky.weather === 'fog' && !s.highContrast);
+    // Cloud shadows drift over land and sea. Lessons keep them faint, rooms have none.
+    world.shade = host.indoors || !world.toneMap ? 0 : !outside ? .07
+      : sky.weather === 'clear' || sky.weather === 'wind' ? .2 * (1 - sky.stars) : 0;
     world.gust = sky.weather === 'wind' || sky.weather === 'storm';
     if (this.active !== host || this.applied !== sky || this.mood !== world.mood) {
       if (this.active !== host || this.applied?.season !== sky.season) colourPlants(root, sky);

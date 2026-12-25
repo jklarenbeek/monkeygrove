@@ -38,6 +38,7 @@ import { makeGlowSprite } from './glow.js';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
 import { landingReaction } from './reactive.js';
+import { Flight } from './flight.js';
 import { t, explorerName } from './i18n.js';
 import * as hud from './hud.js';
 import * as screens from './screens.js';
@@ -59,12 +60,39 @@ function tourStart(place) {
 export class HubController {
   constructor(game) {
     this.game = game;
+    this.map = null; // for the title only, see openTitle
+  }
+
+  // Behind the title a parrot flies over the whole sea. The buttons come first, then the map
+  // rises out of the sky. It uses the files that Play needs too. When they are late or do not
+  // come, and with less motion, the title shows the home island from close by. The map stays
+  // out of `game.atlas` until Play, because a duel from a cold title must not see it.
+  openTitle() {
+    if (reducedMotion()) return this.buildAttractIsland();
+    const g = this.game, token = g.flowToken, { style } = g.canvas;
+    const open = () => {
+      const here = g.mode === 'title' && token === g.flowToken;
+      if (here && (!g.place || (this.map && !g.place.flight))) {
+        if (g.place) g.clearPlace();
+        this.buildAttractIsland();
+      }
+      style.transition = 'opacity 1.4s ease-out';
+      style.opacity = 1; // also for a player who has gone on already
+    };
+    style.transition = 'none';
+    style.opacity = 0;
+    const late = setTimeout(open, 1500);
+    const files = this.map ? Promise.resolve() : import('./atlas/map.js').then((m) => { this.map = m; }, () => {});
+    return files.then(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(late); open(); })));
   }
 
   // The title previews a restored island with the explorer and pet.
   // Keep the playable hub's labels and progression separate.
   buildAttractIsland() {
     const g = this.game;
+    const flying = !!this.map && !reducedMotion(), known = activeProfile();
+    // A copy. Furnishing tidies the garden of the profile it gets.
+    const owner = { flags: {}, ...known }, district = flying ? this.map.district(owner) : null;
     g.world.setDaylight('noon');
     const pct = { tide: 1, garden: 1, stump: 1, vines: 1 };
     g.place = new HubPlace(g.world, pct, {
@@ -72,16 +100,20 @@ export class HubController {
       unlocked: [],
       crabKing: true,
       festival: true,
+      routes: flying && (rows => this.map.archipelago(rows, district, owner)),
     }, {});
+    if (flying) {
+      settleCoast(g.place, owner.post);
+      this.map.furnish(g.place, owner, district);
+    }
     for (const gate of Object.values(g.place.gates)) gate.label.visible = false;
     if (g.place.mimiTag) g.place.mimiTag.visible = false;
-    g.place.group.add(new THREE.AmbientLight(0xfff2db, .62));
+    g.place.group.add(new THREE.AmbientLight(0xfff2db, GFX.toneMap ? .18 : .62));
     g.particles = new Particles(g.place.group);
     g.place.fx = g.particles;
     // the demo hero is exactly the monkey the player knows: the last-played
     // profile's outfit, or the classic starter monkey — never a random
     // costume that could read as a stranger (or as a second Mimi)
-    const known = activeProfile();
     const mesh = g.avatar.makeAvatarMesh(known?.avatar, known?.groveLand ?? null);
     g.player = new Player(mesh);
     g.player.headH = 0.95;
@@ -103,6 +135,8 @@ export class HubController {
     }
     g.world.defaultZoom = 1;
     g.world.follow(g.player.mesh, 5.4);
+    // A parrot takes the child over the whole island. Less motion keeps the still close-up.
+    if (flying) g.place.addEntity(new Flight(g.world, g.place));
     // Keep the close-up clear of foreground clouds.
     const attractGlow = Object.values(g.place.portals || {}).map((s) => g.place.worldPos(s.x, s.z, 0.5));
     const attractExtra = ambientExtras({
@@ -148,7 +182,7 @@ export class HubController {
           // arrived: a quiet burst of confetti, sometimes a math sparkle
           const at = g.player.mesh.position.clone().add(new THREE.Vector3(0, 0.9, 0));
           g.particles?.emit(at, 14, { speed: 1.4, up: 2.2, life: 750, spread: 0.3 });
-          if (demo.target.label) floatLabel(g.world, at, demo.target.label[0], demo.target.label[1]);
+          if (demo.target.label && !flying) floatLabel(g.world, at, demo.target.label[0], demo.target.label[1]);
           g.pet?.celebrate();
           demo.target = null;
           demo.wait = 1600 + g.rng.float() * 2400;
@@ -510,6 +544,10 @@ export class HubController {
   hubTalk(target) {
     const g = this.game;
     audio.sfx('click');
+    if (target.kind === 'farm') {
+      g.switchTo('farm');
+      return;
+    }
     if (target.kind === 'village') {
       g.switchTo('villages', { town: target.id });
       return;
@@ -610,6 +648,7 @@ export class HubController {
     if (this.game.mode === 'walk') return this.game.memoryWalk.prompt;
     if (this.game.mode !== 'hub') return undefined;
     const near = this.hubNpcNear();
+    if (near?.kind === 'farm') return { icon: '🚜', label: t('farm.title') };
     return near ? { icon: '💬', label: t('controls.talk') } : this.game.atlas?.nearby(this.game) || null;
   }
 
@@ -792,8 +831,9 @@ export class HubController {
     };
     if (def.finale && !g.profile.flags.festivalDone) {
       // the Crab King interrupts: apology, and he pays half from his hoard —
-      // played as a directed scene on the live island (DOM cards as fallback)
+      // a scene on the beach (DOM cards as fallback), then back to the island to build
       const afterConfession = () => {
+        if (g.mode === 'cutscene') this.startHub();
         hud.toast(t('island.crab_pays', { n: def.contribution }));
         doFund();
       };
@@ -853,7 +893,15 @@ export class HubController {
         if (tok !== g.flowToken || !spot) return;
         g.particles?.confetti(g.place.worldPos(spot.x, spot.z, 1.5), 60);
       });
-      delay(4200, () => { if (tok === g.flowToken) audio.music(this.region || 'island'); });
+      // The last scene of the story: that evening everybody is on the plaza.
+      // It waits while the child has the map or another screen open.
+      const evening = () => {
+        if (tok !== g.flowToken || g.mode !== 'hub') return;
+        if (g.transitioning || document.querySelector('#screens .screen')) { delay(1500, evening); return; }
+        hud.hideBubble();
+        g.playCutscene('festival', () => g.startHub());
+      };
+      delay(4600, evening);
     } else {
       delay(1300, () => {
         if (tok !== g.flowToken) return;

@@ -94,7 +94,8 @@ await playFromStart(solo ? 'challenge' : 'duel', async ({ page, tap, size, shot,
   assert.equal(restored[0].groveLand.water, 1);
   assert.equal(restored[0].bananas, done[0].bananas);
   assert.deepEqual(restored[1].groveLand, done[1].groveLand);
-  assert.deepEqual(restored[1].stats, done[1].stats);
+  // The play clock may tick once more while the garden is open.
+  assert.deepEqual({ ...restored[1].stats, msPlayed: 0 }, { ...done[1].stats, msPlayed: 0 });
   assert.deepEqual(errors, []);
   console.log(solo ? 'Code' : 'Two explorers', 'three rounds, two failed saves, named rewards, planting and reload passed');
 });

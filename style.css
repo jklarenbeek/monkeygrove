@@ -281,12 +281,34 @@ html, body {
               linear-gradient(155deg,#ffe49930,transparent 40%), linear-gradient(transparent 62%,#07274180);
 }
 #cutscene-ui.hidden { display: none; }
+/* cinema bars, the name of the scene and the voice */
+#cutscene-ui::before, #cutscene-ui::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 6.5dvh; background: #0d1c26; pointer-events: none;
+  animation: cutscene-bar .6s cubic-bezier(.22,1,.36,1);
+}
+#cutscene-ui::before { top: 0; transform-origin: top; }
+#cutscene-ui::after { bottom: 0; transform-origin: bottom; }
+@keyframes cutscene-bar { 0% { transform: scaleY(0); } }
+#cutscene-title {
+  position: absolute; inset: 0; z-index: 1; padding: 8dvh 18px; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  color: #fffaf0; background: radial-gradient(ellipse at center, #0d2430c7, #0d243066 75%);
+  animation: cutscene-title-in .7s ease-out;
+}
+#cutscene-title.hidden { display: none; }
+#cutscene-title small { font-size: calc(15px * var(--text-scale)); font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #ffd97a; }
+#cutscene-title b { font-size: calc(clamp(27px, 7vw, 46px) * var(--text-scale)); font-weight: 900; line-height: 1.12; max-width: 100%; overflow-wrap: break-word; text-shadow: 0 3px 0 #07202b, 0 8px 22px #000a; }
+@keyframes cutscene-title-in { 0% { opacity: 0; } }
+#cutscene-read { position: absolute; z-index: 2; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); opacity: .9; }
+#cutscene-read[hidden] { display: none; }
+#cutscene-read[aria-pressed=true] { background: #ffe08a; opacity: 1; }
+#cutscene-skip { z-index: 2; }
 #cutscene-skip {
   position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
   opacity: .85;
 }
 #cutscene-dialog {
-  position: relative;
+  position: relative; z-index: 1;
   display: flex; align-items: center; gap: 12px;
   width: max-content; max-width: min(92vw, 560px);
   margin-bottom: max(30px, calc(env(safe-area-inset-bottom) + 22px));
@@ -301,7 +323,7 @@ html, body {
   #cutscene-ui #cutscene-dialog { padding: 8px 26px 8px 12px; margin-bottom: 12px; gap: 7px; }
   #cutscene-ui #cutscene-text { font-size: calc(16px * var(--text-scale)); line-height: 1.24; }
   #cutscene-ui #cutscene-face { font-size: 25px; }
-  #cutscene-ui #cutscene-skip { top: 5px; }
+  #cutscene-ui #cutscene-skip, #cutscene-ui #cutscene-read { top: 5px; }
 }
 #cutscene-dialog.hidden { display: none; }
 @keyframes cutscene-page-in { 0% { transform: translateY(26px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
@@ -318,7 +340,10 @@ html, body {
   animation: next-bounce 0.9s ease-in-out infinite;
 }
 html.reduce-motion #cutscene-dialog,
-html.reduce-motion #cutscene-next { animation: none; }
+html.reduce-motion #cutscene-next,
+html.reduce-motion #cutscene-title,
+html.reduce-motion #cutscene-ui::before,
+html.reduce-motion #cutscene-ui::after { animation: none; }
 
 /* ---------- toasts ---------- */
 #toasts { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; width: max-content; max-width: 92vw; }

@@ -38,6 +38,8 @@ await playFromStart('maths', async ({ page, tap, profile, size, shot, errors }) 
     await page.locator(sel).scrollIntoViewIfNeeded();
     await tap(sel);
   };
+  // The developer tools draw the settings again a moment after a new language.
+  await page.locator('#check-now', { hasText: 'Mimi jette un coup d’œil' }).waitFor();
   await press('#check-now');
   assert.equal(await page.locator('[data-groep="8"] .t-name').textContent(), 'Niveau 6');
   await press('[data-groep="8"]');

@@ -7,5 +7,6 @@ import { notes } from './guide-notes.js';
 import { moonLines } from './moon-lines.js';
 import { dailyLines } from './daily-lines.js';
 import { grocerLines } from './groceries.js';
+import { weighLines } from './weigh.js';
 
-export default { ...mail, ...clues, ...story, ...reading, ...notes, ...moonLines, ...dailyLines, ...grocerLines };
+export default { ...mail, ...clues, ...story, ...reading, ...notes, ...moonLines, ...dailyLines, ...grocerLines, ...weighLines };

@@ -10,56 +10,30 @@ import { reaction } from './reaction.js';
 import { framePage } from './framing.js';
 import { Player } from '../player.js';
 import { makeCharacter, makeProp, floatLabel } from '../entities.js';
-import { CHARS, PROPS } from '../models.js';
+import { CHARS } from '../models.js';
+import { propModel } from './place.js';
+import { filmOf } from '../story/films.js';
 import { getCreature } from '../mesh/creatures.js';
 import { tween, ease, delay } from '../anim.js';
 import { reducedMotion } from '../a11y.js';
 import { GFX } from '../gfx.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
-import { openCutsceneUi, showCutscenePage, closeCutsceneUi } from './dialog.js';
+import { openCutsceneUi, showCutscenePage, showCutsceneTitle, closeCutsceneUi } from './dialog.js';
 
 const WALK_TIMEOUT_MS = 7000;   // a stuck walk resolves anyway — never block the child
 const PAUSE_CAP_MS = 2500;      // `pause` beats are moments, not timers
 const CHAR_HEIGHTS = { mimi: 0.8, crabKing: 0.95, crab: 0.5, monkey: 0.85 };
 const WHO_NAME = { mimi: () => t('pet.mimi'), crabking: () => t('npc.crabking') };
+for (const id of ['dot', 'kiki', 'mo', 'olli']) WHO_NAME[id] = () => t('film.name.' + id);
 
 // Resolve a scene position spec (see scenes.js header) to a grid cell, or null.
-// Pure and place-shaped (cellAt/markers), so it is unit-testable without three.
-export function resolvePos(spec, { place, actors = {}, playerAt = null } = {}) {
+// Pure, so it is unit-testable without three.
+export function resolvePos(spec, actors = {}) {
   if (Array.isArray(spec)) return { x: spec[0], z: spec[1] };
   if (typeof spec === 'string' && spec.startsWith('@')) {
     const a = actors[spec.slice(1)];
     return a ? { x: a.x, z: a.z } : null;
-  }
-  if (spec && typeof spec === 'object') {
-    if (spec.marker !== undefined) {
-      const m = (place?.markers?.[spec.marker] || [])[0];
-      return m ? { x: m.x + (spec.dx || 0), z: m.z + (spec.dz || 0) } : null;
-    }
-    if (spec.nearPlayer !== undefined) {
-      const cell = nearPlayerCell(place, playerAt, spec.nearPlayer);
-      return cell && { x: cell.x + (spec.dx || 0), z: cell.z + (spec.dz || 0) };
-    }
-  }
-  return null;
-}
-
-// A free walkable cell at (about) `dist` grid steps from the player, searching
-// outward-in so the actor lands as far as asked but always lands somewhere.
-// South/east offsets are tried first (toward the hub's shore side).
-function nearPlayerCell(place, playerAt, dist) {
-  if (!playerAt) return null;
-  if (dist <= 0) return { x: playerAt.x, z: playerAt.z };
-  for (let d = dist; d >= 1; d--) {
-    for (let dx = d; dx >= -d; dx--) {
-      for (const dz of [d - Math.abs(dx), -(d - Math.abs(dx))]) {
-        const x = playerAt.x + dx, z = playerAt.z + dz;
-        const c = place?.cellAt?.(x, z);
-        if (c && c.walk !== false && c.h === 0) return { x, z };
-        if (dz === 0) break; // ±0 is the same cell
-      }
-    }
   }
   return null;
 }
@@ -76,12 +50,7 @@ export class CutsceneDirector {
     this._skipResolve = null;
   }
 
-  _ctx() {
-    const p = this.game.player;
-    return { place: this.place, actors: this.actors, playerAt: p ? { x: p.x, z: p.z } : null };
-  }
-
-  _pos(spec) { return resolvePos(spec, this._ctx()); }
+  _pos(spec) { return resolvePos(spec, this.actors); }
 
   _worldPos(spec, lift = 0) {
     const cell = this._pos(spec);
@@ -94,10 +63,18 @@ export class CutsceneDirector {
     const skipPromise = new Promise((resolve) => { this._skipResolve = resolve; });
     openCutsceneUi({ onSkip: () => this.skip() });
     this._setup();
+    if (this.scene.music) audio.music(this.scene.music);
+    const film = filmOf(this.scene.id);
+    if (film) {
+      await Promise.race([showCutsceneTitle({ title: t(film.title), chapter: film.chapter ? t('film.chapter', { n: film.chapter }) : '' }), skipPromise]);
+    }
     for (const beat of this.scene.beats || []) {
       if (this._skipped) break;
       try {
-        await Promise.race([this._runBeat(beat), skipPromise]);
+        const played = this._runBeat(beat);
+        // `go` starts something and lets the scene flow on, so friends can move together.
+        if (beat.go) played.catch(() => {});
+        else await Promise.race([played, skipPromise]);
       } catch (e) {
         if (import.meta.env.DEV) console.error('[cutscene] beat failed:', beat, e);
       }
@@ -160,6 +137,8 @@ export class CutsceneDirector {
     if (beat.turn !== undefined) return this._beatTurn(beat);
     if (beat.fx !== undefined) return this._beatFx(beat);
     if (beat.emote !== undefined) return this._beatEmote(beat);
+    if (beat.music !== undefined) { audio.music(beat.music); return Promise.resolve(); }
+    if (beat.light !== undefined) { this.place.setLight?.(beat.light); return Promise.resolve(); }
     if (beat.sfx !== undefined) { audio.sfx(beat.sfx); return Promise.resolve(); }
     return Promise.resolve();
   }
@@ -169,8 +148,10 @@ export class CutsceneDirector {
     const page = showCutscenePage({ name, html: t(beat.say), face: beat.face || '✨' });
     // Resolve the cast after walks. Do not frame the cell they left behind.
     const cast = (beat.frame || Object.keys(this.actors)).map(id => this.actors[id]?.mesh.position).filter(Boolean);
-    if (this.scene.staged && this.game.player) cast.push(this.game.player.mesh.position);
     this.stopFraming = framePage(this.game.world, cast);
+    // Whoever speaks gives a little nod, so a child who cannot read yet knows who it is.
+    const speaker = Object.keys(this.actors).find(id => id.toLowerCase() === beat.who);
+    if (speaker) this._beatEmote({ emote: speaker, high: .13 });
     return page.finally(this.stopFraming);
   }
 
@@ -236,7 +217,7 @@ export class CutsceneDirector {
     const y0 = m.position.y;
     this._tweens.push(tween({
       ms: 420, ease: ease.outQuad,
-      onUpdate: (v, k) => { m.position.y = y0 + Math.sin(k * Math.PI) * 0.32; },
+      onUpdate: (v, k) => { m.position.y = y0 + Math.sin(k * Math.PI) * (beat.high ?? 0.32); },
       onDone: () => { m.position.y = y0; },
     }));
     return Promise.resolve();
@@ -244,7 +225,7 @@ export class CutsceneDirector {
 
   // The diorama owns the delivered item. Skip cancels the flight with the scene.
   _toss({ prop, at, to, height }) {
-    const item = makeProp(PROPS[prop], height, 'prop:' + prop);
+    const item = makeProp(propModel(prop), height, 'prop:' + prop);
     const from = this._worldPos(at, .65), end = this._worldPos(to);
     this.place.group.add(item);
     item.position.copy(end);
@@ -286,13 +267,21 @@ export class CutsceneDirector {
       case 'numbers':
         // the stolen numbers fly off one by one — the theft made visible
         if (wp) {
-          ['7', '3', '12', '5', '9'].forEach((digit, i) => {
+          (beat.digits || ['7', '3', '12', '5', '9']).forEach((digit, i, all) => {
             const at = wp.clone();
-            at.x += ((i % 3) - 1) * 0.5;
-            at.z += (i % 2) * 0.4;
-            this._tweens.push(delay(i * 170, () => floatLabel(world, at, digit, '#b0483f')));
+            if (all.length > 1) {
+              at.x += ((i % 3) - 1) * 0.5;
+              at.z += (i % 2) * 0.4;
+            }
+            this._tweens.push(delay(i * 170, () => floatLabel(world, at, digit, beat.digits ? '#1f7a4d' : '#b0483f')));
           });
         }
+        break;
+      case 'tide':
+        this.place.tideTo?.(beat.level ?? 0, reducedMotion() ? 0 : beat.ms ?? 1300);
+        break;
+      case 'clear':
+        this.place.clearSet?.(beat.name, reducedMotion() ? 0 : beat.ms ?? 500);
         break;
     }
     return Promise.resolve();

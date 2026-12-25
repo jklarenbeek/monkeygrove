@@ -1,0 +1,95 @@
+import { test, vi } from 'vitest';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+
+vi.mock('../src/audio.js', () => ({ audio: { sfx() {} } }));
+vi.mock('../src/a11y.js', () => ({ reducedMotion: () => calm }));
+let calm = false;
+
+const { groundAttributes, noiseTexture } = await import('../src/ground.js');
+const { attachCharm, festiveNight } = await import('../src/charm.js');
+const { createWaterSurface } = await import('../src/water.js');
+
+function island(w, d, extra = {}) {
+  const cells = Array.from({ length: d }, () => Array.from({ length: w }, () => ({ h: 0, walk: true, ch: '.' })));
+  const place = {
+    size: { w, d }, group: new THREE.Group(), water: {}, season: 'summer', theme: 'hub', night: 0, cells,
+    cellAt: (x, z) => cells[z]?.[x] || null,
+    worldPos: (x, z) => new THREE.Vector3(x - w / 2 + .5, 0, z - d / 2 + .5),
+    playerAt: () => ({ x: 1, z: 1 }),
+    ...extra,
+  };
+  return place;
+}
+
+test('every tile knows its kind and which side meets the sea', () => {
+  const place = island(3, 3);
+  place.cells[1][1].h = 1;
+  place.cells[0][0].alt = true;
+  place.cells[2][2].ch = 'o';
+  const list = place.cells.flatMap((row, z) => row.map((c, x) => ({ x, z, c })));
+  const geo = new THREE.BoxGeometry();
+  groundAttributes(list, place, geo);
+  const kind = i => geo.attributes.aKind.getX(i);
+  assert.deepEqual([kind(0), kind(1), kind(4), kind(8)], [1, 0, 2, 3], 'sand, turf, stone, soil');
+  const edge = geo.attributes.aEdge;
+  assert.equal(edge.getY(0), -1, 'the west side of the first tile is shore');
+  assert.ok(edge.getX(3) > 0, 'the raised tile shades its neighbour');
+});
+
+test('the noise is the same on every device, so the island never changes between visits', () => {
+  const a = noiseTexture();
+  assert.equal(a, noiseTexture());
+  assert.equal(a.wrapS, THREE.RepeatWrapping);
+  const { data } = a.image;
+  assert.ok(Math.max(...data) > Math.min(...data) + 40);
+});
+
+test('the still sea is painted but does not move', () => {
+  const water = createWaterSurface(island(6, 6), { size: { w: 6, d: 6 }, quality: 'still', palette: { water: 0x3388aa, waterDeep: 0x225577 } });
+  const u = water.surface.material.uniforms, read = () => JSON.stringify(Object.entries(u).filter(([k, v]) => k !== 'uTime' && typeof v.value === 'number').map(([k, v]) => [k, v.value]));
+  const before = read();
+  for (let i = 0; i < 60; i++) water.update(50);
+  assert.equal(read(), before);
+  assert.equal(u.uMotion.value, 0, 'the clock counts for nothing');
+  assert.equal(u.uWave.value, 0);
+  water.setNight(1);
+  assert.notEqual(read(), before, 'night still falls');
+});
+
+test('charm never touches the game', () => {
+  const place = island(6, 6, { landmarks: [] });
+  const before = JSON.stringify(place.cells);
+  const charm = attachCharm(place);
+  assert.equal(charm.touch(0, 0), false, 'land is for the game');
+  assert.equal(charm.touch(9, 9), true, 'open water answers');
+  for (let i = 0; i < 6; i++) charm.react('player-hop', { x: i, z: 0 });
+  for (let i = 0; i < 400; i++) charm.update(50);
+  assert.equal(JSON.stringify(place.cells), before);
+});
+
+test('the whale waits outside lessons and stays away with reduced motion', () => {
+  assert.equal(attachCharm(island(6, 6)).whale, null);
+  assert.equal(attachCharm(island(6, 6, { indoors: true, landmarks: [] })).whale, null);
+  const near = { x: 0, z: 0 };
+  calm = true;
+  const quiet = attachCharm(island(6, 6, { landmarks: [] })).whale;
+  quiet.come();
+  for (let i = 0; i < 50; i++) quiet.update(.05, near);
+  assert.equal(quiet.state, 'away');
+  calm = false;
+  for (let i = 0; i < 50 && quiet.state === 'away'; i++) { quiet.come(); quiet.update(.05, near); }
+  assert.equal(quiet.state, 'up');
+  for (let i = 0; i < 40; i++) quiet.update(.05, near);
+  assert.equal(quiet.greet(quiet.at.x + 9, quiet.at.z), false);
+  assert.equal(quiet.greet(quiet.at.x, quiet.at.z), true);
+});
+
+test('fireworks belong to the nights around New Year', () => {
+  const at = (y, m, d, h) => festiveNight(new Date(y, m, d, h));
+  assert.equal(at(2026, 11, 31, 21), true);
+  assert.equal(at(2027, 0, 1, 0), true);
+  assert.equal(at(2027, 0, 1, 20), true);
+  assert.equal(at(2026, 11, 30, 21), false);
+  assert.equal(at(2027, 0, 3, 20), false);
+});

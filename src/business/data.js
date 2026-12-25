@@ -43,6 +43,8 @@ export const INGREDIENTS = {
   sauce: { id: 'sauce', titleKey: 'business.ingredient.sauce', unitCostCents: 25 },
   cheese: { id: 'cheese', titleKey: 'business.ingredient.cheese', unitCostCents: 45 },
   tomato: { id: 'tomato', titleKey: 'business.ingredient.tomato', unitCostCents: 35 },
+  mushroom: { id: 'mushroom', titleKey: 'business.ingredient.mushroom', unitCostCents: 40 },
+  carrot: { id: 'carrot', titleKey: 'business.ingredient.carrot', unitCostCents: 20 },
   flour: { id: 'flour', titleKey: 'business.ingredient.flour', unitCostCents: 30 },
   berries: { id: 'berries', titleKey: 'business.ingredient.berries', unitCostCents: 40 },
   milk: { id: 'milk', titleKey: 'business.ingredient.milk', unitCostCents: 35 },
@@ -72,6 +74,25 @@ export const RECIPES = {
     basePriceCents: 375,
     ingredients: { flour: 2, milk: 1 },
     stages: ['grade_3', 'grade_4', 'grade_5', 'grade_6'],
+  },
+  // Two recipes are made by hand: `make` names the way, so the order always shows it.
+  party_pizza: {
+    id: 'party_pizza',
+    kind: 'pizza',
+    titleKey: 'business.recipe.party_pizza',
+    basePriceCents: 550,
+    ingredients: { dough: 1, sauce: 1, cheese: 1, tomato: 1, mushroom: 1 },
+    stages: ['grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8'],
+    make: 'topping_fractions',
+  },
+  rolls: {
+    id: 'rolls',
+    kind: 'bakery',
+    titleKey: 'business.recipe.rolls',
+    basePriceCents: 400,
+    ingredients: { flour: 1, milk: 1 },
+    stages: ['grade_3', 'grade_4', 'grade_5', 'grade_6', 'grade_7', 'grade_8'],
+    make: 'tray_array',
   },
   berry_tart: {
     id: 'berry_tart',
@@ -104,6 +125,18 @@ export const BUSINESS_MODES = {
   },
   repeated_addition_orders: {
     id: 'repeated_addition_orders',
+    kind: 'prep',
+    objectiveId: 'nl_po.grade4.tables_2_5_10',
+    minStage: 'grade_4',
+  },
+  topping_fractions: {
+    id: 'topping_fractions',
+    kind: 'prep',
+    objectiveId: 'nl_po.grade4.fair_sharing_intro',
+    minStage: 'grade_4',
+  },
+  tray_array: {
+    id: 'tray_array',
     kind: 'prep',
     objectiveId: 'nl_po.grade4.tables_2_5_10',
     minStage: 'grade_4',
@@ -150,6 +183,11 @@ export const BUSINESS_MODES = {
     objectiveId: 'nl_po.grade7.scale_recipe',
     minStage: 'grade_7',
   },
+  // Tuk's farm. These never come as an order in a shop.
+  farm_water: { id: 'farm_water', kind: 'farm', objectiveId: 'nl_po.grade5.tables_3_4_6', minStage: 'grade_4' },
+  farm_boxes: { id: 'farm_boxes', kind: 'farm', objectiveId: 'nl_po.grade6.division_with_remainders', minStage: 'grade_4' },
+  farm_milk: { id: 'farm_milk', kind: 'farm', objectiveId: 'nl_po.grade5.measurement_units_intro', minStage: 'grade_4' },
+  farm_price: { id: 'farm_price', kind: 'farm', objectiveId: 'nl_po.grade6.price_comparison', minStage: 'grade_4' },
   demand_chart: {
     id: 'demand_chart',
     kind: 'summary',
@@ -200,8 +238,8 @@ export const SHOPS = {
     id: 'pizzeria',
     recipeKind: 'pizza',
     titleKey: 'business.zone.pizzeria',
-    ingredientIds: ['dough', 'sauce', 'cheese', 'tomato'],
-    startingStock: { dough: 6, sauce: 6, cheese: 6, tomato: 4 },
+    ingredientIds: ['dough', 'sauce', 'cheese', 'tomato', 'mushroom'],
+    startingStock: { dough: 6, sauce: 6, cheese: 6, tomato: 4, mushroom: 4 },
     resident: { pet: 'owl', face: '🦉', nameKey: 'npc.pizzeria' },
   },
 };

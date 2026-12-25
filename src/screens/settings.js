@@ -9,6 +9,7 @@ import { audio } from '../audio.js';
 import { settings, persistNow } from '../state.js';
 import { seasons, phases, islandTime, weatherTypes, forecast } from '../seasons.js';
 import { GRAPHICS_SETTINGS, refreshGfx } from '../gfx.js';
+import { forgetTier } from '../pace.js';
 import { version } from '../../package.json';
 import { canLook, lookForUpdate } from '../update/notice.js';
 
@@ -79,7 +80,8 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
     flip: key => set(key, !s[key]),
     size: () => set('textScale', SIZES[(SIZES.findIndex(v => Math.abs(v - (s.textScale || 1)) < .01) + 1) % SIZES.length]),
     // Density, ambient life and sway change at once. The rest applies at the next launch.
-    graphics: g => set('graphics', g, refreshGfx),
+    // Choosing Auto again also gives a device that was once too slow a new chance.
+    graphics: g => { if (g === 'auto') forgetTier(); set('graphics', g, refreshGfx); },
     update: async () => {
       news = 'coming';
       draw();

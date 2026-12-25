@@ -70,6 +70,10 @@ try {
   await click('#age-skip');
   await waitSel('#wear');
   await click('#wear');
+  // the opening of the story plays by itself for a new explorer
+  await waitSel('#cutscene-skip', 20000);
+  await pause(1500);
+  await click('#cutscene-skip');
   await waitSel('#trip-home');
   await click('#trip-home');
   await waitSel('#btn-atlas');

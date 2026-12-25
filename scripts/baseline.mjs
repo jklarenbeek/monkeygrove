@@ -96,6 +96,9 @@ try {
       await click(page, '#age-skip');
       await waitSel(page, '#wear');
       await click(page, '#wear');
+      await waitSel(page, '#cutscene-skip');
+      await pause(page, 1500);
+      await click(page, '#cutscene-skip');
       await waitSel(page, '#trip-home');
       await captureScene(page, `${base}-ferry`);
       await click(page, '#trip-home');

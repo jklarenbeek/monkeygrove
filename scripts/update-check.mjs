@@ -138,7 +138,7 @@ try {
       await page.waitForFunction(() => JSON.parse(localStorage.getItem('monkeygrove.save') || '{}').profiles?.length, null, { timeout: 30000 });
       await page.evaluate(() => {
         const save = JSON.parse(localStorage.getItem('monkeygrove.save'));
-        Object.assign(save.profiles[0].flags, { atFerry: false, needsWelcome: false, introSeen: true });
+        Object.assign(save.profiles[0].flags, { atFerry: false, needsWelcome: false, introDue: false, introSeen: true });
         localStorage.setItem('monkeygrove.save', JSON.stringify(save));
         Storage.prototype.setItem = () => {};
       });
@@ -181,7 +181,7 @@ try {
       await page.waitForSelector('#attract-start');
       broken = null;
       asked = [];
-      await page.reload();
+      await page.reload().catch(() => {}); // the game may be changing by itself right now
       const time = await becomes(it, next);
       const files = asked.filter(path => path.startsWith('/assets/')).length;
       assert(files < 20, `only the missing files come again, not ${files}`);

@@ -1,6 +1,6 @@
 // A new explorer gives a name, answers two questions and picks an animal in the dressing room.
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, skipOpening } from './phone.mjs';
 
 await playFromStart('welcome', async ({ page, shot, size, profile, errors }) => {
   page.setDefaultTimeout(25000);
@@ -62,7 +62,30 @@ await playFromStart('welcome', async ({ page, shot, size, profile, errors }) => 
   await priced.tap();
   assert(await page.locator('#dr-free').isVisible());
   await tap('#dr-free');
+  // The story opens by itself. A tab that closes halfway opens on it again.
+  const words = page.locator('#cutscene-text'), chapter = page.locator('#cutscene-title');
+  await chapter.waitFor({ timeout: 30000 });
+  await shot('chapter', 300);
+  assert.match(await chapter.innerText(), /\S+ 1\n+De gestolen getallen/i);
+  await page.locator('#cutscene-dialog').waitFor();
+  assert.equal((await profile()).flags.introDue, true);
+  await page.reload();
+  await tap('#attract-start');
+  await chapter.waitFor({ timeout: 30000 });
+  const told = [];
+  while (told.length < 7) {
+    await page.locator('#cutscene-dialog').waitFor({ timeout: 30000 });
+    told.push(await words.innerText());
+    await shot('opening' + told.length, 600);
+    await page.locator('#cutscene-dialog').tap();
+    await page.waitForTimeout(200);
+  }
+  assert.equal(new Set(told).size, 7, 'seven different pages');
+  assert(told.every(line => line && !/story\.|film\./.test(line)));
   await page.locator('#btn-atlas').waitFor();
+  assert.equal((await profile()).flags.introDue, undefined);
+  assert.equal((await profile()).flags.introSeen, true);
+  assert.deepEqual((await profile()).films, ['intro']);
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
   await shot('island', 1000);
   const p = await profile();
@@ -83,6 +106,7 @@ await playFromStart('welcome', async ({ page, shot, size, profile, errors }) => 
   await page.locator('#attract-start').filter({ hasText: 'Kokosnoot' }).waitFor();
   await tap('#attract-start');
   await page.locator('#btn-atlas').waitFor();
+  assert.equal(await page.locator('#cutscene-ui:not(.hidden)').count(), 0, 'the opening plays once');
   // A second explorer skips every question, in landscape and another language.
   await page.reload();
   await chooseLanguage(page, 'fr');
@@ -96,6 +120,7 @@ await playFromStart('welcome', async ({ page, shot, size, profile, errors }) => 
   await wear.waitFor();
   await shot('dress-wide', 900);
   await wear.tap();
+  await skipOpening(page);
   await page.locator('[data-load]').first().waitFor();
   const [first, second] = await all();
   assert.equal(first.name, 'Kokosnoot');

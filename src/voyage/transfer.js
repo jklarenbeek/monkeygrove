@@ -2,6 +2,7 @@ import { createMathState, SKILLS } from '../mathengine.js';
 import { readLibrary } from '../language/state.js';
 import { languages } from '../locales.js';
 import { readDays } from '../history.js';
+import { readFilms } from '../story/films.js';
 import { getPack } from '../curriculum/index.js';
 import { createCurriculumState, setCurriculumGroep, applyParentPatch, schoolStage } from '../curriculum/placement.js';
 import { readBook } from '../expeditions/book.js';
@@ -106,6 +107,7 @@ function copy(p) {
       lines: Array.from({ length: 6 }, (_, i) => a?.lines?.[i] === true),
       beats: Array.isArray(a?.beats) ? a.beats.slice(-60).filter(b => typeof b === 'string' && /^[a-z0-9_-]{1,30}$/i.test(b)) : [],
     },
+    ...(Array.isArray(p.films) && { films: readFilms(p.films) }),
     curriculum: { packId: c.packId, groep: count(c.groep, 8) || null, stage, strictness: c.strictness === 'strict' ? 'strict' : 'soft' },
   };
 }

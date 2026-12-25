@@ -63,6 +63,58 @@ export function shopStreet(art, root, now) {
   };
 }
 
+function carrots(b, x, y, z, n) {
+  for (let i = 0; i < n; i++) {
+    const dx = (i % 4 - 1.5) * .3, dy = (i / 4 | 0) * .2, dz = (i % 2) * .22;
+    b.box(0xff8a2b, x + dx, y + .1 + dy, z + dz, .2, .19, .62);
+    b.box(0x4aa650, x + dx, y + .14 + dy, z + dz - .4, .17, .14, .24);
+  }
+}
+
+// Two pans on a beam. The beam leans by what is on it and comes to rest level.
+function scales(art, root, b) {
+  const stand = art.batch(root), beam = art.group(root, 0, 3.05, 1.3), pans = [-1.75, 1.75].map(x => art.group(root, x, 1.95, 1.3));
+  stand.box(0x7c4a2d, 0, 1.36, 1.3, 1.5, .24, .9);
+  stand.box(0xe7b04a, 0, 2.2, 1.3, .2, 1.6, .2);
+  stand.box(0xffd76a, 0, 3.05, 1.3, .38, .38, .38);
+  stand.finish();
+  const bar = art.batch(beam);
+  bar.box(0xe7b04a, 0, 0, 0, 3.8, .17, .17);
+  for (const x of [-1.75, 1.75]) bar.box(0xffd76a, x, 0, 0, .26, .26, .26);
+  bar.finish();
+  for (const pan of pans) {
+    const p = art.batch(pan);
+    p.box(0xd4e3e8, 0, 0, 0, 1.6, .12, 1.1);
+    p.box(0xa9bcc4, 0, -.09, 0, 1.1, .1, .8);
+    for (const x of [-.7, .7]) p.box(0xe7b04a, x * .55, .52, 0, .05, 1, .05);
+    p.finish();
+  }
+  const load = art.batch(pans[0]);
+  carrots(load, 0, .06, 0, 10);
+  load.finish();
+  let drawn = '', stones = null, lean = -.2;
+  return (dt) => {
+    const key = b.on.join();
+    if (key !== drawn) {
+      drawn = key;
+      if (stones) { stones.removeFromParent(); stones.traverse(o => o.geometry?.dispose()); }
+      stones = art.group(pans[1]);
+      const s = art.batch(stones);
+      b.on.forEach((i, n) => {
+        const w = .3 + .1 * (b.weights.length - 1 - i), x = (n % 3 - 1) * .5, y = .06 + (n / 3 | 0) * .42;
+        s.box([0x4a6572, 0x5d7c8a, 0x7c9aa6, 0xa3bbc4][i], x, y + w / 2, 0, w, w, w);
+        s.box(0xffd76a, x, y + w + .04, 0, w * .4, .08, w * .4);
+      });
+      s.finish();
+    }
+    const now = b.on.reduce((sum, i) => sum + b.weights[i], 0), goal = Math.max(-1, Math.min(1, (now - b.goal) / b.goal * 1.6)) * .2;
+    lean += (goal - lean) * Math.min(1, dt * 5);
+    beam.rotation.z = -lean;
+    pans[0].position.y = 1.95 + 1.75 * Math.sin(lean);
+    pans[1].position.y = 1.95 - 1.75 * Math.sin(lean);
+  };
+}
+
 export function shopInterior(art, scene, v) {
   const root = art.group(scene, 0, -1.6, 0);
   const b = art.batch(root);
@@ -78,13 +130,22 @@ export function shopInterior(art, scene, v) {
   b.box(0x974930, 0, 1.86, -1.77, 9.49, 3.74, .48);
   b.box(0x6bb3a1, 0, 1.31, -1.42, 9.18, 2.43, .22);
   b.box(0xf8b451, 0, 2.43, -1.21, 9.5, .2, 1.11);
-  for (let i = -4; i <= 4; i++) product(b, (i + 4) % 3, i, 2.53, -1.15);
+  if (v.basket.weights) {
+    // One crate for each box from the farm, as many as fit.
+    const boxes = Math.min(5, v.profile.farm?.shelf || 0);
+    for (let i = 0; i < 5; i++) {
+      b.box(0xb9793f, (i - 2) * 1.75, 2.72, -1.1, 1.4, .4, .8);
+      b.box(0x8c5230, (i - 2) * 1.75, 2.72, -.68, 1.44, .08, .04);
+      if (i < boxes) carrots(b, (i - 2) * 1.75, 2.88, -1.2, 4);
+    }
+  } else for (let i = -4; i <= 4; i++) product(b, (i + 4) % 3, i, 2.53, -1.15);
   awning(b, 0, 3.95, -1.34, 1.09);
   b.box(0x238884, 0, .56, 1.33, 8.67, 1.13, 1.21);
   b.box(0xffd18c, 0, 1.16, 1.3, 8.87, .19, 1.38);
   for (let i = -4; i <= 4; i++) b.box(0x37b49c, i * .92, .61, 1.97, .68, .69, .09);
   b.finish();
   const rin = animal(root, 'redpanda', 2.52, -3.11, .43, .23);
+  const weigh = v.basket.weights && scales(art, root, v.basket);
   const stacks = v.basket.count.map((_, id) => {
     if (v.basket.offers && id < 2) return [];
     const items = [];
@@ -97,6 +158,7 @@ export function shopInterior(art, scene, v) {
     return items;
   });
   return (dt, t) => {
+    weigh?.(dt);
     rin.rotation.y = .25 + Math.sin(t * 1.6) * .16;
     rin.position.y = .43 + .06 * Math.sin(t * 3);
     stacks.forEach((items, i) => items.forEach((item, j) => { item.visible = j < v.basket.count[i]; }));

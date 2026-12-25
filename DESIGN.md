@@ -354,6 +354,11 @@ waves lap. Region portals are living gates that bloom with mastery (below). NPCs
 Mimi (guide & island architect), the build friends (Rin, Kiki, Mo) and the Crab
 King (finale: comically apologetic, pays half the festival plaza, then lives on
 the islet). The egg nest is a tappable spot that opens the pets screen.
+- **The farm** (`src/farm/`) grows what the shops use. A field asks three small questions
+  (how many seeds, which part to water, how many full boxes) and its harvest lands in the
+  stock of the bakery, the pizzeria or Rin's shelf. Milk is poured with jugs of different
+  sizes. At the stall the child looks for the best price, which is not the highest one.
+  Every job pays like one customer. At Rin's scales the child weighs carrots with loose weights.
 - **Living gates** (`LivingPortal` in `entities.js`): each world's portal grows
   with that world's mastery — the same pct that blooms the floor — through five
   stages: bare gray stone → sprouting vines → climbing vines with buds →
@@ -435,10 +440,16 @@ the islet). The egg nest is a tappable spot that opens the pets screen.
   water. Playful one-shot moments (hop ripples, fish shadows, bubbles) stay in a
   lazy chunk (`waterfx.js`). Per-chamber **daylight moods** (noon/morning/golden/
   breezy) retune sun, hemisphere, and water tint subtly — always bright, never dusky.
+- **The island feels touched.** Feet leave prints in sand and snow, lamps throw light
+  on the ground at night, open water answers a finger, and now and then a whale comes to
+  look. Tap it for a rainbow. Around New Year there are fireworks without a bang. These
+  are gifts, never tasks: no counter, no reward, no text, and none of the big ones
+  during a lesson.
 - **Auto graphics tier is capability-based**: desktops → High, capable phones and
   tablets → Medium (sky, fog, shadows, shader water, decor), and only genuinely
   weak or tiny touch devices → Low. DPR is deliberately not a signal — it used to
-  class every modern iPhone as Low.
+  class every modern iPhone as Low. The guess is corrected by measuring: a device that
+  cannot keep up gets a lighter picture by itself.
 
 ## Build order (each step was shippable — 1–10 shipped, secrets pending)
 1. Chamber + grid-hop player feel (touch-first) → 2. Fetch loop + juice +

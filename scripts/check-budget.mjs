@@ -77,7 +77,10 @@ import { join } from 'node:path';
 // startup chunk, which brought it to 274.58 kB. The lower cap keeps that gain.
 // 2026-12-23: 280 -> 285 kB for practical shopping stories. Keep the existing
 // startup path and compare fresh and offline launches on a phone viewport.
-const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's report
+// 2026-12-25: 285 -> 320 kB, room the author asked for. The painted ground, the new sea and
+// the speed guard need 2 kB more in the first download (287 kB measured). The extras
+// for the eye (charm.js) load after the scene, on Medium and High only.
+const INDEX_JS_GZIP_BUDGET_KB = 320;   // decimal kB (÷1000), matches Vite's report
 // 2026-12-12: 1370 -> 1400 KiB for four seasonal voxel games, stories in
 // Dutch and English, hints, villagers and the star tree. Keep every activity
 // available offline and the first-load cap unchanged. The toys stay in villages.
@@ -152,7 +155,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 285;   // decimal kB (÷1000), matches Vite's re
 // comparison with v1.23.38 see ARCHITECTURE.md.
 // Planting from the harbour lessons and returning to the same receipt.
 // See ARCHITECTURE.md for the v1.23.40 comparison.
-const PRECACHE_BUDGET_KIB = 2432;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-25: 2426 -> 2700 KiB, room the author asked for. This look measures 2445 KiB:
+// everything is calculated on the device, no pictures were added.
+const PRECACHE_BUDGET_KIB = 2700;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -303,6 +308,10 @@ if (!precache) {
       ? pass(name + ' stays lazy and available offline')
       : fail(name + ' must be one on-demand file, even offline: ' + files));
   }
+  const farm = assets.filter(f => /^farm-.*\.(js|css)$/.test(f));
+  checks.push(farm.some(f => f.endsWith('.js')) && farm.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/farm-')
+    ? pass('the farm stays lazy and available offline')
+    : fail('The farm needs an offline, on-demand script'));
   const splash = assets.filter(f => /^splash-.*\.(js|css)$/.test(f));
   checks.push(splash.some(f => f.endsWith('.js')) && splash.some(f => f.endsWith('.css'))
     && splash.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/splash-')
@@ -362,7 +371,7 @@ if (!cutsceneChunk) {
 
 // Only the saved lanterns belong to the initial island. The activities
 // should be available offline without being loaded by the welcome screen.
-for (const name of ['ferry', 'workshop', 'villages', 'chamberflow']) {
+for (const name of ['ferry', 'workshop', 'villages', 'chamberflow', 'charm']) {
   if (!assets.some((f) => f.startsWith(name + '-') && f.endsWith('.js')) || indexHtml.includes(name + '-')) {
     checks.push(fail(name + ' must stay lazy'));
   } else checks.push(pass(name + ' scene stays lazy'));

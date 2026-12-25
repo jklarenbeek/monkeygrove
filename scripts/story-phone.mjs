@@ -1,0 +1,77 @@
+// Development-only: it jumps between chapters with invented practice results.
+// A friend comes home, then the four winds, then the plaza: scenes in the order a child meets them.
+import { arriveHome, playFromStart } from './phone.mjs';
+import assert from 'node:assert/strict';
+await playFromStart('story-order', async ({ page, tap, errors }) => {
+  page.setDefaultTimeout(30000);
+  await tap('#group-4');
+  await tap('#age-8');
+  await page.locator('#btn-atlas').waitFor();
+  const film = () => page.evaluate(() => document.querySelector('#cutscene-ui:not(.hidden) #cutscene-title b')?.textContent || '');
+  const skip = async name => {
+    await page.locator('#cutscene-title:not(.hidden)').waitFor();
+    assert.equal(await film(), name);
+    await page.waitForTimeout(700);
+    await page.locator('#cutscene-skip').tap();
+  };
+  const mode = m => page.waitForFunction(m => window.__game.mode === m && !window.__game.transitioning, m);
+  const learn = worlds => page.evaluate(async worlds => {
+    const { SKILLS } = await import('/monkeygrove/src/mathengine.js');
+    const list = Array.isArray(SKILLS) ? SKILLS : Object.values(SKILLS);
+    for (const s of list) if (worlds.includes(s.world)) Object.assign(window.__game.profile.math.skills[s.id], { r: 2600, n: 60, hist: Array(20).fill(1) });
+  }, worlds);
+  const home = async () => { await page.evaluate(() => { window.__game.mode = 'chamber'; window.__game.startHub(); }); };
+  await mode('hub');
+  await learn(['tide']);
+  await home();
+  await skip('Het water dat stilstond');
+  await tap('#story-next');
+  await mode('hub');
+  console.log('Dot, card, island');
+  await page.waitForTimeout(800);
+  await home();
+  await skip('De vier windstreken');
+  await mode('hub');
+  console.log('Reveal at the next homecoming');
+  await learn(['garden']);
+  await home();
+  await skip('Het lied van de rijen');
+  await tap('#story-next');
+  await mode('hub');
+  await home();
+  await skip('Ogen in de mist');
+  await mode('hub');
+  console.log('Kiki and the sighting');
+  await learn(['stump', 'vines']);
+  await home();
+  await skip('Eerlijk voor iedereen');
+  await arriveHome(page);
+  console.log('Mo');
+  await page.evaluate(async () => {
+    const g = window.__game, { BUILDS } = await import('/monkeygrove/src/island.js');
+    g.profile.story.lines[4] = true;
+    g.profile.bananas = 9999;
+    g.profile.island.built = BUILDS.filter(b => !b.finale).map(b => b.id);
+    g.hub.buildHub();
+    g.hub.fundBuild('plaza');
+  });
+  await skip('Het geheim van de Krabbenkoning');
+  await mode('hub');
+  const p1 = await page.evaluate(() => ({ b: window.__game.profile.island.built.includes('plaza'), f: window.__game.profile.flags.festivalDone, n: window.__game.profile.bananas }));
+  assert(p1.b && p1.f && p1.n < 9999);
+  await page.screenshot({ path: 'tmp/story-order/plaza.png' });
+  await skip('Het eiland is weer heel');
+  await mode('hub');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'tmp/story-order/after.png' });
+  const p = await page.evaluate(() => ({ films: window.__game.profile.films, lines: window.__game.profile.story.lines }));
+  console.log(JSON.stringify(p)); assert(p.lines.every(Boolean));
+  await tap('#btn-atlas');
+  await tap('#island-story');
+  await page.locator('#film-olli .film-new').waitFor();
+  await page.locator('#film-finale').tap();
+  await skip('Het geheim van de Krabbenkoning');
+  await page.locator('#film-finale').waitFor();
+  assert.equal(await page.evaluate(() => window.__game.profile.bananas), p1.n);
+  assert.deepEqual(errors, []); console.log('Story in order');
+});

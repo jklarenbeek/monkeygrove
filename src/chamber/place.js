@@ -13,11 +13,16 @@ import { GFX, ambientMotionScale } from '../gfx.js';
 import { reducedMotion } from '../a11y.js';
 import { makeContactShadow } from '../blobshadow.js';
 import { createWaterSurface } from '../water.js';
+import { groundAttributes, groundMaterial } from '../ground.js';
+import { beyond } from './land.js';
+import { plantWoods } from './woods.js';
 import { parseLayout } from './layout.js';
 
 // Hero props that may gently sway (CPU path A). Rocks/coconuts/lanterns/shells stay
 // rock-still; only foliage breathes.
 const SWAYABLE = new Set(['palm', 'palmSmall', 'flowerPink', 'flowerYellow', 'flowerBlue', 'bush', 'sprout']);
+
+const _shadeA = new THREE.Color(), _shadeB = new THREE.Color();
 
 export class Place {
   constructor(world, theme = 'hub') {
@@ -61,17 +66,32 @@ export class Place {
     this.size = { w, d };
     this.cells = cells;
     this.markers = markers;
+    // The country around a lesson is there to look at. No path, no pet and no stone ends up in it.
+    if (opts.board) cells.forEach((row, z) => row.forEach((c, x) => {
+      if (c && beyond(opts.board, x, z)) { c.scenery = true; c.walk = false; }
+    }));
     this._buildFloor(opts);
     this._buildWater();
     this._decorate(opts);
     this._scatter(opts);
+    this.woods = plantWoods(this, opts);
+    this._charm();
     return this;
   }
 
   _floorColors(cell, x, z, opts) {
     const theme = WORLD_THEME[this.theme] || WORLD_THEME.hub;
+    // The painted ground brings its own texture. Its two shades sit closer together,
+    // still far enough apart to count tiles.
+    if (GFX.toneMap && !opts?.shade) {
+      const near = _shadeA.setHex(this._floorColors(cell, x, z, { ...opts, shade: true }));
+      const far = _shadeB.setHex(this._floorColors(cell, x + 1, z, { ...opts, shade: true }));
+      return near.lerp(far, .24).getHex();
+    }
     const checker = (x + z) % 2 === 0;
     let base;
+    // Wild land has no checker: only the ground of the lessons is meant for counting.
+    if (cell.wild || cell.scenery) return this._wildColor(cell, theme, x, z);
     if (cell.ch === 'o') base = checker ? PALETTE.soil : PALETTE.soilDark;
     else if (theme.floor === 'sand') base = checker ? PALETTE.sand : PALETTE.sandDark;
     else if (theme.floor === 'soil') base = checker ? PALETTE.soil : PALETTE.soilDark;
@@ -79,6 +99,14 @@ export class Place {
     if (cell.h > 0) base = checker ? PALETTE.stone : PALETTE.sandDark;
     if (cell.alt) base = PALETTE.sandDark;
     return base;
+  }
+
+  _wildColor(cell, theme, x, z) {
+    if (cell.wild?.crop) return PALETTE.soil;
+    const sand = cell.alt || this.theme === 'tide';
+    const [light, dark] = sand ? [PALETTE.sand, PALETTE.sandDark] : this.turf || [PALETTE.grass, PALETTE.grassDark];
+    // Higher ground catches more light.
+    return _shadeA.setHex(dark).lerp(_shadeB.setHex(light), .18 + .26 * cell.h + .12 * ((x * 7 + z * 13) % 5) / 4).getHex();
   }
 
   _buildFloor(opts) {
@@ -92,8 +120,9 @@ export class Place {
       }
     }
     const geo = new THREE.BoxGeometry(1, 1, 1); // per-place, disposed with it
-    const mat = new THREE.MeshLambertMaterial();
+    const mat = GFX.toneMap ? groundMaterial() : new THREE.MeshLambertMaterial();
     mat._owned = true;
+    if (GFX.toneMap) groundAttributes(list, this, geo, { sand: WORLD_THEME[this.theme]?.floor === 'sand', dunes: this.theme === 'tide' });
     const inst = new THREE.InstancedMesh(geo, mat, list.length);
     const m4 = new THREE.Matrix4();
     const color = new THREE.Color();
@@ -170,7 +199,8 @@ export class Place {
     // Water lives in water.js. 'flat' (low) reproduces today's two planes +
     // bob exactly; 'animated' (med/high) adds shimmer, sparkle, foam, and theme tint.
     this.water = createWaterSurface(this, {
-      size: this.size, quality: GFX.water, palette: PALETTE, theme: this.theme,
+      // Reduced motion on a capable device keeps the painted sea and holds it still.
+      size: this.size, quality: GFX.water === 'flat' && GFX.toneMap ? 'still' : GFX.water, palette: PALETTE, theme: this.theme,
     });
     this.group.add(this.water.group);
   }
@@ -356,9 +386,19 @@ export class Place {
     return blob;
   }
 
+  // Lamplight, footprints and life at sea arrive when the scene already stands.
+  // Low never loads them. A failed download leaves a complete island behind.
+  _charm() {
+    if (!GFX.toneMap || typeof window === 'undefined') return;
+    import('../charm.js').then(({ attachCharm }) => {
+      if (this.disposed) return;
+      this.charm = this.addReactor(attachCharm(this));
+    }).catch(() => {});
+  }
+
   // Cosmetic micro-prop carpet — see scatter.js. Skipped at low tier so the
   // floor is identical to before; never mutates cell.walk (pathing-safe).
-  _scatter(opts = {}) { buildScatter(this, opts); }
+  _scatter(opts = {}) { if (!this.indoors) buildScatter(this, opts); }
 
   // Dress a build plot/spot into a small inhabited "place" (non-blocking).
   decorateSpot(spot, opts) { decorateSpot(this, spot, opts); }
@@ -417,6 +457,7 @@ export class Place {
   }
 
   dispose() {
+    this.disposed = true;
     this.water?.dispose?.(); // free any in-flight water-life spawns before the sweep
     this.world.scene.remove(this.group);
     this.group.traverse((o) => {

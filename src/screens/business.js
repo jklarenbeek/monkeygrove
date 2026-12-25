@@ -9,7 +9,9 @@ import { hashString } from '../rng.js';
 import { INGREDIENTS, RECIPES, UPGRADES, shopById } from '../business/data.js';
 import { stockPlan } from '../business/engine.js';
 import { money } from './business-labels.js';
-import { pizzaPrep, pizzaDish, reader } from './pizza.js';
+import { pizzaPrep, pizzaDish } from './pizza.js';
+import { reader } from '../reader.js';
+import { bakerArt, handmade } from './handmade.js';
 
 export { money, businessModeLabel } from './business-labels.js';
 
@@ -32,7 +34,7 @@ export function showBusinessOrder({
       pizza && ['div', { class: 'pizza-dish', innerHTML: pizzaDish(order) }],
       ['div', { class: 'chip' }, customerName],
       ['h3', {}, `${order.quantity} × ${t(recipe.titleKey)} · ${money(discount?.expected.finalCents ?? order.priceCents)}`],
-      giftLine(order),
+      giftLine(order), grownLine(order),
       ['div', { class: 'business-bake business-bake-' + bakeStatus, role: 'status' },
         t(task.kind === 'prep' ? 'business.bake.prep_first' : 'business.bake.' + bakeStatus)],
       ['div', { class: 'business-steps' },
@@ -111,7 +113,7 @@ const PREP_VIEWS = {
 // One task: its own content, then the 💡 hint and the done button. A wrong answer keeps
 // the panel open and shows a nudge for this task, so the child can try again in place
 // (onSubmit returns { correct }). `view` draws from the answer so far and the nudge.
-function taskScreen({ task, start, view, actions, doneId, onSubmit, onClose, pizza, className = 'business-task' }) {
+export function taskScreen({ task, start, view, actions, doneId, doneLabel, onSubmit, onClose, pizza, className = 'business-task' }) {
   const state = { answer: { ...start }, feedback: '', wrong: false };
   const hint = () => pizza?.hint?.(state.answer) || t('business.hint.' + task.mode);
   open(() => {
@@ -119,7 +121,7 @@ function taskScreen({ task, start, view, actions, doneId, onSubmit, onClose, piz
     return [closeButton('←'), above, ['div', { class: 'card' }, card,
       ['div', { class: 'menu-row' },
         button('business-hint', 'soft', 'hint', '💡', { 'aria-label': t('hud.hint') }),
-        button(doneId, 'green', 'done', t('business.done'), { disabled: !ready })]]];
+        button(doneId, 'green', 'done', doneLabel || t('business.done'), { disabled: !ready })]]];
   }, {
     ...actions(state),
     close: onClose,
@@ -133,9 +135,38 @@ function taskScreen({ task, start, view, actions, doneId, onSubmit, onClose, piz
   }, { className });
 }
 
-const nudge = (feedback, role) => ['div', { class: 'business-feedback', role, id: 'business-feedback', hidden: !feedback }, feedback];
+export const nudge = (feedback, role) => ['div', { class: 'business-feedback', role, id: 'business-feedback', hidden: !feedback }, feedback];
+
+// A pizza topped slice by slice, or a tray filled in rows. The answer is the thing they made.
+function showHandmade(make, { task, order, onSubmit, onClose }) {
+  const pizza = RECIPES[order?.recipeId]?.kind === 'pizza', voice = reader(), e = task.expected;
+  let latest = {};
+  taskScreen({
+    task, start: make.start(e), doneId: 'business-prep-done', pizza: { hint: answer => make.hint(e, answer) },
+    className: 'business-task pizza-task hand-task' + (pizza ? '' : ' baker-task'),
+    onClose() { voice?.stop(); onClose(); },
+    onSubmit(answer) { voice?.stop(); return onSubmit?.(answer); },
+    view: ({ answer, feedback }) => {
+      latest = feedback;
+      return {
+        above: [['button', { class: 'round-btn pizza-read', 'aria-label': t('pizza.read'), hidden: !voice, on: { click: 'read' } }, '🔊'],
+          heading(t(RECIPES[order.recipeId].titleKey))],
+        card: [['p', { class: 'business-prompt' }, make.prompt(e)], make.view(e, answer), nudge(feedback, 'status')],
+        ready: make.ready(answer),
+      };
+    },
+    actions(state) {
+      const own = make.actions(state);
+      return {
+        ...Object.fromEntries(Object.entries(own).map(([id, act]) => [id, value => { act(value); Object.assign(state, { feedback: '', wrong: false }); }])),
+        read() { voice.read(make.prompt(e) + (latest ? ' ' + latest : '')); },
+      };
+    },
+  });
+}
 
 export function showBusinessPrep({ task, order, onSubmit, onClose }) {
+  if (handmade[task?.mode]) return showHandmade(handmade[task.mode], { task, order, onSubmit, onClose });
   const pizza = RECIPES[order?.recipeId]?.kind === 'pizza' && pizzaPrep(task);
   const { prompt, start, groups: choices } = PREP_VIEWS[task?.mode] || PREP_VIEWS.portion_halves_quarters;
   const expected = task.expected || {};
@@ -154,7 +185,7 @@ export function showBusinessPrep({ task, order, onSubmit, onClose }) {
   };
   taskScreen({
     task, start: start?.(expected), doneId: 'business-prep-done', pizza,
-    className: pizza ? 'business-task pizza-task' : 'business-task',
+    className: 'business-task pizza-task' + (pizza ? '' : ' baker-task'),
     onClose() { voice?.stop(); onClose(); },
     onSubmit(answer) { voice?.stop(); return onSubmit?.(answer); },
     view: ({ answer, feedback, wrong }) => ({
@@ -168,6 +199,7 @@ export function showBusinessPrep({ task, order, onSubmit, onClose }) {
             class: 'pizza-board', innerHTML: pizza.draw(answer),
             ...pizza.cut && { type: 'button', 'aria-label': t('pizza.slice'), on: { click: 'cut' } },
           }],
+          !pizza && bakerArt(task, answer) && ['div', { class: 'pizza-board baker-board', innerHTML: bakerArt(task, answer) }],
           nudge(feedback, 'status')],
         ['div', { class: 'business-choices' }, groups.map(group => [group.above,
           ['div', { class: 'business-choice-grid' }, group.tiles.map(choice => tile(answer, group, choice))]])]],
@@ -247,6 +279,7 @@ export function showBusinessPayment({ task, onSubmit, onClose }) {
 
 const giftLine = order => order?.giftCents && ['div', { class: 'shop-gift' },
   '🎁 ' + t('business.gift', { cost: money(order.giftCents) })];
+const grownLine = order => order?.grownCents && ['div', { class: 'shop-gift' }, '🚜 ' + t('farm.saved', { cost: money(order.grownCents) })];
 
 const supply = (title, business, rows, actions, toggle) => open(() => [
   closeButton(),
@@ -258,7 +291,7 @@ const supply = (title, business, rows, actions, toggle) => open(() => [
 ], actions, { className: 'business-supply' });
 
 // `business` is the live shop. The rows and the balance are read again after each tap.
-export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgrades }) {
+export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgrades, onFarm }) {
   // Show only THIS shop's (disjoint) ingredient set — the bakery never lists dough.
   const ingredients = shopById(shopId || business.id).ingredientIds.map((id) => INGREDIENTS[id]);
   supply(t('business.stock'), business, () => ingredients.map(({ id, titleKey, unitCostCents }) => {
@@ -266,9 +299,9 @@ export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgr
     return ['div', { class: 'skill-row' },
       ['div', { class: 's-name' }, t(titleKey), ['br'], ' ' + money(unitCostCents)],
       ['div', { class: 's-bar' }, ['div', { class: 's-fill', style: `width:${Math.round((count / limit) * 100)}%` }]],
-      ['div', { class: 'curriculum-count' }, `${count}/${limit}`],
+      ['div', { class: 'curriculum-count' }, `${count}/${limit}`, business.farmed?.[id] > 0 && ['span', { role: 'img', 'aria-label': ' ' + t('farm.grown', { n: business.farmed[id] }) }, ` 🌱${business.farmed[id]}`]],
       button(undefined, 'soft', { action: 'restock', with: id }, t('business.restock'), { 'data-restock': id })];
-  }), { close: onClose, restock: id => onRestock?.(id), tools: onUpgrades },
+  }).concat(onFarm ? [button('business-farm', 'soft', 'farm', '🚜 ' + t('farm.title'))] : []), { close: onClose, restock: id => onRestock?.(id), tools: onUpgrades, farm: onFarm },
   onUpgrades && button('business-tools', 'green', 'tools', '🛠️ ' + t('business.upgrades')));
 }
 

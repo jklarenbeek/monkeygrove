@@ -74,9 +74,11 @@ export function makeTextSprite(text, opts = {}) {
   c2.fillText(text, w / 2, h / 2 + 2);
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 4;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  // Words and numbers keep their exact ink. Neither haze nor the colour grade may fade them.
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, toneMapped: false });
   mat._owned = true;
   const sp = new THREE.Sprite(mat);
+  sp.words = true;
   const aspect = w / h;
   sp.scale.set(0.5 * aspect * scale, 0.5 * scale, 1);
   return sp;

@@ -7,10 +7,36 @@ import { sculptor } from '../grove/sculptor.js';
 import { cottage, planter } from './cottages.js';
 import { activities, villages, cottages, countAt, stopIndex, readPost, paint, yard } from './atlas.js';
 
+// The gate of Tuk's farm, in the wheat behind Reedmill.
+function farmGate(place, art, doors) {
+  const mill = villages.find(v => v.id === 'mill'), cell = { x: mill.x, z: mill.z + 5 };
+  if (!place.cellAt(cell.x, cell.z)?.walk) return;
+  place.cellAt(cell.x, cell.z).walk = false;
+  doors.set(cell.x + ',' + cell.z, { ...cell, kind: 'farm' });
+  const gate = art.group(place.group), b = art.batch(gate);
+  for (const s of [-1, 1]) {
+    b.box(0x8c5230, s * .72, .7, 0, .17, 1.4, .17);
+    b.box(0xffd451, s * .72, 1.45, 0, .24, .12, .24);
+    b.box(0xe9bd4f, s * .72, .2, .3, .42, .34, .3);
+    b.box(0xb98a2e, s * .72, .2, .3, .08, .35, .31);
+  }
+  b.box(0xa8683c, 0, 1.2, 0, 1.75, .3, .12);
+  for (const [i, tint] of [0xf4c95d, 0xe8432e, 0xff8a2b, 0x6a3fc0].entries()) b.box(tint, -.45 + i * .3, 1.2, .08, .2, .18, .04);
+  for (const y of [.25, .5]) b.box(0xfff6ea, 0, y, 0, 1.3, .08, .07);
+  b.finish();
+  gate.position.copy(place.worldPos(cell.x, cell.z));
+  place.registerPickable(gate, cell, { anchorY: .7, magnet: 24 });
+  const label = makeTextSprite('🚜 ' + t('farm.title'), { bg: '#fff8ec', fontSize: 42, scale: 1 });
+  label.position.copy(place.worldPos(cell.x, cell.z, 1.85));
+  place.group.add(label);
+  place.registerPickable(label, cell, { magnet: 0 });
+}
+
 export function settleCoast(place, value) {
   const post = readPost(value), art = sculptor(), calm = reducedMotion();
   const doors = place.villageDoors = new Map();
   place.residents = [];
+  farmGate(place, art, doors);
   for (const original of villages) {
     const plot = yard(post, original.id);
     const town = paint(original, plot);

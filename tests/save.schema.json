@@ -61,6 +61,7 @@
           "required": ["plays", "flights", "level", "gift", "yards"],
           "properties": { "mimi": { "$ref": "#/$defs/mimi" } }
         },
+        "films": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "expeditions": {
           "type": "object",
           "required": ["rows", "bookmarks", "weights"],

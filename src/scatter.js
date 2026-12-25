@@ -40,12 +40,12 @@ export function scatterTypes(theme) {
 // interactable while still allowing the shore (water neighbours are fine).
 export function eligibleScatterCells(cells, w, d) {
   const at = (x, z) => (x < 0 || z < 0 || x >= w || z >= d) ? null : (cells[z]?.[x] || null);
-  const plain = (c) => !!c && (c.ch === '.' || c.ch === ',') && c.h === 0;
+  const plain = (c) => !!c && (c.wild ? !c.wild.crop : (c.ch === '.' || c.ch === ',') && c.h === 0);
   const out = [];
   for (let z = 1; z < d - 1; z++) {
     for (let x = 1; x < w - 1; x++) {
       const c = at(x, z);
-      if (!c || c.walk === false || !plain(c)) continue;
+      if (!c || (c.walk === false && !c.scenery) || c.wild?.tree || !plain(c)) continue;
       let ok = true;
       for (let dz = -1; dz <= 1 && ok; dz++) {
         for (let dx = -1; dx <= 1 && ok; dx++) {
@@ -65,13 +65,14 @@ export function eligibleScatterCells(cells, w, d) {
 // seed reproduces the same field. `mult` folds in tier density and region bloom.
 export function planScatter(eligible, types, rng, mult) {
   const out = [];
+  const room = Math.min(3, Math.max(1, eligible.length / 600)); // more land, more grass
   for (const type of types) {
     const frac = Math.min(0.85, type.base * mult);
     if (frac <= 0) continue;
     const cells = rng.shuffle(eligible.slice());
     let count = 0;
     for (const cell of cells) {
-      if (count >= type.cap) break;
+      if (count >= type.cap * room) break;
       if (!rng.chance(frac)) continue;
       out.push({
         key: type.key, x: cell.x, z: cell.z,
@@ -122,6 +123,7 @@ export function buildScatter(place, opts = {}) {
     inst.castShadow = false;     // micro-props: skip the shadow-map cost
     inst.receiveShadow = false;
     inst.frustumCulled = false;
+    if (key.startsWith('grass')) inst.foliage = geo; // turns with the seasons, see climate.js
     place.group.add(inst);       // shared geo (_cached) + shared material → dispose-safe
   }
 }

@@ -1,0 +1,73 @@
+import { afterEach, test, vi } from 'vitest';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { ROUTE, flightPath, shotAt } from '../src/flight.js';
+import { HubController } from '../src/hub.js';
+import { settings } from '../src/state.js';
+
+vi.mock('../src/atlas/map.js', () => ({ district() {} }));
+
+const place = { worldPos: () => new THREE.Vector3(-34.5, 0, -35.5) };
+
+test('the parrot flies one smooth closed round above every roof and tree', () => {
+  const path = flightPath(place), a = new THREE.Vector3(), b = new THREE.Vector3();
+  assert.equal(path.closed, true);
+  let bend = 0;
+  for (let i = 0; i < 400; i++) {
+    path.getTangentAt(i / 400, a);
+    path.getTangentAt((i + 1) % 400 / 400, b);
+    bend = Math.max(bend, a.angleTo(b));
+    assert.ok(path.getPointAt(i / 400).y > 2.7);
+  }
+  assert.ok(bend < .17, 'no sharp corner: ' + bend);
+  for (const [x, z] of ROUTE) assert.ok(x > -5 && x < 75 && z > 0 && z < 85, 'stays near the islands');
+});
+
+test('the child sees through the eyes of the bird most of the time, and the bird from above now and then', () => {
+  const out = Array.from({ length: 1000 }, (_, i) => shotAt(i / 1000).out);
+  const eyes = out.filter(v => v === 0).length, above = out.filter(v => v > .99).length;
+  assert.ok(eyes > 350, 'eyes ' + eyes);
+  assert.ok(above > 250, 'above ' + above);
+  out.forEach((v, i) => assert.ok(Math.abs(v - out[(i + 1) % 1000]) < .07, 'the camera never jumps at ' + i));
+});
+
+function title(map = null) {
+  const game = { mode: 'title', flowToken: 1, atlas: null, place: null, canvas: { style: {} }, clearPlace: vi.fn(() => { game.place = null; }) };
+  const hub = new HubController(game);
+  hub.map = map;
+  hub.buildAttractIsland = vi.fn(() => { game.place = hub.map ? { flight: {} } : {}; });
+  return { game, hub };
+}
+afterEach(() => { settings().reduceMotion = null; vi.unstubAllGlobals(); });
+
+test('the island rises after the buttons, once', async () => {
+  vi.stubGlobal('requestAnimationFrame', f => setTimeout(f, 0));
+  const { game, hub } = title();
+  const files = hub.openTitle();
+  assert.equal(hub.buildAttractIsland.mock.calls.length, 0);
+  assert.equal(game.canvas.style.opacity, 0);
+  await files; await new Promise(r => setTimeout(r, 20));
+  assert.ok(hub.map);
+  assert.equal(game.atlas, null, 'a duel from a cold title has no map and pays no fruit seed');
+  assert.equal(hub.buildAttractIsland.mock.calls.length, 1);
+  assert.equal(game.canvas.style.opacity, 1);
+});
+
+test('a child who taps Play at once never meets an empty screen or a second island', async () => {
+  vi.stubGlobal('requestAnimationFrame', f => setTimeout(f, 0));
+  const { game, hub } = title({});
+  const files = hub.openTitle();
+  game.mode = 'hub'; game.flowToken++; game.place = { hub: true };
+  await files; await new Promise(r => setTimeout(r, 20));
+  assert.equal(hub.buildAttractIsland.mock.calls.length, 0);
+  assert.deepEqual(game.place, { hub: true });
+  assert.equal(game.canvas.style.opacity, 1);
+});
+
+test('less motion keeps the still picture', () => {
+  settings().reduceMotion = true;
+  const { game, hub } = title({});
+  hub.openTitle();
+  assert.equal(hub.buildAttractIsland.mock.calls.length, 1);
+  assert.equal(game.canvas.style.opacity, undefined);
+});

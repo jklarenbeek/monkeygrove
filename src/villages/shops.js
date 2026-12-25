@@ -2,9 +2,10 @@ import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { money } from '../screens/business-labels.js';
 import { shoppingRound, goods, pack, adjustment } from './groceries.js';
+import { weighAction, weighPanel, weighRound } from './weigh.js';
 import { counterRound, counterSale, floatCents } from './counter.js';
 
-export const shopModes = ['shops', 'basket', 'till', 'receipt', 'counter'];
+export const shopModes = ['shops', 'basket', 'till', 'receipt', 'counter', 'weigh'];
 
 function serveCounter(v, action) {
   const b = v.basket;
@@ -87,13 +88,21 @@ export function shopAction(v, action) {
   if (action === 'bakery' || action === 'pizzeria') {
     return v.game.switchTo('business', { buildId: action, fromVillage: true });
   }
+  if (action === 'farm') return v.game.switchTo('farm', { from: 'shops' });
   if (action === 'counter') {
     const { value, attempt } = counterRound(v.profile, v.post.level);
     v.attempt = attempt;
     v.basket = value;
     return v.show('counter');
   }
+  if (action === 'weigh') {
+    const { value, attempt } = weighRound(v.profile, v.post.level);
+    v.attempt = attempt;
+    v.basket = value;
+    return v.show('weigh');
+  }
   if (v.mode === 'counter') return serveCounter(v, action);
+  if (b?.weights) return weighAction(v, action);
   if (action === 'supermarket' || action === 'again') {
     const { value, attempt } = shoppingRound(v.profile, v.post.level);
     v.attempt = attempt;
@@ -130,9 +139,10 @@ export function shopPanel(v, { nav, prompt, button, iconButton }) {
       actions: iconButton('supermarket', '🛒', say('supermarket'))
         + iconButton('bakery', '🥐', t('business.zone.bakery'))
         + iconButton('pizzeria', '🍕', t('business.zone.pizzeria'))
-        + button('counter', '🏪 ' + say('runShop')),
+        + iconButton('weigh', '⚖️', say('weigh')) + iconButton('counter', '🏪', say('runShop')) + iconButton('farm', '🚜', t('farm.title')),
     };
   }
+  if (b.weights) return weighPanel(v, { nav, prompt, button });
   if (b.offers) return counterPanel(v, nav, prompt, button);
   const lines = b.need.flatMap((n, i) => n ? [{ n, i, price: b.prices[i] }] : []);
   const header = (text) => nav(v, say(mode === 'basket' ? 'supermarket' : mode), 'back', mode === 'receipt' ? 'home' : 'help')

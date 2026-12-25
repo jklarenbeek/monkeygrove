@@ -1,8 +1,6 @@
-import { localSpeech } from '../locales.js';
 // Olli's cutting board. All numbers are the current order or the child's
 // selection. In particular the uncut pizza never gives the answer away.
 import { t } from '../i18n.js';
-import { settings } from '../state.js';
 import './pizza.css';
 
 const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
@@ -12,6 +10,10 @@ const around = (n, f, offset = 0) => repeat(n, i =>
 const leaf = '<path fill="#146542" d="M0 5l-4-3v-6h5l4 4v5z"/><path fill="#63b936" d="M-3-4h5v2h2v5H2V1H0v-2h-3z"/>';
 const tomato = '<circle r="7" fill="#aa301a"/><circle cy="-1" r="6" fill="#f84929"/><path stroke="#ffaf59" stroke-width="2" d="M-4-2h3m2 3h3M0-5v2"/>';
 const cheese = '<path fill="#ed901e" d="M-6-4H6V6H-6z"/><path fill="#fff6ad" d="M-6-6H6V4H-6z"/><path fill="#ffb331" d="M-3-4h4v3h-4zM2 0h3v3H2z"/>';
+
+const mushroom = '<path fill="#8a5a3a" d="M-3 0h6v8h-6z"/><path fill="#fff3e0" d="M-2 0h4v7h-4z"/><path fill="#7a4a30" d="M-9 1c0-7 4-10 9-10s9 3 9 10z"/><path fill="#d9a77c" d="M-7 0c0-5 3-8 7-8s7 3 7 8z"/><path fill="#fff3e0" d="M-4-4h3v2h-3zM2-5h3v2H2z"/>';
+const berry = '<circle r="6" fill="#43277f"/><circle cy="-1" r="5" fill="#7a4bc2"/><path stroke="#cdb6f2" stroke-width="2" d="M-2-3h2"/>';
+const art = { tomato, mushroom, cheese, berries: berry };
 
 function leaves(n) {
   // At most five leaves per slice. Stagger two rows for easy counting.
@@ -24,16 +26,25 @@ function spoons() {
   return pie(0, null, 0, null, `<g transform="translate(-16 -10)">${spoon}</g><g transform="translate(16 -10)">${spoon}</g>`);
 }
 
-function pie(cuts, topping, count, share, utensils) {
+// Bare sauce until a slice has its topping, so a child sees what is still to do.
+const wedges = (n, layout) => '<circle r="41" fill="#ce4021"/>' + around(n, i => {
+  const a = Math.PI / n;
+  return layout[i] ? `<path fill="#ffdb69" d="M0 0L${(-41 * Math.sin(a)).toFixed(2)} ${(-41 * Math.cos(a)).toFixed(2)}A41 41 0 0 1 ${(41 * Math.sin(a)).toFixed(2)} ${(-41 * Math.cos(a)).toFixed(2)}Z"/>` : '';
+}, .5);
+
+// `layout` holds the food on each slice of a pizza that a child is topping.
+export function pie(cuts, topping, count, share, utensils, layout) {
   const rim = ['#155164', '#fff8dd', '#eb9640', '#ffcc67', '#ce4021', '#ffdb69'];
-  const toppingArt = topping === 'tomato' ? tomato : cheese;
+  const toppingArt = art[topping] || cheese;
   const food = count ? leaves(count) : topping
     ? `<g transform="translate(0 -31)">${toppingArt}</g><g transform="translate(0 -16) scale(.7)">${leaf}</g>` : '';
   return `<svg aria-hidden="true" viewBox="-58 -58 116 118">
     <circle r="56" cy="3" fill="#166676"/>
     ${rim.map((c, i) => `<circle r="${[56,54,50,48,43,40][i]}" fill="${c}"/>`).join('')}
+    ${layout ? wedges(cuts, layout) : ''}
     ${around(16, () => '<path d="M-4-46h4M7-24h3" stroke="#e88930" stroke-width="2"/><path d="M-1-34h5v4h-5z" fill="#ffeb90"/>')}
-    ${utensils || around(cuts || 6, () => food, .5)}
+    ${layout ? around(cuts, i => layout[i] ? `<g transform="translate(${cuts > 4 ? 0 : -9} -33) scale(${cuts > 4 ? .85 : 1})">${art[layout[i]]}</g><g transform="translate(${cuts > 4 ? 0 : 10} ${cuts > 4 ? -19 : -26}) scale(${cuts > 4 ? .6 : .9})">${art[layout[i]]}</g>` : '', .5)
+      : utensils || around(cuts || 6, () => food, .5)}
     ${share == null ? '' : around(8, i => i < share ? '' : '<path d="M0 0V-50A50 50 0 0 1 35.36-35.36Z" fill="#153d55" opacity=".72"/>')}
     ${around(cuts, () => '<path d="M0 0V-51" stroke="#703724" stroke-width="1.8"/>')}
   </svg>`;
@@ -74,27 +85,4 @@ export function pizzaPrep({ mode, expected: e }) {
     draw: () => repeat(e.amount / 2, spoons),
   };
   if (mode === 'scale_recipe') return { prompt: say('scale', { n: e.factor }), hint: () => say('scaleTip', { n: e.factor }) };
-}
-
-// Reads an order aloud, only with a voice that is on this device and speaks the
-// player's language. Without one there is nothing to offer.
-export function reader() {
-  const speech = window.speechSynthesis;
-  const voice = localSpeech(speech?.getVoices() || [], settings().lang || 'en');
-  if (!voice) return null;
-  let speaking = null;
-  const stop = () => { if (speaking) speech.cancel(); };
-  return {
-    stop,
-    read(text) {
-      stop();
-      const line = new SpeechSynthesisUtterance(text);
-      line.voice = voice;
-      line.lang = voice.lang;
-      line.rate = .88;
-      speaking = line;
-      line.onend = () => { if (speaking === line) speaking = null; };
-      speech.speak(line);
-    },
-  };
 }
