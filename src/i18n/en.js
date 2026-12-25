@@ -239,7 +239,7 @@ export const en = {
   ...pizza,
   'business.prep.portion': 'One piece per friend. There are {n} friends. How many equal pieces? Add {food}.',
   'business.prep.repeat': '{trays} trays with {perTray} rolls each. How many rolls altogether?',
-  'business.prep.measure': 'Use 2 cups of {food} per batch. Make {n} batches. Choose the ingredient and total cups.',
+  'business.prep.measure': 'Use 2 cups of {food} per batch. Batches to make: {n}. Choose the ingredient and total cups.',
   'business.prep.fraction': 'Take {num}/{den} of {of}. How many is that?',
   'business.prep.scale': 'Make {factor}× the recipe — set each amount.',
   'business.prep.pieces': 'pieces',

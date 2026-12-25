@@ -700,7 +700,7 @@
   "business.unit.spoons": "cucharadas",
   "business.prep.portion": "Una porción por amigo. Son {n} amigos. ¿Cuántas porciones iguales? Añade {food}.",
   "business.prep.repeat": "{trays} bandejas de {perTray} panecillos. ¿Cuántos hay en total?",
-  "business.prep.measure": "Cada tanda lleva 2 tazas de {food}. Prepara {n} tandas. Elige el ingrediente y el total de tazas.",
+  "business.prep.measure": "Cada tanda lleva 2 tazas de {food}. Tandas que preparar: {n}. Elige el ingrediente y el total de tazas.",
   "business.prep.fraction": "¿Cuánto es {num}/{den} de {of}?",
   "business.prep.scale": "Multiplica la receta por {factor}. Ajusta cada cantidad.",
   "business.prep.pieces": "porciones",

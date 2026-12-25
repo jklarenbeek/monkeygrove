@@ -700,7 +700,7 @@
   "business.unit.spoons": "cuillerées",
   "business.prep.portion": "Une part par ami. Il y a {n} amis. Combien de parts égales ? Ajoute cet ingrédient · {food}.",
   "business.prep.repeat": "{trays} plaques de {perTray} petits pains. Combien de petits pains en tout ?",
-  "business.prep.measure": "Il faut 2 tasses par fournée ({food}). Prépare {n} fournées. Choisis l’ingrédient et le nombre total de tasses.",
+  "business.prep.measure": "Il faut 2 tasses par fournée ({food}). Fournées à préparer : {n}. Choisis l’ingrédient et le nombre total de tasses.",
   "business.prep.fraction": "Combien font {num}/{den} de {of} ?",
   "business.prep.scale": "Multiplie la recette par {factor}. Ajuste chaque quantité.",
   "business.prep.pieces": "parts",

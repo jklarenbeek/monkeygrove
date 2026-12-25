@@ -700,7 +700,7 @@
   "business.unit.spoons": "colheres",
   "business.prep.portion": "Uma fatia por amigo. São {n} amigos. Quantas fatias iguais? Junta {food}.",
   "business.prep.repeat": "{trays} tabuleiros com {perTray} pães cada. Quantos pães ao todo?",
-  "business.prep.measure": "Cada fornada leva 2 chávenas de {food}. Faz {n} fornadas. Escolhe o ingrediente e o total de chávenas.",
+  "business.prep.measure": "Cada fornada leva 2 chávenas de {food}. Fornadas a fazer: {n}. Escolhe o ingrediente e o total de chávenas.",
   "business.prep.fraction": "Quanto é {num}/{den} de {of}?",
   "business.prep.scale": "Faz {factor} vezes a receita. Ajusta cada quantidade.",
   "business.prep.pieces": "fatias",
