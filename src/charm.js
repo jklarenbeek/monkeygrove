@@ -11,6 +11,8 @@ import { buildVoxelMesh } from './voxel.js';
 import { noiseTexture } from './ground.js';
 import { tagBloom } from './glow.js';
 import { snowmen } from './snowmen.js';
+import { playthings } from './playthings.js';
+import { festiveTree } from './festivetree.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -469,10 +471,13 @@ export function attachCharm(place) {
   const friend = outdoors ? whale(place, ring) : null;
   const sky = outdoors ? fireworks(place) : null;
   const snow = outdoors ? snowmen(place) : null;
+  const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
   let time = 0, was = null;
   return {
     whale: friend,
     snow,
+    toys,
+    tree,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -484,6 +489,8 @@ export function attachCharm(place) {
       beam?.update(time, place.lamp || 0);
       prints.update(time);
       snow?.update(dt);
+      toys?.update(dt);
+      tree?.update(dt, time, night);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
@@ -493,6 +500,8 @@ export function attachCharm(place) {
       if (type !== 'player-hop') return;
       if (!reducedMotion() && GFX.ambientScale > .5) prints.step(place.cellAt(x, z), x, z, time);
       snow?.step(x, z, was);
+      toys?.step(x, z, was);
+      tree?.step(x, z);
       was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.

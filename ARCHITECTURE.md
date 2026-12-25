@@ -326,6 +326,13 @@ scripts/
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
   height of a turning beam. A village house or an hour lamp only shines when its task or
   story is done.
+- **Toys of the season** (`playthings.js`, `snowmen.js`, Medium and High, home islands only).
+  Puddles in spring and in the rain, a beach ball in summer, heaps of leaves in autumn, a
+  snowman in winter. `openSpots()` picks open lawn, always the same spots. `attachCharm`
+  passes on every hop of the explorer. No cell, save or random number is touched.
+- **Festive tree** (`festivetree.js`). From 6 December until 7 January a tree with lights
+  floats on the pond beside the arrival, while the island has its winter. It stands on
+  water, so it blocks nothing.
 - **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
   water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
   leans left or right. The shader takes the direction from the camera, so the path always

@@ -5,8 +5,7 @@ import { buildVoxelMesh, withPalette } from './voxel.js';
 import { makeContactShadow } from './blobshadow.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
-import { landAt } from './chamber/land.js';
-import { placeOf } from './atlas/dial.js';
+import { lawn, openSpots } from './playthings.js';
 
 const SNOWMAN = {
   palette: { W: '#ffffff', w: '#dbe8f5', K: '#26303f', O: '#f2872e', S: '#e5484d', B: '#7d5138' },
@@ -31,28 +30,10 @@ const SCARVES = {
   moon: '#4b7fd1', mill: '#14acb4', bloom: '#ff6fa3', cape: '#6d4bc4', stars: '#5a5fd0',
 };
 const HIGH = 1.15;
-const lawn = c => !!c && c.walk && (c.wild ? !c.wild.tree && !c.wild.crop : c.ch === '.');
 const pick = (x, z) => { const s = Math.sin(x * 41.3 + z * 289.1) * 9157.31; return s - Math.floor(s); };
 
-// An open spot on a lawn, near the middle of each island, the same one every winter.
-export function snowSpots(place) {
-  const { cells, size, markers } = place, best = {}, at = (x, z) => cells[z]?.[x];
-  for (let z = 1; z < size.d - 1; z++) for (let x = 1; x < size.w - 1; x++) {
-    const c = at(x, z);
-    if (!lawn(c)) continue;
-    const { id } = landAt(x, z), home = id === 'home';
-    if (!SCARVES[id]) continue;
-    const middle = home ? markers.P?.[0] : placeOf(id);
-    if (!middle) continue;
-    const far = Math.hypot(x - middle.x, z - middle.z);
-    if (far < (home ? 5 : 3) || far > (home ? 9 : 8)) continue;
-    let open = true;
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const n = at(x + dx, z + dz); if (!lawn(n) || n.h !== c.h) open = false; }
-    const score = pick(x, z);
-    if (open && !(best[id]?.score > score)) best[id] = { id, x, z, score };
-  }
-  return Object.values(best);
-}
+// The same open lawn on each island every winter.
+export const snowSpots = place => openSpots(place, { islands: SCARVES });
 
 export function snowmen(place) {
   let men = null;
