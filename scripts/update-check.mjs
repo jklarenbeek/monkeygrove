@@ -91,6 +91,22 @@ const offline = async (it, dir) => {
   await it.page.waitForSelector('#attract-start');
   down = false;
 };
+// Past the start screen and the first ferry, straight to the island.
+async function playing(page) {
+  await page.waitForSelector('#attract-start');
+  await page.evaluate(() => document.querySelector('#attract-start').click());
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('monkeygrove.save') || '{}').profiles?.length, null, { timeout: 30000 });
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('monkeygrove.save'));
+    Object.assign(save.profiles[0].flags, { atFerry: false, needsWelcome: false, introDue: false, introSeen: true });
+    localStorage.setItem('monkeygrove.save', JSON.stringify(save));
+    Storage.prototype.setItem = () => {};
+  });
+  await page.reload();
+  await page.waitForSelector('#attract-start');
+  await page.evaluate(() => document.querySelector('#attract-start').click());
+  await page.waitForFunction(() => document.querySelector('#hud').dataset.task === 'hub' && !document.querySelector('#hud').classList.contains('hidden'), null, { timeout: 60000 });
+}
 const say = (...words) => console.log(safari ? 'webkit' : 'chrome', ...words);
 
 const now = 'dist', next = nextRelease(now, 'One'), later = nextRelease(now, 'Two');
@@ -134,20 +150,7 @@ try {
     },
     async 'a child who plays is not interrupted'() {
       const it = await device(now), { page } = it;
-      await page.waitForSelector('#attract-start');
-      await page.evaluate(() => document.querySelector('#attract-start').click());
-      // Past the first ferry, straight to the island.
-      await page.waitForFunction(() => JSON.parse(localStorage.getItem('monkeygrove.save') || '{}').profiles?.length, null, { timeout: 30000 });
-      await page.evaluate(() => {
-        const save = JSON.parse(localStorage.getItem('monkeygrove.save'));
-        Object.assign(save.profiles[0].flags, { atFerry: false, needsWelcome: false, introDue: false, introSeen: true });
-        localStorage.setItem('monkeygrove.save', JSON.stringify(save));
-        Storage.prototype.setItem = () => {};
-      });
-      await page.reload();
-      await page.waitForSelector('#attract-start');
-      await page.evaluate(() => document.querySelector('#attract-start').click());
-      await page.waitForFunction(() => document.querySelector('#hud').dataset.task === 'hub' && !document.querySelector('#hud').classList.contains('hidden'), null, { timeout: 60000 });
+      await playing(page);
       release = next;
       await comeBack(page);
       await page.waitForFunction(() => window.groveUpdate.state === 'ready', null, { timeout: 45000 });
@@ -163,6 +166,31 @@ try {
       await button.click();
       cpSync(join(now, 'assets', gone), join(next, 'assets', gone));
       const time = await becomes(it, next);
+      await it.context.close();
+      return time;
+    },
+    async 'two releases while a child plays end in the newest one'() {
+      const it = await device(now), { page } = it;
+      await playing(page);
+      for (const dir of [next, later]) {
+        asked = [];
+        release = dir;
+        await comeBack(page);
+        const entry = `/assets/${entryOf(dir)}.js`, started = Date.now();
+        while (!asked.includes(entry) || await page.evaluate(() => window.groveUpdate.state) !== 'ready') {
+          assert(Date.now() - started < 45000, `${entry} is not ready`);
+          await sleep(200);
+        }
+        await sleep(1500);
+        assert.equal(await version(page), entryOf(now), 'the game goes on');
+      }
+      const old = readdirSync(join(now, 'assets')).find(file => /^(stage|houses)-.*\.js$/.test(file));
+      down = true;
+      assert.equal(await page.evaluate(path => import(path).then(() => 'opened', error => error.message), `/monkeygrove/assets/${old}`), 'opened');
+      down = false;
+      await page.locator('#btn-update').click();
+      const time = await becomes(it, later);
+      await offline(it, later);
       await it.context.close();
       return time;
     },
