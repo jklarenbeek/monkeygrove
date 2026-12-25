@@ -82,6 +82,9 @@ export class CutscenePlace extends Place {
     if (this.floor.instanceColor) this.floor.instanceColor.needsUpdate = true;
   }
 
+  // A story keeps the colours it was painted in, whatever the season outside.
+  dress() {}
+
   // Eased glide to a bloom level; returns the tween so the director can
   // cancel it on dispose/skip.
   bloomTo(p, ms = 1200) {

@@ -149,7 +149,8 @@ export function voxelMaterial() {
 // Amplitude `uWindAmp` is set to 0 under reduced-motion / low tier → a perfectly still
 // field. Isolated here so the base material everything else uses stays untouched, and
 // so the onBeforeCompile injection is easy to audit across three.js upgrades.
-const windUniforms = { uTime: { value: 0 }, uWindAmp: { value: 0 } };
+// `uCheer`: where a wave of joy began, and when. See cheer().
+const windUniforms = { uTime: { value: 0 }, uWindAmp: { value: 0 }, uCheer: { value: new THREE.Vector3(0, 0, -99) } };
 let windMat = null;
 export function windMaterial() {
   if (windMat) return windMat;
@@ -157,13 +158,19 @@ export function windMaterial() {
   windMat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniforms.uTime;
     shader.uniforms.uWindAmp = windUniforms.uWindAmp;
-    shader.vertexShader = 'uniform float uTime;\nuniform float uWindAmp;\n' + shader.vertexShader;
+    shader.uniforms.uCheer = windUniforms.uCheer;
+    shader.vertexShader = 'uniform float uTime;\nuniform float uWindAmp;\nuniform vec3 uCheer;\n' + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
       '#include <begin_vertex>',
       [
         '#include <begin_vertex>',
         '#ifdef USE_INSTANCING',
         '  float wphase = instanceMatrix[3][0] * 0.7 + instanceMatrix[3][2] * 0.9;',
+        '  float wjoy = (uTime - uCheer.z) * 8. - distance(instanceMatrix[3].xz, uCheer.xy);',
+        '  if (wjoy > 0. && wjoy < 9.) {',
+        '    float whop = sin(wjoy * 1.5) * exp(-wjoy * .4);',
+        '    transformed.y = transformed.y * (1. + whop * .3) + max(whop, 0.) * .5 / length(instanceMatrix[1].xyz);',
+        '  }',
         '#else',
         '  float wphase = 0.0;',
         '#endif',
@@ -181,6 +188,12 @@ export function windMaterial() {
 export function setWind(timeSec, amp) {
   windUniforms.uTime.value = timeSec;
   windUniforms.uWindAmp.value = amp;
+}
+
+// A wave runs out from here through every blade, flower and tree: each hops once as it
+// passes. Where the field stands still (Low, or less motion) nothing happens.
+export function cheer(x, z) {
+  if (windUniforms.uWindAmp.value) windUniforms.uCheer.value.set(x, z, windUniforms.uTime.value);
 }
 
 const geoCache = new Map();

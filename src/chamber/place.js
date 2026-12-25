@@ -123,6 +123,20 @@ export class Place {
     return color.lerp(_shadeB.setHex(0xffffff), .06 * cell.h);
   }
 
+  // The country around a lesson follows the season. The board stays as it is: there the
+  // tiles are for counting, and a verb may have painted some of them.
+  dress(season, turf) {
+    if (this.indoors || !this.floor?.instanceColor) return;
+    this.season = season;
+    this.turf = season === 'summer' ? null : turf;
+    const color = new THREE.Color();
+    for (const { x, z, c } of this.floorList) {
+      if (!c.wild && !c.scenery) continue;
+      this.floor.setColorAt(c.instanceId, color.setHex(this._floorColors(c, x, z, {})));
+    }
+    this.floor.instanceColor.needsUpdate = true;
+  }
+
   _wildColor(cell, theme, x, z) {
     if (cell.wild?.crop) return PALETTE.soil;
     const sand = cell.alt || this.theme === 'tide';

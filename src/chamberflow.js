@@ -18,6 +18,7 @@ import { nextProblem, recordResult } from './mathengine.js';
 import { playTrigger, nextWonderFor } from './story/wonders.js';
 import { ensureStory, markBeat } from './story/engine.js';
 import { tween, ease, wobble } from './anim.js';
+import { cheer } from './voxel.js';
 import { fxCorrectGlow, fxThemeAmbience, fxChamberBloom } from './verbs/verbfx.js';
 import {
   anchorForProblem, recordAnchorRecall, echoTargetFact, pickHintArm, recordHintArm,
@@ -440,7 +441,9 @@ export class ChamberFlow {
     // staged ~90ms after lock-in — on the ground, never behind the banner.
     delay(reducedMotion() ? 0 : 90, () => {
       if (g.flowToken === undefined || g.mode !== 'chamber') return;
-      fxCorrectGlow(g.place, g.altar?.mesh.position || g.player?.mesh.position, g.currentWorld);
+      const from = g.altar?.mesh.position || g.player?.mesh.position;
+      fxCorrectGlow(g.place, from, g.currentWorld);
+      if (from) cheer(from.x, from.z); // the whole island cheers along
     });
     g.rewards.payCorrect(g.combo, res);
     this.maybeStashWonder(res); // a gentle "did you know?" for this moment (opt-in, once)

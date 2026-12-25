@@ -308,6 +308,10 @@ scripts/
   the middle of an island. `DRIFTS` says what grows where.
   Around a lesson they grow on the wild land only, never on the board.
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
+- **Seasons around a lesson** (`Place.dress`, Medium and High). Only the wild land takes the
+  colours of the season. The board with the numbers keeps its own, and so does a story.
+- **A wave of joy** (`cheer()` in `voxel.js`). One uniform of the wind shader: after a right
+  answer every plant hops once as the wave passes. Off with less motion and on Low.
 - **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:
   at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the

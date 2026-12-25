@@ -118,11 +118,13 @@ function applyWorld(world, place, p) {
   document.body.style.setProperty('--sky-base', '#' + p.sea.getHexString());
   document.body.style.background = `linear-gradient(#${p.sky.getHexString()},#${p.rim.getHexString()})`;
   place.water?.setMood?.(p.water);
-  if (place.theme === 'hub' && place.applyBloom && place.season !== p.season) {
+  if (place.season === p.season) return;
+  const turf = (world.toneMap && painted[p.season]) || [p.grass, p.shade];
+  if (place.theme === 'hub' && place.applyBloom) {
     place.season = p.season;
-    place.turf = (world.toneMap && painted[p.season]) || [p.grass, p.shade];
+    place.turf = turf;
     place.applyBloom(place.bloomLevels);
-  }
+  } else if (world.toneMap) place.dress?.(p.season, turf);
 }
 
 // All airborne details share one recyclable instanced mesh. Snow and
