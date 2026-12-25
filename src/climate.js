@@ -134,12 +134,13 @@ function applyWorld(world, place, p) {
   world.sun.color.copy(p.sun);
   world.sun.intensity = GFX_TUNING.sunIntensity * p.power * (base?.sunMul ?? 1);
   world.hemi.color.copy(p.fill);
-  const frost = p.season === 'winter' ? p.low : 0; // on Low too: a colour costs nothing
+  // On Low too: a colour costs nothing. Rooms have their own light.
+  const frost = p.season === 'winter' && !place.indoors ? p.low : 0;
   world.sun.color.lerp(rosy, frost * .7);
   world.hemi.color.lerp(lilac, frost * .75);
   world.hemi.groundColor.setHex(p.season === 'winter' ? 0xddeff7 : base?.hemiGround ?? 0xcdeac0);
   // With graded colours a night may really fall: moonlight, stars in the sea and
-  // pools of lamplight. Low has no lamplight and stays as bright as it was.
+  // pools of lamplight. Low has no lamplight, so its nights are lighter.
   const night = world.toneMap ? p.night : 0;
   place.night = world.toneMap ? p.stars : 0;
   place.lamp = world.toneMap ? p.lamp : 0;

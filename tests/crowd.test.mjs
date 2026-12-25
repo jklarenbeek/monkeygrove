@@ -25,6 +25,16 @@ test('only whoever can be seen is in the list, and only while drawing', () => {
   assert(root.children.every(o => o.parent === root));
 });
 
+test('a thing that is set free from its joined shape is drawn at once', () => {
+  const stone = block(40, -40), { at, seen } = island(stone, ...Array.from({ length: 60 }, () => block(0, 0)));
+  assert(!seen().includes(stone));
+  stone.layers.set(RESTING);
+  at(39, -41);
+  seen();
+  stone.layers.set(0);
+  assert(seen().includes(stone));
+});
+
 test('the list is whole again when drawing fails', () => {
   const { root, crowd, camera } = island(block(0, 0), block(50, 0));
   assert.throws(() => crowd.draw(camera, () => { throw new Error('lost'); }), /lost/);

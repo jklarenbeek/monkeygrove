@@ -89,7 +89,11 @@ export class Crowd {
     const { root, near, away } = this, all = root.children;
     this.look(camera);
     near.length = 0;
-    for (const o of all) if (!away.has(o) && (o.layers.mask !== 1 << RESTING || o.children.length)) near.push(o);
+    for (const o of all) {
+      // Set free from its joined shape, a thing is drawn at once, wherever it was before.
+      if (o.layers.mask === 1 << RESTING) away.delete(o);
+      if (!away.has(o) && (o.layers.mask !== 1 << RESTING || o.children.length)) near.push(o);
+    }
     root.children = near;
     try { picture(); } finally { root.children = all; }
   }

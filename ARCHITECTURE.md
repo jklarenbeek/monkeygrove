@@ -323,6 +323,9 @@ scripts/
   no cell: whoever walks into him sees him hop to a free one.
 - **A wave of joy** (`cheer()` in `voxel.js`). One uniform of the wind shader: after a right
   answer every plant hops once as the wave passes. Off with less motion and on Low.
+- **Winter sun** (`climate.js`, every tier). `palette().low` says how low the sun stands.
+  Orange light turns snow brown, so in winter dawn and dusk get a rosy sun, lilac shade and
+  a little more light. This is the one place where Low looks different from before.
 - **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:
   at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
