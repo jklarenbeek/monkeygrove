@@ -18,6 +18,7 @@ import { beyond, noise } from './land.js';
 import { plantWoods } from './woods.js';
 import { plantMeadow } from './meadow.js';
 import { Nearby } from '../nearby.js';
+import { Settle } from '../settle.js';
 import { parseLayout } from './layout.js';
 
 // Hero props that may gently sway (CPU path A). Rocks/coconuts/lanterns/shells stay
@@ -72,7 +73,10 @@ export class Place {
     if (opts.board) cells.forEach((row, z) => row.forEach((c, x) => {
       if (c && beyond(opts.board, x, z)) { c.scenery = true; c.walk = false; }
     }));
-    if (this.lawns) this.addEntity(this.nearby = new Nearby(this.world));
+    if (this.lawns) {
+      this.addEntity(this.nearby = new Nearby(this.world));
+      this.addEntity(this.settle = new Settle(this.group));
+    }
     this._buildFloor(opts);
     this._buildWater();
     this._decorate(opts);
@@ -476,6 +480,7 @@ export class Place {
 
   dispose() {
     this.disposed = true;
+    this.settle?.dispose();
     this.water?.dispose?.(); // free any in-flight water-life spawns before the sweep
     this.world.scene.remove(this.group);
     this.group.traverse((o) => {

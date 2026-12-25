@@ -34,6 +34,7 @@ export function makeCharacter(model, targetH, paletteOverride = null, cacheKey =
   g.add(mesh);
   g.userData.headH = targetH;
   g.userData.voxelScale = s;
+  g.userData.alive = true; // settle.js leaves whoever breathes alone
   return g;
 }
 

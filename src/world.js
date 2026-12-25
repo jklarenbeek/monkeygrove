@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { TILE } from './config.js';
 import { GFX, GFX_TUNING, ambientMotionScale, isAuto } from './gfx.js';
 import { useQuickShadows } from './shadow.js';
+import { RESTING } from './settle.js';
 import { Pace, rememberTier } from './pace.js';
 import { makeSky, SKY_HORIZON } from './sky.js';
 import { setWind } from './voxel.js';
@@ -205,6 +206,7 @@ export class World {
     this.scene.add(this.fill);
 
     this.raycaster = new THREE.Raycaster();
+    this.raycaster.layers.enable(RESTING); // a joined thing can still be tapped
     this.pickables = []; // set by current place (floor meshes with .gridInfo)
 
     // Selective bloom / DoF — HIGH tier only, and lazily loaded so the
