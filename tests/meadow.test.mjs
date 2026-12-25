@@ -4,7 +4,7 @@ import { archipelago } from '../src/atlas/grove.js';
 import { strand } from '../src/atlas/strand.js';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { placeOf } from '../src/atlas/dial.js';
-import { grow, landAt } from '../src/chamber/land.js';
+import { RIM, grow, landAt, surround } from '../src/chamber/land.js';
 import { planMeadow } from '../src/chamber/meadow.js';
 import { applyIslandRows } from '../src/island.js';
 import { groundAttributes } from '../src/ground.js';
@@ -53,4 +53,19 @@ test('every island has something of its own', () => {
   for (const { key, x, z } of planMeadow(place, 1)) (grows[landAt(x, z).id] ??= new Set()).add(key);
   for (const id of ['home', 'tide', 'garden', 'stump', 'vines', 'coast', 'moon', 'mill', 'bloom', 'cape', 'stars']) assert.ok(grows[id]?.size, id);
   assert.ok(grows.stars.has('crystal') && grows.coast.has('shell') && !grows.home.has('crystal'));
+});
+
+test('around a lesson nothing grows on the floor with the numbers', () => {
+  for (const theme of ['tide', 'garden', 'stump', 'vines']) for (const kind of ['fetch', 'array', 'numberline', 'share']) for (const board of TEMPLATES[kind]) {
+    let some = 0;
+    for (let seed = 1; seed < 6; seed++) {
+      const { w, d, cells, markers } = parseLayout(surround(board, theme, seed));
+      for (const { x, z } of planMeadow({ size: { w, d }, cells, markers, theme }, 2)) {
+        some++;
+        assert.ok(cells[z][x].wild, `${theme} ${kind} ${x},${z}`);
+        assert.equal(board[z - RIM]?.[x - RIM] ?? '#', '#');
+      }
+    }
+    assert.ok(some, `${theme} ${kind} has flowers`);
+  }
 });

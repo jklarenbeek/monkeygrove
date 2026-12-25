@@ -1,5 +1,6 @@
 // Flower drifts on the lawns of every island, and stones and ferns along the foot of the
 // terraces. Only to look at: no cell changes, and a child walks straight through.
+// Around a lesson they grow on the wild land only, never on the floor with the numbers.
 // Medium and High only. Low keeps its own plain ground.
 import * as THREE from 'three';
 import { GFX } from '../gfx.js';
@@ -32,21 +33,22 @@ const pick = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7)
 
 // Where everything stands. Pure and repeatable. A cell beside a door, a friend or a sign
 // stays clear, and so does the welcome square around the landing place.
-export function planMeadow({ cells, size, markers }, density = 1) {
-  const out = [], spawn = markers.P?.[0], at = (x, z) => cells[z]?.[x];
+export function planMeadow({ cells, size, markers, theme = 'hub' }, density = 1) {
+  const island = theme === 'hub', spawn = island && markers.P?.[0];
+  const out = [], at = (x, z) => cells[z]?.[x];
   const add = (key, x, z, dx, dz, k) => out.push({ key, x, z, dx, dz, s: .8 + pick(x, z, k + 5) * .5, turn: pick(x, z, k + 6) * Math.PI * 2 });
   for (let z = 1; z < size.d - 1; z++) for (let x = 1; x < size.w - 1; x++) {
     const c = at(x, z);
-    if (!lawn(c) || c.walk === false) continue;
-    const { id } = landAt(x, z), kinds = DRIFTS[id];
+    if (!lawn(c) || (c.walk === false && island) || !(c.wild || island)) continue;
+    const id = island ? landAt(x, z).id : theme, kinds = DRIFTS[id];
     if (!kinds) continue;
     if (spawn && Math.abs(x - spawn.x) < 5 && Math.abs(z - spawn.z) < 4) continue;
     // The lighthouse, the whale, the telescope: every island has its own middle, seen from all sides.
-    if (id !== 'home' && Math.hypot(x - placeOf(id).x, z - placeOf(id).z) < 3) continue;
+    if (island && id !== 'home' && Math.hypot(x - placeOf(id).x, z - placeOf(id).z) < 3) continue;
     let clear = true;
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
       const n = at(x + dx, z + dz);
-      if (n && !n.wild && !lawn(n) && n.ch !== 'd') clear = false;
+      if (n && !n.wild && (!island || !lawn(n)) && n.ch !== 'd') clear = false;
     }
     if (!clear) continue;
     // The two sides of a terrace that face the child: its foot is where stones roll to and ferns grow.
@@ -74,7 +76,7 @@ export function planMeadow({ cells, size, markers }, density = 1) {
 }
 
 export function plantMeadow(place) {
-  if (!GFX.decorDensity || !place.lawns) return null;
+  if (!GFX.decorDensity || !(place.lawns || DRIFTS[place.theme]) || place.indoors) return null;
   const batches = new Map();
   for (const spot of planMeadow(place, GFX.decorDensity)) {
     if (!batches.has(spot.key)) batches.set(spot.key, []);

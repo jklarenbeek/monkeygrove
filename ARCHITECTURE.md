@@ -306,6 +306,7 @@ scripts/
   colour. Flower drifts and the ferns and stones along the ledges are planned from the map,
   the same on every visit, and never on or beside a door, a friend, the landing place or
   the middle of an island. `DRIFTS` says what grows where.
+  Around a lesson they grow on the wild land only, never on the board.
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
 - **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:
   at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
