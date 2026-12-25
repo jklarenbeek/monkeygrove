@@ -19,7 +19,7 @@
 // job, not this table's — so `high` keeps shadowMapSize at today's 1024 (the high-tier
 // shadow pass raises it).
 import { QUALITY } from './config.js';
-import { settings } from './state.js';
+import { renderSettings } from './state.js';
 import { reducedMotion as a11yReducedMotion } from './a11y.js';
 import { knownTier } from './pace.js';
 
@@ -98,11 +98,11 @@ export function ambientMotionScale(gfx = GFX, isReduced = gfx?.reducedMotion) {
   return Math.max(0, gfx.ambientScale || 0);
 }
 
-// Read the persisted Graphics setting, defaulting to 'auto'. Defensive: settings()
+// Read the persisted Graphics setting, defaulting to 'auto'. Defensive: renderSettings()
 // touches localStorage, which can be unavailable (SSR / tests before loadSave).
 function readSetting() {
   try {
-    const g = settings()?.graphics;
+    const g = renderSettings()?.graphics;
     return GRAPHICS_SETTINGS.includes(g) ? g : 'auto';
   } catch { return 'auto'; }
 }

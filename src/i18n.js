@@ -1,12 +1,12 @@
 // Dictionary + t() helper. Per-language tables live in src/i18n/<lang>.js.
 // Keys with {vars} are interpolated.
-import { settings } from './state.js';
+import { renderSettings, settings } from './state.js';
 import { fill, message } from './i18n/text.js';
 import { documentLanguage, measure } from './locales.js';
 export { prepareLocale } from './i18n/tables.js';
 
 export function t(key, vars = null) {
-  const s = message(settings().lang || 'en', key, vars);
+  const s = message(renderSettings().lang || 'en', key, vars);
   return vars ? fill(s, vars) : s;
 }
 
@@ -37,12 +37,12 @@ export function explorerName(profile) {
 }
 
 const russianNames = { Pip: 'Пип', Mimi: 'Мими', Tuk: 'Тук', Dot: 'Дот', Olli: 'Олли' };
-export const character = name => settings().lang === 'ru' ? russianNames[name] || name : name;
-export const quantity = value => measure(settings().lang, value);
+export const character = name => renderSettings().lang === 'ru' ? russianNames[name] || name : name;
+export const quantity = value => measure(renderSettings().lang, value);
 
 // Only for arithmetic displays. Keep canonical values for scoring, saved
 // answers, and the touch controls' data attributes.
 export function mathText(value) {
-  const point = settings().lang?.startsWith('en') ? '.' : ',';
+  const point = renderSettings().lang?.startsWith('en') ? '.' : ',';
   return quantity(String(value)).replace(/(\d)[.,](?=\d)/g, '$1' + point);
 }

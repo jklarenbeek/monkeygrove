@@ -1,15 +1,18 @@
 // Accessibility & comfort. The 3D juice (camera shake, squash & stretch) reads
 // reducedMotion() directly; DOM/CSS comfort (easy-read font, high contrast, calmer
 // transitions) is mirrored onto <html> as classes that style.css reacts to.
-import { settings } from './state.js';
+import { renderSettings, settings } from './state.js';
 
+// Asked many times for every picture. The browser keeps one answer up to date.
+let ask = null, calm = null;
 export function prefersReducedMotionOS() {
-  return typeof matchMedia === 'function'
-    && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof matchMedia !== 'function') return false;
+  if (ask !== matchMedia) { ask = matchMedia; calm = matchMedia('(prefers-reduced-motion: reduce)'); }
+  return calm.matches;
 }
 
 // Tri-state: settings.reduceMotion null/undefined → follow the OS; otherwise explicit.
-export function reducedMotion(s = settings()) {
+export function reducedMotion(s = renderSettings()) {
   const pref = s.reduceMotion;
   return pref === undefined || pref === null ? prefersReducedMotionOS() : !!pref;
 }
