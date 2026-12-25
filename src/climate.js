@@ -145,7 +145,7 @@ function applyWorld(world, place, p) {
   }
   world.hemi.groundColor.lerp(moon, night * .7);
   place.water?.setNight?.(place.night);
-  place.water?.setGlint?.(p.glint, p.lean);
+  if (world.toneMap) place.water?.setGlint?.(p.glint, p.lean);
   world.sunOffset = p.offset;
   if (world.fog) world.fog.color.copy(p.rim);
   if (world.sky) {

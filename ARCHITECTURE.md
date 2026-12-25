@@ -173,7 +173,7 @@ src/
   world.js              renderer, orbiting iso ortho camera rig, lighting, picking
   chamber.js            diorama builder: ASCII templates + seeded variation (mirrors,
                         sprinkles, coastline carving with a reachability proof),
-                        per-world landmarks + distant islets, hub island (HubPlace)
+                        per-world landmarks, hub island (HubPlace)
   player.js             grid-hop movement w/ squash & stretch, BFS tap-to-walk, carrying
   entities.js           crabs (patrol), pots, number stones, altar, chest, particles,
                         living hub portals (mastery-staged vines, glow, fireflies)
@@ -790,7 +790,7 @@ choices changes how Elo ratings or curriculum placement are scored.
 Chamber layout generation/variation and duels flow through `rng.js` (mulberry32):
 a challenge code (world + rounds + base36 seed) reproduces the identical run on any
 machine. All board variation — mirror flips, sprinkles, **coastline carving**,
-**landmark placement**, distant islets, and the **daylight mood** — draws from the
+**landmark placement**, and the **daylight mood** — draws from the
 chamber rng, so duel boards look and light identically. Free-play problem selection
 seeds itself randomly. `AmbientLife` forks its own rng stream from a single seed
 draw, so cosmetic critters never disturb duel-critical draws. The ambient ecosystem (`ambient.js`) extends this with

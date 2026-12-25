@@ -149,7 +149,7 @@ class Game {
       this.update(dt);
       this.clock.tick(this, dt);
       if (this.scene?.draw) this.scene.draw(dt);
-      else if (!cover.hides(now)) this.world.update(dt);
+      else this.world.update(dt, !cover.hides(now));
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);

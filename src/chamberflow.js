@@ -125,7 +125,7 @@ export class ChamberFlow {
     const rows = varyLayout(g.chamberRng.pick(templates), g.chamberRng);
     g.place = new Place(g.world, g.currentWorld || 'garden');
     const seed = g.chamberRng.int(1, 1e9);
-    g.place.buildFrom(surround(rows, g.place.theme, seed, 2), { seed, board: rows });
+    g.place.buildFrom(surround(rows, g.place.theme, seed, GFX.decorDensity ? 2 : 0), { seed, board: rows });
     scatterFetchSpots(g.place, g.chamberRng);
     g.particles = new Particles(g.place.group);
     // a touch of life, kept subtle in chambers (AmbientLife forks its own

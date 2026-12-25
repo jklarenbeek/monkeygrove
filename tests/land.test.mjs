@@ -136,9 +136,9 @@ test('every stone of a lesson lies where it lay without the country around it', 
     scatterFetchSpots({ size: { w, d }, markers, cellAt: (x, z) => cells[z]?.[x] || null }, new Rng(seed));
     return [...markers.s, ...markers.p];
   };
-  for (const theme of ['tide', 'garden', 'stump', 'vines']) for (let seed = 1; seed < 20; seed++) {
+  for (const theme of ['tide', 'garden', 'stump', 'vines']) for (const islets of [0, 2]) for (let seed = 1; seed < 20; seed++) {
     const board = varyLayout(TEMPLATES.fetch[seed % TEMPLATES.fetch.length], new Rng(seed));
-    assert.deepEqual(scatter(surround(board, theme, seed), board, seed).map(({ x, z }) => ({ x: x - RIM, z: z - RIM })), scatter(board, null, seed));
+    assert.deepEqual(scatter(surround(board, theme, seed, islets), board, seed).map(({ x, z }) => ({ x: x - RIM, z: z - RIM })), scatter(board, null, seed));
   }
 });
 
@@ -164,7 +164,7 @@ test('the frame of a lesson holds all of its land, and no more', () => {
 
 test('no loose crumbs lie in the sea around a lesson', () => {
   for (const [i, rows] of boards.entries()) for (const theme of ['tide', 'garden', 'stump', 'vines']) {
-    const all = surround(rows, theme, i * 977 + 5), seen = new Set();
+    const all = surround(rows, theme, i * 977 + 5, 2), seen = new Set();
     all.forEach((row, z) => [...row].forEach((ch, x) => {
       if (ch === '#' || seen.has(x + ',' + z)) return;
       const part = [[x, z]];

@@ -555,7 +555,8 @@ export class World {
     });
   }
 
-  update(dtMs) {
+  // Below a full page (cover.js) the camera still follows, but nothing is drawn.
+  update(dtMs, seen = true) {
     // who the camera frames: the hub always trails the player; a chamber shows
     // the whole board until the player zooms in, then trails them too.
     if (this.followObj && (this.followMode === 'always' || this.zoom > 1.05)) {
@@ -566,6 +567,7 @@ export class World {
     const k = 1 - Math.pow(0.0015, dtMs / 1000); // smooth exp follow
     this.target.lerp(this.goal, k);
     this.shakeAmp *= Math.pow(0.0005, dtMs / 1000);
+    if (!seen) return;
     // GPU field wind: one uniform write per frame for the whole scatter
     // field. Fully static under reduced-motion or low tier (amp 0).
     const windAmp = (this.gust ? .148 : .06) * ambientMotionScale(GFX, reducedMotion());

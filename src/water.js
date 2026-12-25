@@ -107,7 +107,7 @@ uniform float uTime;
 uniform float uWave;
 uniform float uLean;
 varying vec2 vXZ;
-varying vec2 vPath;
+varying vec3 vPath;
 void main() {
   // PlaneGeometry local (x, y) maps to world (x, -z) after the -90° X tilt.
   vXZ = vec2(position.x, -position.y);
@@ -117,11 +117,15 @@ void main() {
   p.z += (w1 * 0.6 + w2 * 0.4) * uWave;
   vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  // How far to the right of the viewer, and how far ahead.
-  vec2 ahead = normalize(-vec2(viewMatrix[0][2], viewMatrix[2][2]));
+  // How far to the right of the viewer, and how far ahead. Who looks straight down has no
+  // ahead, and sees no path.
+  vec2 ahead = -vec2(viewMatrix[0][2], viewMatrix[2][2]);
+  float level = length(ahead);
+  ahead /= max(level, .001);
   vec2 from = (modelMatrix * vec4(position, 1.)).xz - cameraPosition.xz;
   vPath.y = dot(from, ahead);
   vPath.x = dot(from, vec2(-ahead.y, ahead.x)) - uLean * vPath.y;
+  vPath.z = smoothstep(.2, .5, level);
   #include <fog_vertex>
 }
 `;
@@ -142,7 +146,7 @@ uniform vec3 uMood;
 uniform vec3 uGlint;
 uniform sampler2D uShore;
 varying vec2 vXZ;
-varying vec2 vPath;
+varying vec3 vPath;
 
 void main() {
   float t = uTime * uMotion;
@@ -181,10 +185,10 @@ void main() {
   // A low sun or the moon lays a glittering path on the water. As on a real sea it always
   // runs towards the one who looks, and travels along.
   if (uGlint.r + uGlint.b > .01) {
-    float wide = vPath.x / (1.2 + .07 * vPath.y);
-    float path = exp(-wide * wide) * smoothstep(.04, .4, d);
+    float wide = vPath.x / (1.2 + .07 * max(vPath.y, 0.));
+    float path = exp(-wide * wide) * vPath.z * smoothstep(.04, .4, d);
     if (path > .02) {
-      float dash = texture2D(uNoise, vPath * vec2(.055, .21) + vec2(t * .006, t * .013)).g;
+      float dash = texture2D(uNoise, vPath.xy * vec2(.055, .21) + vec2(t * .006, t * .013)).g;
       col += uGlint * path * (.07 + .95 * smoothstep(.62 - .14 * path, .74 - .12 * path, dash * .72 + chop.r * .28));
     }
   }
