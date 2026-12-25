@@ -38,6 +38,11 @@ export class Place {
     this.cells = [];
     this.markers = {};
     world.scene.add(this.group);
+    // Answer stones, labels and flags leave before the place does. What they hold in
+    // memory is given back together with the rest.
+    this.gone = new Set();
+    this.group.addEventListener('childadded', ({ child }) => this.gone.delete(child));
+    this.group.addEventListener('childremoved', ({ child }) => this.gone.add(child));
   }
 
   worldPos(x, z, lift = 0) {
@@ -497,11 +502,15 @@ export class Place {
     this.settle?.dispose();
     this.water?.dispose?.(); // free any in-flight water-life spawns before the sweep
     this.world.scene.remove(this.group);
-    this.group.traverse((o) => {
+    const free = (o) => {
       if (o.isInstancedMesh) o.dispose(); // frees instanceMatrix/instanceColor GL buffers
       if (o.geometry && !o.geometry._cached) o.geometry.dispose?.();
-      if (o.material?._owned) { o.material.map?.dispose?.(); o.material.dispose?.(); }
-    });
+      if (o.material?._owned) { if (!o.material.map?._cached) o.material.map?.dispose?.(); o.material.dispose?.(); }
+    };
+    this.group.traverse(free);
+    // Whoever moved on to another parent still has work to do.
+    for (const thing of this.gone) if (!thing.parent) thing.traverse(free);
+    this.gone.clear();
     this.world.pickables = [];
   }
 }

@@ -75,3 +75,25 @@ test('snow lies on the roof, never on the walls or in the windows', () => {
     assert.notEqual(white, geometry);
   }
 });
+
+test('a place frees what was taken away from it, and leaves what moved on', () => {
+  const place = new Place({ scene: new THREE.Scene(), pickables: [] }, 'garden'), freed = [];
+  const thing = (name) => {
+    const mat = new THREE.SpriteMaterial({ map: new THREE.Texture() }), sprite = new THREE.Sprite(mat);
+    mat._owned = true;
+    mat.map.addEventListener('dispose', () => freed.push(name));
+    const stone = new THREE.Group();
+    stone.add(sprite);
+    place.group.add(stone);
+    return stone;
+  };
+  thing('stays');
+  place.group.remove(thing('taken'));
+  const carried = thing('carried');
+  new THREE.Group().add(carried);
+  const back = thing('back');
+  place.group.remove(back);
+  place.group.add(back);
+  place.dispose();
+  assert.deepEqual(freed.sort(), ['back', 'stays', 'taken']);
+});

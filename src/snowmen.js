@@ -62,6 +62,7 @@ export function snowmen(place) {
     group.add(body, makeContactShadow({ radius: .42 }));
     group.position.copy(place.worldPos(x, z));
     group.rotation.y = Math.PI / 4 + (pick(z, x) - .5) * .8; // he looks towards the child on this side of the screen
+    group.userData.alive = true; // settle.js never joins him, so he hops at once
     place.group.add(group);
     return { x, z, group, body, hop: null };
   });
