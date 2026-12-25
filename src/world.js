@@ -575,12 +575,18 @@ export class World {
     // High tier renders through the lazy selective-bloom composer (DoF only when the
     // perspective hub camera is active). Everywhere else — and until/if the composer
     // loads — this is the exact direct render path as before.
+    // The sun shadow is drawn for every second picture, and once for the pictures with a
+    // glow. It lies on the ground, so it stays right while the camera travels.
+    const { shadowMap } = this.renderer;
+    shadowMap.autoUpdate = false;
+    shadowMap.needsUpdate = this._shade = !this._shade;
     const dof = !!(this.composer && GFX.dof && this.camera.isPerspectiveCamera && !this.flight);
     if (this.composer && this.glow !== false && (GFX.bloom || dof)) {
       this.composer.render(this.scene, this.camera, { dof });
     } else {
       this.renderer.render(this.scene, this.camera);
     }
+    shadowMap.autoUpdate = true; // other scenes draw with this renderer too
   }
 
   // Release GPU resources owned by the world (composer render targets, renderer). The
