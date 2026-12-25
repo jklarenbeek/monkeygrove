@@ -87,6 +87,7 @@ suites sequentially when they share ports or output directories.
 | Shared harbour crane | `npm run test:quay -- --offline` alongside picnic and freight. Check both family and village balances, the rebate, prize retry and the next pickup with the crane on and off. Include `quay` in public replays. |
 | Music Beach, its houses, games or dance floor | `npm run test:houses -- --offline`, `node scripts/houses-layout.mjs`, the atlas checks and `npm run test:score -- --offline`. Include `houses` in public phone replays. |
 | The first screens of a new explorer | `npm run test:welcome -- --offline`, `npm run test:maths -- --offline`, `npm run test:locales -- --offline` and `node scripts/atlas-layout.mjs`. Include `welcome` in public phone replays. |
+| Removing an explorer | `npm run test:remove -- --offline`. Going back must change nothing and the other explorers keep everything. |
 | Help for parents, the last steps or a help desk from outside | `npm run test:help -- --offline` and `npx vitest run tests/help.dom.test.mjs`. Check that nothing is kept or loaded while the switch is off, and that no request leaves the game. |
 | The island clock, the place of an island or the clock graph | `npm run test:clock -- --offline`, `node scripts/clock-layout.mjs`, `node scripts/life-world.mjs`, `node scripts/hex-world.mjs`, the atlas and authoring checks. Include `clock` in public phone replays. |
 | Operatie Plons, its grade gate or class album | `npm run test:splash -- --offline` and the map checks above. Include `splash` in the public phone replays. |

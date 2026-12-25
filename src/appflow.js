@@ -4,7 +4,8 @@
 // into the shell only through its public surface (startHub, playCutscene,
 // startCheckupFromHub, startDuelSetup, afterLanguageChange, refreshHudCounts).
 import { drawUpdate, refreshOnTitle } from './update/notice.js';
-import { settings, profiles, activeProfile, selectProfile, persist, persistNow, todayString } from './state.js';
+import { forgetSteps } from './steps.js';
+import { settings, profiles, activeProfile, selectProfile, deleteProfile, persist, persistNow, todayString } from './state.js';
 import { prepareLocale, setPageLanguage } from './i18n.js';
 import { masteryReport } from './mathengine.js';
 import { applyParentPatch } from './curriculum/placement.js';
@@ -98,6 +99,12 @@ export async function showParents(game, profileId = null, onClose = () => showTi
     profile: p,
     businessReport: p?.business ? aggregateBusinessReport(p) : null,
     stageReport: p?.stage ? stageReport(p.stage) : null,
+    onRemove: p ? () => {
+      deleteProfile(p.id);
+      forgetSteps(); // of the device, so they go with any explorer that goes
+      if (profiles().length > 1) onClose();
+      else showTitle(game);
+    } : null,
     onClearGuide: p?.post?.mimi ? () => {
       if (!profiles().includes(p)) return false;
       const previous = p.post.mimi;

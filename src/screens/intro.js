@@ -124,13 +124,13 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
 
 // Browser confirmation buttons follow the OS language on a shared device.
 // Keep both actions in the selected language and make cancellation the default.
-function confirmRemoval(root, tile, remove) {
+export function confirmRemoval(root, name, remove) {
   if (!root.isConnected || root.querySelector('dialog[open]')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'profile-confirm';
   dialog.setAttribute('aria-labelledby', 'delete-heading');
   dialog.innerHTML = `<form method="dialog">
-    <strong>${esc(tile.querySelector('.t-name').textContent)}</strong>
+    <strong>${esc(name)}</strong>
     <h2 id="delete-heading">${t('ui.confirm_delete')}</h2>
     <button class="btn soft" value="back" autofocus>${t('nav.back')}</button>
     <button class="btn" value="delete">${t('ui.delete')}</button>
@@ -181,7 +181,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
     let timer;
     tile.onpointerdown = () => {
       timer = setTimeout(() => {
-        confirmRemoval(el, tile, () => {
+        confirmRemoval(el, tile.querySelector('.t-name').textContent, () => {
           deleteProfile(tile.dataset.pid);
           // The steps are of the device, not of one explorer. They go with any explorer that goes.
           forgetSteps();

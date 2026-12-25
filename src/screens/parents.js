@@ -16,6 +16,7 @@ import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 import { helpActions, helpCard } from './help.js';
+import { confirmRemoval } from './intro.js';
 import { budget } from '../atlas/rainy-plan.js';
 import { chapters } from '../atlas/kite-cases.js';
 import { fares } from '../town/fare-cases.js';
@@ -266,7 +267,7 @@ function skillReport(profile, report) {
 
 // `profile` is the live player: a callback changes it, and the next draw shows it.
 // The reports count what was practised, so no setting on this screen changes them.
-export function showParents({ report, details = false, profile, onReopen, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null, onClearGuide = null }) {
+export function showParents({ report, details = false, profile, onReopen, businessReport = null, stageReport = null, onClose, onCurriculumChange, onRequestCheckup = null, onMemoryToggle = null, onClearGuide = null, onRemove = null }) {
   let language = '', guideFailed = false;
   const help = { along: false };
   const taught = profile?.curriculum && report;
@@ -298,6 +299,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
         skillReport(profile, report)],
       wondersCard()],
     helpCard(help),
+    profile && onRemove && button('parent-remove', 'soft', 'remove', `🗑️ ${t('ui.delete')} · ${explorerName(profile)}`),
   ], {
     close: onClose,
     family() {
@@ -311,6 +313,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
     memory: (_, e) => onMemoryToggle?.(e.currentTarget.value === 'on'),
     check: () => onRequestCheckup?.(),
     clear() { guideFailed = !onClearGuide(); },
+    remove() { confirmRemoval(root, explorerName(profile), onRemove); },
     ...helpActions(help, () => draw()),
   });
   const root = draw();
