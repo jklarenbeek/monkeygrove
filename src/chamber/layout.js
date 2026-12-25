@@ -216,3 +216,20 @@ export function beachRim(rows) {
     return ch;
   }).join(''));
 }
+
+// Every board has a rim of sea and most have cut corners. Seen from the corner, as the
+// camera does, only the land counts: how wide and how deep it is in tiles, and where its
+// middle lies from the middle of the board. A phone can then show the lesson larger.
+export function snug(rows) {
+  const w = rows[0].length, d = rows.length;
+  let left = Infinity, right = -Infinity, back = Infinity, front = -Infinity;
+  rows.forEach((row, z) => [...row].forEach((ch, x) => {
+    if (ch === '#') return;
+    left = Math.min(left, x - z); right = Math.max(right, x - z);
+    back = Math.min(back, x + z); front = Math.max(front, x + z);
+  }));
+  if (left > right) return { x: 0, z: 0, across: w + d, deep: w + d };
+  const u = (left + right) / 2, v = (back + front) / 2;
+  // A tile reaches one step further on both sides of its middle.
+  return { x: (v + u) / 2 - (w - 1) / 2, z: (v - u) / 2 - (d - 1) / 2, across: right - left + 2, deep: front - back + 2 };
+}

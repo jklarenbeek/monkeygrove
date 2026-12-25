@@ -5,7 +5,7 @@ import { strand } from '../src/atlas/strand.js';
 import { places, bridges, planks, hourAt } from '../src/atlas/dial.js';
 import { pinAt } from '../src/atlas/chart.js';
 import { at } from '../src/atlas/origin.js';
-import { TEMPLATES, parseLayout, varyLayout, scatterFetchSpots } from '../src/chamber/index.js';
+import { TEMPLATES, parseLayout, varyLayout, scatterFetchSpots, snug } from '../src/chamber/index.js';
 import { RIM, WILD, beyond, grow, islandAt, landAt, surround } from '../src/chamber/land.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
 import { join } from '../src/town/life.js';
@@ -139,5 +139,41 @@ test('every stone of a lesson lies where it lay without the country around it', 
   for (const theme of ['tide', 'garden', 'stump', 'vines']) for (let seed = 1; seed < 20; seed++) {
     const board = varyLayout(TEMPLATES.fetch[seed % TEMPLATES.fetch.length], new Rng(seed));
     assert.deepEqual(scatter(surround(board, theme, seed), board, seed).map(({ x, z }) => ({ x: x - RIM, z: z - RIM })), scatter(board, null, seed));
+  }
+});
+
+const boards = Object.entries(TEMPLATES).filter(([kind]) => kind !== 'hub')
+  .flatMap(([, list]) => list.flatMap(rows => [rows, ...Array.from({ length: 12 }, (_, i) => varyLayout(rows, new Rng('snug' + i)))]));
+
+test('the frame of a lesson holds all of its land, and no more', () => {
+  for (const rows of boards) {
+    const w = rows[0].length, d = rows.length, { x, z, across, deep } = snug(rows);
+    let side = 0, front = 0;
+    rows.forEach((row, cz) => [...row].forEach((ch, cx) => {
+      if (ch === '#') return;
+      const dx = cx - (w - 1) / 2 - x, dz = cz - (d - 1) / 2 - z;
+      side = Math.max(side, Math.abs(dx - dz) + 1);
+      front = Math.max(front, Math.abs(dx + dz) + 1);
+    }));
+    assert.equal(side * 2, across, rows.join('\n'));
+    assert.equal(front * 2, deep);
+    assert.ok(across < w + d, 'larger on the screen than with the rim of sea');
+  }
+  assert.deepEqual(snug(['##', '##']), { x: 0, z: 0, across: 4, deep: 4 });
+});
+
+test('no loose crumbs lie in the sea around a lesson', () => {
+  for (const [i, rows] of boards.entries()) for (const theme of ['tide', 'garden', 'stump', 'vines']) {
+    const all = surround(rows, theme, i * 977 + 5), seen = new Set();
+    all.forEach((row, z) => [...row].forEach((ch, x) => {
+      if (ch === '#' || seen.has(x + ',' + z)) return;
+      const part = [[x, z]];
+      seen.add(x + ',' + z);
+      for (const [a, b] of part) for (const [c, e] of near) {
+        const k = (a + c) + ',' + (b + e);
+        if ((all[b + e]?.[a + c] ?? '#') !== '#' && !seen.has(k)) { seen.add(k); part.push([a + c, b + e]); }
+      }
+      assert.ok(part.length >= 5 || part.some(([a, b]) => (rows[b - RIM]?.[a - RIM] ?? '#') !== '#'), theme);
+    }));
   }
 });

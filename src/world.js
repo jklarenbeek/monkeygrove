@@ -263,11 +263,12 @@ export class World {
     if (this.fitBoard) {
       const ins = this._viewInsets(h);
       const usable = Math.max(0.4, 1 - ins.top - ins.bottom);
-      const diag = (this.fitBoard.w + this.fitBoard.d) * TILE;
-      const horiz = diag * ISO_PROJ_H + 1.5;  // side margin
-      const vert = diag * ISO_PROJ_V + 1.5;   // prop headroom (banner handled via insets)
+      // `head` is the room for a stone and its number on the furthest tile.
+      const { across = this.fitBoard.w + this.fitBoard.d, deep = across, head = 0 } = this.fitBoard;
+      const horiz = across * TILE * ISO_PROJ_H + 1.5;  // side margin
+      const vert = deep * TILE * ISO_PROJ_V + 1.5 + head;   // prop headroom (banner handled via insets)
       this.span = Math.max(vert / usable, horiz / this.aspect);
-      this._insetShift = (ins.top - ins.bottom) / 2; // fraction of view height
+      this._insetShift = (ins.top - ins.bottom) / 2 + head / 2 / this.span; // fraction of view height
     } else {
       this._insetShift = 0;
     }
@@ -467,12 +468,13 @@ export class World {
   // Centered framing that keeps a whole w×d tile board on screen (re-fitted on
   // resize). When a followObj is given, the camera follows it once the player
   // zooms in past the fit, while min zoom keeps the whole board in view.
-  frameBoard(center, w, d, followObj = null) {
+  // `snug` (chamber/layout.js) knows how wide the land on the board really is.
+  frameBoard(center, w, d, followObj = null, snug = null) {
     this._useCamera(this.orthoCam); // chambers ALWAYS orthographic — math stays readable
     this._shotTween?.cancel?.(); // the arrival shot of the hub may still be running
     this.followObj = followObj;
     this.followMode = followObj ? 'zoomed' : null;
-    this.fitBoard = { w, d };
+    this.fitBoard = { w, d, ...snug };
     this.boardCenter.copy(center);
     this.panLimit.set(w * TILE * 0.5, 0, d * TILE * 0.5);
     // when the startup zoom already trails the player (mobile), open framed on

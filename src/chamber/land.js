@@ -195,5 +195,28 @@ export function surround(rows, theme, seed) {
     }
     out.push(line);
   }
-  return out;
+  return tidy(out, board);
+}
+
+// A few loose blocks in the sea look like a mistake. Land that hangs together with the
+// board stays, and so does an islet that is large enough to be one.
+function tidy(rows, board) {
+  const grid = rows.map(row => [...row]), seen = new Set();
+  grid.forEach((row, z) => row.forEach((_, x) => {
+    if (row[x] === '#' || seen.has(z * 99 + x)) return;
+    const part = [[x, z]];
+    let kept = false;
+    seen.add(z * 99 + x);
+    for (const [px, pz] of part) {
+      if (board(px - RIM, pz - RIM) !== '#') kept = true;
+      for (const [a, b] of near) {
+        const nx = px + a, nz = pz + b;
+        if ((grid[nz]?.[nx] ?? '#') === '#' || seen.has(nz * 99 + nx)) continue;
+        seen.add(nz * 99 + nx);
+        part.push([nx, nz]);
+      }
+    }
+    if (!kept && part.length < 5) for (const [px, pz] of part) grid[pz][px] = '#';
+  }));
+  return grid.map(row => row.join(''));
 }

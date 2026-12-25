@@ -9,7 +9,7 @@ import { TouchBoard } from './touchboard.js';
 // currentWorld/isEcho/problem/...); this controller reads and writes them
 // through `this.game`.
 import * as THREE from 'three';
-import { Place, TEMPLATES, ensureHostable, varyLayout, scatterFetchSpots } from './chamber/index.js';
+import { Place, TEMPLATES, ensureHostable, varyLayout, scatterFetchSpots, snug } from './chamber/index.js';
 import { surround } from './chamber/land.js';
 import { Particles, Crab, Altar, makeCharacter, makeProp, floatLabel } from './entities.js';
 import { VERBS } from './verbs/index.js';
@@ -39,7 +39,7 @@ import { schoolYear } from './curriculum/placement.js';
 import { landingReaction } from './reactive.js';
 import { delay } from './anim.js';
 import { Rng } from './rng.js';
-import { BALANCE, SOLID_MARKERS } from './config.js';
+import { TILE, BALANCE, SOLID_MARKERS } from './config.js';
 import { worldStep } from './steps.js';
 
 // Friendly chamber guides: one pet local per world who explains the task,
@@ -151,7 +151,8 @@ export class ChamberFlow {
     // lets the camera trail them after an explicit pinch. Open on all targets.
     g.world.defaultZoom = g.input.userZoom ?? 1;
     // The country around it may run off the screen. The lesson never does.
-    g.world.frameBoard(new THREE.Vector3(0, 0, 0), rows[0].length, rows.length, g.player.mesh);
+    const { x, z, across, deep } = snug(rows);
+    g.world.frameBoard(new THREE.Vector3(x * TILE, 0, z * TILE), rows[0].length, rows.length, g.player.mesh, { across, deep, head: 1.5 });
     // seeded atmosphere: every chamber gets its own hour of the day (subtle sun/
     // hemisphere/water retune). Drawn from chamberRng so duels light identically.
     const mood = g.world.setDaylight(g.chamberRng.pick(['noon', 'morning', 'golden', 'breezy']));
