@@ -34,6 +34,14 @@ export const filmOf = id => known.get(id) || null;
 // The scene of the friend who comes home with a line of the island.
 export const FRIEND_FILMS = { tide: 'dot', garden: 'kiki', stump: 'mo', vines: 'olli' };
 
+// Explorers from before the game kept a list find the scenes of what already happened on
+// the shelf. Anyone who began later has to see a scene first. An older child has friends
+// at home from the start, so their scenes wait and play one by one (story/flow.js).
+const LIST_SINCE = Date.UTC(2026, 11, 25, 16);
+const friends = Object.values(FRIEND_FILMS);
+const waits = (p, film, seen) => p?.created >= LIST_SINCE && friends.includes(film.id) && !seen.includes(film.id) && film.due(p);
+export const waitingFilm = p => FILMS.find(film => waits(p, film, readFilms(p?.films))) || null;
+
 // A save can come from anywhere. Keep what we know, once.
 export const readFilms = list => Array.isArray(list) ? FILMS.map(f => f.id).filter(id => list.includes(id)) : [];
 
@@ -50,7 +58,7 @@ export function filmShelf(p) {
   const seen = readFilms(p?.films);
   return FILMS.map(film => {
     const played = seen.includes(film.id);
-    const open = played || !!film.due?.(p);
+    const open = played || (!!film.due?.(p) && !waits(p, film, seen));
     return { ...film, open, fresh: open && !played };
   });
 }

@@ -9,7 +9,7 @@ import { ensureStory, refreshStoryLines, worldBands, drawNarrativeLine, markBeat
 import { lineCeremonies, dueNarrativeBeat, dueSightingBeat, NARRATIVE_BEATS } from './chapters.js';
 import { advanceMimiPhase } from '../mimi.js';
 import { persist } from '../state.js';
-import { FRIEND_FILMS } from './films.js';
+import { FRIEND_FILMS, filmOf, waitingFilm } from './films.js';
 
 // Mode entry point the Game shell routes startHub() through.
 //
@@ -58,7 +58,7 @@ export function advanceStory(game, withCeremony) {
         const events = lineCeremonies(newly, kindByWorld);
         if (events.length) {
           // The friend comes home in a scene of its own, then the card shows the line.
-          // One scene per homecoming: a second friend waits with the stories on the map.
+          // One scene per homecoming: a second friend waits for the next one.
           const friend = events.find(ev => ev.kind === 'earned' && FRIEND_FILMS[ev.world]);
           const card = (done) => game.panels.showLineCeremony(events, { story }, done);
           if (friend) queue.push((done) => game.playCutscene(FRIEND_FILMS[friend.world], done));
@@ -68,13 +68,19 @@ export function advanceStory(game, withCeremony) {
       }
     }
 
+    // A friend who was home before their scene could play: the scenes come in the order of
+    // the chapters, so the reveal and the sighting below can go first.
+    const waiting = withCeremony && !scene ? waitingFilm(game.profile) : null;
+    const before = id => !waiting || filmOf(id).chapter < waiting.chapter;
+
     // The Four-Directions reveal draws the second line once the first shore is
     // home — but ONLY ever through its ceremony. The beat is keyed off the line
     // state (dueNarrativeBeat), so latching the line silently on the title->hub
     // bootstrap would consume the beat and the child would never see it. On the
     // silent bootstrap, or right after a friend's scene, we leave it pending; the next real hub transition (after a
     // chamber/business) plays it with the honest "2 of 6".
-    if (withCeremony && !scene && dueNarrativeBeat(story) === 'reveal') {
+    if (withCeremony && !scene && before('reveal') && dueNarrativeBeat(story) === 'reveal') {
+      scene = true;
       const revealIdx = NARRATIVE_BEATS.reveal.lineIndex;
       queue.push((done) => {
         drawNarrativeLine(story, revealIdx);
@@ -88,13 +94,16 @@ export function advanceStory(game, withCeremony) {
     // watching from the gray shore. One-shot, ceremony-gated like the reveal
     // (a silent bootstrap leaves it pending so the child never misses it),
     // and marked only when it actually shows.
-    if (withCeremony && !scene && dueSightingBeat(story)) {
+    if (withCeremony && !scene && before('sighting') && dueSightingBeat(story)) {
+      scene = true;
       queue.push((done) => {
         markBeat(story, 'crab_sighting');
         persist();
         game.playCutscene('sighting', done, () => game.panels.showStoryBeat('sighting', { story }, done));
       });
     }
+
+    if (waiting && !scene) queue.push((done) => game.playCutscene(waiting.id, done));
 
     if (changed) persist();
   } catch (e) {

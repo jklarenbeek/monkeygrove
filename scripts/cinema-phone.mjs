@@ -44,6 +44,7 @@ await playFromStart('cinema', async ({ page, tap, profile, size, shot, errors })
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('monkeygrove.save')), p = save.profiles[0];
     delete p.films;
+    p.created = Date.UTC(2026, 0, 1);
     p.story.lines = [true, true, true, false, false, false];
     localStorage.setItem('monkeygrove.save', JSON.stringify(save));
     Storage.prototype.setItem = () => {};

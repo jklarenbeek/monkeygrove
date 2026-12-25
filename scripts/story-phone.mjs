@@ -64,11 +64,20 @@ await playFromStart('story-order', async ({ page, tap, errors }) => {
   await mode('hub');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'tmp/story-order/after.png' });
+  // Olli was home without a scene, so the scene plays when the child comes home again.
+  await tap('#btn-atlas');
+  await tap('#island-story');
+  await page.locator('#film-finale').waitFor();
+  assert.equal(await page.locator('#film-olli').count(), 0, 'not on the shelf before it played');
+  await tap('#scr-back');
+  await home();
+  await skip('Tussen de getallen');
+  await mode('hub');
   const p = await page.evaluate(() => ({ films: window.__game.profile.films, lines: window.__game.profile.story.lines }));
   console.log(JSON.stringify(p)); assert(p.lines.every(Boolean));
   await tap('#btn-atlas');
   await tap('#island-story');
-  await page.locator('#film-olli .film-new').waitFor();
+  await page.locator('#film-olli').waitFor();
   await page.locator('#film-finale').tap();
   await skip('Het geheim van de Krabbenkoning');
   await page.locator('#film-finale').waitFor();

@@ -1,7 +1,7 @@
 // The shelf with stories: what an explorer may watch again, also from an older save.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { FILMS, FRIEND_FILMS, filmShelf, readFilms, rememberFilm } from '../src/story/films.js';
+import { FILMS, FRIEND_FILMS, filmShelf, readFilms, rememberFilm, waitingFilm } from '../src/story/films.js';
 import { CUTSCENES } from '../src/cutscene/scenes.js';
 import { LINE_WORLD } from '../src/story/constants.js';
 import { freshStory } from '../src/story/engine.js';
@@ -58,4 +58,42 @@ test('each friend belongs to the line of its own world', () => {
     p.story.lines[line] = true;
     assert.ok(open(p).includes(FRIEND_FILMS[world]), world);
   }
+});
+
+// An explorer of now, old enough to have two easier islands saved from the start.
+const older = () => {
+  const p = profile({ created: Date.UTC(2026, 11, 25, 17), films: ['intro'] });
+  p.story.lines = [true, false, true, false, false, false];
+  return p;
+};
+
+test('a new older explorer finds only the opening, and no scene before it played', () => {
+  const p = older();
+  assert.deepEqual(open(p), ['intro']);
+  assert.equal(waitingFilm(p).id, 'dot');
+  rememberFilm(p, 'dot');
+  assert.deepEqual(open(p), ['intro', 'dot']);
+  assert.equal(waitingFilm(p).id, 'kiki');
+  rememberFilm(p, 'kiki');
+  assert.equal(waitingFilm(p), null);
+});
+
+test('an explorer from before the list keeps the shelf and is not sent old scenes', () => {
+  const p = { ...older(), created: Date.UTC(2026, 10, 1), films: undefined };
+  assert.equal(waitingFilm(p), null);
+  assert.deepEqual(open(p), ['intro', 'dot', 'kiki']);
+});
+
+test('the scenes of friends who were home early play one per homecoming, in chapter order', async () => {
+  const { advanceStory } = await import('../src/story/flow.js');
+  const { freshMath } = await import('../src/mathengine.js').then(m => ({ freshMath: m.createMathState }));
+  const p = { ...older(), math: freshMath(), curriculum: {}, avatar: {}, pets: [] }, played = [];
+  const game = { profile: p, panels: {}, playCutscene(id, done) { rememberFilm(p, id); played.push(id); done(); } };
+  for (let i = 0; i < 6; i++) {
+    const queue = advanceStory(game, true);
+    assert.ok(queue.length <= 1, 'one scene at a time');
+    for (const run of queue) run(() => {});
+  }
+  assert.deepEqual(played, ['dot', 'reveal', 'kiki', 'sighting']);
+  assert.deepEqual(open(p), ['intro', ...played]);
 });

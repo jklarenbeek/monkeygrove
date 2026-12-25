@@ -1168,8 +1168,11 @@ fallback when that chunk cannot load.
 | Paying for the plaza, and the evening after it | `finale`, `festival` |
 | A button on a receipt | eight short reward scenes |
 
-At most one friend arrives per homecoming. Lines that were drawn without a scene wait on
-the shelf (`src/screens/films.js`, **Map → Watch the stories**) with a "New" mark.
+At most one scene plays per homecoming. The islands below an older child's school year count
+as saved from the start, so those friends are home before their scene. `waitingFilm` plays
+such scenes one by one, in the order of the chapters. The shelf (`src/screens/films.js`,
+**Map → Watch the stories**) opens a scene once it has played. An explorer from before the
+list (`LIST_SINCE`) finds what already happened there with a "New" mark.
 Watching again pays nothing and changes nothing but `films`.
 
 A script is data: actors, a small stage in characters, and beats. `roomy()` in

@@ -104,6 +104,8 @@ try {
       const time = await becomes(it, now);
       await it.page.waitForSelector('#attract-start');
       await offline(it, now);
+      // A game that looks after its own updates reloads itself once in half a minute at most.
+      await it.page.evaluate(() => sessionStorage.removeItem('grove-updated'));
       const loads = it.loads;
       release = next;
       await it.page.reload();
