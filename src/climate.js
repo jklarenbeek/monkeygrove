@@ -132,6 +132,12 @@ function applyWorld(world, place, p) {
   place.lamp = world.toneMap ? p.lamp : 0;
   world.hemi.intensity = GFX_TUNING.hemiIntensity * (1 - .3 * night);
   world.sun.intensity *= 1 - .12 * night;
+  // The island may be dark between its lamps. Where there is work to do, everybody and
+  // every tile stays easy to see: a bright moon.
+  if (world.toneMap && !place.lawns) {
+    world.hemi.intensity *= 1 + .75 * p.night;
+    world.sun.intensity *= 1 + .35 * p.night;
+  }
   world.hemi.groundColor.lerp(moon, night * .7);
   place.water?.setNight?.(place.night);
   world.sunOffset = p.offset;

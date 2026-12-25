@@ -33,6 +33,12 @@ test('the country around a lesson changes with the season, the board never does'
     else assert.equal(winter[i], summer[i]);
   });
   assert.ok(changed > 40);
+  // A hint colours a tile and gives it back: never as a tile of snow.
+  for (const { x, z, c } of place.floorList) if (!c.wild && !c.scenery && c !== tile.c) {
+    place.tintCell(x, z, 0x00ff00);
+    place.resetCellTint(x, z);
+  }
+  assert.deepEqual(colours(place).filter((_, i) => !place.floorList[i].c.wild), winter.filter((_, i) => !place.floorList[i].c.wild));
   place.dress('summer', [1, 2]);
   colours(place).forEach((hex, i) => { if (i !== tile.c.instanceId) assert.equal(hex, summer[i]); });
 });

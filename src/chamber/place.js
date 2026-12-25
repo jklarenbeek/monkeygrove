@@ -128,7 +128,7 @@ export class Place {
   dress(season, turf) {
     if (this.indoors || !this.floor?.instanceColor) return;
     this.season = season;
-    this.turf = season === 'summer' ? null : turf;
+    this.around = season === 'summer' ? null : turf; // read by _wildColor only
     const color = new THREE.Color();
     for (const { x, z, c } of this.floorList) {
       if (!c.wild && !c.scenery) continue;
@@ -140,7 +140,7 @@ export class Place {
   _wildColor(cell, theme, x, z) {
     if (cell.wild?.crop) return PALETTE.soil;
     const sand = cell.alt || this.theme === 'tide';
-    const [light, dark] = sand ? [PALETTE.sand, PALETTE.sandDark] : this.turf || [PALETTE.grass, PALETTE.grassDark];
+    const [light, dark] = sand ? [PALETTE.sand, PALETTE.sandDark] : this.around || this.turf || [PALETTE.grass, PALETTE.grassDark];
     // Higher ground catches more light.
     return _shadeA.setHex(dark).lerp(_shadeB.setHex(light), .18 + .26 * cell.h + .12 * ((x * 7 + z * 13) % 5) / 4).getHex();
   }

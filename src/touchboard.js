@@ -2,6 +2,8 @@
 // on small screens. No answer is inferred or submitted by the presenter.
 import { mathText, t } from './i18n.js';
 
+const CROSSED = 1e5; // a detour of 300 pixels is better than a stem through a number
+
 function markers(verb, kind) {
   if (kind === 'share') {
     const all = verb.baskets.map((cell, index) => ({
@@ -116,9 +118,10 @@ export class TouchBoard {
       // Keep each 48px button clear of the others and of the cue. A small
       // stem still points to the exact stone when a label needs offsetting.
       const { x, y } = separate(points, p, w, top, floor, size);
-      points.push({ x, y });
+      points.push({ x, y, stone: p });
       btn.hidden = p.x < 0 || p.y < 0 || p.x > w || p.y > h;
-      btn.style.transform = `translate(${x - size / 2}px,${y - size / 2}px)`;
+      btn.style.left = x - size / 2 + 'px';
+      btn.style.top = y - size / 2 + 'px';
       const dx = p.x - x, dy = p.y - y + 9;
       btn.style.setProperty('--stem', Math.hypot(dx, dy) + 'px');
       btn.style.setProperty('--angle', (Math.atan2(dy, dx) - Math.PI / 2) + 'rad');
@@ -129,17 +132,29 @@ export class TouchBoard {
   destroy() { this.host.remove(); }
 }
 
-function separate(points, p, w, top, floor, size = 48) {
+// How far a number is from the stem between a label and its stone.
+function away(q, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, long = dx * dx + dy * dy;
+  const k = long ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / long)) : 0;
+  return Math.hypot(q.x - a.x - dx * k, q.y - a.y - dy * k);
+}
+
+// A free spot for a label as near to its stone as possible. No stem may cross a number
+// when there is another way.
+export function separate(points, p, w, top, floor, size = 48) {
   const margin = size / 2 + 4;
   const x = Math.round(Math.max(margin, Math.min(w - margin, p.x)));
   const y = Math.round(Math.max(top, Math.min(floor, p.y - 14)));
   const clear = (cx, cy) => !points.some((q) => Math.abs(q.x - cx) < size + 4 && Math.abs(q.y - cy) < size + 2);
-  if (clear(x, y)) return { x, y };
+  const crosses = (cx, cy) => points.some(q => away(q, { x: cx, y: cy }, p) < size * .4 || (q.stone && away({ x: cx, y: cy }, q, q.stone) < size * .4));
+  if (clear(x, y) && !crosses(x, y)) return { x, y };
   let best = { x, y }, cost = Infinity;
   for (let cx = margin; cx <= w - margin; cx += 8) {
     for (let cy = top; cy <= floor; cy += 8) {
-      const d = (cx - x) ** 2 + (cy - y) ** 2;
+      let d = (cx - x) ** 2 + (cy - y) ** 2;
       if (d >= cost || !clear(cx, cy)) continue;
+      if (crosses(cx, cy)) d += CROSSED;
+      if (d >= cost) continue;
       cost = d;
       best = { x: cx, y: cy };
     }
