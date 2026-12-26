@@ -275,7 +275,7 @@
 @media (min-width:740px) and (max-width:899px) and (min-height:980px) {
   .flower-garden .at-paper .at-flower-seeds { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .large-text .flower-garden .at-paper .at-flower-seeds { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .flower-garden .at-paper .at-flower-seeds small { font-size:.72em; overflow-wrap:normal; }
+  .flower-garden .at-paper .at-flower-seeds small { font-size:.68em; letter-spacing:-.01em; overflow-wrap:normal; }
   .at-paper .at-flower-grid { width:min(100%,30vh); }
 }
 @media (min-width:900px) and (min-height:700px) { .at-welcome { width:min(100%,520px); } .at-welcome .ex-isle { width:230px; max-height:24vh; } }
