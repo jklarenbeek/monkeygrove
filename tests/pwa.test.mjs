@@ -84,24 +84,54 @@ test('a first visit leaves the line to the game, and a page that is put away sti
   assert.equal(away.copies(), 1, 'once');
 });
 
-test('a download that breaks off is tried again soon, five times at most', async () => {
-  const timers = [], found = [];
-  let updates = 0;
-  const registration = { addEventListener: (_, fn) => found.push(fn), update: async () => { updates++; } };
-  new Function('window', 'document', 'navigator', 'setTimeout', 'setInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
+function device(controller, active) {
+  const it = { timers: [], updates: 0, copies: 0, found: [], refuse: false };
+  it.registration = { active, addEventListener: (_, fn) => it.found.push(fn),
+    update: async () => { it.updates++; if (it.refuse) throw new Error('broken off'); } };
+  new Function('window', 'document', 'navigator', 'setTimeout', 'clearTimeout', 'setInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
     { addEventListener() {}, dispatchEvent: () => true },
     { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {} },
-    { serviceWorker: { controller: {}, addEventListener() {}, register: async () => registration } },
-    (fn, ms) => timers.push([fn, ms]), () => 0, class {});
-  await new Promise(resolve => { setTimeout(resolve, 5); });
-  assert.equal(updates, 1);
+    { serviceWorker: { controller, addEventListener() {}, register: async () => { it.copies++; return it.registration; } } },
+    (fn, ms) => it.timers.push([fn, ms]), () => {}, () => 0, class {});
+  it.wait = () => new Promise(resolve => { setTimeout(resolve, 5); });
+  it.arrive = (...states) => {
+    const worker = it.registration.installing = { addEventListener: (_, fn) => { worker.change = fn; } };
+    it.found[0]();
+    for (worker.state of states) worker.change();
+  };
+  return it;
+}
+
+test('a download that breaks off is tried again soon, five times at most', async () => {
+  const it = device({}, {});
+  await it.wait();
+  assert.equal(it.updates, 1);
+  it.arrive('installed', 'activated', 'redundant');
+  assert.equal(it.timers.length, 0, 'a version that was replaced later did not break off');
   for (let i = 1; i <= 7; i++) {
-    const worker = registration.installing = { state: 'installing', addEventListener: (_, fn) => { worker.change = fn; } };
-    found[0]();
-    worker.state = 'redundant';
-    worker.change();
+    it.arrive('redundant');
+    it.arrive('redundant');
+    assert.equal(it.timers.length, Math.min(i, 5), 'one attempt at a time');
+    it.timers.at(-1)[0]();
+    await it.wait();
   }
-  assert.deepEqual(timers.map(([, ms]) => ms / 1000), [15, 30, 45, 60, 75]);
-  timers[0][0]();
-  assert.equal(updates, 2);
+  assert.deepEqual(it.timers.map(([, ms]) => ms / 1000), [15, 30, 45, 60, 75]);
+  assert.ok(it.updates >= 6);
+});
+
+test('also when the browser itself reports it, and on a first visit', async () => {
+  const known = device({}, {});
+  known.refuse = true;
+  await known.wait();
+  assert.equal(known.timers[0][1], 15000);
+  known.refuse = false;
+  known.timers[0][0]();
+  assert.equal(known.updates, 2);
+  const first = device(null, null);
+  first.timers.shift()[0](); // the start screen stands
+  await first.wait();
+  first.arrive('redundant');
+  first.timers[0][0]();
+  await first.wait();
+  assert.equal(first.copies, 2, 'the browser forgot a copy that never became whole, so it is asked for anew');
 });

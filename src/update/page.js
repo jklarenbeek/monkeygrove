@@ -6,7 +6,7 @@
   var worker = navigator.serviceWorker;
   if (!worker) return;
   var base = document.currentScript.getAttribute('data-base');
-  var minute = 60000, checked = 0, failed = 0, registration = null;
+  var minute = 60000, checked = 0, failed = 0, waiting = 0, registration = null;
   // The first installation also brings a new worker, but not a new version.
   var installed = !!worker.controller;
   var update = window.groveUpdate = { state: 'idle', check: check, apply: apply, look: look };
@@ -30,20 +30,30 @@
   }
 
   function follow(next) {
-    if (!next || !installed) return;
-    tell('coming');
+    if (!next) return;
+    if (installed) tell('coming');
+    var whole = false;
     next.addEventListener('statechange', function () {
-      if (next.state !== 'redundant' || update.state !== 'coming') return;
-      tell('idle');
-      // A download broke off. What did arrive stays, so soon there is less to fetch.
-      if (++failed < 6) setTimeout(function () { check(true); }, failed * minute / 4);
+      if (next.state !== 'redundant') whole = true;
+      if (whole) return;
+      if (update.state === 'coming') tell('idle');
+      retry();
     });
+  }
+
+  // A download broke off. What did arrive stays, so soon there is less to fetch.
+  function retry() {
+    if (waiting || ++failed > 5) return;
+    waiting = setTimeout(function () {
+      waiting = 0;
+      if (registration && registration.active) check(true); else register();
+    }, failed * minute / 4);
   }
 
   function check(soon) {
     if (!registration || (!soon && Date.now() - checked < minute)) return Promise.resolve();
     checked = Date.now();
-    return registration.update().catch(function () {});
+    return registration.update().catch(retry);
   }
 
   var entry = function (html) { return (/assets\/index-[\w-]+\.js/.exec(html) || [])[0]; };
@@ -92,12 +102,12 @@
   var mark = window.caches ? caches.open('grove-update').then(function (cache) { return cache.put(base + 'pages', new Response('1')); }) : Promise.resolve();
   function register() {
     mark.catch(function () {}).then(function () { return worker.register(base + 'sw.js', { scope: base, updateViaCache: 'none' }); }).then(function (r) {
-      registration = r;
       if (r.active) installed = true;
       if (r.installing) follow(r.installing);
-      r.addEventListener('updatefound', function () { follow(r.installing); });
+      if (r !== registration) r.addEventListener('updatefound', function () { follow(r.installing); });
+      registration = r;
       check(true);
-    }).catch(function () {});
+    }).catch(retry);
   }
   // On a first visit the game needs the whole line for itself. The copy for playing offline waits
   // until the start screen stands, or until somebody puts the page away.
