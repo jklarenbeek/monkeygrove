@@ -26,8 +26,8 @@ export class AvatarRig {
       this.trail?.remove();
       this.trail = new Trail(place, id);
     }
-    // In a lesson nothing stays on the board: there the tiles and the things are counted.
-    if (player.hopping) this.trail.follow(dt, player.mesh.position, place.worldPos(player.x, player.z).y, mode === 'chamber');
+    // Only the island keeps petals on the ground for a while: everywhere else things are counted.
+    if (player.hopping) this.trail.follow(dt, player.mesh.position, place.worldPos(player.x, player.z).y, mode !== 'hub');
     this.trail.update(dt, world.camera.quaternion);
   }
 

@@ -49,5 +49,6 @@ test('a long walk never needs more than its forty pieces', () => {
   const trail = new Trail({ group: new THREE.Group() }, 'grove');
   for (let i = 0; i < 300; i++) { trail.follow(90, at, 0, false); trail.update(16, eye); }
   assert.ok(trail.bits.length <= 40);
+  assert.equal(trail.alive, trail.bits.filter(Boolean).length);
   vi.restoreAllMocks();
 });
