@@ -48,7 +48,7 @@ test('each comfort choice applies, is saved, and keeps the same button in focus'
     size.click();
     assert.equal(settings().textScale, scale);
     assert.equal(root.style.getPropertyValue('--text-scale'), String(scale));
-    assert.equal(size.textContent, `🔠 ${t('settings.text_size')}: ${text}`);
+    assert.equal(size.textContent, `🔠${t('settings.text_size')}${text}`);
   }
 });
 
