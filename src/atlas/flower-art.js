@@ -13,8 +13,11 @@ const art = {
   carrot: [{ ...green, O: '#f79832', o: '#ffc27d', D: '#d9731b' }, ['..L...G..L..', '..GL..G.LG..', '...GL.GLG...', '....GGGG....', '...OOOOOO...', '...OoOOOD...', '...OoOODD...', '....OOOD....', '....OoOD....', '....OOD.....', '.....OD.....', '.....O......']],
   starflower: [{ ...green, Y: '#ffcc32', W: '#fff6c4' }, ['.....YY.....', '.....YY.....', '....YWWY....', 'YYYYYWWYYYYY', '.YYWWWWWWYY.', '..YYWWWWYY..', '..YYWWWWYY..', '.YYYYYYYYYY.', '.YYY.GG.YYY.', '.....GG.....', '..LLGGGG....', '.....GG.....']],
   peppermint: [{ L: '#8be8b8', M: '#13a779', m: '#0c7a5a' }, ['.....LL.....', '....LMML....', '..MMLMMLMM..', '.MLLMMMMLLM.', '..MMMmmMMM..', '....MmmM....', '..MMLMMLMM..', '.MLLMMMMLLM.', '..MMMmmMMM..', '.....mm.....', '.....mm.....', '.....mm.....']],
+  sprout: [green, ['', '', '', '', '.LLG....GLL.', 'LLLLG..GLLLL', 'GLLLLGGLLLLG', '.GGLLGGLLGG.', '...GGGGGG...', '.....GG.....', '.....GG.....', '.....GG.....']],
 };
 const drawn = (id, ink) => `<svg viewBox="0 0 12 12" aria-hidden="true">${pixels(art[id][1], ink)}</svg>`;
 export const plantArt = id => drawn(id, art[id][0]);
 // A plant still to be won shows only its shape.
 export const plantShadow = id => drawn(id, '#5d8391');
+// A bed with as many plants as the sum counts, in one row or in two equal ones.
+export const bed = (id, n) => `<div class="at-bed" style="--row:${n > 5 && n % 2 === 0 ? n / 2 : n}">${plantArt(id).repeat(n)}</div>`;

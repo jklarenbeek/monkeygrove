@@ -62,7 +62,10 @@
 .high-contrast .at-paper progress { outline:2px solid #122638; background:#fff; }
 .high-contrast .at-paper progress::-webkit-progress-value { background:#122638; }
 .high-contrast .at-paper progress::-moz-progress-bar { background:#122638; }
-.at-sprouts { font-size:1.45em; }
+.at-bed { display:grid; grid-template-columns:repeat(var(--row),minmax(0,38px)); justify-content:center; gap:3px 7px; width:fit-content; max-width:100%; margin:6px auto; padding:7px 12px 5px; border:3px solid #b9763f; border-radius:14px; background:repeating-linear-gradient(#7d4a2b 0 9px,#6b3d22 9px 15px); box-shadow:0 3px #5a3218; }
+.at-bed svg { width:100%; filter:drop-shadow(0 2px 0 #0004); }
+.at-seeds button b i { display:inline-block; vertical-align:middle; width:34px; height:34px; margin-right:4px; }
+.at-seeds button b i svg { display:block; width:100%; height:100%; }
 .at-cash { display:inline-block; padding:6px 11px; border:2px solid #fff9; border-radius:99px; color:white; background:#174c65; font-size:.72em; white-space:nowrap; text-shadow:none; vertical-align:middle; }
 .at-paper header h2:has(.at-cash) { padding:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; }
 .at-plot { display:block; width:calc(100% + 26px); height:auto; aspect-ratio:268/118; margin:-13px -13px 2px; border-radius:20px 20px 0 0; }

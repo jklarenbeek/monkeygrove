@@ -5,7 +5,7 @@ import { money } from '../screens/business-labels.js';
 import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
-import { plantArt, plantShadow } from './flower-art.js';
+import { bed, plantArt, plantShadow } from './flower-art.js';
 import { plants, seedCount, flowers, spareStars, star, mint } from './garden.js';
 import { plantName } from './seedprize.js';
 import { bike } from './bike.js';
@@ -53,9 +53,10 @@ function returnTo(g, id, back) {
   back();
 }
 
+const cropArt = ['tulip', 'carrot', 'strawberry'];
 function seeds(cash) {
   return crops.map((c, i) => btn('plant-' + i,
-    `<b>${c.icon} ${s(...c.name)}</b><small>${c.count} × 🍌${c.price}</small><strong>${price(c.cost)}</strong>`,
+    `<b><i>${plantArt(cropArt[i])}</i> ${s(...c.name)}</b><small>${c.count} × 🍌${c.price}</small><strong>${price(c.cost)}</strong>`,
     cash < c.cost ? 'at-dim' : '')).join('');
 }
 
@@ -64,12 +65,12 @@ function tending(plot, book) {
   if (!c) return `<p>${s('Kies zaad. Wat levert de oogst op?', 'Choose seeds. What will your crop earn?')}</p>
     <div class="at-seeds">${seeds(book.cash)}</div>`;
   if (!plot.watered) return `<p>${c.icon} ${s(...c.name)} · ${s('Twee druppels per plant. Hoeveel voor', 'Two drops per plant. How many for')} ${c.count}?</p>
-    <div class="at-sprouts">${('🌱 ').repeat(c.count)}</div>
+    ${bed('sprout', c.count)}
     ${choices(c.count * 2, plot.harvests)}
     ${book.water ? btn('water-1', '💧 ' + s('Gebruik 1 gieter', 'Use 1 watering can') + ' (' + book.water + ')') : ''}`;
   const all = bill(plot, 0), half = bill(plot, 1);
   const proceeds = offer => `${c.count - offer.gift} × 🍌${c.price} = 🍌${offer.income}`;
-  return `<div class="at-sprouts">${(c.icon + ' ').repeat(c.count)}</div>
+  return `${bed(cropArt[plot.crop - 1], c.count)}
     <p>${c.count} × 🍌${c.price} · ${s('Zaad kostte', 'Seeds cost')} 🍌${c.cost}</p>
     <div class="at-list">${btn('trade-0', `${s('Alles verkopen', 'Sell all')}<small>${proceeds(all)}</small>`, 'at-gold')}
     ${btn('trade-1', `${s('Helft voor het dorp', 'Give half to the village')}<small>${proceeds(half)}<br>🎁 ${half.gift} ${c.icon}</small>`, 'at-mint')}</div>`;
@@ -108,7 +109,7 @@ function checkout(g, id, share, back) {
   const c = crops[plot.crop - 1], { gift, profit, income } = bill(plot, share);
   const sold = c.count - gift;
   sheet(s('Naar de markt', 'Market day'), `<div class="at-card">
-    <div class="at-sprouts">${(c.icon + ' ').repeat(sold)}</div>
+    ${bed(cropArt[plot.crop - 1], sold)}
     <p>${s('Je verkoopt', 'You sell')} ${sold} × 🍌${c.price}.</p>
     ${gift ? `<p>🏘️ ${gift} ${s('voor het dorp. Elke twee geven een bloem langs de weg.', 'for the village. Each pair grows a roadside flower.')}</p>` : ''}
     <p>${s('De zaden kostten', 'The seeds cost')} 🍌${c.cost}.</p>
