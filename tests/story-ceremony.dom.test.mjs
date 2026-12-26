@@ -133,10 +133,11 @@ test('the result screen offers a wonder door after the chest; opening it marks i
   assert.ok(host().querySelector('#result-wonder').classList.contains('hidden'));
   const chest = host().querySelector('#result-chest');
   assert.equal(chest.tagName, 'BUTTON');
-  assert.equal(chest.textContent, '🎁');
+  const spot = chest.closest('.chest-spot');
+  assert(chest.querySelector('.chest-lid') && !spot.classList.contains('opened'));
   chest.click();
   assert.ok(chest.disabled);
-  assert.equal(chest.textContent, '🎉');
+  assert(spot.classList.contains('opened') && spot.querySelectorAll('.chest-sparks i').length);
   assert.equal(host().querySelector('.reward-item').textContent, '🍌 5');
   assert.ok(!host().querySelector('#result-wonder').classList.contains('hidden'), 'door appears after the chest');
   // the card stays hidden until the child chooses to open the door (opt-in)

@@ -335,6 +335,9 @@ scripts/
   Puddles in spring and in the rain, a beach ball in summer, heaps of leaves in autumn, a
   snowman in winter. `openSpots()` picks open lawn, always the same spots. `attachCharm`
   passes on every hop of the explorer. No cell, save or random number is touched.
+- **Chest** (`screens/result.js`, `screens/chest-art.js`). The end of a lesson is one SVG chest
+  whose lid, light, sparks and prizes move in CSS alone. The light lies behind every word.
+  Calm motion shows the open chest at once.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its

@@ -2,6 +2,7 @@
 import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
+import { chestArt, sparks } from './chest-art.js';
 
 export function showChestRetry(retry, leave) {
   const draw = open(() => [
@@ -22,11 +23,13 @@ export function showResult({ rewards, onGarden, guided = false, wonder = null, o
   const draw = open(() => [
     ['div', { style: 'flex:1' }],
     heading(t('result.title')),
-    ['button', { type: 'button', id: 'result-chest', 'aria-label': t('result.tap_chest'), disabled: opened, on: { click: 'chest' } },
-      opened ? '🎉' : '🎁'],
+    ['div', { class: opened ? 'chest-spot opened' : 'chest-spot' },
+      ['span', { class: 'chest-light', 'aria-hidden': 'true' }],
+      ['button', { type: 'button', id: 'result-chest', 'aria-label': t('result.tap_chest'), disabled: opened, on: { click: 'chest' }, innerHTML: chestArt }],
+      ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: opened ? sparks : '' }]],
     ['div', { class: shown(!opened, 'tagline'), id: 'chest-hint' }, t('result.tap_chest')],
     ['div', { class: shown(opened, 'reward-row'), id: 'reward-row' },
-      opened && rewards.map(reward => ['div', { class: 'reward-item' }, reward])],
+      opened && rewards.map((reward, i) => ['div', { class: 'reward-item', style: `--n:${i}` }, reward])],
     // A gentle "did you know?" about what just happened. It only appears after the
     // chest, so it never competes with the reward, and Next always skips it.
     wonder && [button('result-wonder', shown(opened && !told, 'soft'), 'wonder', `✨ ${t('result.wonder')}`, { style: 'margin-top:12px' }),

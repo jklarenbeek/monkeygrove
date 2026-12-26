@@ -698,10 +698,33 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .large-text .result-screen #result-btns .btn { flex:1 1 270px; }
 .chest-retry { gap:16px; justify-content:safe center; text-align:center; }
 .chest-retry .card { font-weight:800; overflow-wrap:anywhere; }
-#result-chest { border:0; background:none; padding:0; font-size: calc(92px * var(--text-scale)); animation: chest-bounce .9s cubic-bezier(.34,1.56,.64,1); cursor: pointer; }
+#result-chest { display:block; border:0; background:none; padding:0; width:168px; animation: chest-bounce .9s cubic-bezier(.34,1.56,.64,1); cursor: pointer; }
+#result-chest svg { display:block; width:100%; height:auto; filter:drop-shadow(0 6px 0 #133e5333); }
+.chest-spot { position:relative; }
+.result-screen { isolation:isolate; }
+/* Light behind the chest and behind every word: a warm glow, and rays once it is open. */
+.chest-light { position:absolute; z-index:-1; left:50%; top:46%; width:340px; height:340px; margin:-170px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, #fff6c9 0, #ffe89a88 30%, #ffe89a00 62%); opacity:.55; }
+.opened .chest-light { opacity:1; animation: chest-light .5s ease-out; }
+.opened .chest-light::before { content:''; position:absolute; inset:0; border-radius:50%;
+  background:repeating-conic-gradient(#fff3b8 0 11deg, #fff3b800 11deg 30deg); -webkit-mask-image:radial-gradient(circle, #000 12%, #0000 66%); mask-image:radial-gradient(circle, #000 12%, #0000 66%);
+  animation: chest-turn 24s linear 3; }
+.chest-lid { transform-origin:60px 50px; }
+.chest-inside { visibility:hidden; }
+.chest-spot:not(.opened) .chest-lid { animation: chest-rattle 2.6s ease-in-out 1.2s 6; }
+.opened .chest-lid { transform:translateY(-21px) scaleY(.62); animation: chest-lid .5s cubic-bezier(.34,1.56,.64,1); }
+.opened .chest-inside { visibility:visible; }
+.chest-sparks i { position:absolute; left:50%; top:40%; width:11px; height:11px; margin:-5px; border-radius:3px; background:var(--c); opacity:0; pointer-events:none;
+  animation: chest-spark .95s cubic-bezier(.15,.7,.4,1) var(--w); }
+@keyframes chest-light { from { transform:scale(.3); opacity:0; } }
+@keyframes chest-turn { to { transform:rotate(360deg); } }
+@keyframes chest-rattle { 0%,72%,100% { transform:none; } 78% { transform:translateY(-4px) rotate(-3deg); } 84% { transform:translateY(-3px) rotate(3deg); } 90% { transform:translateY(-1px) rotate(-1deg); } }
+@keyframes chest-lid { from { transform:none; } }
+@keyframes chest-spark { 0% { opacity:1; transform:rotate(var(--a)) translateX(12px) scale(.4); } 60% { opacity:1; } 100% { opacity:0; transform:rotate(var(--a)) translateX(var(--far)) rotate(160deg) scale(1); } }
 @keyframes chest-bounce { 0% { transform: scale(0) rotate(-15deg); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .reward-row { display: flex; gap: 16px; justify-content: center; font-size: calc(26px * var(--text-scale)); font-weight: 900; flex-wrap: wrap; }
-.reward-item { background: #fff; border-radius: 18px; padding: 10px 18px; border: 3px solid var(--cream-2); animation: toast-in .4s .25s backwards; }
+.reward-item { background: #fff; border-radius: 18px; padding: 10px 18px; border: 3px solid var(--cream-2); animation: prize-in .5s cubic-bezier(.34,1.56,.64,1) calc(.3s + var(--n,0) * .13s) backwards; }
+@keyframes prize-in { from { transform:translateY(-70px) scale(.2); opacity:0; } }
 
 /* business panels */
 .business-panel {
@@ -1444,7 +1467,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .result-screen { padding:10px 12px max(16px,env(safe-area-inset-bottom)); }
   .result-screen h2 { margin:5px 0 7px; padding:0; }
   .result-screen > div:first-child, .result-screen > div:last-child { display:none; }
-  .result-screen #result-chest { font-size:64px; }
+  .result-screen #result-chest { width:112px; }
+  .chest-light { width:240px; height:240px; margin:-120px; }
   .result-screen .reward-row { gap:8px; font-size:calc(18px * var(--text-scale)); }
   .result-screen .reward-item { padding:6px 9px; max-width:100%; }
   .result-screen #result-btns { width:100%; flex-wrap:wrap; gap:9px; }
