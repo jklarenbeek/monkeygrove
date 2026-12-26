@@ -143,6 +143,7 @@ uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uFoamColor;
 uniform vec3 uMood;
+uniform vec3 uFoamMood;
 uniform vec3 uGlint;
 uniform sampler2D uShore;
 varying vec2 vXZ;
@@ -169,7 +170,6 @@ void main() {
   float roll = fract(d * 4.6 + t * .085 + swell.g * .5);
   float line = smoothstep(.0, .09, roll) * smoothstep(.24, .09, roll);
   float wave = line * smoothstep(.36, .58, chop.g + swell.r * .22) * (1. - smoothstep(.06, .5, d));
-  col = mix(col, uFoamColor, clamp(shore * .85 + wave * .6, 0., 1.) * min(uFoam, 1.15) * .82);
 
   float spark = texture2D(uNoise, vXZ * vec2(.36, .5) + vec2(t * .021, -t * .016)).g;
   col += smoothstep(.76, .82, spark) * smoothstep(.54, .66, chop.g) * .42 * depth * (1. - uNight);
@@ -182,6 +182,7 @@ void main() {
   }
 
   col *= uMood;
+  col = mix(col, uFoamColor * uFoamMood, clamp(shore * .85 + wave * .6, 0., 1.) * min(uFoam, 1.15) * .82);
   // A low sun or the moon lays a glittering path on the water. As on a real sea it always
   // runs towards the one who looks, and travels along.
   if (uGlint.r + uGlint.b > .01) {
@@ -220,6 +221,7 @@ function shaderSurface(place, span, theme, reduced) {
       uDeep: { value: new THREE.Color(tint.deep) },
       uFoamColor: { value: new THREE.Color(0xf2fdff) },
       uMood: { value: new THREE.Vector3(1, 1, 1) },
+      uFoamMood: { value: new THREE.Vector3(1, 1, 1) },
       uGlint: { value: new THREE.Vector3() },
       uLean: { value: 0 },
       uShore: { value: field.tex },
@@ -278,9 +280,11 @@ export function createWaterSurface(place, { size, quality, palette, theme = 'hub
       fx?.update?.(dtMs);
     },
     // per-chamber mood: a subtle multiplier over the theme tint (see world.js DAYLIGHT)
-    setMood(rgb) {
+    // White foam may have a softer colour of its own.
+    setMood(rgb, foam = rgb) {
       if (surface.material.isShaderMaterial && rgb) {
         surface.material.uniforms.uMood.value.set(rgb.r ?? 1, rgb.g ?? 1, rgb.b ?? 1);
+        surface.material.uniforms.uFoamMood.value.set(foam.r ?? 1, foam.g ?? 1, foam.b ?? 1);
       }
     },
     // How far the night has fallen (0..1): the stars come out in the sea.

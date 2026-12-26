@@ -20,6 +20,7 @@ const glints = [[.55, -.16], [0, 0], [.8, .16], [.5, -.08]];
 // winter a low sun turns rosy, with lilac in the shade.
 const lows = [1, 0, 1, 0];
 const rosy = new T.Color(0xffa69c), lilac = new T.Color(0xc3c4ff);
+const mirror = new T.Color().setRGB(2.4, .56, .98), cream = new T.Color(0xfff0ea);
 // Leaf colour, light and dark turf, airborne detail.
 const tints = {
   spring: [0xff91b5, 0xacf07d, 0x80cf68, 0xffb3d3],
@@ -173,7 +174,9 @@ function applyWorld(world, place, p) {
   document.body.style.setProperty('--sky-top', '#' + p.sky.getHexString());
   document.body.style.setProperty('--sky-base', '#' + p.sea.getHexString());
   document.body.style.background = `linear-gradient(#${p.sky.getHexString()},#${p.rim.getHexString()})`;
-  place.water?.setMood?.(p.water);
+  // Blue water under orange light turns green. A real sea mirrors the sky: rose and violet.
+  const dusky = world.toneMap ? p.low : 0;
+  place.water?.setMood?.(p.water.clone().lerp(mirror, dusky * .75), p.water.clone().lerp(cream, dusky * .7));
   if (place.season === p.season) return;
   const turf = (world.toneMap && painted[p.season]) || [p.grass, p.shade];
   if (place.theme === 'hub' && place.applyBloom) {
