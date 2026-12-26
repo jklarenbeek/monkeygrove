@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseSave } from './phone.mjs';
 
 await playFromStart('baskets', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -43,16 +43,7 @@ await playFromStart('baskets', async ({ page, tap, profile, errors, size, shot }
   await act('bread-four');
   const pending = await check(0);
   assert.equal(pending.flags.baskets.party.helped,false);
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this,key,value);
-    };
-  });
+  await refuseSave(page);
   await act('bread-two');
   await page.locator('.at-card [role="alert"]').waitFor();
   const failed = await check(0);

@@ -56,6 +56,19 @@ export async function refusePayouts(page, wallet, index = 0) {
   }, [wallet, index]);
 }
 
+// The storage is full for the next thing a child does. The game also saves the time played, every
+// ten seconds: that save passes, or it would come between the preparation and the tap.
+export const refuseSave = page => page.evaluate(() => {
+  const write = Storage.prototype.setItem, played = raw => raw?.replace(/"msPlayed":\d+/g, '');
+  Storage.prototype.setItem = function (key, value) {
+    if (key === 'monkeygrove.save' && played(value) !== played(this.getItem(key))) {
+      Storage.prototype.setItem = write;
+      throw new DOMException('Storage full', 'QuotaExceededError');
+    }
+    return write.call(this, key, value);
+  };
+});
+
 // A new explorer first sees how the story begins. Journeys about something else skip it.
 export async function skipOpening(page) {
   const skip = page.locator('#cutscene-skip');

@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseSave } from './phone.mjs';
 
 await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => {
@@ -39,16 +39,7 @@ await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) =
   await ride('quiet', 4);
   await shot('loss');
   await unchanged(before);
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
+  await refuseSave(page);
   await ride(2);
   await page.locator('.at-note:not([hidden])').waitFor();
   await unchanged(before);
