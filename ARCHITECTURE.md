@@ -1525,7 +1525,8 @@ small coordinates. No position is ever saved. An older save therefore needs no m
 `dial.js` also lists every bridge. `lay` puts the planks in the grid, `hours.js` builds them,
 and the [map](src/atlas/chart.js) draws the same list with `polar(hour, radius)`. The beam on the
 map follows the device’s hour. The pin uses the cell of the player within the island where
-they stand.
+they stand. The drawing wears the season (`wear`), shows the five boats where they sail at that
+moment, and puts the pin on the boat of whoever sails along.
 
 A third [JarenJS graph](scripts/clock.dag.json) decides what shines. Twelve story nodes light
 twelve hours. Three hours form a quarter that frees a wheel. Four quarters

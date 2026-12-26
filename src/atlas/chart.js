@@ -13,6 +13,12 @@ const M = 200, f = n => Math.round(n * 10) / 10;
 export const polar = (hour, r) => [f(M + r * Math.sin(hour * Math.PI / 6)), f(M - r * Math.cos(hour * Math.PI / 6))];
 // Grass, sand, stone, planks, green hills and woods.
 const fills = ['#93dc70', '#ffe6a4', '#78b2a1', '#c88950', '#6fc45a', '#2f9e57', '#f4c95d'];
+// Grass, green hills, woods and the crown of the tree at home wear the season, as the island does (climate.js).
+const wear = {
+  spring: ['#a5e67c', '#82cf68', '#f59abb', '#f7a3c1'], summer: [fills[0], fills[4], fills[5], fills[5]],
+  autumn: ['#c3cd68', '#a3b859', '#e8893a', '#ef8b35'], winter: ['#eef8ff', '#d3e9f6', '#8cc3c4', '#dcf0fa'],
+};
+const dress = place => wear[place.season] || wear.summer;
 const fit = (land, [wide, deep]) => ({ ...land, scale: [wide / (land.w + .5), deep / (land.d + .5)] });
 const home = { hour: 0, ...fit(reach('home'), [66, 37]), seat: [M, M], hit: 0 };
 const patches = [home, ...places.map(p => {
@@ -23,6 +29,7 @@ const patches = [home, ...places.map(p => {
 const spot = ({ x, z, scale, seat }, cell) => [f(seat[0] + (cell.x - x) * scale[0]), f(seat[1] + (cell.z - z) * scale[1])];
 
 function land(place, patch) {
+  const [grass, hill, wood] = dress(place), paint = [grass, ...fills.slice(1, 4), hill, wood, fills[6]];
   const paths = fills.map(() => ''), [sx, sy] = patch.scale;
   const west = Math.floor(patch.x - patch.w), east = Math.ceil(patch.x + patch.w);
   for (let z = Math.floor(patch.z - patch.d); z <= Math.ceil(patch.z + patch.d); z++) {
@@ -41,13 +48,21 @@ function land(place, patch) {
     }
   }
   return `<path d="${paths.join('')}" fill="#0f5f7f" transform="translate(0 4)"/>`
-    + paths.map((d, i) => d && `<path fill="${fills[i]}" d="${d}"/>`).join('');
+    + paths.map((d, i) => d && `<path fill="${paint[i]}" d="${d}"/>`).join('');
 }
 
 const cottage = ([x, y], s = 1, roof = '#e95d48') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 3V-5H5V3Z" fill="#fffae3"/>
   <path d="M-7 -4L0 -11 7 -4Z" fill="${roof}"/><path d="M-1 3V-2H2V3Z" fill="#885133"/></g>`;
 const line = (a, b, colour, width, more = '') => `<path d="M${a}L${b}" stroke="${colour}" stroke-width="${width}" ${more}/>`;
 const bridge = (a, b, bright) => line(a, b, bright ? '#fff3b0' : '#7d4a28', 6.5) + line(a, b, bright ? '#ffd451' : '#e0a869', 4.5, 'stroke-dasharray="2.4 1.6"');
+
+// The little boats (boats.js) where they sail now, in the ring of sea outside the islands.
+const crews = [['#e95d48', '#ff8f5c'], ['#2a9ccb', '#ffd451'], ['#57b963', '#ffb3d1'], ['#7d5fc4', '#a9e07a'], ['#f0a030', '#7fd8e8']];
+const afloat = ({ x, z }) => polar(Math.atan2(x, -z) * 6 / Math.PI, 161);
+const regatta = fleet => (fleet || []).map(({ mesh }, i) => {
+  const [X, Y] = afloat(mesh.position), [hull, sail] = crews[i % 5];
+  return `<g transform="translate(${X} ${Y}) scale(1.35)"><path fill="${hull}" d="M-6 2H6L4 5H-4Z"/><path fill="#fffdf3" d="M-6 1H6V2.4H-6Z"/><path fill="${sail}" d="M-.5 .4V-8L-5.5 .4ZM.8 .4V-6.5L4.8 .4Z"/></g>`;
+}).join('');
 
 // Your own street and coast keep the colours you gave them.
 function street(d, [X, Y]) {
@@ -60,12 +75,12 @@ function street(d, [X, Y]) {
   return `<rect x="${X - 24}" y="${Y - 17}" width="48" height="43" rx="5" fill="#0f5f7f"/><rect x="${X - 24}" y="${Y - 22}" width="48" height="43" rx="5" fill="#ffe6a4"/>${lots}`;
 }
 
-function inlet({ tiles, coast }, [X, Y]) {
+function inlet({ tiles, coast }, [X, Y], grass) {
   const edges = { r: '#ffd770', v: '#f57952', w: '#109fdf' }, mid = centre(9);
   return coast.board.map((sides, i) => {
     if (!sides) return '';
     const c = centre(i), ref = coast.links.find(([j]) => j === i)?.[1];
-    let art = '<path fill="#8ad659" stroke="#fff1a7" d="M0 -9.5L9 -4.75V4.75L0 9.5L-9 4.75V-4.75Z"/>';
+    let art = `<path fill="${grass}" stroke="#fff1a7" d="M0 -9.5L9 -4.75V4.75L0 9.5L-9 4.75V-4.75Z"/>`;
     for (const [j, side] of [...sides].entries()) {
       if (!edges[side]) continue;
       const [a, b] = corners[j], [e, g] = corners[(j + 1) % 6];
@@ -112,7 +127,7 @@ export function pinAt(player) {
 
 export function chart(g, book, state, now = new Date()) {
   const { place } = g, d = place.district;
-  const pin = pinAt(g.player), away = islandAt(g.player);
+  const pin = place.ride ? afloat(place.ride) : pinAt(g.player), away = !place.ride && islandAt(g.player);
   const hour = now.getHours() % 12 + now.getMinutes() / 60;
   const spokes = ['stump', 'town', 'moon', 'vines', 'strand', 'tide', 'bloom', 'garden', 'stars'].map(id => {
     const { hour: h } = placeOf(id);
@@ -121,7 +136,7 @@ export function chart(g, book, state, now = new Date()) {
     + (d?.coast ? bridge(polar(2, 136), polar(3, 136)) : '') + (state.struck ? bridge(polar(1, 136), [352, 48], true) : '');
   const isles = patches.filter(p => p.hour && (p.hour < 13 || state.struck)).map(p => {
     const [x, y] = p.seat, flag = book.plots[p.id]?.flags, lit = p.hour > 12 || state.told[p.hour - 1];
-    const art = p.id === 'town' && d ? street(d, p.seat) : p.id === 'coast' && d?.coast ? inlet(d, p.seat) : land(place, p);
+    const art = p.id === 'town' && d ? street(d, p.seat) : p.id === 'coast' && d?.coast ? inlet(d, p.seat, dress(place)[0]) : land(place, p);
     const extra = p.id === 'strand' ? ['#f2994a', '#9c4fd0', '#1f8f8a', '#2a7fb8'].map((c, i) => cottage([x - 33 + i * 22, y + (i % 3 ? -3 : 3)], .95, c)).join('') :
       ['mill', 'bloom', 'cape'].includes(p.id) ? cottage([x - 13, y + 1], .8) + cottage([x + 13, y + 1], .8) : '';
     return `${lit ? `<circle cx="${x}" cy="${y}" r="32" fill="#ffe27a" opacity=".42"/>` : ''}${art}${extra}
@@ -129,13 +144,13 @@ export function chart(g, book, state, now = new Date()) {
       <circle data-trip="${trip(p.id, d)}" cx="${x}" cy="${y}" r="${p.hit}" fill="transparent"/>`;
   }).join('');
   const centreArt = land(place, home) + cottage(spot(home, at(14, 10)), .9)
-    + `<g transform="translate(${spot(home, at(15, 7))})"><path d="M-2 3V-8H2V3Z" fill="#8a5530"/><path d="M-10 -7h20v-6h-4v-5h-4v-4h-4v4h-4v5h-4z" fill="#2f9e57"/>
+    + `<g transform="translate(${spot(home, at(15, 7))})"><path d="M-2 3V-8H2V3Z" fill="#8a5530"/><path d="M-10 -7h20v-6h-4v-5h-4v-4h-4v4h-4v5h-4z" fill="${dress(place)[3]}"/>
       <path d="M-5 -11l2 -2 2 2 -2 2zM3 -13l2 -2 2 2 -2 2z" fill="#ffd451"/><path d="M-1 -17l2 -2 2 2 -2 2z" fill="#ff8fb0"/></g>`;
   const beam = line([M, M], polar(hour, 108), '#fff3b0', 13, 'opacity=".5"') + line([M, M], polar(hour, 106), '#ffd451', 6);
   return `<svg class="at-chart" viewBox="0 0 400 400" role="img" stroke-linecap="round" fill="none"
     aria-label="${say('De eilanden vormen een klok. Jij staat bij de rode speld. Je huis ligt in het midden.',
       'The islands form a clock. You are at the red pin. Your home is in the middle.')}">
-    <circle data-trip="clock" cx="${M}" cy="${M}" r="197" fill="transparent"/><g pointer-events="none">${rim(state)}${spokes}</g>
+    <circle data-trip="clock" cx="${M}" cy="${M}" r="197" fill="transparent"/><g pointer-events="none">${rim(state)}${regatta(place.charm?.boats?.fleet)}${spokes}</g>
     <g pointer-events="none">${centreArt}${beam}${away ? line([M, M], pin, '#fff', 3, 'stroke-dasharray=".1 7"') : ''}
       <circle cx="${M}" cy="${M}" r="6" fill="#ffd451" stroke="#fffbe9" stroke-width="2"/></g>
     <ellipse data-trip="back-home" cx="${M}" cy="${M}" rx="62" ry="38" fill="transparent"/>

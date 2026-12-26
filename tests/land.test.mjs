@@ -5,7 +5,7 @@ import { plantIslets } from '../src/chamber/islets.js';
 import { archipelago } from '../src/atlas/grove.js';
 import { strand } from '../src/atlas/strand.js';
 import { places, bridges, planks, hourAt } from '../src/atlas/dial.js';
-import { pinAt } from '../src/atlas/chart.js';
+import { chart, pinAt } from '../src/atlas/chart.js';
 import { at } from '../src/atlas/origin.js';
 import { TEMPLATES, parseLayout, varyLayout, scatterFetchSpots, snug } from '../src/chamber/index.js';
 import { RIM, SIGHTS, WILD, beyond, grow, islandAt, landAt, surround } from '../src/chamber/land.js';
@@ -230,4 +230,21 @@ test('islets lie apart in the open sea and change nothing else', () => {
     }));
   }
   assert.ok(some > 500, String(some));
+});
+
+test('the map wears the season and shows the boats, and a guest on board carries the pin along', () => {
+  const place = { cellAt: (x, z) => (Math.hypot(x - 13, z - 9) < 5 ? { ch: '.' } : null) };
+  const g = { place, player: { x: 13, z: 9 } }, state = { told: Array(12).fill(false) };
+  const draw = () => chart(g, { plots: {} }, state, new Date(2027, 0, 5, 9));
+  const summer = draw();
+  place.season = 'winter';
+  assert.ok(draw().includes('#eef8ff') && !summer.includes('#eef8ff'), 'snow in winter only');
+  const boats = d => d.split('scale(1.35)').length - 1;
+  assert.equal(boats(summer), 0, 'no boats yet, no mistake');
+  place.charm = { boats: { fleet: [{ mesh: { position: { x: 40, z: 0 } } }, { mesh: { position: { x: 0, z: -40 } } }] } };
+  assert.equal(boats(draw()), 2);
+  const pin = () => draw().match(/class="at-pin" transform="translate\(([^)]+)/)[1];
+  assert.equal(pin(), String(pinAt(g.player)));
+  place.ride = { x: 40, z: 0 };
+  assert.equal(pin(), '361,200', 'at three o’clock, out at sea');
 });
