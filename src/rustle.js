@@ -127,6 +127,17 @@ export function rustle(game, x, y) {
   return true;
 }
 
+// All star stones in a row, from low to high: the stars fly.
+function inOrder(place, { spot, step, last }) {
+  if (!step) return;
+  place.tune = step === (place.tune || 0) + 1 ? step : step === 1 ? 1 : 0;
+  if (!last || !place.tune) return;
+  place.tune = 0;
+  audio.sfx('chest', { gain: .6 });
+  shed(place, spot.clone().setY(spot.y + .5), 1.6, [0xfff3a0, 0x9fe3ff, 0xffb3d1, 0xc9b6ff], reducedMotion(), { n: 46, big: 1.3, rise: 2.4, light: true });
+  if (!reducedMotion()) place.charm?.sky?.launch(spot.x, spot.z, { ground: spot.y, heard: true });
+}
+
 // The things around the quiet places (atlas/quiet.js) answer with their own sound. A number is a
 // note: whoever is quick can play a tune on the star stones, so each thing waits only for itself.
 export function poke(game, x, y) {
@@ -143,7 +154,7 @@ export function poke(game, x, y) {
   const { spot, wide, sound, colours } = found, tone = typeof sound === 'number';
   world.camera.getWorldDirection(away);
   busy.add(found);
-  if (tone) audio.note(sound);
+  if (tone) { audio.note(sound); inOrder(place, found); }
   else audio.sfx(sound, { gain: .4 });
   shed(place, spot.clone().setY(spot.y + .3), wide * .6, colours, reducedMotion(), tone ? { n: 6, big: .8, rise: 1.2, light: true } : { n: 14, big: 1.15, hop: 1, light: true });
   tween({ ms: tone ? 160 : 700, onDone() { busy.delete(found); } });

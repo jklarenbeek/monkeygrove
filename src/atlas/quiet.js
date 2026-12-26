@@ -43,14 +43,15 @@ const shines = {
 };
 
 // What answers a finger (rustle.js): [x, height, z, how wide], its sound and the colours that fly up.
-// The star stones are a scale from C to C, so somebody can play a tune on them.
+// The star stones are a scale from C to C, so somebody can play a tune on them. Whoever plays all of
+// them from low to high sees the stars fly.
 const straw = [0xffe27a, 0xf2c14e], drops = [0x8fe3ff, 0xdff6ff, 0x2a9ccb], sparks = [0xff7a3d, 0xffab29, 0xffe27a];
 const tints = [0xfff3a0, 0x9fe3ff, 0xffb3d1, 0xc9b6ff], paper = [0xff8f5c, 0xffc23d, 0xff8fb5, 0x7fd8e8, 0xa9e07a];
 const scale = [72, 74, 76, 77, 79, 81, 83, 84];
 const toys = {
   coast: [[[-.5, .8, 4.5, .9], 'door', paper], [[1, .35, 5.4, .4], 'pop', paper]],
   moon: [[[.5, .8, 4.5, .9], 'door', drops], [[-2, .4, 4.5, .7], 'hop', drops], [[2.5, .7, 4.5, .7], 'plant', [0xff8fb5, 0xffc23d, 0xa7e3d4]], [[3.5, .9, .5, .8], 'sparkle', tints]],
-  stars: [[[-.5, .9, -5.5, .9], 'door', tints], ...stones.map(([x, z], i) => [[x, .5, z, .5], scale[i], [tints[i % 4]]])],
+  stars: [[[-.5, .9, -5.5, .9], 'door', tints], ...stones.map(([x, z], i) => [[x, .5, z, .5], scale[i], [tints[i % 4]], i + 1])],
   mill: [[[1, .7, 3, .6], 'swoosh', straw]],
   bloom: [[[1, .7, 3, .7], 'splash', drops]],
   cape: [[[1, .35, 3, .5], 'swoosh', sparks]],
@@ -217,7 +218,7 @@ export function quietPlaces(place, b, light) {
     build[id](from(b), from(light));
     for (const c of at) c.walk = false;
     lit.push(...(shines[id] || []).map(([dx, dz]) => p.clone().add({ x: dx, y: 1, z: dz })));
-    place.toys.push(...toys[id].map(([[dx, y, dz, wide], sound, colours]) => ({ spot: p.clone().add({ x: dx, y, z: dz }), wide, sound, colours })));
+    place.toys.push(...toys[id].map(([[dx, y, dz, wide], sound, colours, step]) => ({ spot: p.clone().add({ x: dx, y, z: dz }), wide, sound, colours, step, last: step === scale.length })));
     if (id === 'coast') puffs.push([p.x - .9, p.y + 1.98, p.z + 4.1]);
     if (id === 'cape') embers.push([p.x + 1, p.y + .6, p.z + 3]);
   }

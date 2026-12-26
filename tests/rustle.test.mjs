@@ -97,6 +97,18 @@ test('fireflies rise from a lamp that burns, never from one that is out', () => 
   assert.equal(group.children.length, before);
 });
 
+test('the star stones from low to high send up a rocket, another order does not', () => {
+  const { world, place } = wood(), sent = [], play = (...steps) => { for (const i of steps) { poke({ world, place }, 200 + i * 30, 300); run(400); } };
+  place.charm = { sky: { launch: (...at) => sent.push(at) } };
+  place.toys = [0, 1, 2].map(i => ({ spot: new THREE.Vector3(i, 0, 0), wide: .3, sound: 72 + i, colours: [0xffffff], step: i + 1, last: i === 2 }));
+  play(0, 2, 1, 2, 0, 1);
+  assert.equal(sent.length, 0);
+  play(2);
+  assert.equal(sent.length, 1);
+  play(0, 0, 1, 2);
+  assert.equal(sent.length, 2, 'starting again is fine');
+});
+
 test('a star stone plays its note under the finger, and another one can follow at once', () => {
   const { world, place } = wood(), heard = [], { note } = audio;
   audio.note = midi => heard.push(midi);
