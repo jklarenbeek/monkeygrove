@@ -26,3 +26,8 @@
   .pantry-shelf i, .pantry-shelf.low i { max-height:22px; }
   .business-supply .pantry .s-name { grid-column:1; }
 }
+@media (max-width:350px) {
+  .business-supply .skill-row.pantry { column-gap:4px; }
+  .business-supply .pantry .btn { padding-inline:3px; }
+  .pantry .curriculum-count { font-size:calc(14px * var(--text-scale)); }
+}
