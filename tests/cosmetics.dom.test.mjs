@@ -92,7 +92,7 @@ test('only a hatched pet follows along, and a second tap lets it rest', () => {
 test('the shop shows every hat on the child\'s own monkey, and every fur under the hat it wears', () => {
   player.avatar.fur = 'mint';
   player.avatar.hat = 'crown';
-  const seen = tab => { q(`[data-tab=${tab}]`).click(); return [...document.querySelectorAll('#screens .t-icon img')].map(img => decodeURIComponent(img.getAttribute('src'))); };
+  const seen = tab => { q(`[data-tab=${tab}]`).click(); return [...document.querySelectorAll('#screens .figure-box')].map(box => box.innerHTML); };
   showShop({ onClose() {} });
   const hats = seen('hats'), furs = seen('furs');
   assert.equal(new Set(hats).size, HATS.length);
@@ -100,6 +100,12 @@ test('the shop shows every hat on the child\'s own monkey, and every fur under t
   assert.ok(hats[HATS.findIndex(h => h.id === 'wizard')].includes('#9b8ad0'));
   assert.equal(new Set(furs).size, furs.length);
   assert.ok(furs.every(svg => svg.includes('#f4c95d')), 'the crown stays on');
+  closeScreen();
+  player.avatar.creature = 'mimi';
+  showShop({ onClose() {} });
+  const mimi = seen('furs');
+  assert.equal(new Set([...furs, ...mimi]).size, furs.length * 2, 'Mimi sees herself');
+  assert.ok(mimi.every(svg => !svg.includes('#f4c95d')));
 });
 
 test('three taps hatch the egg once, however often a child taps', () => {
@@ -111,7 +117,7 @@ test('three taps hatch the egg once, however often a child taps', () => {
   assert.equal(document.querySelectorAll('#hatch-egg polyline').length, 1);
   assert.ok(q('#hatch-egg').classList.contains('cracking'));
   for (let i = 0; i < 4; i++) q('#hatch-egg').click();
-  assert.match(q('.egg-guest').getAttribute('href'), /^data:image\/svg/);
+  assert.ok(q('.egg-guest .figure path'));
   assert.equal(q('#hatch-label').textContent, t('egg.hatched', { pet: t(pet.nameKey) }) + ' ' + RARITY_STARS[pet.rarity]);
   vi.runAllTimers();
   assert.equal(done.mock.calls.length, 1);

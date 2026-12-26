@@ -7,7 +7,7 @@ import { audio } from '../audio.js';
 import { activeProfile, spendBananas, ownItem, equip, persist } from '../state.js';
 import { sparks } from './chest-art.js';
 import { eggArt } from './egg-art.js';
-import { picture, tryOn } from './figures.js';
+import { picture, shown, tryOn } from './figures.js';
 import { HATS, FURS, TRAILS, PET_CREATURES, getCreature } from '../models.js';
 import { RARITY_STARS, BALANCE } from '../config.js';
 
@@ -16,10 +16,9 @@ const tooDear = () => { audio.sfx('boop'); flash(t('shop.too_pricey')); };
 
 // ---------- shop ----------
 
-const face = (fur, hat) => ['img', { src: tryOn(fur, hat), alt: '' }];
 const TABS = {
-  hats: { items: HATS, slot: 'hat', icon: (it, me) => face(me.fur, it.id) },
-  furs: { items: FURS, slot: 'fur', icon: (it, me) => face(it.id, me.hat) },
+  hats: { items: HATS, slot: 'hat', icon: (it, me) => shown(tryOn(me.fur, it.id)) },
+  furs: { items: FURS, slot: 'fur', icon: (it, me) => shown(me.creature === 'mimi' ? tryOn(it.id, null, 'mimi') : tryOn(it.id, me.hat)) },
   trails: { items: TRAILS, slot: 'trail', icon: it => TRAIL_EMOJI[it.id] || '✨' },
 };
 let cur = 'hats'; // the next visit opens the same tab
@@ -108,7 +107,7 @@ export function showPets({ onClose, onChanged, onHatch }) {
             class: `tile pressable ${owned ? 'owned' : 'locked'} ${equipped ? 'equipped' : ''}`,
           },
           ['div', { class: 't-rarity' }, c.companion ? '💛' : RARITY_STARS[c.rarity]],
-          ['div', { class: 't-icon' }, picture(c.id) ? ['img', { src: picture(c.id), alt: '' }] : owned ? PET_EMOJI[c.id] || '🐾' : '❓'],
+          ['div', { class: 't-icon' }, picture(c.id) ? shown(picture(c.id)) : owned ? PET_EMOJI[c.id] || '🐾' : '❓'],
           ['div', { class: 't-name' }, t(owned ? c.nameKey : 'rarity.' + c.rarity)],
           equipped && ['div', { class: 't-price' }, t('pets.follow')]];
         })]],

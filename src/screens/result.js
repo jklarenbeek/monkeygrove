@@ -3,6 +3,7 @@ import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { chestArt, sparks } from './chest-art.js';
+import { shown } from './figures.js';
 
 export function showChestRetry(retry, leave) {
   const draw = open(() => [
@@ -16,7 +17,7 @@ export function showChestRetry(retry, leave) {
 // `hat` is the picture of the player wearing a hat that was in the chest.
 export function showResult({ rewards, hat, onGarden, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
   let opened = false, told = false;
-  const shown = (on, name) => on ? name : name + ' hidden';
+  const when = (on, name) => on ? name : name + ' hidden';
   const actions = [button('res-next', guided ? 'soft' : 'green', 'next', `${t('result.next')} →`),
     button('res-home', guided ? 'green' : 'soft', 'home', guided ? `🌷 ${t('quest.reward')}` : `🏝️ ${t('result.home')}`)];
   if (guided) actions.reverse();
@@ -28,16 +29,16 @@ export function showResult({ rewards, hat, onGarden, guided = false, wonder = nu
       ['span', { class: 'chest-light', 'aria-hidden': 'true' }],
       ['button', { type: 'button', id: 'result-chest', 'aria-label': t('result.tap_chest'), disabled: opened, on: { click: 'chest' }, innerHTML: chestArt }],
       ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: opened ? sparks : '' }]],
-    ['div', { class: shown(!opened, 'tagline'), id: 'chest-hint' }, t('result.tap_chest')],
-    ['div', { class: shown(opened, 'reward-row'), id: 'reward-row' },
-      opened && hat && ['div', { class: 'reward-item won-hat cheer' }, ['img', { src: hat, alt: '' }]],
+    ['div', { class: when(!opened, 'tagline'), id: 'chest-hint' }, t('result.tap_chest')],
+    ['div', { class: when(opened, 'reward-row'), id: 'reward-row' },
+      opened && hat && ['div', { class: 'reward-item won-hat cheer' }, shown(hat, 'cheer-friend')],
       opened && rewards.map((reward, i) => ['div', { class: 'reward-item', style: `--n:${i}` }, reward])],
     // A gentle "did you know?" about what just happened. It only appears after the
     // chest, so it never competes with the reward, and Next always skips it.
-    wonder && [button('result-wonder', shown(opened && !told, 'soft'), 'wonder', `✨ ${t('result.wonder')}`, { style: 'margin-top:12px' }),
-      ['div', { class: shown(told, 'card'), id: 'wonder-card', style: 'max-width:400px;margin:10px auto;text-align:center' },
+    wonder && [button('result-wonder', when(opened && !told, 'soft'), 'wonder', `✨ ${t('result.wonder')}`, { style: 'margin-top:12px' }),
+      ['div', { class: when(told, 'card'), id: 'wonder-card', style: 'max-width:400px;margin:10px auto;text-align:center' },
         wonderText(wonder)]],
-    ['div', { class: shown(opened, 'menu-row'), id: 'result-btns', style: 'margin-top:18px' },
+    ['div', { class: when(opened, 'menu-row'), id: 'result-btns', style: 'margin-top:18px' },
       actions],
     ['div', { style: 'flex:2' }],
   ], {

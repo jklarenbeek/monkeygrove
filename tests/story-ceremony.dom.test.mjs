@@ -149,10 +149,10 @@ test('the result screen offers a wonder door after the chest; opening it marks i
 });
 
 test('a hat from the chest is shown on the player once the chest is open', () => {
-  showResult({ rewards: ['🍌 5', '👑 Crown!'], hat: 'data:image/svg+xml,crown', onNext: () => {}, onHome: () => {} });
+  showResult({ rewards: ['🍌 5', '👑 Crown!'], hat: '<svg id="crowned"></svg>', onNext: () => {}, onHome: () => {} });
   assert.equal(host().querySelector('.won-hat'), null);
   host().querySelector('#result-chest').click();
-  assert.equal(host().querySelector('.won-hat img').getAttribute('src'), 'data:image/svg+xml,crown');
+  assert.ok(host().querySelector('.won-hat #crowned'));
   assert.match(host().querySelector('#reward-row').textContent, /Crown/);
 });
 

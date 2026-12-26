@@ -146,7 +146,7 @@ test('after a song Kiki cheers, the prize reads as one line and every button wor
   const log = [], on = name => () => log.push(name);
   showStagePrize({ prize: '🍌 +12 · 🌱 New seed: Daisy · 💧 +1', onNext: on('next'), onFilm: on('film'), onGarden: on('garden'), onMenu: on('menu') });
   assert.equal(q('#stage-prize').textContent, '🍌 +12 · 🌱 New seed: Daisy · 💧 +1');
-  assert.match(q('.cheer img').getAttribute('src'), /^data:image\/svg/);
+  assert.ok(q('.cheer-friend .figure path'));
   // On a phone on its side the first and last block of this screen are hidden: they must be empty.
   const blocks = [...host().querySelector('.result-screen').children];
   assert.deepEqual([blocks[0].textContent, blocks.at(-1).textContent], ['', '']);

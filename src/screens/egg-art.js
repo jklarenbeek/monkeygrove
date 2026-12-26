@@ -13,8 +13,8 @@ const half = (name, edge) => `<clipPath id="egg-clip-${name}"><polygon points="$
 
 // `taps` 0 to 3. After the third the egg is open and `id` looks out, or a heart when everybody is home.
 export function eggArt(taps, id = null) {
-  const src = taps > 2 && id && picture(id);
-  const guest = src ? `<image class="egg-guest" href="${src}" x="14" y="-6" width="92" height="104"/>`
+  const friend = taps > 2 && id && picture(id);
+  const guest = friend ? `<g class="egg-guest">${friend.replace('<svg', '<svg x="14" y="-6" width="92" height="104"')}</g>`
     : `<text class="egg-guest" x="60" y="78" font-size="64" text-anchor="middle">💛</text>`;
   return `<svg viewBox="0 -30 120 170" aria-hidden="true"><defs>${half('top', '0,66 0,-5 120,-5 120,68')}${half('low', '0,66 0,140 120,140 120,68')}</defs>
     ${taps > 2 ? guest : ''}<g class="egg-low"><g clip-path="url(#egg-clip-low)">${shell}</g></g><g class="egg-top"><g clip-path="url(#egg-clip-top)">${shell}</g></g>
