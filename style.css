@@ -1517,7 +1517,6 @@ html.reduce-motion #scene-transition .scene-transition-core {
 .large-text .dr-tools { flex-wrap:wrap; }
 .large-text .at-seeds { grid-template-columns:minmax(0,1fr); }
 .large-text .at-years { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.large-text .at-paper header h2 { padding:0; min-width:0; }
 .large-text .at-paper :is(button,select) { max-width:100%; white-space:normal; }
 
 .large-text #banner-equation { font-size:calc(20px * var(--text-scale)); letter-spacing:0; overflow-wrap:anywhere; }
