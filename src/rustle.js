@@ -43,8 +43,9 @@ function leaves({ geometry }) {
 // They flutter down nearer to the camera than the wood around. In a view without perspective
 // that is the same spot in the picture.
 const NEARER = 3;
-function shed(place, from, wide, colours, calm) {
-  const n = calm ? 5 : 14, mesh = new InstancedMesh(new BoxGeometry(.13, .03, .09), new MeshBasicMaterial(), n);
+function shed(place, from, wide, colours, calm, { n = 14, big = 1, hop = 0 } = {}) {
+  if (calm) n = Math.ceil(n / 3);
+  const mesh = new InstancedMesh(new BoxGeometry(.13 * big, .03 * big, .09 * big), new MeshBasicMaterial(), n);
   mesh.material._owned = true;
   mesh.frustumCulled = false;
   const fall = Array.from({ length: n }, (_, i) => {
@@ -56,7 +57,7 @@ function shed(place, from, wide, colours, calm) {
     fall.forEach(({ x, y, z, a, late }, i) => {
       const t = Math.max(0, (k - late) / (1 - late)), size = Math.min(1, k * 12, (1 - t) * 5);
       spin.makeRotationY(a + t * 5).multiply(lean.makeRotationX(Math.sin(a + t * 16) * .9));
-      spin.scale(tip.setScalar(size || .001)).setPosition(x + Math.sin(a + t * 9) * .16, y - t * wide * 3, z + Math.cos(a + t * 8) * .12);
+      spin.scale(tip.setScalar(size || .001)).setPosition(x + Math.sin(a + t * 9) * .16, y - t * wide * 3 + Math.sin(Math.min(1, t * 1.6) * Math.PI) * hop, z + Math.cos(a + t * 8) * .12);
       mesh.setMatrixAt(i, spin);
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -71,7 +72,7 @@ function shed(place, from, wide, colours, calm) {
   } });
 }
 
-function fly(place, from, colour) {
+function fly(place, from, colour, { size = 1, wing = 0 } = {}) {
   const bird = new Group(), part = (hex, w, h, d, x = 0, y = 0, z = 0) => {
     const material = new MeshLambertMaterial({ color: hex });
     material._owned = true;
@@ -82,15 +83,15 @@ function fly(place, from, colour) {
   };
   part(colour, .13, .12, .2);
   part(colour, .11, .11, .1, 0, .08, .12);
-  part(0xffb03a, .05, .04, .07, 0, .07, .2);
-  const wings = [-1, 1].map(side => part(0xffffff, .2, .03, .13, side * .15, .04, 0)), turn = (from.x * 7 + from.z * 3) % 6.28;
+  if (!wing) part(0xffb03a, .05, .04, .07, 0, .07, .2);
+  const wings = [-1, 1].map(side => part(wing || 0xffffff, wing ? .26 : .2, .03, wing ? .3 : .13, side * (wing ? .18 : .15), .04, 0)), turn = (from.x * 7 + from.z * 3) % 6.28;
   bird.rotation.y = turn;
   place.group.add(bird);
   tween({ ms: 2400, ease: ease.linear, onUpdate(_, k) {
     const flap = Math.sin(k * 75) * .8;
     wings.forEach((wing, i) => { wing.rotation.z = (i ? 1 : -1) * flap; });
     bird.position.set(from.x + Math.sin(turn) * k * k * 9, from.y + k * 4.5 + Math.sin(k * 19) * .12, from.z + Math.cos(turn) * k * k * 9);
-    bird.scale.setScalar(Math.min(1, k * 8, (1 - k) * 6) || .01);
+    bird.scale.setScalar(size * Math.min(1, k * 8, (1 - k) * 6) || .01);
   }, onDone() {
     bird.removeFromParent();
     for (const { geometry, material } of bird.children) { geometry.dispose(); material.dispose(); }
@@ -122,6 +123,33 @@ export function rustle(game, x, y) {
   } });
   const { elements: e } = rest;
   if (!calm && Math.round(e[12] * 5 + e[14] * 11) % 4 === 0) fly(place, crown, feathers[i % 3]);
+  return true;
+}
+
+// Petals jump up from the flowers under a finger. By day a butterfly may have been sitting there.
+const petal = new Vector3(), REACH = 34;
+export function pluck(game, x, y) {
+  const { place, world } = game, batches = place.meadow?.blooms() || [];
+  if (!batches.length || !world.camera || busy.has('petals')) return false;
+  let found = null, near = REACH;
+  for (const { mesh, spots } of batches) for (const spot of spots) {
+    const p = place.worldPos(spot.x, spot.z);
+    petal.set(p.x + spot.dx, p.y + .15, p.z + spot.dz);
+    const at = world.screenPos(place.group.localToWorld(petal)), far = Math.hypot(at.x - x, at.y - y);
+    if (far < near) {
+      near = far;
+      found = { mesh, spot, from: new Vector3(p.x + spot.dx, p.y + .25, p.z + spot.dz) };
+    }
+  }
+  if (!found) return false;
+  const { mesh, spot, from } = found, calm = reducedMotion(), colours = leaves(mesh);
+  world.camera.getWorldDirection(away);
+  busy.add('petals');
+  audio.sfx('swoosh', { gain: .2, pitch: 520 });
+  shed(place, from, .2, colours, calm, { n: 9, big: .62, hop: .55 });
+  tween({ ms: 700, onDone() { busy.delete('petals'); } });
+  const sunny = place.season !== 'winter' && !(place.night > .4);
+  if (!calm && sunny && Math.floor(spot.turn * 100) % 3 === 0) fly(place, from, 0x4a3b52, { size: .62, wing: [0xff9ec4, 0xffd45e, 0x8fc4ff][Math.floor(spot.turn * 10) % 3] });
   return true;
 }
 

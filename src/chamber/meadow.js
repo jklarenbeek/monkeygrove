@@ -113,5 +113,7 @@ export function plantMeadow(place) {
     }
   }
   wake();
-  return { wake };
+  // What blooms in this season, and where: for the finger of a child (rustle.js).
+  const blooms = all.filter(({ mesh }) => mesh.seasons);
+  return { wake, blooms: () => blooms.filter(({ mesh }) => mesh.visible) };
 }

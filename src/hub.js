@@ -47,7 +47,7 @@ import { delay } from './anim.js';
 import { portalStage } from './config.js';
 import { readClub } from './houses/ledger.js';
 import { touchFriend } from './tricks.js';
-import { rustle } from './rustle.js';
+import { pluck, rustle } from './rustle.js';
 
 // Start the title tour on the path in front of the shops. The normal
 // spawn sits behind the pizzeria when the village is fully built.
@@ -616,7 +616,7 @@ export class HubController {
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;
     if (touchFriend(this.game, x, y)) return true;
-    rustle(this.game, x, y);
+    if (!rustle(this.game, x, y)) pluck(this.game, x, y);
     return false;
   }
 

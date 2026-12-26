@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { rustle } from '../src/rustle.js';
+import { pluck, rustle } from '../src/rustle.js';
 import { InputController } from '../src/input.js';
 import { settings } from '../src/state.js';
 import { cancelAllTweens, updateTweens } from '../src/anim.js';
@@ -62,4 +62,23 @@ test('on Low a finger on the sea draws one ring, and none on land', () => {
   at.x = at.z = 0;
   touch();
   assert.equal(group.children.length, 0);
+});
+
+test('flowers give petals under the finger, a butterfly by day, and one handful at a time', () => {
+  const game = wood(), { group } = game.place, spots = [{ x: 0, z: 0, dx: .2, dz: 0, turn: 3 }, { x: 4, z: 0, dx: 0, dz: 0, turn: .01 }];
+  let open = true;
+  Object.assign(game.place, { worldPos: (x, z) => new THREE.Vector3(x, 0, z), meadow: { blooms: () => (open ? [{ mesh: game.mesh, spots }] : []) } });
+  const before = group.children.length;
+  assert.equal(pluck(game, 60, 60), false, 'no flower there');
+  assert.equal(pluck(game, 206, 296), true);
+  assert.equal(group.children.length, before + 2, 'petals and a butterfly');
+  assert.equal(pluck(game, 320, 296), false, 'one handful at a time');
+  run(3000);
+  assert.equal(group.children.length, before);
+  game.place.season = 'winter';
+  assert.equal(pluck(game, 206, 296), true);
+  assert.equal(group.children.length, before + 1, 'butterflies sleep in winter');
+  run(3000);
+  open = false;
+  assert.equal(pluck(game, 206, 296), false, 'nothing blooms');
 });
