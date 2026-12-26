@@ -13,7 +13,8 @@ export function showChestRetry(retry, leave) {
   draw().querySelector('#res-retry').focus();
 }
 
-export function showResult({ rewards, onGarden, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
+// `hat` is the picture of the player wearing a hat that was in the chest.
+export function showResult({ rewards, hat, onGarden, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
   let opened = false, told = false;
   const shown = (on, name) => on ? name : name + ' hidden';
   const actions = [button('res-next', guided ? 'soft' : 'green', 'next', `${t('result.next')} →`),
@@ -29,6 +30,7 @@ export function showResult({ rewards, onGarden, guided = false, wonder = null, o
       ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: opened ? sparks : '' }]],
     ['div', { class: shown(!opened, 'tagline'), id: 'chest-hint' }, t('result.tap_chest')],
     ['div', { class: shown(opened, 'reward-row'), id: 'reward-row' },
+      opened && hat && ['div', { class: 'reward-item won-hat cheer' }, ['img', { src: hat, alt: '' }]],
       opened && rewards.map((reward, i) => ['div', { class: 'reward-item', style: `--n:${i}` }, reward])],
     // A gentle "did you know?" about what just happened. It only appears after the
     // chest, so it never competes with the reward, and Next always skips it.

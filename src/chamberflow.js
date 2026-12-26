@@ -30,6 +30,7 @@ import * as hud from './hud.js';
 import { closeScreen } from './screens/core.js';
 import { chestTicket } from './chamber/chest.js';
 import { showChestRetry, showResult } from './screens/result.js';
+import { tryOn } from './screens/figures.js';
 import { showStoryBeat } from './screens/story.js';
 import { audio } from './audio.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
@@ -604,6 +605,7 @@ export class ChamberFlow {
     hud.showHud(false);
     showResult({
       rewards,
+      hat: receipt.hat && tryOn(g.profile.avatar.fur, receipt.hat),
       guided,
       wonder,
       onWonderOpen: (id) => {

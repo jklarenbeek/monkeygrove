@@ -148,6 +148,14 @@ test('the result screen offers a wonder door after the chest; opening it marks i
   assert.equal(openedId, 'twin_gem', 'opening the door marks the wonder discovered');
 });
 
+test('a hat from the chest is shown on the player once the chest is open', () => {
+  showResult({ rewards: ['🍌 5', '👑 Crown!'], hat: 'data:image/svg+xml,crown', onNext: () => {}, onHome: () => {} });
+  assert.equal(host().querySelector('.won-hat'), null);
+  host().querySelector('#result-chest').click();
+  assert.equal(host().querySelector('.won-hat img').getAttribute('src'), 'data:image/svg+xml,crown');
+  assert.match(host().querySelector('#reward-row').textContent, /Crown/);
+});
+
 test('no wonder means no door on the result screen', () => {
   showResult({ rewards: ['🍌 5'], onNext: () => {}, onHome: () => {} });
   assert.equal(host().querySelector('#result-wonder'), null);
