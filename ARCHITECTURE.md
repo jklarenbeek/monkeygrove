@@ -394,6 +394,9 @@ scripts/
 - **The sounds of the hour** (`nature.js`, every tier). `natureCalls` picks what sings now: crickets,
   frogs, an owl, ice bells in winter, many birds at dawn. `audio.js` plays the list on the quiet
   ambience bus. Calm motion makes it rarer, and rain, storm and wind keep their own sound.
+- **A rainbow** (`rainbowOf` in `grove/sculptor.js`, Medium and High) stands over the villages by day
+  when the sun is back and the last weather window had rain (`afterRain` in `seasons.js`). It stands
+  still, and a weather that was chosen in the settings never brings one. The ferry has none.
 - **A falling star** (`fallingstar.js`, Medium and High). On a clear night one star falls every 23
   seconds, in the sky of the villages and mirrored in the open sea of the island. It keeps its own
   time, costs one draw call, and stays away from the ferry and from calm motion.

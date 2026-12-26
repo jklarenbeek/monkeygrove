@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { islandTime, phases, routine, islandDay, forecast } from './seasons.js';
+import { islandTime, phases, routine, islandDay, forecast, afterRain } from './seasons.js';
 import { audio } from './audio.js';
 import { reducedMotion } from './a11y.js';
 import { GFX, GFX_TUNING } from './gfx.js';
@@ -39,7 +39,7 @@ const skies = {
   storm: [0x244a5c, 0x628797, .84],
 };
 
-export function palette({ season, phase, blend, weather = 'clear' }) {
+export function palette({ season, phase, blend, weather = 'clear', washed = false }) {
   const i = phases.indexOf(phase);
   // Blend night → dawn → day, then day → dusk → night. Both halves
   // meet at the preview colour. Day and night stay on their own palette.
@@ -67,7 +67,9 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
   }
   // Clouds hide the stars, yet the night below them stays a night. A grey day has the lamps lit too.
   const night = stars * (1 - overcast * .35), lamp = Math.max(late, overcast > .5 ? .45 : 0);
-  return { season, phase, night, lamp, low, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
+  // A rainbow needs a sun that is not too low.
+  const rainbow = !washed || overcast > .5 ? 0 : { day: 1, dusk: Math.max(0, 1 - blend * 4), dawn: Math.max(0, blend * 4 - 3) }[phase] || 0;
+  return { season, phase, night, lamp, rainbow, low, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
     offset, stars: stars * (1 - overcast), aurora: season === 'winter' ? stars * (1 - overcast) : 0, leaf, grass, shade, particle, weather };
 }
 
@@ -283,8 +285,10 @@ export class IslandClock {
       if (reading.weather !== this.today?.weather || reading.phase !== this.today.phase || reading.season !== this.today.season || islandDay(date) !== this.today.day) {
         this.today = routine(date, reading);
       }
-      if (reading.weather !== this.sky?.weather || reading.phase !== this.sky.phase || reading.season !== this.sky.season || reading.blend !== this.blend) {
+      reading.washed = afterRain(date, reading.season, s.weather);
+      if (reading.weather !== this.sky?.weather || reading.washed !== this.washed || reading.phase !== this.sky.phase || reading.season !== this.sky.season || reading.blend !== this.blend) {
         this.blend = reading.blend;
+        this.washed = reading.washed;
         this.sky = palette(reading);
         this.dry = reading.weather === 'clear' ? this.sky : palette({ ...reading, weather: 'clear' });
       }

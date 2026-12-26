@@ -21,6 +21,14 @@ function starField(b, horizon, z, glow) {
   mesh.material.transparent = true;
   mesh.material.depthWrite = false;
   mesh.lights = curtains(mesh, horizon, z, glow);
+  if (glow === undefined) mesh.bow = rainbowOf(mesh.parent, horizon, z - .5); // not behind a sum
+  mesh.shine = (p, fixedLight) => {
+    mesh.material.opacity = fixedLight ? Number(fixedLight === 'night') : p.stars;
+    mesh.visible = mesh.material.opacity > 0;
+    mesh.bow?.shine(fixedLight ? 0 : p.rainbow);
+    mesh.lights.shine(fixedLight || GFX.tier === 'low' ? 0 : p.aurora);
+  };
+  mesh.dispose = () => [mesh.material, mesh.lights, mesh.bow].forEach(part => part?.dispose());
   return mesh;
 }
 
@@ -60,6 +68,32 @@ function curtains(sky, horizon, z, glow = 1) {
       mesh.visible = level > .01;
     },
     dispose() { for (const o of [mesh, star]) { o.geometry.dispose(); o.material.dispose(); } },
+  };
+}
+
+// A rainbow over the water after the rain: broad, soft and still. On Medium and High.
+function rainbowOf(sky, horizon, z) {
+  const mat = new T.ShaderMaterial({
+    uniforms: { bright: { value: 0 } },
+    vertexShader: 'varying vec2 at; void main() { at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float bright; varying vec2 at;
+    vec3 band(float k) { return clamp(vec3(abs(k * 6. - 3.) - 1., 2. - abs(k * 6. - 2.), 2. - abs(k * 6. - 4.)), 0., 1.); }
+    void main() {
+      float k = (length(at + vec2(0., 4.4)) - 8.4) / 1.3, soft = smoothstep(0., .16, k) * smoothstep(1., .84, k);
+      vec3 c = mix(band(clamp(.76 - k, 0., .76)), vec3(1.), .22);
+      gl_FragColor = vec4(c, soft * bright * .5 * smoothstep(0., 2., at.y)); }`,
+    transparent: true, depthWrite: false,
+  });
+  const mesh = new T.Mesh(new T.PlaneGeometry(20, 10).translate(0, 5, 0), mat);
+  mesh.position.set(-3, horizon, z);
+  mesh.visible = false;
+  sky.add(mesh);
+  return {
+    shine(level = 0) {
+      mat.uniforms.bright.value = level;
+      mesh.visible = level > 0 && GFX.tier !== 'low';
+    },
+    dispose() { mesh.geometry.dispose(); mat.dispose(); },
   };
 }
 
@@ -203,11 +237,7 @@ export function sculptor() {
   }
   function climate(p, fixedLight) {
     if (this?.sun) this.sun.visible = !!fixedLight || !p.weather || p.weather === 'clear' || p.weather === 'wind';
-    if (stars) {
-      stars.material.opacity = fixedLight ? Number(fixedLight === 'night') : p.stars;
-      stars.visible = stars.material.opacity > 0;
-      stars.lights.shine(fixedLight || GFX.tier === 'low' ? 0 : p.aurora);
-    }
+    stars?.shine(p, fixedLight);
     lawns.forEach(part => mow(part, p));
     glows.forEach(mesh => shine(mesh, fixedLight ? Number(fixedLight === 'night') : p.lamp || 0));
     if (fixedLight) return;
@@ -216,8 +246,7 @@ export function sculptor() {
   }
   function dispose() {
     for (const b of buffers) b.dispose();
-    stars?.material.dispose();
-    stars?.lights.dispose();
+    stars?.dispose();
     for (const { mesh } of airs) mesh.material.dispose();
     for (const mesh of glows) mesh.material.dispose();
     cube.dispose();

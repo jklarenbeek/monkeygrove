@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { palette } from '../src/climate.js';
+import { afterRain, forecast } from '../src/seasons.js';
 import { createWaterSurface } from '../src/water.js';
 import { attachLamps, findGlass, litTiles } from '../src/lamps.js';
 import { buildVoxelMesh } from '../src/voxel.js';
@@ -121,4 +122,23 @@ test('northern lights belong to clear winter nights', () => {
   sea.setNight(1, .4);
   assert.equal(sea.surface.material.uniforms.uAurora.value, .4);
   assert.doesNotThrow(() => createWaterSurface(place, { size, quality: 'flat' }).setNight(1, .4));
+});
+
+test('a rainbow stands in the sky when the sun returns after rain, and never by night', () => {
+  let found = 0;
+  for (let hour = 0; hour < 24 * 60; hour += 3) {
+    const now = new Date(2027, 3, 1, 6 + hour), before = new Date(2027, 3, 1, 3 + hour);
+    const washed = afterRain(now, 'spring');
+    if (washed) found++;
+    assert.equal(washed, ['clear', 'wind'].includes(forecast(now, 'spring')) && ['rain', 'storm'].includes(forecast(before, 'spring')));
+    assert.equal(afterRain(now, 'spring', 'clear'), false, 'a chosen weather has no past');
+  }
+  assert.ok(found > 20, String(found));
+  const bow = (phase, blend = .5, weather = 'clear') => palette({ season: 'spring', phase, blend, weather, washed: true }).rainbow;
+  assert.equal(bow('day'), 1);
+  assert.equal(bow('night'), 0);
+  assert.equal(bow('dusk'), 0);
+  assert.equal(bow('dusk', 0), 1, 'it fades, it does not jump');
+  assert.equal(bow('day', .5, 'rain'), 0);
+  assert.equal(palette({ season: 'spring', phase: 'day', blend: .5 }).rainbow, 0);
 });

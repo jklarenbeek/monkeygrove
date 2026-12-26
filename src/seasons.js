@@ -72,6 +72,13 @@ export function forecast(date, season, preview) {
   return weatherTypes[i < 0 ? 5 : i];
 }
 
+// The sun is back and the last window had rain: time for a rainbow. A chosen weather has no past.
+export function afterRain(date, season, preview) {
+  if (weatherTypes.includes(preview)) return false;
+  const before = new Date(date.getTime() - 3 * 3600000);
+  return ['clear', 'wind'].includes(forecast(date, season)) && ['rain', 'storm'].includes(forecast(before, season));
+}
+
 // Changes only at a weather or phase boundary or a new island day.
 export function routine(date, { season, phase, weather = 'clear' }) {
   const day = islandDay(date);
