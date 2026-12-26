@@ -384,6 +384,9 @@ scripts/
 - **Smoke and embers** (`smoke.js`, Medium and High, islands). A mesh that carries `puffs` or
   `embers` (places in its own space) gets smoke or sparks there. All of them are one instanced
   draw and move in the vertex shader. Calm motion hides them.
+- **Northern lights** (`grove/sculptor.js`, Medium and High). `starlight` also hangs slow curtains in
+  the drawn sky of the villages, the shops and the ferry on a clear winter night, as the open sea
+  mirrors them (`water.js`). They are softer where children count in front of them.
 - **The way back** (`screens/wayback.js`). When the back button of a long page scrolls out of
   sight, a copy waits in the same corner and presses the real one. It listens to every page in
   `#screens`, so a new page needs nothing more than a `.screen-close`, or a header or nav that

@@ -3,7 +3,7 @@ import { PALETTE } from '../config.js';
 function skyline(art, scene) {
   const sky = art.gradient(scene, [0x53baf3, 0x9be5fc, 0xffefbf, 0xffde9d], [14, 2, -3, -20], true);
   sky.position.z = -36;
-  art.starlight(scene, -2, -34);
+  art.starlight(scene, -2, -34, .4); // calm lights: children count in front of it
   const b = art.batch(scene, true);
   const disc = art.batch(scene, true);
   for (const [w, h] of [[1.12, 2], [1.71, 1.64], [2, .92]]) disc.box(0xfff9d1, 1.98, -.49, -33, w, h, .09);
@@ -18,7 +18,7 @@ function skyline(art, scene) {
       b.box(col, 3.25 * i, -1.32 + k * .29 + Math.sin(i) * .43, -28 + i % 2, 5.2 - k * 1.29, .41, .47);
     }
   }
-  b.finish();
+  art.air(b.finish());
 }
 
 function islandsAtSea(art, scene) {
@@ -75,7 +75,7 @@ function seaAndShore(art, scene, picnic) {
       b.box(0x9ae6dd, s * 4.43, .031, -.31, .75, .04, .55);
     }
   }
-  const mesh = b.finish();
+  const mesh = art.air(b.finish(), .5);
   if (picnic) art.lawn(mesh, PALETTE.grass);
   return mesh;
 }
@@ -108,7 +108,7 @@ export function leaves(art, scene, s) {
     b.box(i < 4 ? 0x2cab6f : 0x8dd75c, x, 1.05 - i * .263, -.25, .31, .633, .32);
     b.box(i < 3 ? 0x65be63 : 0xacdf72, .11 * s, .16 + .26 * i, -.45, .35, .29, .32);
   }
-  return b.finish();
+  return art.air(b.finish(), .7);
 }
 
 export function horizon(art, scene, picnic) {

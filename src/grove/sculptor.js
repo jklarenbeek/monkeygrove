@@ -3,8 +3,10 @@
 import * as T from 'three';
 import { buildVoxelMesh, voxelMaterial } from '../voxel.js';
 import { PROPS } from '../models/props.js';
+import { GFX } from '../gfx.js';
+import { reducedMotion } from '../a11y.js';
 
-function starField(b, horizon, z) {
+function starField(b, horizon, z, glow) {
   for (let i = 0; i < 177; i++) {
     const x = (i * 13.485 % 36) - 18, y = horizon + .9 + (i * 9.813 % 18);
     b.box(0xfffccc, x, y, z, .055, .061, .07);
@@ -17,7 +19,43 @@ function starField(b, horizon, z) {
   mesh.material = mesh.material.clone();
   mesh.material.transparent = true;
   mesh.material.depthWrite = false;
+  mesh.lights = curtains(mesh, horizon, z, glow);
   return mesh;
+}
+
+// Northern lights in the sky of a clear winter night, as the open sea mirrors them (water.js): slow
+// curtains with rays, green at the hem and violet above. On Medium and High.
+function curtains(sky, horizon, z, glow = 1) {
+  const geo = new T.PlaneGeometry(46, 15);
+  const mat = new T.ShaderMaterial({
+    uniforms: { level: { value: 0 }, time: { value: 0 } },
+    vertexShader: 'varying vec2 at; void main() { at = vec2(position.x, uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float level; uniform float time; varying vec2 at;
+    vec3 veil(float x, float t, float foot, float tall) {
+      float bend = sin(x * .23 + t * .11) * .6 + sin(x * .61 - t * .07) * .28 + sin(x * 1.3 + t * .16) * .1;
+      float k = (at.y - foot - bend * .11) / tall;
+      float rays = .62 + .24 * sin(x * 2.9 + bend * 5. - t * .32) + .14 * sin(x * 7.3 - bend * 3. + t * .21);
+      float far = .55 + .45 * sin(x * .17 - t * .05 + foot * 9.);
+      return mix(vec3(.12, .95, .5), vec3(.55, .25, .95), smoothstep(.1, .7, k))
+        * smoothstep(0., .1, k) * pow(max(0., 1. - k), 1.8) * rays * far;
+    }
+    void main() {
+      vec3 c = veil(at.x, time, .13, .34) * .85 + veil(at.x * .8 + 9., time * .8 + 40., .3, .5) * .6;
+      gl_FragColor = vec4(c * level * smoothstep(1., .85, at.y), 1.); }`,
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  });
+  const mesh = new T.Mesh(geo, mat);
+  mesh.position.set(0, horizon + 7.5, z - .3);
+  mesh.visible = false;
+  mesh.onBeforeRender = () => { if (!reducedMotion()) mat.uniforms.time.value = performance.now() / 1000 % 7200; };
+  sky.add(mesh);
+  return {
+    shine(level = 0) {
+      mat.uniforms.level.value = level * glow;
+      mesh.visible = level > .01;
+    },
+    dispose() { geo.dispose(); mat.dispose(); },
+  };
 }
 
 function prop(parent, id, x, y, z, height, yaw = 0) {
@@ -140,8 +178,8 @@ export function sculptor() {
     }
     lawns.push({ field, places, sample });
   }
-  function starlight(scene, horizon, z) {
-    stars = starField(batch(scene, true), horizon, z);
+  function starlight(scene, horizon, z, glow) {
+    stars = starField(batch(scene, true), horizon, z, glow);
   }
   // Clouds, hills and boats shine by themselves. This gives them the light of the hour, and
   // sends to bed what sleeps at night.
@@ -163,6 +201,7 @@ export function sculptor() {
     if (stars) {
       stars.material.opacity = fixedLight ? Number(fixedLight === 'night') : p.stars;
       stars.visible = stars.material.opacity > 0;
+      stars.lights.shine(fixedLight || GFX.tier === 'low' ? 0 : p.aurora);
     }
     lawns.forEach(part => mow(part, p));
     glows.forEach(mesh => shine(mesh, fixedLight ? Number(fixedLight === 'night') : p.lamp || 0));
@@ -173,6 +212,7 @@ export function sculptor() {
   function dispose() {
     for (const b of buffers) b.dispose();
     stars?.material.dispose();
+    stars?.lights.dispose();
     for (const { mesh } of airs) mesh.material.dispose();
     for (const mesh of glows) mesh.material.dispose();
     cube.dispose();

@@ -5,6 +5,7 @@ import * as T from 'three';
 import { IslandClock, palette } from '../src/climate.js';
 import { seasons, phases, islandTime, weatherTypes } from '../src/seasons.js';
 import { settings } from '../src/state.js';
+import { refreshGfx } from '../src/gfx.js';
 import { nightBay } from '../src/villages/nori.js';
 import { sculptor } from '../src/grove/sculptor.js';
 
@@ -149,6 +150,30 @@ test('seasonal foliage restores the original summertime geometry and leaves shar
     assert.deepEqual(original.attributes.color.array, source);
   } finally {
     Object.assign(s, saved);
+    art.dispose();
+  }
+});
+
+test('northern lights stand in the drawn sky of a clear winter night only, and never on Low', () => {
+  const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor();
+  const seen = (season, phase, graphics = 'medium', fixed = null) => {
+    s.graphics = graphics;
+    refreshGfx();
+    art.climate(palette({ season, phase, blend: .5 }), fixed);
+    let shown = false;
+    scene.traverse((o) => { if (o.material?.uniforms?.level) shown = o.visible && o.parent.visible; });
+    return shown;
+  };
+  try {
+    art.starlight(scene, 0, -20);
+    assert(seen('winter', 'night'));
+    assert(!seen('winter', 'day'));
+    assert(!seen('summer', 'night'));
+    assert(!seen('winter', 'night', 'low'));
+    assert(!seen('winter', 'night', 'medium', 'night'), 'the hour of a story keeps its own sky');
+  } finally {
+    Object.assign(s, saved);
+    refreshGfx();
     art.dispose();
   }
 });

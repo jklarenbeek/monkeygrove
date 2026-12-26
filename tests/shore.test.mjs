@@ -84,7 +84,7 @@ test('the shore uses the island props and voxel material, with independent anima
     shore.scene.traverse((node) => {
       if (!node.isMesh) return;
       if (node.geometry._cached) shared.add(node.geometry);
-      if (node.material.isMeshBasicMaterial) return;
+      if (node.material.isMeshBasicMaterial || node.material.isShaderMaterial) return; // light, not blocks
       assert.equal(node.material, voxelMaterial());
       const normals = node.geometry.attributes.normal.array;
       assert(normals.every((v) => [0, -1, 1].includes(v)), 'flat, axis-aligned local voxel faces');
