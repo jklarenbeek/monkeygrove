@@ -8,6 +8,7 @@ import { t } from '../i18n.js';
 import { bridges, hatch, hidden, lastBridge, placeOf, places } from './dial.js';
 import { buildBridge } from './terrain.js';
 import { say } from './paper.js';
+import { quietPlaces } from './quiet.js';
 
 const gold = 0xffd451;
 // Beside the path where you arrive. The villages keep their front doors clear.
@@ -201,6 +202,7 @@ export function settleHours(place, state) {
     const p = place.worldPos(x, z);
     label(place, () => spots[id].icon + ' ' + spots[id].name(), p.x, 3.05, p.z);
   }
+  shining.push(...quietPlaces(place, b, light));
   door(place, art, state);
   if (state.struck) {
     unwritten(place, art);

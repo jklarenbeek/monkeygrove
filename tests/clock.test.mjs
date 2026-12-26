@@ -6,13 +6,16 @@ import { pinAt, polar } from '../src/atlas/chart.js';
 import { at } from '../src/atlas/origin.js';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
+import { closed, quietPlaces } from '../src/atlas/quiet.js';
+import { grow } from '../src/chamber/land.js';
 import { villages } from '../src/villages/atlas.js';
 import { createLanguageState } from '../src/language/state.js';
 import { NL } from '../src/language/curricula.js';
 import { clock, quarters, readClock } from '../src/clock/state.js';
 import { advice, next, reading, sum, way, where, within } from '../src/clock/wheels.js';
 
-const world = (struck, built = []) => parseLayout(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built), struck)));
+const rows = (struck, built = []) => strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built), struck));
+const world = (struck, built) => parseLayout(rows(struck, built));
 function reach({ cells, markers }) {
   const queue = [...markers.P], seen = new Set();
   for (const { x, z } of queue) {
@@ -35,6 +38,29 @@ describe('the islands as a clock', () => {
       for (const b of bridges) for (const { x, z } of planks(b)) expect(map.cells[z][x].ch, b.id).toBe('V');
       for (const { x, z } of planks(lastBridge)) expect(!!map.cells[z][x]).toBe(struck);
       expect(map.cells[hatch.z][hatch.x].walk).toBe(true);
+    }
+  });
+  it('furnishes the quiet places without closing a way', () => {
+    for (const struck of [false, true]) {
+      const map = parseLayout(grow(rows(struck, BUILDS.map(b => b.id)))), before = reach(map), taken = new Set(), boxes = [];
+      const place = {
+        cellAt: (x, z) => map.cells[z]?.[x], landmarks: new Map(),
+        worldPos: (x, z) => ({ x, y: 0, z, clone: () => ({ add: d => ({ x: x + d.x, z: z + d.z }) }) }),
+      };
+      const batch = { box: (hex, x, y, z, w, h, d) => boxes.push(x, y, z, w, h, d) };
+      const lit = quietPlaces(place, batch, batch);
+      for (const [id, cells] of Object.entries(closed)) {
+        const { x, z } = placeOf(id);
+        for (const [dx, dz] of cells) {
+          expect(map.cells[z + dz][x + dx].walk, `${id} ${dx},${dz}`).toBe(false);
+          taken.add(`${x + dx},${z + dz}`);
+        }
+      }
+      const after = reach(map);
+      for (const cell of before) if (!taken.has(cell)) expect(after.has(cell), cell).toBe(true);
+      expect(lit.length).toBeGreaterThan(12);
+      expect(boxes.every(Number.isFinite)).toBe(true);
+      expect(boxes.length / 6).toBeLessThan(420); // twelve triangles each, in shapes that were there already
     }
   });
   it('lays every place in the direction of its hour', () => {

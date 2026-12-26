@@ -9,7 +9,7 @@ import { tagBloom } from './glow.js';
 export function findLamps(root, doorways = []) {
   const found = [], p = new THREE.Vector3();
   const add = (x, y, z) => {
-    if (found.length < 72 && !found.some(q => Math.hypot(q.x - x, q.z - z) < .95)) found.push(new THREE.Vector3(x, y, z));
+    if (found.length < 180 && !found.some(q => Math.hypot(q.x - x, q.z - z) < .95)) found.push(new THREE.Vector3(x, y, z));
   };
   root.updateMatrixWorld(true);
   for (const { x, y, z } of doorways) add(x, y, z);
