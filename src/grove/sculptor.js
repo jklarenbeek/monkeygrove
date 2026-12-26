@@ -53,11 +53,11 @@ export function sculptor() {
       if (unlit && isLamp(hex, w, h)) lights.push(new T.Vector3(x, y, z));
       const base = verts.length / 3;
       colour.set(hex);
-      const { position, normal } = cube.attributes;
-      for (let i = 0; i < position.count; i++) {
-        verts.push(x + w * position.getX(i), y + h * position.getY(i), z + d * position.getZ(i));
-        normals.push(normal.getX(i), normal.getY(i), normal.getZ(i));
-        colors.push(colour.r, colour.g, colour.b);
+      const at = cube.attributes.position.array, out = cube.attributes.normal.array, { r, g, b } = colour;
+      for (let i = 0; i < at.length; i += 3) {
+        verts.push(x + w * at[i], y + h * at[i + 1], z + d * at[i + 2]);
+        normals.push(out[i], out[i + 1], out[i + 2]);
+        colors.push(r, g, b);
       }
       for (const i of cube.index.array) ids.push(base + i);
     }
