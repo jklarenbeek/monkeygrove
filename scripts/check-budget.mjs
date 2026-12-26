@@ -157,7 +157,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 320;   // decimal kB (÷1000), matches Vite's re
 // See ARCHITECTURE.md for the v1.23.40 comparison.
 // 2026-12-25: 2426 -> 2700 KiB, room the author asked for. This look measures 2445 KiB:
 // everything is calculated on the device, no pictures were added.
-const PRECACHE_BUDGET_KIB = 2700;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-26: 2700 -> 2800 KiB for the life on the islands (houses, lanterns, smoke, boats, things
+// that answer a finger): 2698 KiB in 1.24.16, and all of it is code, no pictures or sound files.
+const PRECACHE_BUDGET_KIB = 2800;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
