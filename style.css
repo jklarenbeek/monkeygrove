@@ -217,7 +217,7 @@ html, body {
 
 /* ---------- model fallback panel ---------- */
 #model-panel {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -90%);
+  position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
   background: var(--cream); border: 4px solid var(--sky); border-radius: var(--radius);
   box-shadow: 0 8px 18px var(--shadow); padding: 14px 20px; text-align: center;
   animation: bubble-in .3s cubic-bezier(.34,1.56,.64,1); width: max-content; max-width: min(92vw, 460px);
@@ -1376,7 +1376,7 @@ html.reduce-motion #scene-transition .scene-transition-core {
 #touch-board input { pointer-events:auto; height:48px; min-width:0; flex:1; margin:0; accent-color:var(--leaf-deep); }
 #hud[data-task="numberline"] #joystick { display:none; }
 @media (min-width:761px) and (min-height:481px) {
-  .vine-track { bottom:90px; }
+  .vine-track { width:min(calc(100vw - 260px),620px); } /* the bubble hangs above it */
   #hud[data-task="numberline"] #chip-egg { display:none; }
 }
 
@@ -1449,4 +1449,15 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .result-screen .reward-item { padding:6px 9px; max-width:100%; }
   .result-screen #result-btns { width:100%; flex-wrap:wrap; gap:9px; }
   .result-screen #result-btns .btn { flex:1 1 125px; padding:9px; max-width:100%; overflow-wrap:anywhere; }
+}
+
+/* A tablet stands further away than a phone: speech and hints grow with the island. */
+@media (min-width:900px) and (min-height:700px) {
+  #bubble { zoom:1.25; bottom:max(78px,env(safe-area-inset-bottom)); }
+  #verb-panel:not(.hidden) ~ #bubble { bottom:max(78px,env(safe-area-inset-bottom)); }
+  #model-panel { zoom:max(1, calc(1.7 - .3 * var(--text-scale))); max-height:58dvh; }
+}
+@media (min-width:1300px) and (min-height:900px) {
+  #bubble { zoom:1.45; }
+  #model-panel { zoom:max(1.2, calc(1.95 - .3 * var(--text-scale))); max-height:50dvh; }
 }
