@@ -1,5 +1,6 @@
 // Three places of the clock have one great sight on a wide lawn. This gives each of them a life
 // around it: the keeper's cottage and paper lanterns, the boats of Moon Bay, the star watchers.
+// The three villages get street lanterns and something on their green, Build Bay its materials.
 // Everything joins the two shapes of hours.js, so it costs no extra draw call. `shines` are the
 // spots that light the ground after dark, beside the windows, which do so by themselves. Only the houses
 // and the boat close a cell. Posts and stones stand on corners, where nobody walks.
@@ -10,6 +11,10 @@ export const closed = {
   coast: [[-1, 4], [0, 4], [-1, 5], [0, 5]],
   moon: [[0, 5], [1, 5], [0, 4], [1, 4], [-2, 4], [-2, 5]],
   stars: [[-1, -6], [0, -6], [-1, -5], [0, -5]],
+  mill: [[1, 3]],
+  bloom: [[1, 3]],
+  cape: [[1, 3]],
+  town: [[0, -2], [1, -1], [2, 1]],
 };
 
 // Two steps wide, with a lit window on both sides that face the child.
@@ -33,7 +38,21 @@ const shines = {
   coast: [...poles.map(([x, z]) => [x * .7, z * .7]), [1, 5.4]],
   moon: [[3.5, .5]],
   stars: stones,
+  cape: [[1, 3]],
+  town: [[-1.5, -1.5], [1.5, 1.5]],
 };
+
+// Along the street, so a village is never dark, also before the first window lights up there.
+function lanterns(b, light, hex) {
+  for (const x of [-3.5, -.5, 2.5]) {
+    b.box(dark, x, .08, 1.5, .26, .16, .26);
+    b.box(wood, x, .72, 1.5, .1, 1.3, .1);
+    b.box(wood, x, 1.36, 1.62, .08, .08, .4);
+    light.box(glow, x, 1.16, 1.76, .2, .24, .2);
+    b.box(hex, x, 1.31, 1.76, .3, .07, .3);
+    b.box(hex, x, 1.02, 1.76, .26, .05, .26);
+  }
+}
 
 const build = {
   // Strings of paper lanterns run from the gallery of the lighthouse to six posts.
@@ -114,17 +133,76 @@ const build = {
       light.box(tints[i], px, .015, pz, .15, .02, .44);
     }
   },
+  // A cart with hay for the farm, and flour from the mill.
+  mill(b, light) {
+    lanterns(b, light, 0x2a9ccb);
+    b.box(wood, 1, .4, 3, .92, .1, .62);
+    for (const s of [-1, 1]) {
+      b.box(0xc98a4b, 1, .53, 3 + s * .3, .92, .18, .06);
+      for (const [w, h] of [[.46, .18], [.34, .34], [.18, .46]]) b.box(dark, .9, .25, 3 + s * .38, w, h, .07);
+      b.box(0xffd451, .9, .25, 3 + s * .42, .1, .1, .05);
+      b.box(wood, 1.66, .4, 3 + s * .2, .44, .06, .06);
+    }
+    for (const [x, y, z, w, h, d] of [[1, .66, 3, .8, .3, .5], [.94, .88, 3.02, .6, .2, .42], [.9, 1.02, 3, .34, .14, .28]]) b.box(y > .8 ? 0xffe27a : 0xf2c14e, x, y, z, w, h, d);
+    for (const [x, z] of [[.36, 3.3], [.42, 2.76]]) {
+      b.box(cream, x, .18, z, .26, .34, .24);
+      b.box(0xe8d9b5, x, .38, z, .14, .08, .14);
+    }
+  },
+  // A well under a roof of flowers.
+  bloom(b, light) {
+    lanterns(b, light, 0xe2527a);
+    b.box(0x9aa4ad, 1, .22, 3, .86, .44, .6);
+    b.box(0xb4bdc6, 1, .22, 3, .6, .45, .86);
+    b.box(0x2a9ccb, 1, .43, 3, .54, .05, .54);
+    for (const s of [-1, 1]) b.box(wood, 1 + s * .36, .84, 3, .09, .9, .09);
+    b.box(wood, 1, 1.02, 3, .7, .07, .07);
+    b.box(dark, 1.06, .84, 3, .03, .34, .03);
+    b.box(0xc98a4b, 1.06, .66, 3, .2, .18, .2);
+    for (const [y, w] of [[1.3, 1.06], [1.42, .76], [1.54, .42]]) b.box(y > 1.4 && y < 1.5 ? 0xff94a6 : 0xe2527a, 1, y, 3, w, .13, .82);
+    for (const [x, y, z, hex] of [[.66, 1.42, 3.36, 0xffe16b], [1.3, 1.4, 3.3, cream], [.98, 1.52, 3.38, 0xffc7c1], [1.36, .12, 3.42, 0xff94a6], [.6, .12, 3.4, 0xffe16b], [.5, .1, 2.8, cream]]) {
+      b.box(hex, x, y, z, .16, .1, .16);
+      b.box(0x57b963, x, y - .08, z, .22, .08, .22);
+    }
+  },
+  // Here people look at the stars around a small fire.
+  cape(b, light) {
+    lanterns(b, light, 0x5a5fd0);
+    for (let i = 0; i < 8; i++) b.box(i % 2 ? 0x9aa4ad : 0x7f8a94, 1 + Math.cos(i * Math.PI / 4) * .32, .07, 3 + Math.sin(i * Math.PI / 4) * .32, .17, .14, .17);
+    b.box(dark, 1, .12, 3, .44, .1, .12);
+    b.box(wood, 1, .18, 3, .12, .1, .44);
+    for (const [y, w, hex] of [[.28, .3, 0xff7a3d], [.44, .22, 0xffab29], [.6, .13, 0xffe27a]]) light.box(hex, 1, y, 3, w, .2, w);
+    for (const [x, z, w, d] of [[1, 2.36, .8, .2], [.36, 3, .2, .8]]) {
+      b.box(wood, x, .14, z, w, .22, d);
+      b.box(0xc98a4b, x, .26, z, w * .94, .04, d * .8);
+    }
+  },
+  // Planks, bricks, a mixer and two lamps for the evening shift. The town replaces all of it.
+  town(b, light) {
+    for (let i = 0; i < 9; i++) b.box(i % 2 ? 0xe0a562 : 0xc98a4b, -.27 + (i % 3) * .27, .1 + Math.floor(i / 3) * .13, -2, .24, .11, 1.1 - (i % 2) * .08);
+    for (let i = 0; i < 12; i++) b.box(i % 3 ? 0xd2603f : 0xe5806a, .8 + (i % 2) * .38, .1 + Math.floor(i / 4) * .16, -1.2 + (Math.floor(i / 2) % 2) * .38, .35, .14, .35);
+    b.box(dark, 2, .16, 1, .62, .1, .5);
+    for (const s of [-1, 1]) b.box(0x3b4652, 1.86, .14, 1 + s * .28, .24, .24, .08);
+    for (const [x, w, hex] of [[1.8, .34, 0xffb52b], [2, .52, 0xffcf5f], [2.2, .42, 0xffb52b], [2.34, .28, 0x5d6b78]]) b.box(hex, x, .5, 1, .18, w, w);
+    for (const [x, z] of shines.town) {
+      for (let i = 0; i < 5; i++) b.box(i % 2 ? 0x3b4652 : 0xffcf5f, x, .13 + i * .24, z, .11, .24, .11);
+      light.box(glow, x, 1.38, z, .26, .22, .26);
+      b.box(0x3b4652, x, 1.53, z, .32, .07, .32);
+    }
+    for (const [x, z] of [[-1.5, 1.5], [.5, 2.5], [2.5, -.5]]) for (const [y, w, hex] of [[.05, .32, 0x3b4652], [.16, .22, 0xff7a3d], [.28, .15, cream], [.39, .09, 0xff7a3d]]) b.box(hex, x, y, z, w, .13, w);
+  },
 };
 
 export function quietPlaces(place, b, light) {
   const lit = [];
   for (const [id, cells] of Object.entries(closed)) {
+    if (id === 'town' && place.district) continue;
     const { x, z } = placeOf(id), at = cells.map(([dx, dz]) => place.cellAt(x + dx, z + dz));
     if (!at.every(c => c?.walk && !c.h) || cells.some(([dx, dz]) => place.landmarks.has(`${x + dx},${z + dz}`))) continue;
     const p = place.worldPos(x, z), from = batch => ({ box: (hex, dx, y, dz, ...size) => batch.box(hex, p.x + dx, p.y + y, p.z + dz, ...size) });
     build[id](from(b), from(light));
     for (const c of at) c.walk = false;
-    lit.push(...shines[id].map(([dx, dz]) => p.clone().add({ x: dx, y: 1, z: dz })));
+    lit.push(...(shines[id] || []).map(([dx, dz]) => p.clone().add({ x: dx, y: 1, z: dz })));
   }
   return lit;
 }

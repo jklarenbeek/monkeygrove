@@ -60,7 +60,7 @@ describe('the islands as a clock', () => {
       for (const cell of before) if (!taken.has(cell)) expect(after.has(cell), cell).toBe(true);
       expect(lit.length).toBeGreaterThan(12);
       expect(boxes.every(Number.isFinite)).toBe(true);
-      expect(boxes.length / 6).toBeLessThan(420); // twelve triangles each, in shapes that were there already
+      expect(boxes.length / 6).toBeLessThan(640); // twelve triangles each, in shapes that were there already
     }
   });
   it('lays every place in the direction of its hour', () => {
