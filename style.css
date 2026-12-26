@@ -1308,7 +1308,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .mp-same.tens { max-width:173px; }
 }
 @media (max-height:480px) and (min-width:500px) and (max-width:680px) { /* the sum first, then the words */
-  #hud[data-task]:not([data-task="hub"]) ~ #top-stack #banner { padding:3px 9px; max-width:40vw; }
+  #hud[data-task]:not([data-task="hub"]) ~ #top-stack #banner { padding:3px 9px; }
+  #hud[data-task]:not([data-task="hub"]) ~ #top-stack:has(#bubble:not(.hidden)) #banner { max-width:40vw; }
   #hud[data-task]:not([data-task="hub"]) ~ #top-stack #bubble { gap:5px; }
   #hud[data-task]:not([data-task="hub"]) ~ #top-stack #bubble-face { display:none; }
   #bubble-next, #model-panel .cue-button { font-size:calc(13px * var(--text-scale)); padding:6px 8px; }
