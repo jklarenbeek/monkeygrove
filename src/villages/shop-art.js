@@ -52,6 +52,10 @@ export function shopStreet(art, root, now) {
   const wet = now.shelter || now.weather === 'rain';
   if (wet) awning(b, 0, 2.24, 1.14, .61);
   b.finish();
+  // Little bulbs under the awning of the greengrocer, who has no windows to light.
+  const bulbs = art.batch(root, true);
+  for (let i = 0; i < 6; i++) bulbs.box(0xffe08a, -4.3 + i * .48, 2.3 - (i % 2) * .07, .62, .13, .15, .13);
+  bulbs.finish();
   const rin = animal(root, 'redpanda', 1.67, -1.96, .1, 1.38);
   const pip = animal(root, 'piglet', 1.42, 0, .1, 1.42);
   const olli = animal(root, 'owl', 1.6, 1.95, .1, 1.35);

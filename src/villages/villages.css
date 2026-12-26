@@ -364,8 +364,9 @@
 }
 @media (orientation:landscape) and (max-height:520px) {
   .village-screen[data-mode=map] .v-cue { max-width:calc(100% - 228px); }
+  .village-screen[data-mode=town] footer { width:min(100%,610px); }
   .v-tweaks { width:46%; }
-  .village-screen[data-mode=town] .v-tweaks button { flex:0 1 auto; }
+  .village-screen[data-mode=town] .v-tweaks button { flex:1 0 auto; white-space:nowrap; }
   .village-screen[data-mode=task] .v-actions button { min-height:48px; }
   .village-screen[data-mode=task][data-toy=mittens] button[data-do^=pick] { flex:1; }
   .village-screen[data-mode=task] .v-tag { top:calc(50% + 2.43 * var(--u)); }

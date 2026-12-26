@@ -9,6 +9,8 @@ import { nightBay, mapWhale } from './nori.js';
 import { journey } from './moon.js';
 import { fly, mapPlane } from './plane.js';
 import { cottage, planter } from './cottages.js';
+import { seaside } from './seaside.js';
+import { findGlass } from '../charm.js';
 import { activities, paint, stopIndex, villages, yard } from './atlas.js';
 import { balance, celebration, frogRun } from './toys.js';
 
@@ -49,6 +51,24 @@ function background(art, scene, town, map, night) {
     }
     art.sun = disc.finish();
     art.sun.position.y = -5.47;
+    // The light of the sun lies on the water as a path towards the viewer. It goes when the sun goes.
+    const path = art.batch(art.sun, true);
+    for (let i = 0; i < 46; i++) {
+      const down = (i / 46) ** 1.5, y = horizon - .12 - down * 9.4;
+      path.box(i % 3 ? 0xfff0b0 : 0xfffbe2, 3.21 + ((i * 7.31) % 2 - 1) * (.42 + down * 1.5) - down * 1.2, y, 3.1, .16 + (i * .37) % .4 + down * .3, .045 + down * .05, .05);
+    }
+    art.glitter = path.finish();
+    // High in the sky, above the roofs, long thin clouds drift by.
+    if (!night) {
+      const high = art.batch(scene, true);
+      for (const [x, y, w] of [[-12.4, 5.9, 2.6], [-7.6, 6.5, 1.9], [-2.4, 6.15, 2.8], [3.1, 6.75, 2.1], [8.2, 5.95, 2.5], [13.1, 6.6, 2]]) {
+        high.box(idx === 2 ? 0xf7a1b0 : 0xfffdf4, x, y, -20.5, w, .16, .1);
+        high.box(idx === 2 ? 0xf7a1b0 : 0xfffdf4, x + .2, y + .15, -20.5, w * .58, .15, .1);
+        high.box(idx === 2 ? 0xf7a1b0 : 0xfffdf4, x - w * .32, y - .14, -20.5, w * .5, .12, .1);
+      }
+      art.drift = art.air(high.finish());
+      art.drift.position.y = -5.47;
+    }
     art.starlight(scene, horizon - 5.47, -22);
   }
   for (let i = 0; i < 185; i++) {
@@ -56,8 +76,8 @@ function background(art, scene, town, map, night) {
     const y = (map ? 16 : horizon - .8) - i * 13.11 % (map ? 34 : 18);
     waves.box(map ? 0x73ddde : idx === 2 ? 0x6683c3 : 0x68d2cd, x, y, -18, .29 + i % 5 * .127, .06, .05);
   }
-  clouds.finish().position.y = -5.47;
-  const wave = waves.finish();
+  art.air(clouds.finish()).position.y = -5.47;
+  const wave = art.air(waves.finish(), .5);
   wave.position.y = -4.5;
   return wave;
 }
@@ -69,6 +89,8 @@ function islet(art, parent, w, d, colour, y = 0) {
     b.box(tint, 0, height + y, 0, w + offset, .22, d * .67);
     b.box(tint, 0, height + y, 0, w * .818, .225, d + offset);
   }
+  // A line of foam in front, where the sea washes against it.
+  for (const [long, z] of [[w * .818 + .5, d / 2 + .16], [w + .36, d * .335 + .12]]) b.box(0xa9ece2, 0, y - .735, z, long, .07, .16);
   art.lawn(b.finish(), colour);
 }
 
@@ -215,6 +237,8 @@ export class Landscape {
     if (mode === 'won' || mode === 'party' || (mode === 'garden' && yard(post, town.id).water === 4)) {
       this.confetti = celebration(art, scene, mode === 'party' && post.gift);
     }
+    art.panes(scene, findGlass(scene).position);
+    if (['map', 'town', 'garden', 'shops', 'won', 'party', 'ending'].includes(mode)) this.life = seaside(art, scene, mode === 'map');
     this.friends.forEach((f) => { f.userData.baseY = f.position.y; });
   }
 
@@ -250,6 +274,9 @@ export class Landscape {
       f.rotation.y = .142 * Math.sin(t * 1.71 + i * .81);
     });
     this.waves.position.x = Math.sin(t * .81) * .213;
+    if (this.art.glitter) this.art.glitter.position.x = Math.sin(t * 1.3) * -.12;
+    if (this.art.drift) this.art.drift.position.x = 1.6 * Math.sin(t * .045);
+    this.life?.move(t);
     if (this.confetti) this.confetti.position.y = .172 * Math.sin(t * 2.38);
     this.animate?.(dt, t, this.calm);
     if (this.postPlane && this.area) this.postPlane(t, ...this.area);
@@ -257,5 +284,8 @@ export class Landscape {
     renderer.render(this.scene, this.camera);
   }
 
-  dispose() { this.art.dispose(); }
+  dispose() {
+    this.life?.dispose();
+    this.art.dispose();
+  }
 }

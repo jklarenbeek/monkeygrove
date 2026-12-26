@@ -33,9 +33,46 @@ function prop(parent, id, x, y, z, height, yaw = 0) {
 // The small warm boxes that glow are lamps. charm.js lays light under them at night.
 const isLamp = (hex, w, h) => h > .1 && h < .36 && w < .36 && hex >> 16 > 0xf0 && (hex >> 8 & 255) > 0xc8 && (hex & 255) < 0xa8;
 
+function panesOf(position) {
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xffcf70, transparent: true, depthWrite: false, toneMapped: false }));
+  mesh.visible = false;
+  return mesh;
+}
+function shine(mesh, level) {
+  mesh.material.opacity = level;
+  mesh.visible = level > 0;
+}
+function paintSky({ parent, geo, colours, sea }, p) {
+  const field = geo.attributes.color;
+  const sky = sea ? [p.sea, p.sea, p.deep, p.deep]
+    : colours.length === 6 ? [p.sky, p.sky, p.rim, p.sea, p.deep, p.deep] : [p.sky, p.sky, p.rim, p.rim];
+  sky.forEach((c, i) => {
+    for (const j of [0, 1]) field.setXYZ(i * 2 + j, c.r, c.g, c.b);
+  });
+  field.needsUpdate = true;
+  for (const light of parent.children) {
+    if (light.isDirectionalLight) light.color.copy(p.sun);
+    if (light.isHemisphereLight) light.color.copy(p.fill);
+  }
+}
+const turf = new T.Color();
+function mow({ field, places, sample }, p) {
+  turf.copy(sample);
+  if (p.season !== 'summer') turf.lerp(new T.Color(p.grass), .84);
+  for (const i of places) field.setXYZ(i, turf.r, turf.g, turf.b);
+  field.needsUpdate = true;
+}
+const evening = new T.Color(0xffc4a0), dark = new T.Color(0x40578a);
+function tint({ mesh, much, sleeps }, { low = 0, night = 0 }) {
+  mesh.material.color.setHex(0xffffff).lerp(evening, low * much * .7).lerp(dark, night * much * .85);
+  if (sleeps) mesh.visible = night <= .5;
+}
+
 export function sculptor() {
   const buffers = new Set();
-  const skies = [], lawns = [];
+  const skies = [], lawns = [], airs = [], glows = [];
   let stars;
   const ink = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: T.DoubleSide });
   const cube = new T.BoxGeometry();
@@ -106,38 +143,40 @@ export function sculptor() {
   function starlight(scene, horizon, z) {
     stars = starField(batch(scene, true), horizon, z);
   }
+  // Clouds, hills and boats shine by themselves. This gives them the light of the hour, and
+  // sends to bed what sleeps at night.
+  function air(mesh, much = 1, sleeps = false) {
+    if (mesh.material === ink) mesh.material = ink.clone();
+    airs.push({ mesh, much, sleeps });
+    return mesh;
+  }
+  // Windows with the light on. `position` holds triangles in the space of the parent (charm.js).
+  function panes(parent, position) {
+    if (!position.length) return;
+    const mesh = panesOf(position);
+    buffers.add(mesh.geometry);
+    glows.push(mesh);
+    parent.add(mesh);
+  }
   function climate(p, fixedLight) {
     if (this?.sun) this.sun.visible = !!fixedLight || !p.weather || p.weather === 'clear' || p.weather === 'wind';
     if (stars) {
       stars.material.opacity = fixedLight ? Number(fixedLight === 'night') : p.stars;
       stars.visible = stars.material.opacity > 0;
     }
-    for (const { field, places, sample } of lawns) {
-      colour.copy(sample);
-      if (p.season !== 'summer') colour.lerp(new T.Color(p.grass), .84);
-      for (const i of places) field.setXYZ(i, colour.r, colour.g, colour.b);
-      field.needsUpdate = true;
-    }
+    lawns.forEach(part => mow(part, p));
+    glows.forEach(mesh => shine(mesh, fixedLight ? Number(fixedLight === 'night') : p.lamp || 0));
     if (fixedLight) return;
-    for (const { parent, geo, colours, sea } of skies) {
-      const field = geo.attributes.color;
-      const sky = sea ? [p.sea, p.sea, p.deep, p.deep]
-        : colours.length === 6 ? [p.sky, p.sky, p.rim, p.sea, p.deep, p.deep] : [p.sky, p.sky, p.rim, p.rim];
-      sky.forEach((c, i) => {
-        for (const j of [0, 1]) field.setXYZ(i * 2 + j, c.r, c.g, c.b);
-      });
-      field.needsUpdate = true;
-      for (const light of parent.children) {
-        if (light.isDirectionalLight) light.color.copy(p.sun);
-        if (light.isHemisphereLight) light.color.copy(p.fill);
-      }
-    }
+    airs.forEach(part => tint(part, p));
+    skies.forEach(part => paintSky(part, p));
   }
   function dispose() {
     for (const b of buffers) b.dispose();
     stars?.material.dispose();
+    for (const { mesh } of airs) mesh.material.dispose();
+    for (const mesh of glows) mesh.material.dispose();
     cube.dispose();
     ink.dispose();
   }
-  return { batch, group, gradient, prop, dispose, climate, lawn, starlight };
+  return { batch, group, gradient, prop, dispose, climate, lawn, starlight, air, panes };
 }
