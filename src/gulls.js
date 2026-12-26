@@ -42,8 +42,9 @@ const body = () => blocks([
   [0x20242e, .23, .32, .088, .04, .05, .01], [0x20242e, .23, .32, -.088, .04, .05, .01],
   [0xf2a02c, .02, .04, .05, .04, .09, .03], [0xf2a02c, .02, .04, -.05, .04, .09, .03],
 ]);
-// From the shoulder to +z.
-const wing = () => blocks([[0xf1f3f5, 0, 0, .17, .24, .045, .34], [0xcdd5df, -.03, 0, .42, .19, .04, .2], [0x39404d, -.06, 0, .56, .12, .035, .1]]);
+// From the shoulder to +z. The other wing is the same one turned round: a mirrored instance would be
+// inside out, so it has no front or back edge.
+const wing = () => blocks([[0xf1f3f5, 0, 0, .17, .24, .045, .34], [0xcdd5df, 0, 0, .42, .19, .04, .2], [0x39404d, 0, 0, .56, .12, .035, .1]]);
 
 export function gulls(place, fleet) {
   const bodies = new THREE.InstancedMesh(body(), voxelMaterial(), FLOCK.length);
@@ -71,9 +72,9 @@ export function gulls(place, fleet) {
     // A few strokes, then a glide. A folded wing lies short along the back.
     const busy = Math.max(1 - k, Math.min(1, Math.max(0, Math.sin(time * .9 + i * 1.9) * 2 + .4)));
     const beat = k * (.14 + Math.sin(time * 11 + i * 2) * .6 * (gull.up < 1 ? 1 : busy));
+    size.set(1, 1, .3 + .7 * k);
     SIDES.forEach((s, j) => {
-      size.set(1, 1, s * (.3 + .7 * k));
-      lift.setFromEuler(e.set(-s * beat, 0, 0));
+      lift.setFromEuler(e.set(-beat, s < 0 ? Math.PI : 0, 0));
       arm.compose(shoulder.set(0, .23, s * .07), lift, size);
       wings.setMatrixAt(i * 2 + j, arm.premultiply(m));
     });

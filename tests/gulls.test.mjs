@@ -29,6 +29,23 @@ test('gulls fly by day, sit on their boat at night and take a round after a tap'
   expect(first.up).toBe(0);
 });
 
+test('both wings are whole, one on each side', () => {
+  const group = new THREE.Group(), flock = gulls({ group }, fleet()), m = new THREE.Matrix4();
+  run(flock, false, 4);
+  const [bodies, wings] = group.children;
+  flock.flock.forEach((gull, i) => {
+    bodies.getMatrixAt(i, m);
+    const back = m.clone().invert(), tips = [0, 1].map(j => {
+      wings.getMatrixAt(i * 2 + j, m);
+      expect(m.determinant()).toBeGreaterThan(0);
+      return new THREE.Vector3(0, 0, .6).applyMatrix4(m).applyMatrix4(back);
+    });
+    expect(tips[0].z).toBeLessThan(-.4);
+    expect(tips[1].z).toBeGreaterThan(.4);
+    expect(tips[0].y).toBeCloseTo(tips[1].y);
+  });
+});
+
 test('the beak goes first, and calm motion keeps every gull on its seat', () => {
   const group = new THREE.Group(), flock = gulls({ group }, fleet()), m = new THREE.Matrix4();
   run(flock, false, 4);
