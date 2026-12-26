@@ -18,7 +18,7 @@ const KINDS = {
   fruit: { h: 1.25, model: { palette: { T: '#8a5a38', L: '#55b04a', l: '#6fc45c', Y: '#ffd451' }, layers: round(5, [-1, -1, 2.3, 2.3, 1.5], fruity) } },
   blossom: { h: 1.45, model: { palette: { T: '#7d5143', L: '#ff9fc0', l: '#ffc3d8' }, layers: round(5, [-1, -1, 1.5, 2.3, 2.3, 1], leafy) } },
   pine: { h: 1.95, evergreen: true, model: { palette: { T: '#7d5138', L: '#2f8f5a', l: '#3fa268' }, layers: round(5, [-1, 2.3, 2.3, 1.5, 1.5, 1, 1, 0], leafy) } },
-  palm: { h: 1.6, key: 'prop:palm', model: PROPS.palm },
+  palm: { h: 1.6, evergreen: true, key: 'prop:palm', model: PROPS.palm },
   wheat: { h: .42, flat: true, model: { palette: { T: '#d9a83f', L: '#f4c95d' }, layers: [0, 1, 2].map(y => Array.from({ length: 7 }, (_, z) =>
     Array.from({ length: 7 }, (_, x) => ((x + z * 3) % 2 ? '.' : (x * 5 + z * 3) % 7 < 4 - y ? (y ? 'L' : 'T') : '.')).join(''))) } },
 };

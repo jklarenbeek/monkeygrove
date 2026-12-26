@@ -126,7 +126,7 @@ function playground(place, art) {
   }
   for (const [x, z, high] of plants) {
     const p = solid(x, z);
-    art.prop(place.group, high > 2 ? 'palm' : 'palmSmall', p.x, 0, p.z, high, x);
+    art.prop(place.group, high > 2 ? 'palm' : 'palmSmall', p.x, 0, p.z, high, x).foliage = null; // always summer here
   }
   const castle = solid(40, 69);
   for (const [dx, dz, h] of [[-0.28, -0.28, 0.5], [0.28, -0.28, 0.62], [-0.28, 0.28, 0.42], [0.28, 0.28, 0.5]]) b.box(0xf0c983, castle.x + dx, h / 2, castle.z + dz, 0.26, h, 0.26);

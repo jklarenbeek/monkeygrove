@@ -317,9 +317,13 @@ scripts/
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
 - **Seasons around a lesson** (`Place.dress`, Medium and High). Only the wild land takes the
   colours of the season. The board with the numbers keeps its own, and so does a story.
+- **Ice floes with penguins** (`floes.js`, winter, Medium and High). `floeSpots()` picks quiet water
+  near land, always the same places, away from the route of the boats. A tap makes a penguin dive
+  and hop back. They are built on the first winter day, and stand still with calm motion.
 - **Trees of the season** (`colourPlants()` in `climate.js`, every tier). Winter lays white on top of
   a crown and cold green below. In spring and autumn each block of leaves picks one of a few hues.
   Only the colours of a copied shape change, so it costs nothing extra to draw.
+  A palm (`evergreen`) stays green and only wears snow, and on Music Beach not even that.
 - **Snow on the roofs** (`snowed()` in `climate.js`, every tier). A mesh with `snow`
   gets a second shape in winter. On Low that work waits until the explorer has arrived, one roof
   at a time (`flurry()`), so the arrival is as quick as before. Music Beach stays warm, the town keeps the child's paint,

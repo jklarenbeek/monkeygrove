@@ -135,16 +135,16 @@ test('seasonal foliage restores the original summertime geometry and leaves shar
   const s = settings(), saved = { ...s };
   const scene = new T.Scene(), art = sculptor();
   try {
-    const palm = art.prop(scene, 'palm', 0, 0, 0, 1);
-    const original = palm.geometry;
+    const bush = art.prop(scene, 'bush', 0, 0, 0, 1);
+    const original = bush.geometry;
     const source = original.attributes.color.array.slice();
     const clock = new IslandClock();
     const game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
     const seen = new Set();
     for (let n = 0; n < 8; n++) for (s.season of seasons) {
       clock.tick(game, 16);
-      seen.add(palm.geometry);
-      assert.equal(palm.geometry === original, s.season === 'summer');
+      seen.add(bush.geometry);
+      assert.equal(bush.geometry === original, s.season === 'summer');
     }
     assert.equal(seen.size, 4);
     assert.deepEqual(original.attributes.color.array, source);
@@ -252,6 +252,21 @@ test('on Low the snow falls on the roofs after the arrival, one at a time, and g
   } finally {
     Object.assign(s, saved);
     refreshGfx();
+    art.dispose();
+  }
+});
+
+test('a palm tree stays green and only wears snow in winter', () => {
+  const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor();
+  try {
+    const palm = art.prop(scene, 'palm', 0, 0, 0, 1), green = palm.geometry, clock = new IslandClock();
+    const game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    for (s.season of seasons) {
+      clock.tick(game, 16);
+      assert.equal(palm.geometry === green, s.season !== 'winter', s.season);
+    }
+  } finally {
+    Object.assign(s, saved);
     art.dispose();
   }
 });

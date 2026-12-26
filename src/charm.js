@@ -19,6 +19,7 @@ import { smoke } from './smoke.js';
 import { boats } from './boats.js';
 import { gulls } from './gulls.js';
 import { snowballs } from './snowballs.js';
+import { floes } from './floes.js';
 import { fallingStar } from './fallingstar.js';
 import { dolphins } from './dolphins.js';
 
@@ -301,7 +302,8 @@ function whale(place, ring) {
     for (let i = 0; i < 60; i++) {
       const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 7;
       const x = near.x + Math.cos(a) * r, z = near.z + Math.sin(a) * r;
-      if (Math.abs(x) < half + 5 && Math.abs(z) < half + 5 && open(x, z, 2) && open(x, z, 1.1) && !place.charm?.boats?.crosses(x, z)) return { x, z };
+      if (Math.abs(x) < half + 5 && Math.abs(z) < half + 5 && open(x, z, 2) && open(x, z, 1.1) && !place.charm?.boats?.crosses(x, z)
+        && !(place.season === 'winter' && place.charm?.ice.all?.some(f => Math.hypot(f.x - x, f.z - z) < 4))) return { x, z };
     }
     return null;
   }
@@ -377,6 +379,8 @@ export function attachCharm(place) {
   const fleet = outdoors ? boats(place, ring, SEA) : null, flock = fleet && gulls(place, fleet.fleet);
   const pod = outdoors ? dolphins(place, ring, SEA) : null;
   const wish = outdoors ? mirroredStar(place) : null;
+  // Not where the boats sail, and not on the duck of summer or the buoys of the beach.
+  const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, tree?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   let time = 0, was = null, party = false;
   return {
@@ -384,6 +388,7 @@ export function attachCharm(place) {
     boats: fleet,
     gulls: flock,
     pod,
+    ice,
     sky,
     snow,
     rolling,
@@ -410,6 +415,7 @@ export function attachCharm(place) {
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       fleet?.update(dt, near, time, place.lamp || 0);
       flock?.update(dt, near, time, night > .5 || !calm);
+      ice?.update(dt, near, time);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
@@ -429,7 +435,7 @@ export function attachCharm(place) {
     // A finger on open water. Returns true when the sea answered.
     touch(x, z) {
       if (!ring || place.cellAt(Math.floor(x + place.size.w / 2), Math.floor(z + place.size.d / 2))) return false;
-      if (friend?.greet(x, z) || fleet?.greet(x, z)) return true;
+      if (friend?.greet(x, z) || fleet?.greet(x, z) || ice?.greet(x, z)) return true;
       if (found?.touch(x, z)) { ring.add(x, z, 1.7); return true; }
       ring.add(x, z, 1.7);
       audio.sfx('splash');
