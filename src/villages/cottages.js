@@ -59,6 +59,7 @@ export function cottage(art, parent, town, index, lit) {
   }
   const walls = finish();
   walls.snow = true;
+  walls.puffs = [[-.46, h + 1.06, -.29]]; // smoke.js
   // Only a house with a finished task has its lights on.
   if (lit) walls.glass = [0xffe75a, 0xffe070, 0xffeb93];
   let wheel;

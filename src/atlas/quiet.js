@@ -207,7 +207,7 @@ const build = {
 };
 
 export function quietPlaces(place, b, light) {
-  const lit = [];
+  const lit = [], puffs = [], embers = [];
   place.toys = [];
   for (const [id, cells] of Object.entries(closed)) {
     if (id === 'town' && place.district) continue;
@@ -218,6 +218,8 @@ export function quietPlaces(place, b, light) {
     for (const c of at) c.walk = false;
     lit.push(...(shines[id] || []).map(([dx, dz]) => p.clone().add({ x: dx, y: 1, z: dz })));
     place.toys.push(...toys[id].map(([[dx, y, dz, wide], sound, colours]) => ({ spot: p.clone().add({ x: dx, y, z: dz }), wide, sound, colours })));
+    if (id === 'coast') puffs.push([p.x - .9, p.y + 1.98, p.z + 4.1]);
+    if (id === 'cape') embers.push([p.x + 1, p.y + .6, p.z + 3]);
   }
-  return lit;
+  return { lit, puffs, embers };
 }

@@ -378,6 +378,9 @@ scripts/
   sound, and the eight star stones of the Star Sea are a scale, so a child can play a tune
   (`place.toys`). They are asked first, then a lamp, a tree and the flowers. Each answers once at
   a time.
+- **Smoke and embers** (`smoke.js`, Medium and High, islands). A mesh that carries `puffs` or
+  `embers` (places in its own space) gets smoke or sparks there. All of them are one instanced
+  draw and move in the vertex shader. Calm motion hides them.
 - **Wide screens** (`atlas/map.css`, `chorus/chorus.css`, `voyage/voyage.css`). From 900 by 541
   pixels the map, the garden, the clock, the Star Sea and The seventh voice stand in two or
   three columns, so a tablet shows a page without scrolling. A page with one game gets larger

@@ -202,12 +202,13 @@ export function settleHours(place, state) {
     const p = place.worldPos(x, z);
     label(place, () => spots[id].icon + ' ' + spots[id].name(), p.x, 3.05, p.z);
   }
-  shining.push(...quietPlaces(place, b, light));
+  const quiet = quietPlaces(place, b, light);
+  shining.push(...quiet.lit);
   door(place, art, state);
   if (state.struck) {
     unwritten(place, art);
     lamp(place, b, light, { x: hidden.x + 2, z: hidden.z + 3 }, 13, true);
   }
-  b.finish().snow = true;
+  Object.assign(b.finish(), { snow: true, puffs: quiet.puffs, embers: quiet.embers });
   light.finish().lights.push(...shining);
 }

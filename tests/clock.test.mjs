@@ -48,7 +48,7 @@ describe('the islands as a clock', () => {
         worldPos: (x, z) => ({ x, y: 0, z, clone: () => ({ add: d => ({ x: x + d.x, z: z + d.z }) }) }),
       };
       const batch = { box: (hex, x, y, z, w, h, d) => boxes.push(x, y, z, w, h, d) };
-      const lit = quietPlaces(place, batch, batch);
+      const { lit } = quietPlaces(place, batch, batch);
       for (const [id, cells] of Object.entries(closed)) {
         const { x, z } = placeOf(id);
         for (const [dx, dz] of cells) {

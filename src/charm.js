@@ -15,6 +15,7 @@ import { playthings } from './playthings.js';
 import { festiveTree } from './festivetree.js';
 import { finds } from './finds.js';
 import { fireworks } from './fireworks.js';
+import { smoke } from './smoke.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -355,7 +356,7 @@ export function attachCharm(place) {
   const sky = outdoors ? fireworks(place) : null;
   const snow = outdoors ? snowmen(place) : null;
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
-  const found = outdoors ? finds(place) : null;
+  const found = outdoors ? finds(place) : null, plumes = outdoors ? smoke(place) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -374,6 +375,7 @@ export function attachCharm(place) {
       glass?.update(place.lamp || 0);
       beam?.update(time, place.lamp || 0);
       prints.update(time);
+      plumes?.update(time, night);
       snow?.update(dt);
       toys?.update(dt);
       found?.update(dt);
