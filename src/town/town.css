@@ -116,7 +116,7 @@ body:has(.screen.bt-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .bt-options .bt-cards button { padding:2px 1px 5px; gap:1px; }
   .bt-place header { padding-inline:7px; }
 }
-@media (min-width:780px), (orientation:landscape) and (max-height:570px) {
+@media (min-width:780px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:570px) {
   .screen.bt-screen { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); width:100%; padding-inline:max(8px,calc((100vw - 1200px) / 2)); }
   .bt-board { width:clamp(min(100%,312px),84dvh,100%); }
   .bt-desk { background:#08637c9c; padding:15px; border-radius:26px; }
@@ -190,3 +190,5 @@ body:has(.screen.bt-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .bt-options footer:has(#bt-walk) { gap:4px; }
 .bt-options footer:has(#bt-walk) button:not(#bt-undo,#bt-dice) { font-size:.87em; padding-inline:4px; }
 @media (max-width:400px), (min-width:780px) and (max-width:1100px) { .bt-cards b { font-size:.92em; letter-spacing:-.02em; hyphens:auto; } }
+/* Upright tablets keep the order of a phone: the town above, the pieces below. */
+@media (min-width:740px) and (max-aspect-ratio:1/1) { .screen.bt-screen { font-size:calc(20px * var(--text-scale)); grid-template-columns:minmax(0,700px); } .bt-cards svg { height:88px; } }

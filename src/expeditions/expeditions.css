@@ -130,3 +130,7 @@
 @media (max-height:590px) { .ex-host { height:58px; } }
 @media (max-height:400px) { .ex-host { display:none; } }
 @media (max-width:400px) { .expedition-screen .ex-track { font-size:.84em; padding-inline:4px; flex:none; } }
+@media (min-width:740px) and (max-width:899px) and (min-height:980px) {
+  .screen.expedition-screen { font-size:calc(19px * var(--text-scale)); }
+  .expedition-screen > * { width:min(100%,790px); }
+}

@@ -1463,3 +1463,9 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #bubble { zoom:1.45; }
   #model-panel { zoom:max(1.2, calc(1.95 - .3 * var(--text-scale))); max-height:50dvh; }
 }
+/* Held upright, a tablet shows the phone's pages, only larger. */
+@media (min-width:740px) and (max-width:899px) and (min-height:980px) {
+  .screen:not(.attract-screen,.stage-screen,.bt-screen,.hx-screen,.village-screen,.house-screen,.lt-screen,.expedition-screen,.workshop-screen,.grove-screen,.dress,.at-strand) { zoom:1.3; }
+  #bubble { zoom:1.25; }
+  #model-panel { zoom:max(1, calc(1.7 - .3 * var(--text-scale))); max-height:45dvh; }
+}

@@ -267,3 +267,8 @@
   .at-screen.at-island { font-size:calc(20px * var(--text-scale)); }
   .at-island .at-paper { width:min(100%,940px); }
 }
+@media (min-width:740px) and (max-width:899px) and (min-height:980px) {
+  .flower-garden .at-paper .at-flower-seeds { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .flower-garden .at-paper .at-flower-seeds small { font-size:.72em; overflow-wrap:normal; }
+  .at-paper .at-flower-grid { width:min(100%,30vh); }
+}

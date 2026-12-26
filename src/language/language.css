@@ -102,3 +102,4 @@
   .lt-wrap { width:min(100%,700px); }
   .lt-wrap:has(.lt-spread,.lt-covers) { width:min(100%,1080px); }
 }
+@media (min-width:740px) and (max-width:899px) and (min-height:980px) { .screen.lt-screen { font-size:calc(18.5px * var(--text-scale,1)); } .lt-wrap { width:min(100%,680px); } }
