@@ -3,6 +3,7 @@
 // The flows live beside it: appflow.js (title/parents/settings screens),
 // checkupflow.js (Mimi's Check), story/flow.js (hub-entry ceremonies), and the
 // controllers it constructs (hub, chamber, input, avatar, rewards).
+import { Idle } from './idle.js';
 import { wayBack } from './screens/wayback.js';
 import { setPageLanguage, prepareLocale } from './i18n.js';
 import { IslandClock } from './climate.js';
@@ -137,11 +138,13 @@ class Game {
     // main loop
     const cover = new Cover(document.getElementById('screens'));
     wayBack(document.getElementById('screens'));
+    const idle = this.idle = new Idle();
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
       const dt = Math.min(50, now - last);
-      if (!cover.resting) this.world.keepPace(now - last); // a page without an island says nothing about it
+      const quiet = idle.quiet(now, this.thinking);
+      if (!cover.resting && !quiet) this.world.keepPace(now - last); // a page without an island says nothing about it
       last = now;
       if (this.builder?.isConnected) return;
       if (this.builder) this.builder = null;
@@ -151,7 +154,7 @@ class Game {
       this.update(dt);
       this.clock.tick(this, dt);
       if (this.scene?.draw) this.scene.draw(dt);
-      else this.world.update(dt, !this.place?.rising && !cover.hides(now));
+      else this.world.update(dt, !this.place?.rising && !cover.hides(now) && !idle.skips(now, this.thinking));
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);
@@ -164,6 +167,9 @@ class Game {
     }, 10000);
     window.addEventListener('beforeunload', () => persistNow());
   }
+
+  // The island or a lesson, with a camera at rest.
+  get thinking() { return (this.mode === 'hub' || this.mode === 'chamber') && this.world.still; }
 
   // ---------- screens & flows (owned by appflow / checkupflow / story/flow) ----------
 
