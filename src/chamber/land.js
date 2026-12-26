@@ -44,9 +44,9 @@ const lands = [
   { id: 'cape', ...placeOf('cape'), to: [10, 7, 14, 6], hill: 3, wood: .6, trees: ['pine', 'birch'] },
   { id: 'stars', ...placeOf('stars'), to: [8, 8, 13, 8], hill: 3, wood: .35, trees: ['pine'] },
 ];
-const spread = ({ x, z, to: [w, e, n, s] }, cx, cz) => {
-  const dx = cx - x, dz = cz - z;
-  return Math.hypot(dx / (dx < 0 ? w : e), dz / (dz < 0 ? n : s));
+const spread = ({ x, z, to }, cx, cz) => {
+  const dx = cx - x, dz = cz - z, a = dx / to[dx < 0 ? 0 : 1], b = dz / to[dz < 0 ? 2 : 3];
+  return Math.sqrt(a * a + b * b); // asked for thousands of tiles: hypot takes ten times as long
 };
 // The middle and half the size of an island, for the map on paper.
 export const reach = id => {
@@ -60,7 +60,14 @@ export function islandAt(spot) {
   if (land.hour === hour || fixed.some(b => spot.x >= b.x0 && spot.x <= b.x1 && spot.z >= b.z0 && spot.z <= b.z1)) return hour;
   return spread(land, spot.x, spot.z) < 1.3 ? land.hour ?? 0 : hour;
 }
-export const landAt = (x, z) => lands.reduce((a, b) => spread(b, x, z) < spread(a, x, z) ? b : a);
+export function landAt(x, z) {
+  let best = lands[0], far = spread(best, x, z);
+  for (let i = 1; i < lands.length; i++) {
+    const next = spread(lands[i], x, z);
+    if (next < far) { best = lands[i]; far = next; }
+  }
+  return best;
+}
 
 // Water with a reason: the village pond, around the two islets that wait for a bridge, below the town and
 // its coast, around the thirteenth hour, which stays a secret, and before Music Beach.
