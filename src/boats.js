@@ -1,0 +1,111 @@
+// Little boats sail round the islands, on Medium and High (charm.js). They keep to the open sea
+// outside the ring, so they never meet a bridge. A tap rings the bell on board. Nothing is counted,
+// paid or saved.
+import * as THREE from 'three';
+import { sculptor } from './grove/sculptor.js';
+import { reducedMotion } from './a11y.js';
+import { audio } from './audio.js';
+
+const STEPS = 144, ROOM = 3, SPEED = .55;
+const crews = [
+  { hull: 0xe95d48, sail: [0xfffaf0, 0xff8f5c], fur: 0x8a5a34, face: 0xf3c999 },
+  { hull: 0x2a9ccb, sail: [0xffd451, 0xfffaf0], fur: 0xf6a13c, face: 0xfff0d6 },
+  { hull: 0x57b963, sail: [0xffb3d1, 0xfffaf0], fur: 0x9aa4ad, face: 0xeef2f5 },
+  { hull: 0x7d5fc4, sail: [0xa9e07a, 0xfffaf0], fur: 0xfff3e2, face: 0xffc9d6 },
+  { hull: 0xf0a030, sail: [0x7fd8e8, 0xfffaf0], fur: 0x5b4636, face: 0xe8d2b0 },
+];
+
+// A closed way round everything that is land, in places of the group.
+export function seaway(place) {
+  const { w, d } = place.size, far = Math.hypot(w, d) / 2 + 2;
+  const land = (x, z) => place.cellAt(Math.floor(x + w / 2), Math.floor(z + d / 2));
+  const shore = Array.from({ length: STEPS }, (_, i) => {
+    const a = i / STEPS * Math.PI * 2;
+    for (let r = far; r > 0; r -= .5) if (land(Math.cos(a) * r, Math.sin(a) * r)) return r;
+    return 0;
+  });
+  // First as wide as the widest neighbour, then smooth. The mean of maxima never cuts a cape.
+  const wide = 6, turn = i => (i + STEPS * 2) % STEPS;
+  const near = (list, i, f) => f(Array.from({ length: wide * 2 + 1 }, (_, k) => list[turn(i + k - wide)]));
+  const reach = shore.map((_, i) => near(shore, i, l => Math.max(...l)));
+  const even = reach.map((_, i) => near(reach, i, l => l.reduce((n, v) => n + v, 0) / l.length));
+  return even.map((r, i) => {
+    const a = i / STEPS * Math.PI * 2;
+    return new THREE.Vector3(Math.cos(a) * (r + ROOM), 0, Math.sin(a) * (r + ROOM));
+  });
+}
+
+function build(art, parent, { hull, sail, fur, face }) {
+  const boat = art.group(parent), b = art.batch(boat), light = art.batch(boat, true);
+  // The bow points to +x.
+  for (const [y, w, d] of [[-.06, 1.3, .56], [.08, 1.66, .74], [.2, 1.8, .8]]) b.box(y > .15 ? 0xfffaf0 : hull, 0, y, 0, w, .14, d);
+  b.box(hull, 1, .24, 0, .3, .2, .4);
+  b.box(0xc98a4b, -.05, .28, 0, 1.5, .05, .56);
+  b.box(0x8a5530, .22, 1.2, 0, .09, 2, .09);
+  b.box(0x8a5530, -.3, .56, 0, 1.06, .06, .06);
+  for (let i = 0; i < 7; i++) {
+    b.box(sail[i % 3 === 1 ? 1 : 0], -.32 + i * .07, .72 + i * .2, 0, .98 - i * .14, .2, .05);
+    if (i < 5) b.box(sail[0], .46 - i * .03, .66 + i * .2, 0, .4 - i * .07, .2, .05);
+  }
+  b.box(0xe5484d, .1, 2.24, 0, .26, .14, .03);
+  // The sailor sits at the helm.
+  b.box(fur, -.68, .46, 0, .28, .3, .3);
+  b.box(fur, -.66, .76, 0, .34, .3, .36);
+  b.box(face, -.49, .74, 0, .04, .2, .26);
+  for (const s of [-1, 1]) {
+    b.box(0x2b2320, -.46, .78, s * .08, .02, .07, .05);
+    b.box(fur, -.68, .84, s * .22, .1, .14, .1);
+  }
+  b.box(0xfffaf0, -.66, .95, 0, .3, .08, .32);
+  b.box(0x2b4a6b, -.66, 1.02, 0, .2, .08, .22);
+  b.box(0x2b4a6b, .92, .56, 0, .05, .5, .05);
+  light.box(0xffe27a, .92, .86, 0, .18, .2, .18);
+  b.box(0x2b4a6b, .92, .99, 0, .24, .06, .24);
+  b.finish();
+  light.finish();
+  return boat;
+}
+
+export function boats(place, ring, sea) {
+  const way = seaway(place), art = sculptor(), calm = reducedMotion();
+  const fleet = crews.map((crew, i) => ({ mesh: build(art, place.group, crew), at: (i + .3) / crews.length * STEPS, joy: 0, wake: i }));
+  const here = new THREE.Vector3(), next = new THREE.Vector3();
+  const spot = (at, out) => {
+    const i = Math.floor(at), a = way[i % STEPS], b = way[(i + 1) % STEPS];
+    return out.copy(a).lerp(b, at - i);
+  };
+  const sail = (boat, dt, time) => {
+    const i = Math.floor(boat.at);
+    boat.at = (boat.at + dt * SPEED / Math.max(.2, way[i % STEPS].distanceTo(way[(i + 1) % STEPS]))) % STEPS;
+    spot(boat.at, here);
+    spot((boat.at + 1.5) % STEPS, next);
+    boat.joy = Math.max(0, boat.joy - dt);
+    const jump = Math.sin(Math.min(1, boat.joy / .9) * Math.PI) * .3, k = time + boat.wake * 2;
+    boat.mesh.position.set(here.x, sea + .1 + (calm ? 0 : Math.sin(k * 1.4) * .04) + jump, here.z);
+    boat.mesh.rotation.set(calm ? 0 : Math.sin(k * 1.1) * .06, Math.atan2(here.z - next.z, next.x - here.x), calm ? 0 : Math.sin(k * .9) * .04);
+  };
+  for (const boat of fleet) sail(boat, 0, 0);
+  return {
+    fleet,
+    greet(x, z) {
+      const boat = fleet.find(({ mesh: { position: p } }) => Math.hypot(p.x - x, p.z - z) < 1.8);
+      if (!boat) return false;
+      if (boat.joy <= 0) {
+        boat.joy = .9;
+        audio.note(88);
+        audio.note(88, .22);
+        ring.add(boat.mesh.position.x, boat.mesh.position.z, 3.4, 1.9);
+      }
+      return true;
+    },
+    update(dt, near, time) {
+      for (const boat of fleet) {
+        sail(boat, calm ? 0 : dt, time);
+        const { position: p } = boat.mesh;
+        // A small wake, only where somebody can see it.
+        if (!calm && near && Math.floor(time / 1.6 + boat.wake * .3) !== Math.floor((time - dt) / 1.6 + boat.wake * .3)
+          && Math.hypot(p.x - near.x, p.z - near.z) < 12) ring.add(p.x, p.z, 1.9, 2.2);
+      }
+    },
+  };
+}

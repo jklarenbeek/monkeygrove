@@ -16,6 +16,7 @@ import { festiveTree } from './festivetree.js';
 import { finds } from './finds.js';
 import { fireworks } from './fireworks.js';
 import { smoke } from './smoke.js';
+import { boats } from './boats.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -357,9 +358,11 @@ export function attachCharm(place) {
   const snow = outdoors ? snowmen(place) : null;
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
   const found = outdoors ? finds(place) : null, plumes = outdoors ? smoke(place) : null;
+  const fleet = outdoors ? boats(place, ring, SEA) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
+    boats: fleet,
     sky,
     snow,
     toys,
@@ -380,6 +383,7 @@ export function attachCharm(place) {
       toys?.update(dt);
       found?.update(dt);
       tree?.update(dt, time, night);
+      fleet?.update(dt, near, time);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
@@ -398,7 +402,7 @@ export function attachCharm(place) {
     // A finger on open water. Returns true when the sea answered.
     touch(x, z) {
       if (!ring || place.cellAt(Math.floor(x + place.size.w / 2), Math.floor(z + place.size.d / 2))) return false;
-      if (friend?.greet(x, z)) return true;
+      if (friend?.greet(x, z) || fleet?.greet(x, z)) return true;
       if (found?.touch(x, z)) { ring.add(x, z, 1.7); return true; }
       ring.add(x, z, 1.7);
       audio.sfx('splash');
