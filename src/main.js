@@ -142,7 +142,7 @@ class Game {
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
-      if (idle.skips(now, this.thinking)) return;
+      if (idle.skips(now, this.patience)) return;
       const dt = Math.min(50, now - last);
       if (!cover.resting && !idle.resting) this.world.keepPace(now - last); // a page without an island says nothing about it
       last = now;
@@ -168,8 +168,12 @@ class Game {
     window.addEventListener('beforeunload', () => persistNow());
   }
 
-  // The island or a lesson, with a camera at rest.
-  get thinking() { return (this.mode === 'hub' || this.mode === 'chamber') && this.world.still; }
+  // After how many ms without a touch the game may take it easy: on the island and in a lesson with
+  // a camera at rest, and on a title screen that nobody watches any more.
+  get patience() {
+    if (this.mode === 'title') return 45000;
+    return (this.mode === 'hub' || this.mode === 'chamber') && this.world.still ? 8000 : 0;
+  }
 
   // ---------- screens & flows (owned by appflow / checkupflow / story/flow) ----------
 

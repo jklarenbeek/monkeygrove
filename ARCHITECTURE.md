@@ -393,7 +393,7 @@ scripts/
   costs no draw call. A tap rings its bell. Calm motion leaves them at anchor.
 - **Half the pictures while a child thinks** (`idle.js`). Eight seconds without a finger, a key or
   a moving camera on the island or in a lesson, and the loop takes one step of 33 ms instead of
-  two of 17, so everything keeps its own pace. The speed guard (`pace.js`) does not measure then.
+  two of 17, so everything keeps its own pace. The title screen does so after 45 seconds. The speed guard (`pace.js`) does not measure then.
 - **Wide screens** (`atlas/map.css`, `chorus/chorus.css`, `voyage/voyage.css`). From 900 by 541
   pixels the map, the garden, the clock, the Star Sea and The seventh voice stand in two or
   three columns, so a tablet shows a page without scrolling. A page with one game gets larger
