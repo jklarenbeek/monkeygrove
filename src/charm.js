@@ -387,7 +387,7 @@ export function attachCharm(place) {
       tree?.update(dt, time, night);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
-      fleet?.update(dt, near, time);
+      fleet?.update(dt, near, time, place.lamp || 0);
       flock?.update(dt, near, time, night > .5 || !calm);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       party = !!sky && night > .5 && calm && !reducedMotion() && (place.festive ?? festiveNight());

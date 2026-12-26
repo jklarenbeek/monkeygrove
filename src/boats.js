@@ -66,6 +66,38 @@ function build(art, parent, { hull, sail, fur, face }) {
   return boat;
 }
 
+// The lantern on the bow lights the water after dark: soft in the middle, a little restless.
+function shine(place, fleet, sea) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { level: { value: 0 }, time: { value: 0 } },
+    vertexShader: `varying vec2 at; varying float turn; void main() {
+      at = uv * 2. - 1.; turn = float(gl_InstanceID) * 1.7;
+      gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }`,
+    fragmentShader: `uniform float level; uniform float time; varying vec2 at; varying float turn; void main() {
+      float r = 1. - min(1., length(at));
+      float ripple = .86 + .14 * sin(at.y * 16. + time * 1.8 + turn) * sin(at.x * 9. - time * 1.1);
+      gl_FragColor = vec4(1., .74, .34, r * r * level * ripple); }`, // laid over: added to blue it would be white
+    transparent: true, depthWrite: false,
+  });
+  mat._owned = true;
+  const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat, fleet.length);
+  pools.frustumCulled = pools.visible = false;
+  pools.renderOrder = 1;
+  place.group.add(pools);
+  const m = new THREE.Matrix4(), bow = new THREE.Vector3(), { level, time: now } = mat.uniforms;
+  return (time, lamp) => {
+    level.value += (lamp * .75 - level.value) * .04;
+    pools.visible = level.value > .01;
+    if (!pools.visible) return;
+    now.value = reducedMotion() ? 0 : time;
+    fleet.forEach(({ mesh }, i) => {
+      bow.set(.92, 0, 0).applyEuler(mesh.rotation).add(mesh.position);
+      pools.setMatrixAt(i, m.makeScale(4.2, 1, 4.2).setPosition(bow.x, sea + .05, bow.z));
+    });
+    pools.instanceMatrix.needsUpdate = true;
+  };
+}
+
 export function boats(place, ring, sea) {
   const way = seaway(place), art = sculptor(), calm = reducedMotion();
   const fleet = crews.map((crew, i) => ({ mesh: build(art, place.group, crew), at: (i + .3) / crews.length * STEPS, joy: 0, wake: i }));
@@ -85,6 +117,7 @@ export function boats(place, ring, sea) {
     boat.mesh.rotation.set(calm ? 0 : Math.sin(k * 1.1) * .06, Math.atan2(here.z - next.z, next.x - here.x), calm ? 0 : Math.sin(k * .9) * .04);
   };
   for (const boat of fleet) sail(boat, 0, 0);
+  const glow = shine(place, fleet, sea);
   return {
     fleet,
     greet(x, z) {
@@ -98,7 +131,8 @@ export function boats(place, ring, sea) {
       }
       return true;
     },
-    update(dt, near, time) {
+    update(dt, near, time, lamp = 0) {
+      glow(time, lamp);
       for (const boat of fleet) {
         sail(boat, calm ? 0 : dt, time);
         const { position: p } = boat.mesh;

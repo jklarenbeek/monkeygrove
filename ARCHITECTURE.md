@@ -391,6 +391,7 @@ scripts/
 - **Boats** (`boats.js`, Medium and High, islands). Five small boats sail round the archipelago on
   a way that `seaway` draws outside all land, so they never meet a bridge. A boat out of view
   costs no draw call. A tap rings its bell. Calm motion leaves them at anchor.
+  After dark its lantern lights the water around the bow (one draw call for all).
   Six gulls (`gulls.js`, two draw calls) turn above the sails by day. At night, in bad weather and
   with calm motion they sit on the mast and the bow lantern.
 - **Half the pictures while a child thinks** (`idle.js`). Eight seconds without a finger, a key or
