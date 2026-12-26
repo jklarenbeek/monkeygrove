@@ -14,7 +14,7 @@ import { pilot } from './pilot.js';
 import { recommended } from './focus.js';
 import { writing } from './writing.js';
 import { chart } from './sea.js';
-import { sky } from './sky.js';
+import { peep, sky } from './sky.js';
 import { mixed } from './practice.js';
 import './voyage.css';
 
@@ -54,8 +54,8 @@ export async function voyage(p, back, current, { parent = false, game } = {}) {
     };
     panel(t('voyage'), `<div class="vz-sky">${sky()}${w.sea}</div>` +
       button('vz-chart', '✨ ' + w.graph, 'at-gold') +
-      `<div class="at-list at-cards">${card('vz-math', '📐', w.math) + card('vz-mixed', '🎒', w.mixed)
-        + card('vz-write', '🪶', w.write, 'at-mint') + card('vz-focus', '🌱', w.focus, 'at-mint')}</div>` +
+      `<div class="at-list at-cards vz-doors">${card('vz-math', peep(11), w.math) + card('vz-mixed', peep(9), w.mixed)
+        + card('vz-write', peep(8), w.write) + card('vz-focus', peep(10), w.focus)}</div>` +
       button('vz-pilot', '🔎 ' + w.test, 'at-link'), actions, back);
   }
   home();

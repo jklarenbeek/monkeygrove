@@ -53,3 +53,7 @@
 }
 .vz-prize span { padding:7px 12px; background:#fff3b5; border:2px solid #fff; border-radius:18px; }
 .vz-prize span + span { background:#ccf7dd; }
+.vz.at-screen .at-paper .vz-doors button { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0 0 8px; overflow:hidden; text-align:center; background:var(--foam); }
+.vz-doors i { width:100%; height:clamp(66px,12dvh,120px); margin-bottom:6px; border-radius:0; }
+.vz-doors svg { display:block; width:100%; height:100%; border-radius:0; }
+.vz-doors .vz-orbit { animation:none !important; }

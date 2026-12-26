@@ -12,8 +12,11 @@ const scenes = [
   ['🪶', '#3b3a78', '#f0a878', '📜', '🕯️'],
   ['🎒', '#1f4f82', '#f3c27a', '📖', '📐'],
   ['🌱', '#23566b', '#a5dfa0', '⭐', '🔭'],
+  ['📐', '#2b4a8f', '#f7b08c', '🧮', '🎲'],
 ];
 export const stage = i => `<div class="vz-sky vz-stage">${sky(i).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>`;
+// The middle of a theatre, for a card that opens it.
+export const peep = i => sky(i).replace('viewBox="0 0 360 125"', 'viewBox="70 0 220 112" preserveAspectRatio="xMidYMax slice"');
 export const icon = i => scenes[i][0];
 const glyph = (x, y, size, char) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${char}</text>`;
 
@@ -22,8 +25,8 @@ export function sky(i = 7) {
   const stars = Array.from({ length: 28 }, (_, j) =>
     `<circle cx="${(j * 83 + i * 31) % 360}" cy="${(j * j + i * 5) % 75}" r="${j % 4 === 1 ? 1.6 : .8}" fill="#ffefc0"/>`).join('');
   return `<svg class="vz-theatre" viewBox="0 0 360 125" aria-hidden="true">
-    <defs><linearGradient id="vz-dusk" x2="0%" y2="100%"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
-    <path fill="url(#vz-dusk)" d="M0 0h360v125H0z"/>${stars}
+    <defs><linearGradient id="vz-dusk${i}" x2="0%" y2="100%"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs>
+    <path fill="url(#vz-dusk${i})" d="M0 0h360v125H0z"/>${stars}
     <circle cx="${i % 2 ? 88 : 273}" cy="43" r="22" fill="#ffe9ad"/>
     <path fill="#292a57" opacity=".53" d="M0 87L53 44l35 34 36-15 58 26 54-22 52 16 37-41 35 41v42H0z"/>
     <path fill="#143657" d="M0 89Q70 80 114 99Q178 70 245 95Q320 81 360 95V125H0z"/>
