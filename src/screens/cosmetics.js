@@ -1,10 +1,13 @@
 // Cosmetics + economy overlays: the shop (hats/furs/trails + streak freeze), the
 // pets/egg screen, the hatch animation, and Mimi's island-restoration worktable.
 import { open, heading, button, closeButton } from '../ui.js';
-import { flash, HAT_EMOJI, TRAIL_EMOJI, PET_EMOJI } from './core.js';
+import { flash, TRAIL_EMOJI, PET_EMOJI } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { activeProfile, spendBananas, ownItem, equip, persist } from '../state.js';
+import { sparks } from './chest-art.js';
+import { eggArt } from './egg-art.js';
+import { picture, shown, tryOn } from './figures.js';
 import { HATS, FURS, TRAILS, PET_CREATURES, getCreature } from '../models.js';
 import { RARITY_STARS, BALANCE } from '../config.js';
 
@@ -14,8 +17,8 @@ const tooDear = () => { audio.sfx('boop'); flash(t('shop.too_pricey')); };
 // ---------- shop ----------
 
 const TABS = {
-  hats: { items: HATS, slot: 'hat', icon: it => HAT_EMOJI[it.id] || '🎩' },
-  furs: { items: FURS, slot: 'fur', icon: it => ['span', { style: `display:inline-block;width:30px;height:30px;border-radius:50%;background:${it.palette?.F || '#a8743f'};border:3px solid #fff` }] },
+  hats: { items: HATS, slot: 'hat', icon: (it, me) => shown(tryOn(me.fur, it.id)) },
+  furs: { items: FURS, slot: 'fur', icon: (it, me) => shown(me.creature === 'mimi' ? tryOn(it.id, null, 'mimi') : tryOn(it.id, me.hat)) },
   trails: { items: TRAILS, slot: 'trail', icon: it => TRAIL_EMOJI[it.id] || '✨' },
 };
 let cur = 'hats'; // the next visit opens the same tab
@@ -43,7 +46,7 @@ export function showShop({ onClose, onChanged }) {
           key: it.id, 'data-item': it.id, on: { click: { action: 'item', with: it } },
           class: `tile pressable ${owned ? 'owned' : ''} ${equipped ? 'equipped' : ''}`,
         },
-        ['div', { class: 't-icon' }, icon(it)],
+        ['div', { class: 't-icon' }, icon(it, p.avatar)],
         ['div', { class: 't-name' }, t(it.nameKey)],
         ['div', { class: 't-price' }, equipped ? t('shop.equipped') : owned ? t('shop.equip') : `🍌 ${it.price}`]];
       })]],
@@ -88,7 +91,7 @@ export function showPets({ onClose, onChanged, onHatch }) {
       closeButton(),
       heading(`🐾 ${t('pets.title')}`),
       ['div', { class: 'card', style: 'display:flex;align-items:center;gap:14px' },
-        ['div', { style: 'font-size:48px' }, ready ? '🥚✨' : '🥚'],
+        ['div', { class: ready ? 'pet-egg ready' : 'pet-egg', innerHTML: eggArt(ready ? 1 : 0) }],
         ['div', { style: 'flex:1' },
           ['div', { style: 'font-weight:800' }, t(ready ? 'egg.ready' : 'egg.progress')],
           ['div', { id: 'egg-bar', style: 'width:100%;margin-top:6px' },
@@ -104,7 +107,7 @@ export function showPets({ onClose, onChanged, onHatch }) {
             class: `tile pressable ${owned ? 'owned' : 'locked'} ${equipped ? 'equipped' : ''}`,
           },
           ['div', { class: 't-rarity' }, c.companion ? '💛' : RARITY_STARS[c.rarity]],
-          ['div', { class: 't-icon' }, owned ? PET_EMOJI[c.id] || '🐾' : '❓'],
+          ['div', { class: 't-icon' }, picture(c.id) ? shown(picture(c.id)) : owned ? PET_EMOJI[c.id] || '🐾' : '❓'],
           ['div', { class: 't-name' }, t(owned ? c.nameKey : 'rarity.' + c.rarity)],
           equipped && ['div', { class: 't-price' }, t('pets.follow')]];
         })]],
@@ -126,11 +129,12 @@ export function showHatch(pet, onDone) {
     const hatched = taps > 2;
     return [
       ['div', { style: 'flex:1' }],
-      ['div', {
-        id: 'hatch-egg', class: taps && !hatched ? 'cracking' : null, on: { click: 'tap' },
-        style: hatched ? 'animation:chest-bounce .8s cubic-bezier(.34,1.56,.64,1)' : null,
-      }, !hatched ? '🥚' : pet ? PET_EMOJI[pet.id] || '🐾' : '💛'],
-      ['div', { class: 'tagline', id: 'hatch-label' }, !hatched ? t('egg.hatch')
+      ['div', { class: hatched ? 'chest-spot opened' : 'chest-spot' },
+        ['span', { class: 'chest-light', 'aria-hidden': 'true' }],
+        ['button', { type: 'button', id: 'hatch-egg', class: hatched ? 'hatched' : taps ? 'cracking' : null, 'aria-labelledby': 'hatch-label', on: { click: 'tap' },
+          innerHTML: eggArt(taps, pet?.id) }],
+        ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: hatched ? sparks : '' }]],
+      ['div', { class: 'tagline', id: 'hatch-label', role: 'status' }, !hatched ? t('egg.hatch')
         : pet ? `${t('egg.hatched', { pet: t(pet.nameKey) })} ${RARITY_STARS[pet.rarity]}` : t('egg.all_pets')],
       ['div', { style: 'flex:2' }],
     ];
@@ -141,9 +145,9 @@ export function showHatch(pet, onDone) {
       audio.sfx('egg', { pitch: 1 + taps * 0.15 });
       if (taps < 3) return;
       audio.sfx('hatch');
-      setTimeout(onDone, 2200);
+      setTimeout(onDone, 2800);
     },
-  });
+  }, { className: 'result-screen hatch-screen' });
 }
 
 // ---------- island restoration (Mimi's worktable) ----------

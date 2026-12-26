@@ -38,7 +38,7 @@ export function chestTicket(g, independent) {
       if (!hadGarden) delete p.groveLand;
       return;
     }
-    paid = { rewards, guided, seed: garden?.seed, duelPrize };
+    paid = { rewards, guided, seed: garden?.seed, duelPrize, hat: roll.hatId };
     return paid;
   };
 }

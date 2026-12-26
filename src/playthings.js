@@ -154,7 +154,7 @@ function many(group, geo, mat, spots, place, lift) {
   const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, spots.length)), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), s = new THREE.Vector3();
   mesh.count = spots.length;
   mesh.userData.alive = true;
-  const things = spots.map(({ x, z }) => ({ x, z, at: place.worldPos(x, z).clone(), turn: Math.floor(pick(z, x) * 4) * Math.PI / 2, full: 1 }));
+  const things = spots.map(({ id, x, z }) => ({ id, x, z, at: place.worldPos(x, z).clone(), turn: Math.floor(pick(z, x) * 4) * Math.PI / 2, full: 1 }));
   const lay = (thing, i) => {
     m.compose(thing.at.clone().setY(thing.at.y + lift), q.setFromAxisAngle(up, thing.turn), s.set(.75 + .25 * thing.full, .2 + .8 * thing.full, .75 + .25 * thing.full));
     mesh.setMatrixAt(i, m);

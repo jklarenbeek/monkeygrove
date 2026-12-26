@@ -5,6 +5,7 @@
 import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { RECIPES } from '../business/data.js';
+import { cheer } from './figures.js';
 import { money } from './business-labels.js';
 
 // One small descriptor per non-order mode, used to render the questions
@@ -32,20 +33,21 @@ const REVIEW_VIEWS = {
   },
 };
 
-export function showBusinessDaySummary({ report, till, prize, review = [], onReview, onDone }) {
+export function showBusinessDaySummary({ report, till, prize, friend, review = [], onReview, onDone }) {
   const tasks = review.filter(task => REVIEW_VIEWS[task.mode]), answers = [];
   let now = 0;
   const draw = open(() => [
     ['div', { style: 'flex:1' }],
+    friend && cheer(friend),
     heading(t('business.summary')),
     ['div', { class: 'card business-summary' },
-      ['div', { class: 'reward-item' }, t('business.orders_served', { n: report.ordersServed })],
-      ['div', { class: 'reward-item' }, t('business.sales') + ' ' + money(report.revenueCents)
+      ['div', { class: 'reward-item', style: '--n:0' }, t('business.orders_served', { n: report.ordersServed })],
+      ['div', { class: 'reward-item', style: '--n:1' }, t('business.sales') + ' ' + money(report.revenueCents)
         + ' − ' + t('business.costs') + ' ' + money(report.costCents)],
-      ['div', { class: 'reward-item' }, t('business.profit') + ' ' +
+      ['div', { class: 'reward-item', style: '--n:2' }, t('business.profit') + ' ' +
         (tasks.some((task, i) => task.mode === 'profit_margin' && !answers[i]) ? '?' : money(report.profitCents))],
-      prize && ['div', { id: 'business-prize', role: 'status', class: 'reward-item' }, prize],
-      till != null && ['div', { class: 'reward-item' }, t('business.balance') + ' ' + money(till)]],
+      prize && ['div', { id: 'business-prize', role: 'status', class: 'reward-item', style: '--n:3' }, prize],
+      till != null && ['div', { class: 'reward-item', style: '--n:4' }, t('business.balance') + ' ' + money(till)]],
     tasks.map((task, i) => ['div', { class: 'card business-review', 'data-review-index': i, hidden: i !== now },
       ['p', { class: 'business-prompt' }, REVIEW_VIEWS[task.mode].prompt(task)],
       ['div', { class: 'business-money-row' }, task.options.map(value => button(undefined, 'soft' + mark(task, value, answers[i]),
@@ -67,7 +69,7 @@ export function showBusinessDaySummary({ report, till, prize, review = [], onRev
     done: () => onDone(false),
     garden: () => onDone(true),
     film: () => onDone(true, true),
-  });
+  }, { className: 'result-screen' });
 }
 
 function mark(task, value, answer) {

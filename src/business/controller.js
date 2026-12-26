@@ -551,6 +551,7 @@ export class BusinessController {
     const p = this.game.profile, day = business.day;
     showBusinessDaySummary({
       prize: prizeText(day.prize, false),
+      friend: shopById(this.shopId).resident.pet,
       report,
       till: business.shopCoins,
       review,

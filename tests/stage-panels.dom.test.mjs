@@ -6,7 +6,7 @@ import { test, beforeEach, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { setLang } from '../src/i18n.js';
 import {
-  showStageSongs, showStageEcho, showStageCount, showStageBeat,
+  showStageSongs, showStageEcho, showStageCount, showStageBeat, showStagePrize,
 } from '../src/screens/stage.js';
 
 const host = () => document.getElementById('screens');
@@ -140,4 +140,16 @@ test('a half sounds twice as long as a quarter and leaving cancels the rest', ()
     vi.runAllTimers();
     assert.deepEqual(beats, [12, 6]);
   } finally { vi.useRealTimers(); }
+});
+
+test('after a song Kiki cheers, the prize reads as one line and every button works', () => {
+  const log = [], on = name => () => log.push(name);
+  showStagePrize({ prize: '🍌 +12 · 🌱 New seed: Daisy · 💧 +1', onNext: on('next'), onFilm: on('film'), onGarden: on('garden'), onMenu: on('menu') });
+  assert.equal(q('#stage-prize').textContent, '🍌 +12 · 🌱 New seed: Daisy · 💧 +1');
+  assert.ok(q('.cheer-friend .figure path'));
+  // On a phone on its side the first and last block of this screen are hidden: they must be empty.
+  const blocks = [...host().querySelector('.result-screen').children];
+  assert.deepEqual([blocks[0].textContent, blocks.at(-1).textContent], ['', '']);
+  for (const id of ['next', 'film', 'garden', 'menu']) q('#stage-' + id).click();
+  assert.deepEqual(log, ['next', 'film', 'garden', 'menu']);
 });

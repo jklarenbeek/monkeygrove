@@ -13,6 +13,7 @@ import { tagBloom } from './glow.js';
 import { snowmen } from './snowmen.js';
 import { playthings } from './playthings.js';
 import { festiveTree } from './festivetree.js';
+import { finds } from './finds.js';
 import { fireworks } from './fireworks.js';
 
 const SEA = -.2;
@@ -421,6 +422,7 @@ export function attachCharm(place) {
   const sky = outdoors ? fireworks(place) : null;
   const snow = outdoors ? snowmen(place) : null;
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
+  const found = outdoors ? finds(place) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -428,6 +430,7 @@ export function attachCharm(place) {
     snow,
     toys,
     tree,
+    found,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -440,6 +443,7 @@ export function attachCharm(place) {
       prints.update(time);
       snow?.update(dt);
       toys?.update(dt);
+      found?.update(dt);
       tree?.update(dt, time, night);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
@@ -451,6 +455,7 @@ export function attachCharm(place) {
       if (type !== 'player-hop') return;
       if (!reducedMotion() && GFX.ambientScale > .5) prints.step(place.cellAt(x, z), x, z, time);
       snow?.step(x, z, was);
+      found?.step(x, z, toys?.heaps?.things); // before the leaves are scattered
       toys?.step(x, z, was);
       tree?.step(x, z);
       was = { x, z };
@@ -459,6 +464,7 @@ export function attachCharm(place) {
     touch(x, z) {
       if (!ring || place.cellAt(Math.floor(x + place.size.w / 2), Math.floor(z + place.size.d / 2))) return false;
       if (friend?.greet(x, z)) return true;
+      if (found?.touch(x, z)) { ring.add(x, z, 1.7); return true; }
       ring.add(x, z, 1.7);
       audio.sfx('splash');
       // On the nights of the fireworks a rocket goes up from there.
