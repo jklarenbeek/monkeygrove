@@ -5,7 +5,7 @@
 import { open, heading, button } from '../ui.js';
 import { t } from '../i18n.js';
 import { RECIPES } from '../business/data.js';
-import { cheer } from './egg-art.js';
+import { cheer } from './figures.js';
 import { money } from './business-labels.js';
 
 // One small descriptor per non-order mode, used to render the questions

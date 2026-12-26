@@ -4,7 +4,7 @@
 // (gradeStageRound). A wrong answer keeps the panel open and reveals a gentle hint.
 import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
-import { cheer } from './egg-art.js';
+import { cheer } from './figures.js';
 import { ECHO_PADS, NOTE_TILES } from '../stage/data.js';
 
 export function showStagePrize({ prize, onNext, onFilm, onGarden, onMenu }) {

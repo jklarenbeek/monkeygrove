@@ -1,22 +1,6 @@
 // The egg that hatches, in blocks like the island. It cracks further with every tap, then the
 // shell flies apart and the real animal looks out. The moves are in style.css (.egg-*).
-import { getCreature } from '../models.js';
-import { voxelSvg } from '../voxelsvg.js';
-import { sparks } from './chest-art.js';
-
-const pictures = new Map();
-// The figure of an animal as an image, so a page full of them stays light.
-export function picture(id) {
-  if (!pictures.has(id)) {
-    const svg = voxelSvg(getCreature(id)?.full, { turn: .23, tw: 22, th: 6, vh: 10, front: .97 });
-    pictures.set(id, svg && 'data:image/svg+xml,' + encodeURIComponent(svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
-  }
-  return pictures.get(id);
-}
-
-// A friend who cheers in the light of the treasure chest, for the end of a song or a day in the shop.
-export const cheer = id => ['div', { class: 'chest-spot opened cheer', 'aria-hidden': 'true' },
-  ['span', { class: 'chest-light' }], ['img', { src: picture(id), alt: '' }], ['span', { class: 'chest-sparks', innerHTML: sparks }]];
+import { picture } from './figures.js';
 
 const ROWS = [30, 50, 64, 76, 84, 92, 96, 100, 100, 96, 90, 78, 58]; // how wide the egg is, from the top
 const SPOTS = [[38, 24, '#8fd3ee'], [70, 38, '#ffb3c9'], [28, 58, '#ffb3c9'], [58, 62, '#ffd76a'], [84, 74, '#8fd3ee'], [36, 94, '#ffd76a'], [66, 104, '#ffb3c9']];

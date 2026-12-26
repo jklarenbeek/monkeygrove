@@ -1,12 +1,13 @@
 // Cosmetics + economy overlays: the shop (hats/furs/trails + streak freeze), the
 // pets/egg screen, the hatch animation, and Mimi's island-restoration worktable.
 import { open, heading, button, closeButton } from '../ui.js';
-import { flash, HAT_EMOJI, TRAIL_EMOJI, PET_EMOJI } from './core.js';
+import { flash, TRAIL_EMOJI, PET_EMOJI } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { activeProfile, spendBananas, ownItem, equip, persist } from '../state.js';
 import { sparks } from './chest-art.js';
-import { eggArt, picture } from './egg-art.js';
+import { eggArt } from './egg-art.js';
+import { picture, tryOn } from './figures.js';
 import { HATS, FURS, TRAILS, PET_CREATURES, getCreature } from '../models.js';
 import { RARITY_STARS, BALANCE } from '../config.js';
 
@@ -15,9 +16,10 @@ const tooDear = () => { audio.sfx('boop'); flash(t('shop.too_pricey')); };
 
 // ---------- shop ----------
 
+const face = (fur, hat) => ['img', { src: tryOn(fur, hat), alt: '' }];
 const TABS = {
-  hats: { items: HATS, slot: 'hat', icon: it => HAT_EMOJI[it.id] || '🎩' },
-  furs: { items: FURS, slot: 'fur', icon: it => ['span', { style: `display:inline-block;width:30px;height:30px;border-radius:50%;background:${it.palette?.F || '#a8743f'};border:3px solid #fff` }] },
+  hats: { items: HATS, slot: 'hat', icon: (it, me) => face(me.fur, it.id) },
+  furs: { items: FURS, slot: 'fur', icon: (it, me) => face(it.id, me.hat) },
   trails: { items: TRAILS, slot: 'trail', icon: it => TRAIL_EMOJI[it.id] || '✨' },
 };
 let cur = 'hats'; // the next visit opens the same tab
@@ -45,7 +47,7 @@ export function showShop({ onClose, onChanged }) {
           key: it.id, 'data-item': it.id, on: { click: { action: 'item', with: it } },
           class: `tile pressable ${owned ? 'owned' : ''} ${equipped ? 'equipped' : ''}`,
         },
-        ['div', { class: 't-icon' }, icon(it)],
+        ['div', { class: 't-icon' }, icon(it, p.avatar)],
         ['div', { class: 't-name' }, t(it.nameKey)],
         ['div', { class: 't-price' }, equipped ? t('shop.equipped') : owned ? t('shop.equip') : `🍌 ${it.price}`]];
       })]],

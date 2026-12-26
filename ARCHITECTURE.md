@@ -338,9 +338,10 @@ scripts/
 - **Chest** (`screens/result.js`, `screens/chest-art.js`). The end of a lesson is one SVG chest
   whose lid, light, sparks and prizes move in CSS alone. The light lies behind every word.
   Calm motion shows the open chest at once.
-- **Egg and animals** (`screens/egg-art.js`). The egg cracks with every tap and the real figure
+- **Egg and animals** (`screens/egg-art.js`, `screens/figures.js`). The egg cracks with every tap and the real figure
   looks out. `picture(id)` turns the model of an animal into one image, so the collection shows
-  the animals of the island, and a silhouette of those still to come. `cheer(id)`
+  the animals of the island, and a silhouette of those still to come. `tryOn(fur, hat)`
+  dresses the monkey for the shop. `cheer(id)`
   lets the friend of a song or a shop hop in the light of the chest when it is done.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
