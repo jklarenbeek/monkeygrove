@@ -63,7 +63,7 @@ const horizon = late => {
 
 // What the hours are made of: the sky with its voyages, three books and Kiki of the band.
 const pictures = {
-  sea: () => sky().replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" '),
+  sea: sky,
   books: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffe2b0" d="M0 0h64v64H0z"/><path fill="#c98a52" d="M0 52h64v12H0z"/>${[['#4c7fd0', 10, 14], ['#d9574b', 25, 9], ['#3f9d7a', 40, 17]].map(([c, x, y]) =>
     `<path fill="${c}" d="M${x} ${y}h13v${52 - y}h-13z"/><path fill="#fff6dc" d="M${x + 3} ${y + 7}h7v7h-7z"/><path fill="#ffd451" d="M${x} ${y + 20}h13v3h-13zM${x} 45h13v3h-13z"/>`).join('')}</svg>`,
   band: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#b12b36" d="M0 0h64v64H0z"/><path fill="#c7363f" d="M8 0h9v64H8zM26 0h9v64h-9zM44 0h9v64h-9z"/><path fill="#d4975a" d="M0 52h64v12H0z"/>${stand('kitten', 10, 58, 44)}</svg>`,
@@ -92,7 +92,8 @@ function face(state, { h, m }, fresh = 0) {
       return [['circle', { cx: x, cy: y, r: 11, class: 'ck-lamp' + (on ? ' on' : '') + (now ? ' fresh' : ''), style: `--i:${i}` }],
         ['text', { x, y: y + 4.6, 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle', fill: on ? '#6d4200' : '#54737e' }, String(i + 1)]];
     }),
-    hand((h % 12 + m / 60) / 12, 34, 7, '#e0542f'), hand(m / 60, 52, 4.5, '#174b5c'),
+    // The short hand lies on top: at five to eleven it would otherwise be hidden.
+    hand(m / 60, 52, 4.5, '#174b5c'), hand((h % 12 + m / 60) / 12, 34, 7, '#e0542f'),
     ['circle', { cx: 100, cy: 100, r: 6, fill: '#ffd451', stroke: '#174b5c', 'stroke-width': 2 }]];
 }
 

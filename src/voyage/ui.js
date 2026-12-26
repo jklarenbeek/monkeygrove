@@ -8,7 +8,7 @@ import { audio } from '../audio.js';
 
 export const card = body => '<div class="vz-card">' + body + '</div>';
 export const grid = body => '<div class="at-list">' + body + '</div>';
-export const cards = body => '<div class="at-list at-cards">' + body + '</div>';
+export const cards = (body, cls = '') => `<div class="at-list at-cards ${cls}">${body}</div>`;
 export const bar = (n, total) => `<progress value="${n}" max="${total}"></progress><small>${n} / ${total}</small>`;
 export { button, tip, picture, esc };
 
@@ -100,7 +100,8 @@ export function ask(ctx, q, next, back) {
   const choices = q.options && (q.sorted ? q.options : rng.shuffle(q.options));
   let controls;
   if (choices) {
-    controls = '<div class="vz-options ' + (narrow ? 'vz-numbers' : '') + '">' + choices.map((value, i) => {
+    const signs = !q.labels && choices.every(v => /^(?:\p{Extended_Pictographic}|\u200d|\ufe0f)+$/u.test(v));
+    controls = '<div class="vz-options ' + (signs ? 'vz-signs' : narrow ? 'vz-numbers' : '') + '">' + choices.map((value, i) => {
       const id = 'vz-a' + i;
       actions[id] = () => submit(value);
       return button(id, esc(q.labels?.[i] ?? q.format?.(value) ?? value));

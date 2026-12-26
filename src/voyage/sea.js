@@ -1,7 +1,7 @@
 import { story } from '../chorus/book.js';
 import { audio } from '../audio.js';
 import { change } from './book.js';
-import { sky, icon } from './sky.js';
+import { peep, sky, icon } from './sky.js';
 import { card, cards as deck, grid, button, panel, ask, award, receipt, bar } from './ui.js';
 import { maths, topics } from './field.js';
 import { languageQuestion } from './practice.js';
@@ -22,11 +22,11 @@ export function chart(ctx, back) {
       (step ? '▶ ' + (step + 1) + '/5 ' : '') + (last ? '⭐ ' + seen.toString(2).replaceAll('0', '').length + '/3' : '') + (secret ? ' 🗝️' : '');
     actions['vz-book' + i] = () => chapter(ctx, i, home);
     return `<button id="vz-book${i}" class="${!open ? 'at-dim' : last ? 'at-mint' : 'at-gold'}" ${open ? '' : 'disabled'}>
-      <i aria-hidden="true">${icon(i)}</i><span>${w['t' + i]}<small>${hint || w.begin}</small></span></button>`;
+      <i aria-hidden="true">${peep(i)}</i><span>${w['t' + i]}<small>${hint || w.begin}</small></span></button>`;
   });
   const links = [...course.tales.map(t => t.title), w.concert].map((title, i) =>
     `<p>${(i === 3 ? album.tune : gifts[i]) ? '⭐' : '◇'} ${title} ⇄ ${i === 3 ? icon(6) + icon(7) : icon(i * 2) + icon(i * 2 + 1)}</p>`);
-  panel(w.graph, card(bar(sea.islands.filter(v => v.last).length, 8)) + deck(cards.join('')) +
+  panel(w.graph, card(bar(sea.islands.filter(v => v.last).length, 8)) + deck(cards.join(''), 'vz-doors') +
     card('🗝️ ' + w.return + links.join('')), actions, back);
 }
 

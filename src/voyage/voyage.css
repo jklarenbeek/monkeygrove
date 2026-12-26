@@ -53,7 +53,13 @@
 }
 .vz-prize span { padding:7px 12px; background:#fff3b5; border:2px solid #fff; border-radius:18px; }
 .vz-prize span + span { background:#ccf7dd; }
-.vz.at-screen .at-paper .vz-doors button { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0 0 8px; overflow:hidden; text-align:center; background:var(--foam); }
+.vz.at-screen .at-paper .vz-doors button { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0 0 8px; overflow:hidden; text-align:center; }
 .vz-doors i { width:100%; height:clamp(66px,12dvh,120px); margin-bottom:6px; border-radius:0; }
 .vz-doors svg { display:block; width:100%; height:100%; border-radius:0; }
 .vz-doors .vz-orbit { animation:none !important; }
+.vz-doors :disabled svg { filter:saturate(.35) brightness(.8); }
+.vz-doors span { padding-inline:6px; }
+/* Answers that are only a picture. */
+.vz-signs { grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); }
+.vz .at-paper .vz-signs button { min-height:92px; padding:6px; font-size:46px; line-height:1.1; }
+@media (max-height:480px) { .vz-theatre { max-height:40dvh; } }
