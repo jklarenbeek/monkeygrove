@@ -107,7 +107,7 @@ export class Place {
         near.lerp(far, .4);
         return (cell.alt ? near : this._meadowColor(near, cell, x, z)).getHex();
       }
-      return near.lerp(far, .24).getHex();
+      return near.lerp(far, this.yard ? .43 : .24).getHex();
     }
     const checker = (x + z) % 2 === 0;
     let base;
@@ -131,14 +131,15 @@ export class Place {
   }
 
   // The country around a lesson follows the season. The board stays as it is: there the
-  // tiles are for counting, and a verb may have painted some of them.
+  // tiles are for counting, and a verb may have painted some of them. A yard has no board.
   dress(season, turf) {
     if (this.indoors || !this.floor?.instanceColor) return;
     this.season = season;
     this.around = season === 'summer' ? null : turf; // read by _wildColor only
+    if (this.yard) this.turf = this.around;
     const color = new THREE.Color();
     for (const { x, z, c } of this.floorList) {
-      if (!c.wild && !c.scenery) continue;
+      if (!c.wild && !c.scenery && !this.yard) continue;
       this.floor.setColorAt(c.instanceId, color.setHex(this._floorColors(c, x, z, {})));
     }
     this.floor.instanceColor.needsUpdate = true;

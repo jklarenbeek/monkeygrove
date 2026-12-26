@@ -73,6 +73,7 @@ function fence(b, place, from, to) {
 export class FarmPlace extends Place {
   constructor(world, farm) {
     super(world, 'hub');
+    this.yard = true; // nobody counts these tiles: the whole ground follows the season
     this.buildFrom(surround(BOARD, 'farm', 4711), { seed: 4711, board: BOARD });
     this.spawn = at(8, 4);
     this.board = BOARD;

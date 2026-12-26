@@ -191,7 +191,7 @@ function footprints(place) {
       // Beaches and the sandy terraces hold a print, turf only under snow, planks and rooms never.
       const planks = cell && (cell.ch === 'V' || cell.ch === 'X');
       const sandy = cell && (cell.alt || (cell.h > 0 && !cell.wild) || cell.ch === 'o' || place.theme === 'tide' || place.theme === 'stump');
-      const snow = place.season === 'winter' && !sandy && (place.lawns || cell?.wild); // the board of a lesson is swept
+      const snow = place.season === 'winter' && !sandy && (place.lawns || place.yard || cell?.wild); // the board of a lesson is swept
       const from = last;
       last = { x, z };
       if (!cell || planks || place.indoors || !(snow || sandy) || !from) return;

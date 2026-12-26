@@ -29,6 +29,7 @@ const LANTERNS = [{ x: 3, z: 2 }, { x: 9, z: 2 }, { x: 3, z: 4 }, { x: 9, z: 4 }
 export class StagePlace extends Place {
   constructor(world, opts = {}) {
     super(world, 'hub');
+    this.yard = true; // nobody counts these tiles: the whole ground follows the season
     this.buildFrom(STAGE_ROWS, { seed: opts.seed ?? 808 });
     this.gong = { ...GONG };
     this._textSprites = [];
