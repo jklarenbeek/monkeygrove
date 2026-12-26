@@ -55,6 +55,13 @@
 .at-card summary { font-weight:850; cursor:pointer; padding:6px; }
 .at-seeds { display:grid; gap:10px; }
 .at-seeds button { flex-direction:row; flex-wrap:wrap; justify-content:space-between; padding-inline:10px; gap:6px; }
+.at-paper progress { appearance:none; display:block; width:100%; height:14px; border:0; border-radius:9px; background:#c5dde2; overflow:hidden; box-shadow:inset 0 2px 2px #1a4f6233; }
+.at-paper progress::-webkit-progress-bar { background:none; }
+.at-paper progress::-webkit-progress-value { background:linear-gradient(#ffe06f,#f7ac3c); border-radius:9px; }
+.at-paper progress::-moz-progress-bar { background:linear-gradient(#ffe06f,#f7ac3c); border-radius:9px; }
+.high-contrast .at-paper progress { outline:2px solid #122638; background:#fff; }
+.high-contrast .at-paper progress::-webkit-progress-value { background:#122638; }
+.high-contrast .at-paper progress::-moz-progress-bar { background:#122638; }
 .at-sprouts { font-size:1.45em; }
 .at-cash { display:inline-block; padding:6px 11px; border:2px solid #fff9; border-radius:99px; color:white; background:#174c65; font-size:.72em; white-space:nowrap; text-shadow:none; vertical-align:middle; }
 .at-paper header h2:has(.at-cash) { padding:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; }

@@ -41,7 +41,7 @@ function saving(b, reserve) {
   return `<div class="at-purse">🛡️ ${line('reserve')} · ${b.reserve}</div>` +
     (reserve ? `<b>🪙 ${b.first} − ${b.reserve} = ?</b>${ask('jar', b.available, 1)}` :
       `<h3>🚲 ${b.available} / ${b.price}</h3>
-      <progress style="width:100%" value="${b.available}" max="${b.price}" aria-label="${line('title')}"></progress>
+      <progress value="${b.available}" max="${b.price}" aria-label="${line('title')}"></progress>
       <b>${line('month')} 2 · 🥖 +${b.income} 🍲 −${b.food}</b>
       <b>${b.available} + ${b.surplus} = ${total}</b>
       ${pick('now', '🚲', total + ' − ' + b.price + ' = ' + (total - b.price) + ' · 🛡️ ' + b.reserve)}`);

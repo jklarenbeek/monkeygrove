@@ -13,7 +13,6 @@
 .vz-sky { background:linear-gradient(165deg,#172459,#355495 58%,#ab6077); color:#ffe7b0; border:2px solid #ffffff50; }
 .vz-sky strong { font-size:3em; display:block; }
 .vz table { width:100%; table-layout:fixed; border-radius:10px; background:#e3efef; }
-.vz progress { display:block; width:100%; height:.75em; accent-color:#00a991; }
 .vz-path { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px; padding-block:5px; }
 .vz-path :is(b,span) { display:grid; place-items:center; min-width:1.65em; min-height:1.65em; border-radius:50%; font-size:1.35em; background:#e2eee4; }
 .vz-path b { background:#f7ce69; outline:2px solid #996412; }

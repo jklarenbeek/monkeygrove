@@ -22,11 +22,11 @@ export function chart(ctx, back) {
       (step ? '▶ ' + (step + 1) + '/5 ' : '') + (last ? '⭐ ' + seen.toString(2).replaceAll('0', '').length + '/3' : '') + (secret ? ' 🗝️' : '');
     actions['vz-book' + i] = () => chapter(ctx, i, home);
     return `<button id="vz-book${i}" class="${!open ? 'at-dim' : last ? 'at-mint' : 'at-gold'}" ${open ? '' : 'disabled'}>
-      <span>${name(w, i)}</span><small>${hint || w.begin}</small></button>`;
+      <i aria-hidden="true">${icon(i)}</i><span>${w['t' + i]}<small>${hint || w.begin}</small></span></button>`;
   });
   const links = [...course.tales.map(t => t.title), w.concert].map((title, i) =>
     `<p>${(i === 3 ? album.tune : gifts[i]) ? '⭐' : '◇'} ${title} ⇄ ${i === 3 ? icon(6) + icon(7) : icon(i * 2) + icon(i * 2 + 1)}</p>`);
-  panel(w.graph, card(bar(sea.islands.filter(v => v.last).length, 8)) + grid(cards.join('')) +
+  panel(w.graph, card(bar(sea.islands.filter(v => v.last).length, 8)) + '<div class="at-list at-cards">' + cards.join('') + '</div>' +
     card('🗝️ ' + w.return + links.join('')), actions, back);
 }
 

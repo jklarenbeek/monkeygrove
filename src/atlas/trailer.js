@@ -55,7 +55,7 @@ function month(game, plan, r) {
   if (first) return bill + `<h3>${missing ? line('missing') : t('bike.count')}</h3>
     ${choices(missing || r.cash, due)}${hint()}${rewind()}`;
   const left = plan.terms && due ? `<label>${line('balance')} · <b>${r.remaining + r.paid} − ${r.paid} = ${r.remaining}</b>
-    <progress style="width:100%" value="${r.remaining}" max="${plan.terms.total}"></progress></label>` : '';
+    <progress value="${r.remaining}" max="${plan.terms.total}"></progress></label>` : '';
   if (missing) return bill + left + `<b role="status" class="at-receipt">${cash(r.cash)}<br>
     ${line('stop')} · ${formula(r)} = ${missing}</b>` + rewind();
   return bill + left + `<b class="at-receipt">${cash(r.cash)} · ${r.owned ? '✓ 🚲' : '🎯 ' + (plan.reserve + plan.price)}</b>`

@@ -81,7 +81,7 @@ function savings({ goal }, cash, construction) {
   const missing = h.price - cash;
   const status = missing > 0 ? shortfall(missing) : '✓ 🔨 ' + s('Bouwen', 'Build');
   return `<label>🎯 <b>${h.icon} ${s(...h.name)} · 🍌${Math.min(cash, h.price)} / ${h.price}</b>
-    <progress style="width:100%;accent-color:#087356" value="${Math.min(cash, h.price)}" max="${h.price}"></progress>
+    <progress value="${Math.min(cash, h.price)}" max="${h.price}"></progress>
     ${status}</label>${construction ? btn('goal-' + goal, '🎯 ' + s('Wis', 'Remove')) : ''}`;
 }
 
