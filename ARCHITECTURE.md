@@ -359,8 +359,8 @@ scripts/
   flowers and snow.
 - **Great sights** (`chamber/sights.js`). Every lesson world has one large thing to recognise it
   by: a stranded ship, a glasshouse, a hollow stump, an old temple. `stand()` in `chamber/land.js`
-  makes the room (letter `6`): behind the board, so it never covers a number, and without a tree
-  in front. One mesh on every tier. It takes part in winter (`snow`) and lights up (`glass`).
+  makes the room (letter `6`): behind the board, so it never covers a number, to the left or the
+  right of the question, and without a tree in front. It reacts to a right answer (`joy`). One mesh on every tier. It takes part in winter (`snow`) and lights up (`glass`).
 - **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the
   camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
   with headroom for a stone and its number below the sum.

@@ -201,20 +201,22 @@ export function surround(rows, theme, seed, islets = 0) {
 }
 
 // Room for one great sight behind the board: nine tiles, a clear border and no tree before it.
-// It rises on the far side, so it can hide the sea and the woods but never a number.
+// It rises on the far side, so it can hide the sea and the woods but never a number. And to the
+// left or the right, because the question hangs over the middle on a wide screen.
 export const SIGHTS = ['tide', 'garden', 'stump', 'vines'];
 function stand(rows, board, w, d, theme, s) {
   if (!SIGHTS.includes(theme)) return rows;
   const grid = rows.map(row => [...row]);
   const lesson = [], pad = [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => [a, b]));
   for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) if (board(x, z) !== '#') lesson.push({ x, z });
-  const across = lesson.map(c => c.x - c.z), middle = (Math.min(...across) + Math.max(...across)) / 2 + (hash(s, 5, 1) - .5) * 6;
+  const across = lesson.map(c => c.x - c.z), side = hash(s, 5, 1) < .5 ? -1 : 1,
+    aim = (Math.min(...across) + Math.max(...across)) / 2 + side * (4.5 + hash(s, 6, 1) * 2);
   let best = null;
   for (let z = 1 - RIM + 1; z < d; z++) for (let x = 1 - RIM + 1; x < w; x++) {
     if (x > -2 && z > -2) continue; // behind the board or beside its far edges
     // Not on the lesson, not against it, and with no part of it straight behind.
     if (lesson.some(c => (Math.abs(c.x - x) < 3 && Math.abs(c.z - z) < 3) || (c.x + c.z < x + z + 3 && Math.abs(c.x - c.z - x + z) < 4))) continue;
-    const score = Math.abs(x - z - middle) - (x + z) * .7;
+    const score = Math.abs(x - z - aim) - (x + z) * .7;
     if (!best || score < best.score) best = { x, z, score };
   }
   if (!best) return rows;

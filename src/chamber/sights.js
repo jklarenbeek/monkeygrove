@@ -2,7 +2,9 @@
 // a stranded ship at the Tide Pools, a glasshouse in the Banana Garden, a hollow stump somebody
 // lives in at the Sharing Stump, an old temple with crystals on Vine Heights. land.js makes the
 // room, on the far side of every number. One mesh each, the same on every tier.
+import * as THREE from 'three';
 import { buildVoxelMesh } from '../voxel.js';
+import { reducedMotion } from '../a11y.js';
 
 // A model from a rule: which colour stands at x, y, z? Nothing where the rule says nothing.
 const shape = (w, h, d, palette, rule) => ({ palette, layers: Array.from({ length: h }, (_, y) =>
@@ -95,10 +97,10 @@ function temple() {
 }
 
 const SIGHT = {
-  tide: { build: ship, tall: 3.3, lean: .13, turn: 0, glass: [0xffd166] },
-  garden: { build: glasshouse, tall: 2.35, glass: [0xbfe9f2] },
-  stump: { build: stump, tall: 2.3, glass: [0xffdf8a] },
-  vines: { build: temple, tall: 2.75 },
+  tide: { build: ship, tall: 3.3, lean: .13, glass: [0xffd166], gifts: [0xffd166, 0xffe9a8, 0x8fe3ff] },
+  garden: { build: glasshouse, tall: 2.35, glass: [0xbfe9f2], gifts: [0xff9fc0, 0xffd451, 0x8fd36f] },
+  stump: { build: stump, tall: 2.3, glass: [0xffdf8a], gifts: [0x8fd36f, 0xffb36b, 0xff8f8f] },
+  vines: { build: temple, tall: 2.75, gifts: [0xc9a6ff, 0xe9dcff, 0x9fe8ff] },
 };
 
 export function plantSight(place) {
@@ -113,5 +115,48 @@ export function plantSight(place) {
   mesh.position.copy(place.worldPos(ground[4].x, ground[4].z));
   if (sight.lean) { mesh.rotation.x = sight.lean; mesh.position.y -= .12; }
   place.group.add(mesh);
+  place.addReactor(joy(place, mesh, sight));
   return mesh;
+}
+
+// It is glad with the child: a right answer makes it hop, the ship rocks on its keel, and
+// coins, petals, leaves or sparks fly up. At the end of the lesson twice as long.
+const COUNT = 16, box = new THREE.BoxGeometry(.26, .26, .26);
+box._cached = true; // one shape for every lesson
+function joy(place, mesh, { tall, lean = 0, gifts }) {
+  const size = mesh.scale.x, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  let flight = null, time = 0, end = 0;
+  const still = () => { mesh.scale.setScalar(size); mesh.rotation.x = lean; if (flight) flight.visible = false; };
+  return {
+    react(type) {
+      if ((type !== 'correct-answer' && type !== 'build-complete') || reducedMotion()) return;
+      if (!flight) {
+        const material = new THREE.MeshBasicMaterial();
+        material._owned = true;
+        flight = new THREE.InstancedMesh(box, material, COUNT);
+        flight.frustumCulled = false;
+        const colour = new THREE.Color();
+        for (let i = 0; i < COUNT; i++) flight.setColorAt(i, colour.setHex(gifts[i % gifts.length]));
+        place.group.add(flight);
+      }
+      if (time >= end) time = 0;
+      end = type === 'build-complete' ? 3.6 : 2.2;
+    },
+    update(dtMs) {
+      if (!end) return;
+      time += Math.min(.05, dtMs / 1000);
+      if (time >= end) { end = 0; still(); return; }
+      const calm = 1 - time / end, hop = Math.sin(time * 9) * calm;
+      mesh.scale.set(size * (1 - hop * .03), size * (1 + hop * .07), size * (1 - hop * .03));
+      if (lean) mesh.rotation.x = lean + Math.sin(time * 5) * .1 * calm;
+      flight.visible = true;
+      for (let i = 0; i < COUNT; i++) {
+        const t = (time * .62 + i / COUNT) % 1, turn = i * 2.4, out = .4 + t * 1.7;
+        const alive = Math.sin(t * Math.PI) * Math.min(1, calm * 3);
+        p.set(mesh.position.x + Math.cos(turn) * out, mesh.position.y + tall * .75 + Math.sin(t * 2.4) * 2.3, mesh.position.z + Math.sin(turn) * out);
+        flight.setMatrixAt(i, m.compose(p, q.setFromEuler(e.set(time * 4 + i, time * 3, i)), s.setScalar(Math.max(.001, alive))));
+      }
+      flight.instanceMatrix.needsUpdate = true;
+    },
+  };
 }
