@@ -46,7 +46,7 @@ export function fly(art, scene, flight, round) {
     b.box(0xc9f0ff, 0, 0, 0, 2.32, .24, .69);
     b.box(0xfffdfa, .047, .191, 0, 1.646, .274, .602);
     b.box(0xfffdfa, -.154, .38, 0, .765, .223, .499);
-    b.finish();
+    art.air(b.finish());
     cloud.position.z = -7 - i;
     return cloud;
   });

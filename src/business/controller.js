@@ -366,7 +366,7 @@ export class BusinessController {
   handleBusinessPayment(task) {
     if (!task || task.kind !== 'payment') return;
     screens.showBusinessPayment({
-      task,
+      task, order: this.shop().activeOrder,
       onClose: () => this.showBusinessOrderPanel(),
       onSubmit: (action) => {
         const business = this.shop();

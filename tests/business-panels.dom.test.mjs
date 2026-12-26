@@ -234,6 +234,23 @@ test('coins can be put back', () => {
   assert.deepEqual(submitted, { amountCents: 50 });
 });
 
+test('a coin on the tray goes back with one tap, and the customer lays the real amount down', () => {
+  let submitted = null;
+  showBusinessPayment({ task: { mode: 'money_make_amounts', expected: { amountCents: 250 } }, onClose() {}, onSubmit: (a) => { submitted = a; } });
+  for (const coin of [50, 200, 100]) q(`[data-money="${coin}"]`).click();
+  assert.deepEqual([...document.querySelectorAll('[data-back]')].map(b => b.dataset.back), ['200', '100', '50']);
+  q('[data-back="100"]').click();
+  assert.equal(q('#pay-total').textContent, '€2.50');
+  assert.equal(q('[data-back="100"]'), null);
+  q('#business-payment-done').click();
+  assert.deepEqual(submitted, { amountCents: 250 }, 'the tray itself is no part of the answer');
+
+  showBusinessPayment({ task: { mode: 'decimal_money_change', expected: { paidCents: 3500, changeCents: 475 } }, order: { customerId: 'owl' }, onClose() {}, onSubmit() {} });
+  assert.equal(document.querySelectorAll('.money-tray svg.note').length, 3, 'twenty, ten and five');
+  assert.equal(q('.money-tray').getAttribute('aria-label'), '€35.00');
+  assert.ok(q('.pay-guest svg'));
+});
+
 test('stock and upgrades count on while the same buttons stay under the thumb', () => {
   const business = { id: 'bakery', shopCoins: 900, stockLimit: 5, stock: { flour: 1 }, upgrades: [] };
   showBusinessStock({ business, onClose() {}, onRestock: (id) => { business.stock[id] = (business.stock[id] || 0) + 1; business.shopCoins -= 50; } });

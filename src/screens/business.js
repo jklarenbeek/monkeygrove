@@ -6,12 +6,14 @@
 import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { hashString } from '../rng.js';
-import { INGREDIENTS, RECIPES, UPGRADES, shopById } from '../business/data.js';
+import { BUSINESS_CUSTOMERS, INGREDIENTS, RECIPES, UPGRADES, shopById } from '../business/data.js';
 import { stockPlan } from '../business/engine.js';
 import { money } from './business-labels.js';
 import { pizzaPrep, pizzaDish } from './pizza.js';
 import { reader } from '../reader.js';
 import { bakerArt, handmade } from './handmade.js';
+import { picture, shown } from './figures.js';
+import { handful, purse, tray } from './coins.js';
 
 export { money, businessModeLabel } from './business-labels.js';
 
@@ -235,13 +237,12 @@ const PAYMENT_VIEWS = {
   // Make the amount: tap coins to build up to the price, with a live running total.
   money_make_amounts: {
     start: () => ({ amountCents: 0 }),
-    card: ({ amountCents = 0 }, id, answer) => [
+    card: ({ amountCents = 0 }, id, answer, laid) => [
       prompt(t('business.pay.make', { amount: money(amountCents) })),
       ['div', { class: 'business-price' }, t('business.pay.total') + ': ',
         ['span', { id: 'pay-total' }, money(answer.amountCents)], ' / ' + money(amountCents)],
-      ['div', { class: 'business-money-row' },
-        PAY_COINS.map(cents => button(undefined, 'soft', { action: 'add', with: cents }, money(cents), { 'data-money': cents })),
-        button('pay-reset', 'soft', { action: 'choose', with: ['amountCents', 0] }, t('business.pay.reset'))]],
+      tray(laid),
+      purse(PAY_COINS)],
   },
 
   // Make change: the customer pays a given amount — how much change comes back?
@@ -250,6 +251,7 @@ const PAYMENT_VIEWS = {
     card: (e, id, answer) => [
       ['div', { class: 'business-price' }, `${t('business.order')}: ${money((e.paidCents ?? 0) - (e.changeCents ?? 0))}`],
       prompt(t('business.pay.change', { paid: money(e.paidCents ?? 0) })),
+      handful(e.paidCents ?? 0),
       amounts(answer, 'changeCents', 'data-change', choiceValues(e.changeCents, id, 5, 50))],
   },
 
@@ -261,17 +263,20 @@ const PAYMENT_VIEWS = {
   },
 };
 
-export function showBusinessPayment({ task, onSubmit, onClose }) {
+export function showBusinessPayment({ task, order, onSubmit, onClose }) {
   const { start, card } = PAYMENT_VIEWS[task?.mode] || PAYMENT_VIEWS.money_make_amounts;
-  const expected = task.expected || {};
+  const customer = BUSINESS_CUSTOMERS[order?.customerId]?.petId, baker = RECIPES[order?.recipeId]?.kind !== 'pizza';
+  const expected = task.expected || {}, laid = []; // the coins on the tray; the answer is their sum
   taskScreen({
-    task, start: start?.(expected), doneId: 'business-payment-done', onSubmit, onClose,
+    task, start: start?.(expected), doneId: 'business-payment-done', className: 'business-task pizza-task pay-task' + (baker ? ' baker-task' : ''), onSubmit, onClose,
     view: ({ answer, feedback }) => ({
-      above: heading(t('business.pay')),
-      card: [card(expected, task.id, answer), nudge(feedback)],
+      above: [heading(t('business.pay')), customer && shown(picture(customer), 'pay-guest')],
+      card: [card(expected, task.id, answer, laid), nudge(feedback)],
     }),
     actions: ({ answer }) => ({
-      add(cents) { answer.amountCents += cents; },
+      add(cents) { laid.push(cents); answer.amountCents += cents; },
+      back(cents) { laid.splice(laid.indexOf(cents), 1); answer.amountCents -= cents; },
+      empty() { laid.length = 0; answer.amountCents = 0; },
       choose([field, cents]) { answer[field] = cents; },
     }),
   });

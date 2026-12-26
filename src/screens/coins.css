@@ -1,0 +1,56 @@
+/* Paying with real coins and notes. */
+.cash { display:inline-grid; place-items:center; }
+.cash svg { display:block; height:var(--cash,52px); width:auto; }
+.cash text { font-family:inherit; font-weight:900; }
+.money-tray button, .money-purse > button { font:inherit; }
+.money-tray {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 4px; min-height:78px; margin:8px 0;
+  padding:10px 8px 12px; border-radius:16px; background:#b9743f; border:4px solid #8d5129; border-bottom-width:8px;
+  box-shadow:inset 0 5px 0 #0002; max-height:27vh; overflow-y:auto;
+}
+.money-tray.full { --cash:38px; }
+.money-tray button.cash { padding:0; border:0; background:none; cursor:pointer; min-width:44px; min-height:44px; animation:cash-lands .22s ease-out; }
+.money-tray button.cash:active { transform:translateY(-4px); }
+@keyframes cash-lands { from { transform:translateY(-14px) scale(1.12); opacity:.4; } }
+.money-purse { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.money-purse > button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; min-height:74px; padding:5px 2px 4px;
+  border:0; border-radius:16px; background:#fffaf0; box-shadow:0 4px 0 #dccbb0; color:#4a3426; font-weight:800; cursor:pointer;
+}
+.money-purse .cash svg { height:44px; max-width:100%; }
+.money-purse small { font-size:calc(14px * var(--text-scale)); }
+.money-purse #pay-reset { font-size:24px; }
+/* The customer stands behind the counter and looks over the edge of the card. */
+.pay-guest { display:block; margin:auto auto -13px; flex:none; pointer-events:none; }
+.pay-guest svg { display:block; width:auto; height:clamp(70px,15vh,130px); }
+.screen.pay-task .pay-guest ~ .card { margin-top:0; }
+.screen.pay-task .card { position:relative; width:min(100%,470px); }
+.pay-task .business-price { text-align:center; }
+.pay-task .business-money-row .btn { flex:1 1 28%; }
+@media (min-height:700px) {
+  .pay-task { --cash:58px; }
+  .money-purse > button { min-height:90px; }
+  .money-purse .cash svg { height:54px; }
+}
+/* On its side: what to pay and the tray on the left, the money and the buttons on the right. */
+@media (orientation:landscape) and (max-height:520px) {
+  .pay-guest { display:none; }
+  .screen.pay-task .pay-guest ~ .card { margin-block:auto; }
+  .screen.pay-task .card {
+    display:grid; grid-template-columns:1fr 1.15fr; grid-template-rows:auto auto 1fr auto; gap:4px 12px; align-items:center;
+    width:min(100% - 124px,640px); min-height:0;
+  }
+  .screen.pay-task .card > * { grid-column:1; grid-row:auto; }
+  .screen.pay-task .card > :is(.money-purse,.business-money-row) { grid-column:2; grid-row:1 / 4; }
+  .screen.pay-task .card > .menu-row { grid-column:2; grid-row:4; }
+  .money-tray { --cash:42px; min-height:100px; max-height:42vh; margin:4px 0; padding:6px 6px 8px; align-self:stretch; align-content:center; }
+  .money-tray.full { align-content:flex-start; }
+  .money-purse { gap:6px; }
+  .money-purse > button { min-height:72px; }
+  .money-purse .cash svg { height:40px; }
+  .screen.pay-task .business-money-row { display:flex; flex-wrap:wrap; }
+}
+.reduced-motion .money-tray button.cash { animation:none; }
+@media (prefers-reduced-motion:reduce) { .money-tray button.cash { animation:none; } }
+.high-contrast .money-tray { background:white; border-color:black; }
+.high-contrast .money-purse > button { background:white; border:2px solid black; }
