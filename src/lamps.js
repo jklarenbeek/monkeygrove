@@ -23,7 +23,7 @@ export function findLamps(root, doorways = []) {
 // Windows and lanterns that light up: the sides of a house that have the colour of its
 // glass, a hair in front of the real ones. Also returns where light falls out on the street.
 export function findGlass(root) {
-  const position = [], doorways = [], hit = new THREE.Color();
+  const position = [], doorways = [];
   const p = new THREE.Vector3(), n = new THREE.Vector3(), turn = new THREE.Matrix3();
   root.updateMatrixWorld(true);
   root.traverse((o) => {
@@ -32,14 +32,20 @@ export function findGlass(root) {
     const kinds = o.glass.map(hex => new THREE.Color(hex));
     // The corners of a wall are painted darker, so only the hue counts.
     const glass = i => {
-      hit.fromBufferAttribute(color, i);
-      return kinds.some(k => { const s = hit.r / k.r; return s > .3 && Math.abs(hit.g - k.g * s) < .012 && Math.abs(hit.b - k.b * s) < .012; });
+      const r = color.getX(i), g = color.getY(i), b = color.getZ(i);
+      for (const k of kinds) {
+        const s = r / k.r;
+        if (s > .3 && Math.abs(g - k.g * s) < .012 && Math.abs(b - k.b * s) < .012) return true;
+      }
+      return false;
     };
     const middle = new THREE.Vector3(), before = position.length;
     turn.getNormalMatrix(o.matrixWorld);
     for (let i = 0; i < index.count; i += 3) {
-      const face = [0, 1, 2].map(k => index.getX(i + k));
-      if (Math.abs(normal.getY(face[0])) > .5 || !face.every(glass)) continue;
+      const first = index.getX(i);
+      if (Math.abs(normal.getY(first)) > .5 || !glass(first)) continue; // nearly every side of a house
+      const face = [first, index.getX(i + 1), index.getX(i + 2)];
+      if (!face.every(glass)) continue;
       n.fromBufferAttribute(normal, face[0]).applyMatrix3(turn).normalize();
       for (const v of face) {
         p.fromBufferAttribute(at, v).applyMatrix4(o.matrixWorld).addScaledVector(n, .006);
@@ -75,12 +81,18 @@ const REACH = 2.5;
 
 // How much lamplight falls on each tile: [number of the tile, 0 to 1].
 export function litTiles(place, lamps) {
+  // Each lamp goes into every square of the grid it can reach, so a tile asks only its own square.
+  const squares = new Map(), square = n => Math.floor(n / REACH), key = (a, b) => a * 4096 + b;
+  for (const p of lamps) for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) {
+    const k = key(square(p.x) + a, square(p.z) + b);
+    if (squares.has(k)) squares.get(k).push(p);
+    else squares.set(k, [p]);
+  }
   const out = [];
   for (const { x, z, c } of place.floorList) {
     const at = place.worldPos(x, z);
     let light = 0;
-    for (const p of lamps) {
-      // An island has thousands of tiles, and nearly every lamp is too far away.
+    for (const p of squares.get(key(square(at.x), square(at.z))) || []) {
       const dx = p.x - at.x, dz = p.z - at.z, far = dx * dx + dz * dz;
       if (far < REACH * REACH) light += (1 - Math.sqrt(far) / REACH) ** 1.3;
     }

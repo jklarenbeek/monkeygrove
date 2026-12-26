@@ -76,6 +76,16 @@ test('light falls on the tiles near a lamp only', () => {
   assert.equal(lit.has(5), false);
 });
 
+test('every lamp counts for every tile in its reach, also across the squares it is sorted in', () => {
+  const lamps = Array.from({ length: 60 }, (_, i) => new THREE.Vector3(i * 7.3 % 24 - 12, 0, i * 3.9 % 18 - 9));
+  const floorList = Array.from({ length: 520 }, (_, i) => ({ x: i % 26 - 13, z: Math.floor(i / 26) - 10, c: { instanceId: i } }));
+  const lit = new Map(litTiles({ floorList, worldPos: (x, z) => ({ x, z }) }, lamps));
+  for (const { x, z, c } of floorList) {
+    const sum = lamps.reduce((n, p) => n + Math.max(0, 1 - Math.hypot(p.x - x, p.z - z) / 2.5) ** 1.3, 0);
+    assert.ok(Math.abs((lit.get(c.instanceId) || 0) - (sum > .03 ? Math.min(1, sum) : 0)) < 1e-9, `${x},${z}`);
+  }
+});
+
 test('at dusk a slow device paints warm tiles, and in the morning they have their own colour again', () => {
   const place = strip(), { sun, hemi } = place.world;
   const lamps = attachLamps(place), colour = i => new THREE.Color().fromArray(place.floor.instanceColor.array, i * 3);
