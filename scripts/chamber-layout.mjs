@@ -8,7 +8,7 @@ await playFromStart('chamber-layout', async ({ page, tap, size, errors, shot }) 
   await tap('#age-8');
   await page.locator('#btn-atlas').waitFor();
   const failures = [];
-  for (const [width,height] of [[320,568],[568,320],[360,740],[844,390],[1280,800]]) {
+  for (const [width,height] of [[320,568],[568,320],[360,740],[844,390],[820,1180],[1024,768],[1280,800]]) {
     await size(width,height);
     const { bad, count } = await page.evaluate(async () => {
       const { showChestRetry, showResult } = await import('./src/screens/result.js');
@@ -24,6 +24,7 @@ await playFromStart('chamber-layout', async ({ page, tap, size, errors, shot }) 
         document.documentElement.classList.toggle('high-contrast', scale > 1);
         function check(stage) {
           const root = document.querySelector('#screens .screen');
+          const zoom = root.currentCSSZoom || 1; // a tablet enlarges the page, and a page counts in its own pixels
           for (const a of root.getAnimations({ subtree:true })) if (Number.isFinite(a.effect.getTiming().iterations)) a.finish();
           const mark = [lang, scale, stage];
           count++;
@@ -31,8 +32,8 @@ await playFromStart('chamber-layout', async ({ page, tap, size, errors, shot }) 
           for (const el of root.querySelectorAll('button,.reward-item,[role=alert]')) {
             if (!el.getClientRects().length) continue;
             const r = el.getBoundingClientRect();
-            if (r.left < -1 || r.right > innerWidth + 1 || r.top + root.scrollTop < -1 ||
-              r.bottom + root.scrollTop > root.scrollHeight + 1 || el.scrollWidth > el.clientWidth + 2 ||
+            if (r.left < -1 || r.right > innerWidth + 1 || r.top + root.scrollTop * zoom < -1 ||
+              r.bottom + root.scrollTop * zoom > root.scrollHeight * zoom + 1 || el.scrollWidth > el.clientWidth + 2 ||
               el.scrollHeight > el.clientHeight + 2 || el.matches('button') && (r.height < 48 || r.width < 48)) {
               bad.push([...mark,el.id || el.className,r.width,r.height,el.clientWidth,el.clientHeight,el.scrollWidth,el.scrollHeight]);
             }
