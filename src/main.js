@@ -3,6 +3,7 @@
 // The flows live beside it: appflow.js (title/parents/settings screens),
 // checkupflow.js (Mimi's Check), story/flow.js (hub-entry ceremonies), and the
 // controllers it constructs (hub, chamber, input, avatar, rewards).
+import { wayBack } from './screens/wayback.js';
 import { setPageLanguage, prepareLocale } from './i18n.js';
 import { IslandClock } from './climate.js';
 import { World } from './world.js';
@@ -135,6 +136,7 @@ class Game {
     }
     // main loop
     const cover = new Cover(document.getElementById('screens'));
+    wayBack(document.getElementById('screens'));
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);

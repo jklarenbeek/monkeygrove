@@ -473,6 +473,15 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
   position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px;
 }
 
+/* The way back on a long page, src/screens/wayback.js. */
+.way-back {
+  position:absolute; top:max(10px, env(safe-area-inset-top)); width:52px; height:52px; margin-left:-26px; padding:0;
+  display:grid; place-items:center; border:3px solid #fff; border-radius:50%; background:var(--cream); color:#133e53;
+  font:950 26px/1 var(--font); box-shadow:0 4px 0 var(--shadow), 0 0 0 5px #0d3a5233; cursor:pointer; animation:screen-in .2s ease-out;
+}
+.way-back[hidden] { display:none; }
+.way-back:active { transform:translateY(3px); }
+
 .menu-col { display: flex; flex-direction: column; gap: 14px; align-items: center; margin-top: 8px; }
 .menu-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
@@ -1341,6 +1350,11 @@ html.reduce-motion #scene-transition .scene-transition-core {
 .family-details > summary { cursor:pointer; text-align:center; }
 .family-details :is(.skill-row,.curriculum-pill,.curriculum-objectives) { max-width:100%; overflow-wrap:anywhere; }
 .family-details > .card { width:100%; margin-top:16px; }
+.family-details { margin-bottom:16px; }
+.screen > .btn:has(+ .card) { margin-bottom:14px; }
+/* A name on its own line, so no word is cut in two beside the bar. */
+.family-details .skill-row:has(> .s-bar) { flex-wrap:wrap; gap:4px 10px; margin:11px 0; }
+.family-details .skill-row:has(> .s-bar) > .s-name { flex:1 1 100%; }
 #explorer-name { border-radius:14px; padding:10px; font:inherit; border:2px solid var(--leaf-deep); }
 [data-creature][aria-pressed=true] { outline:4px solid var(--leaf-deep); }
 .attract-shell .attract-start { max-width:94vw; white-space:normal; overflow-wrap:anywhere; }

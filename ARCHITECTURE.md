@@ -381,6 +381,10 @@ scripts/
 - **Smoke and embers** (`smoke.js`, Medium and High, islands). A mesh that carries `puffs` or
   `embers` (places in its own space) gets smoke or sparks there. All of them are one instanced
   draw and move in the vertex shader. Calm motion hides them.
+- **The way back** (`screens/wayback.js`). When the back button of a long page scrolls out of
+  sight, a copy waits in the same corner and presses the real one. It listens to every page in
+  `#screens`, so a new page needs nothing more than a `.screen-close`, or a header or nav that
+  begins with its button.
 - **Wide screens** (`atlas/map.css`, `chorus/chorus.css`, `voyage/voyage.css`). From 900 by 541
   pixels the map, the garden, the clock, the Star Sea and The seventh voice stand in two or
   three columns, so a tablet shows a page without scrolling. A page with one game gets larger
