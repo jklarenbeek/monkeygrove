@@ -30,7 +30,7 @@ test('sow in equal rows, water and pack with some left for the hens', () => {
   assert(!q('#business-feedback').hidden, 'a hint comes, and the rows stay');
   for (let i = 2; i < 5; i++) q('#hand-rows-more').click();
   for (let i = 2; i < 6; i++) q('#hand-inRow-more').click();
-  assert.equal(document.querySelectorAll('.farm-field text').length, 30, 'the drawing is the field');
+  assert.equal(document.querySelectorAll('.farm-field use').length, 30, 'the drawing is the field');
   q('#farm-done').click();
   assert.deepEqual([job.step, job.rows, job.inRow], [1, 5, 6]);
 

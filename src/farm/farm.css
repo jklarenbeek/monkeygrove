@@ -1,6 +1,15 @@
-.farm-task { --cloth: #5aa84566; background-color: #a9da7c; }
-.farm-task h2 { text-shadow: 0 3px #2f6b34; padding-inline: 52px; }
+/* The farm itself lies behind every card. */
+.screen.farm-task { background: #63c6f0; }
+.farm-view { position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform; }
+.farm-view svg { width: 100%; height: 100%; display: block; }
+.farm-task h2 { color: #103e52; text-shadow: 0 1px 0 #fff9, 0 0 10px #fff9; padding-inline: 52px; }
+.farm-task .card { margin-bottom: 4vh; }
 .farm-field svg { width: min(100%, 300px); max-height: min(28vh, 210px); }
+.farm-field svg + svg { width: auto; flex: 0 1 auto; }
+.farm-crop svg { width: 1.2em; height: 1.2em; display: block; margin: auto; }
+.farm-crops .farm-crop svg { width: 60px; height: 60px; }
+.farm-line .farm-crop { display: inline-block; vertical-align: -.25em; }
+.farm-jug svg { width: 40px; height: 40px; display: block; margin: auto; }
 .farm-ask { margin: 6px 0 2px; text-align: center; font-weight: 800; color: #18434b; font-size: calc(16px * var(--text-scale)); }
 .farm-crops { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .farm-crops .tile { padding: 12px; }
@@ -10,8 +19,9 @@
 .farm-stock .s-fill { height: 100%; background: linear-gradient(90deg, #f2b632, #6cbf4b); }
 .farm-stock small { font-size: calc(14px * var(--text-scale)); font-weight: 700; color: #51493c; }
 .farm-boxes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
-.farm-boxes span { display: grid; justify-items: center; background: #c98d50; border: 3px solid #8c5230; border-radius: 8px; padding: 4px 9px; font-size: 24px; line-height: 1.1; }
-.farm-boxes small { color: #fff; font-weight: 900; font-size: calc(14px * var(--text-scale)); }
+.farm-boxes span { position: relative; width: 58px; }
+.farm-boxes svg { width: 100%; display: block; filter: drop-shadow(0 3px 0 #0002); }
+.farm-boxes small { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); padding: 0 7px; border-radius: 8px; background: #fff8ec; color: #5d351d; font-weight: 900; font-size: calc(15px * var(--text-scale)); }
 .farm-load { text-align: center; flex-shrink: 0; }
 .farm-load p { font-weight: 700; margin: 8px 0; color: #18434b; font-size: calc(17px * var(--text-scale)); }
 .farm-load .btn { width: 100%; margin-top: 8px; white-space: normal; overflow-wrap: anywhere; }
@@ -40,7 +50,12 @@
   .screen.farm-task .card:has(.farm-field) { grid-template-columns: 1fr 1.3fr; }
   .farm-task .card:has(.farm-field) > * { grid-column: 2; }
   .farm-task .card > .farm-field { grid-column: 1; grid-row: 1 / 9; }
-  .farm-task .card:not(:has(.farm-field)) { display: block; border-radius: 9px; overflow: hidden; background: #e7d9bf; }
+  .farm-task .card:not(:has(.farm-field)) { display: block; }
+  .screen.farm-task .card.farm-barn { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; align-items: start; width: min(100%, 560px); }
+  .farm-barn > .business-prompt { grid-column: 1 / -1; }
+  .farm-task .farm-barn > .farm-shop { grid-column: auto; }
+  .farm-field svg:first-child:not(:only-child) { display: none; } /* the cow stays outside */
+  .farm-task .card { margin-bottom: auto; }
   /* Keep the award and planting action together. On very short screens or
      with enlarged text the whole receipt scrolls with the page. */
   .screen.farm-task .farm-load[role="status"] {
@@ -51,5 +66,5 @@
   .farm-load #farm-shop, .farm-load #farm-shop + #farm-on { grid-column: auto; }
   .farm-load[role="status"] p { margin: 0; }
   .farm-load[role="status"] .btn { margin: 0; padding: 6px; font-size: calc(17px * var(--text-scale)); }
-  .farm-task .farm-field svg { max-height: 62vh; }
+  .farm-task .farm-field svg { max-height: 58vh; }
 }
