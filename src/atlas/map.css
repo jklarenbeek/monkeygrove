@@ -113,6 +113,7 @@
 .at-flower-seeds button:disabled { background:#d5e4e4; color:#3f5f6a; box-shadow:0 4px #1a4f6233; }
 .at-flower-seeds button:disabled svg { opacity:.45; }
 @media (max-width:480px) { .at-flower-seeds { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:350px) { .at-paper .at-flower-grid { gap:3px; padding:5px; } }
 @media (orientation:landscape) and (max-height:520px) {
   .flower-garden .at-paper { width:min(100%,760px); }
   .at-paper .at-flower-card { grid-template-columns:max(min(48%,76vh),var(--beds,0px)) minmax(0,1fr); gap:6px 14px; align-items:start; display:grid; }
@@ -273,6 +274,7 @@
 }
 @media (min-width:740px) and (max-width:899px) and (min-height:980px) {
   .flower-garden .at-paper .at-flower-seeds { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .large-text .flower-garden .at-paper .at-flower-seeds { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .flower-garden .at-paper .at-flower-seeds small { font-size:.72em; overflow-wrap:normal; }
   .at-paper .at-flower-grid { width:min(100%,30vh); }
 }
