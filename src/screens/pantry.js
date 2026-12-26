@@ -16,5 +16,5 @@ const art = {
 const packet = id => `<svg aria-hidden="true" viewBox="0 0 28 28">${art[id] || art.flour}</svg>`;
 
 // Many shelves under each other are lower, so that they still fit on one page.
-export const shelf = (id, count, limit, many) => ['div', { class: 'pantry-shelf' + (many ? ' low' : ''), 'aria-hidden': 'true', style: `--row:${limit > 12 ? 9 : many ? 12 : 6}` },
+export const shelf = (id, count, limit, many) => ['div', { class: 'pantry-shelf' + (many ? ' low' : ''), 'aria-hidden': 'true', style: `--row:${limit > 12 ? Math.ceil(limit / 2) : many ? 12 : 6}` },
   Array.from({ length: limit }, (_, i) => ['i', i < count ? { innerHTML: packet(id) } : { class: 'free' }])];
