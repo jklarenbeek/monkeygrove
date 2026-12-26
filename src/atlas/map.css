@@ -177,9 +177,16 @@
 }
 .at-formula { font-weight:900; font-size:1.08em; white-space:pre-wrap; }
 @media (min-width:600px) and (max-height:540px) {
-  .at-map .at-paper { width:min(94%,760px); grid-template-columns:1fr 1.15fr; }
+  /* The last row takes the height of the long list, so the title and the counters stay low. */
+  .at-map .at-paper { width:min(94%,760px); grid-template:auto auto 1fr / 1fr 1.15fr; }
+  .at-map .at-paper:has(.at-first-quest) { grid-template-rows:auto auto auto 1fr; }
   .at-map .at-paper header,.at-map .at-purse { grid-column:1; }
-  .at-map .at-list { grid-column:2; grid-row:1/4; }
+  .at-map .at-sea { align-self:start; }
+  .at-map .at-routes button { font-size:.84em; padding-inline:1px; }
+  .at-map .at-paper .at-cards button { flex-direction:column; justify-content:center; gap:3px; padding:7px 4px; text-align:center; hyphens:auto; }
+  .at-map .at-cards i { width:40px; height:40px; font-size:24px; }
+  .at-map .at-list { grid-column:2; grid-row:1/4; align-content:start; }
+  .at-map .at-paper:has(.at-first-quest) .at-list { grid-row:1/5; }
   .at-map .at-chart { max-width:min(100%,62dvh); }
   .at-arrive .at-paper { width:min(98%,580px); }
   .at-welcome { width:100%; gap:9px; }
