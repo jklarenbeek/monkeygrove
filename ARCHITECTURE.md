@@ -320,8 +320,9 @@ scripts/
 - **Trees of the season** (`colourPlants()` in `climate.js`, every tier). Winter lays white on top of
   a crown and cold green below. In spring and autumn each block of leaves picks one of a few hues.
   Only the colours of a copied shape change, so it costs nothing extra to draw.
-- **Snow on the roofs** (`snowed()` in `climate.js`, Medium and High). A mesh with `snow`
-  gets a second shape in winter. Music Beach stays warm, the town keeps the child's paint,
+- **Snow on the roofs** (`snowed()` in `climate.js`, every tier). A mesh with `snow`
+  gets a second shape in winter. On Low that work waits until the explorer has arrived, one roof
+  at a time (`flurry()`), so the arrival is as quick as before. Music Beach stays warm, the town keeps the child's paint,
   and the clock in the square stays readable.
 - **Snowmen** (`snowmen.js`, loaded with `charm.js`). One on every island in winter. He fills
   no cell: whoever walks into him sees him hop to a free one.

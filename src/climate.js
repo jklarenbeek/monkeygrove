@@ -97,11 +97,21 @@ export function snowed(source) {
   return geo;
 }
 
-function snowOn(mesh, season) {
-  if (!mesh.snow || !GFX.toneMap) return;
+// On Low it falls after the arrival, on one roof at a time (`flurry`).
+const bareRoofs = [];
+function snowOn(mesh, season, late = false) {
+  if (!mesh.snow) return;
+  if (!GFX.toneMap && !late && season === 'winter' && !mesh.white) { bareRoofs.push(mesh); return; }
   mesh.bare ??= mesh.geometry;
   if (season === 'winter' && !mesh.white) mesh.white = mesh.bare._cached ? shared(mesh.bare) : snowed(mesh.bare);
   mesh.geometry = season === 'winter' ? mesh.white : mesh.bare;
+}
+function flurry() {
+  const mesh = bareRoofs.shift();
+  if (!mesh?.parent) return;
+  const { bare = mesh.geometry } = mesh;
+  snowOn(mesh, 'winter', true);
+  if (!bare._cached) bare.dispose(); // only its copy on the graphics card
 }
 const roofs = new WeakMap();
 const shared = geo => roofs.get(geo) || roofs.set(geo, snowed(geo)).get(geo);
@@ -114,6 +124,7 @@ const blends = {
 };
 const dice = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); };
 function colourPlants(group, sky) {
+  bareRoofs.length = 0;
   group.traverse((mesh) => {
     if (mesh.seasons) mesh.visible = mesh.seasons.includes(sky.season);
     snowOn(mesh, sky.season);
@@ -301,6 +312,7 @@ export class IslandClock {
         this.dry = reading.weather === 'clear' ? this.sky : palette({ ...reading, weather: 'clear' });
       }
     }
+    if (bareRoofs.length && (this.flakes = (this.flakes || 0) + dt) > 260) { this.flakes = 0; flurry(); }
     const calm = reducedMotion(s);
     // Walkable shops and the stage reuse the hub terrain. Keep them dry.
     const outside = game.place ? host.theme === 'hub' && (game.mode === 'hub' || game.mode === 'title')

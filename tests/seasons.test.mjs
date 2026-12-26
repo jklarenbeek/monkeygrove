@@ -226,3 +226,32 @@ test('in winter snow lies on top of a tree and the green stays below, in autumn 
     art.dispose();
   }
 });
+
+test('on Low the snow falls on the roofs after the arrival, one at a time, and goes with the winter', () => {
+  const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor();
+  try {
+    s.graphics = 'low';
+    s.season = 'winter';
+    refreshGfx();
+    const roofs = [0, 2].map((x) => {
+      const b = art.batch(scene);
+      b.box(0xe95d48, x, 1, 0, 1, .2, 1);
+      return Object.assign(b.finish(), { snow: true });
+    });
+    const bare = roofs.map(r => r.geometry), white = () => roofs.filter((r, i) => r.geometry !== bare[i]).length;
+    const clock = new IslandClock(), game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    clock.tick(game, 16);
+    assert.equal(white(), 0, 'the arrival is as quick as before');
+    clock.tick(game, 300);
+    assert.equal(white(), 1);
+    clock.tick(game, 300);
+    assert.equal(white(), 2);
+    s.season = 'summer';
+    clock.tick(game, 16);
+    assert.equal(white(), 0);
+  } finally {
+    Object.assign(s, saved);
+    refreshGfx();
+    art.dispose();
+  }
+});
