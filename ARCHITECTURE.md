@@ -412,6 +412,8 @@ scripts/
   walked to (`shores`), never on a portal, a door or a friend. Everything that begins meanwhile (a
   story, a page with its own place) calls `player.trick`, which ends the ride at once. A yellow
   arrow marks a boat in reach once the first task is done.
+  On Medium and High three dolphins (`dolphins.js`) leap beside a ride now and then. They are
+  built at the first ride, so nobody else pays for them.
   Six gulls (`gulls.js`, two draw calls) turn above the sails by day. At night, in bad weather and
   with calm motion they sit on the mast and the bow lantern.
 - **Half the pictures while a child thinks** (`idle.js`). Eight seconds without a finger, a key or

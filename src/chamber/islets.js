@@ -1,10 +1,9 @@
 // Something small on each islet in the open water of a lesson (land.js, `settle`): a sandcastle, a
 // boat on the shore, a beehive, a mushroom somebody lives in, a stone lantern. All of them are lower than a
 // child's explorer, so they never hide a number. A right answer makes them hop.
-import { buildVoxelMesh } from '../voxel.js';
+import { buildVoxelMesh, shape } from '../voxel.js';
 import { reducedMotion } from '../a11y.js';
 import { noise } from './land.js';
-import { shape } from './sights.js';
 
 const far = (x, z, m) => Math.hypot(x - m, z - m);
 const MODELS = {

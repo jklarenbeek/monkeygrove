@@ -3,12 +3,8 @@
 // lives in at the Sharing Stump, an old temple with crystals on Vine Heights. land.js makes the
 // room, on the far side of every number. One mesh each, the same on every tier.
 import * as THREE from 'three';
-import { buildVoxelMesh } from '../voxel.js';
+import { buildVoxelMesh, shape } from '../voxel.js';
 import { reducedMotion } from '../a11y.js';
-
-// A model from a rule: which colour stands at x, y, z? Nothing where the rule says nothing.
-export const shape = (w, h, d, palette, rule) => ({ palette, layers: Array.from({ length: h }, (_, y) =>
-  Array.from({ length: d }, (_, z) => Array.from({ length: w }, (_, x) => rule(x, y, z) || '.').join(''))) });
 
 function ship() {
   const half = [1.4, 2.4, 3, 3.4, 3.6, 3.6];
