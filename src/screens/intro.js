@@ -29,6 +29,7 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
   const play = ps.length === 1 ? t('start.continue', { name: esc(explorerName(ps[0])) }) : t('title.play');
   const logo = ['🐵', 'Monkey', 'Grove', '🍌']
     .map((w, i) => `<span class="lw" style="--d:${i}"><span>${w}</span></span>`).join(' ');
+  const first = document.getElementById('boot');
   const el = render(`
     <div class="attract-shell">
       <div class="attract-top">
@@ -51,6 +52,7 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
     </div>
   `);
   el.classList.add('attract-screen');
+  if (first) el.classList.add('flowing');
 
   let closed = false;
   let padFrame = null;

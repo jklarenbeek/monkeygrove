@@ -35,6 +35,9 @@ function title(map = null) {
   const game = { mode: 'title', flowToken: 1, atlas: null, place: null, canvas: { style: {} }, clearPlace: vi.fn(() => { game.place = null; }) };
   const hub = new HubController(game);
   hub.map = map;
+  // The drawn island of the page, below the canvas.
+  const dawn = game.dawn = { style: {}, remove: vi.fn() };
+  vi.stubGlobal('document', { getElementById: id => (id === 'dawn' ? dawn : null) });
   hub.steps = [];
   hub.attractSteps = vi.fn(function* () {
     hub.steps.push('sea'); yield;
@@ -98,6 +101,8 @@ test('a map that comes late takes over from the home island', async () => {
   assert.equal(hub.steps.filter(s => s === 'bird').length, 1, 'the small one is left unbuilt');
   assert.equal(game.place.wide, true);
   assert.equal(game.canvas.style.opacity, 1);
+  assert.equal(game.dawn.style.opacity, 0);
+  assert.ok(game.dawn.remove.mock.calls.length, 'the drawing makes room for the real sea');
 });
 
 test('less motion keeps the still picture', () => {
@@ -106,4 +111,5 @@ test('less motion keeps the still picture', () => {
   hub.openTitle();
   assert.deepEqual(hub.steps, ['sea', 'land', 'bird']);
   assert.equal(game.canvas.style.opacity, undefined);
+  assert.equal(game.dawn.remove.mock.calls.length, 1);
 });

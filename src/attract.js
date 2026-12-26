@@ -31,13 +31,16 @@ export function openTitle(hub) {
   if (reducedMotion()) {
     const steps = hub.attractSteps();
     while (!steps.next().done);
-    return;
+    return document.getElementById('dawn')?.remove();
   }
   const g = hub.game, token = g.flowToken, { style } = g.canvas;
   let turn = 0;
   const show = () => {
     style.transition = 'opacity 1.4s ease-out';
     style.opacity = 1; // also for a player who has gone on already
+    // The drawn island of index.html leaves for good.
+    const dawn = document.getElementById('dawn');
+    if (dawn) { dawn.style.opacity = 0; setTimeout(() => dawn.remove(), 1400); }
   };
   const open = () => {
     const here = () => g.mode === 'title' && token === g.flowToken;
