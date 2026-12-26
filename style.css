@@ -193,9 +193,11 @@ html, body {
 @keyframes drop-in { 0% { transform: translate(-50%, -120%); } 100% { transform: translate(-50%, 0); } }
 #banner-instruction { font-size: calc(15px * var(--text-scale)); font-weight: 700; color: var(--ink-soft); }
 #banner-equation { font-size: clamp(26px, 6vw, 40px); font-weight: 900; letter-spacing: 2px; }
-#banner-equation .slot { color: var(--coral); animation: slot-pulse 1.2s ease-in-out infinite; display: inline-block; }
+#banner-equation .slot { color: #d8452a; animation: slot-pulse 1.2s ease-in-out infinite; display: inline-block; }
 @keyframes slot-pulse { 50% { transform: scale(1.18); } }
-#banner.solved #banner-equation { color: var(--leaf-deep); }
+#banner.solved #banner-equation { color: #2b7a41; }
+.colorblind #banner-equation .slot { color: #b85512; }
+.colorblind #banner.solved #banner-equation { color: #1f7d5e; }
 #banner.wiggle { animation: wiggle .4s; }
 @keyframes wiggle { 25% { transform: translate(-50%) rotate(-2deg); } 75% { transform: translate(-50%) rotate(2deg); } }
 
