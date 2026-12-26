@@ -11,6 +11,7 @@ import { t, explorerName } from '../i18n.js';
 import * as hud from '../hud.js';
 import { audio } from '../audio.js';
 import { say as s, sheet, button as btn, card } from './paper.js';
+import { scenery } from './island-art.js';
 import { label } from '../town/names.js';
 import { join, pier } from '../town/life.js';
 import { settleStreet } from '../town/street.js';
@@ -306,13 +307,14 @@ export function showMap(g) {
 }
 
 function more(g, back) {
+  const view = (id, name) => card(id, scenery(id), name);
   sheet(s('Op het eiland', 'On the island'), `<div class="at-list at-cards">
-      ${card('btn-ferry', '⛵', t('start.ferry'))}
-      ${card('btn-workshop', '🏮', t('start.workshop'))}
-      ${card('closet', '🧢', s('Winkel', 'Shop'))}
-      ${card('worktable', '🔨', s('Eiland opknappen', 'Restore island'))}
-      ${card('pets', '🥚', s('Dieren', 'Pets'))}
-      ${card('school', '🎒', s('Groep en leeftijd', 'Group and age'))}
+      ${view('btn-ferry', t('start.ferry'))}
+      ${view('btn-workshop', t('start.workshop'))}
+      ${view('closet', s('Winkel', 'Shop'))}
+      ${view('worktable', s('Eiland opknappen', 'Restore island'))}
+      ${view('pets', s('Dieren', 'Pets'))}
+      ${view('school', s('Groep en leeftijd', 'Group and age'))}
       ${btn('title', '⌂ ' + s('Startscherm', 'Title screen'), 'at-link')}
     </div>`, id => {
     if (id === 'school') return welcome(g, back, true);
@@ -322,7 +324,7 @@ function more(g, back) {
     if (id === 'worktable') return g.hub.openIsland();
     if (id === 'pets') return g.hub.openPets();
     g.switchTo(id.slice(4));
-  }, back);
+  }, back, 'at-strand at-island');
 }
 
 // Set the explorer down on an island and look around.

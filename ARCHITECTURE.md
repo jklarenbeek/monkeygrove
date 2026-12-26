@@ -363,6 +363,8 @@ scripts/
   motion keeps a quarter of them, at half speed.
 - **House portraits** (`atlas/house-art.js`). The cards of Music Beach draw the boxes of
   `atlas/facades.js` as SVG, so a house that changes on the island changes on its card too.
+- **Island scenes** (`atlas/island-art.js`). The six cards of "On the island" and the songs of the
+  stage (`screens/stage.js`) show the models of the island in a small drawn scene.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its

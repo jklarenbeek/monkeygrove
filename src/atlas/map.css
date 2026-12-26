@@ -90,6 +90,8 @@
 .at-strand .at-cards small { position:absolute; top:4px; right:9px; font-size:20px; color:#ffd23f; text-shadow:0 0 3px #7a4a00,0 1px 0 #7a4a00; }
 .at-strand .at-cards button { position:relative; }
 @media (min-width:640px) { .at-strand .at-paper { width:min(100%,820px); } .at-strand .at-cards { grid-template-columns:repeat(4,minmax(0,1fr)); } .at-strand .at-cards button:first-child { grid-column:span 2; } .at-strand .at-cards button:last-child:nth-child(odd) { grid-column:auto; } }
+.at-island .at-paper .at-cards .at-link { display:block; padding:10px; }
+@media (min-width:640px) { .at-island .at-cards { grid-template-columns:repeat(3,minmax(0,1fr)); } .at-island .at-paper .at-cards button:first-child { grid-column:auto; } .at-island .at-paper .at-cards button:last-child { grid-column:1/-1; } }
 .at-flower-grid {
   display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:5px; padding:9px; border-radius:16px; width:min(100%,54vh); min-width:min(100%,270px); margin:auto;
   border:3px solid #fff4c2; box-shadow:0 4px #5f9a3a66;
