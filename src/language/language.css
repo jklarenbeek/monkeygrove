@@ -96,3 +96,9 @@
 }
 .lt-callout .lt-prize { margin-bottom:8px; }
 .lt-wrap .lt-retry { display:block; margin:8px auto 0; }
+/* Books and exercises on a tablet: larger letters over a wider page. */
+@media (min-width:900px) and (min-height:700px) {
+  .screen.lt-screen { font-size:calc(20px * var(--text-scale,1)); }
+  .lt-wrap { width:min(100%,700px); }
+  .lt-wrap:has(.lt-spread,.lt-covers) { width:min(100%,1080px); }
+}
