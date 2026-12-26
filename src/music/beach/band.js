@@ -123,11 +123,10 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
     }
   }
   let white = null;
-  soon(() => {
-    white = buffer(2, d => {
+  const foam = () =>
+    (white ??= buffer(2, d => {
       for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
-    });
-  });
+    }));
   // One player breathes for all held notes of an instrument.
   const wobble = ctx.createOscillator();
   wobble.frequency.value = 5.1;
@@ -168,11 +167,10 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
   }
   // A wave swells, breaks and runs back over the sand.
   function wave(t, d) {
-    if (!white) return;
     const s = ctx.createBufferSource(),
       b = ctx.createBiquadFilter(),
       g = ctx.createGain();
-    s.buffer = white;
+    s.buffer = foam();
     s.loop = true;
     b.type = 'lowpass';
     b.Q.value = 0.4;
@@ -241,17 +239,20 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
     },
     // Work out one recording for a note that is coming up, so that it never holds up the picture.
     warm() {
-      if (later.length) {
-        later.shift()();
-        return true;
-      }
       for (const { who, n, wave: sea } of list) {
+        if (sea && !white) {
+          foam();
+          return true;
+        }
         if (sea || (drums[who] && !(who === 'bell' && n) ? made[who] : !struck[who] || made[who + round(n / 3) * 3])) continue;
         if (drums[who] && !(who === 'bell' && n)) made[who] = buffer(drums[who][0], drums[who][1]);
         else take(who, n);
         return true;
       }
-      return false;
+      // Every note that is coming has its recording: now the echo of the room.
+      if (!later.length) return false;
+      later.shift()();
+      return true;
     },
     clear() {
       list.length = 0;
