@@ -11,7 +11,7 @@
 }
 .workshop-screen nav { position:relative; }
 .workshop-screen nav button, .fest-actions button { min-width:48px; font-size:calc(15px * var(--text-scale)); padding:5px 11px; }
-.workshop-screen button:disabled { opacity:.64; cursor:default; }
+.workshop-screen button:disabled { background:#c8dde0; color:#3f5f6a; border-color:#dcebec; box-shadow:0 4px 0 #1a4f6266; cursor:default; }
 #fest-score { position:absolute; left:50%; transform:translateX(-50%); color:var(--sun); font-size:clamp(22px,6.8vw,32px); text-shadow:0 2px 0 #173e50; }
 #fest-back { order:-1; }
 .workshop-screen.guest.bright nav { justify-content:center; }

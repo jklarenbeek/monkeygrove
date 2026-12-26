@@ -63,7 +63,7 @@
   position:absolute; bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));
   width:min(92%,484px); z-index:3; pointer-events:none;
 }
-.trip-actions button:disabled { opacity:.54; cursor:default; }
+.trip-actions button:disabled { background:#c8dde0; color:#3f5f6a; border-color:#dcebec; box-shadow:0 4px 0 #1a4f6266; cursor:default; }
 #trip-next, #trip-leave { background:#ffe270; }
 #trip-leave { padding:5px; font-size:calc(14px * var(--text-scale)); }
 .ferry-screen [data-load] {

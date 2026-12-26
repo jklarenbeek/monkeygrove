@@ -42,7 +42,8 @@ function nav(v, title, first = 'back', last = 'home') {
 }
 
 function prompt(v, words, face = v.town?.face) {
-  let line = esc(words);
+  // A row of numbers stays together and is easy to see.
+  let line = esc(words).replace(/(?:[\d?]+ · )+[\d?]+/, '<b class="v-run">$&</b>');
   if (v.quiz?.steps) {
     const parts = sentences(words);
     const question = v.quiz.index === 0 && (v.missed || v.help);

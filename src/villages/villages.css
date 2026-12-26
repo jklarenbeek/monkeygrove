@@ -89,7 +89,9 @@
 .village-screen[data-mode=play] .v-actions button { font-size:calc(21px * var(--text-scale)); }
 .village-screen[data-toy=scales] .v-actions button { font-size:calc(18px * var(--text-scale)); }
 .village-screen[data-toy=scales] .v-actions button span { display:block; font-size:24px; }
-.village-screen button:disabled { opacity:.64; cursor:default; }
+.village-screen button:disabled:not([aria-pressed=true]) { background:#c8dde0; color:#3f5f6a; border-color:#dcebec; box-shadow:0 4px 0 #1a4f6266; cursor:default; }
+.high-contrast .village-screen button:disabled { color:#555; border-style:dashed; }
+.v-run { display:inline-block; margin-top:5px; padding:1px 12px; border-radius:12px; background:#dcf1ee; color:#0d5a62; font-size:1.25em; font-weight:900; white-space:nowrap; }
 .village-screen button.v-mark { outline:4px solid #163455; box-shadow:0 0 0 7px #ffdc41; }
 .village-screen button.v-retry { background:#ffd2b8; border-style:dashed; }
 .village-screen[data-mode=quiz] .v-actions button { font-size:calc(20px * var(--text-scale)); padding:3px; }
