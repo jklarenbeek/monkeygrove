@@ -46,7 +46,7 @@ const awning = (b, y, z, w, c) => {
   for (let i = 0; i < 8; i++) b.box(i % 2 ? 0xfffaf0 : c, -w / 2 + (w / 8) * (i + 0.5), y, z, w / 8, 0.1, 0.6), b.box(i % 2 ? 0xfffaf0 : c, -w / 2 + (w / 8) * (i + 0.5), y - 0.12, z + 0.28, w / 8, 0.2, 0.06);
 };
 
-const build = {
+export const build = {
   mango(b, lamp) {
     walls(b, lamp, { plaster: 0xffe3a3, trim: 0xd9772b, accent: 0x2f9e62 });
     roof(b, [0xf2994a, 0xf6ad55], { layers: 3 });

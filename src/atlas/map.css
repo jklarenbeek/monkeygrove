@@ -83,6 +83,13 @@
   .at-cards i { width:40px; height:40px; font-size:24px; }
 }
 @media (max-width:380px) { .at-paper .at-cards button { font-size:.93em; } }
+/* The houses of Music Beach show their real front. */
+.at-strand .at-paper .at-cards button { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; padding:0 0 8px; overflow:hidden; text-align:center; }
+.at-strand .at-cards i { width:100%; height:clamp(64px,13.8dvh,124px); border-radius:0; margin-bottom:6px; }
+.at-strand .at-cards svg { display:block; width:100%; height:100%; }
+.at-strand .at-cards small { position:absolute; top:4px; right:9px; font-size:20px; color:#ffd23f; text-shadow:0 0 3px #7a4a00,0 1px 0 #7a4a00; }
+.at-strand .at-cards button { position:relative; }
+@media (min-width:640px) { .at-strand .at-paper { width:min(100%,820px); } .at-strand .at-cards { grid-template-columns:repeat(4,minmax(0,1fr)); } .at-strand .at-cards button:first-child { grid-column:span 2; } .at-strand .at-cards button:last-child:nth-child(odd) { grid-column:auto; } }
 .at-flower-grid {
   display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:5px; padding:9px; border-radius:16px; width:min(100%,54vh); min-width:min(100%,270px); margin:auto;
   border:3px solid #fff4c2; box-shadow:0 4px #5f9a3a66;

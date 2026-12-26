@@ -25,6 +25,7 @@ import { houses, settleStrand, strand, tune } from './strand.js';
 import { greet, tell } from './buskers.js';
 import { hidden, placeOf, places } from './dial.js';
 import { settleHours, spots } from './hours.js';
+import { portrait } from './house-art.js';
 import { clock } from '../clock/state.js';
 import { crossing } from '../town/hex.js';
 import { readBeach } from '../houses/ledger.js';
@@ -358,7 +359,7 @@ async function travel(g, r) {
 function beach(g, back) {
   const { plays } = readBeach(g.profile.beach);
   sheet(s('Muziekstrand', 'Music Beach'), `<p class="at-card">${s('Elk huis heeft een eigen lied en een eigen spel.', 'Every house has its own song and its own game.')}</p>
-    <div class="at-list at-cards">${houses.map((h, i) => card('house-' + h.id, h.icon, s(...h.name), plays[i] ? 'at-gold' : '', plays[i] ? '★' : '')).join('')}</div>`, async id => {
+    <div class="at-list at-cards">${houses.map((h, i) => card('house-' + h.id, portrait(h.id), s(...h.name), plays[i] ? 'at-gold' : '', plays[i] ? '★' : '')).join('')}</div>`, async id => {
     const h = houses.find(item => id === 'house-' + item.id), place = g.place;
     if (!h || g.transitioning || g.mode !== 'hub') return;
     closeScreen();

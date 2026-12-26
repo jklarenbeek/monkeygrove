@@ -356,6 +356,8 @@ scripts/
   answer. The bike stands in the shop until it is paid, and the windows of the house light up
   with the part that is paid. Crops stand in equal rows. `screens/pixels.js` turns rows of
   letters into such small pictures.
+- **House portraits** (`atlas/house-art.js`). The cards of Music Beach draw the boxes of
+  `atlas/facades.js` as SVG, so a house that changes on the island changes on its card too.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its
