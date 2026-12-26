@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { glimmer, pluck, rustle } from '../src/rustle.js';
+import { audio } from '../src/audio.js';
+import { glimmer, pluck, poke, rustle } from '../src/rustle.js';
 import { InputController } from '../src/input.js';
 import { settings } from '../src/state.js';
 import { cancelAllTweens, updateTweens } from '../src/anim.js';
@@ -94,4 +95,21 @@ test('fireflies rise from a lamp that burns, never from one that is out', () => 
   assert.equal(glimmer(game, 262, 268), false, 'one swarm at a time');
   run(3000);
   assert.equal(group.children.length, before);
+});
+
+test('a star stone plays its note under the finger, and another one can follow at once', () => {
+  const { world, place } = wood(), heard = [], { note } = audio;
+  audio.note = midi => heard.push(midi);
+  try {
+    place.toys = [0, 3].map((x, i) => ({ spot: new THREE.Vector3(x, 0, 0), wide: .5, sound: 72 + i, colours: [0xffffff] }));
+    const game = { world, place }, before = place.group.children.length;
+    assert.equal(poke(game, 245, 300), false, 'between them');
+    assert.equal(poke(game, 200, 300), true);
+    assert.equal(poke(game, 290, 300), true);
+    assert.deepEqual(heard, [72, 73]);
+    run(3000);
+    assert.equal(place.group.children.length, before);
+    assert.equal(poke(game, 200, 300), true);
+    assert.deepEqual(heard, [72, 73, 72]);
+  } finally { audio.note = note; }
 });

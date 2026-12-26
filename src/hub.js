@@ -46,7 +46,7 @@ import { portalStage } from './config.js';
 import { attractSteps, openTitle } from './attract.js';
 import { readClub } from './houses/ledger.js';
 import { touchFriend } from './tricks.js';
-import { glimmer, pluck, rustle } from './rustle.js';
+import { glimmer, pluck, poke, rustle } from './rustle.js';
 
 export class HubController {
   constructor(game) {
@@ -472,7 +472,7 @@ export class HubController {
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;
     if (touchFriend(this.game, x, y)) return true;
-    if (!glimmer(this.game, x, y) && !rustle(this.game, x, y)) pluck(this.game, x, y);
+    if (!poke(this.game, x, y) && !glimmer(this.game, x, y) && !rustle(this.game, x, y)) pluck(this.game, x, y);
     return false;
   }
 

@@ -127,6 +127,29 @@ export function rustle(game, x, y) {
   return true;
 }
 
+// The things around the quiet places (atlas/quiet.js) answer with their own sound. A number is a
+// note: whoever is quick can play a tune on the star stones, so each thing waits only for itself.
+export function poke(game, x, y) {
+  const { place, world } = game;
+  let found = null, near = 1;
+  if (world.camera) for (const toy of place.toys || []) {
+    const at = world.screenPos(place.group.localToWorld(petal.copy(toy.spot)));
+    const px = at.x, py = at.y, top = world.screenPos(place.group.localToWorld(petal.set(toy.spot.x, toy.spot.y + 1, toy.spot.z)));
+    const far = Math.hypot(px - x, py - y) / Math.max(24, toy.wide * Math.hypot(top.x - px, top.y - py) * 1.2);
+    if (far < near) { near = far; found = toy; }
+  }
+  if (!found) return false;
+  if (busy.has(found)) return true;
+  const { spot, wide, sound, colours } = found, tone = typeof sound === 'number';
+  world.camera.getWorldDirection(away);
+  busy.add(found);
+  if (tone) audio.note(sound);
+  else audio.sfx(sound, { gain: .4 });
+  shed(place, spot.clone().setY(spot.y + .3), wide * .6, colours, reducedMotion(), tone ? { n: 6, big: .8, rise: 1.2, light: true } : { n: 14, big: 1.15, hop: 1, light: true });
+  tween({ ms: tone ? 160 : 700, onDone() { busy.delete(found); } });
+  return true;
+}
+
 // Fireflies rise from a lamp that burns. A lamp stands still, so only its light answers.
 export function glimmer(game, x, y) {
   const { place, world } = game;

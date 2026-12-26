@@ -67,6 +67,7 @@ src/
     dial.js             where every island lies: twelve hours, the hidden one, all bridges
     origin.js           the corner of the home island in the world (`at(x, z)`)
     hours.js            lamps, landmarks, the clock on the square and the hidden island
+    quiet.js            what stands around seven quiet places, street lanterns, things that answer a finger
     grove.js            Grid extension and per-explorer flag, plot, dye and wallet operations
     terrain.js          Signposts, handrails, gardens, buildings and worn colours
     chart.js            The map as a clock face, with live miniatures and the player’s pin
@@ -373,7 +374,10 @@ scripts/
   whale on Medium and High.
   A lamp that burns gives fireflies (`place.lampSpots`, from `lamps.js` on every tier). Flowers of
   the meadow, on Medium and High, give petals, and by day one in three hides a butterfly, except
-  in winter. A lamp is asked first, then a tree, then the flowers. Each answers once at a time.
+  in winter. The houses, boats and building materials of `atlas/quiet.js` answer with their own
+  sound, and the eight star stones of the Star Sea are a scale, so a child can play a tune
+  (`place.toys`). They are asked first, then a lamp, a tree and the flowers. Each answers once at
+  a time.
 - **Wide screens** (`atlas/map.css`, `chorus/chorus.css`, `voyage/voyage.css`). From 900 by 541
   pixels the map, the garden, the clock, the Star Sea and The seventh voice stand in two or
   three columns, so a tablet shows a page without scrolling. A page with one game gets larger

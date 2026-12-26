@@ -42,6 +42,21 @@ const shines = {
   town: [[-1.5, -1.5], [1.5, 1.5]],
 };
 
+// What answers a finger (rustle.js): [x, height, z, how wide], its sound and the colours that fly up.
+// The star stones are a scale from C to C, so somebody can play a tune on them.
+const straw = [0xffe27a, 0xf2c14e], drops = [0x8fe3ff, 0xdff6ff, 0x2a9ccb], sparks = [0xff7a3d, 0xffab29, 0xffe27a];
+const tints = [0xfff3a0, 0x9fe3ff, 0xffb3d1, 0xc9b6ff], paper = [0xff8f5c, 0xffc23d, 0xff8fb5, 0x7fd8e8, 0xa9e07a];
+const scale = [72, 74, 76, 77, 79, 81, 83, 84];
+const toys = {
+  coast: [[[-.5, .8, 4.5, .9], 'door', paper], [[1, .35, 5.4, .4], 'pop', paper]],
+  moon: [[[.5, .8, 4.5, .9], 'door', drops], [[-2, .4, 4.5, .7], 'hop', drops], [[2.5, .7, 4.5, .7], 'plant', [0xff8fb5, 0xffc23d, 0xa7e3d4]], [[3.5, .9, .5, .8], 'sparkle', tints]],
+  stars: [[[-.5, .9, -5.5, .9], 'door', tints], ...stones.map(([x, z], i) => [[x, .5, z, .5], scale[i], [tints[i % 4]]])],
+  mill: [[[1, .7, 3, .6], 'swoosh', straw]],
+  bloom: [[[1, .7, 3, .7], 'splash', drops]],
+  cape: [[[1, .35, 3, .5], 'swoosh', sparks]],
+  town: [[[0, .3, -2, .6], 'plant', straw], [[1, .3, -1, .5], 'plant', [0xd2603f, 0xe5806a]], [[2, .5, 1, .5], 'boop', [0xffb52b, 0xd9dcf7]]],
+};
+
 // Along the street, so a village is never dark, also before the first window lights up there.
 function lanterns(b, light, hex) {
   for (const x of [-3.5, -.5, 2.5]) {
@@ -57,7 +72,6 @@ function lanterns(b, light, hex) {
 const build = {
   // Strings of paper lanterns run from the gallery of the lighthouse to six posts.
   coast(b, light) {
-    const paper = [0xff8f5c, 0xffc23d, 0xff8fb5, 0x7fd8e8, 0xa9e07a];
     poles.forEach(([x, z], i) => {
       b.box(wood, x, .78, z, .11, 1.56, .11);
       b.box(0xe5484d, x, 1.6, z, .2, .1, .2);
@@ -121,7 +135,6 @@ const build = {
       light.box(hex, px, y, pz, s * .36, s, s * .36);
       light.box(hex, px, y, pz, s * .36, s * .36, s);
     };
-    const tints = [0xfff3a0, 0x9fe3ff, 0xffb3d1, 0xc9b6ff];
     stones.forEach(([px, pz], i) => {
       const tall = .5 + (i % 3) * .16;
       b.box(0x7f86a8, px, tall / 2, pz, .34, tall, .34);
@@ -195,6 +208,7 @@ const build = {
 
 export function quietPlaces(place, b, light) {
   const lit = [];
+  place.toys = [];
   for (const [id, cells] of Object.entries(closed)) {
     if (id === 'town' && place.district) continue;
     const { x, z } = placeOf(id), at = cells.map(([dx, dz]) => place.cellAt(x + dx, z + dz));
@@ -203,6 +217,7 @@ export function quietPlaces(place, b, light) {
     build[id](from(b), from(light));
     for (const c of at) c.walk = false;
     lit.push(...(shines[id] || []).map(([dx, dz]) => p.clone().add({ x: dx, y: 1, z: dz })));
+    place.toys.push(...toys[id].map(([[dx, y, dz, wide], sound, colours]) => ({ spot: p.clone().add({ x: dx, y, z: dz }), wide, sound, colours })));
   }
   return lit;
 }
