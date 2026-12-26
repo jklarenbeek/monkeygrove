@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { palette } from '../src/climate.js';
+import { createWaterSurface } from '../src/water.js';
 import { attachLamps, findGlass, litTiles } from '../src/lamps.js';
 import { buildVoxelMesh } from '../src/voxel.js';
 import { PROPS } from '../src/models/props.js';
@@ -96,4 +97,18 @@ test('at dusk a slow device paints warm tiles, and in the morning they have thei
   lamps.update(16);
   const back = colour(2);
   for (const c of ['r', 'g', 'b']) assert.ok(Math.abs(back[c] - day[c]) < 1e-5, c);
+});
+
+test('northern lights belong to clear winter nights', () => {
+  const lights = look => palette({ blend: .5, weather: 'clear', ...look }).aurora;
+  assert.ok(lights({ season: 'winter', phase: 'night' }) > .9);
+  assert.equal(lights({ season: 'winter', phase: 'day' }), 0);
+  assert.equal(lights({ season: 'winter', phase: 'night', weather: 'storm' }) < .5, true);
+  for (const season of ['spring', 'summer', 'autumn']) assert.equal(lights({ season, phase: 'night' }), 0);
+  // The sea takes them over, and a painted sea is left alone.
+  const place = { size: { w: 4, d: 4 }, cellAt: () => null }, size = place.size;
+  const sea = createWaterSurface(place, { size, quality: 'still' });
+  sea.setNight(1, .4);
+  assert.equal(sea.surface.material.uniforms.uAurora.value, .4);
+  assert.doesNotThrow(() => createWaterSurface(place, { size, quality: 'flat' }).setNight(1, .4));
 });

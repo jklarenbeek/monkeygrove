@@ -68,7 +68,7 @@ export function palette({ season, phase, blend, weather = 'clear' }) {
   // Clouds hide the stars, yet the night below them stays a night. A grey day has the lamps lit too.
   const night = stars * (1 - overcast * .35), lamp = Math.max(late, overcast > .5 ? .45 : 0);
   return { season, phase, night, lamp, low, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
-    offset, stars: stars * (1 - overcast), leaf, grass, shade, particle, weather };
+    offset, stars: stars * (1 - overcast), aurora: season === 'winter' ? stars * (1 - overcast) : 0, leaf, grass, shade, particle, weather };
 }
 
 // Snow lies on whatever looks up, from a third of the height of a house upwards.
@@ -158,7 +158,8 @@ function applyWorld(world, place, p) {
     world.sun.intensity *= 1 + .35 * p.night;
   }
   world.hemi.groundColor.lerp(moon, night * .7);
-  place.water?.setNight?.(place.night);
+  // Where there is work to do the northern lights are only a glimmer.
+  place.water?.setNight?.(place.night, world.toneMap ? p.aurora * (place.lawns ? .9 : .4) : 0);
   if (world.toneMap) place.water?.setGlint?.(p.glint, p.lean);
   world.sunOffset = p.offset;
   if (world.fog) world.fog.color.copy(p.rim);

@@ -168,6 +168,7 @@ uniform float uSpan;
 uniform float uMotion;
 uniform float uFoam;
 uniform float uNight;
+uniform float uAurora;
 uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uFoamColor;
@@ -211,6 +212,17 @@ void main() {
   }
 
   col *= uMood;
+  // Northern lights above a winter night, mirrored in the open sea: slow curtains across the
+  // picture, green at the hem and violet above, broken by the small waves.
+  if (uAurora > .01) {
+    vec2 q = vec2(vXZ.x - vXZ.y, vXZ.x + vXZ.y) * .7071;
+    float bend = texture2D(uNoise, vec2(q.x * .011 + t * .0021, t * .0014)).r;
+    float high = -q.y * .062 + (bend - .5) * 3.4 + (chop.r - .5) * .1 + t * .004, k = fract(high);
+    float rays = texture2D(uNoise, vec2(q.x * .13 + bend * .8 - t * .006, floor(high) * .37 + t * .004)).g;
+    float veil = smoothstep(.0, .07, k) * pow(1. - k, 2.) * smoothstep(.2, .72, rays + .12);
+    col *= 1. - .45 * uAurora * depth;
+    col += mix(vec3(.1, 1.05, .5), vec3(.6, .22, 1.), smoothstep(.12, .6, k)) * veil * uAurora * depth * 1.25;
+  }
   col = mix(col, uFoamColor * uFoamMood, clamp(shore * .85 + wave * .6, 0., 1.) * min(uFoam, 1.15) * .82);
   // A low sun or the moon lays a glittering path on the water. As on a real sea it always
   // runs towards the one who looks, and travels along.
@@ -243,6 +255,7 @@ function shaderSurface(place, span, theme, reduced) {
       uNoise: { value: noiseTexture() },
       uCloud: clouds,
       uNight: { value: 0 },
+      uAurora: { value: 0 },
       uMotion: { value: reduced ? 0 : 1 },
       uWave: { value: reduced ? 0 : 0.035 },
       uFoam: { value: tint.foam },
@@ -315,9 +328,12 @@ export function createWaterSurface(place, { size, quality, theme = 'hub' } = {})
         surface.material.uniforms.uFoamMood.value.set(foam.r ?? 1, foam.g ?? 1, foam.b ?? 1);
       }
     },
-    // How far the night has fallen (0..1): the stars come out in the sea.
-    setNight(level) {
-      if (surface.material.isShaderMaterial) surface.material.uniforms.uNight.value = level;
+    // How far the night has fallen (0..1): the stars come out in the sea. In winter the
+    // northern lights come with them.
+    setNight(level, aurora = 0) {
+      if (!surface.material.isShaderMaterial) return;
+      surface.material.uniforms.uNight.value = level;
+      surface.material.uniforms.uAurora.value = aurora;
     },
     // The path of light on the water: its colour (black is none) and how far it leans.
     setGlint(color, lean) {
