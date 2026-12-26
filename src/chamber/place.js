@@ -98,7 +98,7 @@ export class Place {
     const theme = WORLD_THEME[this.theme] || WORLD_THEME.hub;
     // The painted ground brings its own texture. Its two shades sit closer together,
     // still far enough apart to count tiles.
-    if (GFX.toneMap && !opts?.shade) {
+    if ((GFX.toneMap || this.lawns || this.yard) && !opts?.shade) {
       const near = _shadeA.setHex(this._floorColors(cell, x, z, { ...opts, shade: true }));
       const far = _shadeB.setHex(this._floorColors(cell, x + 1, z, { ...opts, shade: true }));
       // The lawns of the island are for walking, not for counting: softer tiles, with
@@ -117,8 +117,8 @@ export class Place {
     else if (theme.floor === 'sand') base = checker ? PALETTE.sand : PALETTE.sandDark;
     else if (theme.floor === 'soil') base = checker ? PALETTE.soil : PALETTE.soilDark;
     else base = this.turf?.[checker ? 0 : 1] ?? (checker ? PALETTE.grass : PALETTE.grassDark);
-    // Painted terraces on the island are green, and white in winter. Low keeps bare stone.
-    if (cell.h > 0 && !(GFX.toneMap && this.lawns)) base = checker ? PALETTE.stone : PALETTE.sandDark;
+    // Terraces on the island are green, and white in winter.
+    if (cell.h > 0 && !this.lawns) base = checker ? PALETTE.stone : PALETTE.sandDark;
     if (cell.alt) base = PALETTE.sandDark;
     return base;
   }
@@ -127,7 +127,8 @@ export class Place {
     const patch = noise(x, z, 4.6, 21) - .5;
     if (this.season === 'autumn') color.lerp(_shadeB.setHex(0xe59a3a), Math.max(0, patch) * 1.1); // fallen leaves
     else if (this.season !== 'winter') color.lerp(_shadeB.setHex(patch > 0 ? 0xd3e676 : 0x4faa62), Math.abs(patch) * .75);
-    return color.lerp(_shadeB.setHex(0xffffff), .06 * cell.h);
+    const snow = !GFX.toneMap && this.season === 'winter' ? .24 : 0; // Low has no shimmer of its own on the snow
+    return color.lerp(_shadeB.setHex(0xffffff), snow + .06 * cell.h);
   }
 
   // The country around a lesson follows the season. The board stays as it is: there the
@@ -240,11 +241,11 @@ export class Place {
   }
 
   _buildWater() {
-    // Water lives in water.js. 'flat' (low) reproduces today's two planes +
-    // bob exactly; 'animated' (med/high) adds shimmer, sparkle, foam, and theme tint.
+    // Water lives in water.js. 'flat' (low) is one painted picture that bobs;
+    // 'animated' (med/high) adds waves, shimmer and moving foam.
     this.water = createWaterSurface(this, {
       // Reduced motion on a capable device keeps the painted sea and holds it still.
-      size: this.size, quality: GFX.water === 'flat' && GFX.toneMap ? 'still' : GFX.water, palette: PALETTE, theme: this.theme,
+      size: this.size, quality: GFX.water === 'flat' && GFX.toneMap ? 'still' : GFX.water, theme: this.theme,
     });
     this.group.add(this.water.group);
   }

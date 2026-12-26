@@ -1,9 +1,8 @@
 // Water surface. This file stays in the first-load chunk.
 //
 // Two quality paths:
-//   'flat'     — today's two always-readable Lambert planes + gentle bob,
-//                byte-identical to the original renderer (low tier / reduced
-//                motion). No spawns, no anchors.
+//   'flat'     — ONE picture of the sea, painted when the place is built, with
+//                a gentle bob (low tier). No light, no blending, no spawns.
 //   'animated' — ONE stylized shader plane: a shore-distance field baked from
 //                the island's real footprint drives a shallow→deep gradient and
 //                an animated foam band hugging the coast; low-frequency vertex
@@ -25,8 +24,7 @@ function waterTime() {
     ? performance.now() : 0) - EPOCH) / 1000;
 }
 
-// Per-world water personality (used by the animated shader; 'flat' always
-// keeps the plain base palette).
+// Per-world water personality.
 export const WATER_TINT = {
   hub: { shallow: 0x5fd6d2, deep: 0x1c80bd, foam: 1.0 },
   tide: { shallow: 0x66dcdc, deep: 0x1a7cc0, foam: 1.15 },
@@ -34,15 +32,6 @@ export const WATER_TINT = {
   stump: { shallow: 0x74d8c6, deep: 0x2288ac, foam: 1.0 },
   vines: { shallow: 0x7ccdec, deep: 0x4a83cc, foam: 0.9 },
 };
-
-function flatPlane(geo, color, y, opts = {}) {
-  const mat = new THREE.MeshLambertMaterial({ color, ...opts });
-  mat._owned = true;
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = y;
-  return mesh;
-}
 
 // Bake the island's shore-distance field into a small one-channel texture:
 // 0 under/at land, rising to 1 in open water (normalized by MAX_SHORE_DIST
@@ -54,21 +43,26 @@ function flatPlane(geo, color, y, opts = {}) {
 // and not the number of tiles. The big island gets about five samples a tile.
 const MAX_SHORE_DIST = 5;
 const SHORE_MARGIN = 6;
-function bakeShoreField(place) {
+function shoreField(place, detail = 5, most = 320) {
   const { w, d } = place.size;
   const span = Math.max(w, d) + SHORE_MARGIN * 2;
-  const n = Math.min(320, Math.max(96, Math.round(span * 5)));
+  const n = Math.min(most, Math.max(96, Math.round(span * detail)));
   const step = span / n, FAR = 1e6;
   const field = new Float32Array(n * n);
-  for (let iz = 0; iz < n; iz++) {
+  // Several points lie in one tile, so every tile is asked for once.
+  for (let iz = 0, last; iz < n; iz++) {
     const z = Math.floor((iz + .5) * step - span / 2 + d / 2);
-    for (let ix = 0; ix < n; ix++) {
+    if (z === last) { field.copyWithin(iz * n, iz * n - n, iz * n); continue; }
+    last = z;
+    const row = field.subarray(iz * n, iz * n + n);
+    for (let ix = 0, tile, land; ix < n; ix++) {
       const x = Math.floor((ix + .5) * step - span / 2 + w / 2);
-      field[iz * n + ix] = place.cellAt(x, z) ? 0 : FAR;
+      if (x !== tile) { tile = x; land = place.cellAt(x, z) ? 0 : FAR; }
+      row[ix] = land;
     }
   }
   // Exact squared distance, one axis at a time (Felzenszwalb and Huttenlocher).
-  const line = new Float32Array(n), v = new Int32Array(n), edge = new Float32Array(n + 1);
+  const line = new Float64Array(n), v = new Int32Array(n), edge = new Float64Array(n + 1);
   const sweep = (start, stride) => {
     for (let i = 0; i < n; i++) line[i] = field[start + i * stride];
     let k = 0;
@@ -93,12 +87,47 @@ function bakeShoreField(place) {
   for (let i = 0; i < data.length; i++) {
     data[i] = Math.min(255, Math.round(Math.max(0, Math.sqrt(field[i]) - .5) * step / MAX_SHORE_DIST * 255));
   }
-  const tex = new THREE.DataTexture(data, n, n, THREE.RedFormat, THREE.UnsignedByteType);
+  return { data, n, span };
+}
+
+function smooth(data, n, format) {
+  const tex = new THREE.DataTexture(data, n, n, format, THREE.UnsignedByteType);
   tex.unpackAlignment = 1;
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
-  return { tex, span };
+  return tex;
+}
+
+function bakeShoreField(place) {
+  const { data, n, span } = shoreField(place);
+  return { tex: smooth(data, n, THREE.RedFormat), span };
+}
+
+// The sea of a slow device: painted once, with a bright shore and a line of foam, then drawn as
+// a single picture without any light on it. Lighter than the two sheets of water it replaced.
+function paintedSurface(place, span, theme) {
+  const { data, n, span: wide } = shoreField(place, 4, 256), tint = WATER_TINT[theme] || WATER_TINT.hub;
+  const pixels = new Uint32Array(n * n), c = new THREE.Color(), colors = new Uint32Array(256);
+  const [shallow, deep, foam] = [tint.shallow, tint.deep, 0xf2fdff].map(hex => new THREE.Color(hex));
+  const step = THREE.MathUtils.smoothstep;
+  for (let d = 0; d < 256; d++) { // every distance from the shore has one colour
+    const far = d / 255, wash = 1 - step(far, .018, .055), ring = step(far, .1, .125) * (1 - step(far, .125, .15));
+    c.copy(shallow).lerp(deep, step(far, 0, .8)).lerp(foam, Math.min(1, wash * .75 + ring * .2) * tint.foam * .85).convertLinearToSRGB();
+    colors[d] = (255 << 24 | Math.round(c.b * 255) << 16 | Math.round(c.g * 255) << 8 | Math.round(c.r * 255)) >>> 0;
+  }
+  for (let i = 0; i < data.length; i++) pixels[i] = colors[data[i]];
+  const map = smooth(new Uint8Array(pixels.buffer), n, THREE.RGBAFormat);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({ map });
+  mat._owned = true;
+  // Beyond the picture its last pixels go on: open sea.
+  const geo = new THREE.PlaneGeometry(span, span), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - .5) * span / wide + .5, .5 - (uv.getY(i) - .5) * span / wide);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = -.22;
+  return mesh;
 }
 
 const WATER_VERT = /* glsl */`
@@ -239,7 +268,7 @@ function shaderSurface(place, span, theme, reduced) {
   return mesh;
 }
 
-export function createWaterSurface(place, { size, quality, palette, theme = 'hub' } = {}) {
+export function createWaterSurface(place, { size, quality, theme = 'hub' } = {}) {
   const group = new THREE.Group();
   const span = Math.max(size.w, size.d, 26) * 3; // a small island lies in the same wide sea
   const lifeAnchors = [];
@@ -260,10 +289,8 @@ export function createWaterSurface(place, { size, quality, palette, theme = 'hub
       fx = mod.attachWaterEffects(place, { group, surface, theme, lifeAnchors });
     }).catch(() => {});
   } else {
-    const geo = new THREE.PlaneGeometry(span, span);
-    surface = flatPlane(geo, palette.water, -0.22, { transparent: true, opacity: 0.92 });
-    const deep = flatPlane(geo, palette.waterDeep, -0.55);
-    group.add(surface, deep);
+    surface = paintedSurface(place, span, theme);
+    group.add(surface);
   }
 
   return {
@@ -282,6 +309,7 @@ export function createWaterSurface(place, { size, quality, palette, theme = 'hub
     // per-chamber mood: a subtle multiplier over the theme tint (see world.js DAYLIGHT)
     // White foam may have a softer colour of its own.
     setMood(rgb, foam = rgb) {
+      if (surface.material.map && rgb) surface.material.color.setRGB(rgb.r ?? 1, rgb.g ?? 1, rgb.b ?? 1);
       if (surface.material.isShaderMaterial && rgb) {
         surface.material.uniforms.uMood.value.set(rgb.r ?? 1, rgb.g ?? 1, rgb.b ?? 1);
         surface.material.uniforms.uFoamMood.value.set(foam.r ?? 1, foam.g ?? 1, foam.b ?? 1);

@@ -51,12 +51,12 @@ test('atmosphere flags are off at low and on at medium/high', () => {
   }
 });
 
-test('the default light rig values are today\'s exact intensities (low tier is unchanged)', () => {
-  // world.js only overrides these when GFX.toneMap is on; the defaults must match
-  // the original renderer so low tier renders identically.
-  assert.equal(GFX_TUNING.sunIntensity, 1.25);
-  assert.equal(GFX_TUNING.fillIntensity, 0.25);
-  assert.equal(GFX_TUNING.hemiIntensity, 0.95);
+test('the light of Low makes white white, and burns nothing out', () => {
+  // The light on a flat white tile, from the places of the lamps in world.js.
+  const flat = (x, y, z) => y / Math.hypot(x, y, z);
+  const { sunIntensity, fillIntensity, hemiIntensity } = GFX_TUNING;
+  const light = (sunIntensity * flat(8, 14, 5) + fillIntensity * flat(-6, 8, -4) + hemiIntensity) / Math.PI;
+  assert.ok(light > .92 && light <= 1.005, `a white tile gets ${light.toFixed(3)} of the light`);
 });
 
 // --- world wiring (structural; World needs a GL context to instantiate) -----

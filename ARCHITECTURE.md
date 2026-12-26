@@ -262,13 +262,13 @@ scripts/
   to the sky horizon, with near/far derived from the framing in `_applyProjection` so
   the fully-framed board never hazes a number, stone, or number-line end. The light-rig
   intensities + exposure flow through `GFX_TUNING` so the dev panel dials them by eye.
-  Low tier uses a CSS gradient and direct lighting.
+  Low tier uses a CSS gradient and direct lighting, bright enough that snow is white.
 - **Painted ground** (`ground.js`, wherever `GFX.toneMap` is on). The floor stays one
   `InstancedMesh`. Two instance attributes tell each tile its kind (turf, sand, stone,
   soil) and the height of its four neighbours. The shader paints a grass lip over earth,
   soft corners below a step and a light rim at the shore. One 128² noise texture, made at
   start, serves the ground, the sea and the cloud shadows. The checker is softer and
-  still countable. Low keeps the plain floor.
+  still countable. Low has a plain floor in the same colours, with the same seasons.
 - **Charm** (`charm.js`, a lazy chunk, Medium and High). Pools of lamplight at night,
   footprints on sand and snow, rings where a finger touches open water, a whale that
   visits the home island and answers a tap with a rainbow, and quiet fireworks on the
@@ -381,9 +381,12 @@ scripts/
   and all of them at once after a jump of the camera. It saves 13 to 18 % of the time for
   a picture on the processor. The matrix of a thing that is left out can be some pictures
   old, so ask `getWorldPosition()` and not `matrixWorld`.
+- **Painted sea on Low** (`water.js`, 'flat'). The shore, the foam and the deep are painted into
+  one small picture when a place is built. One plane without light or blending shows it, which
+  costs the graphics chip no more than the two plain sheets of water before it.
 - **Water** (`water.js`, `GFX.water` — 'flat' low / 'animated' med-high): `Place` owns a
   `createWaterSurface()` handle (`{group, update, setMood, react, dispose, spawn*}`).
-  'flat' reproduces the original two Lambert planes + bob exactly. 'animated' is **one
+  'flat' is the painted sea of the note above, with a gentle bob. 'animated' is **one
   custom `ShaderMaterial` plane**: a **shore-distance field** baked per place from the
   island's real cell footprint (a small one-channel `DataTexture`) drives a
   shallow→deep gradient, an animated foam band hugging the actual coastline, and a

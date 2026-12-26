@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createWaterSurface, WATER_TINT } from '../src/water.js';
-import { PALETTE } from '../src/config.js';
 
 function fakePlace(w, d) {
   const cells = Array.from({ length: d }, () => Array.from({ length: w }, () => ({ h: 0, walk: true, ch: '.' })));
@@ -34,17 +33,27 @@ async function waitForWaterFx(water) {
   water.update(16);
 }
 
-test('flat water reproduces today: exactly two planes in the base palette', () => {
+test('flat water is one painted picture: bright at the shore, deep far out, without light or blending', () => {
   const place = fakePlace(8, 8);
-  const water = createWaterSurface(place, { size: place.size, quality: 'flat', palette: PALETTE, theme: 'tide' });
+  const water = createWaterSurface(place, { size: place.size, quality: 'flat', theme: 'tide' });
   const meshes = water.group.children.filter((o) => o.isMesh);
-  assert.equal(meshes.length, 2, 'surface + deep only');
-  assert.equal(water.surface.material.color.getHex(), new THREE.Color(PALETTE.water).getHex(), 'flat uses the base palette, not a theme tint');
+  assert.equal(meshes.length, 1);
+  const { map, transparent, isMeshBasicMaterial } = water.surface.material;
+  assert.ok(isMeshBasicMaterial && !transparent);
+  const { data, width } = map.image, at = (x, z) => [...data.slice((z * width + x) * 4, (z * width + x) * 4 + 3)];
+  const hex = ([r, g, b]) => (r << 16) + (g << 8) + b;
+  assert.equal(hex(at(0, 0)), WATER_TINT.tide.deep, 'open sea in the corner');
+  assert.ok(at(width / 2, width / 2)[0] > 180, 'foam where the water meets the land');
+  // Beyond the picture the corner goes on, so nobody sees an edge.
+  const uv = water.surface.geometry.attributes.uv.array;
+  assert.ok(Math.min(...uv) < 0 && Math.max(...uv) > 1);
+  water.setMood({ r: .5, g: .6, b: .7 });
+  assert.equal(water.surface.material.color.b, .7, 'the evening colours the whole sea');
 });
 
 test('flat water bobs gently and exposes the helper contract', () => {
   const place = fakePlace(8, 8);
-  const water = createWaterSurface(place, { size: place.size, quality: 'flat', palette: PALETTE });
+  const water = createWaterSurface(place, { size: place.size, quality: 'flat' });
   const y0 = water.surface.position.y;
   water.update(500);
   assert.notEqual(water.surface.position.y, y0, 'the surface bobs');
@@ -55,7 +64,7 @@ test('flat water bobs gently and exposes the helper contract', () => {
 
 test('flat water spawns nothing (hooks are no-ops without the animated tier)', () => {
   const place = fakePlace(8, 8);
-  const water = createWaterSurface(place, { size: place.size, quality: 'flat', palette: PALETTE });
+  const water = createWaterSurface(place, { size: place.size, quality: 'flat' });
   const before = water.group.children.length;
   water.spawnFishShadow({ x: 0, z: 0 });
   water.spawnBubble({ x: 0, z: 0 });
@@ -66,7 +75,7 @@ test('flat water spawns nothing (hooks are no-ops without the animated tier)', (
 
 test('animated water is ONE shader plane with a baked shore-distance field', () => {
   const place = fakePlace(8, 8);
-  const water = createWaterSurface(place, { size: place.size, quality: 'animated', palette: PALETTE, theme: 'tide' });
+  const water = createWaterSurface(place, { size: place.size, quality: 'animated', theme: 'tide' });
   const meshes = water.group.children.filter((o) => o.isMesh);
   assert.equal(meshes.length, 1, 'a single shader surface, no overlay stack');
   const mat = water.surface.material;
@@ -87,9 +96,9 @@ test('animated water is ONE shader plane with a baked shore-distance field', () 
 
 test('the water clock is global: a rebuilt surface resumes the same phase (no reset)', () => {
   const place = fakePlace(6, 6);
-  const a = createWaterSurface(place, { size: place.size, quality: 'animated', palette: PALETTE });
+  const a = createWaterSurface(place, { size: place.size, quality: 'animated' });
   a.update(16);
-  const b = createWaterSurface(place, { size: place.size, quality: 'animated', palette: PALETTE });
+  const b = createWaterSurface(place, { size: place.size, quality: 'animated' });
   b.update(16);
   const ta = a.surface.material.uniforms.uTime.value;
   const tb = b.surface.material.uniforms.uTime.value;
@@ -102,7 +111,7 @@ test('animated water exposes safe shoreline anchors for ambient life', async () 
   stubCanvas();
   try {
     const place = fakePlace(6, 6);
-    const water = createWaterSurface(place, { size: place.size, quality: 'animated', palette: PALETTE, theme: 'hub' });
+    const water = createWaterSurface(place, { size: place.size, quality: 'animated', theme: 'hub' });
     await waitForWaterFx(water);
     assert.ok(water.lifeAnchors.length > 0, 'shoreline anchors are exposed');
     assert.ok(water.lifeAnchors.every((a) => Number.isFinite(a.x) && Number.isFinite(a.z)), 'anchors have world positions');
@@ -121,7 +130,7 @@ test('animated water can spawn shoreline ripples and dispose them', async () => 
   stubCanvas();
   try {
     const place = fakePlace(6, 6);
-    const water = createWaterSurface(place, { size: place.size, quality: 'animated', palette: PALETTE, theme: 'hub' });
+    const water = createWaterSurface(place, { size: place.size, quality: 'animated', theme: 'hub' });
     await waitForWaterFx(water);
     const before = water.group.children.length;
     water.spawnShoreRipple(water.lifeAnchors[0]);
@@ -138,7 +147,7 @@ test('animated water reacts to world events with local ripples', async () => {
   stubCanvas();
   try {
     const place = fakePlace(6, 6);
-    const water = createWaterSurface(place, { size: place.size, quality: 'animated', palette: PALETTE, theme: 'hub' });
+    const water = createWaterSurface(place, { size: place.size, quality: 'animated', theme: 'hub' });
     await waitForWaterFx(water);
     const before = water.group.children.length;
     water.react('correct-answer', { position: { x: 0, z: 0 } });

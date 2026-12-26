@@ -29,7 +29,7 @@ const tints = {
   winter: [0xc0eaff, 0xf5fbff, 0xbcdff6, 0xffffff],
 };
 
-// Painted ground keeps some green under the autumn leaves. Low keeps the tints above.
+// The ground keeps some green under the autumn leaves.
 const painted = { autumn: [0xb4c45c, 0x93ae50] };
 
 // Overcast scenes lose some direct light but retain readable foregrounds.
@@ -138,8 +138,8 @@ function applyWorld(world, place, p) {
   world.sun.color.copy(p.sun);
   world.sun.intensity = GFX_TUNING.sunIntensity * p.power * (base?.sunMul ?? 1);
   world.hemi.color.copy(p.fill);
-  // Only where snow lies: on Low that is the island, not the country around a lesson.
-  const snowy = p.season === 'winter' && !place.indoors && (world.toneMap || place.theme === 'hub');
+  // Only where snow lies.
+  const snowy = p.season === 'winter' && !place.indoors;
   const frost = snowy ? p.low : 0;
   world.sun.color.lerp(rosy, frost * .7);
   world.hemi.color.lerp(lilac, frost * .75);
@@ -175,15 +175,16 @@ function applyWorld(world, place, p) {
   document.body.style.setProperty('--sky-base', '#' + p.sea.getHexString());
   document.body.style.background = `linear-gradient(#${p.sky.getHexString()},#${p.rim.getHexString()})`;
   // Blue water under orange light turns green. A real sea mirrors the sky: rose and violet.
-  const dusky = world.toneMap ? p.low : 0;
+  // On Low the foam is part of the picture, so there the sea turns less.
+  const dusky = p.low * (world.toneMap ? 1 : .6);
   place.water?.setMood?.(p.water.clone().lerp(mirror, dusky * .75), p.water.clone().lerp(cream, dusky * .7));
   if (place.season === p.season) return;
-  const turf = (world.toneMap && painted[p.season]) || [p.grass, p.shade];
+  const turf = painted[p.season] || [p.grass, p.shade];
   if (place.theme === 'hub' && place.applyBloom) {
     place.season = p.season;
     place.turf = turf;
     place.applyBloom(place.bloomLevels);
-  } else if (world.toneMap) place.dress?.(p.season, turf);
+  } else place.dress?.(p.season, turf);
 }
 
 // All airborne details share one recyclable instanced mesh. Snow and

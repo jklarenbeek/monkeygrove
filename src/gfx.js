@@ -9,7 +9,9 @@
 // rollback boundary.
 //
 // HARD RULES (tested in tests/gfx.test.mjs):
-//   1. The `low` tier reproduces the original renderer exactly.
+//   1. The `low` tier never costs a slow device more than the original renderer did:
+//      no shadows, no tone mapping, no shaders of our own. Colours and light are free,
+//      so it may look as good as they allow (one painted sea, green terraces, snow).
 //   2. The default 'auto' setting resolves purely from the detected device tier
 //      (desktop → `high`, capable phone/tablet → `medium`, weak/tiny touch
 //      device → `low`) — see config.js QUALITY for the capability heuristic.
@@ -140,9 +142,9 @@ export function refreshGfx() {
 // match today's look, so this object is a no-op until a slider is moved. NEVER read
 // in production paths beyond the feature that owns each knob — it exists for tuning.
 export const GFX_TUNING = {
-  sunIntensity: 1.25,     // world.js DirectionalLight (today's low-tier value)
-  fillIntensity: 0.25,    // world.js fill light (today's low-tier value)
-  hemiIntensity: 0.95,    // world.js HemisphereLight (today's low-tier value)
+  sunIntensity: 1.95,     // world.js DirectionalLight (Low; world.js has its own for the graded tiers)
+  fillIntensity: 0.25,    // world.js fill light (Low)
+  hemiIntensity: 1.35,    // world.js HemisphereLight (Low): white is white, nothing burns out
   exposure: 1.18,         // toneMappingExposure (only when GFX.toneMap)
   bloomIntensity: 1.0,    // P6
   waterSpeed: 1.0,        // P7
