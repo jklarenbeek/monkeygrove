@@ -229,14 +229,14 @@ html, body {
 .mp-same { display: flex; gap: 3px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .mp-same.tens { max-width: 243px; } /* five in a row */
 .mp-rod {
-  width: 46px; height: 16px; border-radius: 5px; background: var(--leaf); color: #12361f;
+  width: 46px; height: 16px; border-radius: 5px; background: var(--leaf); color: #0a2413;
   font-size: calc(11px * var(--text-scale)); font-weight: 900; display: flex; align-items: center; justify-content: center;
   animation: toast-in .25s backwards;
 }
 .mp-block { /* a hundred: ten rods of ten in a square */
   width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: repeating-linear-gradient(#0000 0 3px, #ffffff40 3px 4px), repeating-linear-gradient(90deg, #0000 0 3px, #ffffff40 3px 4px), var(--leaf);
-  color: #12361f; font-size: calc(13px * var(--text-scale)); font-weight: 900; animation: toast-in .25s backwards;
+  color: #0a2413; font-size: calc(13px * var(--text-scale)); font-weight: 900; animation: toast-in .25s backwards;
 }
 .mp-block.big { width: 54px; height: 54px; box-shadow: 4px -4px 0 #12361f55; margin: 4px 5px 0 0; }
 .mp-rod.alt, .mp-block.alt { background-color: var(--leaf-deep); }
@@ -1284,14 +1284,34 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #hud[data-task]:not([data-task="hub"]) #hud-top-left { display:none; }
   #hud[data-task]:not([data-task="hub"]) ~ #top-stack {
     top:max(6px,env(safe-area-inset-top)); right:168px; left:max(6px,env(safe-area-inset-left));
-    flex-direction:row; justify-content:center;
+    flex-direction:row; justify-content:center; justify-content:safe center;
   }
-  #top-stack #banner { flex:none; max-width:44vw; }
+  #top-stack #banner { flex:none; max-width:48vw; }
+  #banner-equation { font-size:clamp(19px,3vw,28px); letter-spacing:0; }
   #top-stack #bubble { padding:2px 6px; }
+  body:not(.large-text) #bubble-text { overflow-wrap:break-word; } /* whole words */
   #top-stack > .asks { position:fixed; left:150px; right:76px; bottom:max(6px,env(safe-area-inset-bottom)); width:auto;
     flex-wrap:nowrap; justify-content:safe center; overflow-x:auto; white-space:nowrap; }
   .asks .cue-button { flex:none; }
-  #top-stack #model-panel { max-height:60dvh; }
+  /* The drawing on the left, the way back to the island always in view beside it. */
+  #top-stack #model-panel:not(.hidden) { display:flex; align-items:center; gap:10px; max-height:60dvh; }
+  #model-panel .model-art { max-height:calc(60dvh - 20px); }
+  #model-panel button { margin:0; }
+  .mp-field { width:min(230px,40vw); }
+  .mp-field svg { max-height:calc(60dvh - 92px); }
+  .mp-field:has(table) svg { max-height:calc(60dvh - 132px); }
+  .mp-field + .mp-caption { margin-top:2px; }
+  .mp-field table { line-height:1.1; }
+  .mp-block { width:28px; height:28px; font-size:calc(11px * var(--text-scale)); }
+  .mp-block.big { width:36px; height:36px; font-size:calc(12px * var(--text-scale)); }
+  .mp-rod { width:32px; }
+  .mp-same.tens { max-width:173px; }
+}
+@media (max-height:480px) and (min-width:500px) and (max-width:680px) { /* the sum first, then the words */
+  #hud[data-task]:not([data-task="hub"]) ~ #top-stack #banner { padding:3px 9px; max-width:40vw; }
+  #hud[data-task]:not([data-task="hub"]) ~ #top-stack #bubble { gap:5px; }
+  #hud[data-task]:not([data-task="hub"]) ~ #top-stack #bubble-face { display:none; }
+  #bubble-next, #model-panel .cue-button { font-size:calc(13px * var(--text-scale)); padding:6px 8px; }
 }
 .family-summary, .family-details, [data-language-report] { width:min(100%,540px); overflow-wrap:anywhere; }
 .family-details :is(input,select,button,.chip) { max-width:100%; min-width:0; white-space:normal; }
