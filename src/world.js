@@ -297,7 +297,10 @@ export class World {
       top = Math.min(0.4, Math.max(0, top));
     } catch { /* no DOM (tests) -> no insets */ }
     const playing = typeof document !== 'undefined' && document.getElementById('hud')?.dataset?.task;
-    return { top, bottom: playing && playing !== 'hub' ? Math.min(.206, 84 / h) : 0 };
+    // On a phone on its side the buttons stand in the corners, beside the lesson. Only the row
+    // of helper questions still needs a little room below it.
+    const low = h <= 480 && this.aspect > 1.5;
+    return { top, bottom: playing && playing !== 'hub' ? low ? 44 / h : Math.min(.206, 84 / h) : 0 };
   }
 
   // Rebuild the ortho frustum from span + aspect + user zoom. Split out from
