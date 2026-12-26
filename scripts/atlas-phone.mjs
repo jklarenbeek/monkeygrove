@@ -131,7 +131,7 @@ async function sky(phone) {
   assert.equal(start.seedTypes, 133); // Tulips, strawberries and carrots.
   for (let k = 0; k < 6; k++) {
     const q = puzzle(k, 'nl');
-    assert.equal(await page.locator('.at-formula').innerText(), q.line.replace(/ +/g, ' '));
+    assert.equal(await page.locator('.at-formula').innerText(), q.line);
     if (k === 0) await tap('#clue');
     if (k === 1) await shot('negative');
     for (const c of String(q.answer)) await tap('#digit' + c);

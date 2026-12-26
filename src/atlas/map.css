@@ -149,7 +149,20 @@
 .at-arrive header:has(h2:empty):not(:has(button)) { display:none; }
 .at-answers button,.at-pad button { font-size:1em; }
 .at-paper output { background:white; outline:2px solid #3985a5; border-radius:13px; font-size:1.3em; font-weight:900; padding:6px; }
-.at-formula { font-weight:900; font-size:1.08em; }
+.at-problem { display:block; width:100%; border-radius:14px; margin-bottom:8px; }
+.at-academy .at-pad { grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px 5px; margin-top:10px; }
+.at-academy .at-pad button { min-width:0; padding-inline:0; }
+.large-text .at-academy .at-pad { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (orientation:landscape) and (max-height:520px) {
+  .at-academy .at-paper { width:min(100%,760px); }
+  .at-academy .at-card:has(.at-pad) { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; align-items:center; }
+  .at-academy .at-problem { grid-row:1/4; margin:0; }
+  .at-academy .at-pad { grid-column:1/-1; }
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px) {
+  body:not(.large-text) .at-academy .at-pad { grid-template-columns:repeat(12,minmax(0,1fr)); }
+}
+.at-formula { font-weight:900; font-size:1.08em; white-space:pre-wrap; }
 @media (min-width:600px) and (max-height:540px) {
   .at-map .at-paper { width:min(94%,760px); grid-template-columns:1fr 1.15fr; }
   .at-map .at-paper header,.at-map .at-purse { grid-column:1; }

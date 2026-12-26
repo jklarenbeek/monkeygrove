@@ -5,6 +5,7 @@ import { functioneringsniveau } from '../curriculum/placement.js';
 import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
+import { problemArt } from './academy-art.js';
 import { readGrove } from './grove.js';
 import { say as s, sheet, button as btn, tip } from './paper.js';
 
@@ -22,39 +23,39 @@ export function puzzle(turn, lang) {
   const a = 3 + n % 5, b = 7 + n % 7, x = 5 + n, amount = a * x + b;
   switch (turn % 6) {
     case 0: return {
-      icon: '⛴️', line: `${a}x + ${b} = ${amount}`,
+      icon: '⛴️', art: ['boat', b, a], line: `${a}x + ${b} = ${amount}`,
       story: t(`Een bootrit kost €${b} voor de boot en €${a} per passagier. Samen betalen we €${amount}. Hoeveel passagiers zijn er?`,
         'The boat costs €{0} to hire plus €{1} per passenger. The total is €{2}. How many passengers?', b, a, amount),
       hint: t('Haal eerst het vaste bedrag eraf. Deel dan door de prijs per persoon.', 'Subtract the fixed fee first. Divide by the price per person.'),
       solution: `(${amount} − ${b}) ÷ ${a} = ${x}`, answer: x,
     };
     case 1: return {
-      icon: '❄️', line: `${a} °C → −${b + x} °C`,
+      icon: '❄️', art: ['cold', a, -b - x], line: `${a} °C → −${b + x} °C`,
       story: t('De temperatuur op de berg zakt. Wat is de verandering in graden, mét teken?', 'The mountain cools. What is the signed change in degrees?'),
       hint: t('Eind min begin. Een daling is negatief.', 'End minus start. A drop is negative.'),
       solution: `−${b + x} − ${a} = −${b + x + a}`, answer: -b - x - a,
     };
     case 2: return {
-      icon: '🗺️', line: `A(−${b}, ${x}) → B(${a}, ${x})`,
+      icon: '🗺️', art: ['chart', b, a], line: `A(−${b}, ${x}) → B(${a}, ${x})`,
       story: t(`Op het rooster is elke stap ${a} m. Hoeveel meter vaar je van A naar B?`,
         'Each grid step is {0} m. How many metres do you sail from A to B?', a),
       hint: t('Tel de stappen links en rechts van nul bij elkaar. De hoogte verandert niet.', 'Add the steps on both sides of zero. The height stays the same.'),
       solution: `(${b} + ${a}) × ${a} = ${(a + b) * a}`, answer: (a + b) * a,
     };
     case 3: return {
-      icon: '🌿', line: `0 → ${b}   1 → ${b + a}   2 → ${b + 2 * a}`,
+      icon: '🌿', art: ['plant', b, a, x], line: `0 → ${b}   1 → ${b + a}   2 → ${b + 2 * a}`,
       story: t(`De plant groeit elke week evenveel cm. Hoe hoog is hij na ${x} weken?`, 'The plant grows the same number of cm each week. How tall in cm after {0} weeks?', x),
       hint: t('Begin met de hoogte bij week 0. Tel de groei per week erbij.', 'Start with week zero. Add the weekly growth for each week.'),
       solution: `${b} + ${x} × ${a} = ${amount}`, answer: amount,
     };
     case 4: return {
-      icon: '⛺', line: measure(lang, `${x * 2} m × ${2 * a} m`),
+      icon: '⛺', art: ['sail', x * 2, 2 * a], line: measure(lang, `${x * 2} m × ${2 * a} m`),
       story: t('Het driehoekige zeil heeft deze basis en loodrechte hoogte. Wat is de oppervlakte in m²?', 'The triangular sail has this base and perpendicular height. What is the area in m²?'),
       hint: t('Twee van deze driehoeken vullen een rechthoek.', 'Two of these triangles make a rectangle.'),
       solution: `${x * 2} × ${2 * a} ÷ 2 = ${2 * x * a}`, answer: 2 * x * a,
     };
     default: return {
-      icon: '💧', line: `A = ${b + x} + ${a}t   B = ${b} + ${a + 1}t`,
+      icon: '💧', art: ['tanks', b + x, a, b, a + 1], line: `A = ${b + x} + ${a}t   B = ${b} + ${a + 1}t`,
       story: t('Twee vaten lopen vol. De formules geven liters na t minuten. Na hoeveel minuten zit er evenveel in?', 'Two tanks are filling up. The formulas give litres after t minutes. After how many minutes are the amounts equal?'),
       hint: t('Bereken de voorsprong van A. Hoeveel haalt B per minuut in?', 'Find the head start of A. How much does B gain each minute?'),
       solution: `(${b + x} − ${b}) ÷ (${a + 1} − ${a}) = ${x}`, answer: x,
@@ -70,7 +71,7 @@ export function academy(g, back) {
   const current = () => g.profile === p && activeProfile() === p;
   const changed = () => tip(s('Het spel is ergens anders veranderd.', 'The game changed elsewhere.'));
   let input = '', misses = 0;
-  const screen = sheet(title, `<div class="at-card"><h3>${q.icon}  ${index % 6 + 1} / 6</h3>
+  const screen = sheet(title, `<div class="at-card">${problemArt(q.art)}<h3>${q.icon}  ${index % 6 + 1} / 6</h3>
       <p>${q.story}</p><b class="at-formula">${q.line}</b>
       <output>?</output><div class="at-pad">${keys}</div></div>
       <div class="at-list">${btn('clue', '💡 ' + s('Tip', 'Hint')) + btn('check', s('Klaar', 'Check'), 'at-mint')}</div>`, key => {
@@ -120,5 +121,5 @@ export function academy(g, back) {
       if (action === 'academy-plant') return g.atlas.openGarden(g, prize.seed + 1, next);
       next();
     }, back);
-  }, back);
+  }, back, 'at-academy');
 }
