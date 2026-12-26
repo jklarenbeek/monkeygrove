@@ -497,6 +497,8 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .tile.equipped { border-color: var(--sun-deep); background: #fffbe8; box-shadow: 0 0 0 3px var(--sun); }
 .tile.locked { filter: grayscale(.9); opacity: .65; }
 .tile .t-icon { font-size: calc(34px * var(--text-scale)); line-height: 1.1; }
+.tile .t-icon img { display:block; width:100%; height:calc(58px * var(--text-scale)); object-fit:contain; }
+.tile.locked .t-icon img { filter:brightness(0); opacity:.55; } /* who could that be? */
 .tile .t-name { font-size: calc(13px * var(--text-scale)); font-weight: 800; }
 .tile .t-price { font-size: calc(13px * var(--text-scale)); font-weight: 900; color: var(--ink-soft); }
 .tile .t-rarity { position: absolute; top: 5px; right: 7px; font-size: calc(12px * var(--text-scale)); }
@@ -959,8 +961,19 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .note-glyph { width: calc(30px * var(--text-scale)); height: calc(30px * var(--text-scale)); display: block; margin: 0 auto; }
 
 /* egg hatch overlay */
-#hatch-egg { font-size: calc(110px * var(--text-scale)); animation: egg-rock 0.5s ease-in-out infinite; cursor: pointer; }
-@keyframes egg-rock { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+#hatch-egg { display:block; width:190px; border:0; background:none; padding:0; transform-origin:50% 90%; animation: egg-rock 1.1s ease-in-out infinite; cursor: pointer; }
+#hatch-egg svg { display:block; width:100%; height:auto; overflow:visible; }
+.pet-egg { flex:none; width:52px; }
+.pet-egg svg { display:block; margin-top:-8px; }
+.pet-egg.ready { transform-origin:50% 90%; animation: egg-rock 1.1s ease-in-out infinite; }
+#hatch-egg.hatched { animation:none; cursor:default; }
+.hatch-screen .tagline { font-size:calc(24px * var(--text-scale)); text-align:center; margin-top:10px; }
+.hatched .egg-guest { transform-box:fill-box; transform-origin:50% 100%; animation: egg-guest .8s cubic-bezier(.34,1.56,.64,1) .1s backwards, egg-breathe 1.6s ease-in-out .9s infinite; }
+.hatched .egg-top { transform-box:fill-box; transform-origin:50% 50%; opacity:0; animation: egg-fly .8s cubic-bezier(.2,.7,.5,1); }
+@keyframes egg-guest { from { transform:translateY(60px) scale(.4); } }
+@keyframes egg-breathe { 50% { transform:translateY(-4px) scale(1.03); } }
+@keyframes egg-fly { 0% { opacity:1; transform:none; } 70% { opacity:1; } 100% { opacity:0; transform:translate(66px,-104px) rotate(130deg); } }
+@keyframes egg-rock { 0%,60%,100% { transform:none; } 70%,90% { transform:rotate(-5deg); } 80% { transform:rotate(5deg); } }
 #hatch-egg.cracking { animation: egg-crack .25s ease-in-out infinite; }
 @keyframes egg-crack { 0%,100% { transform: rotate(-3deg) scale(1.04); } 50% { transform: rotate(3deg) scale(.98); } }
 

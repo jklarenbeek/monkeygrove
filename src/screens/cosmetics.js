@@ -5,6 +5,8 @@ import { flash, HAT_EMOJI, TRAIL_EMOJI, PET_EMOJI } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { activeProfile, spendBananas, ownItem, equip, persist } from '../state.js';
+import { sparks } from './chest-art.js';
+import { eggArt, picture } from './egg-art.js';
 import { HATS, FURS, TRAILS, PET_CREATURES, getCreature } from '../models.js';
 import { RARITY_STARS, BALANCE } from '../config.js';
 
@@ -88,7 +90,7 @@ export function showPets({ onClose, onChanged, onHatch }) {
       closeButton(),
       heading(`🐾 ${t('pets.title')}`),
       ['div', { class: 'card', style: 'display:flex;align-items:center;gap:14px' },
-        ['div', { style: 'font-size:48px' }, ready ? '🥚✨' : '🥚'],
+        ['div', { class: ready ? 'pet-egg ready' : 'pet-egg', innerHTML: eggArt(ready ? 1 : 0) }],
         ['div', { style: 'flex:1' },
           ['div', { style: 'font-weight:800' }, t(ready ? 'egg.ready' : 'egg.progress')],
           ['div', { id: 'egg-bar', style: 'width:100%;margin-top:6px' },
@@ -104,7 +106,7 @@ export function showPets({ onClose, onChanged, onHatch }) {
             class: `tile pressable ${owned ? 'owned' : 'locked'} ${equipped ? 'equipped' : ''}`,
           },
           ['div', { class: 't-rarity' }, c.companion ? '💛' : RARITY_STARS[c.rarity]],
-          ['div', { class: 't-icon' }, owned ? PET_EMOJI[c.id] || '🐾' : '❓'],
+          ['div', { class: 't-icon' }, picture(c.id) ? ['img', { src: picture(c.id), alt: '' }] : owned ? PET_EMOJI[c.id] || '🐾' : '❓'],
           ['div', { class: 't-name' }, t(owned ? c.nameKey : 'rarity.' + c.rarity)],
           equipped && ['div', { class: 't-price' }, t('pets.follow')]];
         })]],
@@ -126,11 +128,12 @@ export function showHatch(pet, onDone) {
     const hatched = taps > 2;
     return [
       ['div', { style: 'flex:1' }],
-      ['div', {
-        id: 'hatch-egg', class: taps && !hatched ? 'cracking' : null, on: { click: 'tap' },
-        style: hatched ? 'animation:chest-bounce .8s cubic-bezier(.34,1.56,.64,1)' : null,
-      }, !hatched ? '🥚' : pet ? PET_EMOJI[pet.id] || '🐾' : '💛'],
-      ['div', { class: 'tagline', id: 'hatch-label' }, !hatched ? t('egg.hatch')
+      ['div', { class: hatched ? 'chest-spot opened' : 'chest-spot' },
+        ['span', { class: 'chest-light', 'aria-hidden': 'true' }],
+        ['button', { type: 'button', id: 'hatch-egg', class: hatched ? 'hatched' : taps ? 'cracking' : null, 'aria-labelledby': 'hatch-label', on: { click: 'tap' },
+          innerHTML: eggArt(taps, pet?.id) }],
+        ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: hatched ? sparks : '' }]],
+      ['div', { class: 'tagline', id: 'hatch-label', role: 'status' }, !hatched ? t('egg.hatch')
         : pet ? `${t('egg.hatched', { pet: t(pet.nameKey) })} ${RARITY_STARS[pet.rarity]}` : t('egg.all_pets')],
       ['div', { style: 'flex:2' }],
     ];
@@ -141,9 +144,9 @@ export function showHatch(pet, onDone) {
       audio.sfx('egg', { pitch: 1 + taps * 0.15 });
       if (taps < 3) return;
       audio.sfx('hatch');
-      setTimeout(onDone, 2200);
+      setTimeout(onDone, 2800);
     },
-  });
+  }, { className: 'result-screen hatch-screen' });
 }
 
 // ---------- island restoration (Mimi's worktable) ----------

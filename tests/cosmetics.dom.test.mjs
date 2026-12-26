@@ -94,10 +94,11 @@ test('three taps hatch the egg once, however often a child taps', () => {
   const pet = PET_CREATURES.find(c => c.rarity && !c.companion), done = vi.fn();
   showHatch(pet, done);
   for (let i = 0; i < 2; i++) q('#hatch-egg').click();
-  assert.equal(q('#hatch-egg').textContent, '🥚');
+  assert.equal(q('.egg-guest'), null);
+  assert.equal(document.querySelectorAll('#hatch-egg polyline').length, 1);
   assert.ok(q('#hatch-egg').classList.contains('cracking'));
   for (let i = 0; i < 4; i++) q('#hatch-egg').click();
-  assert.notEqual(q('#hatch-egg').textContent, '🥚');
+  assert.match(q('.egg-guest').getAttribute('href'), /^data:image\/svg/);
   assert.equal(q('#hatch-label').textContent, t('egg.hatched', { pet: t(pet.nameKey) }) + ' ' + RARITY_STARS[pet.rarity]);
   vi.runAllTimers();
   assert.equal(done.mock.calls.length, 1);
