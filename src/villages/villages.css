@@ -391,6 +391,9 @@
 .village-screen:is([data-mode=basket],[data-mode=weigh]) .v-actions { flex-direction:column; gap:12px; }
 .village-screen:is([data-mode=basket],[data-mode=weigh]) .v-tweaks button { flex:1; }
 .village-screen:is([data-mode=basket],[data-mode=weigh]) [data-do=check] { background:#ffdf65; }
+/* The three prices stand next to each other, as at the till. */
+.village-screen[data-mode=weigh] .v-actions:not(:has(.v-row)) { flex-direction:row; }
+.village-screen[data-mode=weigh] .v-actions:not(:has(.v-row)) button { flex:1; font-size:calc(17px * var(--text-scale)); }
 .village-screen[data-mode=till] .v-actions button { font-size:calc(17px * var(--text-scale)); }
 .village-screen[data-mode=basket] .v-choice { padding:5px 1px; }
 .village-screen[data-mode=basket] .v-choice b { right:0; }
