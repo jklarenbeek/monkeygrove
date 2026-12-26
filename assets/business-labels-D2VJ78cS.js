@@ -1,1 +1,0 @@
-import{k as e,a9 as n,h as s}from"./index-DL98CDBw.js";function t(n){const s=(Number(n||0)/100).toFixed(2);return`€${(e().lang||"en").startsWith("en")?s:s.replace(".",",")}`}function i(e,t){const i=n(t).objectives.find(n=>n.businessModes?.includes(e));return i?s(i.titleKey):null}export{i as b,t as m};
