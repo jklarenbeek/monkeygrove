@@ -127,6 +127,7 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
     (white ??= buffer(2, d => {
       for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
     }));
+  if (master) foam(); // a song for a file keeps the same chances
   // One player breathes for all held notes of an instrument.
   const wobble = ctx.createOscillator();
   wobble.frequency.value = 5.1;
