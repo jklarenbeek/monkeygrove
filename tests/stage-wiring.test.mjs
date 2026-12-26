@@ -89,7 +89,7 @@ test('the skip-count wonder fires deliberately from the Counting Song only', () 
 test('the 3D stage pulses on each note (gong + Kiki), reduced-motion safe', () => {
   const scene = read('src', 'stage', 'scene.js');
   const controller = read('src', 'stage', 'controller.js');
-  assert.match(scene, /pulseStage\s*\(\s*\)/, 'the scene exposes a pulse');
+  assert.match(scene, /pulseStage\s*\(\s*key\s*\)/, 'the scene exposes a pulse');
   assert.ok(scene.includes('reducedMotion'), 'the pulse respects reduced motion');
   assert.ok(controller.includes('pulseStage'), 'the controller pulses the stage on notes');
 });

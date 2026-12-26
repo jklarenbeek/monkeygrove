@@ -367,7 +367,9 @@ scripts/
   camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
   with headroom for a stone and its number below the sum.
 - **Music stage** (`stage/set.js`). The theatre is two draws of plain blocks. While a song
-  panel is open, `StageController.update` moves the theatre into the part it leaves free.
+  panel is open, `StageController.update` moves the theatre into the part it leaves free. It
+  also brings the camera closer. `stage/bars.js` is Kiki's instrument, with one bar for every
+  key of the Echo Song.
 - **Less to draw, the same picture.** `settle.js` joins the things on the home island that
   stand still and share a material, per neighbourhood of 12 units, on every tier. The things
   stay in the scene for taps and for their owners and are only skipped while drawing. All

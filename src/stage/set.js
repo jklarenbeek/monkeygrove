@@ -5,7 +5,6 @@ import { makeCharacter } from '../entities.js';
 import { getCreature } from '../models.js';
 
 const wood = [0xc98a4b, 0xbd7d40, 0xd4975a], red = [0xc7363f, 0xb12b36, 0xd64a4d], gold = 0xffc94d;
-const rainbow = [0xe5484d, 0xf5872f, 0xffd23f, 0x5cbf58, 0x35a7c9, 0x4b6fd6, 0x9a5fd0];
 const LISTENERS = [['bunny', 2.2, 7, .1], ['turtle', 3.7, 7, .5], ['duckling', 8.4, 7, -.1], ['hedgehog', 9.8, 7, -.3]];
 
 export function buildSet(place) {
@@ -42,15 +41,12 @@ export function buildSet(place) {
   box(gold, 6, 2.72, 1.52, .5, .5, .14);
   box(0xfff3c4, 6, 2.72, 1.6, .24, .24, .06);
 
-  // A drum with a cymbal, and a xylophone in the colours of the rainbow.
+  // A drum with a cymbal. Kiki's own instrument is in bars.js.
   box(0x3f7fd0, 8, .3, 3, .62, .5, .62);
   box(0xfff6e4, 8, .57, 3, .56, .05, .56);
   for (const y of [.09, .51]) box(gold, 8, y, 3, .66, .06, .66);
   box(0x6f7682, 8.5, .45, 2.7, .05, .9, .05);
   box(0xffdc6b, 8.5, .92, 2.7, .46, .04, .46);
-  rainbow.forEach((hex, i) => box(hex, 3.64 + i * .13, .36, 3.95, .11, .05, .52 - i * .04));
-  for (const z of [3.8, 4.1]) box(0x8a5230, 4.03, .3, z, .95, .06, .06);
-  for (const x of [3.6, 4.46]) box(0x8a5230, x, .16, 3.95, .06, .3, .3);
 
   // Logs to sit on, with an aisle in the middle.
   const lawn = (hex, x, y, z, w, h, d) => { const p = at(x, z, 6, 7); solid.box(hex, p.x, p.y + y, p.z, w, h, d); };

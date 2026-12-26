@@ -70,6 +70,7 @@ export class StageController {
   }
 
   showSongs() {
+    this.round = null;
     audio.music('score:stage');
     screens.showStageSongs({
       songs: stageSongs(this.game.profile.curriculum),
@@ -100,9 +101,9 @@ export class StageController {
     const shared = {
       onBeat: (units, i) => { this.game.place?.pulseStage?.(); return audio.beat(units, i); },
       round: this.round,
-      // each note sounds AND pulses the real 3D stage (gong lights, Kiki hops) —
+      // each note sounds AND plays on the real 3D stage (Kiki strikes that bar, or the gong) —
       // so Echo playback and every tap are felt on stage, not only on the DOM pads
-      onNote: (i) => { audio.pad(i); this.game.place?.pulseStage?.(); },
+      onNote: (i) => { audio.pad(i); this.game.place?.pulseStage?.(round.mode === 'echo' ? i : undefined); },
       // the Counting Song metronome: sound each count (rising tone; marimba on multiples)
       // and pulse the 3D gong on the skip-count beats, so rhythm is embodied not just a grid
       onCount: (n, isMultiple) => { audio.count(n, isMultiple); if (isMultiple) this.game.place?.pulseStage?.(); },
@@ -182,7 +183,8 @@ export class StageController {
     return true;
   }
 
-  // The songs cover a part of the screen. Kiki and her theatre move into what is left.
+  // The songs cover a part of the screen. Kiki and her theatre move into what is left, and
+  // the camera comes closer: a song is about her, not about the sea.
   update(dt) {
     const { world } = this.game;
     this.wait = (this.wait ?? 0) - dt;
@@ -192,12 +194,18 @@ export class StageController {
       const wide = innerWidth > innerHeight * 1.2;
       this.free = !box?.height ? { right: 0, bottom: 0 } : wide
         ? { right: Math.min(.55, 1 - box.left / innerWidth), bottom: 0 } : { right: 0, bottom: Math.min(.62, 1 - box.top / innerHeight) };
+      this.free.near = !box?.height ? 0 : this.round ? 1.05 : .55;
+      this.game.place.sign(!this.round); // the name of the song takes its place
+      world.followObj = box?.height ? this.game.place.podium : this.game.player.mesh;
     }
     const { right, bottom } = world.cover, { free } = this;
-    if (Math.abs(free.right - right) + Math.abs(free.bottom - bottom) < .003) return;
+    this.near ??= 0;
+    if (Math.abs(free.right - right) + Math.abs(free.bottom - bottom) + Math.abs(free.near - this.near) < .003) return;
     const k = reducedMotion() ? 1 : 1 - .004 ** (dt / 1000);
+    this.near += (free.near - this.near) * k;
     world.uncover(right + (free.right - right) * k, bottom + (free.bottom - bottom) * k);
-    world.setZoom(1 - .38 * world.cover.right);
+    world.pan.multiplyScalar(1 - k);
+    world.setZoom((1 + this.near) * (1 - .38 * world.cover.right));
   }
 
   exit() { this.game.world.uncover(); }

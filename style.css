@@ -904,20 +904,30 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 
 .stage-pads {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin: 12px 0;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2.4vw, 14px);
+  height: 138px;
+  margin: 10px 0 6px;
+  background: linear-gradient(#9c6036, #9c6036) center 27px / 97% 9px no-repeat, linear-gradient(#9c6036, #9c6036) center 102px / 97% 9px no-repeat;
 }
+/* The bars of Kiki's instrument: the shorter, the higher. */
 .stage-pad {
-  height: 84px;
-  border-radius: 18px;
-  border: 3px solid rgba(0, 0, 0, .12);
-  background: var(--pad);
-  filter: saturate(.85) brightness(.98);
+  height: 100%;
+  padding: 0;
+  border-radius: 13px;
+  border: 0;
+  background: radial-gradient(circle at 50% 14px, #fff9 0 4px, #0002 4.5px 6px, transparent 6.5px),
+    radial-gradient(circle at 50% calc(100% - 14px), #fff9 0 4px, #0002 4.5px 6px, transparent 6.5px),
+    linear-gradient(90deg, #fff6, transparent 30%, transparent 72%, #0000001c), var(--pad);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--pad), #000 28%), 0 8px 9px #0003;
   transition: transform .1s, filter .1s, box-shadow .12s;
   cursor: pointer;
 }
-.stage-pad:active { transform: scale(.95); }
+.stage-pad:nth-child(2) { height: 91%; }
+.stage-pad:nth-child(3) { height: 82%; }
+.stage-pad:nth-child(4) { height: 73%; }
+.stage-pad:active { transform: translateY(3px); }
 .stage-pad.lit { filter: saturate(1.3) brightness(1.18); box-shadow: 0 0 0 4px #fff, 0 0 18px var(--pad); transform: scale(1.03); }
 /* Colour-blind safety: every pad carries its number, so identity never depends on hue. */
 .stage-pad-label {
@@ -968,6 +978,29 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 }
 /* drawn fraction-pie note glyph (font-proof; replaces Unicode music symbols) */
 .note-glyph { width: calc(30px * var(--text-scale)); height: calc(30px * var(--text-scale)); display: block; margin: 0 auto; }
+
+/* Little room: every key and the Done button in sight. */
+.stage-screen:not(.business-screen) .card > .menu-row { margin-top: 10px; }
+@media (max-height: 600px) {
+  .screen.stage-screen:not(.business-screen) { padding-block: 6px; }
+  .stage-screen:not(.business-screen) > h2 { margin-bottom: 8px; }
+  .stage-screen:not(.business-screen) > .card { padding: 9px 14px; }
+  .stage-screen:not(.business-screen) .business-prompt { margin: 0 0 5px; font-size: calc(15px * var(--text-scale)); }
+  .stage-screen:not(.business-screen) .btn { min-height: 44px; padding-block: 5px; font-size: calc(16px * var(--text-scale)); }
+  .stage-pads { height: 96px; margin: 7px 0; background-position: center 18px, center 70px; }
+  .stage-beats { gap: 5px; margin: 5px 0; }
+  .stage-beat { height: 40px; min-width: 42px; }
+  .stage-notes { gap: 7px; margin: 6px 0; }
+  .stage-notes .tile { padding-block: 6px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .stage-beats { display: grid; grid-template-columns: repeat(8, 1fr); }
+  .stage-beat { min-width: 0; padding: 0; }
+  .stage-notes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .stage-notes .tile { min-width: 0; }
+  .stage-notes .tile { padding: 2px; }
+  .stage-screen:not(.business-screen) .card > .menu-row { margin-top: 6px; }
+}
 
 /* egg hatch overlay */
 #hatch-egg { display:block; width:190px; border:0; background:none; padding:0; transform-origin:50% 90%; animation: egg-rock 1.1s ease-in-out infinite; cursor: pointer; }

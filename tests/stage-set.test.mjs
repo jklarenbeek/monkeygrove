@@ -4,6 +4,8 @@ import * as THREE from 'three';
 
 vi.mock('../src/audio.js', () => ({ audio: { sfx() {} } }));
 const { buildSet } = await import('../src/stage/set.js');
+const { buildBars } = await import('../src/stage/bars.js');
+const { ECHO_PADS } = await import('../src/stage/data.js');
 
 function lawn() {
   const cells = Array.from({ length: 10 }, (_, z) => Array.from({ length: 13 }, (_, x) =>
@@ -33,4 +35,19 @@ test('the friends on the logs hop with a note, one after the other, and sit down
   assert.ok(up.every(v => v > 0) && up[0] > up[3]);
   set.hop(0);
   assert.deepEqual(set.friends.map(f => f.position.y), seats);
+});
+
+test('Kiki has a bar for every key, and only the bar that sounds lights up', () => {
+  const place = lawn(), bars = buildBars(place, place.worldPos(4, 3));
+  const all = [];
+  place.group.traverse(o => { if (o.isMesh) all.push(o); });
+  const glows = () => all.filter(o => o.material.emissive.getHex()).length;
+  for (const { id } of ECHO_PADS) {
+    bars.strike(id);
+    bars.update(.05);
+    assert.equal(glows(), 1, 'bar ' + id);
+    bars.update(1);
+    assert.equal(glows(), 0, 'dark again');
+  }
+  assert.ok(all.every(o => o.material._owned), 'cleaned up with the place');
 });
