@@ -573,12 +573,11 @@ export class World {
     const k = 1 - Math.pow(0.0015, dtMs / 1000); // smooth exp follow
     this.target.lerp(this.goal, k);
     this.shakeAmp *= Math.pow(0.0005, dtMs / 1000);
-    this._windT = (this._windT || 0) + dtMs / 1000; // the wind blows on between two pictures
     if (!seen) return;
     // GPU field wind: one uniform write per frame for the whole scatter
     // field. Fully static under reduced-motion or low tier (amp 0).
     const windAmp = (this.gust ? .148 : .06) * ambientMotionScale(GFX, reducedMotion());
-    setWind(this._windT, windAmp);
+    setWind((this._windT = (this._windT || 0) + dtMs / 1000), windAmp);
     driftClouds(reducedMotion() ? 0 : this._windT, this.shade ?? 0);
     this._place();
     // High tier renders through the lazy selective-bloom composer (DoF only when the

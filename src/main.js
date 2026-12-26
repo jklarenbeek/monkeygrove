@@ -142,9 +142,9 @@ class Game {
     let last = performance.now();
     const loop = (now) => {
       requestAnimationFrame(loop);
+      if (idle.skips(now, this.thinking)) return;
       const dt = Math.min(50, now - last);
-      const quiet = idle.quiet(now, this.thinking);
-      if (!cover.resting && !quiet) this.world.keepPace(now - last); // a page without an island says nothing about it
+      if (!cover.resting && !idle.resting) this.world.keepPace(now - last); // a page without an island says nothing about it
       last = now;
       if (this.builder?.isConnected) return;
       if (this.builder) this.builder = null;
@@ -154,7 +154,7 @@ class Game {
       this.update(dt);
       this.clock.tick(this, dt);
       if (this.scene?.draw) this.scene.draw(dt);
-      else this.world.update(dt, !this.place?.rising && !cover.hides(now) && !idle.skips(now, this.thinking));
+      else this.world.update(dt, !this.place?.rising && !cover.hides(now));
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);

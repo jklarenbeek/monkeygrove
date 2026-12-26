@@ -1,4 +1,4 @@
-// A child who thinks touches nothing. The island then needs half as many pictures, which spares
+// A child who thinks touches nothing. The game then needs half as many steps and pictures, which spares
 // the battery and keeps a cheap device cool, and a hot device is a slow one. The first touch, key
 // or step of the camera brings all of them back.
 const AFTER = 8000; // ms without a finger, a key or a moving camera
@@ -17,15 +17,12 @@ export class Idle {
     listen(['blur'], () => this.held.clear());
   }
 
+  // May this step of the game be skipped? The next one then takes twice the time.
   // `still`: nothing moves the camera, and this is a scene somebody may think in.
-  quiet(now, still) {
-    if (!still || this.held.size) this.last = now;
-    return now - this.last > AFTER;
-  }
-
-  // May this picture be skipped?
   skips(now, still) {
-    if (this.quiet(now, still) && now - this.drawn < APART) return true;
+    if (!still || this.held.size) this.last = now;
+    this.resting = now - this.last > AFTER;
+    if (this.resting && now - this.drawn < APART) return true;
     this.drawn = now;
     return false;
   }
