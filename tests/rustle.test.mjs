@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { pluck, rustle } from '../src/rustle.js';
+import { glimmer, pluck, rustle } from '../src/rustle.js';
 import { InputController } from '../src/input.js';
 import { settings } from '../src/state.js';
 import { cancelAllTweens, updateTweens } from '../src/anim.js';
@@ -81,4 +81,17 @@ test('flowers give petals under the finger, a butterfly by day, and one handful 
   run(3000);
   open = false;
   assert.equal(pluck(game, 206, 296), false, 'nothing blooms');
+});
+
+test('fireflies rise from a lamp that burns, never from one that is out', () => {
+  const game = wood(), { group } = game.place, before = group.children.length;
+  Object.assign(game.place, { lampSpots: [new THREE.Vector3(2, 1, 0)], lamp: 0 });
+  assert.equal(glimmer(game, 262, 268), false, 'by day');
+  game.place.lamp = 1;
+  assert.equal(glimmer(game, 330, 268), false, 'too far');
+  assert.equal(glimmer(game, 262, 268), true);
+  assert.equal(group.children.length, before + 1);
+  assert.equal(glimmer(game, 262, 268), false, 'one swarm at a time');
+  run(3000);
+  assert.equal(group.children.length, before);
 });

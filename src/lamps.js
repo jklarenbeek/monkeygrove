@@ -100,7 +100,8 @@ const part = new THREE.Color();
 // The evening of a slow device. The place calls `relight` when it has coloured its floor anew.
 export function attachLamps(place) {
   const { position, doorways } = findGlass(place.group);
-  const glass = windows(place, position), tiles = litTiles(place, findLamps(place.group, doorways));
+  place.lampSpots = findLamps(place.group, doorways); // rustle.js too
+  const glass = windows(place, position), tiles = litTiles(place, place.lampSpots);
   const floor = place.floor.instanceColor, day = new Float32Array(tiles.length * 3);
   const sky = new THREE.Color(), seen = new THREE.Color(), own = new THREE.Color(), lit = new THREE.Color();
   let shown = 0;

@@ -368,9 +368,12 @@ scripts/
   `chamber/woods.js` and lets leaves fall in the colours of the season; from one tree in four a
   bird flies up. The tap stays a tap on the ground too. The leaves fall nearer to the flat camera
   than the wood, which is the same spot in the picture. Nothing of it is saved. Calm motion keeps
-  five leaves.
+  a third of the leaves, and nothing flies up.
   A tap on open water draws one ring there on Low; `charm.js` answers with rings, fish and the
   whale on Medium and High.
+  A lamp that burns gives fireflies (`place.lampSpots`, from `lamps.js` on every tier). Flowers of
+  the meadow, on Medium and High, give petals, and by day one in three hides a butterfly, except
+  in winter. A lamp is asked first, then a tree, then the flowers. Each answers once at a time.
 - **Wide screens** (`atlas/map.css`, `chorus/chorus.css`, `voyage/voyage.css`). From 900 by 541
   pixels the map, the garden, the clock, the Star Sea and The seventh voice stand in two or
   three columns, so a tablet shows a page without scrolling. A page with one game gets larger

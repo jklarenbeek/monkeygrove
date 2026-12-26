@@ -5,7 +5,7 @@ import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
 
-const base = new Vector3(), tip = new Vector3(), away = new Vector3(), still = new Matrix4(), lean = new Matrix4();
+const base = new Vector3(), tip = new Vector3(), away = new Vector3(), still = new Matrix4(), lean = new Matrix4(), petal = new Vector3();
 const feathers = [0x4aa8d8, 0xff7a6b, 0xffd166];
 const busy = new Set();
 
@@ -43,13 +43,14 @@ function leaves({ geometry }) {
 // They flutter down nearer to the camera than the wood around. In a view without perspective
 // that is the same spot in the picture.
 const NEARER = 3;
-function shed(place, from, wide, colours, calm, { n = 14, big = 1, hop = 0 } = {}) {
+function shed(place, from, wide, colours, calm, { n = 14, big = 1, hop = 0, rise = -wide * 3, light = false } = {}) {
   if (calm) n = Math.ceil(n / 3);
   const mesh = new InstancedMesh(new BoxGeometry(.13 * big, .03 * big, .09 * big), new MeshBasicMaterial(), n);
   mesh.material._owned = true;
   mesh.frustumCulled = false;
   const fall = Array.from({ length: n }, (_, i) => {
-    mesh.setColorAt(i, new Color(colours[Math.floor(Math.random() * colours.length)]).offsetHSL(0, .08, .1 + Math.random() * .16));
+    const colour = new Color(colours[Math.floor(Math.random() * colours.length)]);
+    mesh.setColorAt(i, light ? colour : colour.offsetHSL(0, .08, .1 + Math.random() * .16));
     const a = i / n * 6.28, r = wide * (.55 + Math.random() * .6);
     return { x: from.x - away.x * NEARER + Math.cos(a) * r, y: from.y - away.y * NEARER + (Math.random() - .3) * wide, z: from.z - away.z * NEARER + Math.sin(a) * r, a, late: Math.random() * .3 };
   });
@@ -57,7 +58,7 @@ function shed(place, from, wide, colours, calm, { n = 14, big = 1, hop = 0 } = {
     fall.forEach(({ x, y, z, a, late }, i) => {
       const t = Math.max(0, (k - late) / (1 - late)), size = Math.min(1, k * 12, (1 - t) * 5);
       spin.makeRotationY(a + t * 5).multiply(lean.makeRotationX(Math.sin(a + t * 16) * .9));
-      spin.scale(tip.setScalar(size || .001)).setPosition(x + Math.sin(a + t * 9) * .16, y - t * wide * 3 + Math.sin(Math.min(1, t * 1.6) * Math.PI) * hop, z + Math.cos(a + t * 8) * .12);
+      spin.scale(tip.setScalar(size || .001)).setPosition(x + Math.sin(a + t * 9) * .16, y + t * rise + Math.sin(Math.min(1, t * 1.6) * Math.PI) * hop, z + Math.cos(a + t * 8) * .12);
       mesh.setMatrixAt(i, spin);
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -126,8 +127,26 @@ export function rustle(game, x, y) {
   return true;
 }
 
+// Fireflies rise from a lamp that burns. A lamp stands still, so only its light answers.
+export function glimmer(game, x, y) {
+  const { place, world } = game;
+  if (!(place.lamp > .2) || !world.camera || busy.has('sparks')) return false;
+  let found = null, near = 32;
+  for (const spot of place.lampSpots || []) {
+    const at = world.screenPos(petal.copy(spot)), far = Math.hypot(at.x - x, at.y - y);
+    if (far < near) { near = far; found = spot; }
+  }
+  if (!found) return false;
+  world.camera.getWorldDirection(away);
+  busy.add('sparks');
+  audio.sfx('swoosh', { gain: .18, pitch: 760 });
+  shed(place, place.group.worldToLocal(found.clone()), .3, [0xffd54a, 0xffe27a, 0xffc02e], reducedMotion(), { n: 12, big: .5, rise: 1.5, light: true });
+  tween({ ms: 900, onDone() { busy.delete('sparks'); } });
+  return true;
+}
+
 // Petals jump up from the flowers under a finger. By day a butterfly may have been sitting there.
-const petal = new Vector3(), REACH = 34;
+const REACH = 34;
 export function pluck(game, x, y) {
   const { place, world } = game, batches = place.meadow?.blooms() || [];
   if (!batches.length || !world.camera || busy.has('petals')) return false;

@@ -59,7 +59,7 @@ function beacon(place) {
 }
 
 function lamplight(place, doorways) {
-  const lamps = findLamps(place.group, doorways);
+  const lamps = place.lampSpots = findLamps(place.group, doorways);
   if (!lamps.length) return null;
   const mat = new THREE.ShaderMaterial({
     uniforms: { level: { value: 0 }, time: { value: 0 } },
