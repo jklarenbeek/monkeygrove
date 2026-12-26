@@ -115,7 +115,8 @@
 @media (max-width:480px) { .at-flower-seeds { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (orientation:landscape) and (max-height:520px) {
   .flower-garden .at-paper { width:min(100%,760px); }
-  .at-paper .at-flower-card { grid-template-columns:min(48%,76vh) minmax(0,1fr); gap:6px 14px; align-items:start; display:grid; }
+  .at-paper .at-flower-card { grid-template-columns:max(min(48%,76vh),var(--beds,0px)) minmax(0,1fr); gap:6px 14px; align-items:start; display:grid; }
+  .at-paper .at-flower-card:has(#flower-24) { --beds:294px; } /* five beds of 48 pixels in a row */
   .at-flower-card > * { grid-column:1 / -1; }
   .at-flower-card > .at-flower-grid { grid-column:1; min-width:0; width:100%; }
   .at-flower-card > .at-flower-seeds { grid-column:2; margin:0; grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -162,6 +163,7 @@
 .at-paper output { background:white; outline:2px solid #3985a5; border-radius:13px; font-size:1.3em; font-weight:900; padding:6px; }
 .at-problem { display:block; width:100%; border-radius:14px; margin-bottom:8px; }
 .at-academy .at-pad { grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px 5px; margin-top:10px; }
+@media (max-width:379px) { .at-academy .at-pad { grid-template-columns:repeat(4,minmax(0,1fr)); } } /* 48 pixels for every finger */
 .at-academy .at-pad button { min-width:0; padding-inline:0; }
 .large-text .at-academy .at-pad { grid-template-columns:repeat(4,minmax(0,1fr)); }
 @media (orientation:landscape) and (max-height:520px) {

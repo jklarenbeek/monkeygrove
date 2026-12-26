@@ -11,7 +11,7 @@ async function enterAtlas(page, tap) {
 await playFromStart('atlas-layout', async ({ page, tap, size, errors }) => {
   await enterAtlas(page, tap);
   const failures = [];
-  for (const [width, height] of [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]]) {
+  for (const [width, height] of [[320, 568], [568, 320], [360, 640], [844, 390], [820, 1180], [1024, 768], [1280, 800]]) {
     await size(width, height);
     const results = await page.evaluate(measureAtlas);
     failures.push(...results.bad);
