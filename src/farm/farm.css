@@ -12,7 +12,7 @@
 .farm-boxes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
 .farm-boxes span { display: grid; justify-items: center; background: #c98d50; border: 3px solid #8c5230; border-radius: 8px; padding: 4px 9px; font-size: 24px; line-height: 1.1; }
 .farm-boxes small { color: #fff; font-weight: 900; font-size: calc(14px * var(--text-scale)); }
-.farm-load { text-align: center; }
+.farm-load { text-align: center; flex-shrink: 0; }
 .farm-load p { font-weight: 700; margin: 8px 0; color: #18434b; font-size: calc(17px * var(--text-scale)); }
 .farm-load .btn { width: 100%; margin-top: 8px; white-space: normal; overflow-wrap: anywhere; }
 .farm-shop { border-top: 2px dashed #d8c9a6; padding: 8px 0; }
@@ -41,6 +41,15 @@
   .farm-task .card:has(.farm-field) > * { grid-column: 2; }
   .farm-task .card > .farm-field { grid-column: 1; grid-row: 1 / 9; }
   .farm-task .card:not(:has(.farm-field)) { display: block; border-radius: 9px; overflow: hidden; background: #e7d9bf; }
-.farm-stock .s-fill { height: 100%; background: linear-gradient(90deg, #f2b632, #6cbf4b); }
+  /* Keep the award and planting action together. On very short screens or
+     with enlarged text the whole receipt scrolls with the page. */
+  .screen.farm-task .farm-load[role="status"] {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px; align-items: stretch; padding: 9px;
+  }
+  .farm-load[role="status"] > * { grid-column: 1 / -1; }
+  .farm-load #farm-shop, .farm-load #farm-shop + #farm-on { grid-column: auto; }
+  .farm-load[role="status"] p { margin: 0; }
+  .farm-load[role="status"] .btn { margin: 0; padding: 6px; font-size: calc(17px * var(--text-scale)); }
   .farm-task .farm-field svg { max-height: 62vh; }
 }

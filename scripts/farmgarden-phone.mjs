@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
-import { playFromStart, refusePayouts } from './phone.mjs';
+import { chooseLanguage, playFromStart, refusePayouts } from './phone.mjs';
 import { milkRound, readFarm } from '../src/farm/fields.js';
 
 // Reach the cow from the map, including in an installed game with no debug hooks.
 await playFromStart('farmgarden', async ({ page, tap, profile, size, shot, errors }) => {
   page.setDefaultTimeout(25000);
+  // The German seed name wraps in landscape and used to hide the return button.
+  await page.reload();
+  await chooseLanguage(page, 'de');
+  await tap('#attract-start');
   for (const id of ['group-4','age-9','btn-atlas','farm']) await tap('#' + id);
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
   await size(900,600);
@@ -49,7 +53,19 @@ await playFromStart('farmgarden', async ({ page, tap, profile, size, shot, error
       for (const attempt of await page.evaluate(() => window.refused)) check(saved, attempt);
       assert.match(receipt, /🌱.*💧 \+1/u);
       assert.equal(saved.groveLand.water, before.groveLand.water + 1);
-      await shot('earned');
+      await shot('earned', 900);
+      await size(568,320);
+      const card = page.locator('.farm-load');
+      await shot('landscape', 900);
+      assert.deepEqual(await card.evaluate(node => {
+        const bounds = node.getBoundingClientRect();
+        return [...node.querySelectorAll('button')].filter(button => {
+          const r = button.getBoundingClientRect();
+          return r.top < Math.max(0, bounds.top) || r.bottom > Math.min(innerHeight, bounds.bottom)
+            || r.left < 0 || r.right > innerWidth || r.height < 48 || button.scrollWidth > button.clientWidth + 1;
+        }).map(button => button.id);
+      }), [], 'All receipt buttons fit in a short landscape viewport');
+      await size(320,568);
       await tap('#farm-plant');
       await page.locator('#seed-2[aria-pressed=true]').waitFor();
       await tap('#flower-0');
