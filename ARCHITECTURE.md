@@ -401,7 +401,8 @@ scripts/
   sight, a copy waits in the same corner and presses the real one. It listens to every page in
   `#screens`, so a new page needs nothing more than a `.screen-close`, or a header or nav that
   begins with its button.
-- **Boats** (`boats.js`, Medium and High, islands). Five small boats sail round the archipelago on
+- **Boats** (`boats.js`, every tier, islands; Low has them without glow, gulls and rings, one draw
+  call for each boat in view). Five small boats sail round the archipelago on
   a way that `seaway` draws outside all land, so they never meet a bridge. A boat out of view
   costs no draw call. A tap rings its bell. Calm motion leaves them at anchor.
   After dark its lantern lights the water around the bow (one draw call for all).

@@ -417,15 +417,16 @@ export class Place {
   }
 
   // Lamplight, footprints and life at sea arrive when the scene already stands.
-  // Low loads the light of the lamps on the island only. A failed download leaves a complete
-  // island behind.
+  // Low loads the light of the lamps and the plain boats, on the island only. A failed download
+  // leaves a complete island behind.
   _charm() {
     if ((!GFX.toneMap && !this.lawns) || typeof window === 'undefined') return;
     const ready = (attach) => {
       if (this.rising) this.rising.then(() => ready(attach)); // the title builds in steps (hub.js)
       else if (!this.disposed) this.charm = this.addReactor(attach(this));
     };
-    (GFX.toneMap ? import('../charm.js').then(m => ready(m.attachCharm)) : import('../lamps.js').then(m => ready(m.attachLamps))).catch(() => {});
+    (GFX.toneMap ? import('../charm.js').then(m => ready(m.attachCharm)) : Promise.all([import('../lamps.js'), import('../boats.js')])
+      .then(([lamps, sea]) => ready(place => sea.plainSea(place, lamps.attachLamps(place))))).catch(() => {});
   }
 
   // Cosmetic micro-prop carpet — see scatter.js. Skipped at low tier so the

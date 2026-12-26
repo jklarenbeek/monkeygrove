@@ -1,10 +1,11 @@
-// Little boats sail round the islands, on Medium and High (charm.js). They keep to the open sea
-// outside the ring, so they never meet a bridge. A tap rings the bell on board, and whoever stands
-// close enough sails along (cruise.js). Nothing is counted, paid or saved.
+// Little boats sail round the islands, on every quality tier (charm.js, and `plainSea` for Low).
+// They keep to the open sea outside the ring, so they never meet a bridge. A tap rings the bell on
+// board, and whoever stands close enough sails along (cruise.js). Nothing is counted, paid or saved.
 import * as THREE from 'three';
 import { sculptor } from './grove/sculptor.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
+import { ripple } from './rustle.js';
 
 const STEPS = 144, ROOM = 3, SPEED = .55;
 const crews = [
@@ -36,8 +37,8 @@ export function seaway(place) {
   });
 }
 
-function build(art, parent, { hull, sail, fur, face }) {
-  const boat = art.group(parent), b = art.batch(boat), light = art.batch(boat, true);
+function build(art, parent, { hull, sail, fur, face }, plain) {
+  const boat = art.group(parent), b = art.batch(boat), light = plain ? b : art.batch(boat, true);
   // The bow points to +x.
   for (const [y, w, d] of [[-.06, 1.3, .56], [.08, 1.66, .74], [.2, 1.8, .8]]) b.box(y > .15 ? 0xfffaf0 : hull, 0, y, 0, w, .14, d);
   b.box(hull, 1, .24, 0, .3, .2, .4);
@@ -63,7 +64,7 @@ function build(art, parent, { hull, sail, fur, face }) {
   light.box(0xffe27a, .92, .86, 0, .18, .2, .18);
   b.box(0x2b4a6b, .92, .99, 0, .24, .06, .24);
   b.finish();
-  light.finish();
+  if (!plain) light.finish();
   return boat;
 }
 
@@ -112,9 +113,9 @@ function shine(place, fleet, sea) {
   };
 }
 
-export function boats(place, ring, sea) {
+export function boats(place, ring, sea, plain = false) {
   const way = seaway(place), art = sculptor(), calm = reducedMotion();
-  const fleet = crews.map((crew, i) => ({ mesh: build(art, place.group, crew), at: (i + .3) / crews.length * STEPS, joy: 0, wake: i, pace: 1, speed: 1, aside: 0 }));
+  const fleet = crews.map((crew, i) => ({ mesh: build(art, place.group, crew, plain), at: (i + .3) / crews.length * STEPS, joy: 0, wake: i, pace: 1, speed: 1, aside: 0 }));
   const here = new THREE.Vector3(), next = new THREE.Vector3();
   const spot = (at, out) => {
     const i = Math.floor(at), a = way[i % STEPS], b = way[(i + 1) % STEPS];
@@ -140,7 +141,7 @@ export function boats(place, ring, sea) {
     boat.rider?.();
   };
   for (const boat of fleet) sail(boat, 0, 0);
-  const glow = shine(place, fleet, sea), sign = arrow(art, place);
+  const glow = plain ? null : shine(place, fleet, sea), sign = arrow(art, place);
   const invite = (near, time) => {
     let host = null, far = INVITES;
     if (!calm && near && place.mayBoard?.()) for (const boat of fleet) {
@@ -169,7 +170,7 @@ export function boats(place, ring, sea) {
       return true;
     },
     update(dt, near, time, lamp = 0) {
-      glow(time, lamp);
+      glow?.(time, lamp);
       invite(near, time);
       for (const boat of fleet) {
         sail(boat, calm ? 0 : dt, time);
@@ -179,5 +180,22 @@ export function boats(place, ring, sea) {
           && Math.hypot(p.x - near.x, p.z - near.z) < 12) ring.add(p.x, p.z, 1.9, 2.2);
       }
     },
+  };
+}
+
+// The sea of a slow device: the same boats and the same ride, one draw call for each boat in view.
+export function plainSea(place, lamps) {
+  if (!place.water || place.landmarks === undefined) return lamps;
+  const fleet = boats(place, { add() {} }, -.2, true);
+  let time = 0;
+  return {
+    boats: fleet,
+    update(dtMs) {
+      const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.();
+      time += dt;
+      lamps.update(dtMs);
+      fleet.update(dt, place.ride || (at && place.worldPos(at.x, at.z)), time);
+    },
+    touch: (x, z) => fleet.greet(x, z) || ripple(place, x, z),
   };
 }
