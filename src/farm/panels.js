@@ -4,6 +4,7 @@ import { open, heading, button, closeButton } from '../ui.js';
 import { mathText, t } from '../i18n.js';
 import { money, taskScreen, nudge } from '../screens/business.js';
 import { stepper } from '../screens/handmade.js';
+import { backdrop } from '../screens/backdrop.js';
 import { reader } from '../reader.js';
 import { face } from '../town/portrait.js';
 import { churn, cowArt, crate, cropArt, farmView, field, jug } from './art.js';
@@ -14,11 +15,7 @@ const food = id => t('business.ingredient.' + id);
 export const shopName = id => t(id === 'grocery' ? 'farm.grocery' : 'business.zone.' + id);
 const amount = (ml, big) => mathText(big ? ml / 1000 + ' L' : ml + ' ml');
 
-const views = {};
-const land = () => {
-  const wide = innerWidth > innerHeight;
-  return ['div', { class: 'farm-view', 'aria-hidden': 'true', innerHTML: views[wide] ??= farmView(wide) }];
-};
+const land = backdrop(farmView);
 const art = (tag, cls, html) => [tag, { class: cls, 'aria-hidden': 'true', innerHTML: html }];
 const picture = (html, label) => ['div', { class: 'pizza-board farm-field', role: 'img', 'aria-label': label, innerHTML: html }];
 const tiles = (field, values, now, name) => [name && ['p', { class: 'farm-ask' }, name],
@@ -32,13 +29,13 @@ function ask({ title, prompt, hint, start, view, ready = () => true, actions, on
   const voice = reader();
   let shown = '';
   taskScreen({
-    task: {}, start, doneId: 'farm-done', doneLabel: done, pizza: { hint }, className: 'business-task pizza-task farm-task',
+    task: {}, land, start, doneId: 'farm-done', doneLabel: done, pizza: { hint }, className: 'business-task pizza-task farm-task',
     onClose() { voice?.stop(); onClose(); },
     onSubmit(answer) { voice?.stop(); return onSubmit(answer); },
     view: ({ answer, feedback }) => {
       shown = feedback;
       return {
-        above: [land(), ['button', { class: 'round-btn pizza-read', 'aria-label': t('pizza.read'), hidden: !voice, on: { click: 'read' } }, '🔊'], heading(title)],
+        above: [['button', { class: 'round-btn pizza-read', 'aria-label': t('pizza.read'), hidden: !voice, on: { click: 'read' } }, '🔊'], heading(title)],
         card: [['p', { class: 'business-prompt' }, prompt], view(answer), nudge(feedback, 'status')],
         ready: ready(answer),
       };

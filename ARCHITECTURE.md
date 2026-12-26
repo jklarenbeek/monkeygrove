@@ -347,6 +347,10 @@ scripts/
   `stand(id, x, y, size)` puts a whole figure in another drawing, and `showFace()` in `faces.js`
   gives a speech bubble its head after the first words, outside the first download. `cheer(id)`
   lets the friend of a song or a shop hop in the light of the chest when it is done.
+- **Places behind a page** (`screens/backdrop.js`). `backdrop(draw)` lays one still SVG behind a
+  card, drawn once for a tall and once for a wide screen: the kitchens of the shops
+  (`screens/kitchen.js`) and Tuk's farm (`farm/art.js`). It is hidden from screen readers and
+  pale in high contrast.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its

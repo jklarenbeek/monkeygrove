@@ -1,9 +1,4 @@
-/* The farm itself lies behind every card. */
-.screen.farm-task { background: #63c6f0; }
-.farm-view { position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform; }
-.farm-view svg { width: 100%; height: 100%; display: block; }
-.farm-task h2 { color: #103e52; text-shadow: 0 1px 0 #fff9, 0 0 10px #fff9; padding-inline: 52px; }
-.farm-task .card { margin-bottom: 4vh; }
+.farm-task h2 { padding-inline: 52px; }
 .farm-field svg { width: min(100%, 300px); max-height: min(28vh, 210px); }
 .farm-field svg + svg { width: auto; flex: 0 1 auto; }
 .farm-crop svg { width: 1.2em; height: 1.2em; display: block; margin: auto; }
@@ -55,7 +50,6 @@
   .farm-barn > .business-prompt { grid-column: 1 / -1; }
   .farm-task .farm-barn > .farm-shop { grid-column: auto; }
   .farm-field svg:first-child:not(:only-child) { display: none; } /* the cow stays outside */
-  .farm-task .card { margin-bottom: auto; }
   /* Keep the award and planting action together. On very short screens or
      with enlarged text the whole receipt scrolls with the page. */
   .screen.farm-task .farm-load[role="status"] {

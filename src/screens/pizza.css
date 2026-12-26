@@ -75,6 +75,7 @@ button.pizza-board:active svg { transform: scale(.97); }
 .pizza-task .tile { font: inherit; color: var(--ink); }
 .pizza-task .tile .t-icon { font-weight: 900; }
 .pizza-task .tile .t-name { line-height: 1; }
+.hand-task [data-brush] .t-name { font-size: calc(min(14px, 3.35vw, 3.2vh) * var(--text-scale)); hyphens: auto; }
 .pizza-task [data-total] .t-name, .pizza-task [data-amount] .t-name { display: none; }
 .pizza-task .tile.equipped { background: #d6f7ce; border-color: #248552; box-shadow: 0 3px #19744a; }
 .pizza-task .menu-row .btn { min-width: 48px; padding: 8px 18px; min-height: 48px; }

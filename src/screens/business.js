@@ -3,6 +3,7 @@
 // with its shopkeeper-review questions. The view tables here only build prompts +
 // choices; grading lives in src/business/engine.js — keep the names of the answers
 // in sync with applyPrepAction / applyPaymentAction / applyReviewAction there.
+import { behind } from './kitchen.js';
 import { open, heading, button, closeButton } from '../ui.js';
 import { t } from '../i18n.js';
 import { hashString } from '../rng.js';
@@ -116,12 +117,12 @@ const PREP_VIEWS = {
 // One task: its own content, then the 💡 hint and the done button. A wrong answer keeps
 // the panel open and shows a nudge for this task, so the child can try again in place
 // (onSubmit returns { correct }). `view` draws from the answer so far and the nudge.
-export function taskScreen({ task, start, view, actions, doneId, doneLabel, onSubmit, onClose, pizza, className = 'business-task' }) {
+export function taskScreen({ task, start, view, actions, doneId, doneLabel, onSubmit, onClose, pizza, className = 'business-task', land }) {
   const state = { answer: { ...start }, feedback: '', wrong: false };
   const hint = () => pizza?.hint?.(state.answer) || t('business.hint.' + task.mode);
   open(() => {
     const { above, card, ready = true } = view(state);
-    return [closeButton('←'), above, ['div', { class: 'card' }, card,
+    return [land?.(), closeButton('←'), above, ['div', { class: 'card' }, card,
       ['div', { class: 'menu-row' },
         button('business-hint', 'soft', 'hint', '💡', { 'aria-label': t('hud.hint') }),
         button(doneId, 'green', 'done', doneLabel || t('business.done'), { disabled: !ready })]]];
@@ -146,6 +147,7 @@ function showHandmade(make, { task, order, onSubmit, onClose }) {
   let latest = {};
   taskScreen({
     task, start: make.start(e), doneId: 'business-prep-done', pizza: { hint: answer => make.hint(e, answer) },
+    land: pizza ? behind.pizzeria : behind.bakery,
     className: 'business-task pizza-task hand-task' + (pizza ? '' : ' baker-task'),
     onClose() { voice?.stop(); onClose(); },
     onSubmit(answer) { voice?.stop(); return onSubmit?.(answer); },
@@ -188,7 +190,7 @@ export function showBusinessPrep({ task, order, onSubmit, onClose }) {
   };
   taskScreen({
     task, start: start?.(expected), doneId: 'business-prep-done', pizza,
-    className: 'business-task pizza-task' + (pizza ? '' : ' baker-task'),
+    land: pizza ? behind.pizzeria : behind.bakery, className: 'business-task pizza-task' + (pizza ? '' : ' baker-task'),
     onClose() { voice?.stop(); onClose(); },
     onSubmit(answer) { voice?.stop(); return onSubmit?.(answer); },
     view: ({ answer, feedback, wrong }) => ({
@@ -269,7 +271,7 @@ export function showBusinessPayment({ task, order, onSubmit, onClose }) {
   const customer = BUSINESS_CUSTOMERS[order?.customerId]?.petId, baker = RECIPES[order?.recipeId]?.kind !== 'pizza';
   const expected = task.expected || {}, laid = []; // the coins on the tray; the answer is their sum
   taskScreen({
-    task, start: start?.(expected), doneId: 'business-payment-done', className: 'business-task pizza-task pay-task' + (baker ? ' baker-task' : ''), onSubmit, onClose,
+    task, start: start?.(expected), doneId: 'business-payment-done', land: baker ? behind.bakery : behind.pizzeria, className: 'business-task pizza-task pay-task' + (baker ? ' baker-task' : ''), onSubmit, onClose,
     view: ({ answer, feedback }) => ({
       above: [heading(t('business.pay')), customer && shown(picture(customer), 'pay-guest')],
       card: [card(expected, task.id, answer, laid), nudge(feedback)],
@@ -288,6 +290,7 @@ const giftLine = order => order?.giftCents && ['div', { class: 'shop-gift' },
 const grownLine = order => order?.grownCents && ['div', { class: 'shop-gift' }, '🚜 ' + t('farm.saved', { cost: money(order.grownCents) })];
 
 const supply = (title, business, rows, actions, toggle) => open(() => [
+  behind[business.id === 'pizzeria' ? 'pizzeria' : 'bakery'](),
   closeButton(),
   heading(title),
   ['div', { class: 'shop-switch' },
