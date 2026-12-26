@@ -47,6 +47,7 @@ import { delay } from './anim.js';
 import { portalStage } from './config.js';
 import { readClub } from './houses/ledger.js';
 import { touchFriend } from './tricks.js';
+import { rustle } from './rustle.js';
 
 // Start the title tour on the path in front of the shops. The normal
 // spawn sits behind the pizzeria when the village is fully built.
@@ -611,9 +612,12 @@ export class HubController {
     return this.hubTap(x, z);
   }
 
-  // A tap on the monkey or the pet itself.
+  // A tap on the monkey or the pet itself. A tree only shakes: the tap also remains a tap on the ground.
   onBody(x, y) {
-    return this.game.mode === 'hub' && touchFriend(this.game, x, y);
+    if (this.game.mode !== 'hub') return false;
+    if (touchFriend(this.game, x, y)) return true;
+    rustle(this.game, x, y);
+    return false;
   }
 
   onAction() {

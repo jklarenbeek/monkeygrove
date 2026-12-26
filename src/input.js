@@ -470,7 +470,7 @@ export class InputController {
   _touchSea(cx, cy) {
     const { place, world } = this.game;
     const at = place?.charm && world.groundPoint(cx, cy);
-    if (at) place.charm.touch(at.x, at.z);
+    if (at) place.charm.touch?.(at.x, at.z); // on Low the sea has no answer
   }
 
   _pickCellAt(cx, cy) {

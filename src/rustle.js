@@ -1,0 +1,126 @@
+// Tap a tree and it shakes. Leaves come down in the colours it wears now: green, blossom, autumn
+// or snow. In some trees a bird was asleep. It costs nothing, gives nothing and is not saved.
+import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
+import { tween, ease } from './anim.js';
+import { reducedMotion } from './a11y.js';
+import { audio } from './audio.js';
+
+const base = new Vector3(), tip = new Vector3(), away = new Vector3(), still = new Matrix4(), lean = new Matrix4();
+const feathers = [0x4aa8d8, 0xff7a6b, 0xffd166];
+const busy = new Set();
+
+// The tree under the finger. Of two behind each other, the one in front.
+function under(place, world, x, y) {
+  let found = null, near = Infinity;
+  world.camera.getWorldDirection(away);
+  for (const wood of place.woods?.trees || []) {
+    for (let i = 0; i < wood.mesh.count; i++) {
+      wood.mesh.getMatrixAt(i, still);
+      base.setFromMatrixPosition(still);
+      const tall = wood.layers * tip.setFromMatrixColumn(still, 1).length(), far = base.dot(away);
+      if (far >= near) continue;
+      const foot = world.screenPos(place.group.localToWorld(tip.copy(base)));
+      if (Math.abs(foot.x - x) > 90 || foot.y < y - 40) continue;
+      const top = world.screenPos(place.group.localToWorld(tip.set(base.x, base.y + tall, base.z))), size = foot.y - top.y;
+      // The crown is a ball in the upper two thirds.
+      if (Math.hypot(foot.x - x, (foot.y - size * .64 - y) * .9) > size * .36) continue;
+      found = { wood, i, tall, key: wood.mesh.uuid + i };
+      near = far;
+    }
+  }
+  return found;
+}
+
+// Colours of the crown, from the shape as this season paints it.
+function leaves({ geometry }) {
+  const { position, color } = geometry.attributes, all = [], c = new Color();
+  let high = 0;
+  for (let i = 0; i < position.count; i++) high = Math.max(high, position.getY(i));
+  for (let i = 0; i < position.count; i += 7) if (position.getY(i) > high * .45) all.push(c.fromBufferAttribute(color, i).getHex());
+  return all.length ? all : [0x62bd58];
+}
+
+// They flutter down nearer to the camera than the wood around. In a view without perspective
+// that is the same spot in the picture.
+const NEARER = 3;
+function shed(place, from, wide, colours, calm) {
+  const n = calm ? 5 : 14, mesh = new InstancedMesh(new BoxGeometry(.13, .03, .09), new MeshBasicMaterial(), n);
+  mesh.material._owned = true;
+  mesh.frustumCulled = false;
+  const fall = Array.from({ length: n }, (_, i) => {
+    mesh.setColorAt(i, new Color(colours[Math.floor(Math.random() * colours.length)]).offsetHSL(0, .08, .1 + Math.random() * .16));
+    const a = i / n * 6.28, r = wide * (.55 + Math.random() * .6);
+    return { x: from.x - away.x * NEARER + Math.cos(a) * r, y: from.y - away.y * NEARER + (Math.random() - .3) * wide, z: from.z - away.z * NEARER + Math.sin(a) * r, a, late: Math.random() * .3 };
+  });
+  const spin = new Matrix4(), draw = (k) => {
+    fall.forEach(({ x, y, z, a, late }, i) => {
+      const t = Math.max(0, (k - late) / (1 - late)), size = Math.min(1, k * 12, (1 - t) * 5);
+      spin.makeRotationY(a + t * 5).multiply(lean.makeRotationX(Math.sin(a + t * 16) * .9));
+      spin.scale(tip.setScalar(size || .001)).setPosition(x + Math.sin(a + t * 9) * .16, y - t * wide * 3, z + Math.cos(a + t * 8) * .12);
+      mesh.setMatrixAt(i, spin);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  draw(0);
+  place.group.add(mesh);
+  tween({ ms: 1900, ease: ease.linear, onUpdate: draw, onDone() {
+    mesh.removeFromParent();
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+    mesh.dispose();
+  } });
+}
+
+function fly(place, from, colour) {
+  const bird = new Group(), part = (hex, w, h, d, x = 0, y = 0, z = 0) => {
+    const material = new MeshLambertMaterial({ color: hex });
+    material._owned = true;
+    const mesh = new Mesh(new BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    bird.add(mesh);
+    return mesh;
+  };
+  part(colour, .13, .12, .2);
+  part(colour, .11, .11, .1, 0, .08, .12);
+  part(0xffb03a, .05, .04, .07, 0, .07, .2);
+  const wings = [-1, 1].map(side => part(0xffffff, .2, .03, .13, side * .15, .04, 0)), turn = (from.x * 7 + from.z * 3) % 6.28;
+  bird.rotation.y = turn;
+  place.group.add(bird);
+  tween({ ms: 2400, ease: ease.linear, onUpdate(_, k) {
+    const flap = Math.sin(k * 75) * .8;
+    wings.forEach((wing, i) => { wing.rotation.z = (i ? 1 : -1) * flap; });
+    bird.position.set(from.x + Math.sin(turn) * k * k * 9, from.y + k * 4.5 + Math.sin(k * 19) * .12, from.z + Math.cos(turn) * k * k * 9);
+    bird.scale.setScalar(Math.min(1, k * 8, (1 - k) * 6) || .01);
+  }, onDone() {
+    bird.removeFromParent();
+    for (const { geometry, material } of bird.children) { geometry.dispose(); material.dispose(); }
+  } });
+}
+
+export function rustle(game, x, y) {
+  const { place, world } = game, tree = world.camera && under(place, world, x, y);
+  if (!tree || busy.has(tree.key)) return false;
+  const { wood: { mesh }, i, tall, key } = tree, rest = new Matrix4(), calm = reducedMotion();
+  mesh.getMatrixAt(i, rest);
+  const crown = base.setFromMatrixPosition(rest).clone();
+  crown.y += tall * .7;
+  busy.add(key);
+  audio.sfx('swoosh', { gain: .45, pitch: 260 });
+  shed(place, crown, tall * .3, leaves(mesh), calm);
+  tween({ ms: 760, ease: ease.linear, onUpdate(_, k) {
+    if (calm) return;
+    // It leans to and fro over its foot, less and less.
+    const swing = Math.sin(k * Math.PI * 6) * (1 - k) * .13, e = lean.identity().elements;
+    e[4] = swing;
+    e[6] = -swing * .5;
+    mesh.setMatrixAt(i, still.copy(rest).setPosition(0, 0, 0).premultiply(lean).setPosition(rest.elements[12], rest.elements[13], rest.elements[14]));
+    mesh.instanceMatrix.needsUpdate = true;
+  }, onDone() {
+    busy.delete(key);
+    mesh.setMatrixAt(i, rest);
+    mesh.instanceMatrix.needsUpdate = true;
+  } });
+  const { elements: e } = rest;
+  if (!calm && Math.round(e[12] * 5 + e[14] * 11) % 4 === 0) fly(place, crown, feathers[i % 3]);
+  return true;
+}

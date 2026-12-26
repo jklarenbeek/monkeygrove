@@ -74,7 +74,7 @@ export function plantWoods(place, { board } = {}) {
     mesh.foliage = geo;
     mesh.evergreen = evergreen || flat;
     place.group.add(mesh);
-    all.push({ mesh, spots, unit: h / model.layers.length, flat, wide: flat ? 1 / 7 : 0 });
+    all.push({ mesh, spots, unit: h / model.layers.length, layers: model.layers.length, flat, wide: flat ? 1 / 7 : 0 });
   }
   // A young wood is small and pale. It grows up while the island comes back to life.
   function wake() {
@@ -108,5 +108,6 @@ export function plantWoods(place, { board } = {}) {
     const tall = 1.25 * camera.projectionMatrix.elements[5] * box.y / 2;
     eye.value.set((p.x + 1) / 2 * box.x, (p.y + 1) / 2 * box.y, (p.z + 1) / 2 - .004, tall);
   } });
-  return { wake };
+  // Everything that a finger can shake (rustle.js).
+  return { wake, trees: all.filter(wood => !wood.flat) };
 }

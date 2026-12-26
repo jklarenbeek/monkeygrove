@@ -361,6 +361,11 @@ scripts/
   Meanwhile the camera and the arrow follow `mesh.userData.rest`, so the view stays still. Dots measure 0.14 tile, with a
   minimum of six pixels, under the flat camera too, and nothing is drawn while none fly. Calm
   motion keeps a quarter of them, at half speed.
+- **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of
+  `chamber/woods.js` and lets leaves fall in the colours of the season; from one tree in four a
+  bird flies up. The tap stays a tap on the ground too. The leaves fall nearer to the flat camera
+  than the wood, which is the same spot in the picture. Nothing of it is saved. Calm motion keeps
+  five leaves.
 - **House portraits** (`atlas/house-art.js`). The cards of Music Beach draw the boxes of
   `atlas/facades.js` as SVG, so a house that changes on the island changes on its card too.
 - **Island scenes** (`atlas/island-art.js`). The six cards of "On the island" and the songs of the
