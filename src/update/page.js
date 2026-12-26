@@ -6,7 +6,7 @@
   var worker = navigator.serviceWorker;
   if (!worker) return;
   var base = document.currentScript.getAttribute('data-base');
-  var minute = 60000, checked = 0, registration = null;
+  var minute = 60000, checked = 0, failed = 0, registration = null;
   // The first installation also brings a new worker, but not a new version.
   var installed = !!worker.controller;
   var update = window.groveUpdate = { state: 'idle', check: check, apply: apply, look: look };
@@ -33,7 +33,10 @@
     if (!next || !installed) return;
     tell('coming');
     next.addEventListener('statechange', function () {
-      if (next.state === 'redundant' && update.state === 'coming') tell('idle');
+      if (next.state !== 'redundant' || update.state !== 'coming') return;
+      tell('idle');
+      // A download broke off. What did arrive stays, so soon there is less to fetch.
+      if (++failed < 6) setTimeout(function () { check(true); }, failed * minute / 4);
     });
   }
 

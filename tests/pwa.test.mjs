@@ -83,3 +83,25 @@ test('a first visit leaves the line to the game, and a page that is put away sti
   await away.wait();
   assert.equal(away.copies(), 1, 'once');
 });
+
+test('a download that breaks off is tried again soon, five times at most', async () => {
+  const timers = [], found = [];
+  let updates = 0;
+  const registration = { addEventListener: (_, fn) => found.push(fn), update: async () => { updates++; } };
+  new Function('window', 'document', 'navigator', 'setTimeout', 'setInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
+    { addEventListener() {}, dispatchEvent: () => true },
+    { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {} },
+    { serviceWorker: { controller: {}, addEventListener() {}, register: async () => registration } },
+    (fn, ms) => timers.push([fn, ms]), () => 0, class {});
+  await new Promise(resolve => { setTimeout(resolve, 5); });
+  assert.equal(updates, 1);
+  for (let i = 1; i <= 7; i++) {
+    const worker = registration.installing = { state: 'installing', addEventListener: (_, fn) => { worker.change = fn; } };
+    found[0]();
+    worker.state = 'redundant';
+    worker.change();
+  }
+  assert.deepEqual(timers.map(([, ms]) => ms / 1000), [15, 30, 45, 60, 75]);
+  timers[0][0]();
+  assert.equal(updates, 2);
+});

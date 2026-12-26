@@ -1335,7 +1335,8 @@ A device keeps one complete version of the game. Three files in `src/update/` re
   the game itself cannot start. It asks for a new version at the start, when the app
   comes back from the background, when the internet returns and every twenty minutes,
   at most once a minute. On a first visit it starts five seconds after the page, or when the
-  page is put away: until then the game has the line for itself.
+  page is put away: until then the game has the line for itself. A download that breaks off
+  is tried again after 15 seconds, then after 30, and so on, five times at most.
 - `notice.js` is what a player sees. The start screen reloads by itself, at most once in
   half a minute. During play a button waits on the island. Settings show the version
   and a button that compares with the server and, if nothing else works, fetches the
