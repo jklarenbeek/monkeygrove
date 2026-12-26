@@ -151,3 +151,7 @@
 .reduce-motion .party .hs-card { animation: none; }
 .high-contrast .hs-panel button { border-color: #122638; }
 .hs-gap { width: 48px; flex: none; }
+/* A tablet stands further away than a phone. */
+@media (min-width: 900px) and (min-height: 700px) {
+  .hs-panel.card { zoom: max(1, calc(1.6 - .35 * var(--text-scale))); }
+}
