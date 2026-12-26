@@ -371,7 +371,10 @@ scripts/
 - **Wide screens** (`atlas/map.css`, `chorus/chorus.css`, `voyage/voyage.css`). From 900 by 541
   pixels the map, the garden, the clock, the Star Sea and The seventh voice stand in two or
   three columns, so a tablet shows a page without scrolling. A page with one game gets larger
-  letters and pictures there. Phones, also lying down, keep their own layout.
+  letters and pictures there, and hints, speech and the cards of the shops grow with `zoom`.
+  An upright tablet (740 to 899 pixels wide) shows the pages of a phone, enlarged as a whole.
+  Pages that measure where a finger is keep `zoom` off. Phones, also lying down, keep their own
+  layout.
 - **House portraits** (`atlas/house-art.js`). The cards of Music Beach draw the boxes of
   `atlas/facades.js` as SVG, so a house that changes on the island changes on its card too.
 - **Island scenes** (`atlas/island-art.js`). The six cards of "On the island" and the songs of the
