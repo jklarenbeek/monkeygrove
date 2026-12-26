@@ -112,6 +112,12 @@ beforeEach(() => {
   stubCanvasDocument();
 });
 
+test('a name board keeps its dark ink', async () => {
+  const { makeTextSprite } = await import('../src/entities.js');
+  const { map, toneMapped, fog } = makeTextSprite('Oven').material;
+  assert.deepEqual([map.colorSpace, toneMapped, fog], ['srgb', false, false]);
+});
+
 test('business data names the four helper customers and maps them to pet models', () => {
   assert.deepEqual(CUSTOMER_IDS, ['turtle', 'bunny', 'duckling', 'owl']);
   for (const id of CUSTOMER_IDS) {

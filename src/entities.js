@@ -75,6 +75,7 @@ export function makeTextSprite(text, opts = {}) {
   c2.textBaseline = 'middle';
   c2.fillText(text, w / 2, h / 2 + 2);
   const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace; // without this dark ink turns grey
   tex.anisotropy = 4;
   // Words and numbers keep their exact ink. Neither haze nor the colour grade may fade them.
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, toneMapped: false });
