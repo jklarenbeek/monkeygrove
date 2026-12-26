@@ -234,6 +234,19 @@ test('coins can be put back', () => {
   assert.deepEqual(submitted, { amountCents: 50 });
 });
 
+test('the money of the day never gives the answer away', () => {
+  const report = { ordersServed: 4, revenueCents: 1000, costCents: 300, profitCents: 700 };
+  const review = [{ mode: 'profit_margin', revenueCents: 1000, costCents: 300, options: [700, 800, 600], answer: 700 }];
+  showBusinessDaySummary({ report, till: 700, review, onDone() {}, onReview: () => false });
+  assert.equal(q('.money-tray'), null);
+  q('[data-review-value="800"]').click();
+  assert.equal(q('.business-review .money-tray').getAttribute('aria-label'), '€7.00');
+  showBusinessDaySummary({ report, till: 700, review: [], onDone() {} });
+  assert.ok(q('.business-summary .money-tray'));
+  showBusinessDaySummary({ report: { ...report, profitCents: -50 }, till: 0, review: [], onDone() {} });
+  assert.equal(q('.money-tray'), null, 'a day without profit has nothing to count');
+});
+
 test('a coin on the tray goes back with one tap, and the customer lays the real amount down', () => {
   let submitted = null;
   showBusinessPayment({ task: { mode: 'money_make_amounts', expected: { amountCents: 250 } }, onClose() {}, onSubmit: (a) => { submitted = a; } });

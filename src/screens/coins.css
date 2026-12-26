@@ -20,6 +20,12 @@
 .money-purse .cash svg { height:44px; max-width:100%; }
 .money-purse small { font-size:calc(14px * var(--text-scale)); }
 .money-purse #pay-reset { font-size:24px; }
+/* What was earned today. */
+.reward-item.day-money { padding:0; background:none; border:0; box-shadow:none; width:min(100%,360px); max-width:100%; }
+.day-money .money-tray { --cash:38px; min-height:54px; margin:0; padding:6px 6px 7px; border-bottom-width:6px; gap:1px 3px; }
+.business-review .day-money { margin:10px auto 0; }
+.business-summary { align-items:center; gap:9px; }
+.business-review .btn { overflow-wrap:normal; padding-inline:8px; }
 /* The customer stands behind the counter and looks over the edge of the card. */
 .pay-guest { display:block; margin:auto auto -13px; flex:none; pointer-events:none; }
 .pay-guest svg { display:block; width:auto; height:clamp(70px,15vh,130px); }

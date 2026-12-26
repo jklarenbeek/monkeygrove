@@ -7,6 +7,7 @@ import { t } from '../i18n.js';
 import { RECIPES } from '../business/data.js';
 import { cheer } from './figures.js';
 import { money } from './business-labels.js';
+import { handful } from './coins.js';
 
 // One small descriptor per non-order mode, used to render the questions
 // nextBusinessReview() produced.
@@ -36,6 +37,9 @@ const REVIEW_VIEWS = {
 export function showBusinessDaySummary({ report, till, prize, friend, review = [], onReview, onDone }) {
   const tasks = review.filter(task => REVIEW_VIEWS[task.mode]), answers = [];
   let now = 0;
+  const question = tasks.findIndex(task => task.mode === 'profit_margin');
+  // What was earned lies there to count: at once, or below the question about it after the answer.
+  const earned = () => report.profitCents > 0 && ['div', { class: 'reward-item day-money', style: '--n:3' }, handful(report.profitCents)];
   const draw = open(() => [
     ['div', { style: 'flex:1' }],
     friend && cheer(friend),
@@ -45,14 +49,16 @@ export function showBusinessDaySummary({ report, till, prize, friend, review = [
       ['div', { class: 'reward-item', style: '--n:1' }, t('business.sales') + ' ' + money(report.revenueCents)
         + ' − ' + t('business.costs') + ' ' + money(report.costCents)],
       ['div', { class: 'reward-item', style: '--n:2' }, t('business.profit') + ' ' +
-        (tasks.some((task, i) => task.mode === 'profit_margin' && !answers[i]) ? '?' : money(report.profitCents))],
+        (question >= 0 && !answers[question] ? '?' : money(report.profitCents))],
+      question < 0 && earned(),
       prize && ['div', { id: 'business-prize', role: 'status', class: 'reward-item', style: '--n:3' }, prize],
       till != null && ['div', { class: 'reward-item', style: '--n:4' }, t('business.balance') + ' ' + money(till)]],
     tasks.map((task, i) => ['div', { class: 'card business-review', 'data-review-index': i, hidden: i !== now },
       ['p', { class: 'business-prompt' }, REVIEW_VIEWS[task.mode].prompt(task)],
       ['div', { class: 'business-money-row' }, task.options.map(value => button(undefined, 'soft' + mark(task, value, answers[i]),
         { action: 'answer', with: String(value) }, REVIEW_VIEWS[task.mode].label(value, task),
-        { 'data-review-value': value, disabled: !!answers[i] }))]]),
+        { 'data-review-value': value, disabled: !!answers[i] }))],
+      i === question && answers[i] && earned()]),
     ['div', { class: 'menu-row' },
       prize && button('business-film', 'soft', 'film', '🎬 ' + t('tale.knockTitle') + ' → 🌷'),
       prize && button('business-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
