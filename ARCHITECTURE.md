@@ -326,6 +326,9 @@ scripts/
 - **Winter sun** (`climate.js`, every tier). `palette().low` says how low the sun stands.
   Orange light turns snow brown, so in winter dawn and dusk get a rosy sun, lilac shade and
   a little more light. On Low this holds for the island only, where snow lies.
+- **Northern lights** (`uAurora` in `water.js`, Medium and High). `palette().aurora` rises with the
+  stars of a clear winter night. The sea then mirrors slow curtains of green and violet, away
+  from the shore, and fainter around a lesson. On every other day the shader skips them.
 - **Evenings** (`lamps.js` on every tier, `charm.js` on Medium and High). `palette().lamp` says how brightly lamps burn:
   at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
