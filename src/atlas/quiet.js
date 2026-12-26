@@ -43,18 +43,19 @@ const shines = {
 };
 
 // What answers a finger (rustle.js): [x, height, z, how wide], its sound and the colours that fly up.
+// With a seat the explorer can sit there (tricks.js), and hears a little tune.
 // The star stones are a scale from C to C, so somebody can play a tune on them. Whoever plays all of
 // them from low to high sees the stars fly.
 const straw = [0xffe27a, 0xf2c14e], drops = [0x8fe3ff, 0xdff6ff, 0x2a9ccb], sparks = [0xff7a3d, 0xffab29, 0xffe27a];
 const tints = [0xfff3a0, 0x9fe3ff, 0xffb3d1, 0xc9b6ff], paper = [0xff8f5c, 0xffc23d, 0xff8fb5, 0x7fd8e8, 0xa9e07a];
 const scale = [72, 74, 76, 77, 79, 81, 83, 84];
 const toys = {
-  coast: [[[-.5, .8, 4.5, .9], 'door', paper], [[1, .35, 5.4, .4], 'pop', paper]],
-  moon: [[[.5, .8, 4.5, .9], 'door', drops], [[-2, .4, 4.5, .7], 'hop', drops], [[2.5, .7, 4.5, .7], 'plant', [0xff8fb5, 0xffc23d, 0xa7e3d4]], [[3.5, .9, .5, .8], 'sparkle', tints]],
+  coast: [[[-.5, .8, 4.5, .9], 'door', paper], [[1, .35, 5.4, .4], 'pop', paper], [[1.02, .3, 4.4, .5], 'hop', paper, 0, { seat: [1.02, .35, 4.5], tune: [79, 76, 72, 76, 79, 84, 79] }]],
+  moon: [[[.5, .8, 4.5, .9], 'door', drops], [[-2, .4, 4.5, .7], 'splash', drops, 0, { seat: [-2, .38, 4.5], tune: [67, 72, 76, 72, 67, 72, 76], rock: .3 }], [[2.5, .7, 4.5, .7], 'plant', [0xff8fb5, 0xffc23d, 0xa7e3d4]], [[3.5, .9, .5, .8], 'sparkle', tints, 0, { seat: [3.5, .42, .5], tune: [76, 79, 84, 0, 83, 79, 76, 72], rock: .26 }]],
   stars: [[[-.5, .9, -5.5, .9], 'door', tints], ...stones.map(([x, z], i) => [[x, .5, z, .5], scale[i], [tints[i % 4]], i + 1])],
   mill: [[[1, .7, 3, .6], 'swoosh', straw]],
   bloom: [[[1, .7, 3, .7], 'splash', drops]],
-  cape: [[[1, .35, 3, .5], 'swoosh', sparks]],
+  cape: [[[1, .35, 3, .5], 'swoosh', sparks, 0, { seat: [1, .28, 2.36], tune: [72, 72, 76, 79, 76, 72, 67] }]],
   town: [[[0, .3, -2, .6], 'plant', straw], [[1, .3, -1, .5], 'plant', [0xd2603f, 0xe5806a]], [[2, .5, 1, .5], 'boop', [0xffb52b, 0xd9dcf7]]],
 };
 
@@ -218,7 +219,8 @@ export function quietPlaces(place, b, light) {
     build[id](from(b), from(light));
     for (const c of at) c.walk = false;
     lit.push(...(shines[id] || []).map(([dx, dz]) => p.clone().add({ x: dx, y: 1, z: dz })));
-    place.toys.push(...toys[id].map(([[dx, y, dz, wide], sound, colours, step]) => ({ spot: p.clone().add({ x: dx, y, z: dz }), wide, sound, colours, step, last: step === scale.length })));
+    place.toys.push(...toys[id].map(([[dx, y, dz, wide], sound, colours, step, more]) => ({ spot: p.clone().add({ x: dx, y, z: dz }), wide, sound, colours, step, last: step === scale.length,
+      ...more, ...more && { seat: p.clone().add({ x: more.seat[0], y: more.seat[1], z: more.seat[2] }) } })));
     if (id === 'coast') puffs.push([p.x - .9, p.y + 1.98, p.z + 4.1]);
     if (id === 'cape') embers.push([p.x + 1, p.y + .6, p.z + 3]);
   }

@@ -73,6 +73,58 @@ function perform(game) {
   game.pet?.celebrate();
 }
 
+// Sit down for a while: in the moon, on a bench, in a boat or by the fire. `seat` is a place in the
+// scene, `tune` the notes that sound meanwhile. The next step or tap ends it.
+const NEAR = 2.9, SITS = 6400, BEAT = 800;
+export function sit(game, { seat, tune = [], rock = 0 }) {
+  const { player, world } = game, m = player?.mesh;
+  if (!m || player.hopping || player.locked || player.carrying || player.queue.length || !m.parent) return false;
+  const home = m.position.clone();
+  if (Math.hypot(seat.x - home.x, seat.z - home.z) > NEAR) return false;
+  const eye = world.camera?.getWorldDirection(new Vector3()), from = m.rotation.y, calm = reducedMotion();
+  const to = eye ? Math.atan2(-eye.x, -eye.z) : player.facing, around = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  let part = null;
+  player.hopping = true;
+  player.facing = to;
+  m.userData.rest = home;
+  player.trick = () => {
+    part?.cancel();
+    player.trick = m.userData.rest = null;
+    m.position.copy(home);
+    m.rotation.set(0, to, 0);
+    player.hopping = false;
+  };
+  const jump = (a, b, onDone) => {
+    audio.sfx('hop');
+    part = tween({ ms: 440, ease: ease.linear, onDone, onUpdate(_, k) {
+      m.position.lerpVectors(a, b, k).y += arc(k) * .55;
+      m.rotation.y = a === home ? from + around * k : to;
+    } });
+  };
+  const leave = () => {
+    m.rotation.z = 0;
+    jump(seat, home, () => { player.trick?.(); player._next(); });
+  };
+  let beat = -1;
+  jump(home, seat, () => {
+    part = tween({ ms: SITS, ease: ease.linear, onDone: leave, onUpdate(_, k) {
+      if (player.queue.length || player.moveIntent) { part.cancel(); leave(); return; }
+      const now = k * SITS / BEAT;
+      if (!calm) {
+        const swing = Math.sin(now * Math.PI / 2) * rock;
+        m.position.set(seat.x - swing * .5, seat.y + Math.abs(swing) * .2, seat.z + swing * .5);
+        m.rotation.z = swing * .6;
+      }
+      if (Math.floor(now) === beat || k === 1) return;
+      beat = Math.floor(now);
+      if (tune[beat]) audio.note(tune[beat]);
+      if (beat % 2) hearts(game, m, player.headH);
+    } });
+  });
+  game.pet?.celebrate();
+  return true;
+}
+
 // Is this finger on the body itself? `reach` is the smallest radius in pixels.
 const middle = new Vector3(), top = new Vector3();
 function touches(world, mesh, height, x, y, reach) {

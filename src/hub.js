@@ -472,8 +472,9 @@ export class HubController {
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;
     if (touchFriend(this.game, x, y)) return true;
-    if (!poke(this.game, x, y) && !glimmer(this.game, x, y) && !rustle(this.game, x, y)) pluck(this.game, x, y);
-    return false;
+    const thing = poke(this.game, x, y);
+    if (!thing && !glimmer(this.game, x, y) && !rustle(this.game, x, y)) pluck(this.game, x, y);
+    return thing === 'sat';
   }
 
   onAction() {

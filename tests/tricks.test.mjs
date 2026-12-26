@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { Player, PetFollower } from '../src/player.js';
-import { touchFriend } from '../src/tricks.js';
+import { sit, touchFriend } from '../src/tricks.js';
 import { settings } from '../src/state.js';
 import { cancelAllTweens, updateTweens } from '../src/anim.js';
 
@@ -62,4 +62,30 @@ test('calm motion keeps the feet on the ground, and only the body answers', () =
   for (let k = 0; k < 12; k++) { updateTweens(40); assert.equal(m.position.y, 0); assert.equal(m.rotation.x, 0); }
   assert.equal(touchFriend(game, 300, -30), true, 'the pet answers too');
   assert.equal(game.pet.celebrating, true);
+});
+
+test('sitting down near a seat, and the next walk ends it', () => {
+  const game = island(), m = game.player.mesh, seat = new THREE.Vector3(2.5, .4, .5);
+  assert.equal(sit(game, { seat: new THREE.Vector3(5, 0, 0) }), false, 'too far to jump');
+  assert.equal(sit(game, { seat, rock: .3 }), true);
+  assert.equal(sit(game, { seat }), false, 'already on the way');
+  for (let k = 0; k < 30; k++) updateTweens(50);
+  assert.ok(m.position.distanceTo(seat) < .3 && game.player.hopping);
+  game.player.pathTo(3, 0);
+  for (let k = 0; k < 40; k++) updateTweens(50);
+  assert.equal(game.player.x, 3);
+  assert.deepEqual([m.position.x, m.position.y, m.rotation.z, m.userData.rest], [3, 0, 0, null]);
+});
+
+test('nobody sits for ever, and a scene that changes finds the monkey on its feet', () => {
+  const game = island(), m = game.player.mesh, seat = new THREE.Vector3(1.5, .4, .5);
+  sit(game, { seat });
+  for (let k = 0; k < 160; k++) updateTweens(50);
+  assert.deepEqual([...m.position.toArray(), game.player.hopping], [1, 0, 0, false]);
+  sit(game, { seat });
+  updateTweens(700);
+  updateTweens(50);
+  game.player.setPlace(game.place, 2, 0);
+  updateTweens(500);
+  assert.deepEqual([...m.position.toArray(), game.player.hopping, m.userData.rest], [2, 0, 0, false, null]);
 });

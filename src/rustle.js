@@ -4,6 +4,7 @@ import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMater
 import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
+import { sit } from './tricks.js';
 
 const base = new Vector3(), tip = new Vector3(), away = new Vector3(), still = new Matrix4(), lean = new Matrix4(), petal = new Vector3();
 const feathers = [0x4aa8d8, 0xff7a6b, 0xffd166];
@@ -139,7 +140,8 @@ function inOrder(place, { spot, step, last }) {
 }
 
 // The things around the quiet places (atlas/quiet.js) answer with their own sound. A number is a
-// note: whoever is quick can play a tune on the star stones, so each thing waits only for itself.
+// note: whoever is quick can play a tune on the star stones, so each thing waits only for itself. Close to a
+// seat the explorer sits down in it: then the tap is no walk ('sat').
 export function poke(game, x, y) {
   const { place, world } = game;
   let found = null, near = 1;
@@ -158,7 +160,7 @@ export function poke(game, x, y) {
   else audio.sfx(sound, { gain: .4 });
   shed(place, spot.clone().setY(spot.y + .3), wide * .6, colours, reducedMotion(), tone ? { n: 6, big: .8, rise: 1.2, light: true } : { n: 14, big: 1.15, hop: 1, light: true });
   tween({ ms: tone ? 160 : 700, onDone() { busy.delete(found); } });
-  return true;
+  return found.seat && sit(game, found) ? 'sat' : true;
 }
 
 // Fireflies rise from a lamp that burns. A lamp stands still, so only its light answers.

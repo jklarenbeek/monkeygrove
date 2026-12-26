@@ -128,8 +128,8 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 @media (min-width:740px) and (orientation:portrait) {
   .screen.hx-screen { font-size:calc(20px * var(--text-scale)); grid-template-columns:minmax(0,730px); gap:16px; }
 }
-.large-text .hx-tools { flex-wrap:wrap; }
-.large-text .hx-tools button { overflow-wrap:normal; flex:1 1 auto; min-width:min-content; }
+.larger-text .hx-tools { flex-wrap:wrap; }
+.larger-text .hx-tools button { overflow-wrap:normal; flex:1 1 auto; min-width:min-content; }
 .large-text .hx-land header { flex-wrap:wrap; justify-content:center; }
 .large-text .hx-land header > div { order:1; flex:1 1 100%; }
 @media (max-width:420px) {
