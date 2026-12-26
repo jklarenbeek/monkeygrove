@@ -7,7 +7,8 @@ import { loadActivity } from '../scenes/load.js';
 import { playerCourse, initialYear } from '../language/curricula.js';
 import { loadCourse } from '../language/course.js';
 import { currentCurriculumAge, schoolStage } from '../curriculum/placement.js';
-import { panel, button, grid } from './ui.js';
+import { card } from '../atlas/paper.js';
+import { panel, button } from './ui.js';
 import { studio } from './field.js';
 import { pilot } from './pilot.js';
 import { recommended } from './focus.js';
@@ -53,8 +54,8 @@ export async function voyage(p, back, current, { parent = false, game } = {}) {
     };
     panel(t('voyage'), `<div class="vz-sky">${sky()}${w.sea}</div>` +
       button('vz-chart', '✨ ' + w.graph, 'at-gold') +
-      grid(button('vz-math', '📐 ' + w.math) + button('vz-mixed', '🎒 ' + w.mixed)) +
-      grid(button('vz-write', '🪶 ' + w.write, 'at-mint') + button('vz-focus', '🌱 ' + w.focus, 'at-mint')) +
+      `<div class="at-list at-cards">${card('vz-math', '📐', w.math) + card('vz-mixed', '🎒', w.mixed)
+        + card('vz-write', '🪶', w.write, 'at-mint') + card('vz-focus', '🌱', w.focus, 'at-mint')}</div>` +
       button('vz-pilot', '🔎 ' + w.test, 'at-link'), actions, back);
   }
   home();
