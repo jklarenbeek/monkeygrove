@@ -3,6 +3,7 @@
 // happens until init() is called from a user gesture.
 
 import { reducedMotion } from './a11y.js';
+import { natureCalls } from './nature.js';
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const cents = (c) => 2 ** (c / 1200);
@@ -614,7 +615,7 @@ function bedTick() {
   const t = ctx.currentTime + 0.05;
   const calm = reducedMotion();
   const key = ambienceKey;
-  const { weather, phase } = sky;
+  const { weather } = sky;
   if ((key === 'hub' || key === 'title') && ['storm', 'rain', 'wind'].includes(weather)) {
     const wind = weather === 'wind';
     noise({ t, dur: 2.8, gain: .064, type: wind ? 'lowpass' : 'bandpass',
@@ -624,11 +625,7 @@ function bedTick() {
     }
   } else if (key === 'hub' || key === 'title') {
     noise({ t, dur: 1.6, gain: 0.05, type: 'lowpass', freq: 600, dest: ambienceBus }); // shore swell
-    if (phase === 'night') {
-      for (let i = 0; i < 3; i++) tone({ freq: 3140, t: t + i * .12, dur: .08, gain: .021, dest: ambienceBus });
-    } else if (Math.random() < (calm ? 0.15 : 0.4)) {
-      tone({ freq: hz(84 + ((Math.random() * 5) | 0) * 2), type: 'triangle', t: t + Math.random() * 1.2, dur: 0.18, gain: 0.03, dest: ambienceBus });
-    }
+    for (const { at, noise: rush, ...sound } of natureCalls(sky, calm)) (rush ? noise : tone)({ ...sound, t: t + at, dest: ambienceBus });
   } else if (key && key.startsWith('chamber')) {
     if (Math.random() < 0.4) tone({ freq: hz(79 + ((Math.random() * 4) | 0) * 2), type: 'triangle', t, dur: 0.16, gain: 0.022, dest: ambienceBus });
   } else if (key === 'pizzeria') {

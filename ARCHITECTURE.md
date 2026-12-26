@@ -387,6 +387,9 @@ scripts/
 - **Northern lights** (`grove/sculptor.js`, Medium and High). `starlight` also hangs slow curtains in
   the drawn sky of the villages, the shops and the ferry on a clear winter night, as the open sea
   mirrors them (`water.js`). They are softer where children count in front of them.
+- **The sounds of the hour** (`nature.js`, every tier). `natureCalls` picks what sings now: crickets,
+  frogs, an owl, ice bells in winter, many birds at dawn. `audio.js` plays the list on the quiet
+  ambience bus. Calm motion makes it rarer, and rain, storm and wind keep their own sound.
 - **A falling star** (`fallingstar.js`, Medium and High). On a clear night one star falls every 23
   seconds, in the sky of the villages and mirrored in the open sea of the island. It keeps its own
   time, costs one draw call, and stays away from the ferry and from calm motion.
