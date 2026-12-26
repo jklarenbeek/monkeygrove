@@ -6,7 +6,7 @@ import { sparks } from './chest-art.js';
 const pictures = new Map();
 // Drawn straight into the page: as image files, eight figures made a slow device wait a third
 // of a second longer, because the browser opens a document for each of them.
-function drawn(key, model) {
+export function drawn(key, model) {
   if (!pictures.has(key)) pictures.set(key, voxelSvg(model(), { turn: .23, tw: 22, th: 6, vh: 10, front: .97 }).replace('class="mg-dev-voxel"', 'class="figure" aria-hidden="true"'));
   return pictures.get(key);
 }

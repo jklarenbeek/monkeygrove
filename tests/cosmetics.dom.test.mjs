@@ -2,6 +2,7 @@
 // The shop, the pets and the egg, tapped like a player would.
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
+import { BUILDS } from '../src/island.js';
 import { showShop, showPets, showHatch, showIsland } from '../src/screens/panels.js';
 import { createProfile, deleteProfile, profiles } from '../src/state.js';
 import { closeScreen } from '../src/screens/core.js';
@@ -138,4 +139,10 @@ test('Mimi builds only what the player can pay for', () => {
   assert.equal(fund.mock.calls.length, 0);
   q('[data-fund=bakery]').click();
   assert.equal(fund.mock.calls[0][0], 'bakery');
+});
+
+test('Mimi shows every building the island can have, and the shadow of what is still to come', () => {
+  showIsland({ profile: { bananas: 0 }, status: BUILDS.map(b => ({ ...b, state: 'locked' })), onClose: closeScreen, onFund() {} });
+  assert.equal(document.querySelectorAll('.build-row.locked .figure path').length > BUILDS.length, true);
+  assert.equal(document.querySelectorAll('.build-row.locked .figure').length, BUILDS.length);
 });

@@ -6,6 +6,7 @@ import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { activeProfile, spendBananas, ownItem, equip, persist } from '../state.js';
 import { sparks } from './chest-art.js';
+import { building } from './build-art.js';
 import { eggArt } from './egg-art.js';
 import { picture, shown, tryOn } from './figures.js';
 import { HATS, FURS, TRAILS, PET_CREATURES, getCreature } from '../models.js';
@@ -155,8 +156,8 @@ export function showHatch(pet, onDone) {
 // status: islandStatus() rows — built ✓, unlocked (fund button), locked (?).
 export function showIsland({ profile, status, onClose, onFund, onAltar = null, bloom = null }) {
   const built = status.filter((b) => b.state === 'built').length;
-  const row = (icon, title, sub, right) => ['div', { class: 'skill-row', style: right ? null : 'opacity:.55' },
-    ['div', { style: 'font-size:28px;width:36px;text-align:center' }, icon],
+  const row = (b, title, sub, right) => ['div', { class: 'skill-row build-row ' + b.state },
+    shown(building(b.id), 'build-figure'),
     ['div', { style: 'flex:1' }, ['b', {}, title],
       ['div', { style: 'font-size:13px;color:var(--ink-soft);line-height:1.3' }, sub]],
     right];
@@ -170,8 +171,8 @@ export function showIsland({ profile, status, onClose, onFund, onAltar = null, b
       bloom && chip('☯️', t('story.balance.value', { n: bloom.linesDrawn })),
       onAltar && button('island-altar', 'soft', 'altar', t('altar.open'))],
     ['div', { class: 'card' }, status.map(b => b.state === 'locked'
-      ? row('❓', t('island.locked_name'), t('island.locked_hint'))
-      : row(b.emoji, t('build.' + b.id), t(`build.${b.id}_desc`), b.state === 'built'
+      ? row(b, t('island.locked_name'), t('island.locked_hint'))
+      : row(b, t('build.' + b.id), t(`build.${b.id}_desc`), b.state === 'built'
         ? ['div', { style: 'font-size:22px' }, '✅']
         : button(undefined, profile.bananas >= b.playerCost ? 'green' : 'soft', { action: 'fund', with: b },
           `🍌 ${b.playerCost}`, { 'data-fund': b.id })))],
