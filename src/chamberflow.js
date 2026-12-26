@@ -11,6 +11,7 @@ import { TouchBoard } from './touchboard.js';
 import * as THREE from 'three';
 import { Place, TEMPLATES, ensureHostable, varyLayout, scatterFetchSpots, snug } from './chamber/index.js';
 import { surround } from './chamber/land.js';
+import { plantSight } from './chamber/sights.js';
 import { Particles, Crab, Altar, makeCharacter, makeProp, floatLabel } from './entities.js';
 import { VERBS } from './verbs/index.js';
 import { PROPS, CHARS, getCreature } from './models.js';
@@ -127,6 +128,7 @@ export class ChamberFlow {
     g.place = new Place(g.world, g.currentWorld || 'garden');
     const seed = g.chamberRng.int(1, 1e9);
     g.place.buildFrom(surround(rows, g.place.theme, seed, GFX.decorDensity ? 2 : 0), { seed, board: rows });
+    g.place.sight = plantSight(g.place); // loads with the lessons, not with the island
     scatterFetchSpots(g.place, g.chamberRng);
     g.particles = new Particles(g.place.group);
     // a touch of life, kept subtle in chambers (AmbientLife forks its own

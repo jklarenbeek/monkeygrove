@@ -17,7 +17,6 @@ import { groundAttributes, groundMaterial } from '../ground.js';
 import { beyond, noise } from './land.js';
 import { plantWoods } from './woods.js';
 import { plantMeadow } from './meadow.js';
-import { plantSight } from './sights.js';
 import { Nearby } from '../nearby.js';
 import { Settle } from '../settle.js';
 import { Crowd } from '../crowd.js';
@@ -88,7 +87,6 @@ export class Place {
     this._buildFloor(opts);
     this._buildWater();
     this._decorate(opts);
-    this.sight = plantSight(this);
     this._scatter(opts);
     this.woods = plantWoods(this, opts);
     this.meadow = plantMeadow(this);
