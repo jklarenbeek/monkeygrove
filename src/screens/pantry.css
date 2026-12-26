@@ -31,3 +31,12 @@
   .business-supply .pantry .btn { padding-inline:3px; }
   .pantry .curriculum-count { font-size:calc(14px * var(--text-scale)); }
 }
+/* A tablet stands further away than a phone: larger cards, and shelves side by side. */
+@media (min-width:900px) and (min-height:700px) {
+  .business-task .card, .business-screen .business-panel, .business-supply .card { zoom:max(1, calc(1.6 - .4 * var(--text-scale))); }
+  .screen.business-supply .card:has(.pantry) { width:min(100%,820px); max-width:none; padding:14px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 24px; align-items:start; }
+  .business-supply .card:has(.pantry) > :not(.pantry) { place-self:center; }
+}
+@media (min-width:900px) and (min-height:800px) {
+  .business-task .card, .business-screen .business-panel { zoom:max(1, calc(1.7 - .4 * var(--text-scale))); }
+}
