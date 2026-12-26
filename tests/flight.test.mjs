@@ -2,6 +2,7 @@ import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { ROUTE, flightPath, shotAt } from '../src/flight.js';
+import { ready } from '../src/attract.js';
 import { HubController } from '../src/hub.js';
 import { settings } from '../src/state.js';
 
@@ -103,6 +104,19 @@ test('a map that comes late takes over from the home island', async () => {
   assert.equal(game.canvas.style.opacity, 1);
   assert.equal(game.dawn.style.opacity, 0);
   assert.ok(game.dawn.remove.mock.calls.length, 'the drawing makes room for the real sea');
+});
+
+test('waiting for the graphics chip survives an island that is taken away', async () => {
+  const programs = new Map(['sea', 'land'].map(name => [name, { currentProgram: { isReady: () => false } }]));
+  const renderer = { compile: () => new Set(programs.keys()), properties: { get: name => programs.get(name) || {} } };
+  let done = false;
+  const wait = ready({ renderer }).then(() => { done = true; });
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(done, false);
+  programs.get('sea').currentProgram.isReady = () => true;
+  programs.delete('land'); // Play: its material is gone
+  await wait;
+  assert.equal(done, true);
 });
 
 test('less motion keeps the still picture', () => {

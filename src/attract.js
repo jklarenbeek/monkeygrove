@@ -53,7 +53,7 @@ export function openTitle(hub) {
       if (mine !== turn) return;
       const { done, value } = here() ? steps.next() : { done: true };
       if (done) show();
-      else if (value) value.then(next);
+      else if (value) value.then(next, next);
       else setTimeout(next);
     };
     next();
@@ -170,10 +170,18 @@ export function* attractSteps(hub) {
 }
 
 // The graphics chip makes its programs while the page goes on. A picture asked too early waits for them.
-const ready = world => Promise.race([
-  world.renderer.compileAsync(world.scene, world.camera).catch(() => {}),
-  new Promise(done => { setTimeout(done, 1500); }),
-]);
+// Not with `compileAsync` of three.js: that throws when Play takes the island away meanwhile.
+export const ready = ({ renderer, scene, camera }) => new Promise((done) => {
+  const waiting = renderer.compile(scene, camera), late = performance.now() + 1500;
+  const look = () => {
+    for (const material of waiting) {
+      const { currentProgram } = renderer.properties.get(material);
+      if (!currentProgram || currentProgram.isReady()) waiting.delete(material);
+    }
+    if (!waiting.size || performance.now() > late) done(); else setTimeout(look, 10);
+  };
+  look();
+});
 
 // The hero strolls from sight to sight.
 function tour(g, pois, flying) {
