@@ -407,7 +407,7 @@ scripts/
   costs no draw call. A tap rings its bell. Calm motion leaves them at anchor.
   After dark its lantern lights the water around the bow (one draw call for all).
   **Sailing along** (`cruise.js`): a tap on a boat within nine tiles takes the explorer and the pet
-  aboard. The boat then sails faster, the others make room, the camera and the music follow. A tap,
+  aboard. While a boat is near enough, the action button shows a sail too, so Space works as well as a tap. The boat then sails faster, the others make room, the camera and the music follow. A tap,
   a step or the action button brings them ashore on the nearest open ground that they could have
   walked to (`shores`), never on a portal, a door or a friend. Everything that begins meanwhile (a
   story, a page with its own place) calls `player.trick`, which ends the ride at once. A yellow

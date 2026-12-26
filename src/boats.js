@@ -142,8 +142,10 @@ export function boats(place, ring, sea, plain = false) {
   };
   for (const boat of fleet) sail(boat, 0, 0);
   const glow = plain ? null : shine(place, fleet, sea), sign = arrow(art, place);
+  let host = null; // the boat that the explorer could jump on now
   const invite = (near, time) => {
-    let host = null, far = INVITES;
+    let far = INVITES;
+    host = null;
     if (!calm && near && place.mayBoard?.()) for (const boat of fleet) {
       const { x, z } = boat.mesh.position, d = Math.hypot(x - near.x, z - near.z);
       if (d < far) { far = d; host = boat; }
@@ -153,22 +155,26 @@ export function boats(place, ring, sea, plain = false) {
     sign.position.copy(host.mesh.position).y += 3.5 + Math.abs(Math.sin(time * 3)) * .3;
     sign.rotation.y = time * 2;
   };
+  const hail = (boat) => {
+    if (boat.joy <= 0) {
+      boat.joy = .9;
+      audio.note(88);
+      audio.note(88, .22);
+      ring.add(boat.mesh.position.x, boat.mesh.position.z, 3.4, 1.9);
+    }
+    place.board?.(boat);
+  };
   return {
     fleet,
     // Is this place on the route? The whale comes up beside it.
     crosses: (x, z) => way.some(p => Math.hypot(p.x - x, p.z - z) < 2.6),
     greet(x, z) {
       const boat = fleet.find(({ mesh: { position: p } }) => Math.hypot(p.x - x, p.z - z) < 1.8);
-      if (!boat) return false;
-      if (boat.joy <= 0) {
-        boat.joy = .9;
-        audio.note(88);
-        audio.note(88, .22);
-        ring.add(boat.mesh.position.x, boat.mesh.position.z, 3.4, 1.9);
-      }
-      place.board?.(boat);
-      return true;
+      if (boat) hail(boat);
+      return !!boat;
     },
+    get host() { return host; },
+    hail,
     update(dt, near, time, lamp = 0) {
       glow?.(time, lamp);
       invite(near, time);

@@ -47,6 +47,7 @@ import { attractSteps, openTitle } from './attract.js';
 import { readClub } from './houses/ledger.js';
 import { touchFriend } from './tricks.js';
 import { aboard } from './cruise.js';
+import { say } from './atlas/paper.js';
 import { glimmer, pluck, poke, rustle } from './rustle.js';
 
 export class HubController {
@@ -462,8 +463,10 @@ export class HubController {
   hubAction() {
     if (this.stepsAshore()) return;
     const near = this.hubNpcNear();
+    const { atlas, place } = this.game, boats = place?.charm?.boats, spot = !near && atlas?.nearby(this.game);
     if (near) this.hubTalk(near);
-    else this.game.atlas?.nearby(this.game)?.run();
+    else if (spot) spot.run();
+    else if (boats?.host) boats.hail(boats.host);
   }
 
   // ---------- scene contract (Game dispatch) ----------
@@ -532,7 +535,8 @@ export class HubController {
     if (this.game.mode !== 'hub') return undefined;
     const near = this.hubNpcNear();
     if (near?.kind === 'farm') return { icon: '🚜', label: t('farm.title') };
-    return near ? { icon: '💬', label: t('controls.talk') } : this.game.atlas?.nearby(this.game) || null;
+    return near ? { icon: '💬', label: t('controls.talk') } : this.game.atlas?.nearby(this.game)
+      || (this.game.place?.charm?.boats?.host ? { icon: '⛵', label: say('Vaar', 'Sail') } : null);
   }
 
   refreshLanguage() {
