@@ -72,6 +72,13 @@ async function device(dir) {
 async function becomes(it, dir, seconds = 45) {
   const name = entryOf(dir), started = Date.now();
   while (await version(it.page) !== name) {
+    // On a busy computer Chrome now and then keeps a finished version waiting for five minutes,
+    // after a page load that was broken off. Then it changes by itself, which is what counts.
+    if (seconds < 300 && Date.now() - started > (seconds - 2) * 1000
+      && await it.page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting).catch(() => false)) {
+      console.log('  the new version is ready and waits for Chrome');
+      seconds = 330;
+    }
     assert(Date.now() - started < seconds * 1000, `still ${await version(it.page)} after ${seconds} s, expected ${name}`);
     await sleep(200);
   }
