@@ -1,0 +1,28 @@
+/* The pantry and the workshop of a shop. */
+.business-supply { --cloth:#007f8545; background:linear-gradient(90deg,var(--cloth) 50%,transparent 50%) 0 0/36px 36px,linear-gradient(var(--cloth) 50%,transparent 50%) 0 0/36px 36px,#4cbfb9; }
+.business-supply.bakery { --cloth:#e9a94a55; background-color:#f6cf83; }
+.business-supply .skill-row.pantry { display:grid; grid-template-columns:minmax(min-content,1fr) auto auto; gap:2px 7px; align-items:center; margin:0 0 12px; }
+.business-supply .pantry .s-name { flex:none; overflow-wrap:normal; }
+.business-supply .pantry .btn { overflow-wrap:normal; padding-inline:7px; }
+.business-supply .pantry .curriculum-count { text-align:right; white-space:normal; }
+.business-supply .shop-tool { grid-template-columns:minmax(0,1fr) minmax(min-content,32%); }
+.business-supply .shop-tool .btn { overflow-wrap:normal; }
+.business-supply .pantry .s-name br { display:none; }
+.pantry .curriculum-count { font-size:calc(16px * var(--text-scale)); font-weight:850; }
+.pantry-shelf {
+  grid-column:1 / -1; display:grid; grid-template-columns:repeat(var(--row),minmax(0,1fr)); gap:5px 2px; padding:8px 8px 3px;
+  border-radius:10px; border:3px solid #8d5129; border-bottom-width:9px; background:#c98a55;
+  background-image:linear-gradient(#a86a39 5px,transparent 5px); box-shadow:inset 0 7px 0 #0001;
+}
+.pantry-shelf i { display:grid; place-items:end center; aspect-ratio:1; max-height:44px; justify-self:center; width:100%; }
+.pantry-shelf.low { padding-top:7px; gap:2px; }
+.pantry-shelf.low i { max-height:30px; }
+.pantry-shelf i svg { display:block; width:auto; height:100%; max-width:100%; }
+.pantry-shelf .free::after { content:''; width:44%; aspect-ratio:1; margin-bottom:12%; border:2px dashed #7d4a25; border-radius:8px; opacity:.5; }
+.high-contrast .pantry-shelf { background:white; border-color:black; }
+@media (orientation:landscape) and (max-height:520px) {
+  .business-supply .skill-row.pantry { grid-template-columns:minmax(0,130px) minmax(0,1fr) auto auto; margin:0 0 5px; }
+  .pantry-shelf { grid-column:2; grid-row:1; gap:1px 2px; padding:5px 6px 1px; border-bottom-width:6px; }
+  .pantry-shelf i, .pantry-shelf.low i { max-height:22px; }
+  .business-supply .pantry .s-name { grid-column:1; }
+}

@@ -261,6 +261,8 @@ test('stock and upgrades count on while the same buttons stay under the thumb', 
   assert.equal(row.querySelector('.curriculum-count').textContent, '3/5');
   assert.equal(q('.chip').textContent.slice(-5), '€8.00');
   assert.equal(q('[data-restock="flour"]'), buy);
+  assert.equal(row.querySelectorAll('.pantry-shelf svg').length, 3, 'every packet stands on the shelf');
+  assert.equal(row.querySelectorAll('.pantry-shelf .free').length, 2, 'and every free place is there to see');
   assert.equal(document.activeElement, buy);
 
   showBusinessUpgrades({ business, onClose() {}, onBuy: (id) => { business.upgrades.push(id); } });

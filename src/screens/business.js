@@ -13,6 +13,7 @@ import { pizzaPrep, pizzaDish } from './pizza.js';
 import { reader } from '../reader.js';
 import { bakerArt, handmade } from './handmade.js';
 import { picture, shown } from './figures.js';
+import { shelf } from './pantry.js';
 import { handful, purse, tray } from './coins.js';
 
 export { money, businessModeLabel } from './business-labels.js';
@@ -293,7 +294,7 @@ const supply = (title, business, rows, actions, toggle) => open(() => [
     ['div', { class: 'chip', role: 'status' }, `${t('business.balance')} · ${money(business.shopCoins)}`],
     toggle],
   ['div', { class: 'card' }, giftLine(business.activeOrder), rows()],
-], actions, { className: 'business-supply' });
+], actions, { className: 'business-supply' + (business.id === 'pizzeria' ? '' : ' bakery') });
 
 // `business` is the live shop. The rows and the balance are read again after each tap.
 export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgrades, onFarm }) {
@@ -301,11 +302,10 @@ export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgr
   const ingredients = shopById(shopId || business.id).ingredientIds.map((id) => INGREDIENTS[id]);
   supply(t('business.stock'), business, () => ingredients.map(({ id, titleKey, unitCostCents }) => {
     const limit = Math.max(1, business.stockLimit || 1), count = business.stock[id] || 0;
-    return ['div', { class: 'skill-row' },
+    return ['div', { class: 'skill-row pantry' },
       ['div', { class: 's-name' }, t(titleKey), ['br'], ' ' + money(unitCostCents)],
-      ['div', { class: 's-bar' }, ['div', { class: 's-fill', style: `width:${Math.round((count / limit) * 100)}%` }]],
       ['div', { class: 'curriculum-count' }, `${count}/${limit}`, business.farmed?.[id] > 0 && ['span', { role: 'img', 'aria-label': ' ' + t('farm.grown', { n: business.farmed[id] }) }, ` 🌱${business.farmed[id]}`]],
-      button(undefined, 'soft', { action: 'restock', with: id }, t('business.restock'), { 'data-restock': id })];
+      button(undefined, 'soft', { action: 'restock', with: id }, t('business.restock'), { 'data-restock': id }), shelf(id, count, limit, ingredients.length > 3)];
   }).concat(onFarm ? [button('business-farm', 'soft', 'farm', '🚜 ' + t('farm.title'))] : []), { close: onClose, restock: id => onRestock?.(id), tools: onUpgrades, farm: onFarm },
   onUpgrades && button('business-tools', 'green', 'tools', '🛠️ ' + t('business.upgrades')));
 }
