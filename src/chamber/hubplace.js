@@ -29,8 +29,15 @@ export class HubPlace extends Place {
     // — including the village center far from any world portal — gently gains
     // colour as the founding hexagram is restored. 0 keeps the pre-story behaviour.
     this.storyBloom = storyBloom;
+    const steps = this.grow(masteryPct, gateStages, island.routes);
+    if (island.later) this.steps = steps; // the title walks through them itself (attract.js)
+    else while (!steps.next().done);
+  }
+
+  * grow(masteryPct, gateStages, routes) {
     const rows = applyIslandRows(TEMPLATES.hub[0], this.island.built);
-    this.buildFrom(beachRim(island.routes ? island.routes(rows) : rows), { seed: 777 });
+    yield* this.raise(beachRim(routes ? routes(rows) : rows), { seed: 777 });
+    yield;
     this.portals = {};
     this.gates = {};
     for (const [ch, worldId] of Object.entries(HUB_PORTALS)) {
@@ -102,6 +109,7 @@ export class HubPlace extends Place {
       this.group.add(this.mimiTag);
       this._mimiWander();
     }
+    yield;
     this.buildSpots = {};   // build id -> {x, z, state} for hub taps
     this.npcs = [];         // tappable friends who moved in with builds
     this._plotSigns = {};   // unlocked-plot id -> [sign, tag], cleared by addBuild

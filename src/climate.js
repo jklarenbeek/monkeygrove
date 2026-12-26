@@ -268,7 +268,7 @@ export class IslandClock {
   tick(game, dt) {
     const scene = game.scene;
     const host = game.place || scene?.shore || scene?.landscape || (scene?.world?.art ? scene.world : null);
-    if (!host) return;
+    if (!host || host.rising) return;
     const second = Math.floor(Date.now() / 1000);
     const s = renderSettings();
     const world = game.world;

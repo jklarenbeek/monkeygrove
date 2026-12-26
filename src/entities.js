@@ -48,32 +48,18 @@ export function makeProp(model, targetH, cacheKey, opts = {}) {
   return mesh;
 }
 
-// Crisp text on a canvas-texture sprite (numbers on stones, line labels).
+// Crisp text on a canvas-texture sprite (numbers on stones, line labels). It is painted when it
+// first comes into view: an island has dozens of signs, and most of them wait around a corner.
+let ruler = null;
 export function makeTextSprite(text, opts = {}) {
   const { fontSize = 64, color = '#4a3f35', bg = null, pad = 18, scale = 1 } = opts;
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
   const font = `900 ${fontSize}px 'Quicksand','Varela Round','Comic Sans MS',system-ui,sans-serif`;
-  ctx.font = font;
-  const w = Math.ceil(ctx.measureText(text).width) + pad * 2;
+  ruler ||= document.createElement('canvas').getContext('2d');
+  ruler.font = font;
+  const w = Math.ceil(ruler.measureText(text).width) + pad * 2;
   const h = fontSize + pad * 2;
+  const canvas = document.createElement('canvas');
   canvas.width = w * 2; canvas.height = h * 2;
-  const c2 = canvas.getContext('2d');
-  c2.scale(2, 2);
-  if (bg) {
-    c2.fillStyle = bg;
-    c2.beginPath();
-    c2.roundRect(2, 2, w - 4, h - 4, 16);
-    c2.fill();
-    c2.strokeStyle = '#ffffff';
-    c2.lineWidth = 4;
-    c2.stroke();
-  }
-  c2.font = font;
-  c2.fillStyle = color;
-  c2.textAlign = 'center';
-  c2.textBaseline = 'middle';
-  c2.fillText(text, w / 2, h / 2 + 2);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace; // without this dark ink turns grey
   tex.anisotropy = 4;
@@ -82,8 +68,26 @@ export function makeTextSprite(text, opts = {}) {
   mat._owned = true;
   const sp = new THREE.Sprite(mat);
   sp.words = true;
-  const aspect = w / h;
-  sp.scale.set(0.5 * aspect * scale, 0.5 * scale, 1);
+  sp.scale.set(0.5 * w / h * scale, 0.5 * scale, 1);
+  sp.onBeforeRender = () => {
+    delete sp.onBeforeRender;
+    const c = canvas.getContext('2d');
+    c.scale(2, 2);
+    if (bg) {
+      c.fillStyle = bg;
+      c.beginPath();
+      c.roundRect(2, 2, w - 4, h - 4, 16);
+      c.fill();
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 4;
+      c.stroke();
+    }
+    c.font = font;
+    c.fillStyle = color;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(text, w / 2, h / 2 + 2);
+  };
   return sp;
 }
 

@@ -149,7 +149,7 @@ class Game {
       this.update(dt);
       this.clock.tick(this, dt);
       if (this.scene?.draw) this.scene.draw(dt);
-      else this.world.update(dt, !cover.hides(now));
+      else this.world.update(dt, !this.place?.rising && !cover.hides(now));
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);
@@ -353,7 +353,7 @@ class Game {
   // ---------- frame update ----------
 
   update(dt) {
-    if (!this.place) return;
+    if (!this.place || this.place.rising) return;
     this.place.update(dt);
     this.input?.update(dt);
     this.player?.update(dt);

@@ -76,7 +76,14 @@ export class Place {
     return new THREE.Vector3(0, 0, 0);
   }
 
-  buildFrom(rows, opts = {}) {
+  buildFrom(rows, opts) {
+    const steps = this.raise(rows, opts);
+    while (!steps.next().done);
+    return this;
+  }
+
+  // The same in steps, for whoever wants to answer a child in between (attract.js).
+  * raise(rows, opts = {}) {
     const { w, d, cells, markers } = parseLayout(rows);
     this.size = { w, d };
     this.cells = cells;
@@ -91,13 +98,14 @@ export class Place {
       this.crowd = this.world.crowd = new Crowd(this.group);
     }
     this._buildFloor(opts);
+    yield;
     this._buildWater();
+    yield;
     this._decorate(opts);
     this._scatter(opts);
     this.woods = plantWoods(this, opts);
     this.meadow = plantMeadow(this);
     this._charm();
-    return this;
   }
 
   _floorColors(cell, x, z, opts) {
@@ -413,7 +421,10 @@ export class Place {
   // island behind.
   _charm() {
     if ((!GFX.toneMap && !this.lawns) || typeof window === 'undefined') return;
-    const ready = attach => { if (!this.disposed) this.charm = this.addReactor(attach(this)); };
+    const ready = (attach) => {
+      if (this.rising) this.rising.then(() => ready(attach)); // the title builds in steps (hub.js)
+      else if (!this.disposed) this.charm = this.addReactor(attach(this));
+    };
     (GFX.toneMap ? import('../charm.js').then(m => ready(m.attachCharm)) : import('../lamps.js').then(m => ready(m.attachLamps))).catch(() => {});
   }
 

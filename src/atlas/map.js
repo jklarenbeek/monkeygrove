@@ -88,9 +88,17 @@ export function archipelago(rows, d, p = activeProfile()) {
 }
 
 export function furnish(place, p, d) {
+  const steps = furnishing(place, p, d);
+  while (!steps.next().done);
+}
+
+export function* furnishing(place, p, d) {
   gardens(place, p);
+  yield;
   settleStreet(place, p, d);
+  yield;
   settleStrand(place, p);
+  yield;
   settleHours(place, clock(p));
 }
 

@@ -35,7 +35,12 @@ function title(map = null) {
   const game = { mode: 'title', flowToken: 1, atlas: null, place: null, canvas: { style: {} }, clearPlace: vi.fn(() => { game.place = null; }) };
   const hub = new HubController(game);
   hub.map = map;
-  hub.buildAttractIsland = vi.fn(() => { game.place = hub.map ? { flight: {} } : {}; });
+  hub.steps = [];
+  hub.attractSteps = vi.fn(function* () {
+    hub.steps.push('sea'); yield;
+    game.place = { wide: !!hub.map }; hub.steps.push('land'); yield;
+    hub.steps.push('bird');
+  });
   return { game, hub };
 }
 afterEach(() => { settings().reduceMotion = null; vi.unstubAllGlobals(); });
@@ -44,12 +49,12 @@ test('the island rises after the buttons, once', async () => {
   vi.stubGlobal('requestAnimationFrame', f => setTimeout(f, 0));
   const { game, hub } = title();
   const files = hub.openTitle();
-  assert.equal(hub.buildAttractIsland.mock.calls.length, 0);
+  assert.equal(hub.attractSteps.mock.calls.length, 0);
   assert.equal(game.canvas.style.opacity, 0);
   await files; await new Promise(r => setTimeout(r, 20));
   assert.ok(hub.map);
   assert.equal(game.atlas, null, 'a duel from a cold title has no map and pays no fruit seed');
-  assert.equal(hub.buildAttractIsland.mock.calls.length, 1);
+  assert.deepEqual(hub.steps, ['sea', 'land', 'bird']);
   assert.equal(game.canvas.style.opacity, 1);
 });
 
@@ -59,8 +64,39 @@ test('a child who taps Play at once never meets an empty screen or a second isla
   const files = hub.openTitle();
   game.mode = 'hub'; game.flowToken++; game.place = { hub: true };
   await files; await new Promise(r => setTimeout(r, 20));
-  assert.equal(hub.buildAttractIsland.mock.calls.length, 0);
+  assert.deepEqual(hub.steps, []);
   assert.deepEqual(game.place, { hub: true });
+  assert.equal(game.canvas.style.opacity, 1);
+});
+
+test('between two steps a tap on Play counts, and the rest is never built', async () => {
+  vi.stubGlobal('requestAnimationFrame', f => setTimeout(f, 0));
+  const { game, hub } = title({});
+  const files = hub.openTitle();
+  await files;
+  while (!hub.steps.length) await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(hub.steps, ['sea']);
+  assert.equal(game.canvas.style.opacity, 0, 'half an island is never shown');
+  game.mode = 'hub'; game.flowToken++; game.place = { hub: true };
+  await new Promise(r => setTimeout(r, 20));
+  assert.deepEqual(hub.steps, ['sea']);
+  assert.deepEqual(game.place, { hub: true });
+  assert.equal(game.canvas.style.opacity, 1);
+});
+
+test('a map that comes late takes over from the home island', async () => {
+  const later = [];
+  vi.stubGlobal('requestAnimationFrame', f => later.push(f));
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  const { game, hub } = title(), files = hub.openTitle();
+  vi.advanceTimersByTime(1500);
+  assert.deepEqual(hub.steps, ['sea']);
+  await files;
+  later.forEach(f => f());
+  vi.runAllTimers();
+  vi.useRealTimers();
+  assert.equal(hub.steps.filter(s => s === 'bird').length, 1, 'the small one is left unbuilt');
+  assert.equal(game.place.wide, true);
   assert.equal(game.canvas.style.opacity, 1);
 });
 
@@ -68,6 +104,6 @@ test('less motion keeps the still picture', () => {
   settings().reduceMotion = true;
   const { game, hub } = title({});
   hub.openTitle();
-  assert.equal(hub.buildAttractIsland.mock.calls.length, 1);
+  assert.deepEqual(hub.steps, ['sea', 'land', 'bird']);
   assert.equal(game.canvas.style.opacity, undefined);
 });
