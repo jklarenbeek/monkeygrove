@@ -253,3 +253,13 @@
   .at-map .at-paper > .at-sea { grid-column:1; }
   .at-map .at-paper > .at-cards { grid-column:2; }
 }
+/* One game at a time may be large there: bigger letters, pictures and buttons. */
+@media (min-width:900px) and (min-height:700px) {
+  .at-screen:not(.at-map,.at-estate,.at-strand,.at-island,.ck-screen,.vz) { font-size:calc(20px * var(--text-scale)); }
+  .at-screen:not(.at-map,.at-estate,.at-strand,.at-island,.ck-screen,.vz) .at-paper { width:min(100%,590px); }
+  .at-screen.flower-garden:not(.at-map) .at-paper { width:min(100%,940px); }
+  .at-paper .at-flower-card { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:8px 18px; align-items:start; display:grid; }
+  .at-flower-card > * { grid-column:1/-1; }
+  .at-flower-card > .at-flower-grid { grid-column:1; grid-row:2; min-width:0; width:min(100%,58vh); }
+  .at-flower-card > .at-flower-seeds { grid-column:2; grid-row:2; margin:0; grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
