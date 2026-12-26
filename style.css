@@ -769,14 +769,6 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 .business-steps [hidden] { display: none; }
 .business-steps .btn { padding: 8px; min-height: 48px; font-size: calc(16px * var(--text-scale)); }
 .business-screen .business-panel { width: min(460px, 100%); }
-/* Kiki's theatre stays in sight: above the songs on a phone, beside them on a wide screen. */
-.screen.stage-screen { background: linear-gradient(rgba(9, 60, 92, 0) 30%, rgba(9, 60, 92, .28)); backdrop-filter: none; }
-.stage-screen > h2:first-of-type { margin-top: auto; }
-@media (min-aspect-ratio: 5/4) {
-  .screen.stage-screen { align-items: flex-end; padding-right: max(3vw, 14px); }
-  .stage-screen > .card, .screen.stage-screen .stage-menu { width: min(460px, 50vw); margin-inline: auto 0; }
-  .stage-screen > h2 { margin-right: 64px; }
-}
 .business-screen .card { width: 100%; padding: 14px; }
 .business-order-card h3 { margin-top: 10px; }
 .business-task .card { padding: 12px; }
@@ -890,119 +882,6 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-}
-
-/* music stage (Kiki's minigame) — reuses the business panel shell + .tile/.menu-row */
-.stage-menu .business-head { padding: 6px 7px 6px 16px; background: #105574; border-radius: 26px 26px 0 0; }
-.stage-menu .business-head h2 { margin: 0; padding: 0; font-size: calc(21px * var(--text-scale)); text-align: left; }
-.stage-menu .round-btn { flex: none; }
-.stage-menu .card { border-radius: 0 0 26px 26px; }
-.stage-menu .skill-row { margin: 14px 0 2px; gap: 7px; }
-.stage-menu .s-name { overflow-wrap: anywhere; }
-.stage-menu .stage-desc { font-size: .94em; margin-top: 2px; font-weight: 600; }
-.stage-menu .skill-row .btn { padding: 6px 12px; font-size: calc(16px * var(--text-scale)); }
-.stage-menu .curriculum-count { max-width: 32%; color: var(--ink); }
-#stage-story { width: 100%; padding: 8px; }
-.stage-feedback { background: #eef4ff; }
-
-.stage-pads {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: center;
-  gap: clamp(8px, 2.4vw, 14px);
-  height: 138px;
-  margin: 10px 0 6px;
-  background: linear-gradient(#9c6036, #9c6036) center 27px / 97% 9px no-repeat, linear-gradient(#9c6036, #9c6036) center 102px / 97% 9px no-repeat;
-}
-/* The bars of Kiki's instrument: the shorter, the higher. */
-.stage-pad {
-  height: 100%;
-  padding: 0;
-  border-radius: 13px;
-  border: 0;
-  background: radial-gradient(circle at 50% 14px, #fff9 0 4px, #0002 4.5px 6px, transparent 6.5px),
-    radial-gradient(circle at 50% calc(100% - 14px), #fff9 0 4px, #0002 4.5px 6px, transparent 6.5px),
-    linear-gradient(90deg, #fff6, transparent 30%, transparent 72%, #0000001c), var(--pad);
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--pad), #000 28%), 0 8px 9px #0003;
-  transition: transform .1s, filter .1s, box-shadow .12s;
-  cursor: pointer;
-}
-.stage-pad:nth-child(2) { height: 91%; }
-.stage-pad:nth-child(3) { height: 82%; }
-.stage-pad:nth-child(4) { height: 73%; }
-.stage-pad:active { transform: translateY(3px); }
-.stage-pad.lit { filter: saturate(1.3) brightness(1.18); box-shadow: 0 0 0 4px #fff, 0 0 18px var(--pad); transform: scale(1.03); }
-/* Colour-blind safety: every pad carries its number, so identity never depends on hue. */
-.stage-pad-label {
-  font-size: calc(30px * var(--text-scale)); font-weight: 900; color: #fff;
-  text-shadow: 0 1px 0 #0006, 0 0 3px #0008; pointer-events: none;
-}
-/* Reduced motion: the flash still marks which pad lit (brightness + ring) but no scale. */
-.reduce-motion .stage-pad { transition: filter .1s, box-shadow .12s; }
-.reduce-motion .stage-pad.lit { transform: none; box-shadow: 0 0 0 4px #fff, 0 0 8px var(--pad); }
-
-.stage-beats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 12px 0;
-}
-.stage-beat {
-  min-width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  border: 3px solid rgba(0, 0, 0, .12);
-  background: #fff;
-  font-weight: 900;
-  font-size: calc(16px * var(--text-scale));
-  cursor: pointer;
-}
-.stage-beat.equipped { border-color: var(--sun-deep); background: #fffbe8; box-shadow: 0 0 0 3px var(--sun); }
-/* metronome: the transient beat the counter is currently on (never a persistent answer) */
-.stage-beat.counting { border-color: var(--leaf-deep); background: #eafaef; transform: scale(1.1); }
-.reduce-motion .stage-beat.counting { transform: none; }
-
-.stage-bar {
-  height: 26px;
-  border-radius: 13px;
-  background: #eee;
-  overflow: hidden;
-  border: 2px solid rgba(0, 0, 0, .12);
-  margin: 10px 0 4px;
-}
-.stage-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--leaf), var(--sun)); transition: width .18s; }
-
-.stage-notes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-  gap: 10px;
-  margin: 10px 0;
-}
-/* drawn fraction-pie note glyph (font-proof; replaces Unicode music symbols) */
-.note-glyph { width: calc(30px * var(--text-scale)); height: calc(30px * var(--text-scale)); display: block; margin: 0 auto; }
-
-/* Little room: every key and the Done button in sight. */
-.stage-screen:not(.business-screen) .card > .menu-row { margin-top: 10px; }
-@media (max-height: 600px) {
-  .screen.stage-screen:not(.business-screen) { padding-block: 6px; }
-  .stage-screen:not(.business-screen) > h2 { margin-bottom: 8px; }
-  .stage-screen:not(.business-screen) > .card { padding: 9px 14px; }
-  .stage-screen:not(.business-screen) .business-prompt { margin: 0 0 5px; font-size: calc(15px * var(--text-scale)); }
-  .stage-screen:not(.business-screen) .btn { min-height: 44px; padding-block: 5px; font-size: calc(16px * var(--text-scale)); }
-  .stage-pads { height: 96px; margin: 7px 0; background-position: center 18px, center 70px; }
-  .stage-beats { gap: 5px; margin: 5px 0; }
-  .stage-beat { height: 40px; min-width: 42px; }
-  .stage-notes { gap: 7px; margin: 6px 0; }
-  .stage-notes .tile { padding-block: 6px; }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .stage-beats { display: grid; grid-template-columns: repeat(8, 1fr); }
-  .stage-beat { min-width: 0; padding: 0; }
-  .stage-notes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .stage-notes .tile { min-width: 0; }
-  .stage-notes .tile { padding: 2px; }
-  .stage-screen:not(.business-screen) .card > .menu-row { margin-top: 6px; }
 }
 
 /* egg hatch overlay */

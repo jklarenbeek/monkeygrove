@@ -32,6 +32,7 @@ test('song menu: playable songs are tappable, locked songs show their grade', ()
   });
   assert.ok(q('[data-song="echo"]'), 'the unlocked song has a Play button');
   assert.equal(q('[data-song="beat"]'), null, 'the locked song has no Play button');
+  assert.equal(qa('.stage-picture path').length > 0, true, 'every song shows its instrument');
   assert.ok(host().textContent.includes('grade_5'), 'the locked song shows the grade it unlocks in');
 
   q('[data-song="echo"]').click();
@@ -69,6 +70,7 @@ test('echo: tapping the pads builds the sequence and submits {sequence}', () => 
   q('[data-pad="2"]').click();
   q('[data-pad="1"]').click();
   assert.equal(q('#stage-echo-count').textContent, '3', 'the tap count updates');
+  assert.equal(qa('.stage-beads .on').length, 3, 'a bead for each tap');
   q('#stage-done').click();
   assert.deepEqual(submitted, { sequence: [0, 2, 1] });
 });
@@ -100,6 +102,7 @@ test('beat bar: tapping notes fills the bar and submits the chosen {tiles}', () 
   q('[data-note="half"]').click();
   q('[data-note="half"]').click();
   assert.equal(q('#stage-beat-total').textContent, '1 whole', 'the running total shows one whole');
+  assert.deepEqual(qa('.stage-bar i').map(i => [i.textContent, i.style.width]), [['1/2', '50%'], ['1/2', '50%']], 'each note is as long as it sounds');
   q('#stage-done').click();
   assert.deepEqual(submitted, { tiles: ['half', 'half'] });
 });
