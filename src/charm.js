@@ -45,7 +45,7 @@ export function findGlass(root) {
   root.updateMatrixWorld(true);
   root.traverse((o) => {
     if (!o.glass || !o.geometry?.index) return;
-    const { index, attributes: { position: at, normal, color } } = o.geometry;
+    const { index, attributes: { position: at, normal, color } } = o.bare || o.geometry; // also below the snow
     const kinds = o.glass.map(hex => new THREE.Color(hex));
     // The corners of a wall are painted darker, so only the hue counts.
     const glass = i => {

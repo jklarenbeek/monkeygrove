@@ -28,7 +28,7 @@ const DRIFTS = {
   vines: ['flowerBlue', 'flowerPink'], coast: ['flowerYellow', 'shell', 'flowerPink'], moon: ['flowerBlue', 'mushroom'],
   mill: ['flowerPink', 'flowerYellow'], bloom: ['flowerPink'], cape: ['flowerBlue', 'crystal', 'flowerPink'], stars: ['crystal', 'flowerBlue'],
 };
-const lawn = c => !!c && (c.wild ? !c.wild.tree && !c.wild.crop : '.,12'.includes(c.ch));
+const lawn = c => !!c && (c.wild ? !c.wild.tree && !c.wild.crop && !c.wild.sight : '.,12'.includes(c.ch));
 // Always the same number for the same cell and question, between 0 and 1.
 const pick = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 

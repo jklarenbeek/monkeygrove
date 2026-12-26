@@ -1,0 +1,117 @@
+// One great sight behind the board of every lesson world, so a child sees at once where it is:
+// a stranded ship at the Tide Pools, a glasshouse in the Banana Garden, a hollow stump somebody
+// lives in at the Sharing Stump, an old temple with crystals on Vine Heights. land.js makes the
+// room, on the far side of every number. One mesh each, the same on every tier.
+import { buildVoxelMesh } from '../voxel.js';
+
+// A model from a rule: which colour stands at x, y, z? Nothing where the rule says nothing.
+const shape = (w, h, d, palette, rule) => ({ palette, layers: Array.from({ length: h }, (_, y) =>
+  Array.from({ length: d }, (_, z) => Array.from({ length: w }, (_, x) => rule(x, y, z) || '.').join(''))) });
+
+function ship() {
+  const half = [1.4, 2.4, 3, 3.4, 3.6, 3.6];
+  return shape(22, 21, 11, { B: '#8d5a3c', b: '#a56d49', D: '#d9ab74', R: '#e2574c', W: '#fff6e4', M: '#6d4630', Y: '#ffd166', G: '#5b3a28' }, (x, y, z) => {
+    const side = Math.abs(z - 5), stern = 1 + (5 - Math.min(y, 5)) * .5, bow = 20 - (5 - Math.min(y, 5)) * 1.1;
+    const wide = i => half[Math.min(i, 5)] * Math.min(1, (bow - x + .8) / 6);
+    if (y < 6) {
+      if (x < stern || x > bow || side > wide(y)) return;
+      const skin = side > wide(y) - 1.1 || x < stern + 1 || x > bow - 1.4;
+      if (y === 5) return skin ? 'R' : null;
+      if (!skin && y !== 4) return;
+      if (y === 2 && x % 5 === 3 && x < 15) return 'Y'; // portholes
+      return y === 4 && !skin ? 'D' : x > 9 && x < 13 && y < 3 && z > 5 ? 'G' : y % 2 ? 'b' : 'B'; // with a hole in its side
+    }
+    if (x < 5 && y < 9 && side < 3.4) return y === 8 ? 'R' : y === 7 && x === 4 && side % 2 === 1 ? 'Y' : 'b'; // cabin
+    if (x === 10 && z === 5) return y > 18 ? null : 'M';
+    if (y === 19 || y === 18) return z === 5 && x > 5 && x < 10 ? 'R' : null; // flag
+    if (y === 16 && x === 10 && side < 5.5) return 'M';
+    const belly = 11 + (y > 9 && y < 15 ? 1 : 0);
+    if (y > 7 && y < 17 && side < 5 && x === belly) return y < 10 && z > 7 ? null : z % 4 < 2 ? 'R' : 'W'; // the sail lost a corner
+  });
+}
+
+function glasshouse() {
+  return shape(19, 15, 15, { W: '#fffaf0', g: '#bfe9f2', l: '#7fd0a0', p: '#ff9fc0', y: '#ffd451', b: '#c9785a', B: '#b5674b', D: '#4c9f8b' }, (x, y, z) => {
+    if (x < 1 || x > 17 || z < 1 || z > 13) return;
+    const roof = 8 + (6 - Math.abs(z - 7)) * .9; // a gable along the house
+    if (y > roof) return;
+    const end = x === 1 || x === 17, long = z === 1 || z === 13, top = y > roof - 1;
+    if (!end && !long && !top) return;
+    if (z === 13 && x > 7 && x < 11 && y < 6) return x === 10 && y === 3 ? 'y' : 'D';
+    if (z === 13 && x > 6 && x < 12 && y < 7) return 'W';
+    if (y < 2) return (x + z + y) % 3 ? 'b' : 'B';
+    if (y === 2 || y === 8 || (end && long) || (long && x % 4 === 1) || (end && z % 4 === 3) || (top && (x % 4 === 1 || z === 7))) return 'W';
+    // Behind the glass everything grows.
+    const green = 3 + (x * 5 + z * 7) % 4;
+    if (!top && y < green) return (x * 3 + y * 5 + z) % 7 === 0 ? 'p' : (x + y * 3 + z * 5) % 9 === 0 ? 'y' : 'l';
+    return 'g';
+  });
+}
+
+function stump() {
+  const m = 9, edge = a => 6.3 + Math.sin(a * 5 + 1) * .45;
+  return shape(19, 14, 19, { B: '#8f5f3e', b: '#7a4d31', T: '#edc48c', t: '#d6a368', D: '#d9534f', K: '#ffd166', G: '#6fbf5c', g: '#8fd36f', R: '#ef5b5b', W: '#fff6e8', Y: '#ffdf8a' }, (x, y, z) => {
+    const dx = x - m, dz = z - m, far = Math.hypot(dx, dz), turn = Math.atan2(dz, dx);
+    const rim = 9 + Math.round(Math.sin(turn * 3 + .6) * .9);
+    const foot = y < 3 ? (3 - y) * (Math.cos(turn * 6) > .35 ? .95 : .2) : 0; // roots
+    // a young branch with leaves on the far side
+    if (y >= rim && Math.hypot(x - 6, z - 6) < 1 && y < 11) return 'b';
+    if (y > 10 && Math.hypot(x - 6, z - 6, (y - 12) * 1.2) < 2.5) return (x + y + z) % 3 ? 'G' : 'g';
+    if (y > rim || far > edge(turn) + foot) return;
+    const bark = far > edge(turn) - 1.1 + foot;
+    if (y >= rim - 1 && !bark) return y === rim - 1 && y > 7 ? (Math.round(far) % 2 ? 'T' : 't') : null;
+    if (!bark) return y === 7 ? (Math.round(far) % 2 ? 'T' : 't') : null;
+    if (dz > 0 && Math.abs(dx) < 1.6 && y < 5) return dx === 1 && y === 2 ? 'K' : 'D'; // somebody lives here
+    if (dz > 0 && Math.abs(dx) < 2.6 && y < 6) return 'W';
+    if (dx > 0 && Math.abs(dz) < 1.6 && y > 3 && y < 7) return 'Y'; // with a window
+    if (dx > 0 && Math.abs(dz) < 2.6 && y > 2 && y < 8) return 'W';
+    if (y === rim) return Math.sin(turn * 7) > .1 ? 'G' : 'B';
+    if (y === rim - 1 && Math.sin(turn * 7) > .6) return 'G';
+    return Math.floor((turn + 4) * 7) % 2 ? 'B' : 'b';
+  });
+}
+
+function temple() {
+  return shape(19, 17, 15, { S: '#d9d2c3', s: '#c3bbab', V: '#58a85a', v: '#7cc46a', P: '#c9a6ff', L: '#a77bf0', l: '#dcc6ff', F: '#ff9fc0' }, (x, y, z) => {
+    const step = y; // three steps
+    if (y < 3) return x >= step && x <= 18 - step && z >= step && z <= 14 - step ? ((x >> 1) + (z >> 1) + y) % 3 ? 'S' : 's' : null;
+    // four pillars; the one in front on the right is broken
+    const px = x < 9 ? x - 3 : x - 13, pz = z < 7 ? z - 3 : z - 9;
+    const pillar = px >= 0 && px < 3 && pz >= 0 && pz < 3, front = z > 6, right = x > 8;
+    const tall = front && right ? 7 : 12;
+    if (pillar && y < tall) {
+      const vine = (px === 2 || pz === 2) && (x * 3 + z * 5 + (y >> 1)) % 5 < 2;
+      return vine ? (x + y) % 4 ? 'V' : 'F' : y === 3 || y === tall - 1 ? 'S' : 's';
+    }
+    // the beams that still lie on them, with ferns on top
+    const back = z > 1 && z < 7, left = x > 1 && x < 7;
+    if (y > 11 && y < 14 && x > 1 && x < 17 && z > 1 && z < 13 && (back || left)) return y === 13 ? (x * 3 + z) % 5 ? 'S' : 'v' : (x + z) % 7 ? 's' : 'V';
+    if (y === 14 && x > 1 && x < 17 && z > 1 && z < 13 && (back || left) && (x * 7 + z * 3) % 5 < 2) return (x + z) % 4 ? 'v' : 'F';
+    if (y > 8 && y < 12 && z === 6 && x > 5 && x < 13 && (x * 5) % 7 < 13 - y - 1 - (x % 2)) return (x + y) % 3 ? 'V' : 'P'; // hanging down
+    // crystals in the middle
+    const c = (cx, cz, h) => Math.abs(x - cx) + Math.abs(z - cz) < (y < h - 1 ? 2 : 1) && y < h;
+    if (c(9, 8, 10) || c(11, 10, 7) || c(7, 10, 6)) return (x + z + y) % 3 ? 'L' : 'l';
+  });
+}
+
+const SIGHT = {
+  tide: { build: ship, tall: 3.3, lean: .13, turn: 0, glass: [0xffd166] },
+  garden: { build: glasshouse, tall: 2.35, glass: [0xbfe9f2] },
+  stump: { build: stump, tall: 2.3, glass: [0xffdf8a] },
+  vines: { build: temple, tall: 2.75 },
+};
+
+export function plantSight(place) {
+  const sight = SIGHT[place.theme], ground = [];
+  place.cells.forEach((row, z) => row.forEach((c, x) => { if (c?.wild?.sight) ground.push({ x, z }); }));
+  if (!sight || !ground.length) return null;
+  const key = 'sight:' + place.theme, model = sight.model ||= sight.build();
+  const mesh = buildVoxelMesh(model, { cacheKey: key });
+  mesh.glass = sight.glass; // lit after dark
+  mesh.snow = true;         // white on top in winter
+  mesh.scale.setScalar(sight.tall / model.layers.length);
+  mesh.position.copy(place.worldPos(ground[4].x, ground[4].z));
+  if (sight.lean) { mesh.rotation.x = sight.lean; mesh.position.y -= .12; }
+  place.group.add(mesh);
+  return mesh;
+}

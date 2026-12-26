@@ -6,7 +6,7 @@ import { places, bridges, planks, hourAt } from '../src/atlas/dial.js';
 import { pinAt } from '../src/atlas/chart.js';
 import { at } from '../src/atlas/origin.js';
 import { TEMPLATES, parseLayout, varyLayout, scatterFetchSpots, snug } from '../src/chamber/index.js';
-import { RIM, WILD, beyond, grow, islandAt, landAt, surround } from '../src/chamber/land.js';
+import { RIM, SIGHTS, WILD, beyond, grow, islandAt, landAt, surround } from '../src/chamber/land.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
 import { join } from '../src/town/life.js';
 import { Rng } from '../src/rng.js';
@@ -115,7 +115,7 @@ test('the country around a lesson leaves the board itself alone', () => {
       assert.deepEqual(rows, surround(board, theme, seed * 977, 2), 'both players of a duel see the same');
       const w = board[0].length, d = board.length;
       board.forEach((row, z) => [...row].forEach((ch, x) => { if (ch !== '#') assert.equal(rows[z + RIM][x + RIM], ch); }));
-      const height = (x, z) => { const ch = rows[z]?.[x]; return (WILD[ch]?.h ?? 0) + (WILD[ch]?.tree ? 4 : 0); };
+      const height = (x, z) => { const ch = rows[z]?.[x]; return (WILD[ch]?.h ?? 0) + (WILD[ch]?.tree || WILD[ch]?.sight ? 4 : 0); };
       // The camera looks from the south-east. Nothing tall stands on that side of a board tile.
       board.forEach((row, z) => [...row].forEach((ch, x) => {
         if (ch !== '#') for (let k = 1; k < 5; k++) {
@@ -125,6 +125,18 @@ test('the country around a lesson leaves the board itself alone', () => {
       }));
       assert.equal(rows[0].length, w + 2 * RIM);
       assert.equal(rows.length, d + 2 * RIM);
+    }
+  }
+});
+
+test('every lesson has room for its great sight, and no tree hides it', () => {
+  for (const [kind, templates] of Object.entries(TEMPLATES)) {
+    if (kind === 'hub') continue;
+    for (const theme of SIGHTS) for (let seed = 1; seed < 20; seed++) {
+      const rows = surround(varyLayout(templates[seed % templates.length], new Rng(seed)), theme, seed * 31, 2), ground = [];
+      rows.forEach((row, z) => [...row].forEach((ch, x) => { if (ch === '6') ground.push([x, z]); }));
+      assert.equal(ground.length, 9, `${kind} ${theme} ${seed}`);
+      for (const [x, z] of ground) for (let k = 1; k < 4; k++) assert.ok(!WILD[rows[z + k]?.[x + k]]?.tree);
     }
   }
 });

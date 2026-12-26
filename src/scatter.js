@@ -40,7 +40,7 @@ export function scatterTypes(theme) {
 // interactable while still allowing the shore (water neighbours are fine).
 export function eligibleScatterCells(cells, w, d) {
   const at = (x, z) => (x < 0 || z < 0 || x >= w || z >= d) ? null : (cells[z]?.[x] || null);
-  const plain = (c) => !!c && (c.wild ? !c.wild.crop : (c.ch === '.' || c.ch === ',') && c.h === 0);
+  const plain = (c) => !!c && (c.wild ? !c.wild.crop && !c.wild.sight : (c.ch === '.' || c.ch === ',') && c.h === 0);
   const out = [];
   for (let z = 1; z < d - 1; z++) {
     for (let x = 1; x < w - 1; x++) {

@@ -6,12 +6,13 @@
 //   3 4 5     grass one, two and three steps high
 //   F G I J   a tree on the ground, or one, two and three steps high
 //   C         a field of wheat, open to walk through
+//   6         the ground below the great sight of a lesson world (sights.js)
 import { at } from '../atlas/origin.js';
 import { hidden, hourAt, placeOf } from '../atlas/dial.js';
 
 const HILL = ['.', '3', '4', '5'], TREE = ['F', 'G', 'I', 'J'];
 export const WILD = Object.fromEntries([...HILL.slice(1).map((ch, i) => [ch, { h: i + 1 }]),
-  ...TREE.map((ch, h) => [ch, { h, tree: true }]), ['C', { h: 0, crop: true }]]);
+  ...TREE.map((ch, h) => [ch, { h, tree: true }]), ['C', { h: 0, crop: true }], ['6', { h: 1, sight: true }]]);
 const STEPS = { 1: 1, 2: 2 };
 const heightOf = ch => WILD[ch]?.h ?? STEPS[ch] ?? 0;
 
@@ -195,8 +196,38 @@ export function surround(rows, theme, seed, islets = 0) {
     }
     out.push(line);
   }
-  const land = tidy(out, board);
+  const land = stand(tidy(out, board), board, w, d, theme, s);
   return islets ? settle(land, board, s, islets) : land;
+}
+
+// Room for one great sight behind the board: nine tiles, a clear border and no tree before it.
+// It rises on the far side, so it can hide the sea and the woods but never a number.
+export const SIGHTS = ['tide', 'garden', 'stump', 'vines'];
+function stand(rows, board, w, d, theme, s) {
+  if (!SIGHTS.includes(theme)) return rows;
+  const grid = rows.map(row => [...row]);
+  const lesson = [], pad = [-1, 0, 1].flatMap(a => [-1, 0, 1].map(b => [a, b]));
+  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) if (board(x, z) !== '#') lesson.push({ x, z });
+  const across = lesson.map(c => c.x - c.z), middle = (Math.min(...across) + Math.max(...across)) / 2 + (hash(s, 5, 1) - .5) * 6;
+  let best = null;
+  for (let z = 1 - RIM + 1; z < d; z++) for (let x = 1 - RIM + 1; x < w; x++) {
+    if (x > -2 && z > -2) continue; // behind the board or beside its far edges
+    // Not on the lesson, not against it, and with no part of it straight behind.
+    if (lesson.some(c => (Math.abs(c.x - x) < 3 && Math.abs(c.z - z) < 3) || (c.x + c.z < x + z + 3 && Math.abs(c.x - c.z - x + z) < 4))) continue;
+    const score = Math.abs(x - z - middle) - (x + z) * .7;
+    if (!best || score < best.score) best = { x, z, score };
+  }
+  if (!best) return rows;
+  const at = (x, z) => grid[z + RIM]?.[x + RIM], set = (x, z, ch) => { if (at(x, z) !== undefined && board(x, z) === '#') grid[z + RIM][x + RIM] = ch; };
+  for (let k = -2; k < 5; k++) for (let a = -2; a < 3; a++) for (const [x, z] of [[best.x + k + a, best.z + k], [best.x + k, best.z + k + a]]) {
+    const land = WILD[at(x, z)];
+    if (land?.tree) set(x, z, HILL[land.h]);
+  }
+  for (let b = -2; b < 3; b++) for (let a = -2; a < 3; a++) {
+    if (at(best.x + a, best.z + b) === '#' && Math.abs(a) + Math.abs(b) < 4) set(best.x + a, best.z + b, '.');
+  }
+  for (const [a, b] of pad) set(best.x + a, best.z + b, '6');
+  return grid.map(row => row.join(''));
 }
 
 // Little islands of their own in the open water of a lesson: company on the horizon, with
