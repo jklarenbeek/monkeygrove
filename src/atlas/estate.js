@@ -17,7 +17,7 @@ import { trailer } from './trailer.js';
 import { home } from './terrain.js';
 import { plotScene } from './plot-scene.js';
 import { tradeTotals } from '../town/freight.js';
-import { say as s, button as btn, choices, sheet, tip } from './paper.js';
+import { say as s, button as btn, card, choices, sheet, tip } from './paper.js';
 
 const label = id => id === 'home' ? s('Thuis', 'Home') : t('world.' + id);
 const price = n => n ? '🍌 ' + n : s('Gratis', 'Free');
@@ -85,13 +85,10 @@ function savings({ goal }, cash, construction) {
     ${status}</label>${construction ? btn('goal-' + goal, '🎯 ' + s('Wis', 'Remove')) : ''}`;
 }
 
-// One of the things to do on the plot: a large picture and its name.
-const card = (key, icon, title, cls = 'at-mint') => btn(key, `<i aria-hidden="true">${icon.trim()}</i><span>${title}</span>`, cls);
-
 function shopStreet(profile) {
   const tills = ['bakery', 'pizzeria'].map(id =>
     `<small>${t('business.zone.' + id)} · ${t('business.balance')} ${money(profile.business?.[id]?.shopCoins)}</small>`);
-  return card('stall-shops', '🏪', s('Winkels', 'Shops') + tills.join(''));
+  return card('stall-shops', '🏪', s('Winkels', 'Shops') + tills.join(''), 'at-mint');
 }
 
 function buildings(plot, cash) {
@@ -203,10 +200,10 @@ export function estate(g, first, back, toCoast) {
         ${card('view', '🏝️', s('Bekijk mijn plek', 'See my plot'), 'at-gold')}
         ${id === 'home' ? card('coast-garden', '🏮', s('Mijn tuin in Lichtbaai', 'My garden on the coast'), 'at-gold') : ''}
         ${plot.owned & 4 ? shopStreet(p) : ''}
-        ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i) ? card(key, icon, t(prefix + 'title')) : '').join('')}
-        ${card('bike', '🚲', t('bike.title'))}
-        ${canCompare(p) ? card('trailer', '🥖', t('loan.title')) : ''}
-        ${canBuyHome(p) ? card('mortgage', '🏡', t('home.title')) : ''}
+        ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i) ? card(key, icon.trim(), t(prefix + 'title'), 'at-mint') : '').join('')}
+        ${card('bike', '🚲', t('bike.title'), 'at-mint')}
+        ${canCompare(p) ? card('trailer', '🥖', t('loan.title'), 'at-mint') : ''}
+        ${canBuyHome(p) ? card('mortgage', '🏡', t('home.title'), 'at-mint') : ''}
       </div>
       <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
         <p>${s('Verkocht', 'Sales')} 🍌${b.sales} · ${s('Zaad', 'Seeds')} 🍌${b.costs}</p>

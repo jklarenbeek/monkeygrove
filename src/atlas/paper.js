@@ -6,6 +6,10 @@ import { audio } from '../audio.js';
 export const say = (...args) => phrase(settings().lang, ...args);
 export const button = (key, text, cls = '') => `<button type="button" class="${cls}" id="${key}">${text}</button>`;
 
+// A place to go or a thing to do, for a `.at-cards` list: a picture, its name and how far you are.
+export const card = (key, icon, name, cls = '', count = '') => button(key,
+  `<i aria-hidden="true">${icon}</i><span>${name}${count === '' ? '' : `<small>${count}</small>`}</span>`, cls);
+
 export function sheet(title, content, act, back, cls = '', music = null) {
   const close = back ? button('atlas-close', '‹', 'at-back') : '';
   const root = render(`<section class="at-paper">

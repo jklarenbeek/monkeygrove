@@ -171,7 +171,7 @@ async function checkFamily(phone, { press, snap, act }) {
   await tap('#btn-atlas');
   await size(320, 568);
   assert.equal(await page.locator('html').getAttribute('lang'), 'en-NZ');
-  assert.match(await page.locator('#language').innerText(), /English adventures · 0\/3/);
+  assert.match(await page.locator('#language').innerText(), /English adventures\s+0\/3/);
   await shot('english-map');
   await tap('#chorus');
   await page.locator('.mc-list').waitFor();

@@ -42,7 +42,7 @@
   background:linear-gradient(145deg,#117283,#074b65); color:white;
   border:2px solid #ffdc65; padding:4px; font-size:.94em;
 }
-.at-map #splash small { color:#ffe987; }
+.at-map #splash small,.at-map #language small { color:#ffe987; }
 .at-map .at-list #more:nth-child(odd):last-child { grid-column:1/-1; }
 .at-routes button { background:linear-gradient(#c0f1f0,#fff9e5); gap:0; font-size:.91em; }
 .at-routes button span { overflow-wrap:anywhere; }
@@ -64,9 +64,10 @@
 .at-paper .at-cards button { flex-direction:row; display:flex; justify-content:flex-start; gap:9px; min-height:64px; padding:7px 9px; text-align:left; text-wrap:balance; }
 .at-cards i { flex:none; display:grid; place-items:center; width:45px; height:45px; border-radius:13px; background:#fffc; font-style:normal; font-size:26px; line-height:1; }
 .at-cards span { min-width:0; }
+.at-paper .at-cards .at-link { justify-content:center; text-align:center; }
 .at-cards button:last-child:nth-child(odd) { grid-column:1/-1; }
 .large-text .at-cards { grid-template-columns:minmax(0,1fr); }
-@media (max-width:350px) { .at-paper .at-cards button { flex-direction:column; justify-content:center; gap:4px; padding:7px 4px; text-align:center; } }
+@media (max-width:350px) { .at-paper .at-cards button { flex-direction:column; justify-content:center; gap:4px; padding:7px 4px; text-align:center; font-size:.93em; hyphens:auto; } }
 .at-flower-grid { display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:4px; background:#9acb59; padding:5px; border:2px solid #fff4c2; border-radius:14px; }
 .rain-shop .at-paper header h2,
 .herb-shop .at-paper header h2,
