@@ -18,6 +18,7 @@ import { fireworks } from './fireworks.js';
 import { smoke } from './smoke.js';
 import { boats } from './boats.js';
 import { gulls } from './gulls.js';
+import { snowballs } from './snowballs.js';
 import { fallingStar } from './fallingstar.js';
 import { dolphins } from './dolphins.js';
 
@@ -376,6 +377,7 @@ export function attachCharm(place) {
   const fleet = outdoors ? boats(place, ring, SEA) : null, flock = fleet && gulls(place, fleet.fleet);
   const pod = outdoors ? dolphins(place, ring, SEA) : null;
   const wish = outdoors ? mirroredStar(place) : null;
+  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, tree?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -384,6 +386,7 @@ export function attachCharm(place) {
     pod,
     sky,
     snow,
+    rolling,
     toys,
     tree,
     found,
@@ -401,6 +404,7 @@ export function attachCharm(place) {
       snow?.update(dt);
       toys?.update(dt);
       found?.update(dt);
+      rolling?.update(dt);
       tree?.update(dt, time, night);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
@@ -416,6 +420,7 @@ export function attachCharm(place) {
       if (type !== 'player-hop') return;
       if (!reducedMotion() && GFX.ambientScale > .5) prints.step(place.cellAt(x, z), x, z, time);
       snow?.step(x, z, was);
+      rolling?.step(x, z, was);
       found?.step(x, z, toys?.heaps?.things); // before the leaves are scattered
       toys?.step(x, z, was);
       tree?.step(x, z);

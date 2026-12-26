@@ -37,7 +37,7 @@ export const snowSpots = place => openSpots(place, { islands: SCARVES });
 
 export function snowmen(place) {
   let men = null;
-  const build = () => snowSpots(place).map(({ id, x, z }) => {
+  const stand = ({ id, x, z }) => {
     const group = new THREE.Group(), body = buildVoxelMesh(withPalette(SNOWMAN, { S: SCARVES[id] }), { cacheKey: 'snowman:' + id });
     body.scale.setScalar(HIGH / SNOWMAN.layers.length);
     group.add(body, makeContactShadow({ radius: .42 }));
@@ -46,13 +46,20 @@ export function snowmen(place) {
     group.userData.alive = true; // settle.js never joins him, so he hops at once
     place.group.add(group);
     return { x, z, group, body, hop: null };
-  });
+  };
+  const build = () => snowSpots(place).map(stand);
   const free = (x, z, h) => {
     const c = place.cellAt(x, z);
     return lawn(c) && c.h === h && !men.some(m => m.x === x && m.z === z);
   };
   return {
     get men() { return men; },
+    // One that a child rolled (snowballs.js) jumps up out of the snow.
+    welcome(spot) {
+      const man = stand(spot), at = man.group.position.clone(), { y } = man.group.rotation;
+      if (!reducedMotion()) man.hop = { k: 0, from: at, to: at, turn: y - Math.PI * 2, face: y };
+      men.push(man);
+    },
     update(dt) {
       const winter = place.season === 'winter';
       if (winter) men ??= build();

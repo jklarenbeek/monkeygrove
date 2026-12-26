@@ -337,9 +337,10 @@ scripts/
   loads `lamps.js` alone, for the island only: it recolours the tiles around a lamp in a few
   steps at dusk, so a picture costs one small draw more, for the windows. A village house or an hour lamp only shines when its task or
   story is done.
-- **Toys of the season** (`playthings.js`, `snowmen.js`, Medium and High, home islands only).
+- **Toys of the season** (`playthings.js`, `snowmen.js`, `snowballs.js`, Medium and High, home islands only).
   Puddles in spring and in the rain, a beach ball in summer, heaps of leaves in autumn, a
-  snowman in winter. `openSpots()` picks open lawn, always the same spots. `attachCharm`
+  snowman in winter. A snowball grows while the explorer rolls it, until it jumps up as a snowman
+  (two for each island and visit). `openSpots()` picks open lawn, always the same spots. `attachCharm`
   passes on every hop of the explorer. No cell, save or random number is touched.
 - **Chest** (`screens/result.js`, `screens/chest-art.js`). The end of a lesson is one SVG chest
   whose lid, light, sparks and prizes move in CSS alone. The light lies behind every word.

@@ -94,7 +94,7 @@ function pool() {
 
 // Leaves that whirl up and sail down, drops that jump and fall. One mesh for all of them.
 const BITS = 72;
-function bits(group) {
+export function bits(group) {
   const mat = new THREE.MeshLambertMaterial();
   mat._owned = true;
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, BITS);
@@ -107,8 +107,7 @@ function bits(group) {
   let next = 0;
   return {
     get busy() { return mesh.visible; },
-    burst(at, wet, count) {
-      const colours = wet ? DROPS : LEAVES;
+    burst(at, wet, count, colours = wet ? DROPS : LEAVES) {
       for (let i = 0; i < count; i++, next = (next + 1) % BITS) {
         const a = (i + pick(i, next)) / count * Math.PI * 2, v = .6 + pick(next, i) * 1.1;
         all[next] = { wet, life: wet ? .8 : 1.8 + pick(i, 3), age: 0, x: at.x, y: at.y + .12, z: at.z, a, v, up: (wet ? 2.5 : 2.2) + pick(i, 9) * 1.4, size: wet ? .085 : .13 };
