@@ -143,6 +143,7 @@ export function boats(place, ring, sea, plain = false) {
   for (const boat of fleet) sail(boat, 0, 0);
   const glow = plain ? null : shine(place, fleet, sea), sign = arrow(art, place);
   let host = null; // the boat that the explorer could jump on now
+  let asked = null, patience = 0; // a tap in the middle of a step counts when the feet are down
   const invite = (near, time) => {
     let far = INVITES;
     host = null;
@@ -162,7 +163,8 @@ export function boats(place, ring, sea, plain = false) {
       audio.note(88, .22);
       ring.add(boat.mesh.position.x, boat.mesh.position.z, 3.4, 1.9);
     }
-    place.board?.(boat);
+    asked = place.board?.(boat) ? null : boat;
+    patience = .5;
   };
   return {
     fleet,
@@ -178,6 +180,7 @@ export function boats(place, ring, sea, plain = false) {
     update(dt, near, time, lamp = 0) {
       glow?.(time, lamp);
       invite(near, time);
+      if (asked && ((patience -= dt) < 0 || place.board?.(asked))) asked = null;
       for (const boat of fleet) {
         sail(boat, calm ? 0 : dt, time);
         const { position: p } = boat.mesh;

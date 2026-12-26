@@ -195,7 +195,7 @@ export class HubController {
     g.place.board = boat => aboard(g, boat);
     g.place.mayBoard = () => { // the arrow of the boats waits until the first task is done
       const { atFerry, firstQuest } = g.profile?.flags || {};
-      return g.mode === 'hub' && !atFerry && !firstQuest && !g.player?.hopping;
+      return g.mode === 'hub' && !atFerry && !firstQuest && !g.player?.riding;
     };
     // the island literally comes alive as it blooms: more butterflies and
     // birds with mastery, the flower garden build invites extra butterflies
