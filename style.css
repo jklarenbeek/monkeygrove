@@ -226,13 +226,21 @@ html, body {
 .mp-cell.b { background: var(--coral); }
 .mp-rowlabel { font-size: calc(12px * var(--text-scale)); font-weight: 900; color: var(--ink-soft); align-self: center; padding-left: 5px; }
 .mp-pv { display: flex; gap: 3px; align-items: center; justify-content: center; margin: 5px 0; flex-wrap: wrap; }
+.mp-same { display: flex; gap: 3px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.mp-same.tens { max-width: 243px; } /* five in a row */
 .mp-rod {
-  width: 56px; height: 16px; border-radius: 5px; background: var(--leaf); color: #fff;
+  width: 46px; height: 16px; border-radius: 5px; background: var(--leaf); color: #12361f;
   font-size: calc(11px * var(--text-scale)); font-weight: 900; display: flex; align-items: center; justify-content: center;
   animation: toast-in .25s backwards;
 }
-.mp-rod.alt { background: var(--leaf-deep); }
-.mp-rod.b { background: var(--coral); }
+.mp-block { /* a hundred: ten rods of ten in a square */
+  width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(#0000 0 3px, #ffffff40 3px 4px), repeating-linear-gradient(90deg, #0000 0 3px, #ffffff40 3px 4px), var(--leaf);
+  color: #12361f; font-size: calc(13px * var(--text-scale)); font-weight: 900; animation: toast-in .25s backwards;
+}
+.mp-block.big { width: 54px; height: 54px; box-shadow: 4px -4px 0 #12361f55; margin: 4px 5px 0 0; }
+.mp-rod.alt, .mp-block.alt { background-color: var(--leaf-deep); }
+.mp-rod.b, .mp-block.b { background-color: var(--coral); }
 .mp-line { position: relative; height: 34px; margin: 12px 6px 2px; border-bottom: 5px solid var(--ink-soft); border-radius: 3px; }
 .mp-tick { position: absolute; bottom: -10px; width: 3px; height: 14px; background: var(--ink-soft); border-radius: 2px; }
 .mp-mark { position: absolute; bottom: -2px; transform: translateX(-50%); font-size: calc(22px * var(--text-scale)); animation: slot-pulse 1.1s infinite; }

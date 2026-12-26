@@ -224,12 +224,17 @@ export function showModelPanel(model) {
       <div class="mp-caption">${formatEquation(work)}</div>`;
   } else if (model.kind === 'strip') {
     const { a, b, op } = model.params;
-    // place-value row: tens rods + ones dots (the model that teaches carrying)
+    // place-value row: blocks of a thousand and a hundred, rods of ten and dots of one
+    // (the model that teaches carrying). 560 is five blocks and six rods, never 56 rods.
     const numRow = (n, cls) => {
-      const tens = Math.floor(n / 10), ones = n % 10;
-      let s = '';
-      for (let i = 0; i < tens; i++) s += `<div class="mp-rod ${cls}" style="animation-delay:${i * 60}ms">10</div>`;
-      for (let i = 0; i < ones; i++) s += `<div class="mp-cell ${cls}" style="animation-delay:${(tens + i) * 60}ms"></div>`;
+      let s = '', seen = 0, rest = n;
+      for (const [worth, shape] of [[1000, 'mp-block big'], [100, 'mp-block'], [10, 'mp-rod'], [1, 'mp-cell']]) {
+        let same = '';
+        for (; rest >= worth; rest -= worth) {
+          same += `<div class="${shape} ${cls}" style="animation-delay:${seen++ * 60}ms">${worth > 1 ? worth : ''}</div>`;
+        }
+        if (same) s += `<div class="mp-same${worth === 10 ? ' tens' : ''}">${same}</div>`;
+      }
       return `<div class="mp-pv">${s}<div class="mp-rowlabel">${n}</div></div>`;
     };
     html = numRow(a, '') +

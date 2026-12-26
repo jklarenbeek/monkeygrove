@@ -74,6 +74,9 @@ test('one native Next, one Try, help replaces the cue, a new problem cancels bot
   hud.showModelPanel({ kind: 'array', params: { rows: 4, cols: 27 } });
   assert(!el('model-panel').textContent.includes('108'));
   assert(el('bubble').classList.contains('hidden'));
+  hud.showModelPanel({ kind: 'strip', params: { a: 1560, b: 39, op: '+' } });
+  const blocks = [...el('model-panel').querySelectorAll('.mp-pv')].map(row => [...row.querySelectorAll('.mp-same')].map(x => `${x.childElementCount}×${x.firstElementChild.textContent}`));
+  assert.deepEqual(blocks, [['1×1000', '5×100', '6×10'], ['3×10', '9×']], 'hundreds are blocks, never fifty-six rods');
   hud.say('Transient', { transient: true });
   assert(el('bubble').classList.contains('hidden'));
   assert(hud.advanceBubble());
