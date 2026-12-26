@@ -17,6 +17,7 @@ import { finds } from './finds.js';
 import { fireworks } from './fireworks.js';
 import { smoke } from './smoke.js';
 import { boats } from './boats.js';
+import { gulls } from './gulls.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -358,11 +359,12 @@ export function attachCharm(place) {
   const snow = outdoors ? snowmen(place) : null;
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
   const found = outdoors ? finds(place) : null, plumes = outdoors ? smoke(place) : null;
-  const fleet = outdoors ? boats(place, ring, SEA) : null;
+  const fleet = outdoors ? boats(place, ring, SEA) : null, flock = fleet && gulls(place, fleet.fleet);
   let time = 0, was = null, party = false;
   return {
     whale: friend,
     boats: fleet,
+    gulls: flock,
     sky,
     snow,
     toys,
@@ -383,9 +385,10 @@ export function attachCharm(place) {
       toys?.update(dt);
       found?.update(dt);
       tree?.update(dt, time, night);
-      fleet?.update(dt, near, time);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
+      fleet?.update(dt, near, time);
+      flock?.update(dt, near, time, night > .5 || !calm);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       party = !!sky && night > .5 && calm && !reducedMotion() && (place.festive ?? festiveNight());
       sky?.update(dt, near, party);

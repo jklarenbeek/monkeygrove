@@ -391,6 +391,8 @@ scripts/
 - **Boats** (`boats.js`, Medium and High, islands). Five small boats sail round the archipelago on
   a way that `seaway` draws outside all land, so they never meet a bridge. A boat out of view
   costs no draw call. A tap rings its bell. Calm motion leaves them at anchor.
+  Six gulls (`gulls.js`, two draw calls) turn above the sails by day. At night, in bad weather and
+  with calm motion they sit on the mast and the bow lantern.
 - **Half the pictures while a child thinks** (`idle.js`). Eight seconds without a finger, a key or
   a moving camera on the island or in a lesson, and the loop takes one step of 33 ms instead of
   two of 17, so everything keeps its own pace. The title screen does so after 45 seconds. The speed guard (`pace.js`) does not measure then.
