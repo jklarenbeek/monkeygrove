@@ -13,7 +13,7 @@ test('dolphins leap beside a ride, on the side of the open sea, and never withou
       if (guest) guest.z += .09;
       pod.update(.05, guest);
       if (!pod.leaping) continue;
-      for (const { position: p, visible } of pod.group.children) if (visible) {
+      for (const { position: p, visible } of pod.group.children) if (visible && guest) {
         high = Math.max(high, p.y);
         near = Math.min(near, Math.hypot(p.x, p.z) - Math.hypot(guest.x, guest.z));
       }
@@ -29,7 +29,12 @@ test('dolphins leap beside a ride, on the side of the open sea, and never withou
   expect(rings.length).toBeGreaterThan(10);
   go(4, ride);
   expect(pod.leaping).toBe(false);
-  go(14, ride);
+  go(12, ride);
+  expect(pod.leaping).toBe(true);
+  const at = pod.group.children.map(({ position: p }) => p.clone().setY(0));
   pod.update(.05, null);
+  expect(pod.leaping).toBe(true);
+  pod.group.children.forEach(({ position: p }, i) => expect(p.clone().setY(0).distanceTo(at[i])).toBeLessThan(.1));
+  go(2, null);
   expect(pod.leaping).toBe(false);
 });

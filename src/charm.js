@@ -406,7 +406,7 @@ export function attachCharm(place) {
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       fleet?.update(dt, near, time, place.lamp || 0);
       flock?.update(dt, near, time, night > .5 || !calm);
-      pod?.update(dt, place.ride);
+      pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
       party = !!sky && night > .5 && calm && !reducedMotion() && (place.festive ?? festiveNight());

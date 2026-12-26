@@ -30,14 +30,19 @@ export function dolphins(place, ring, sea) {
       mesh.scale.setScalar([.118, .106, .08][i]);
       mesh.rotation.order = 'YXZ';
       group.add(mesh);
-      pod.push({ mesh, ahead: [1.8, .1, -1.7][i], out: [2.8, 4.2, 3.3][i], late: i * .42, wet: true });
+      pod.push({ mesh, ahead: [1.8, .1, -1.7][i], out: [2.8, 4.2, 3.3][i], late: i * .42, leap: 0, wet: true });
     }
   };
   return {
     group,
     get leaping() { return group.visible; },
     update(dt, ride) {
-      if (!ride) { group.visible = false; rest = 4; was = null; return; }
+      // Whoever steps ashore sees them finish this leap, out where they are.
+      const guest = !!ride;
+      if (!guest) {
+        if (!group.visible) { rest = 4; was = null; return; }
+        ride = was;
+      }
       if (was) {
         const dx = ride.x - was.x, dz = ride.z - was.z, d = Math.hypot(dx, dz);
         if (d > 1e-4) { course.x += (dx / d - course.x) * .1; course.z += (dz / d - course.z) * .1; }
@@ -50,7 +55,9 @@ export function dolphins(place, ring, sea) {
       // Away from the islands: they lie around the middle.
       const far = Math.hypot(ride.x, ride.z) || 1, ox = ride.x / far, oz = ride.z / far;
       for (const fish of pod) {
-        const t = time - fish.late, turn = t / BEAT, k = turn - Math.floor(turn), on = t > 0 && turn < HOPS;
+        const t = time - fish.late, turn = t / BEAT, k = turn - Math.floor(turn);
+        if (guest) fish.leap = Math.floor(turn);
+        const on = t > 0 && turn < HOPS && turn < fish.leap + 1;
         const { mesh, ahead, out } = fish;
         mesh.visible = on;
         if (!on) continue;
@@ -63,7 +70,7 @@ export function dolphins(place, ring, sea) {
         }
         fish.wet = wet;
       }
-      if (time > HOPS * BEAT + 1) { rest = PAUSE; group.visible = false; }
+      if (time > HOPS * BEAT + 1 || (!guest && !pod.some(({ mesh }) => mesh.visible))) { rest = PAUSE; group.visible = false; }
     },
   };
 }

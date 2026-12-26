@@ -89,6 +89,7 @@ export function aboard(game, boat) {
   player.leave = () => {
     if (state !== 'on') return;
     state = 'down';
+    view.sailing = false;
     boat.pace = 0;
     player.stop();
     const [spot, petSpot] = ashore(), to = place.worldPos(spot.x, spot.z), petTo = place.worldPos(petSpot.x, petSpot.z);
@@ -117,6 +118,7 @@ export function aboard(game, boat) {
     view.lerpVectors(start, boat.mesh.position, k).y = start.y;
   }, onDone() {
     state = 'on';
+    view.sailing = true;
     boat.pace = 3.4;
     audio.sfx('sparkle');
   } });
