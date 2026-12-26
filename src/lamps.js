@@ -79,7 +79,11 @@ export function litTiles(place, lamps) {
   for (const { x, z, c } of place.floorList) {
     const at = place.worldPos(x, z);
     let light = 0;
-    for (const p of lamps) light += Math.max(0, 1 - Math.hypot(p.x - at.x, p.z - at.z) / REACH) ** 1.3;
+    for (const p of lamps) {
+      // An island has thousands of tiles, and nearly every lamp is too far away.
+      const dx = p.x - at.x, dz = p.z - at.z, far = dx * dx + dz * dz;
+      if (far < REACH * REACH) light += (1 - Math.sqrt(far) / REACH) ** 1.3;
+    }
     if (light > .03) out.push([c.instanceId, Math.min(1, light)]);
   }
   return out;

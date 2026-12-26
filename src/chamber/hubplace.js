@@ -382,10 +382,11 @@ export class HubPlace extends Place {
     // island-wide bloom floor from story progress (whole grove blooms together)
     const spawn = this.markers.P?.[0];
     const floor = this.island.festival ? 1 : Math.min(1, this.storyBloom || 0);
+    const portals = Object.entries(this.portals);
     for (const it of this.floorList) {
       // nearest portal decides the region
       let best = null, bestD = 1e9;
-      for (const [worldId, spot] of Object.entries(this.portals)) {
+      for (const [worldId, spot] of portals) {
         const dd = Math.abs(it.x - spot.x) + Math.abs(it.z - spot.z);
         if (dd < bestD) { bestD = dd; best = worldId; }
       }

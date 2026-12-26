@@ -26,7 +26,13 @@ import { parseLayout } from './layout.js';
 // rock-still; only foliage breathes.
 const SWAYABLE = new Set(['palm', 'palmSmall', 'flowerPink', 'flowerYellow', 'flowerBlue', 'bush', 'sprout']);
 
-const _shadeA = new THREE.Color(), _shadeB = new THREE.Color();
+const _shadeA = new THREE.Color(), _shadeB = new THREE.Color(), SHADE = { shade: true };
+// The ground has thousands of tiles in a handful of paints. Each paint is mixed only once.
+const paints = new Map();
+const mixed = (color, hex) => {
+  if (!paints.has(hex)) paints.set(hex, new THREE.Color(hex));
+  return color.copy(paints.get(hex));
+};
 
 export class Place {
   constructor(world, theme = 'hub') {
@@ -99,8 +105,8 @@ export class Place {
     // The painted ground brings its own texture. Its two shades sit closer together,
     // still far enough apart to count tiles.
     if ((GFX.toneMap || this.lawns || this.yard) && !opts?.shade) {
-      const near = _shadeA.setHex(this._floorColors(cell, x, z, { ...opts, shade: true }));
-      const far = _shadeB.setHex(this._floorColors(cell, x + 1, z, { ...opts, shade: true }));
+      const near = mixed(_shadeA, this._floorColors(cell, x, z, SHADE));
+      const far = mixed(_shadeB, this._floorColors(cell, x + 1, z, SHADE));
       // The lawns of the island are for walking, not for counting: softer tiles, with
       // lighter and darker patches as in a real meadow.
       if (this.lawns) {
@@ -125,10 +131,10 @@ export class Place {
 
   _meadowColor(color, cell, x, z) {
     const patch = noise(x, z, 4.6, 21) - .5;
-    if (this.season === 'autumn') color.lerp(_shadeB.setHex(0xe59a3a), Math.max(0, patch) * 1.1); // fallen leaves
-    else if (this.season !== 'winter') color.lerp(_shadeB.setHex(patch > 0 ? 0xd3e676 : 0x4faa62), Math.abs(patch) * .75);
+    if (this.season === 'autumn') color.lerp(mixed(_shadeB, 0xe59a3a), Math.max(0, patch) * 1.1); // fallen leaves
+    else if (this.season !== 'winter') color.lerp(mixed(_shadeB, patch > 0 ? 0xd3e676 : 0x4faa62), Math.abs(patch) * .75);
     const snow = !GFX.toneMap && this.season === 'winter' ? .24 : 0; // Low has no shimmer of its own on the snow
-    return color.lerp(_shadeB.setHex(0xffffff), snow + .06 * cell.h);
+    return color.lerp(mixed(_shadeB, 0xffffff), snow + .06 * cell.h);
   }
 
   // The country around a lesson follows the season. The board stays as it is: there the
@@ -151,7 +157,7 @@ export class Place {
     const sand = cell.alt || this.theme === 'tide';
     const [light, dark] = sand ? [PALETTE.sand, PALETTE.sandDark] : this.around || this.turf || [PALETTE.grass, PALETTE.grassDark];
     // Higher ground catches more light.
-    return _shadeA.setHex(dark).lerp(_shadeB.setHex(light), .18 + .26 * cell.h + .12 * ((x * 7 + z * 13) % 5) / 4).getHex();
+    return mixed(_shadeA, dark).lerp(mixed(_shadeB, light), .18 + .26 * cell.h + .12 * ((x * 7 + z * 13) % 5) / 4).getHex();
   }
 
   _buildFloor(opts) {
