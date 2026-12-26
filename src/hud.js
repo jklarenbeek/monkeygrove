@@ -357,7 +357,7 @@ export function setVerbPanel(data) {
   p.classList.remove('hidden');
   if (data.kind === 'array') {
     const nums = data.count > 0
-      ? `<span style="color:var(--leaf-deep)">${data.rows}</span> × <span style="color:#b06a2c">${data.cols}</span> = ${data.count}`
+      ? `<span style="color:var(--leaf-text)">${data.rows}</span> × <span style="color:#b06a2c">${data.cols}</span> = ${data.count}`
       : '🚩';
     const subKey = data.anchored
       ? (data.offBed ? 'verb.array_offsoil' : 'verb.array_stretch')

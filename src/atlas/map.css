@@ -129,6 +129,8 @@
 .at-school select { min-width:0; max-width:100%; min-height:44px; padding:6px 12px; font:inherit;
   text-align:center; border-radius:14px; color:var(--ink); background:var(--foam); border:2px solid #fff; }
 .at-welcome:has(.at-school) { gap:9px; }
+.at-welcome .at-school { color:#fff; text-shadow:0 1px 3px #0b3550; }
+.at-welcome .at-school select { color:var(--ink); text-shadow:none; }
 .at-welcome:has(.at-school) h2 { background:#134b67; border-radius:14px; padding:6px; }
 .at-welcome:has(.at-school) .ex-isle { max-height:12vh; }
 .at-digits.at-years { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -272,3 +274,4 @@
   .flower-garden .at-paper .at-flower-seeds small { font-size:.72em; overflow-wrap:normal; }
   .at-paper .at-flower-grid { width:min(100%,30vh); }
 }
+@media (min-width:900px) and (min-height:700px) { .at-welcome { width:min(100%,520px); } .at-welcome .ex-isle { width:230px; max-height:24vh; } }
