@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { plantIslets } from '../src/chamber/islets.js';
 import { archipelago } from '../src/atlas/grove.js';
 import { strand } from '../src/atlas/strand.js';
 import { places, bridges, planks, hourAt } from '../src/atlas/dial.js';
@@ -188,6 +190,32 @@ test('no loose crumbs lie in the sea around a lesson', () => {
       assert.ok(part.length >= 5 || part.some(([a, b]) => (rows[b - RIM]?.[a - RIM] ?? '#') !== '#'), theme);
     }));
   }
+});
+
+test('something small stands on an islet: low, free of flowers, and glad with the child', () => {
+  const seen = new Set();
+  for (const theme of ['tide', 'garden', 'stump', 'vines']) for (let seed = 1; seed < 9; seed++) {
+    const rows = surround(boards[seed % boards.length], theme, seed, 2), { cells } = parseLayout(rows), reactors = [];
+    const place = { theme, cells, group: new THREE.Group(), worldPos: (x, z) => new THREE.Vector3(x, cells[z][x].h * .45, z), addReactor: r => reactors.push(r) };
+    const things = plantIslets(place), spots = rows.join('').split('7').length - 1;
+    assert.equal(things.length, spots);
+    assert.ok(spots <= 2);
+    if (!spots) continue;
+    for (const thing of things) {
+      const box = new THREE.Box3().setFromObject(thing), { x, z } = thing.position;
+      assert.ok(box.max.y - thing.position.y < .9, 'lower than an explorer');
+      assert.ok(box.max.x - box.min.x < 1.6 && box.max.z - box.min.z < 1.6);
+      assert.ok(cells[z][x].wild.small);
+      seen.add(thing.geometry);
+    }
+    const [joy] = reactors, ground = things[0].position.y;
+    joy.react('correct-answer');
+    joy.update(100);
+    assert.ok(things[0].position.y > ground);
+    joy.update(2000);
+    assert.equal(things[0].position.y, ground);
+  }
+  assert.equal(seen.size, 5, 'every kind is somewhere');
 });
 
 test('islets lie apart in the open sea and change nothing else', () => {

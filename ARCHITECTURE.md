@@ -387,6 +387,10 @@ scripts/
 - **Northern lights** (`grove/sculptor.js`, Medium and High). `starlight` also hangs slow curtains in
   the drawn sky of the villages, the shops and the ferry on a clear winter night, as the open sea
   mirrors them (`water.js`). They are softer where children count in front of them.
+- **Small things on the islets** (`chamber/islets.js`, Medium and High). The map letter `7` marks one
+  place on every islet of a lesson. A sandcastle, boat, beehive, mushroom house or stone lantern
+  stands there, lower than an explorer, so it never hides a number. Mushroom and lantern shine
+  after dark, and all of them hop at a right answer.
 - **The sounds of the hour** (`nature.js`, every tier). `natureCalls` picks what sings now: crickets,
   frogs, an owl, ice bells in winter, many birds at dawn. `audio.js` plays the list on the quiet
   ambience bus. Calm motion makes it rarer, and rain, storm and wind keep their own sound.

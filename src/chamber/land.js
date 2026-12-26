@@ -7,12 +7,13 @@
 //   F G I J   a tree on the ground, or one, two and three steps high
 //   C         a field of wheat, open to walk through
 //   6         the ground below the great sight of a lesson world (sights.js)
+//   7         the place on an islet for something small (islets.js)
 import { at } from '../atlas/origin.js';
 import { hidden, hourAt, placeOf } from '../atlas/dial.js';
 
 const HILL = ['.', '3', '4', '5'], TREE = ['F', 'G', 'I', 'J'];
 export const WILD = Object.fromEntries([...HILL.slice(1).map((ch, i) => [ch, { h: i + 1 }]),
-  ...TREE.map((ch, h) => [ch, { h, tree: true }]), ['C', { h: 0, crop: true }], ['6', { h: 1, sight: true }]]);
+  ...TREE.map((ch, h) => [ch, { h, tree: true }]), ['C', { h: 0, crop: true }], ['6', { h: 1, sight: true }], ['7', { h: 1, small: true }]]);
 const STEPS = { 1: 1, 2: 2 };
 const heightOf = ch => WILD[ch]?.h ?? STEPS[ch] ?? 0;
 
@@ -241,7 +242,7 @@ function stand(rows, board, w, d, theme, s) {
 
 // Little islands of their own in the open water of a lesson: company on the horizon, with
 // a clear channel around them. A tree only where it stands in front of nothing.
-const shape = ['#..#', '.G3.', '#33.', '##..'];
+const shape = ['#..#', '.G3.', '#37.', '##..'];
 function settle(rows, board, s, count) {
   const grid = rows.map(row => [...row]), n = shape.length;
   const free = [];
