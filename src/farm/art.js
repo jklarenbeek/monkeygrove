@@ -2,6 +2,7 @@
 // can, and the view over the farm behind every card. Still pictures, drawn once a page.
 import { block, point } from '../town/models.js';
 import { stand } from '../screens/figures.js';
+import { pixels } from '../screens/pixels.js';
 
 const ink = { G: '#3f9e4d', L: '#7fd05c', D: '#2f7a43', Y: '#e2a92c', W: '#ffdf80', S: '#b98322', B: '#6a3fc0', H: '#ffffff', R: '#e8432e',
   P: '#ff9b85', T: '#8c5230', C: '#c4774a', E: '#8d4b2c', M: '#fff3e0', N: '#e3cdb0', O: '#ff8a2b', U: '#ffb36b', V: '#9a77e6' };
@@ -13,21 +14,13 @@ const crops = {
   mushroom: ['', '...CCCC', '.CCCHHCCC', 'CCHCCCCCCC', 'CCCCCCHHCC', 'ECCCCCCCCE', '..NMMMMN', '...MMMN', '...MMMN', '..NMMMMN'],
   carrot: ['.L..G..L', '.GL.G.LG', '..GLGLG', '...GLG', '..OOOOO', '..OUUOO', '..OOOOO', '...OUO', '...OOO', '....O'],
 };
-// One path for each colour, with the blocks of a row joined.
-function pixels(rows) {
-  const paths = {};
-  rows.forEach((row, y) => {
-    for (const { 0: run, 1: c, index: x } of row.matchAll(/([A-Z])\1*/g)) paths[c] = (paths[c] || '') + `M${x} ${y}h${run.length}v1.04h-${run.length}Z`;
-  });
-  return Object.entries(paths).map(([c, d]) => `<path fill="${ink[c]}" d="${d}"/>`).join('');
-}
 const box = (view, art) => `<svg aria-hidden="true" viewBox="${view}">${art}</svg>`;
-export const cropArt = id => crops[id] ? box('0 0 10 10', pixels(crops[id])) : '';
+export const cropArt = id => crops[id] ? box('0 0 10 10', pixels(crops[id], ink)) : '';
 
 // Plants in their rows. Before the harvest they are sprouts, afterwards the crop itself.
 export function field(rows, inRow, crop) {
   const w = inRow * 20, h = rows * 20;
-  let art = `<defs><g id="farm-crop" transform="scale(1.5)">${pixels(crops[crop])}</g></defs>
+  let art = `<defs><g id="farm-crop" transform="scale(1.5)">${pixels(crops[crop], ink)}</g></defs>
     <rect x="-7" y="-6" width="${w + 14}" height="${h + 15}" rx="6" fill="#4d2b17"/><rect x="-7" y="-7" width="${w + 14}" height="${h + 13}" rx="6" fill="#a8683a"/>
     <rect x="-7" y="-7" width="${w + 14}" height="3" rx="1.500" fill="#c98a54"/><rect x="-2" y="-2" width="${w + 4}" height="${h + 3}" rx="3" fill="#6f4327"/>`;
   for (let r = 0; r < rows; r++) {
@@ -65,7 +58,7 @@ export function jug(ml, most) {
   return box('0 0 40 40', `<g transform="translate(20 38) scale(${k})"><path d="M9-25q13-1 11 9T8-6" fill="none" stroke="#7db4d6" stroke-width="4"/><path d="M-12-35h20l4 7v22q0 5-5 5H-9q-5 0-5-5v-22l-3-5z" fill="#d5edf9" stroke="#7db4d6" stroke-width="2.500" stroke-linejoin="round"/>
     <path d="M-12-24h22v17q0 4-4 4H-8q-4 0-4-4z" fill="#fffdf6"/><path d="M-8-21v13" stroke="#dbe6ee" stroke-width="3" stroke-linecap="round"/></g>`);
 }
-export const crate = (crop, n) => `${box('0 0 44 40', `<g transform="translate(5 1) scale(1.55)">${pixels(crops[crop])}</g><g transform="translate(23 3) scale(1.55)">${pixels(crops[crop])}</g>
+export const crate = (crop, n) => `${box('0 0 44 40', `<g transform="translate(5 1) scale(1.55)">${pixels(crops[crop], ink)}</g><g transform="translate(23 3) scale(1.55)">${pixels(crops[crop], ink)}</g>
   <path fill="#8c5230" d="M1 16h42v23H1z"/><path fill="#c98d50" d="M1 14h42v7H1zM1 23h42v7H1zM1 32h42v6H1z"/><path fill="#e0ab70" d="M1 14h42v2H1zM1 23h42v2H1zM1 32h42v2H1z"/><path fill="#8c5230" d="M3 14h4v24H3zM37 14h4v24h-4z"/>`)}<small>${n}</small>`;
 
 function barn(x, z) {
@@ -104,7 +97,7 @@ export function farmView(wide) {
     land += block(38, z + 1, 3.6, 132, 3, 1, '#8a5834');
     for (let i = 0; i < 12; i++) {
       const [x, y] = point(41 + i * 11, z + 3, 4);
-      land += `<g transform="translate(${x} ${+(y - 9).toFixed(2)}) scale(.95)">${pixels(crops[ids[i >> 2]])}</g>`;
+      land += `<g transform="translate(${x} ${+(y - 9).toFixed(2)}) scale(.95)">${pixels(crops[ids[i >> 2]], ink)}</g>`;
     }
   }
   return `<svg aria-hidden="true" viewBox="${wide ? '-70 -66 330 186' : '0 -78 160 285'}" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="farm-sky" x2="0" y2="1"><stop stop-color="#63c6f0"/><stop offset="1" stop-color="#dff6ee"/></linearGradient>

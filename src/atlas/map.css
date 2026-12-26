@@ -80,15 +80,35 @@
   .at-cards i { width:40px; height:40px; font-size:24px; }
 }
 @media (max-width:380px) { .at-paper .at-cards button { font-size:.93em; } }
-.at-flower-grid { display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:4px; background:#9acb59; padding:5px; border:2px solid #fff4c2; border-radius:14px; }
-.at-card .at-flower-grid button { min-width:0; min-height:44px; aspect-ratio:1; padding:1px; overflow:hidden; border-color:#e8c180; border-radius:10px; background:#936038; color:white; box-shadow:0 2px #64422b; font-size:clamp(22px,6vw,32px); }
+.at-flower-grid {
+  display:grid; grid-template-columns:repeat(var(--garden-size),minmax(0,1fr)); gap:5px; padding:9px; border-radius:16px; width:min(100%,54vh); min-width:min(100%,270px); margin:auto;
+  border:3px solid #fff4c2; box-shadow:0 4px #5f9a3a66;
+  background:repeating-linear-gradient(90deg,#8ccf54 0 14px,#9bdb62 14px 28px);
+}
+.at-card .at-flower-grid button {
+  min-width:0; min-height:44px; aspect-ratio:1; padding:4%; overflow:hidden; border:3px solid #b9763f; border-radius:12px; color:white; box-shadow:0 3px #5a3218;
+  background:repeating-linear-gradient(#7d4a2b 0 7px,#6b3d22 7px 12px);
+}
+.at-card .at-flower-grid button:empty::after { content:''; width:26%; aspect-ratio:1; border-radius:50%; background:#4f2b16; box-shadow:0 2px 0 #96603b; }
 .at-card .at-flower-grid button:focus-visible { outline:3px solid #ffdc65; outline-offset:1px; }
-.at-flower-grid button svg { display:block; width:100%; height:100%; }
-.at-flower-seeds { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-.at-flower-seeds button { min-width:0; padding:6px 2px; min-height:56px; }
-.at-flower-seeds button b { font-size:1.4em; }
-.at-flower-seeds button:disabled { opacity:.62; }
+.at-flower-grid button svg { display:block; width:100%; height:100%; filter:drop-shadow(0 2px 0 #0004); }
+.at-flower-seeds { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px 6px; margin:10px 0 6px; }
+.at-paper .at-flower-seeds button { min-width:0; padding:6px 1px; min-height:64px; gap:2px; font-size:calc(clamp(12px,3.4vw,15px) * var(--text-scale)); hyphens:auto; }
+.at-flower-seeds i { position:relative; display:grid; place-items:center; width:38px; height:38px; font-style:normal; font-size:27px; line-height:1; }
+.at-flower-seeds i svg { width:100%; height:100%; }
+.at-flower-seeds i b { position:absolute; right:-5px; bottom:-3px; font-size:15px; }
+.at-paper .at-flower-seeds small { font-size:1em; }
+.at-flower-seeds button:disabled { background:#d5e4e4; color:#3f5f6a; box-shadow:0 4px #1a4f6233; }
+.at-flower-seeds button:disabled svg { opacity:.45; }
 @media (max-width:480px) { .at-flower-seeds { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (orientation:landscape) and (max-height:520px) {
+  .flower-garden .at-paper { width:min(100%,760px); }
+  .at-paper .at-flower-card { grid-template-columns:min(48%,76vh) minmax(0,1fr); gap:6px 14px; align-items:start; display:grid; }
+  .at-flower-card > * { grid-column:1 / -1; }
+  .at-flower-card > .at-flower-grid { grid-column:1; min-width:0; width:100%; }
+  .at-flower-card > .at-flower-seeds { grid-column:2; margin:0; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .at-paper .at-flower-seeds button { min-height:56px; font-size:calc(12px * var(--text-scale)); }
+}
 .large-text .at-flower-seeds { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .at-answers,.at-pad { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:1.2em; }
 .at-digits { grid-template-columns:repeat(4,minmax(0,1fr)); }

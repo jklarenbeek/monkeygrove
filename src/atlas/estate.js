@@ -5,8 +5,8 @@ import { money } from '../screens/business-labels.js';
 import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
-import { plants, seedCount, plantShape, flowers, spareStars, star, mint } from './garden.js';
-import { block } from '../town/voxel.js';
+import { plantArt, plantShadow } from './flower-art.js';
+import { plants, seedCount, flowers, spareStars, star, mint } from './garden.js';
 import { plantName } from './seedprize.js';
 import { bike } from './bike.js';
 import { kiteShop } from './kites.js';
@@ -130,11 +130,7 @@ export async function openTown(root, g, p, back, ref, toCoast) {
   mod?.build(g, back, ref, toCoast);
 }
 
-const plantIcons = flowers.map(plant => {
-  let art = block(10, 10, 0, 40, 40, 3, '#845235');
-  plantShape(plant, (x, z, y, w, d, h, c) => { art += block(30 + x * 4, 30 + z * 4, 3 + y * 4, w * 4, d * 4, h * 4, c); });
-  return `<svg viewBox="0 -23 50 76" aria-hidden="true">${art}</svg>`;
-});
+const plantIcons = flowers.map(plant => plantArt(plant.id));
 
 export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScreen), initial = 1) {
   const p = g.profile;
@@ -146,22 +142,22 @@ export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScre
     const cells = Array.from({ length: size * size }, (_, i) => {
       const cell = Math.floor(i / size) * 5 + i % size, n = plot.flowers[cell];
       const name = n ? plantName(n - 1) : t('garden.empty');
-      return `<button id="flower-${cell}" aria-label="${name} · ${Math.floor(i / size) + 1}, ${i % size + 1}" title="${name}">${n ? plantIcons[n - 1] : '·'}</button>`;
+      return `<button id="flower-${cell}" aria-label="${name} · ${Math.floor(i / size) + 1}, ${i % size + 1}" title="${name}">${n ? plantIcons[n - 1] : ''}</button>`;
     }).join('');
     const seeds = plants.map((plant, i) => {
       const known = book.seedTypes & (1 << i), name = plantName(i);
-      return `<button id="seed-${i + 1}" ${known ? `aria-pressed="${selected === i + 1}"` : 'disabled'} class="${selected === i + 1 ? 'at-gold' : ''}"><b>${known ? plant.icon : '🔒'}</b><small>${name}</small></button>`;
+      return `<button id="seed-${i + 1}" ${known ? `aria-pressed="${selected === i + 1}"` : 'disabled'} class="${selected === i + 1 ? 'at-gold' : ''}"><i>${known ? plantIcons[i] : plantShadow(plant.id) + '<b>🔒</b>'}</i><small>${name}</small></button>`;
     }).join('');
     const root = sheet('🌷 ' + t('garden.design'), `<div class="at-card at-flower-card">
       <p>${t('garden.instructions')}</p>
-      <p>🌱 ${t('garden.collection')} · ${seedCount(book.seedTypes)} / ${plants.length}</p>
-      <div class="at-flower-seeds">${seeds}</div>
-      ${book.peppermint ? `<button id="seed-${mint}" aria-pressed="${selected === mint}" class="${selected === mint ? 'at-gold' : ''}">🌿 ${plantName(mint - 1)}</button>` : ''}
-      ${book.starSeeds ? `<button id="seed-${star}" aria-pressed="${selected === star}" class="${selected === star ? 'at-gold' : ''}" ${spare ? '' : 'disabled'}>🌟 ${plantName(star - 1)} × ${spare}</button>
-        <small>${t('garden.star_move')}</small>` : ''}
-      <button id="seed-0" aria-pressed="${selected === 0}" class="${selected === 0 ? 'at-gold' : ''}">↶ ${t('garden.clear')}</button>
       <div class="at-flower-grid" style="--garden-size:${size}">${cells}</div>
       ${message ? `<p role="status">${message}</p>` : ''}
+      <div class="at-flower-seeds">${seeds}
+        ${book.peppermint ? `<button id="seed-${mint}" aria-pressed="${selected === mint}" class="${selected === mint ? 'at-gold' : ''}"><i>${plantIcons[mint - 1]}</i><small>${plantName(mint - 1)}</small></button>` : ''}
+        ${book.starSeeds ? `<button id="seed-${star}" aria-pressed="${selected === star}" class="${selected === star ? 'at-gold' : ''}" ${spare ? '' : 'disabled'}><i>${plantIcons[star - 1]}</i><small>${plantName(star - 1)} × ${spare}</small></button>` : ''}
+        <button id="seed-0" aria-pressed="${selected === 0}" class="${selected === 0 ? 'at-gold' : ''}"><i>↶</i><small>${t('garden.clear')}</small></button></div>
+      <p>🌱 ${t('garden.collection')} · ${seedCount(book.seedTypes)} / ${plants.length}</p>
+      ${book.starSeeds ? `<small>${t('garden.star_move')}</small>` : ''}
       <p>${t('garden.unlock')}</p></div>
       ${view ? btn('garden-view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide') : ''}`, key => {
       if (p !== g.profile || p !== activeProfile()) return closeScreen();
