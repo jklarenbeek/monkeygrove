@@ -52,6 +52,11 @@ await playFromStart('forest', async ({ page, tap, size, profile, shot, errors })
 
   // A second tab changes an outfit under the same explorer. The old
   // magnifier must respond without overwriting the newer save.
+  // Headless Chrome keeps both tabs visible. Open the wardrobe just after
+  // the walking tab's play-time save so that it is the older tab as intended.
+  const played = (await profile()).stats.msPlayed;
+  await page.waitForFunction(previous =>
+    JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0].stats.msPlayed > previous, played);
   await changeOutfit(page);
   const newer = await profile();
   assert.notDeepEqual(newer.avatar, prior.avatar);
