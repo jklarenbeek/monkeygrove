@@ -52,3 +52,34 @@ test('a new version reaches a page without a page load, and a child in play is a
   listeners['sw:controllerchange'][0]();
   assert.equal(reloads, 1, 'and never keeps reloading');
 });
+
+test('a first visit leaves the line to the game, and a page that is put away still gets its copy', async () => {
+  const code = readFileSync(root('src/update/page.js'), 'utf8');
+  const open = async (controller) => {
+    const listeners = {}, timers = [];
+    let copies = 0;
+    const on = (name, fn) => (listeners[name] ||= []).push(fn);
+    const document = { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener: on };
+    const registration = { addEventListener() {}, update: async () => {} };
+    new Function('window', 'document', 'navigator', 'setTimeout', 'clearTimeout', 'setInterval', code)(
+      { addEventListener: on, dispatchEvent: () => true }, document,
+      { serviceWorker: { controller, addEventListener() {}, register: async () => { copies++; return registration; } } },
+      (fn, ms) => timers.push([fn, ms]), () => {}, () => 0);
+    const wait = () => new Promise(resolve => { setTimeout(resolve, 5); });
+    await wait();
+    return { listeners, timers, wait, copies: () => copies };
+  };
+  const known = await open({});
+  assert.equal(known.copies(), 1, 'an installed game asks at once');
+  const first = await open(null);
+  assert.equal(first.copies(), 0);
+  assert.equal(first.timers[0][1], 5000);
+  first.timers[0][0]();
+  await first.wait();
+  assert.equal(first.copies(), 1);
+  const away = await open(null);
+  away.listeners.visibilitychange.forEach(fn => fn());
+  away.timers[0][0]();
+  await away.wait();
+  assert.equal(away.copies(), 1, 'once');
+});

@@ -1282,8 +1282,14 @@ Reduced motion keeps the vehicles parked and skips animated trips.
 camera leaves the eyes of the bird and floats above it. `World.fly()` gives the title its own
 perspective lens. Every other framing puts the normal camera back.
 
-`HubController.openTitle()` draws the buttons first and then lets the island rise from the
-sky. It loads the same `map-*` chunk that Play needs. If that is late or fails, the title
+Until the game has loaded, the page itself shows the name and a small drawn island
+(`#boot` and `#dawn` in `index.html`). The title puts its name in the same place, and the
+real sea fades in over the drawing, which then leaves the page.
+
+`openTitle()` in `src/attract.js` draws the buttons first and then lets the island rise from
+the sky in short steps, so a slow phone answers a tap in between. Until the last step the
+place is `rising`: the loop, the clock and the lamps leave it alone, and whoever taps Play
+leaves the rest unbuilt. It loads the same `map-*` chunk that Play needs. If that is late or fails, the title
 shows the home island from close by. Less motion always shows that still picture. The world on
 the title belongs to the last explorer, but nothing on it is saved.
 

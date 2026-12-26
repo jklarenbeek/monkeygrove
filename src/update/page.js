@@ -96,6 +96,18 @@
       check(true);
     }).catch(function () {});
   }
-  if (document.readyState === 'complete') register();
-  else window.addEventListener('load', register);
+  // On a first visit the game needs the whole line for itself. The copy for playing offline waits
+  // until the start screen stands, or until somebody puts the page away.
+  function begin() {
+    if (installed) return register();
+    var begun = false, timer = setTimeout(go, 5000);
+    function go() {
+      clearTimeout(timer);
+      if (!begun) register();
+      begun = true;
+    }
+    document.addEventListener('visibilitychange', go);
+  }
+  if (document.readyState === 'complete') begin();
+  else window.addEventListener('load', begin);
 }());
