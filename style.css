@@ -1456,6 +1456,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #bubble { zoom:1.25; bottom:max(78px,env(safe-area-inset-bottom)); }
   #verb-panel:not(.hidden) ~ #bubble { bottom:max(78px,env(safe-area-inset-bottom)); }
   #model-panel { zoom:max(1, calc(1.7 - .3 * var(--text-scale))); max-height:58dvh; }
+  .screen > .card:has(> .tile-grid), .screen > .card:has(> .tile-grid) ~ .card, .screen > .card:has(~ .card > .tile-grid) { zoom:1.25; }
+  .screen > .card:has(> .build-row) { zoom:1.15; width:min(100%,960px); max-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 34px; }
 }
 @media (min-width:1300px) and (min-height:900px) {
   #bubble { zoom:1.45; }
