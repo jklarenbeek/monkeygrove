@@ -1,3 +1,4 @@
+import { stand } from '../screens/figures.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile } from '../state.js';
@@ -20,14 +21,15 @@ function scene(equity, slow) {
   return `<svg viewBox="0 0 240 78" aria-hidden="true" class="at-bike">
     <rect width="240" height="78" rx="14" fill="${slow ? '#a7c7da' : '#9eeaff'}"/>
     <path d="M0 50Q40 0 110 50T240 35V70H0Z" fill="#6abe68"/>
-    <path d="M0 52Q110 67 240 50V74H0Z" fill="#a5da4f"/>
+    <path d="M0 52Q110 67 240 50V78H0Z" fill="#a5da4f"/>
+    ${stand('mimi', 178, 68, 34)}
     <path d="M71 65V29L120 7L169 29V65Z" fill="#ffe2a1"/>
     <path d="M65 31L120 6L175 31" fill="none" stroke="#bf4937" stroke-width="9" stroke-linecap="round"/>
     <path d="M110 65V50A10 10 0 0 1 130 50V65" fill="#93513d"/>
     ${[0,1,2,3,4,5].map(i => `<rect x="${[78,94,133,149,103,124][i]}" y="${[40,40,40,40,22,22][i]}"
       width="13" height="13" rx="2" fill="${equity >= 4 * (i + 1) ? '#ffda35' : '#346884'}" stroke="#79442d"/>`).join('')}
     <g font-size="23"><text x="12" y="27">${slow ? '🌧️' : '☀️'}</text>
-    <text x="32" y="63">🌴</text><text x="177" y="64">🐒${equity === c.price ? '🔑' : '🌻'}</text></g></svg>`;
+    <text x="32" y="63">🌴</text><text x="211" y="66">${equity === c.price ? '🔑' : '🌻'}</text></g></svg>`;
 }
 
 function plans() {

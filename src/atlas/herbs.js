@@ -1,3 +1,5 @@
+import { friend } from '../screens/figures.js';
+
 // Two labelled shop samples, never a guide to identifying wild plants.
 const sprig = `<path d="M56 77Q55 50 61 24" fill="none" stroke="#326343" stroke-width="4"/>` +
   [0,1,2].map((n) => [-1,1].map(side => `<g transform="translate(${57+n*2} ${74-n*16}) scale(${side*(1-n*.16)} ${1-n*.16}) rotate(${-n*11})">
@@ -23,9 +25,9 @@ export function jar(pick) {
 
 export function counter(key) {
   const artwork = {
-    label: '🐒 🏷️ 💨', bark: jar('cinnamon'), custom: '📖 🍃 👨‍👩‍👧', study: '🧪 🧐 🫖',
+    label: friend('🐒') + ' 🏷️ 💨', bark: jar('cinnamon'), custom: '📖 🍃 👨‍👩‍👧', study: '🧪 🧐 🫖',
     share: '🌳 🛶 💬', wild: '🌿 🔍 🌱',
   };
   return `<div aria-hidden="true" style="background:repeating-linear-gradient(90deg,#ffdcc0 0 28px,#fff3d4 28px 56px);border-bottom:7px solid #a85830;border-radius:15px;padding:8px;font-size:2em">
-    ${artwork[key] || jar('mint') + ' 🐒'}</div>`;
+    ${artwork[key] || jar('mint') + ' ' + friend('🐒')}</div>`;
 }

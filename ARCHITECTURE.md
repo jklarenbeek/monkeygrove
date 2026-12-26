@@ -343,7 +343,9 @@ scripts/
 - **Egg and animals** (`screens/egg-art.js`, `screens/figures.js`). The egg cracks with every tap and the real figure
   looks out. `picture(id)` draws the model of an animal into the page, so the collection shows
   the animals of the island, and a silhouette of those still to come. `tryOn(fur, hat)`
-  dresses the monkey for the shop. `cheer(id)`
+  dresses the monkey for the shop. `friend(emoji)` draws the head of whoever a line of text names,
+  `stand(id, x, y, size)` puts a whole figure in another drawing, and `showFace()` in `faces.js`
+  gives a speech bubble its head after the first words, outside the first download. `cheer(id)`
   lets the friend of a song or a shop hop in the light of the chest when it is done.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a

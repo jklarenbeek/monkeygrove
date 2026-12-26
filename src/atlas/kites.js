@@ -1,3 +1,4 @@
+import { stand } from '../screens/figures.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile, persistNow } from '../state.js';
@@ -35,19 +36,19 @@ function sky(key, colour, chapter) {
     <rect width="320" height="116" rx="15" fill="${rain ? '#84a7c7' : '#9de7ff'}"/>
     ${rain ? '<text x="250" y="46" font-size="40">🌧️</text>' : '<circle cx="280" cy="24" r="17" fill="#fff689"/>'}
     <path d="M0 94Q54 41 132 83T320 66V108H0" fill="#4ab58b"/>
-    <path d="M0 83Q81 106 174 84T320 88V111H0" fill="#a2d949"/>
+    <path d="M0 83Q81 106 174 84T320 88V116H0" fill="#a2d949"/>
     ${workshop ? `<path d="M80 99V43L160 12L240 43V99Z" fill="#ffe2a1"/>
       <path d="M72 45L160 9L248 45" fill="none" stroke="${colours[colour]}" stroke-width="12"/>
       <path d="M141 99V57H179V99" fill="#915235"/>
       ${[97,196].map(x => `<rect x="${x}" y="57" width="27" height="27" rx="4" fill="${key ? '#45abc5' : '#ffeb38'}"/>`).join('')}
-      <text x="140" y="52" font-size="31">🪁</text><text x="32" y="99" font-size="34">🐢${key ? '' : '🔑'}</text>`
+      <text x="140" y="52" font-size="31">🪁</text>${stand('turtle', 28, 103, 40)}${key ? '' : '<text x="66" y="99" font-size="26">🔑</text>'}`
     : shelter ? `<path d="M66 103V46H254V103" fill="none" stroke="#975327" stroke-width="8"/>
       ${built ? `<path d="M45 51L160 6L275 51V61H45Z" fill="${colours[colour]}"/>
         <path d="M160 6L88 51V61H130V51ZM160 6L232 51V61H190V51Z" fill="#fff9cd"/>` : ''}
       ${fruit ? `<path d="M92 93H228" stroke="#985839" stroke-width="9"/>
-        <text x="36" y="92" font-size="26">🐒</text><text x="252" y="92" font-size="26">🐢</text>
+        ${stand('mimi', 22, 101, 40)}${stand('turtle', 258, 101, 34)}
         <text x="103" y="88" font-size="23">${key ? '🍎 🍏 🍎 🍏' : '🧃 🧃 🧃 🧃'}</text>`
-        : '<text x="89" y="98" font-size="28">🐢 🐒 🐻 🐰</text>'}` : colours.map((_, i) => {
+        : ['turtle', 'mimi', 'piglet', 'bunny'].map((id, i) => stand(id, 84 + i * 38, 104, 36)).join('')}` : colours.map((_, i) => {
     if (i >= prints) return '';
     const fill = colours[(i + colour) % 4];
     const x = 33 + (i + (4 - prints) / 2) * 75, y = 8 + (i % 2) * 13;
@@ -60,8 +61,10 @@ function sky(key, colour, chapter) {
       ${printing ? '<path d="M-15 24L0 34L15 24M-15 13L0 22L15 13" fill="none" stroke="white" stroke-width="4"/>'
         : chapter === 2 ? '<text x="-10" y="26" font-size="18">⭐</text>' : ''}</g>`;
   }).join('')}
-    <text x="12" y="108" font-size="21">${shelter || workshop ? '' : printing ? '🐒 🖨️' : paper ? '✂️ 📏' : key === 'give' || chapter === 2 ? '🐒 🐢' :
-    '🐢 🎁<tspan x="109">🪙</tspan><tspan x="184">🪙</tspan><tspan x="259">🪙</tspan>'}</text></svg>`;
+    ${shelter || workshop ? '' : paper ? '<text x="12" y="108" font-size="21">✂️ 📏</text>'
+    : printing ? stand('mimi', 10, 112, 40) + '<text x="54" y="108" font-size="24">🖨️</text>'
+    : key === 'give' || chapter === 2 ? stand('mimi', 10, 112, 40) + stand('turtle', 54, 112, 34)
+    : stand('turtle', 8, 112, 34) + '<text y="108" font-size="21"><tspan x="44">🎁</tspan><tspan x="109">🪙</tspan><tspan x="184">🪙</tspan><tspan x="259">🪙</tspan></text>'}</svg>`;
 }
 
 export function kiteShop(g, back, chapter = 0, colour = 0) {

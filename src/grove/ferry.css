@@ -25,6 +25,7 @@
   box-shadow:0 4px 0 #174e6145;
 }
 .trip-cue > span { flex:none; display:grid; place-items:center; width:1.28em; aspect-ratio:1; background:#b8ebac; border-radius:50%; font-size:31px; line-height:1; }
+.trip-cue > .face .figure { width:84%; height:84%; }
 .trip-cue strong { font-weight:900; }
 .trip-stock > b { background:var(--foam); border-radius:12px; padding:1px 9px; }
 .trip-stock { display:grid; justify-items:center; font-size:calc(17px * var(--text-scale)); text-shadow:0 1px 2px #fffa; }

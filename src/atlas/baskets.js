@@ -1,3 +1,5 @@
+import { friend } from '../screens/figures.js';
+
 // The price and quantity are also written on each button, so the picture
 // never has to be counted to understand an offer.
 function basket(count, bread = false, size = '100%') {
@@ -46,6 +48,6 @@ export function picnic(key, hint) {
     : ['bulk','extra','saved'].includes(key) ? basket(6)
     : key ? '' : basket(6) + basket(2, true);
   return `<div aria-hidden="true" style="background:linear-gradient(#a9edff 63%,#8cd879 63%);border-radius:16px;padding:8px;font-size:1.55em">
-    <div>🐒 🐢${pair ? '' : ' 🐰 🐷 🐥 🦉'}</div>
+    <div>${['🐒', '🐢', ...pair ? [] : ['🐰', '🐷', '🐥', '🦉']].map(friend).join(' ')}</div>
     ${display}</div>`;
 }

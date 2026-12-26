@@ -1,3 +1,4 @@
+import { friend as face } from '../screens/figures.js';
 import { prizeText } from '../atlas/seedprize.js';
 import { character } from '../i18n.js';
 import { invitation } from './outings.js';
@@ -16,7 +17,7 @@ import { chooseDistrict, contract, earned, settle, working, pier } from './life.
 
 const done = (p, d, who) => !!(earned(p, d.index) & (1 << who));
 const village = who => t('village.' + villages[who].id);
-const friend = who => villages[who].face + ' ' + character(partners[who]);
+const friend = who => face(villages[who].face) + ' ' + character(partners[who]);
 const project = who => [
   s('bushalte', 'bus stop'), s('bloemenkraam', 'flower stall'), s('ijskar', 'ice cart'),
 ][who];

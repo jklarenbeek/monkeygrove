@@ -28,7 +28,7 @@ await playFromStart('loft', async ({ page, tap, profile, errors, size, shot }) =
   };
   await size(320,568);
   await steps('home-loft');
-  const picture = () => page.locator('.at-card svg').innerHTML();
+  const picture = () => page.locator('.at-card > svg').innerHTML();
   const original = await picture();
   await act('colour');
   assert.notEqual(await picture(),original);

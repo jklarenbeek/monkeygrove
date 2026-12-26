@@ -1,3 +1,4 @@
+import { friend } from '../screens/figures.js';
 import { localSpeech } from '../locales.js';
 import { t } from '../i18n.js';
 import { render, esc } from '../screens/core.js';
@@ -180,7 +181,7 @@ export class VillageScene {
     const receipt = this.prize && !reward ? `<span class="v-prize">${esc(prizeText(this.prize, true, true))}</span>` : '';
     const tip = this.guide?.active
       ? `<button type="button" class="v-note v-guide" data-do="another" aria-label="${esc(msg)}. ${esc(this.say('anotherTip'))}">
-        <span aria-hidden="true">🐵</span><span class="v-words">${esc(msg)}</span><span aria-hidden="true">↻</span></button>`
+        ${friend('🐵')}<span class="v-words">${esc(msg)}</span><span aria-hidden="true">↻</span></button>`
       : msg || receipt ? `<div class="v-note">${[msg && esc(msg), receipt].filter(Boolean).join(' · ')}</div>` : '';
     root.querySelector('footer').innerHTML = tip + (reward || '') +
       (actions ? `<div class="v-actions">${actions}</div>` : '');

@@ -1,3 +1,4 @@
+import { friend } from '../screens/figures.js';
 import { render } from '../screens/core.js';
 import { reducedMotion } from '../a11y.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -64,7 +65,7 @@ export class Workshop {
           <div id="fest-score" role="img"></div>
           ${button('help') + button('share') + button('back')}
         </nav>
-        <div class="trip-cue"><span aria-hidden="true">🐵</span><strong id="fest-prompt"></strong></div>
+        <div class="trip-cue">${friend('🐵')}<strong id="fest-prompt"></strong></div>
       </header>
       <div id="fest-bay" aria-hidden="true"></div>
       <div class="fest-tools">

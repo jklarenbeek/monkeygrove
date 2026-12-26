@@ -1,3 +1,4 @@
+import { friend } from '../screens/figures.js';
 import { shopPanel, shopModes } from './shops.js';
 import { plantName, prizeText } from '../atlas/seedprize.js';
 import { t, character, quantity } from '../i18n.js';
@@ -55,7 +56,7 @@ function prompt(v, words, face = v.town?.face) {
       + '</mark>' + esc(words.slice(at + word.length));
     else line = parts.map((p, i) => i === active ? `<mark>${esc(p)}</mark>` : esc(p)).join(' ');
   }
-  return `<div class="v-cue">${face ? `<span aria-hidden="true">${face}</span>` : ''}
+  return `<div class="v-cue">${face ? friend(face) : ''}
     <div>${line}</div>${v.voice ? button('read', v.say('read'), '🔊') : ''}</div>`;
 }
 
@@ -71,7 +72,7 @@ function map(v) {
   const world = villages.map((town) => {
     const n = countAt(post, town.id);
     return button(town.id, name(town) + ', ' + say('found', { n }),
-      `<span>${town.face} ${name(town)}<b>${stamp(n)}</b></span>`, 'class="v-destination"');
+      `<span>${friend(town.face)} ${name(town)}<b>${stamp(n)}</b></span>`, 'class="v-destination"');
   }).join('');
   const actions = button('shops', say('shops'), '🛒 <span>' + say('shops') + '</span>')
     + button('flight', say('flight'), '🛩️ <span>' + say('flight') + '</span>')

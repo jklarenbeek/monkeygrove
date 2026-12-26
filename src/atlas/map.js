@@ -1,3 +1,4 @@
+import { friend } from '../screens/figures.js';
 import { playerCourse } from '../language/curricula.js';
 import { persistNow, todayString, activeProfile, settings } from '../state.js';
 import { getPack, listPacks } from '../curriculum/index.js';
@@ -225,7 +226,7 @@ export function showMap(g) {
   const atHome = g.player.x === spawn.x && g.player.z === spawn.z;
   const root = sheet(title, `<div class="at-purse"><b>🍌 ${p.bananas}</b><span>🥚 ${p.egg.points}/${p.egg.goal}</span>
       <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
-    ${p.flags.firstQuest ? `<div class="at-card at-first-quest"><p>🐵 ${t('quest.invite')}</p><p>${t('quest.goal.' + questStage(p))}</p>
+    ${p.flags.firstQuest ? `<div class="at-card at-first-quest"><p>${friend('🐵')} ${t('quest.invite')}</p><p>${t('quest.goal.' + questStage(p))}</p>
       ${btn('first-adventure', t(p.flags.firstQuest === 'garden' ? 'quest.reward' : 'quest.go'), 'at-gold at-wide')}</div>` : ''}
     <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list at-cards">

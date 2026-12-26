@@ -19,7 +19,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
     return p;
   };
   await steps('kites');
-  const paper = () => page.locator('.at-card svg').innerHTML();
+  const paper = () => page.locator('.at-card > svg').innerHTML();
   const original = await paper();
   await act('colour');
   assert.notEqual(await paper(), original);

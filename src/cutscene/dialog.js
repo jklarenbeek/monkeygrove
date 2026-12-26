@@ -2,6 +2,7 @@
 // time, advanced by a tap anywhere (or Space/Enter), Zelda-style like the hub
 // bubble, plus an always-visible Skip button (Escape) so a replaying child is
 // never trapped in a movie. Text mirrors into #sr-announce for screen readers.
+import { showFace } from '../faces.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { reader } from '../reader.js';
@@ -126,7 +127,7 @@ export function showCutscenePage({ name = null, html = '', face = '✨', armMs =
   const dialog = root.querySelector('#cutscene-dialog');
   dialog.scrollTop = 0;
   const nameEl = root.querySelector('#cutscene-name');
-  root.querySelector('#cutscene-face').textContent = face;
+  showFace(root.querySelector('#cutscene-face'), face);
   nameEl.textContent = name || '';
   nameEl.classList.toggle('hidden', !name);
   root.querySelector('#cutscene-text').innerHTML = html;

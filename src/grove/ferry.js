@@ -1,3 +1,4 @@
+import { friend } from '../screens/figures.js';
 import { render } from '../screens/core.js';
 import { t } from '../i18n.js';
 import { reducedMotion } from '../a11y.js';
@@ -56,7 +57,7 @@ export class Ferry {
             <span>${this.text(index >= 3 ? 'easier' : 'harder')}</span> ${index >= 3 ? '−' : '+'}
           </button>
         </nav>
-        <div class="trip-cue"><span aria-hidden="true">🐵</span><strong id="trip-prompt"></strong></div>
+        <div class="trip-cue">${friend('🐵')}<strong id="trip-prompt"></strong></div>
         <div class="trip-stock" aria-hidden="true"></div>
       </div>
       <div class="trip-targets">${q.board.counts.map((_, i) => `

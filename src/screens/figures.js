@@ -1,5 +1,5 @@
 // The figures of the island as pictures for a card: the same models, drawn once and kept.
-import { FURS, HATS, MONKEY_HAT_Y, getCreature } from '../models.js';
+import { CHARS, FURS, HATS, MONKEY_HAT_Y, getCreature } from '../models.js';
 import { voxelSvg } from '../voxelsvg.js';
 import { sparks } from './chest-art.js';
 
@@ -13,6 +13,25 @@ export function drawn(key, model) {
 export const shown = (art, name = 'figure-box') => ['span', { class: name, innerHTML: art }];
 
 export const picture = id => drawn(id, () => getCreature(id)?.full);
+
+// Who speaks: the head of a friend, for wherever a text names one with an emoji. The number is
+// the lowest layer that still belongs to the head.
+const HEADS = { '🐵': ['monkey', 5], '🐒': ['mimi', 5], '🐰': ['bunny', 5], '🐥': ['duckling', 4], '🐱': ['kitten', 4],
+  '🐷': ['piglet', 4], '🦊': ['redpanda', 4], '🐢': ['turtle', 0], '🦉': ['owl', 2], '🐉': ['dragon', 3], '🦀': ['crabKing', 0] };
+export const head = emoji => {
+  const [id, chin] = HEADS[emoji] || [];
+  return id ? drawn('head:' + id, () => {
+    const { layers, palette } = id === 'crabKing' ? CHARS.crabKing : getCreature(id).full;
+    return { palette, layers: layers.slice(chin) };
+  }) : '';
+};
+
+// Inside a line of text, as tall as the letters around it.
+export const friend = emoji => `<span class="face" aria-hidden="true">${head(emoji) || emoji}</span>`;
+
+// Standing in a drawing (SVG): feet on y, from x to the right.
+export const stand = (id, x, y, size) => picture(id).replace('class="figure"', `x="${x}" y="${y - size}" width="${size}" height="${size}"`)
+  .replace('xMidYMid', 'xMidYMax');
 
 // The head of the monkey in this fur, wearing this hat: what a child would get from the shop.
 // Mimi can be dyed too, but wears no hats.

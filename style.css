@@ -501,6 +501,8 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .tile .t-icon { font-size: calc(34px * var(--text-scale)); line-height: 1.1; }
 .figure-box,.cheer-friend { display:block; }
 .figure { display:block; width:100%; height:100%; }
+.face .figure, #bubble-face .figure, #cutscene-face .figure { width:1.35em; height:1.2em; }
+.face { display:inline-block; vertical-align:-.22em; }
 .tile .t-icon .figure-box { height:calc(58px * var(--text-scale)); }
 /* Mimi's workbench: what stands on the land, and the shadow of what is still to come. */
 .build-figure { flex:none; width:calc(64px * var(--text-scale)); height:calc(56px * var(--text-scale)); }

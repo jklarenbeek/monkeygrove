@@ -1,3 +1,4 @@
+import { stand } from '../screens/figures.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile } from '../state.js';
@@ -16,14 +17,15 @@ export function picture(owned, rain, trailer = false) {
     <rect width="240" height="78" rx="14" fill="${rain ? '#92b8d5' : '#9eeaff'}"/>
     <path d="M0 48Q40 0 98 50T240 39V64H0" fill="#6abe68"/>
     <path d="M0 52Q48 62 76 48T240 47V69H0" fill="#97d750"/>
-    <path d="M0 58H240V72H0" fill="#ffca70"/>
+    <path d="M0 58H240V78H0" fill="#ffca70"/>
     <ellipse cx="124" cy="66" rx="66" ry="5" fill="#87472055"/>
     <g fill="white" stroke="#173f5a" stroke-width="4">
     <circle cx="91" cy="51" r="15"/><circle cx="155" cy="51" r="15"/>
     <path d="M91 51L108 29L120 51H91M120 51L146 30H108L106 25H99M155 51L145 21H137"
       fill="none" stroke="#c63d28" stroke-linejoin="round"/>
     <path d="M67 18H96L93 31H70Z" fill="#ffb135"/></g>
-    <g font-size="24"><text x="68" y="24">🥖</text><text x="100" y="26">🐒</text>
+    ${stand('mimi', 97, 33, 33)}
+    <g font-size="24"><text x="68" y="24">🥖</text>
     <text x="195" y="32">${rain ? '⛈️' : owned ? '⭐' : '☀️'}</text>
     ${trailer ? `<path d="M56 48H91" stroke="#173f5a" stroke-width="4"/>
       <text x="9" y="43">🥖🥖</text>

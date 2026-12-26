@@ -1,4 +1,5 @@
 // DOM HUD: equation banner, chips, Mimi bubble, toasts, verb panels.
+import { showFace } from './faces.js';
 import { mathText, t } from './i18n.js';
 import { audio } from './audio.js';
 import { drawing } from './math/field-art.js';
@@ -266,7 +267,7 @@ let bubbleState = null; // { pages, i, face, onDone } while a dialogue is open
 
 function renderBubblePage(html, face, caret) {
   const b = $('bubble');
-  $('bubble-face').textContent = face;
+  showFace($('bubble-face'), face);
   $('bubble-text').innerHTML = html;
   announce(html);
   $('bubble-next').textContent = t(bubbleState && bubbleState.i + 1 < bubbleState.pages.length ? 'cue.next' : 'cue.try');
