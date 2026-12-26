@@ -189,4 +189,4 @@ body:has(.screen.bt-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 #bt-walk { color:#104c40; background:#abfabc; }
 .bt-options footer:has(#bt-walk) { gap:4px; }
 .bt-options footer:has(#bt-walk) button:not(#bt-undo,#bt-dice) { font-size:.87em; padding-inline:4px; }
-@media (max-width:400px) { .bt-cards b { font-size:.92em; letter-spacing:-.02em; hyphens:auto; } }
+@media (max-width:400px), (min-width:780px) and (max-width:1100px) { .bt-cards b { font-size:.92em; letter-spacing:-.02em; hyphens:auto; } }

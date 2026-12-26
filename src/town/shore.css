@@ -119,3 +119,9 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .hx-screen .hx-land #hx-trade { max-width:36%; font-size:.86em; padding-inline:6px; }
   .hx-tools button,#hx-designs,.hx-tools .hx-gold { flex:1 1 auto; font-size:.9em; }
 }
+/* The coast on a tablet: a wider sea and larger tiles. */
+@media (min-width:1000px) and (min-height:700px) {
+  .screen.hx-screen { font-size:calc(19px * var(--text-scale)); grid-template-columns:minmax(0,740px) minmax(330px,420px); gap:22px; }
+  .hx-tools button,.hx-tools #hx-designs,.hx-tools .hx-gold { overflow-wrap:normal; flex:1 1 auto; min-width:min-content; font-size:.9em; padding-inline:6px; }
+  .hx-tools button:first-child { min-width:48px; }
+}

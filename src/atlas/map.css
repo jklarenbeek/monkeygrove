@@ -263,3 +263,7 @@
   .at-flower-card > .at-flower-grid { grid-column:1; grid-row:2; min-width:0; width:min(100%,58vh); }
   .at-flower-card > .at-flower-seeds { grid-column:2; grid-row:2; margin:0; grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+@media (min-width:900px) and (min-height:541px) {
+  .at-screen.at-island { font-size:calc(20px * var(--text-scale)); }
+  .at-island .at-paper { width:min(100%,940px); }
+}
