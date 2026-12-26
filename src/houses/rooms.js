@@ -8,10 +8,15 @@ import { makeCharacter, makeTextSprite } from '../entities.js';
 import { CHARS, getCreature } from '../models.js';
 import { reducedMotion } from '../a11y.js';
 import { audio } from '../audio.js';
+import { islandTime } from '../seasons.js';
+import { renderSettings } from '../state.js';
 import { blob } from '../atlas/facades.js';
 import { say } from '../atlas/paper.js';
 
 const HIGH = 2.7;
+// How far the sand reaches around a room: three slabs that make a stepped coast. Even numbers,
+// so that the edge of the sand is the edge of a tile and the foam lies right against it.
+const beach = [[8, 8], [12, 4], [4, 12]];
 // Wall, wood, frame, accent, two floor colours and the one who lives here.
 const styles = {
   crab: { wall: 0x2f7f93, wood: 0x1d5568, trim: 0xf25c54, accent: 0xffc93c, floor: [0x4a5b8c, 0x3d4c78], host: 'crab', wide: 15 },
@@ -293,8 +298,18 @@ export class Room extends Place {
     for (const n of gifts) if (plays >= n) this.present(n);
   }
 
-  // No sea, no islets and no grass in a house.
-  _buildWater() {}
+  // The house stands on a beach of its own, and the sea washes around that.
+  _buildWater() {
+    const { w, d } = this.size, size = { w: w + 12, d: d + 12 };
+    const at = (x, z) => [x + 0.5 - size.w / 2, z + 0.5 - size.d / 2];
+    const cellAt = (x, z) => {
+      const [far, deep] = at(x, z).map(Math.abs);
+      return beach.some(([a, b]) => far < (w + a) / 2 && deep < (d + b) / 2) ? { h: 0 } : null;
+    };
+    super._buildWater({ size, cellAt, worldPos: (x, z, up = 0) => new T.Vector3(at(x, z)[0], up, at(x, z)[1]) });
+    this.water.group.position.y = -0.65;
+  }
+  // No islets and no grass in a house.
   _decorate() {}
   _scatter() {}
   _floorColors(cell, x, z) {
@@ -312,16 +327,43 @@ export class Room extends Place {
     const b = this.art.batch(this.group),
       { w, d } = this.size;
     b.box(0x8a5a3c, 0, -0.32, 0, w + 0.5, 0.62, d + 0.5);
-    b.box(0xf6dfae, 0, -0.75, 0, w + 9, 0.5, d + 9);
-    b.box(0xf0d49a, 0, -0.85, 0, w + 12, 0.5, d + 6);
-    b.box(0xf0d49a, 0, -0.85, 0, w + 6, 0.5, d + 12);
-    b.box(0x4cc3dc, 0, -1.1, 0, 90, 0.3, 90);
+    const sand = -0.5, wet = -0.58;
+    beach.forEach(([a, c], i) => b.box(i ? 0xf0d49a : 0xf6dfae, 0, i ? -0.83 : -0.75, 0, w + a, 0.5, d + c));
+    // Left on the beach: every side of the house has something, whichever way the camera looks.
+    const parasol = (x, z, one, two) => {
+      b.box(two, x + 0.95, sand + 0.02, z + 0.1, 0.9, 0.04, 1.7);
+      b.box(0xfffaf0, x + 0.95, sand + 0.03, z + 0.1, 0.5, 0.04, 1.7);
+      b.box(0xfffaf0, x, sand + 0.75, z, 0.09, 1.5, 0.09);
+      [1.9, 1.35, 0.8, 0.28].forEach((wide, i) => b.box(i % 2 ? 0xfffaf0 : one, x, sand + 1.42 + i * 0.14, z, wide, 0.15, wide));
+    };
+    parasol(w / 2 - 2.5, d / 2 + 3.05, this.style.trim, this.style.accent);
+    parasol(-w / 2 - 2.9, -1, this.style.accent, this.style.trim);
+    const starfish = (x, z, c) => {
+      b.box(c, x, sand + 0.03, z, 0.46, 0.06, 0.14);
+      b.box(c, x, sand + 0.03, z, 0.14, 0.06, 0.46);
+      b.box(0xffe3c2, x, sand + 0.07, z, 0.12, 0.04, 0.12);
+    };
+    starfish(-w / 2 + 1.8, d / 2 + 2.6, 0xff7f5c);
+    starfish(w / 2 + 2.6, 2.4, 0xf0587a);
+    starfish(1.5, -d / 2 - 2.4, 0xff7f5c);
+    for (const [x, z, c] of [[-2.2, d / 2 + 1.5, 0xffd9ec], [2.7, d / 2 + 3.3, 0xfffaf0], [w / 2 + 1.4, -0.6, 0xffd9ec], [w / 2 + 3.2, 0.4, 0xfffaf0], [-w / 2 - 3.2, 2.6, 0xffd9ec], [-3, -d / 2 - 3, 0xfffaf0]]) {
+      b.box(c, x, sand + 0.05, z, 0.24, 0.1, 0.2);
+      b.box(0xf4b183, x, sand + 0.12, z - 0.03, 0.14, 0.06, 0.12);
+    }
+    for (const [x, z] of [[-w / 2 - 1.4, d / 2 + 2.9], [w / 2 + 3, d / 2 + 0.6], [w / 2 + 1.5, -3.2], [-w / 2 - 3.3, -4.4], [4.2, -d / 2 - 1.6], [-0.4, d / 2 + 3.2]])
+      for (const [k, m, high] of [[-0.3, 0.05, 0.16], [-0.15, -0.12, 0.3], [0, 0.08, 0.4], [0.16, -0.06, 0.27], [0.31, 0.1, 0.14]]) b.box(m > 0 ? 0x9ccf6a : 0x74b85a, x + k, sand + high / 2, z + m, 0.08, high, 0.08);
+    for (const [x, z, k] of [[-w / 2 + 0.5, d / 2 + 5, 0.5], [w / 2 + 5, 1, 0.6], [-w / 2 - 5, 1.2, 0.5], [w / 2 - 1, -d / 2 - 5, 0.6]]) {
+      b.box(0x9aa7b0, x, wet + k * 0.25, z, k, k * 0.5, k * 0.8);
+      b.box(0xb7c3ca, x + k * 0.1, wet + k * 0.6, z, k * 0.55, k * 0.3, k * 0.5);
+    }
     b.finish();
     for (const [x, z, h] of [[-w / 2 - 2.6, d / 2 + 1.4, 2.4], [w / 2 + 2.4, -d / 2 - 1.6, 2.6], [-w / 2 - 2, -d / 2 - 2.2, 2.2]]) this.art.prop(this.group, 'palm', x, -0.5, z, h, x);
   }
 
   walls() {
     const { w, d } = this.size;
+    // The Star House always looks out on the stars, the other houses when it is night.
+    const dark = this.house.id === 'pier' || islandTime(new Date(), renderSettings()).phase === 'night';
     this.sides = [
       [0, -d / 2 - 0.1, 0, w], [-w / 2 - 0.1, 0, Math.PI / 2, d], [w / 2 + 0.1, 0, -Math.PI / 2, d], [0, d / 2 + 0.1, Math.PI, w],
     ].map(([x, z, turn, long]) => {
@@ -329,7 +371,7 @@ export class Room extends Place {
       side.rotation.y = turn;
       const b = this.art.batch(side),
         lamp = this.art.batch(side, true);
-      wall(b, lamp, long, this.style, this.house.id === 'pier');
+      wall(b, lamp, long, this.style, dark);
       b.finish();
       lamp.finish();
       return { side, x: Math.sign(Math.round(x)), z: Math.sign(Math.round(z)) };

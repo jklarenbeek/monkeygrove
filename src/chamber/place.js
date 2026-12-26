@@ -240,12 +240,13 @@ export class Place {
     this.tintCell(x, z, this._floorColors(c, x, z, {}));
   }
 
-  _buildWater() {
+  // The sea follows the coast of the board, or of the land a scene lays around it.
+  _buildWater(land = this) {
     // Water lives in water.js. 'flat' (low) is one painted picture that bobs;
     // 'animated' (med/high) adds waves, shimmer and moving foam.
-    this.water = createWaterSurface(this, {
+    this.water = createWaterSurface(land, {
       // Reduced motion on a capable device keeps the painted sea and holds it still.
-      size: this.size, quality: GFX.water === 'flat' && GFX.toneMap ? 'still' : GFX.water, theme: this.theme,
+      size: land.size, quality: GFX.water === 'flat' && GFX.toneMap ? 'still' : GFX.water, theme: this.theme,
     });
     this.group.add(this.water.group);
   }
