@@ -1,6 +1,6 @@
 // Little boats sail round the islands, on Medium and High (charm.js). They keep to the open sea
-// outside the ring, so they never meet a bridge. A tap rings the bell on board. Nothing is counted,
-// paid or saved.
+// outside the ring, so they never meet a bridge. A tap rings the bell on board, and whoever stands
+// close enough sails along (cruise.js). Nothing is counted, paid or saved.
 import * as THREE from 'three';
 import { sculptor } from './grove/sculptor.js';
 import { reducedMotion } from './a11y.js';
@@ -18,7 +18,8 @@ const crews = [
 // A closed way round everything that is land, in places of the group.
 export function seaway(place) {
   const { w, d } = place.size, far = Math.hypot(w, d) / 2 + 2;
-  const land = (x, z) => place.cellAt(Math.floor(x + w / 2), Math.floor(z + d / 2));
+  const land = (x, z) => place.cellAt(Math.floor(x + w / 2), Math.floor(z + d / 2))
+    || place.moored?.some(b => Math.abs(b.x - x) < b.wide && Math.abs(b.z - z) < .5);
   const shore = Array.from({ length: STEPS }, (_, i) => {
     const a = i / STEPS * Math.PI * 2;
     for (let r = far; r > 0; r -= .5) if (land(Math.cos(a) * r, Math.sin(a) * r)) return r;
@@ -66,6 +67,19 @@ function build(art, parent, { hull, sail, fur, face }) {
   return boat;
 }
 
+// A yellow arrow hops above a boat that is close enough to jump aboard.
+const INVITES = 6.5;
+function arrow(art, place) {
+  const sign = art.group(place.group), b = art.batch(sign, true);
+  [[.6, .2, 0], [.42, .14, .14], [.24, .14, .28], [.1, .12, .4]].forEach(([w, h, y]) => {
+    b.box(0xfffaf0, 0, -y - .02, 0, w + .1, h + .06, .16);
+    b.box(0xffc83d, 0, -y, .03, w, h, .16);
+  });
+  b.finish();
+  sign.visible = false;
+  return sign;
+}
+
 // The lantern on the bow lights the water after dark: soft in the middle, a little restless.
 function shine(place, fleet, sea) {
   const mat = new THREE.ShaderMaterial({
@@ -100,7 +114,7 @@ function shine(place, fleet, sea) {
 
 export function boats(place, ring, sea) {
   const way = seaway(place), art = sculptor(), calm = reducedMotion();
-  const fleet = crews.map((crew, i) => ({ mesh: build(art, place.group, crew), at: (i + .3) / crews.length * STEPS, joy: 0, wake: i }));
+  const fleet = crews.map((crew, i) => ({ mesh: build(art, place.group, crew), at: (i + .3) / crews.length * STEPS, joy: 0, wake: i, pace: 1, speed: 1, aside: 0 }));
   const here = new THREE.Vector3(), next = new THREE.Vector3();
   const spot = (at, out) => {
     const i = Math.floor(at), a = way[i % STEPS], b = way[(i + 1) % STEPS];
@@ -108,18 +122,40 @@ export function boats(place, ring, sea) {
   };
   const sail = (boat, dt, time) => {
     const i = Math.floor(boat.at);
-    boat.at = (boat.at + dt * SPEED / Math.max(.2, way[i % STEPS].distanceTo(way[(i + 1) % STEPS]))) % STEPS;
+    boat.speed += (boat.pace - boat.speed) * Math.min(1, dt * 1.6);
+    boat.at = (boat.at + dt * SPEED * boat.speed / Math.max(.2, way[i % STEPS].distanceTo(way[(i + 1) % STEPS]))) % STEPS;
     spot(boat.at, here);
     spot((boat.at + 1.5) % STEPS, next);
+    // Room for a boat with a guest, which sails faster: the others move out to sea.
+    const guest = !boat.rider && fleet.some(b => b.rider && b.mesh.position.distanceToSquared(boat.mesh.position) < 30);
+    boat.aside += ((guest ? 2.2 : 0) - boat.aside) * Math.min(1, dt * 1.3);
+    const out = 1 + boat.aside / Math.hypot(here.x, here.z);
+    here.multiplyScalar(out);
+    next.multiplyScalar(out);
     boat.joy = Math.max(0, boat.joy - dt);
     const jump = Math.sin(Math.min(1, boat.joy / .9) * Math.PI) * .3, k = time + boat.wake * 2;
     boat.mesh.position.set(here.x, sea + .1 + (calm ? 0 : Math.sin(k * 1.4) * .04) + jump, here.z);
     boat.mesh.rotation.set(calm ? 0 : Math.sin(k * 1.1) * .06, Math.atan2(here.z - next.z, next.x - here.x), calm ? 0 : Math.sin(k * .9) * .04);
+    boat.mesh.updateMatrix();
+    boat.rider?.();
   };
   for (const boat of fleet) sail(boat, 0, 0);
-  const glow = shine(place, fleet, sea);
+  const glow = shine(place, fleet, sea), sign = arrow(art, place);
+  const invite = (near, time) => {
+    let host = null, far = INVITES;
+    if (!calm && near && place.mayBoard?.()) for (const boat of fleet) {
+      const { x, z } = boat.mesh.position, d = Math.hypot(x - near.x, z - near.z);
+      if (d < far) { far = d; host = boat; }
+    }
+    sign.visible = !!host;
+    if (!host) return;
+    sign.position.copy(host.mesh.position).y += 3.5 + Math.abs(Math.sin(time * 3)) * .3;
+    sign.rotation.y = time * 2;
+  };
   return {
     fleet,
+    // Is this place on the route? The whale comes up beside it.
+    crosses: (x, z) => way.some(p => Math.hypot(p.x - x, p.z - z) < 2.6),
     greet(x, z) {
       const boat = fleet.find(({ mesh: { position: p } }) => Math.hypot(p.x - x, p.z - z) < 1.8);
       if (!boat) return false;
@@ -129,10 +165,12 @@ export function boats(place, ring, sea) {
         audio.note(88, .22);
         ring.add(boat.mesh.position.x, boat.mesh.position.z, 3.4, 1.9);
       }
+      place.board?.(boat);
       return true;
     },
     update(dt, near, time, lamp = 0) {
       glow(time, lamp);
+      invite(near, time);
       for (const boat of fleet) {
         sail(boat, calm ? 0 : dt, time);
         const { position: p } = boat.mesh;

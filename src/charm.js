@@ -299,7 +299,7 @@ function whale(place, ring) {
     for (let i = 0; i < 60; i++) {
       const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 7;
       const x = near.x + Math.cos(a) * r, z = near.z + Math.sin(a) * r;
-      if (Math.abs(x) < half + 5 && Math.abs(z) < half + 5 && open(x, z, 2) && open(x, z, 1.1)) return { x, z };
+      if (Math.abs(x) < half + 5 && Math.abs(z) < half + 5 && open(x, z, 2) && open(x, z, 1.1) && !place.charm?.boats?.crosses(x, z)) return { x, z };
     }
     return null;
   }
@@ -389,7 +389,7 @@ export function attachCharm(place) {
       time += dt;
       const night = place.night || 0;
       const at = place.playerAt?.();
-      const near = at && place.worldPos(at.x, at.z);
+      const near = place.ride || (at && place.worldPos(at.x, at.z)); // on board of a boat (cruise.js)
       lamps?.update(time, place.lamp || 0);
       glass?.update(place.lamp || 0);
       beam?.update(time, place.lamp || 0);

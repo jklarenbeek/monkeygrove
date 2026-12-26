@@ -46,6 +46,7 @@ import { portalStage } from './config.js';
 import { attractSteps, openTitle } from './attract.js';
 import { readClub } from './houses/ledger.js';
 import { touchFriend } from './tricks.js';
+import { aboard } from './cruise.js';
 import { glimmer, pluck, poke, rustle } from './rustle.js';
 
 export class HubController {
@@ -190,6 +191,11 @@ export class HubController {
     g.player.onArrive = (x, z) => this.hubArrive(x, z);
     g.player.onBump = (x, z) => this.hubBump(x, z);
     g.place.playerAt = () => (g.player ? { x: g.player.x, z: g.player.z } : null);
+    g.place.board = boat => aboard(g, boat);
+    g.place.mayBoard = () => { // the arrow of the boats waits until the first task is done
+      const { atFerry, firstQuest } = g.profile?.flags || {};
+      return g.mode === 'hub' && !atFerry && !firstQuest && !g.player?.hopping;
+    };
     // the island literally comes alive as it blooms: more butterflies and
     // birds with mastery, the flower garden build invites extra butterflies
     const builtIds = status.filter((b) => b.state === 'built').map((b) => b.id);
@@ -388,7 +394,7 @@ export class HubController {
   // An NPC on a neighboring cell — powers the 💬 button and Space/Enter.
   hubNpcNear() {
     const g = this.game;
-    if (!g.player || !g.place?.mimiPos) return null;
+    if (!g.player || g.player.riding || !g.place?.mimiPos) return null;
     for (const [dx, dz] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
       const found = this.hubNpcAt(g.player.x + dx, g.player.z + dz);
       if (found) return found;
@@ -454,6 +460,7 @@ export class HubController {
 
   // Space/Enter (or the 💬 button) next to a friend starts the chat.
   hubAction() {
+    if (this.stepsAshore()) return;
     const near = this.hubNpcNear();
     if (near) this.hubTalk(near);
     else this.game.atlas?.nearby(this.game)?.run();
@@ -465,13 +472,21 @@ export class HubController {
 
   onTap(x, z) {
     if (this.game.mode !== 'hub') return false;
-    return this.hubTap(x, z);
+    return this.stepsAshore() || this.hubTap(x, z);
+  }
+
+  // On board of a boat every tap means: here I get off.
+  stepsAshore() {
+    const { player } = this.game;
+    if (!player?.riding) return false;
+    player.leave?.();
+    return true;
   }
 
   // A tap on the monkey or the pet itself. A tree only shakes: the tap also remains a tap on the ground.
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;
-    if (touchFriend(this.game, x, y)) return true;
+    if (this.stepsAshore() || touchFriend(this.game, x, y)) return true;
     const thing = poke(this.game, x, y);
     if (!thing && !glimmer(this.game, x, y) && !rustle(this.game, x, y)) pluck(this.game, x, y);
     return thing === 'sat';
@@ -498,7 +513,8 @@ export class HubController {
     this.talkBtnT = (this.talkBtnT || 0) + dt;
     if (this.talkBtnT > 140) {
       this.talkBtnT = 0;
-      const next = g.atlas?.walkingScore?.(g.player);
+      const { ride, size } = g.place; // on a boat the music of the island beside it
+      const next = g.atlas?.walkingScore?.(ride ? { x: Math.floor(ride.x + size.w / 2), z: Math.floor(ride.z + size.d / 2) } : g.player);
       // Wait for a second reading to avoid retriggering on a quick crossing.
       if (next && this.approach === next && next !== this.region) {
         this.region = next;

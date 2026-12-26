@@ -145,6 +145,7 @@ function playground(place, art) {
     for (let k = 0; k < 6; k++) s.box(k % 2 ? 0xfffaf0 : colour, 0.36 - k * 0.05, 0.36 + k * 0.17, 0, 0.64 - k * 0.1, 0.17, 0.05);
     s.finish();
     let t = i * 2;
+    (place.moored ||= []).push({ x: p.x, z: p.z + 1 + i * 0.6, wide: 2.9 }); // boats.js sails round them
     if (!calm)
       place.addEntity({
         update(dt) {

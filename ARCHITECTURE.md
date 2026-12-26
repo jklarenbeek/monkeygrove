@@ -405,6 +405,12 @@ scripts/
   a way that `seaway` draws outside all land, so they never meet a bridge. A boat out of view
   costs no draw call. A tap rings its bell. Calm motion leaves them at anchor.
   After dark its lantern lights the water around the bow (one draw call for all).
+  **Sailing along** (`cruise.js`): a tap on a boat within nine tiles takes the explorer and the pet
+  aboard. The boat then sails faster, the others make room, the camera and the music follow. A tap,
+  a step or the action button brings them ashore on the nearest open ground that they could have
+  walked to (`shores`), never on a portal, a door or a friend. Everything that begins meanwhile (a
+  story, a page with its own place) calls `player.trick`, which ends the ride at once. A yellow
+  arrow marks a boat in reach once the first task is done.
   Six gulls (`gulls.js`, two draw calls) turn above the sails by day. At night, in bad weather and
   with calm motion they sit on the mast and the bow lantern.
 - **Half the pictures while a child thinks** (`idle.js`). Eight seconds without a finger, a key or
