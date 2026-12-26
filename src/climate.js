@@ -145,10 +145,10 @@ function applyWorld(world, place, p) {
   world.hemi.color.lerp(lilac, frost * .75);
   world.hemi.groundColor.setHex(p.season === 'winter' ? 0xddeff7 : base?.hemiGround ?? 0xcdeac0);
   // With graded colours a night may really fall: moonlight, stars in the sea and
-  // pools of lamplight. Low has no lamplight, so its nights are lighter.
-  const night = world.toneMap ? p.night : 0;
+  // pools of lamplight. Low has lamps on the island only. Its nights are lighter.
+  const night = world.toneMap ? p.night : place.lawns ? p.night * .8 : 0;
   place.night = world.toneMap ? p.stars : 0;
-  place.lamp = world.toneMap ? p.lamp : 0;
+  place.lamp = world.toneMap || place.lawns ? p.lamp : 0;
   world.hemi.intensity = GFX_TUNING.hemiIntensity * (1 - .3 * night + .16 * frost);
   world.sun.intensity *= 1 - .12 * night;
   // The island may be dark between its lamps. Where there is work to do, everybody and

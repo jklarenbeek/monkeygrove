@@ -403,13 +403,12 @@ export class Place {
   }
 
   // Lamplight, footprints and life at sea arrive when the scene already stands.
-  // Low never loads them. A failed download leaves a complete island behind.
+  // Low loads the light of the lamps on the island only. A failed download leaves a complete
+  // island behind.
   _charm() {
-    if (!GFX.toneMap || typeof window === 'undefined') return;
-    import('../charm.js').then(({ attachCharm }) => {
-      if (this.disposed) return;
-      this.charm = this.addReactor(attachCharm(this));
-    }).catch(() => {});
+    if ((!GFX.toneMap && !this.lawns) || typeof window === 'undefined') return;
+    const ready = attach => { if (!this.disposed) this.charm = this.addReactor(attach(this)); };
+    (GFX.toneMap ? import('../charm.js').then(m => ready(m.attachCharm)) : import('../lamps.js').then(m => ready(m.attachLamps))).catch(() => {});
   }
 
   // Cosmetic micro-prop carpet — see scatter.js. Skipped at low tier so the

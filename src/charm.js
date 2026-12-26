@@ -9,7 +9,7 @@ import { festiveNight } from './seasons.js';
 import { audio } from './audio.js';
 import { buildVoxelMesh } from './voxel.js';
 import { noiseTexture } from './ground.js';
-import { tagBloom } from './glow.js';
+import { findGlass, findLamps, windows } from './lamps.js';
 import { snowmen } from './snowmen.js';
 import { playthings } from './playthings.js';
 import { festiveTree } from './festivetree.js';
@@ -20,73 +20,6 @@ const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
 
 // ---------- lamplight ----------
-
-// Every lantern and every small warm light already stands somewhere in the scene.
-// Collect them once and lay one pool of light under each, all in a single draw.
-function findLamps(root, doorways = []) {
-  const found = [], p = new THREE.Vector3();
-  const add = (x, y, z) => {
-    if (found.length < 72 && !found.some(q => Math.hypot(q.x - x, q.z - z) < .95)) found.push(new THREE.Vector3(x, y, z));
-  };
-  root.updateMatrixWorld(true);
-  for (const { x, y, z } of doorways) add(x, y, z);
-  root.traverse((o) => {
-    if (o.lamp) { o.getWorldPosition(p); add(p.x, p.y, p.z); }
-    for (const at of o.lights || []) { p.copy(at).applyMatrix4(o.matrixWorld); add(p.x, p.y, p.z); }
-  });
-  return found;
-}
-
-// Windows and lanterns that light up: the sides of a house that have the colour of its
-// glass, a hair in front of the real ones. Also returns where light falls out on the street.
-export function findGlass(root) {
-  const position = [], doorways = [], hit = new THREE.Color();
-  const p = new THREE.Vector3(), n = new THREE.Vector3(), turn = new THREE.Matrix3();
-  root.updateMatrixWorld(true);
-  root.traverse((o) => {
-    if (!o.glass || !o.geometry?.index) return;
-    const { index, attributes: { position: at, normal, color } } = o.bare || o.geometry; // also below the snow
-    const kinds = o.glass.map(hex => new THREE.Color(hex));
-    // The corners of a wall are painted darker, so only the hue counts.
-    const glass = i => {
-      hit.fromBufferAttribute(color, i);
-      return kinds.some(k => { const s = hit.r / k.r; return s > .3 && Math.abs(hit.g - k.g * s) < .012 && Math.abs(hit.b - k.b * s) < .012; });
-    };
-    const middle = new THREE.Vector3(), before = position.length;
-    turn.getNormalMatrix(o.matrixWorld);
-    for (let i = 0; i < index.count; i += 3) {
-      const face = [0, 1, 2].map(k => index.getX(i + k));
-      if (Math.abs(normal.getY(face[0])) > .5 || !face.every(glass)) continue;
-      n.fromBufferAttribute(normal, face[0]).applyMatrix3(turn).normalize();
-      for (const v of face) {
-        p.fromBufferAttribute(at, v).applyMatrix4(o.matrixWorld).addScaledVector(n, .006);
-        position.push(p.x, p.y, p.z);
-        middle.add(p).addScaledVector(n, .45);
-      }
-    }
-    const corners = (position.length - before) / 3;
-    if (corners && !o.lamp) doorways.push(middle.divideScalar(corners));
-  });
-  return { position, doorways };
-}
-
-function windows(place, position) {
-  if (!position.length) return null;
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  const mat = new THREE.MeshBasicMaterial({ color: 0xffc65c, transparent: true, opacity: 0, depthWrite: false, fog: false });
-  mat._owned = true;
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.visible = false;
-  tagBloom(mesh);
-  place.group.add(mesh);
-  return {
-    update(level) {
-      mat.opacity += (level * .92 - mat.opacity) * .04;
-      mesh.visible = mat.opacity > .01;
-    },
-  };
-}
 
 // The lighthouse looks around after dark: two soft beams that turn once in twenty seconds.
 function beacon(place) {

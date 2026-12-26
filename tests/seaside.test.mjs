@@ -3,7 +3,7 @@ import { test, expect } from 'vitest';
 import * as T from 'three';
 import { sculptor } from '../src/grove/sculptor.js';
 import { seaside } from '../src/villages/seaside.js';
-import { findGlass } from '../src/charm.js';
+import { findGlass } from '../src/lamps.js';
 import { palette } from '../src/climate.js';
 
 const sky = (phase) => palette({ season: 'summer', phase, weather: 'clear', blend: .5 });

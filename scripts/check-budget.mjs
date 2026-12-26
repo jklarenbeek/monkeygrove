@@ -79,7 +79,7 @@ import { join } from 'node:path';
 // startup path and compare fresh and offline launches on a phone viewport.
 // 2026-12-25: 285 -> 320 kB, room the author asked for. The painted ground, the new sea and
 // the speed guard need 2 kB more in the first download (287 kB measured). The extras
-// for the eye (charm.js) load after the scene, on Medium and High only.
+// for the eye (charm.js) load after the scene, on Medium and High only. Low loads lamps.js.
 const INDEX_JS_GZIP_BUDGET_KB = 320;   // decimal kB (÷1000), matches Vite's report
 // 2026-12-12: 1370 -> 1400 KiB for four seasonal voxel games, stories in
 // Dutch and English, hints, villagers and the star tree. Keep every activity
@@ -371,7 +371,7 @@ if (!cutsceneChunk) {
 
 // Only the saved lanterns belong to the initial island. The activities
 // should be available offline without being loaded by the welcome screen.
-for (const name of ['ferry', 'workshop', 'villages', 'chamberflow', 'charm']) {
+for (const name of ['ferry', 'workshop', 'villages', 'chamberflow', 'charm', 'lamps']) {
   if (!assets.some((f) => f.startsWith(name + '-') && f.endsWith('.js')) || indexHtml.includes(name + '-')) {
     checks.push(fail(name + ' must stay lazy'));
   } else checks.push(pass(name + ' scene stays lazy'));

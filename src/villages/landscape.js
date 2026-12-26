@@ -10,7 +10,7 @@ import { journey } from './moon.js';
 import { fly, mapPlane } from './plane.js';
 import { cottage, planter } from './cottages.js';
 import { seaside } from './seaside.js';
-import { findGlass } from '../charm.js';
+import { findGlass } from '../lamps.js';
 import { activities, paint, stopIndex, villages, yard } from './atlas.js';
 import { balance, celebration, frogRun } from './toys.js';
 

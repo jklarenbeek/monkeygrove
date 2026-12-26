@@ -403,6 +403,7 @@ export class HubPlace extends Place {
       this.floor.setColorAt(it.c.instanceId, color);
     }
     if (this.floor.instanceColor) this.floor.instanceColor.needsUpdate = true;
+    this.relight?.(); // lamps.js, on Low
     this.woods?.wake();
     this.meadow?.wake();
   }

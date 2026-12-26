@@ -326,10 +326,12 @@ scripts/
 - **Winter sun** (`climate.js`, every tier). `palette().low` says how low the sun stands.
   Orange light turns snow brown, so in winter dawn and dusk get a rosy sun, lilac shade and
   a little more light. On Low this holds for the island only, where snow lies.
-- **Evenings** (`charm.js`, Medium and High). `palette().lamp` says how brightly lamps burn:
+- **Evenings** (`lamps.js` on every tier, `charm.js` on Medium and High). `palette().lamp` says how brightly lamps burn:
   at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
-  height of a turning beam. A village house or an hour lamp only shines when its task or
+  height of a turning beam. Medium and High lay soft pools of light on the ground. Low
+  loads `lamps.js` alone, for the island only: it recolours the tiles around a lamp in a few
+  steps at dusk, so a picture costs one small draw more, for the windows. A village house or an hour lamp only shines when its task or
   story is done.
 - **Toys of the season** (`playthings.js`, `snowmen.js`, Medium and High, home islands only).
   Puddles in spring and in the rain, a beach ball in summer, heaps of leaves in autumn, a

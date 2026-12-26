@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { palette } from '../src/climate.js';
-import { findGlass } from '../src/charm.js';
+import { attachLamps, findGlass, litTiles } from '../src/lamps.js';
 import { buildVoxelMesh } from '../src/voxel.js';
 import { PROPS } from '../src/models/props.js';
 
@@ -52,4 +52,48 @@ test('the sun stands low in the morning and the evening, and clouds hide it', ()
     assert.equal(at(phase).low, 1, phase);
     assert.ok(at(phase, 'snow').low < 1, phase);
   }
+});
+
+// A strip of ten green tiles with one lamp on the third.
+function strip() {
+  const floor = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial(), 10);
+  const floorList = Array.from({ length: 10 }, (_, x) => ({ x, z: 0, c: { instanceId: x } }));
+  for (let x = 0; x < 10; x++) floor.setColorAt(x, new THREE.Color(0x6fae4a));
+  const lamp = new THREE.Group();
+  lamp.position.set(2, 0, 0);
+  lamp.lights = [new THREE.Vector3()];
+  const group = new THREE.Group();
+  group.add(lamp);
+  const world = { sun: new THREE.DirectionalLight(0x8fb0ff, 1.4), hemi: new THREE.HemisphereLight(0x88aaff, 0xffffff, 1.2) };
+  return { floor, floorList, group, world, lamp: 0, worldPos: (x, z) => new THREE.Vector3(x, 0, z) };
+}
+
+test('light falls on the tiles near a lamp only', () => {
+  const lit = new Map(litTiles(strip(), [new THREE.Vector3(2, 0, 0)]));
+  assert.equal(lit.get(2), 1);
+  assert.ok(lit.get(1) < 1 && lit.get(1) > lit.get(0));
+  assert.equal(lit.has(5), false);
+});
+
+test('at dusk a slow device paints warm tiles, and in the morning they have their own colour again', () => {
+  const place = strip(), { sun, hemi } = place.world;
+  const lamps = attachLamps(place), colour = i => new THREE.Color().fromArray(place.floor.instanceColor.array, i * 3);
+  const day = colour(2);
+  // What the eye sees: the paint times the light of the hour.
+  const seen = i => colour(i).multiply(hemi.color.clone().multiplyScalar(hemi.intensity).add(sun.color.clone().multiplyScalar(sun.intensity)));
+  const grass = seen(8);
+  place.lamp = 1;
+  lamps.update(16);
+  assert.ok(seen(2).r > seen(2).g && seen(2).g > seen(2).b, 'warm, even under a blue moon');
+  assert.deepEqual(seen(8), grass, 'far from the lamp nothing changes');
+  // A flower blooms at night: the floor is coloured anew, and the light stays.
+  place.floor.setColorAt(2, new THREE.Color(0x9ad06a));
+  place.relight();
+  assert.ok(seen(2).r > seen(2).g);
+  place.floor.setColorAt(2, day);
+  place.relight();
+  place.lamp = 0;
+  lamps.update(16);
+  const back = colour(2);
+  for (const c of ['r', 'g', 'b']) assert.ok(Math.abs(back[c] - day[c]) < 1e-5, c);
 });
