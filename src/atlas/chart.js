@@ -16,7 +16,7 @@ const fills = ['#93dc70', '#ffe6a4', '#78b2a1', '#c88950', '#6fc45a', '#2f9e57',
 // Grass, green hills, woods and the crown of the tree at home wear the season, as the island does (climate.js).
 const wear = {
   spring: ['#a5e67c', '#82cf68', '#f59abb', '#f7a3c1'], summer: [fills[0], fills[4], fills[5], fills[5]],
-  autumn: ['#c3cd68', '#a3b859', '#e8893a', '#ef8b35'], winter: ['#eef8ff', '#d3e9f6', '#8cc3c4', '#dcf0fa'],
+  autumn: ['#c3cd68', '#a3b859', '#e8893a', '#ef8b35'], winter: ['#eef8ff', '#d3e9f6', '#6aa898', '#8cc3b4'],
 };
 const dress = place => wear[place.season] || wear.summer;
 const fit = (land, [wide, deep]) => ({ ...land, scale: [wide / (land.w + .5), deep / (land.d + .5)] });

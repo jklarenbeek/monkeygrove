@@ -26,7 +26,7 @@ const tints = {
   spring: [0xff91b5, 0xacf07d, 0x80cf68, 0xffb3d3],
   summer: [0x60be43, 0x91d860, 0x6bbd54, 0xffea65],
   autumn: [0xff8628, 0xe8b558, 0xd89044, 0xff9b3b],
-  winter: [0xc0eaff, 0xf5fbff, 0xbcdff6, 0xffffff],
+  winter: [0xf2fbff, 0xf5fbff, 0xbcdff6, 0xffffff],
 };
 
 // The ground keeps some green under the autumn leaves.
@@ -106,7 +106,7 @@ function snowOn(mesh, season) {
 const roofs = new WeakMap();
 const shared = geo => roofs.get(geo) || roofs.set(geo, snowed(geo)).get(geo);
 
-const trees = new WeakMap();
+const trees = new WeakMap(), fir = new T.Color(0x6fae9f);
 function colourPlants(group, sky) {
   group.traverse((mesh) => {
     if (mesh.seasons) mesh.visible = mesh.seasons.includes(sky.season);
@@ -124,7 +124,9 @@ function colourPlants(group, sky) {
       for (let i = 0; i < col.count; i++) {
         const g = col.getY(i);
         if (g > col.getX(i) * 1.15 && g > col.getZ(i) * 1.2) {
-          const tint = new T.Color(sky.leaf).multiplyScalar(.49 + g * .8);
+          // In winter snow lies on every branch, and below it the green stays cold and dark.
+          const frost = sky.season === 'winter', cold = frost && geo.attributes.normal.getY(i) < .7;
+          const tint = new T.Color(cold ? fir : sky.leaf).multiplyScalar(cold ? .62 + g * .9 : frost ? .82 + g * .4 : .49 + g * .8);
           col.setXYZ(i, tint.r, tint.g, tint.b);
         }
       }
