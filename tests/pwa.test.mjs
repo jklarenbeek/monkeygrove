@@ -92,7 +92,7 @@ function device(controller, active) {
     { addEventListener() {}, dispatchEvent: () => true },
     { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {} },
     { serviceWorker: { controller, addEventListener() {}, register: async () => { it.copies++; return it.registration; } } },
-    (fn, ms) => it.timers.push([fn, ms]), () => {}, () => 0, class {});
+    (fn, ms) => ms !== 10000 && it.timers.push([fn, ms]), () => {}, () => 0, class {});
   it.wait = () => new Promise(resolve => { setTimeout(resolve, 5); });
   it.arrive = (...states) => {
     const worker = it.registration.installing = { addEventListener: (_, fn) => { worker.change = fn; } };
@@ -137,9 +137,9 @@ test('also when the browser itself reports it, and on a first visit', async () =
 });
 
 test('a page that started from the old version while the new one took over hears about it', async () => {
-  const start = async (here, stored, controller = {}) => {
+  const start = async (here, stored, { controller = {}, next } = {}) => {
     const told = [];
-    let asked = 0;
+    let asked = 0, later;
     new Function('window', 'document', 'navigator', 'location', 'sessionStorage', 'fetch', 'setTimeout', 'setInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
       { addEventListener() {}, dispatchEvent: event => { told.push(event.detail); return false; } },
       { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {},
@@ -147,11 +147,14 @@ test('a page that started from the old version while the new one took over hears
       { serviceWorker: { controller, addEventListener() {}, register: async () => ({ active: {}, addEventListener() {}, update: async () => {} }) } },
       { reload() {} }, { getItem: () => null, setItem() {} },
       async () => { asked++; return new Response(`<script src="/monkeygrove/assets/index-${stored}.js"></script>`); },
-      () => 0, () => 0, class { constructor(_, init) { this.detail = init.detail; } });
-    await new Promise(resolve => { setTimeout(resolve, 10); });
+      (fn, ms) => { if (ms === 10000) later = fn; }, () => 0, class { constructor(_, init) { this.detail = init.detail; } });
+    const wait = () => new Promise(resolve => { setTimeout(resolve, 10); });
+    await wait();
+    if (next) { stored = next; later(); await wait(); }
     return [told, asked];
   };
   assert.deepEqual(await start('Old', 'New'), [['ready'], 1]);
   assert.deepEqual(await start('Same', 'Same'), [[], 1]);
-  assert.deepEqual(await start('Old', 'New', null), [[], 0], 'a page straight from the server is the newest');
+  assert.deepEqual(await start('Old', 'New', { controller: null }), [[], 0], 'a page straight from the server is the newest');
+  assert.deepEqual(await start('Old', 'Old', { next: 'New' }), [['ready'], 2], 'also when it took over a moment later');
 });

@@ -53,6 +53,7 @@
   function check(soon) {
     if (!registration || (!soon && Date.now() - checked < minute)) return Promise.resolve();
     checked = Date.now();
+    compare();
     return registration.update().catch(retry);
   }
 
@@ -62,8 +63,9 @@
     return script && entry(script.src);
   };
 
-  // The change of version may fall just before this page began to listen. Then the page is
-  // still the old one while the device already has the next.
+  // The browser does not always announce a change of version, above all when it falls while
+  // this page starts. So the page also looks for itself: does the device already have another
+  // one? The worker answers from what it keeps, without internet.
   function compare() {
     if (!worker.controller) return;
     fetch(base).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
@@ -121,7 +123,7 @@
       if (r !== registration) r.addEventListener('updatefound', function () { follow(r.installing); });
       registration = r;
       check(true);
-      compare();
+      setTimeout(compare, 10000);
     }).catch(retry);
   }
   // On a first visit the game needs the whole line for itself. The copy for playing offline waits
