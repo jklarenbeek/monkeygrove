@@ -57,6 +57,7 @@ export function applyComfortSettings() {
   const scale = Number(s.textScale) > 0 ? s.textScale : 1;
   root.style.setProperty('--text-scale', String(scale));
   root.classList.toggle('large-text', scale >= 1.6);
+  root.classList.toggle('larger-text', scale > 1.1);
   if (!s.dyslexiaFont) {
     root.classList.remove('dyslexia');
     return Promise.resolve();

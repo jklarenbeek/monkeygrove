@@ -134,3 +134,9 @@
   .screen.expedition-screen { font-size:calc(19px * var(--text-scale)); }
   .expedition-screen > * { width:min(100%,790px); }
 }
+/* Large letters: one job in a row, and the title below its two buttons. */
+.large-text .ex-grid { grid-template-columns:minmax(0,1fr); }
+.large-text .expedition-screen nav { flex-wrap:wrap; }
+.large-text .expedition-screen nav strong { order:1; flex:1 1 100%; }
+.large-text .ex-brief { flex-wrap:wrap; justify-content:center; }
+.large-text .ex-brief > div { flex:1 1 100%; }

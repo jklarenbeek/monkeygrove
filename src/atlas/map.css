@@ -278,3 +278,5 @@
   .at-paper .at-flower-grid { width:min(100%,30vh); }
 }
 @media (min-width:900px) and (min-height:700px) { .at-welcome { width:min(100%,520px); } .at-welcome .ex-isle { width:230px; max-height:24vh; } }
+.large-text .at-routes { grid-template-columns:minmax(0,1fr); }
+@media (max-width:420px) { .larger-text .at-routes { grid-template-columns:minmax(0,1fr); } }

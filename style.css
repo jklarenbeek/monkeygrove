@@ -1468,6 +1468,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
 .large-text #banner-equation { font-size:calc(20px * var(--text-scale)); letter-spacing:0; overflow-wrap:anywhere; }
 .large-text #touch-board button:not(.undo-share) { width:64px; height:64px; }
 .large-text #touch-board button:not(.undo-share)::before { left:31px; top:32px; }
+/* A long word that no longer fits is divided as in a book. */
+.larger-text #screens { hyphens:auto; hyphenate-limit-chars:8 4 3; }
 .large-text .family-summary p, .large-text .parent-note { font-size:calc(16px * var(--text-scale)); }
 
 @media (max-height:680px) {
