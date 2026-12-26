@@ -152,3 +152,4 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 
 .dress #dr-free[hidden] { display:none; }
 .dress #dr-free { flex:1; background:#0b867b; color:white; padding:4px 8px; }
+@media (max-width:400px) { .dr-shelf nav { grid-template-columns:repeat(6,auto); } .dr-shelf nav button { font-size:calc(10.5px * var(--text-scale)); letter-spacing:-.02em; } }

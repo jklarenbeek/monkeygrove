@@ -13,7 +13,7 @@
 .film small { font-size: calc(12px * var(--text-scale)); font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #2b7a62; }
 .film small:empty { display: none; }
 .film b { font-size: calc(16px * var(--text-scale)); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
-.film-hidden { border: 3px dashed #ffffff59; background: #ffffff14; color: #ffffffd9; box-shadow: none; }
+.film-hidden { border: 3px dashed #ffffff59; background: #ffffff14; color: #fff; box-shadow: none; }
 .film-hidden .film-picture { background: #ffffff12; align-items: center; font-size: 30px; }
-.film-hidden small { color: #ffd97a; }
+.film-hidden small { color: #ffe6a6; }
 .film-new { position: absolute; top: 7px; right: 7px; padding: 2px 9px; border-radius: 12px; background: #d8344f; color: #fff; font-size: calc(12px * var(--text-scale)); font-weight: 900; }

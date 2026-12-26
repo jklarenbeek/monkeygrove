@@ -49,7 +49,7 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .hx-stock .hx-r { border-color:#ffcd63; }
 .hx-stock .hx-w { border-color:#55dcff; }
 .hx-stock .hx-v { border-color:#ff855e; }
-.hx-hint { color:white; padding:0 4px; min-height:2.4em; display:grid; align-items:center; text-shadow:0 1px 2px #004a64; }
+.hx-hint { color:white; padding:4px 12px; background:#0d4a63cc; border-radius:14px; min-height:2.4em; display:grid; align-items:center; text-shadow:0 1px 2px #004a64; }
 .hx-tray { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
 .hx-tray button { display:grid; align-items:center; padding:2px; min-width:0; border-radius:15px; }
 .hx-tray svg { max-height:72px; }
@@ -112,4 +112,10 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .hx-tray { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .hx-tray svg { height:39px; }
   .hx-sea { width:min(100%,max(260px,calc(107dvh - 84px))); }
+}
+/* Long words in some languages keep their letters together on a small phone. */
+@media (max-width:400px) {
+  .hx-land h2 { font-size:1.02em; }
+  .hx-screen .hx-land #hx-trade { max-width:36%; font-size:.86em; padding-inline:6px; }
+  .hx-tools button,#hx-designs,.hx-tools .hx-gold { flex:1 1 auto; font-size:.9em; }
 }

@@ -12,7 +12,7 @@ const friend = (id, x, y, size) => picture(id).replace('class="figure"', `x="${x
 const art = {
   // The hire of the boat, the price of a ticket, and seats for who knows how many.
   boat: (fee, fare) => box(sky, 0, 0, 320, 88) + cloud(24, 14) + cloud(228, 22) + box(sea, 0, 84, 320, 36) + box('#6fd0dd', 0, 84, 320, 3)
-    + box('#8c5230', 128, 10, 5, 62) + box('#ff6b5e', 133, 12, 58, 26) + word('€' + fee, 162, 31, 17, 'style="fill:#fff"')
+    + box('#8c5230', 128, 10, 5, 62) + box('#ff6b5e', 133, 12, 58, 26) + word('€' + fee, 162, 31, 17)
     + ['mimi', 'turtle', 'bunny'].map((id, i) => friend(id, 74 + i * 34 + (i ? 26 : 0), 74, 32)).join('') + word('?', 214, 66, 28)
     + `<path fill="#b5673a" d="M52 70h206l-18 34h-170z"/><path fill="#8c4a28" d="M62 88h187l-9 16h-170z"/>` + box('#ffe9c4', 48, 66, 214, 7)
     + tag('€' + fare, 284, 60, '#ffe08a') + `<path fill="${dark}" d="M284 25a7 7 0 1 1 0 14a7 7 0 1 1 0-14M272 46q0-6 12-6t12 6v2h-24z"/>`,

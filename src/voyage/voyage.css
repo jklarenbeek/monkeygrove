@@ -57,6 +57,7 @@
 .vz-doors i { width:100%; height:clamp(66px,12dvh,120px); margin-bottom:6px; border-radius:0; }
 .vz-doors svg { display:block; width:100%; height:100%; border-radius:0; }
 .vz-doors .vz-orbit { animation:none !important; }
+.vz.at-screen .at-paper .vz-doors button:disabled { opacity:1; background:#cfdcdf; }
 .vz-doors :disabled svg { filter:saturate(.35) brightness(.8); }
 .vz-doors span { padding-inline:6px; }
 /* Answers that are only a picture. */

@@ -12,8 +12,7 @@
 .village-screen nav strong, .v-count, .v-note {
   padding:7px 12px; color:white; background:#123d53eb; border-radius:20px; font-size:calc(16px * var(--text-scale));
 }
-.village-screen nav strong { background:none; padding:0; font-size:calc(22px * var(--text-scale));
-  text-shadow:0 2px 0 #154665,1px 0 2px #164361,-1px 0 2px #164361; font-weight:950; }
+.village-screen nav strong { padding:4px 16px; font-size:calc(20px * var(--text-scale)); font-weight:950; }
 .village-screen button { padding:5px 10px; min-width:48px; }
 .village-screen :is(button, nav strong, .v-cue > div, .v-note) { overflow-wrap:anywhere; hyphens:auto; }
 .village-screen nav strong, .v-cue > div { min-width:0; }
