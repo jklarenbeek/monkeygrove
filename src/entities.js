@@ -9,6 +9,7 @@ import { mathText } from './i18n.js';
 import { Rng } from './rng.js';
 import { SOLID_MARKERS } from './config.js';
 import { GFX } from './gfx.js';
+import { reducedMotion } from './a11y.js';
 import { makeContactShadow } from './blobshadow.js';
 import { tagBloom } from './glow.js';
 
@@ -158,7 +159,8 @@ export function floatLabel(world, worldPos, text, color = '#2c6e49') {
 const CONFETTI_COLORS = [0xffd966, 0x7ccf7c, 0xffb3c6, 0x9bd6ff, 0x6ce1ca, 0xff9b85];
 
 const DOT = 0.14, _size = new THREE.Vector2(); // a dot, in tiles
-export const dotSize = (height, { top, bottom, zoom }) => DOT * height * zoom / (top - bottom);
+// Never smaller than six pixels, so confetti stays confetti when a phone shows a whole board.
+export const dotSize = (height, { top, bottom, zoom }) => Math.max(6, DOT * height * zoom / (top - bottom));
 
 export class Particles {
   constructor(scene, max = 320) {
@@ -188,6 +190,7 @@ export class Particles {
 
   emit(center, n, { colors = CONFETTI_COLORS, speed = 2.4, up = 2.6, life = 900, spread = 0.25 } = {}) {
     const c = new THREE.Color();
+    if (reducedMotion()) { n = Math.ceil(n / 4); speed /= 2; up /= 2; } // a few quiet sparks
     for (let i = 0; i < n; i++) {
       const j = this.cursor = (this.cursor + 1) % this.max;
       this.life[j] = life * (0.7 + Math.random() * 0.6);

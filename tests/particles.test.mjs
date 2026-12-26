@@ -11,6 +11,7 @@ test('a dot keeps its size in tiles under the flat camera of a lesson', () => {
   assert.ok(Math.abs(p.points.material.size - .14 * 844 / 12) < 1e-9, 'about ten pixels, not a seventh of one');
   flat.zoom = 2;
   assert.equal(dotSize(844, flat), .14 * 844 / 6);
+  assert.equal(dotSize(400, new THREE.OrthographicCamera(-20, 20, 20, -20)), 6, 'a whole board on a small phone');
   p.points.onBeforeRender(renderer, null, new THREE.PerspectiveCamera());
   assert.equal(p.points.material.size, .14);
 });
