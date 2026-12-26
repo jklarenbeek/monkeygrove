@@ -135,3 +135,23 @@ test('also when the browser itself reports it, and on a first visit', async () =
   await first.wait();
   assert.equal(first.copies, 2, 'the browser forgot a copy that never became whole, so it is asked for anew');
 });
+
+test('a page that started from the old version while the new one took over hears about it', async () => {
+  const start = async (here, stored, controller = {}) => {
+    const told = [];
+    let asked = 0;
+    new Function('window', 'document', 'navigator', 'location', 'sessionStorage', 'fetch', 'setTimeout', 'setInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
+      { addEventListener() {}, dispatchEvent: event => { told.push(event.detail); return false; } },
+      { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {},
+        querySelector: () => ({ src: `https://example.org/monkeygrove/assets/index-${here}.js` }) },
+      { serviceWorker: { controller, addEventListener() {}, register: async () => ({ active: {}, addEventListener() {}, update: async () => {} }) } },
+      { reload() {} }, { getItem: () => null, setItem() {} },
+      async () => { asked++; return new Response(`<script src="/monkeygrove/assets/index-${stored}.js"></script>`); },
+      () => 0, () => 0, class { constructor(_, init) { this.detail = init.detail; } });
+    await new Promise(resolve => { setTimeout(resolve, 10); });
+    return [told, asked];
+  };
+  assert.deepEqual(await start('Old', 'New'), [['ready'], 1]);
+  assert.deepEqual(await start('Same', 'Same'), [[], 1]);
+  assert.deepEqual(await start('Old', 'New', null), [[], 0], 'a page straight from the server is the newest');
+});

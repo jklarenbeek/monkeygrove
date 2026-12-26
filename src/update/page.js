@@ -57,15 +57,29 @@
   }
 
   var entry = function (html) { return (/assets\/index-[\w-]+\.js/.exec(html) || [])[0]; };
+  var mine = function () {
+    var script = document.querySelector('script[src*="assets/index-"]');
+    return script && entry(script.src);
+  };
+
+  // The change of version may fall just before this page began to listen. Then the page is
+  // still the old one while the device already has the next.
+  function compare() {
+    if (!worker.controller) return;
+    fetch(base).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var theirs = entry(html);
+      if (theirs && mine() && theirs !== mine() && update.state !== 'ready') tell('ready');
+    }).catch(function () {});
+  }
 
   // A parent asks. Compare with the server itself, past every cache. When the normal way
   // brings nothing, fetch the game again. Only its files go, never what a child has saved.
   function look() {
     if (update.state === 'ready') return Promise.resolve(apply() && 'ready');
     return fetch(base + '?now=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
-      var theirs = entry(html), script = document.querySelector('script[src*="assets/index-"]');
+      var theirs = entry(html);
       if (!theirs) return 'offline';
-      if (script && entry(script.src) === theirs) return 'newest';
+      if (mine() === theirs) return 'newest';
       return check(true).then(function () {
         return new Promise(function (resolve) {
           var tries = 0, timer = setInterval(function () {
@@ -107,6 +121,7 @@
       if (r !== registration) r.addEventListener('updatefound', function () { follow(r.installing); });
       registration = r;
       check(true);
+      compare();
     }).catch(retry);
   }
   // On a first visit the game needs the whole line for itself. The copy for playing offline waits
