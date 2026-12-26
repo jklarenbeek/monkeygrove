@@ -5,6 +5,7 @@ import { contentPacks } from './scripts/pack-content.mjs';
 import { packCourses } from './scripts/pack-courses.mjs';
 import { packMessages } from './scripts/pack-messages.mjs';
 import { packIcons } from './scripts/pack-icons.mjs';
+import { leanThree } from './scripts/lean-three.mjs';
 import { gameNotices } from './scripts/notices.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -21,6 +22,7 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
       transformIndexHtml: { order: 'pre', handler: html => html.replace('src="src/main.js"', `src="${entry}"`)
         .replace('<title>Monkey Grove', `<title>${name}`) },
     },
+    leanThree(),
     packCourses(),
     contentPacks(),
     {

@@ -954,10 +954,15 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   cheap Android, so the guardrail stays. When the entry approaches the cap, **code-split the
   story screens/prose (and the ladder/wonder metadata) into a lazy chunk** (like the
   `business-*`, `stage-*`, and `duel-*` chunks) rather than bumping the number again.
+- **A leaner three.js** (`scripts/lean-three.mjs`, only in a build). The renderer always takes along
+  virtual reality, light from a surrounding picture (`envMap`, `scene.environment`) and code that saves
+  a scene as JSON. The game uses none of them, so short stand-ins take their place: 12 kB gzip
+  less to download at the start. Need one of them after all? Take it out of that list. A new
+  version of three.js that looks different stops the build.
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2700 KiB** (2426 until 2026-12-25; about 2546 KiB in use) covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2700 KiB** (2426 until 2026-12-25; about 2656 KiB in use since 2026-12-26) covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
