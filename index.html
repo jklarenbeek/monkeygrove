@@ -6,13 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#7ec8e3">
 <title>Monkey Grove 🍌</title>
+<script>groveAhead={};["/monkeygrove/assets/sequences-D2Tv0vUH.bin","/monkeygrove/assets/messages-AKGHld2z.bin","/monkeygrove/assets/glsl-D__tmC6p.bin"].forEach(function(f){groveAhead[f]=fetch(f,{priority:"low"})})</script>
 <meta name="description" content="A free, cozy island adventure where children practise maths, reading, spelling and music. Play offline after the first visit.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐵</text></svg>">
 <link rel="apple-touch-icon" href="/monkeygrove/apple-touch-icon.png">
-  <script type="module" crossorigin src="/monkeygrove/assets/index-B3ygH4ko.js"></script>
-  <link rel="stylesheet" crossorigin href="/monkeygrove/assets/index-CeN_v9w8.css">
+  <script type="module" crossorigin src="/monkeygrove/assets/index-DpERFMtu.js"></script>
+  <link rel="stylesheet" crossorigin href="/monkeygrove/assets/index-DW_SFZFt.css">
 <script src="/monkeygrove/update.js" data-base="/monkeygrove/"></script><link rel="manifest" href="/monkeygrove/manifest.webmanifest"></head>
 <body>
+<!-- the first moment: a small drawn island, until the real sea fades in over it (attract.js) -->
+<svg id="dawn" viewBox="0 0 200 150" aria-hidden="true"><g class="dawn-isle"><path fill="#beac7d" d="M22.1 84L100 129L100 123L22.1 78z"/><path fill="#978863" d="M177.9 84L100 129L100 123L177.9 78z"/><path fill="#f3dca0" d="M100 33L177.9 78L100 123L22.1 78z"/><path fill="#906940" d="M41.1 78L100 112L100 104L41.1 70z"/><path fill="#735333" d="M158.9 78L100 112L100 104L158.9 70z"/><path fill="#8fd45f" d="M100 36L158.9 70L100 104L41.1 70z"/><path fill="#c77089" d="M61 66.5L69.7 71.5L69.7 62.5L61 57.5z"/><path fill="#9e596d" d="M78.3 66.5L69.7 71.5L69.7 62.5L78.3 57.5z"/><path fill="#ff8fb0" d="M69.7 52.5L78.3 57.5L69.7 62.5L61 57.5z"/><path fill="#9d9fa4" d="M125.1 71.5L134.6 77L134.6 70L125.1 64.5z"/><path fill="#7d7e82" d="M144.2 71.5L134.6 77L134.6 70L144.2 64.5z"/><path fill="#c9ccd2" d="M134.6 59L144.2 64.5L134.6 70L125.1 64.5z"/><path fill="#704828" d="M92.2 70L100 74.5L100 65.5L92.2 61z"/><path fill="#593920" d="M107.8 70L100 74.5L100 65.5L107.8 61z"/><path fill="#8f5c33" d="M100 56.5L107.8 61L100 65.5L92.2 61z"/><path fill="#845831" d="M92.2 61L100 65.5L100 56.5L92.2 52z"/><path fill="#694627" d="M107.8 61L100 65.5L100 56.5L107.8 52z"/><path fill="#a9713f" d="M100 47.5L107.8 52L100 56.5L92.2 52z"/><path fill="#704828" d="M92.2 52L100 56.5L100 47.5L92.2 43z"/><path fill="#593920" d="M107.8 52L100 56.5L100 47.5L107.8 43z"/><path fill="#8f5c33" d="M100 38.5L107.8 43L100 47.5L92.2 43z"/><path fill="#845831" d="M92.2 43L100 47.5L100 38.5L92.2 34z"/><path fill="#694627" d="M107.8 43L100 47.5L100 38.5L107.8 34z"/><path fill="#a9713f" d="M100 29.5L107.8 34L100 38.5L92.2 34z"/><path fill="#704828" d="M92.2 34L100 38.5L100 29.5L92.2 25z"/><path fill="#593920" d="M107.8 34L100 38.5L100 29.5L107.8 25z"/><path fill="#8f5c33" d="M100 20.5L107.8 25L100 29.5L92.2 25z"/><path fill="#3e8940" d="M67.1 19L76.6 24.5L76.6 18.5L67.1 13z"/><path fill="#316d33" d="M85.3 19.5L76.6 24.5L76.6 18.5L85.3 13.5z"/><path fill="#4fb052" d="M75.8 8L85.3 13.5L76.6 18.5L67.1 13z"/><path fill="#3e8940" d="M114.7 19.5L123.4 24.5L123.4 18.5L114.7 13.5z"/><path fill="#316d33" d="M132.9 19L123.4 24.5L123.4 18.5L132.9 13z"/><path fill="#4fb052" d="M124.2 8L132.9 13L123.4 18.5L114.7 13.5z"/><path fill="#3e8940" d="M74.9 15.5L92.2 25.5L92.2 19.5L74.9 9.5z"/><path fill="#316d33" d="M100.9 20.5L92.2 25.5L92.2 19.5L100.9 14.5z"/><path fill="#4fb052" d="M83.5 4.5L100.9 14.5L92.2 19.5L74.9 9.5z"/><path fill="#3e8940" d="M99.1 20.5L107.8 25.5L107.8 19.5L99.1 14.5z"/><path fill="#316d33" d="M125.1 15.5L107.8 25.5L107.8 19.5L125.1 9.5z"/><path fill="#4fb052" d="M116.5 4.5L125.1 9.5L107.8 19.5L99.1 14.5z"/><path fill="#3e8940" d="M89.6 23L100 29L100 23L89.6 17z"/><path fill="#316d33" d="M110.4 23L100 29L100 23L110.4 17z"/><path fill="#4fb052" d="M100 11L110.4 17L100 23L89.6 17z"/><path fill="#3e8940" d="M100 30L117.3 40L117.3 34L100 24z"/><path fill="#316d33" d="M126 35L117.3 40L117.3 34L126 29z"/><path fill="#4fb052" d="M108.7 19L126 29L117.3 34L100 24z"/><path fill="#3e8940" d="M74 35L82.7 40L82.7 34L74 29z"/><path fill="#316d33" d="M100 30L82.7 40L82.7 34L100 24z"/><path fill="#4fb052" d="M91.3 19L100 24L82.7 34L74 29z"/><path fill="#3e8940" d="M116.5 47.5L126 53L126 47L116.5 41.5z"/><path fill="#316d33" d="M134.6 48L126 53L126 47L134.6 42z"/><path fill="#4fb052" d="M125.1 36.5L134.6 42L126 47L116.5 41.5z"/><path fill="#3e8940" d="M65.4 48L74 53L74 47L65.4 42z"/><path fill="#316d33" d="M83.5 47.5L74 53L74 47L83.5 41.5z"/><path fill="#4fb052" d="M74.9 36.5L83.5 41.5L74 47L65.4 42z"/><path fill="#6c4629" d="M93.9 42L100 45.5L100 38.5L93.9 35z"/><path fill="#563820" d="M106.1 42L100 45.5L100 38.5L106.1 35z"/><path fill="#8a5a34" d="M100 31.5L106.1 35L100 38.5L93.9 35z"/></g><path class="dawn-sea" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M14 112h20M8 122h9M166 112h20M182 122h9M88 142h24"/><g class="dawn-x"><g class="dawn-y"><path fill="#e8412f" d="M-7-3h12v7H-7z"/><path fill="#ffc83a" d="M-3-4h7v3h-7z"/><path fill="#2f8fe0" d="M-12-1h6v3h-6z"/><path fill="#fff" d="M4-6h6v6H4z"/><path fill="#e8412f" d="M3-8h7v3H3z"/><path fill="#33302c" d="M10-4h3v4h-3z"/><path class="dawn-wing" fill="#2f8fe0" d="M-5-2h8l-3-11h-6z"/></g></g></svg>
 <canvas id="game-canvas"></canvas>
 
 <div id="ui">
@@ -70,7 +73,11 @@
   <div id="scene-transition" class="hidden" aria-hidden="true"><div class="scene-transition-core"></div></div>
 
   <!-- full-screen DOM screens (title, shop, gems, pets, results, settings, parents, duel) -->
-  <div id="screens"></div>
+  <div id="screens">
+    <div class="screen attract-screen" id="boot"><div class="attract-shell"><div class="attract-top">
+      <h1 class="attract-logo" aria-label="Monkey Grove"><span class="lw" style="--d:0"><span>🐵</span></span> <span class="lw" style="--d:1"><span>Monkey</span></span> <span class="lw" style="--d:2"><span>Grove</span></span> <span class="lw" style="--d:3"><span>🍌</span></span></h1>
+    </div></div></div>
+  </div>
 </div>
 
 </body>
