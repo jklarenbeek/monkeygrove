@@ -122,7 +122,8 @@ function door(place, art, state) {
     const a = (i + 1) * Math.PI / 6, on = state.told[i];
     (on ? light : b).box(on ? 0xffb52b : 0x8fa7b5, Math.sin(a) * 0.4, 1.5 + Math.cos(a) * 0.4, 0.32, 0.1, 0.1, 0.03);
   }
-  b.finish(); // no snow here: the hours on its face stay easy to read
+  // No snow here: the hours on its face stay easy to read. After dark the face shines (charm.js).
+  b.finish().glass = [0xfffbe9];
   light.finish();
   g.rotation.y = Math.PI / 4;
   const hands = [[0.2, 0.07], [0.32, 0.05]].map(([long, wide]) => {
