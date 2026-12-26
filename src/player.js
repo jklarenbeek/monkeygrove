@@ -56,6 +56,7 @@ export class Player {
   }
 
   setPlace(place, x, z) {
+    this.trick?.(); // ends one that was still going on
     this.place = place;
     this.x = x; this.z = z;
     this.queue.length = 0;

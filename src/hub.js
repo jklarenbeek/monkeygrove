@@ -46,6 +46,7 @@ import { audio } from './audio.js';
 import { delay } from './anim.js';
 import { portalStage } from './config.js';
 import { readClub } from './houses/ledger.js';
+import { touchFriend } from './tricks.js';
 
 // Start the title tour on the path in front of the shops. The normal
 // spawn sits behind the pizzeria when the village is fully built.
@@ -608,6 +609,11 @@ export class HubController {
   onTap(x, z) {
     if (this.game.mode !== 'hub') return false;
     return this.hubTap(x, z);
+  }
+
+  // A tap on the monkey or the pet itself.
+  onBody(x, y) {
+    return this.game.mode === 'hub' && touchFriend(this.game, x, y);
   }
 
   onAction() {

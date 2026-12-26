@@ -157,6 +157,9 @@ export function floatLabel(world, worldPos, text, color = '#2c6e49') {
 
 const CONFETTI_COLORS = [0xffd966, 0x7ccf7c, 0xffb3c6, 0x9bd6ff, 0x6ce1ca, 0xff9b85];
 
+const DOT = 0.14, _size = new THREE.Vector2(); // a dot, in tiles
+export const dotSize = (height, { top, bottom, zoom }) => DOT * height * zoom / (top - bottom);
+
 export class Particles {
   constructor(scene, max = 320) {
     this.max = max;
@@ -167,10 +170,16 @@ export class Particles {
     this.life = new Float32Array(max);     // remaining ms; <=0 dead
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     this.geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
-    const mat = new THREE.PointsMaterial({ size: 0.14, vertexColors: true, transparent: true, depthWrite: false });
+    const mat = new THREE.PointsMaterial({ size: DOT, vertexColors: true, transparent: true, depthWrite: false });
     mat._owned = true;
     this.points = new THREE.Points(this.geo, mat);
     this.points.frustumCulled = false;
+    this.points.visible = false;
+    // The size of a dot is in tiles for a camera with perspective, but in pixels for the flat
+    // camera of the lessons and the island. There a dot of 0.14 pixels would be nothing at all.
+    this.points.onBeforeRender = (renderer, _, camera) => {
+      mat.size = camera.isOrthographicCamera ? dotSize(renderer.getSize(_size).y, camera) : DOT;
+    };
     scene.add(this.points);
     this.cursor = 0;
     this.life.fill(0);
@@ -194,6 +203,7 @@ export class Particles {
       this.col[j * 3] = c.r; this.col[j * 3 + 1] = c.g; this.col[j * 3 + 2] = c.b;
     }
     this.geo.attributes.color.needsUpdate = true;
+    this.points.visible = true;
   }
 
   confetti(center, n = 36) { this.emit(center, n); audio.sfx('sparkle'); }
@@ -219,6 +229,7 @@ export class Particles {
       if (this.pos[j * 3 + 1] < 0.02) { this.pos[j * 3 + 1] = 0.02; this.vel[j * 3 + 1] *= -0.35; }
     }
     if (alive) this.geo.attributes.position.needsUpdate = true;
+    this.points.visible = alive;
   }
 }
 

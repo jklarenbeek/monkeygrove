@@ -563,7 +563,7 @@ export class World {
     // who the camera frames: the hub always trails the player; a chamber shows
     // the whole board until the player zooms in, then trails them too.
     if (this.followObj && (this.followMode === 'always' || this.zoom > 1.05)) {
-      this.goal.copy(this.followObj.position);
+      this.goal.copy(this.followObj.userData?.rest || this.followObj.position); // a trick (tricks.js) does not swing the view
     } else {
       this.goal.copy(this.boardCenter);
     }

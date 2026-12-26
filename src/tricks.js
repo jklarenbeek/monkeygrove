@@ -1,0 +1,100 @@
+// Tap your own monkey, or your pet, and it answers: a twirl, a somersault or a little dance.
+// Only on the islands, never in a lesson. It costs nothing, gives nothing and is not saved.
+import { Vector3 } from 'three';
+import { tween, ease, squashPulse } from './anim.js';
+import { reducedMotion } from './a11y.js';
+import { audio } from './audio.js';
+
+const HEARTS = [0xff7fae, 0xffd1e2, 0xffd966];
+const arc = k => Math.sin(k * Math.PI);
+
+// Each trick sets the mesh for the moment k, from 0 to 1. `h` is the height of the body.
+const tricks = [
+  { ms: 620, sound: 'hop', move(m, at, yaw, h, k) { // a twirl in the air
+    m.position.y = at.y + arc(k) * h * .55;
+    m.rotation.y = yaw + ease.outQuad(k) * Math.PI * 2;
+  } },
+  { ms: 680, sound: 'swoosh', move(m, at, yaw, h, k) { // a somersault around the middle of the body
+    const turn = Math.min(1, Math.max(0, (k - .2) / .72)) * Math.PI * 2, r = h / 2;
+    m.rotation.set(turn, yaw, 0);
+    m.position.set(at.x - Math.sin(yaw) * Math.sin(turn) * r, at.y + arc(k) * h * .8 + r * (1 - Math.cos(turn)), at.z - Math.cos(yaw) * Math.sin(turn) * r);
+  } },
+  { ms: 1100, sound: 'boop', move(m, at, yaw, h, k) { // left, right, left, right
+    const step = Math.sin(k * Math.PI * 4);
+    m.position.y = at.y + Math.abs(step) * h * .16;
+    m.rotation.set(0, yaw + step * .5, step * .2);
+  } },
+];
+let turn = 0;
+
+function hearts(game, mesh, height) {
+  const at = mesh.position.clone();
+  at.y += height;
+  game.particles?.emit(at, 7, { colors: HEARTS, speed: .9, up: 1.7, life: 700, spread: .2 });
+}
+
+function perform(game) {
+  const { player } = game, m = player.mesh;
+  if (player.hopping || player.locked || player.carrying) return;
+  const { ms, sound, move } = tricks[turn++ % tricks.length], calm = reducedMotion();
+  const at = m.position.clone(), size = player.baseScale, from = m.rotation.y;
+  // First it turns to whoever is watching, the short way round.
+  const { camera } = game.world, eye = camera ? camera.getWorldDirection(new Vector3()) : null;
+  const to = eye ? Math.atan2(-eye.x, -eye.z) : player.facing;
+  const around = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  // A step that is asked for meanwhile waits in the queue, as during a hop.
+  player.hopping = true;
+  player.facing = to;
+  m.userData.rest = at;
+  m.rotation.order = 'YXZ';
+  player.trick = () => {
+    player.trick = m.userData.rest = null;
+    m.position.copy(at);
+    m.scale.setScalar(size);
+    m.rotation.set(0, to, 0, 'XYZ');
+    player.hopping = false;
+  };
+  audio.sfx(calm ? 'pop' : sound);
+  tween({
+    ms: calm ? 360 : ms, ease: ease.linear,
+    onUpdate(_, k) {
+      const yaw = from + around * Math.min(1, k / .22);
+      if (!calm) return move(m, at, yaw, player.headH, k);
+      const s = squashPulse(k, .08);
+      m.rotation.y = yaw;
+      m.scale.set(size * s.sxz, size * s.sy, size * s.sxz);
+    },
+    onDone() {
+      player.trick?.();
+      if (game.player === player) hearts(game, m, player.headH);
+      player._next();
+    },
+  });
+  game.pet?.celebrate();
+}
+
+// Is this finger on the body itself? `reach` is the smallest radius in pixels.
+const middle = new Vector3(), top = new Vector3();
+function touches(world, mesh, height, x, y, reach) {
+  middle.copy(mesh.position).y += height * .55;
+  top.copy(mesh.position).y += height;
+  const a = world.screenPos(mesh.parent.localToWorld(middle)), b = world.screenPos(mesh.parent.localToWorld(top));
+  return Math.hypot(a.x - x, a.y - y) < Math.max(reach, Math.abs(b.y - a.y) * 1.1);
+}
+
+export function touchFriend(game, x, y) {
+  const { world, player, pet } = game;
+  if (player?.mesh.parent && touches(world, player.mesh, player.headH, x, y, 20)) {
+    // On the way somewhere, a tap is still a tap on the ground.
+    if (player.hopping || player.queue.length) return false;
+    perform(game);
+    return true;
+  }
+  if (pet?.mesh.parent && !pet.hopping && touches(world, pet.mesh, .55, x, y, 18)) {
+    audio.sfx('pop');
+    pet.celebrate();
+    hearts(game, pet.mesh, .5);
+    return true;
+  }
+  return false;
+}

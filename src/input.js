@@ -285,6 +285,7 @@ export class InputController {
     if (e.type !== 'pointerup' || this.game.mode === 'title' || wasGesture || this.joystick) return;
     if (!wasDrag) {
       const cell = this.pickCell(e.clientX, e.clientY);
+      if (!cell?.thing && this.game.scene?.onBody?.(e.clientX, e.clientY)) return this.clearPathPreview();
       if (!cell) { this._touchSea(e.clientX, e.clientY); return; }
       this.previewTapCell(cell);
       this.game.inputTapCell(cell);
@@ -449,9 +450,9 @@ export class InputController {
   //  3. otherwise the floor tile the ray hit, then the old fat-finger ring.
   pickCell(cx, cy) {
     const direct = this._pickCellAt(cx, cy);
-    if (direct?.target) return direct;
+    if (direct?.target) return { ...direct, thing: true };
     const magnet = this.game.world.magnetPick?.(cx, cy);
-    if (magnet) return magnet;
+    if (magnet) return { ...magnet, thing: true };
     if (direct) return direct;
     // Fat-finger fallback: sample a small ring around the touch point before
     // giving up. This keeps picking forgiving without changing the world.
