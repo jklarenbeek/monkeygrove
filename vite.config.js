@@ -41,6 +41,21 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
       },
     },
     {
+      // The title needs three packs of data, and would ask for them one after the other once it
+      // runs. The page asks at once (unpack.js): seconds earlier on a weak connection. A preload
+      // link does the same in Chrome, but Safari then fetches every pack twice.
+      name: 'monkeygrove-ahead',
+      apply: 'build',
+      transformIndexHtml: { order: 'post', handler: (html, { bundle }) => {
+        const files = ['sequences', 'messages', 'glsl'].map((pack) => {
+          const file = Object.keys(bundle).find(name => name.startsWith(`assets/${pack}-`) && name.endsWith('.bin'));
+          if (!file) throw Error(`The page asks for ${pack}.bin, which this build does not have`);
+          return base + file;
+        });
+        return html.replace('<meta name="description"', `<script>groveAhead={};${JSON.stringify(files)}.forEach(function(f){groveAhead[f]=fetch(f,{priority:"low"})})</script>\n<meta name="description"`);
+      } },
+    },
+    {
       // A plain script beside the game, so a game that cannot start still gets updated.
       name: 'monkeygrove-update',
       apply: 'build',

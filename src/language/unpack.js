@@ -11,6 +11,11 @@ export async function readPack(response) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+// The page itself asks for the first packs while the game is still on its way (vite.config.js).
+// Every answer is good for one time. When it went wrong, the game asks again.
 export async function unpack(url) {
-  return readPack(await fetch(url));
+  const { groveAhead: ahead = {} } = globalThis, { pathname } = new URL(url), early = ahead[pathname];
+  delete ahead[pathname];
+  const answer = await early?.catch(() => null);
+  return readPack(answer?.ok ? answer : await fetch(url));
 }
