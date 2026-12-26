@@ -31,19 +31,17 @@ const PENGUIN = shape(9, 12, 8, { K: '#2b3650', k: '#3d4b6b', W: '#ffffff', O: '
 
 // Quiet water close enough to land to be seen, always the same places.
 export function floeSpots(place, busy = () => false) {
-  const { size: { w, d } } = place, found = [];
+  const { size: { w, d } } = place, lots = [], chosen = [];
   const land = (x, z) => place.cellAt(Math.floor(x), Math.floor(z));
-  const ring = (x, z, r) => Array.from({ length: 12 }, (_, i) => land(x + Math.cos(i * Math.PI / 6) * r, z + Math.sin(i * Math.PI / 6) * r));
-  for (let z = 2; z < d - 2; z++) for (let x = 2; x < w - 2; x++) {
-    const X = x + .5, Z = z + .5;
-    if (land(X, Z) || ring(X, Z, 1).some(Boolean) || ring(X, Z, ROOM).some(Boolean) || !ring(X, Z, 5).some(Boolean)) continue;
-    if (busy(X - w / 2, Z - d / 2)) continue;
-    found.push({ x: X - w / 2, z: Z - d / 2, score: dice(x, z) });
-  }
-  const chosen = [];
-  for (const s of found.sort((a, b) => b.score - a.score)) {
+  const near = (x, z, r) => { for (let i = 0; i < 12; i++) if (land(x + Math.cos(i * Math.PI / 6) * r, z + Math.sin(i * Math.PI / 6) * r)) return true; return false; };
+  for (let z = 2; z < d - 2; z++) for (let x = 2; x < w - 2; x++) if (!land(x, z)) lots.push({ x: x + .5, z: z + .5, score: dice(x, z) });
+  // Draw lots first: only the places at the top of the list are worth a closer look.
+  lots.sort((a, b) => b.score - a.score);
+  for (const { x, z } of lots) {
     if (chosen.length === MANY) break;
-    if (chosen.every(c => Math.hypot(c.x - s.x, c.z - s.z) >= APART)) chosen.push(s);
+    const at = { x: x - w / 2, z: z - d / 2 };
+    if (chosen.some(c => Math.hypot(c.x - at.x, c.z - at.z) < APART) || near(x, z, 1) || near(x, z, ROOM) || !near(x, z, 5) || busy(at.x, at.z)) continue;
+    chosen.push(at);
   }
   return chosen;
 }

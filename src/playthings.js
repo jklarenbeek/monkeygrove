@@ -13,22 +13,29 @@ import { placeOf } from './atlas/dial.js';
 export const lawn = c => !!c && c.walk && (c.wild ? !c.wild.tree && !c.wild.crop : c.ch === '.');
 const pick = (x, z) => { const s = Math.sin(x * 41.3 + z * 289.1) * 9157.31; return s - Math.floor(s); };
 
-// Open spots on the lawns around the middle of each island, always the same ones.
-export function openSpots(place, { salt = 0, each = 1, islands = null, apart = 3 } = {}) {
-  const { cells, size, markers } = place, found = {}, at = (x, z) => cells[z]?.[x];
+// Every open spot around the middle of an island. The toys share one walk over the map.
+const grounds = new WeakMap();
+function walkOver(place) {
+  const { cells, size, markers } = place, open = [], at = (x, z) => cells[z]?.[x];
   for (let z = 1; z < size.d - 1; z++) for (let x = 1; x < size.w - 1; x++) {
     const c = at(x, z);
     if (!lawn(c)) continue;
-    const { id } = landAt(x, z), home = id === 'home';
-    if (islands && !islands[id]) continue;
-    const middle = home ? markers.P?.[0] : placeOf(id);
+    const { id } = landAt(x, z), home = id === 'home', middle = home ? markers.P?.[0] : placeOf(id);
     if (!middle) continue;
     const far = Math.hypot(x - middle.x, z - middle.z);
     if (far < (home ? 5 : 3) || far > (home ? 9 : 8)) continue;
-    let open = true;
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const n = at(x + dx, z + dz); if (!lawn(n) || n.h !== c.h) open = false; }
-    if (open) (found[id] ??= []).push({ id, x, z, score: pick(x + salt * 7, z + salt * 3) });
+    let free = true;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const n = at(x + dx, z + dz); if (!lawn(n) || n.h !== c.h) free = false; }
+    if (free) open.push({ id, x, z });
   }
+  return open;
+}
+
+// Open spots on the lawns around the middle of each island, always the same ones.
+export function openSpots(place, { salt = 0, each = 1, islands = null, apart = 3 } = {}) {
+  if (!grounds.has(place)) grounds.set(place, walkOver(place));
+  const found = {};
+  for (const { id, x, z } of grounds.get(place)) if (!islands || islands[id]) (found[id] ??= []).push({ id, x, z, score: pick(x + salt * 7, z + salt * 3) });
   return Object.values(found).flatMap(list => {
     const chosen = [];
     for (const s of list.sort((a, b) => b.score - a.score)) {
