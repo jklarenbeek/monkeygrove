@@ -61,12 +61,16 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
     mix = squash(-16, 2.5, 0.012, 0.2);
     mix.connect(gain(1.6, limit));
   }
+  // The long sums wait for a quiet moment (warm) while a child arrives on the island. A song
+  // that is written to a file has them from its first note.
+  const later = [],
+    soon = work => (master ? work() : later.push(work));
   // A small open-air room.
   let room = null;
   if (space) {
     room = ctx.createConvolver();
     const ir = ctx.createBuffer(2, round(rate * space), rate);
-    for (let c = 0; c < 2; c++) {
+    const side = c => {
       const d = ir.getChannelData(c);
       let low = 0;
       for (let i = 0; i < d.length; i++) {
@@ -74,8 +78,12 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
         low += (rnd() * 2 - 1 - low) * (0.5 - 0.35 * x);
         d[i] = low * (1 - x) ** 3.2;
       }
-    }
-    room.buffer = ir;
+    };
+    soon(() => side(0));
+    soon(() => {
+      side(1);
+      room.buffer = ir;
+    });
     room.connect(gain(0.5, mix));
   }
   const desk = {};
@@ -114,8 +122,11 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
       s.stop(t + d + 0.15);
     }
   }
-  const white = buffer(2, d => {
-    for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
+  let white = null;
+  soon(() => {
+    white = buffer(2, d => {
+      for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
+    });
   });
   // One player breathes for all held notes of an instrument.
   const wobble = ctx.createOscillator();
@@ -157,6 +168,7 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
   }
   // A wave swells, breaks and runs back over the sand.
   function wave(t, d) {
+    if (!white) return;
     const s = ctx.createBufferSource(),
       b = ctx.createBiquadFilter(),
       g = ctx.createGain();
@@ -229,6 +241,10 @@ export function band(ctx, out, { seed = 7, master = true, space = 1, only } = {}
     },
     // Work out one recording for a note that is coming up, so that it never holds up the picture.
     warm() {
+      if (later.length) {
+        later.shift()();
+        return true;
+      }
       for (const { who, n, wave: sea } of list) {
         if (sea || (drums[who] && !(who === 'bell' && n) ? made[who] : !struck[who] || made[who + round(n / 3) * 3])) continue;
         if (drums[who] && !(who === 'bell' && n)) made[who] = buffer(drums[who][0], drums[who][1]);
