@@ -30,7 +30,11 @@
 .mc-game p { margin:0; color:var(--ink); font-size:1em; }
 .mc-game p.mc-clue { font-size:.91em; font-weight:700; color:#205669; }
 .mc-game .mc-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.mc-game .mc-door { padding:8px 3px; }
+.mc-game .mc-door { padding:0 0 7px; overflow:hidden; display:flex; flex-direction:column; }
+.mc-door canvas { margin-bottom:6px; }
+.mc-door :is(b,small) { padding-inline:4px; }
+.mc-door:disabled canvas { filter:saturate(.35) brightness(.85); }
+.mc-game .mc-door[data-song-act="open-6"] canvas { height:74px; object-fit:cover; object-position:50% 62%; }
 .mc-game .mc-new { background:linear-gradient(#fff9be,#ffda62); }
 .mc-game .mc-door[data-song-act="open-6"] { grid-column:1/-1; }
 .mc-game .mc-owned { background:var(--mint); }
@@ -86,4 +90,10 @@
   .mc-game .mc-deck { padding-inline:8px; }
   .mc-game canvas { grid-column:1; }
   .mc-game .mc-deck { grid-column:2; grid-row:1/3; align-content:center; }
+  .mc-game:has(.mc-door) { grid-template-rows:auto 1fr; }
+}
+@media (min-width:900px) and (min-height:541px) {
+  .mc-game:has(.mc-door) { width:min(100%,880px); }
+  .mc-game:has(.mc-door) > canvas { height:clamp(150px,27dvh,260px); object-fit:cover; object-position:50% 80%; }
+  .mc-game .mc-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

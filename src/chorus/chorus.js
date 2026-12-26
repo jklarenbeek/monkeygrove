@@ -14,10 +14,12 @@ import { saveMusic } from '../music/prize.js';
 import { puzzle, accepts, length, melody } from './games.js';
 import { names, instruments, line, prologue } from './story.js';
 import { guide, question } from './words.js';
-import { button, menu, controls } from './panel.js';
+import { button, menu, controls, drawDoors } from './panel.js';
 import { marker, soundtrack, unit, span } from './music.js';
 import { theatre } from './theatre.js';
 import './chorus.css';
+
+const stage = game => canvas => theatre(canvas, game.canvas.dataset, reducedMotion());
 
 function shell(title, top, content) {
   return `<section class="mc-game"><header>
@@ -121,7 +123,8 @@ export function chorus(game, back) {
       `<p>${prologue(s, book)}</p><div class="mc-list">${menu(book)}</div>
       ${course ? button('tales', '📖 ' + s('De achtste tik · Taal', 'The Eighth Tick · English'), 'mc-primary') : ''}`) :
       won ? ending(q, book, prize) : view(q, book, local);
-    draw = theatre(get('canvas'), game.canvas.dataset, reducedMotion());
+    drawDoors(root, stage(game));
+    draw = stage(game)(get('canvas'));
     draw(q || { id: 7 }, -1, won);
     if (q && !won) get('.mc-panel').innerHTML = controls(q);
     focus(root);

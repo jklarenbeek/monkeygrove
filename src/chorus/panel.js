@@ -24,10 +24,15 @@ export function menu(book) {
     const clue = book.clues[i - 2] && !done;
     const hint = !open ? '🔒 ' + s(...lock[i]) : done ? '✓ ' + s(...instruments[i]) :
       clue ? '✉ ' + s('Geheim pad', 'Secret path') : s('Ontdek', 'Explore');
-    return button('open-' + i, `<b>${icons[i]} ${s(...names[i])}</b><small>${hint}</small>`,
+    return button('open-' + i, `<canvas width="320" height="126" data-scene="${i}" aria-hidden="true"></canvas><b>${icons[i]} ${s(...names[i])}</b><small>${hint}</small>`,
       'mc-door' + (done ? ' mc-owned' : open ? ' mc-new' : ''), open ? '' : 'disabled');
   }).join('');
 }
+
+// Every door shows its own little stage.
+const scenes = [{ singer: 1 }, { input: [4, 2, 1, 1] }, { a: 3, b: 4 }];
+export const drawDoors = (root, paint) => root.querySelectorAll('[data-scene]').forEach(canvas =>
+  paint(canvas)({ id: +canvas.dataset.scene, ...scenes[canvas.dataset.scene] }));
 
 function notes(seq, offset = 0) {
   return `<div class="mc-line">${seq.map((n, i) => slot(i + offset, n == null ? '?' : n + 1,

@@ -106,3 +106,19 @@ test('the main island actually plays the saved pitches, alternates Kiki’s rhyt
   for (const k of [10, 12, 35]) assert.equal(heard(k, sky), null);
   assert.equal(heard(11, {}), null);
 });
+
+test('every door of the seventh voice shows its own stage', async () => {
+  const { menu, drawDoors } = await import('../src/chorus/panel.js');
+  const { theatre } = await import('../src/chorus/theatre.js');
+  const html = menu({ found: 0, album: { plays: [] }, open: [true, true], clues: [] });
+  const ids = [...html.matchAll(/data-scene="(\d)"/g)].map(m => m[1]);
+  assert.deepEqual(ids, ['0', '1', '2', '3', '4', '5', '6']);
+  const pictures = ids.map((id) => {
+    const strokes = [], ctx = { createLinearGradient: () => ({ addColorStop() {} }), fillRect: (...box) => strokes.push(box.join()) };
+    const canvas = { dataset: { scene: id }, getContext: () => ctx };
+    drawDoors({ querySelectorAll: () => [canvas] }, c => theatre(c, {}, true));
+    assert(strokes.every(box => !box.includes('NaN')));
+    return strokes.join(' ');
+  });
+  assert.equal(new Set(pictures).size, 7);
+});
