@@ -432,7 +432,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 }
 .screen h2 { font-size: calc(28px * var(--text-scale)); margin: 6px 0 14px; color: #fff; text-shadow: 0 3px 0 var(--shadow); text-align: center; }
 /* Straight on the pale sky, dark letters read best. */
-.screen:not(.business-screen,.stage-screen,.attract-screen) > :is(h2, .tagline) { color:#133e53; text-shadow:0 1px #fff9; }
+.screen:not(.business-screen,.stage-screen,.attract-screen,.films) > :is(h2, .tagline) { color:#133e53; text-shadow:0 1px #fff9; }
 .screen .tagline { color: #fff; font-weight: 800; font-size: calc(18px * var(--text-scale)); text-shadow: 0 2px 4px var(--shadow); margin-bottom: 18px; text-align: center; }
 
 .card {
