@@ -51,3 +51,5 @@
 }
 .vz-prize span { padding:7px 12px; background:#fff3b5; border:2px solid #fff; border-radius:18px; }
 .vz-prize span + span { background:#ccf7dd; }
+/* Long words of school and of the tales: on a phone the picture stands above the name. */
+@media (max-width:460px) { .vz .at-cards button { flex-direction:column; justify-content:center; gap:4px; padding:8px 5px; text-align:center; hyphens:auto; } }

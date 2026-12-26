@@ -1,4 +1,4 @@
-import { sheet, button, tip } from '../atlas/paper.js';
+import { sheet, button, tip, card as picture } from '../atlas/paper.js';
 import { esc } from '../screens/core.js';
 import { t } from '../i18n.js';
 import { loadSave, persistNow } from '../state.js';
@@ -8,8 +8,9 @@ import { audio } from '../audio.js';
 
 export const card = body => '<div class="vz-card">' + body + '</div>';
 export const grid = body => '<div class="at-list">' + body + '</div>';
+export const cards = body => '<div class="at-list at-cards">' + body + '</div>';
 export const bar = (n, total) => `<progress value="${n}" max="${total}"></progress><small>${n} / ${total}</small>`;
-export { button, tip, esc };
+export { button, tip, picture, esc };
 
 export function panel(title, body, actions, back) {
   return sheet(title, body, (id, btn) => actions[id]?.(btn), back, 'vz');

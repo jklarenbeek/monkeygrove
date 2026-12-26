@@ -2,7 +2,7 @@ import { story } from '../chorus/book.js';
 import { audio } from '../audio.js';
 import { change } from './book.js';
 import { sky, icon } from './sky.js';
-import { card, grid, button, panel, ask, award, receipt, bar } from './ui.js';
+import { card, cards as deck, grid, button, panel, ask, award, receipt, bar } from './ui.js';
 import { maths, topics } from './field.js';
 import { languageQuestion } from './practice.js';
 import { eligibleSkillIds } from '../curriculum/placement.js';
@@ -26,7 +26,7 @@ export function chart(ctx, back) {
   });
   const links = [...course.tales.map(t => t.title), w.concert].map((title, i) =>
     `<p>${(i === 3 ? album.tune : gifts[i]) ? '⭐' : '◇'} ${title} ⇄ ${i === 3 ? icon(6) + icon(7) : icon(i * 2) + icon(i * 2 + 1)}</p>`);
-  panel(w.graph, card(bar(sea.islands.filter(v => v.last).length, 8)) + '<div class="at-list at-cards">' + cards.join('') + '</div>' +
+  panel(w.graph, card(bar(sea.islands.filter(v => v.last).length, 8)) + deck(cards.join('')) +
     card('🗝️ ' + w.return + links.join('')), actions, back);
 }
 

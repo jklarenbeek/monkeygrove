@@ -2,7 +2,7 @@ import { writtenPrompt } from '../screens/written-prompt.js';
 import { mathText, t } from '../i18n.js';
 import { nextProblem, recordResult } from '../mathengine.js';
 import { FIELD } from '../math/generators/field.js';
-import { card, ask, button, panel, grid, esc } from './ui.js';
+import { card, cards, picture, ask, panel, esc } from './ui.js';
 import { trips, walk } from './walk.js';
 
 export const topics = [...Object.keys(FIELD), 'scale'];
@@ -62,14 +62,17 @@ function exercise(ctx, skill, back) {
   } else finish();
 }
 
+const icons = { estimate: '🎯', frac_terms: '🍕', coordinates: '🗺️', perimeter: '🚧', area: '🟩', volume: '🧊',
+  chart: '📊', average: '⚖️', scale: '📏', sum: '➕', difference: '➖', product: '✖️', quotient: '➗', share: '🍪' };
+
 export function studio(ctx, back) {
   const { w } = ctx, home = () => studio(ctx, back);
   const actions = {};
-  panel(w.math, grid(topics.map(id => {
+  panel(w.math, cards(topics.map(id => {
     actions[id] = () => exercise(ctx, id, home);
-    return button(id, t('skill.' + id));
-  }).join('')) + card('👣 ' + w.walk + '<p>' + w.stops + '</p>') + grid(trips.map(id => {
+    return picture(id, icons[id], t('skill.' + id));
+  }).join('')) + card('👣 ' + w.walk + '<p>' + w.stops + '</p>') + cards(trips.map(id => {
     actions[id] = () => walk(ctx, id, home);
-    return button(id, w[id], 'at-gold');
+    return picture(id, icons[id], w[id], 'at-gold');
   }).join('')), actions, back);
 }
