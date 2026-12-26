@@ -107,6 +107,12 @@ const roofs = new WeakMap();
 const shared = geo => roofs.get(geo) || roofs.set(geo, snowed(geo)).get(geo);
 
 const trees = new WeakMap(), fir = new T.Color(0x6fae9f);
+// No two leaves turn at the same moment: each block of a crown picks its own.
+const blends = {
+  spring: [0xff91b5, 0xff91b5, 0xffadc8, 0xf77fa8].map(c => new T.Color(c)),
+  autumn: [0xff8628, 0xff8628, 0xf9a834, 0xec5f2c].map(c => new T.Color(c)),
+};
+const dice = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); };
 function colourPlants(group, sky) {
   group.traverse((mesh) => {
     if (mesh.seasons) mesh.visible = mesh.seasons.includes(sky.season);
@@ -120,13 +126,13 @@ function colourPlants(group, sky) {
     if (!variants[sky.season]) {
       const geo = source.clone();
       geo._cached = true;
-      const col = geo.attributes.color;
+      const col = geo.attributes.color, mixed = blends[sky.season];
       for (let i = 0; i < col.count; i++) {
         const g = col.getY(i);
         if (g > col.getX(i) * 1.15 && g > col.getZ(i) * 1.2) {
           // In winter snow lies on every branch, and below it the green stays cold and dark.
           const frost = sky.season === 'winter', cold = frost && geo.attributes.normal.getY(i) < .7;
-          const tint = new T.Color(cold ? fir : sky.leaf).multiplyScalar(cold ? .62 + g * .9 : frost ? .82 + g * .4 : .49 + g * .8);
+          const tint = new T.Color(cold ? fir : mixed ? mixed[Math.floor(dice(i >> 2) * mixed.length)] : sky.leaf).multiplyScalar(cold ? .62 + g * .9 : frost ? .82 + g * .4 : .49 + g * .8);
           col.setXYZ(i, tint.r, tint.g, tint.b);
         }
       }

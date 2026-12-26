@@ -201,3 +201,28 @@ test('each seasonal splash reuses the same two shapes, even in reduced motion', 
   }
   assert.equal(shapes.size, 4);
 });
+
+test('in winter snow lies on top of a tree and the green stays below, in autumn the leaves differ', () => {
+  const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor();
+  try {
+    const bush = art.prop(scene, 'bush', 0, 0, 0, 1), green = bush.geometry.attributes.color;
+    const clock = new IslandClock(), game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    const leaf = i => green.getY(i) > green.getX(i) * 1.15 && green.getY(i) > green.getZ(i) * 1.2;
+    const look = (season) => {
+      s.season = season;
+      clock.tick(game, 16);
+      const { color, normal } = bush.geometry.attributes, top = [], side = [];
+      for (let i = 0; i < color.count; i++) if (leaf(i)) (normal.getY(i) > .7 ? top : side).push(new T.Color().fromBufferAttribute(color, i));
+      return { top, side };
+    };
+    const { top, side } = look('winter');
+    assert(top.length && side.length);
+    for (const c of top) assert(Math.min(c.r, c.g, c.b) > .7, 'white');
+    for (const c of side) assert(c.g > c.r * 1.2, 'green');
+    const hues = new Set(look('autumn').side.map(c => (c.g / c.r).toFixed(2)));
+    assert(hues.size > 1, 'more than one colour of leaf');
+  } finally {
+    Object.assign(s, saved);
+    art.dispose();
+  }
+});

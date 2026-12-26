@@ -317,6 +317,9 @@ scripts/
   `mesh.seasons` tells `climate.js` when a plant is there. Low keeps its plain ground.
 - **Seasons around a lesson** (`Place.dress`, Medium and High). Only the wild land takes the
   colours of the season. The board with the numbers keeps its own, and so does a story.
+- **Trees of the season** (`colourPlants()` in `climate.js`, every tier). Winter lays white on top of
+  a crown and cold green below. In spring and autumn each block of leaves picks one of a few hues.
+  Only the colours of a copied shape change, so it costs nothing extra to draw.
 - **Snow on the roofs** (`snowed()` in `climate.js`, Medium and High). A mesh with `snow`
   gets a second shape in winter. Music Beach stays warm, the town keeps the child's paint,
   and the clock in the square stays readable.
