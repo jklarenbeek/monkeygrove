@@ -14,8 +14,11 @@
 .ck-lamp.fresh { transform-box: fill-box; transform-origin: center; animation: ck-on .7s calc(.25s + var(--i) * .09s) both; }
 @keyframes ck-on { from { fill: #dce7e6; transform: scale(.5); } 60% { transform: scale(1.5); } }
 .ck-stories { display: grid; gap: 8px; }
-.ck-stories button { display: grid; gap: 6px; justify-items: center; }
-.ck-lamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.ck-paper .ck-stories button { display: grid; grid-template: "p b" auto "p l" auto / 66px minmax(0, 1fr); gap: 5px 12px; align-content: center; justify-items: start; padding: 7px 10px 7px 7px; text-align: left; }
+.ck-picture { grid-area: p; display: block; width: 66px; height: 62px; border-radius: 14px; overflow: hidden; }
+.ck-picture svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ck-lamps { display: flex; flex-wrap: wrap; gap: 5px; }
+.ck-stories b { align-self: end; overflow-wrap: anywhere; }
 .ck-lamps i { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; background: #cfdde0; color: #3d5c68; }
 .ck-lamps i.on { background: #ffd451; color: #5d3900; box-shadow: 0 0 7px #ffc83a; }
 .ck-night { background: linear-gradient(#15154a, #3a3788 70%, #4e479c); }

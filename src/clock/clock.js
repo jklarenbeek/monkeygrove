@@ -3,7 +3,8 @@
 import { open } from '../ui.js';
 import { say } from '../atlas/paper.js';
 import { hidden } from '../atlas/dial.js';
-import { icon } from '../voyage/sky.js';
+import { icon, sky } from '../voyage/sky.js';
+import { stand } from '../screens/figures.js';
 import { closeScreen } from '../screens/core.js';
 import { loadActivity } from '../scenes/load.js';
 import { readAlbum } from '../chorus/album.js';
@@ -49,18 +50,39 @@ function plant(g, p, result, back) {
   }
 }
 
+// The sky behind the hands: sunrise until noon, and after that the way to the evening.
+const horizon = late => {
+  const path = (fill, d) => ['path', { fill, d }];
+  return ['g', { 'clip-path': 'url(#ck-round)' },
+    ...(late ? ['#c9b8f0', '#f3c3d6', '#ffdcae'] : ['#a9e2fa', '#cdeffb', '#fff0c4']).map((c, i) => path(c, `M48 ${48 + i * 24}h104v26h-104z`)),
+    ['circle', { cx: late ? 128 : 74, cy: 120, r: 13, fill: late ? '#ff9b62' : '#ffd451' }],
+    path(late ? '#7b86cf' : '#5cc3dc', 'M48 120h104v32h-104z'),
+    path('#ffffff90', late ? 'M118 124h20v2h-20zM122 130h12v2h-12z' : 'M64 124h20v2h-20zM68 130h12v2h-12z'),
+    path(late ? '#5e9a78' : '#7cc96f', late ? 'M62 116h30v8h-30zM68 111h18v6h-18z' : 'M102 116h30v8h-30zM108 111h18v6h-18z')];
+};
+
+// What the hours are made of: the sky with its voyages, three books and Kiki of the band.
+const pictures = {
+  sea: () => sky().replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" '),
+  books: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffe2b0" d="M0 0h64v64H0z"/><path fill="#c98a52" d="M0 52h64v12H0z"/>${[['#4c7fd0', 10, 14], ['#d9574b', 25, 9], ['#3f9d7a', 40, 17]].map(([c, x, y]) =>
+    `<path fill="${c}" d="M${x} ${y}h13v${52 - y}h-13z"/><path fill="#fff6dc" d="M${x + 3} ${y + 7}h7v7h-7z"/><path fill="#ffd451" d="M${x} ${y + 20}h13v3h-13zM${x} 45h13v3h-13z"/>`).join('')}</svg>`,
+  band: () => `<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#b12b36" d="M0 0h64v64H0z"/><path fill="#c7363f" d="M8 0h9v64H8zM26 0h9v64h-9zM44 0h9v64h-9z"/><path fill="#d4975a" d="M0 52h64v12H0z"/>${stand('kitten', 10, 58, 44)}</svg>`,
+};
+
 const tales = i => i < 8 ? icon(i) : i < 11 ? '📖' : '🎵';
 
 // The face with its twelve lamps. `fresh` are the hours that light up now, one by one.
 function face(state, { h, m }, fresh = 0) {
   const hand = (part, r, width, colour) => {
-    const [x, y] = spot(part, r);
-    return ['line', { x1: 100, y1: 100, x2: x, y2: y, stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round' }];
+    const [x, y] = spot(part, r), line = (stroke, thick) => ['line', { x1: 100, y1: 100, x2: x, y2: y, stroke, 'stroke-width': thick, 'stroke-linecap': 'round' }];
+    return ['g', {}, line('#fffdf4', width + 4), line(colour, width)];
   };
   return ['svg', { class: 'ck-face', viewBox: '0 0 200 200', role: 'img', 'aria-label': say('Een klok met twaalf lampjes.', 'A clock with twelve lamps.') },
     ['circle', { cx: 100, cy: 100, r: 96, fill: '#f9c85b' }],
     ['path', { d: 'M4 100A96 96 0 0 0 196 100Z', fill: '#4454b4' }],
     ['circle', { cx: 100, cy: 100, r: 86, fill: '#fffbe9' }],
+    ['clipPath', { id: 'ck-round' }, ['circle', { cx: 100, cy: 100, r: 52 }]], horizon(h > 11),
+    ['circle', { cx: 100, cy: 100, r: 52, fill: 'none', stroke: '#f0dcae', 'stroke-width': 3 }],
     ...Array.from({ length: 60 }, (_, i) => {
       const [a, b] = spot(i / 60, 85), [c, d] = spot(i / 60, i % 5 ? 81 : 78);
       return ['line', { x1: a, y1: b, x2: c, y2: d, stroke: '#174b5c', 'stroke-width': i % 5 ? 1 : 2.2 }];
@@ -107,7 +129,7 @@ export function clockPage(g, back) {
     state.lit ? '' : ['p', { class: 'ck-lead' }, say('De deur gaat open na je eerste verhaal.', 'The door opens after your first story.')],
     state.struck ? button('ck-hour', 'at-mint', 'hour', '✨ ' + say('Het ongeschreven uur', 'The unwritten hour')) : '',
     ['div', { class: 'ck-stories' }, stories.map(([id, sign, name, from, to]) =>
-      button('ck-' + id, '', { action: 'story', with: id }, [null, ['b', {}, sign + ' ' + name + ' · ' + count(from, to)], lamps(from, to)]))]), {
+      button('ck-' + id, '', { action: 'story', with: id }, [null, ['span', { class: 'ck-picture', innerHTML: pictures[id]() }], ['b', {}, sign + ' ' + name + ' · ' + count(from, to)], lamps(from, to)]))]), {
     close: back,
     time(v) {
       if (done || !current()) return;
