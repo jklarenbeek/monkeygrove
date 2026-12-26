@@ -29,7 +29,13 @@ function field(plot) {
 }
 
 const homes = [{ id: 'home', paint: 0, style: 0 }, { id: 'wind', paint: 2, style: 0 }, { id: 'shop', paint: 1, style: 0 }];
-const wood = style => model({ id: 'wood', paint: 2, style }, false);
+// The land around the plot wears the season: sky, far land, three hills, lawn, small flowers and trees.
+const wear = {
+  spring: [['#7fd3f5', '#f1f8ea'], '#b4e3a2', ['#afdfa8', '#9fd6a8', '#c2e8b0'], '#98d868', ['#ff85a5', '#ffd23f', '#ffc2d6'], { paint: 4, style: 0 }],
+  summer: [['#7fd3f5', '#e9f8ea'], '#a9dc9c', ['#a5d9a3', '#97d0a5', '#b7e2a9'], '#8fd05c', ['#ff85a5', '#ffd23f', '#fff6e4'], { paint: 2, style: 0 }],
+  autumn: [['#8ecbe6', '#fbeed3'], '#d9cf8b', ['#e3b06a', '#d59a5b', '#e8c57f'], '#bcc25c', ['#f08a2c', '#ffd23f', '#d9542b'], { paint: 0, style: 1 }],
+  winter: [['#9fcfe8', '#f4f9fc'], '#dcebf4', ['#cfe3f0', '#bfd8e8', '#e2eff7'], '#eef6fb', ['#ffffff', '#cfe0ff', '#fff6e4'], { paint: 5, style: 2 }],
+};
 const cloud = (x, y, k) => `<path fill="#fff" fill-opacity=".85" transform="translate(${x} ${y}) scale(${k})" d="M0 6h6V3h7V0h12v3h8v3h9v4H0Z"/>`;
 const hill = (x, w, h, c) => {
   let out = '';
@@ -37,19 +43,21 @@ const hill = (x, w, h, c) => {
   return out;
 };
 
-export function plotScene(plot, own) {
+export function plotScene(plot, own, season = 'summer') {
+  const [sky, land, [near, right, far], lawn, petals, leaves] = wear[season] || wear.summer;
+  const tree = model({ id: 'wood', ...leaves }, false);
   const at = (x, art) => group(x, 0, art);
-  const house = homes[plot.house] ? model(homes[plot.house], true) : wood(0);
-  const tiles = own ? [house, gardenArt(plot, block), field(plot)] : [wood(0), house, field(plot)];
+  const house = homes[plot.house] ? model(homes[plot.house], true) : tree;
+  const tiles = own ? [house, gardenArt(plot, block), field(plot)] : [tree, house, field(plot)];
   return `<svg class="at-plot" aria-hidden="true" viewBox="-34 -48 268 118" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="plot-sky" x2="0" y2="1"><stop stop-color="#7fd3f5"/><stop offset="1" stop-color="#e9f8ea"/></linearGradient></defs>
+    <defs><linearGradient id="plot-sky" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
     <path fill="url(#plot-sky)" d="M-80-48h380v52h-380Z"/>
-    <path fill="#a9dc9c" d="M-80 2h380v80h-380Z"/>
+    <path fill="${land}" d="M-80 2h380v80h-380Z"/>
     <path fill="#fff3a8" d="M196-40h12v3h3v12h-3v3h-12v-3h-3v-12h3Z"/>
     ${cloud(-12, -38, .9)}${cloud(84, -44, .7)}${cloud(142, -30, .8)}
-    ${hill(-60, 120, 20, '#a5d9a3')}${hill(110, 150, 24, '#97d0a5')}${hill(40, 110, 13, '#b7e2a9')}
-    ${block(-70, -14, -8, 370, 110, 8, '#8fd05c')}
+    ${hill(-60, 120, 20, near)}${hill(110, 150, 24, right)}${hill(40, 110, 13, far)}
+    ${block(-70, -14, -8, 370, 110, 8, lawn)}
     ${tiles.map((art, i) => at(4 + i * 68, art)).join('')}
-    ${[[2, 64], [62, 66], [128, 60], [196, 60], [-18, 58]].map(([x, z], i) => block(x, z, 0, 1.4, 1.4, 4, '#398f45') + block(x - 1.4, z - 1.4, 4, 4.2, 4.2, 3, ['#ff85a5', '#ffd23f', '#fff6e4'][i % 3])).join('')}
+    ${[[2, 64], [62, 66], [128, 60], [196, 60], [-18, 58]].map(([x, z], i) => block(x, z, 0, 1.4, 1.4, 4, '#398f45') + block(x - 1.4, z - 1.4, 4, 4.2, 4.2, 3, petals[i % 3])).join('')}
   </svg>`;
 }

@@ -22,3 +22,12 @@ test('water, a house and flowers change the picture', () => {
   for (const art of pictures) assert.doesNotMatch(art, /NaN|undefined/);
   assert.doesNotMatch(plotScene(plot({ gardenSize: undefined }), false), /NaN|undefined/, 'a plot at another village has no flower garden');
 });
+
+test('the land around the plot wears the season, and the crop stays easy to count', () => {
+  const seasons = ['spring', 'summer', 'autumn', 'winter'], growing = plot({ crop: 1, watered: false });
+  const pictures = seasons.map(season => plotScene(growing, true, season));
+  assert.equal(new Set(pictures).size, 4);
+  for (const art of pictures) assert.doesNotMatch(art, /NaN|undefined/);
+  assert.equal(plotScene(growing, true), pictures[1], 'summer when nobody says otherwise');
+  assert.equal(new Set(pictures.map(art => count(art, '#73be51'))).size, 1);
+});

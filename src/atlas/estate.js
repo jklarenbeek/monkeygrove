@@ -183,7 +183,7 @@ export function estate(g, first, back, toCoast) {
     const tabs = ['home', ...routes.filter(r => b.plots[r.id].flags).map(r => r.id)];
     const menu = tabs.length > 1 && tabs.map(key => btn('lot-' + key, label(key), key === id ? 'at-mint' : '')).join('');
     const root = sheet(s('Mijn tuin', 'My garden') + ` <span class="at-cash">🍌 ${p.bananas}</span>`, `${menu ? `<div class="at-list at-tabs">${menu}</div>` : ''}
-      <div class="at-card at-own">${plotScene(plot, id === 'home')}
+      <div class="at-card at-own">${plotScene(plot, id === 'home', g.place?.season)}
         ${id === 'home' ? btn('flower-garden', '🌷 ' + t('garden.design') + ` › <small>🌱 ${seedCount(b.seedTypes)} / ${plants.length}</small>`, 'at-mint at-wide') : ''}
         <div class="at-list">${btn('garden', '🌱 ' + s('Kweken', 'Grow'), construction ? '' : 'at-gold')}
           ${btn('design', '🔨 ' + s('Bouwen', 'Build'), construction ? 'at-gold' : '')}</div>
