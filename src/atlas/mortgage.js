@@ -1,4 +1,3 @@
-import { stand } from '../screens/figures.js';
 import { audio } from '../audio.js';
 import { t } from '../i18n.js';
 import { activeProfile } from '../state.js';
@@ -9,6 +8,7 @@ import { prizeText, saveGardenPrize } from './seedprize.js';
 import { canBuyHome, cottage as c, finishHome, homePlan } from './credit.js';
 import { chapters, loft } from './kite-cases.js';
 import { kiteShop } from './kites.js';
+import { home } from './ride-art.js';
 
 const line = key => t('home.' + key);
 const pick = (key, label = line(key), cls = 'at-mint') => button('home-' + key, label, cls);
@@ -16,21 +16,6 @@ const badge = text => `<div class="at-purse">${text}</div>`;
 const hint = () => pick('hint', '💡 ' + t('hud.hint'), '');
 const second = homePlan(true, false)[1];
 const split = `${second.paid} = ${second.paid - second.fee} + ${second.fee}`;
-
-function scene(equity, slow) {
-  return `<svg viewBox="0 0 240 78" aria-hidden="true" class="at-bike">
-    <rect width="240" height="78" rx="14" fill="${slow ? '#a7c7da' : '#9eeaff'}"/>
-    <path d="M0 50Q40 0 110 50T240 35V70H0Z" fill="#6abe68"/>
-    <path d="M0 52Q110 67 240 50V78H0Z" fill="#a5da4f"/>
-    ${stand('mimi', 178, 68, 34)}
-    <path d="M71 65V29L120 7L169 29V65Z" fill="#ffe2a1"/>
-    <path d="M65 31L120 6L175 31" fill="none" stroke="#bf4937" stroke-width="9" stroke-linecap="round"/>
-    <path d="M110 65V50A10 10 0 0 1 130 50V65" fill="#93513d"/>
-    ${[0,1,2,3,4,5].map(i => `<rect x="${[78,94,133,149,103,124][i]}" y="${[40,40,40,40,22,22][i]}"
-      width="13" height="13" rx="2" fill="${equity >= 4 * (i + 1) ? '#ffda35' : '#346884'}" stroke="#79442d"/>`).join('')}
-    <g font-size="23"><text x="12" y="27">${slow ? '🌧️' : '☀️'}</text>
-    <text x="32" y="63">🌴</text><text x="211" y="66">${equity === c.price ? '🔑' : '🌻'}</text></g></svg>`;
-}
 
 function plans() {
   return badge(line('value') + ' ' + c.price + ' · ' + t('bike.saved') + ' ' + c.deposit) +
@@ -85,7 +70,7 @@ export function mortgage(g, back) {
     const body = step === 'menu' ? `<h3>${line('goal')}</h3>` + pick('regular', '☀️ ' + t('loan.regular')) +
       pick('slow', '🌧️ ' + line('slow')) : step === 'plans' ? plans() : step === 'month' ? month(r) : compare(game);
     lessonSheet({ g, game, current, draw, exit }, line('title'), `<div class="at-card">
-      ${scene(step === 'equity' ? second.equity : r?.equity ?? 0, slow && step !== 'equity')}
+      ${home(step === 'equity' ? second.equity : r?.equity ?? 0, slow && step !== 'equity', c.price)}
       <b>${t('quay.coins')}</b>${body}
       ${step === 'menu' ? '' : pick('reset', '↶ ' + t('bike.again'), '')}</div>`, id => {
       if (!current()) return closeScreen();

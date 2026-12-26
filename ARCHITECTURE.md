@@ -351,6 +351,11 @@ scripts/
   card, drawn once for a tall and once for a wide screen: the kitchens of the shops
   (`screens/kitchen.js`) and Tuk's farm (`farm/art.js`). It is hidden from screen readers and
   pale in high contrast.
+- **Drawings that carry numbers** (`atlas/academy-art.js`, `atlas/ride-art.js`, `atlas/flower-art.js`).
+  A problem of the secondary school shows the numbers of its story and a question mark for the
+  answer. The bike stands in the shop until it is paid, and the windows of the house light up
+  with the part that is paid. Crops stand in equal rows. `screens/pixels.js` turns rows of
+  letters into such small pictures.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its

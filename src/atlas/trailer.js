@@ -4,7 +4,7 @@ import { activeProfile } from '../state.js';
 import { closeScreen } from '../screens/core.js';
 import { button, choices, tip } from './paper.js';
 import { lessonSheet } from './lesson.js';
-import { picture } from './bike.js';
+import { ride } from './ride-art.js';
 import { prizeText, saveGardenPrize } from './seedprize.js';
 import { canCompare, finishTrailer, offers, trailerPlan } from './credit.js';
 
@@ -97,7 +97,7 @@ export function trailer(g, back) {
     const body = step === 'menu' ? menu(plan) : step === 'terms' ? agreement(plan)
       : ['count','month'].includes(step) ? month(game, plan, r) : compare(game, plan);
     lessonSheet({ g, game, current, draw, exit }, line('title'), `<div class="at-card">
-      ${step === 'compare' ? '' : picture(true, !!r.repair && step !== 'menu' && step !== 'terms', step === 'menu' || r.owned)}
+      ${step === 'compare' ? '' : ride(true, !!r.repair && step !== 'menu' && step !== 'terms', step === 'menu' || r.owned)}
       <b>${t('quay.coins')}</b>${body}</div>`, id => {
       if (!current()) return closeScreen();
       const key = id.slice(5);
