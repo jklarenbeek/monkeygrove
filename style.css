@@ -506,7 +506,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .tile:active { transform: scale(.94); }
 .tile.owned { border-color: var(--leaf); }
 .tile.equipped { border-color: var(--sun-deep); background: #fffbe8; box-shadow: 0 0 0 3px var(--sun); }
-.tile.locked { filter: grayscale(.9); opacity: .65; }
+.tile.locked { filter: grayscale(.9); opacity: .8; }
 .tile .t-icon { font-size: calc(34px * var(--text-scale)); line-height: 1.1; }
 .figure-box,.cheer-friend { display:block; }
 .figure { display:block; width:100%; height:100%; }

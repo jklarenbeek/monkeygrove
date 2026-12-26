@@ -90,7 +90,7 @@ function face(state, { h, m }, fresh = 0) {
     ...state.told.flatMap((on, i) => {
       const [x, y] = spot((i + 1) / 12, 66), now = fresh & (1 << i);
       return [['circle', { cx: x, cy: y, r: 11, class: 'ck-lamp' + (on ? ' on' : '') + (now ? ' fresh' : ''), style: `--i:${i}` }],
-        ['text', { x, y: y + 4.6, 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle', fill: on ? '#6d4200' : '#54737e' }, String(i + 1)]];
+        ['text', { x, y: y + 4.6, 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle', fill: on ? '#6d4200' : '#3f5f6b' }, String(i + 1)]];
     }),
     // The short hand lies on top: at five to eleven it would otherwise be hidden.
     hand(m / 60, 52, 4.5, '#174b5c'), hand((h % 12 + m / 60) / 12, 34, 7, '#e0542f'),
