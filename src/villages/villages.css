@@ -74,8 +74,10 @@
 }
 .v-destination b { display:block; margin-top:1px; color:#b26903; font-size:22px; letter-spacing:3px; }
 .village-screen[data-mode=map] .v-world.across { grid-template:1fr / repeat(3,minmax(0,1fr)); }
-.v-world.across .v-destination { align-items:end; justify-content:center; }
-.v-world.across .v-destination > span { width:95%; max-width:208px; }
+/* Each name stands right below its island (landscape.js: .09 of the height up, the shore 2.5 units down). */
+.v-world.across { container-type:size; }
+.v-world.across .v-destination { align-items:start; justify-content:center; }
+.v-world.across .v-destination > span { width:95%; max-width:208px; margin-top:min(calc(41cqh + 2.75 * var(--u)),calc(100cqh - 82px)); }
 .v-tag {
   position:absolute; transform:translate(-50%,-50%); top:calc(50% + var(--u) * 2.37);
   left:calc(50% + var(--dx) * var(--u)); display:grid; place-items:center;
@@ -423,6 +425,16 @@
 @media (max-width:379px) {
   .village-screen[data-mode=map] .v-actions button[data-do=expeditions] { flex:0 0 48px; padding:5px 2px; font-size:19px; }
   .village-screen[data-mode=map] .v-actions button[data-do=expeditions] span { display:none; }
+}
+@media (min-width:546px) and (max-width:799px) {
+  .village-screen[data-mode=map] .v-actions [data-do=expeditions] span { display:none; }
+}
+@media (min-width:800px) {
+  .village-screen[data-mode=map] footer { width:100%; max-width:780px; }
+  .village-screen[data-mode=map] .v-actions [data-do=expeditions] { flex:1; }
+}
+@media (min-width:900px) and (min-aspect-ratio:5/4) {
+  .village-screen[data-mode=map] .v-world { width:min(100%,1440px); max-width:none; }
 }
 
 .village-screen[data-mode=shops] .v-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; }
