@@ -43,95 +43,85 @@ const FACES = [
 
 const AO_LEVELS = [1.0, 0.8, 0.64, 0.5];
 
-function key(x, y, z) { return x + '|' + y + '|' + z; }
-
-export function parseModel(model) {
-  const voxels = new Map(); // key -> THREE.Color
-  const colorCache = {};
-  const palette = model.palette;
-  let maxX = 0, maxZ = 0;
-  model.layers.forEach((layer, y) => {
-    layer.forEach((row, z) => {
-      for (let x = 0; x < row.length; x++) {
-        const c = row[x];
-        if (c === '.' || c === ' ') continue;
-        if (!colorCache[c]) {
-          const hex = palette[c];
-          if (!hex) continue;
-          colorCache[c] = new THREE.Color(hex);
-        }
-        voxels.set(key(x, y, z), colorCache[c]);
-        if (x > maxX) maxX = x;
-        if (z > maxZ) maxZ = z;
-      }
-    });
-  });
-  return { voxels, sizeX: maxX + 1, sizeY: model.layers.length, sizeZ: maxZ + 1 };
-}
-
-// Standard voxel AO: for a face vertex, occlusion from the two edge-adjacent
-// neighbors and the corner neighbor one step along the face normal.
-function vertexAO(voxels, x, y, z, corner, dir) {
-  const base = [x + dir[0], y + dir[1], z + dir[2]];
-  // Map corner (0/1 per axis) to offsets in the face plane (-1 or +1), 0 on normal axis.
-  const off = [corner[0] === 1 ? 1 : -1, corner[1] === 1 ? 1 : -1, corner[2] === 1 ? 1 : -1];
-  const axes = [0, 1, 2].filter((a) => dir[a] === 0); // the two in-plane axes
-  const s1 = [...base]; s1[axes[0]] += off[axes[0]];
-  const s2 = [...base]; s2[axes[1]] += off[axes[1]];
-  const co = [...base]; co[axes[0]] += off[axes[0]]; co[axes[1]] += off[axes[1]];
-  const occ1 = voxels.has(key(s1[0], s1[1], s1[2])) ? 1 : 0;
-  const occ2 = voxels.has(key(s2[0], s2[1], s2[2])) ? 1 : 0;
-  if (occ1 && occ2) return 3;
-  const occC = voxels.has(key(co[0], co[1], co[2])) ? 1 : 0;
-  return occ1 + occ2 + occC;
+// A model as a grid of numbers: 0 is empty, any other number a colour. The grid is one block
+// larger on every side, so nobody has to ask whether a neighbour still lies inside it.
+export function parseModel({ palette, layers }) {
+  const deep = Math.max(0, ...layers.map(rows => rows.length)), wide = Math.max(0, ...layers.flatMap(rows => rows.map(row => row.length)));
+  const dx = 1, dz = wide + 2, dy = dz * (deep + 2);
+  const grid = new Uint8Array(dy * (layers.length + 2)), colors = [null], known = new Map();
+  let sizeX = 1, sizeZ = 1, count = 0;
+  layers.forEach((rows, y) => rows.forEach((row, z) => {
+    for (let x = 0; x < row.length; x++) {
+      const c = row[x];
+      if (c === '.' || c === ' ' || !palette[c]) continue;
+      if (!known.has(c)) known.set(c, colors.push(new THREE.Color(palette[c])) - 1);
+      grid[(y + 1) * dy + (z + 1) * dz + x + 1] = known.get(c);
+      count++;
+      if (x >= sizeX) sizeX = x + 1;
+      if (z >= sizeZ) sizeZ = z + 1;
+    }
+  }));
+  return { grid, colors, count, dx, dy, dz, sizeX, sizeY: layers.length, sizeZ };
 }
 
 export function buildVoxelGeometry(model, opts = {}) {
   const { voxelSize = 1, centerXZ = true, ao = true } = opts;
-  const { voxels, sizeX, sizeZ } = parseModel(model);
-
-  const positions = [], normals = [], colors = [], indices = [];
-  let vi = 0;
-  const ox = centerXZ ? -sizeX / 2 : 0;
-  const oz = centerXZ ? -sizeZ / 2 : 0;
-
-  for (const [k, color] of voxels) {
-    const [x, y, z] = k.split('|').map(Number);
-    for (const face of FACES) {
-      const [dx, dy, dz] = face.dir;
-      if (voxels.has(key(x + dx, y + dy, z + dz))) continue; // interior face
-
-      const aos = [];
-      for (const corner of face.corners) {
-        positions.push(
-          (x + corner[0] + ox) * voxelSize,
-          (y + corner[1]) * voxelSize,
-          (z + corner[2] + oz) * voxelSize,
-        );
-        normals.push(dx, dy, dz);
-        const a = ao ? vertexAO(voxels, x, y, z, corner, face.dir) : 0;
-        aos.push(a);
-        const m = AO_LEVELS[a];
-        colors.push(color.r * m, color.g * m, color.b * m);
+  const { grid, colors, dx, dy, dz, sizeX, sizeY, sizeZ } = parseModel(model);
+  const ox = centerXZ ? -sizeX / 2 : 0, oz = centerXZ ? -sizeZ / 2 : 0;
+  const step = [dx, dy, dz];
+  // For each side: the way to its neighbour, and for its corners the ways to the two blocks
+  // beside them. A corner between blocks is darker (standard voxel AO).
+  const sides = FACES.map(({ dir, corners }) => {
+    const [a, b] = [0, 1, 2].filter(i => dir[i] === 0);
+    return { dir, corners, next: dir[0] * dx + dir[1] * dy + dir[2] * dz,
+      beside: corners.map(c => [c[a] ? step[a] : -step[a], c[b] ? step[b] : -step[b]]) };
+  });
+  const blocks = [];
+  let faces = 0;
+  for (let y = 0; y < sizeY; y++) for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) {
+    const at = (y + 1) * dy + (z + 1) * dz + x + 1;
+    if (!grid[at]) continue;
+    blocks.push(x, y, z, at);
+    for (const { next } of sides) if (!grid[at + next]) faces++;
+  }
+  const position = new Float32Array(faces * 12), normal = new Float32Array(faces * 12), color = new Float32Array(faces * 12);
+  const index = new (faces * 4 > 65535 ? Uint32Array : Uint16Array)(faces * 6), dark = [0, 0, 0, 0];
+  let v = 0, n = 0;
+  for (let i = 0; i < blocks.length; i += 4) {
+    const x = blocks[i], y = blocks[i + 1], z = blocks[i + 2], at = blocks[i + 3], { r, g, b } = colors[grid[at]];
+    for (const { dir, corners, next, beside } of sides) {
+      const out = at + next;
+      if (grid[out]) continue; // a side between two blocks
+      for (let k = 0; k < 4; k++) {
+        const c = corners[k], p = (v + k) * 3;
+        position[p] = (x + c[0] + ox) * voxelSize;
+        position[p + 1] = (y + c[1]) * voxelSize;
+        position[p + 2] = (z + c[2] + oz) * voxelSize;
+        normal[p] = dir[0]; normal[p + 1] = dir[1]; normal[p + 2] = dir[2];
+        let shade = 0;
+        if (ao) {
+          const [one, two] = beside[k], left = grid[out + one] > 0, right = grid[out + two] > 0;
+          shade = left && right ? 3 : left + right + (grid[out + one + two] > 0);
+        }
+        dark[k] = shade;
+        const m = AO_LEVELS[shade];
+        color[p] = r * m; color[p + 1] = g * m; color[p + 2] = b * m;
       }
       // Flip triangulation when needed so AO interpolates without artifacts.
-      if (aos[0] + aos[3] > aos[1] + aos[2]) {
-        indices.push(vi + 1, vi + 3, vi + 0, vi + 3, vi + 2, vi + 0);
-      } else {
-        indices.push(vi + 0, vi + 1, vi + 2, vi + 1, vi + 3, vi + 2);
-      }
-      vi += 4;
+      const turn = dark[0] + dark[3] > dark[1] + dark[2] ? FLIPPED : STRAIGHT;
+      for (let k = 0; k < 6; k++) index[n++] = v + turn[k];
+      v += 4;
     }
   }
-
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geo.setIndex(indices);
+  geo.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
   geo.computeBoundingSphere();
   return geo;
 }
+const STRAIGHT = [0, 1, 2, 1, 3, 2], FLIPPED = [1, 3, 0, 3, 2, 0];
 
 let sharedMaterial = null;
 export function voxelMaterial() {
