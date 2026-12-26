@@ -152,11 +152,19 @@ function parentBusiness(businessReport, packId) {
   if (!businessReport) return null;
   const { modes = {}, shops = {}, ordersServed, profitCents } = businessReport;
   const served = n => t('business.orders_served', { n: n || 0 });
+  // The bakery and the other shops practise the same skill in several jobs. Name it once.
+  const bySkill = new Map();
+  for (const [id, { coverage = 'partial' }] of Object.entries(modes)) {
+    const label = businessModeLabel(id, packId) || t('parents.business');
+    bySkill.set(label, [...bySkill.get(label) || [], coverage]);
+  }
   return card(t('parents.business'),
     ['div', { class: 'curriculum-meta' }, chip(served(ordersServed)), chip(t('business.profit'), money(profitCents))],
     Object.entries(shops).map(([id, shop]) => row(t('business.zone.' + id), aside(150, `${served(shop.ordersServed)} · ${money(shop.profitCents)}`))),
-    pills(Object.entries(modes).map(([id, { coverage = 'partial' }]) =>
-      pill(coverage, businessModeLabel(id, packId) || t('parents.business'), t(`parents.${coverage}`)))));
+    pills([...bySkill].map(([label, all]) => {
+      const coverage = all.every(c => c === all[0]) ? all[0] : 'partial';
+      return pill(coverage, label, t(`parents.${coverage}`));
+    })));
 }
 
 // The music stage's per-song practice, mirroring the business panel — song titles with
