@@ -18,6 +18,7 @@ import { fireworks } from './fireworks.js';
 import { smoke } from './smoke.js';
 import { boats } from './boats.js';
 import { gulls } from './gulls.js';
+import { fallingStar } from './fallingstar.js';
 
 const SEA = -.2;
 const up = new THREE.Vector3(0, 1, 0);
@@ -343,6 +344,18 @@ function whale(place, ring) {
   };
 }
 
+// A falling star, mirrored in the open sea near the explorer.
+function mirroredStar(place) {
+  const star = fallingStar(place.group, { wide: 14, high: 10, path: 9, long: 6, thick: .34, late: 6 });
+  star.rotation.set(-Math.PI / 2, 0, -1.8);
+  star.visible = false;
+  star.renderOrder = 2;
+  return (near, night) => {
+    star.visible = night;
+    if (near && star.material.uniforms.k.value < 0) star.position.set(near.x, SEA + .05, near.z);
+  };
+}
+
 // ---------- together ----------
 
 export function attachCharm(place) {
@@ -360,6 +373,7 @@ export function attachCharm(place) {
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place) : null;
   const found = outdoors ? finds(place) : null, plumes = outdoors ? smoke(place) : null;
   const fleet = outdoors ? boats(place, ring, SEA) : null, flock = fleet && gulls(place, fleet.fleet);
+  const wish = outdoors ? mirroredStar(place) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -390,6 +404,7 @@ export function attachCharm(place) {
       fleet?.update(dt, near, time, place.lamp || 0);
       flock?.update(dt, near, time, night > .5 || !calm);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
+      wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
       party = !!sky && night > .5 && calm && !reducedMotion() && (place.festive ?? festiveNight());
       sky?.update(dt, near, party);
     },

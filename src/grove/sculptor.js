@@ -5,6 +5,7 @@ import { buildVoxelMesh, voxelMaterial } from '../voxel.js';
 import { PROPS } from '../models/props.js';
 import { GFX } from '../gfx.js';
 import { reducedMotion } from '../a11y.js';
+import { fallingStar } from '../fallingstar.js';
 
 function starField(b, horizon, z, glow) {
   for (let i = 0; i < 177; i++) {
@@ -49,12 +50,16 @@ function curtains(sky, horizon, z, glow = 1) {
   mesh.visible = false;
   mesh.onBeforeRender = () => { if (!reducedMotion()) mat.uniforms.time.value = performance.now() / 1000 % 7200; };
   sky.add(mesh);
+  const star = fallingStar(sky, { wide: 9, high: 3, path: 5, long: 3, thick: .14 });
+  star.position.set(0, horizon + 5, z + .1);
+  star.rotation.z = -2.6; // from the upper right down to the left
   return {
     shine(level = 0) {
+      star.visible = GFX.tier !== 'low' && glow === 1; // nothing moves behind a sum
       mat.uniforms.level.value = level * glow;
       mesh.visible = level > .01;
     },
-    dispose() { geo.dispose(); mat.dispose(); },
+    dispose() { for (const o of [mesh, star]) { o.geometry.dispose(); o.material.dispose(); } },
   };
 }
 

@@ -387,6 +387,9 @@ scripts/
 - **Northern lights** (`grove/sculptor.js`, Medium and High). `starlight` also hangs slow curtains in
   the drawn sky of the villages, the shops and the ferry on a clear winter night, as the open sea
   mirrors them (`water.js`). They are softer where children count in front of them.
+- **A falling star** (`fallingstar.js`, Medium and High). On a clear night one star falls every 23
+  seconds, in the sky of the villages and mirrored in the open sea of the island. It keeps its own
+  time, costs one draw call, and stays away from the ferry and from calm motion.
 - **The way back** (`screens/wayback.js`). When the back button of a long page scrolls out of
   sight, a copy waits in the same corner and presses the real one. It listens to every page in
   `#screens`, so a new page needs nothing more than a `.screen-close`, or a header or nav that
