@@ -46,7 +46,6 @@ import { portalStage } from './config.js';
 import { attractSteps, openTitle } from './attract.js';
 import { readClub } from './houses/ledger.js';
 import { touchFriend } from './tricks.js';
-import { aboard } from './cruise.js';
 import { say } from './atlas/paper.js';
 import { glimmer, pluck, poke, rustle } from './rustle.js';
 
@@ -192,7 +191,7 @@ export class HubController {
     g.player.onArrive = (x, z) => this.hubArrive(x, z);
     g.player.onBump = (x, z) => this.hubBump(x, z);
     g.place.playerAt = () => (g.player ? { x: g.player.x, z: g.player.z } : null);
-    g.place.board = boat => aboard(g, boat);
+    g.place.board = (boat, aboard) => aboard(g, boat);
     g.place.mayBoard = () => { // the arrow of the boats waits until the first task is done
       const { atFerry, firstQuest } = g.profile?.flags || {};
       return g.mode === 'hub' && !atFerry && !firstQuest && !g.player?.riding;

@@ -6,6 +6,7 @@ import { sculptor } from './grove/sculptor.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
 import { ripple } from './rustle.js';
+import { aboard } from './cruise.js'; // comes with the boats, not with the first download
 
 const STEPS = 144, ROOM = 3, SPEED = .55;
 const crews = [
@@ -163,7 +164,7 @@ export function boats(place, ring, sea, plain = false) {
       audio.note(88, .22);
       ring.add(boat.mesh.position.x, boat.mesh.position.z, 3.4, 1.9);
     }
-    asked = place.board?.(boat) ? null : boat;
+    asked = place.board?.(boat, aboard) ? null : boat;
     patience = .5;
   };
   return {
@@ -180,7 +181,7 @@ export function boats(place, ring, sea, plain = false) {
     update(dt, near, time, lamp = 0) {
       glow?.(time, lamp);
       invite(near, time);
-      if (asked && ((patience -= dt) < 0 || place.board?.(asked))) asked = null;
+      if (asked && ((patience -= dt) < 0 || place.board?.(asked, aboard))) asked = null;
       for (const boat of fleet) {
         sail(boat, calm ? 0 : dt, time);
         const { position: p } = boat.mesh;
