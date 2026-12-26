@@ -149,6 +149,12 @@ const SFX = {
     noise({ t, freq: 2700 * p, sweepTo: 1100, dur: .115, gain: .093 * g });
     tone({ t, freq: 168, dur: .095, gain: .09 * g });
   },
+  // Fresh snow creaks: a few dry grains and a dull thud below them.
+  snow(t, p, g) {
+    [[0, 2300, .05], [.034, 3300, .036], [.071, 1900, .06]].forEach(([at, freq, dur]) =>
+      noise({ t: t + at, freq: freq * p, sweepTo: freq * p * .7, dur, gain: .13 * g }));
+    tone({ t, freq: 122, dur: .09, gain: .05 * g });
+  },
   sand(t, p, g) {
     noise({ t, freq: 1330 * p, sweepTo: 560, dur: .16, gain: .135 * g });
     noise({ t: t + .04, freq: 4830 * p, dur: .08, gain: .058 * g });

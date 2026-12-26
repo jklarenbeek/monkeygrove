@@ -152,7 +152,8 @@ export class Player {
     const hop = moveIntentHopTuning(this.moveIntent?.strength || 0);
     if (this.sfx) {
       const sand = to.alt || ['tide', 'stump'].includes(this.place.theme);
-      audio.variation(to.ch === 'V' ? 'timber' : sand ? 'sand' : 'turf');
+      const snow = this.place.season === 'winter' && (this.place.lawns || this.place.yard || to.wild); // a lesson is swept
+      audio.variation(to.ch === 'V' ? 'timber' : sand ? 'sand' : snow ? 'snow' : 'turf');
     }
     tween({
       ms: hop.ms, ease: ease.linear,
