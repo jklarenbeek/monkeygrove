@@ -8,7 +8,12 @@ const scenes = [
   ['🪸', '#174e83', '#6bd6c3', '🐚', '🫧'],
   ['🐉', '#3d437f', '#83d7fe', '❄️', '🏮'],
   ['🗺️', '#43296b', '#fc9897', '🦋', '🌟'],
+  // The pages beside the eight books: writing, mixed practice and the next step.
+  ['🪶', '#3b3a78', '#f0a878', '📜', '🕯️'],
+  ['🎒', '#1f4f82', '#f3c27a', '📖', '📐'],
+  ['🌱', '#23566b', '#a5dfa0', '⭐', '🔭'],
 ];
+export const stage = i => `<div class="vz-sky vz-stage">${sky(i).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>`;
 export const icon = i => scenes[i][0];
 const glyph = (x, y, size, char) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${char}</text>`;
 

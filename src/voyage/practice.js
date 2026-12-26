@@ -4,6 +4,7 @@ import { checkAnswer } from '../language/answers.js';
 import { recordResult } from '../language/results.js';
 import { maths } from './field.js';
 import { ask, card, panel, bar, button, receipt, esc } from './ui.js';
+import { stage } from './sky.js';
 
 export function answer(ctx, q, help) {
   const { course, grade, p } = ctx;
@@ -54,6 +55,6 @@ export function mixed(ctx, back) {
     };
     (number ? maths : languageQuestion)({ ...ctx, summary: true, complete: i === set.length - 1 }, q, next, back, lead);
   }
-  panel(w.mixed, card(`<p>${w.mixNote}</p>` + sections.map(s => `<h3>4 × ${s}</h3>`).join('')) +
+  panel(w.mixed, stage(9) + card(`<p>${w.mixNote}</p>` + sections.map((s, i) => `<h3>${['📖', '✏️', '📐'][i]} 4 × ${s}</h3>`).join('')) +
     button('vz-begin', w.begin, 'at-gold'), { 'vz-begin': () => turn(0) }, back);
 }

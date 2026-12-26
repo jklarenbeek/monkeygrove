@@ -2,7 +2,8 @@ import { t } from '../i18n.js';
 import { goals, focus } from './growth.js';
 import { languageQuestion } from './practice.js';
 import { maths } from './field.js';
-import { panel, card, button } from './ui.js';
+import { panel, card, cards, picture } from './ui.js';
+import { stage } from './sky.js';
 
 export function recommended(ctx, back) {
   const { p, w, course, grade, rng } = ctx;
@@ -22,7 +23,7 @@ export function recommended(ctx, back) {
       }
       return maths({ ...ctx, complete: true }, id, back, back);
     };
-    return button(key, (verbal ? '📖 ' : '📐 ') + text, 'at-mint');
+    return cards(picture(key, verbal ? '📖' : '📐', text, 'at-mint'));
   });
-  panel(w.focus, links.join(''), actions, back);
+  panel(w.focus, stage(10) + links.join(''), actions, back);
 }

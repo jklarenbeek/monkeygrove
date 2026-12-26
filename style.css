@@ -490,7 +490,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .tile {
   background: #fff; border: 3px solid var(--cream-2); border-radius: 18px; padding: 10px 6px;
-  text-align: center; cursor: pointer; transition: transform .1s; position: relative; min-height: 96px;
+  text-align: center; cursor: pointer; transition: transform .1s; position: relative; min-height: 96px; font-family: inherit;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
 }
 .tile:active { transform: scale(.94); }
@@ -570,8 +570,10 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 }
 
 /* Mimi's Check (docs/05): groep picker, notebook progress, answer numpad */
-.checkup-groep-grid { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
-.checkup-groep .t-icon { font-size: calc(28px * var(--text-scale)); }
+.checkup-groep-grid { grid-template-columns: repeat(auto-fit, minmax(calc(122px * var(--text-scale)), 1fr)); }
+button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
+@media (max-width: 500px) { .checkup-groep:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.checkup-groep .t-icon { font-size: calc(26px * var(--text-scale)); }
 .checkup-notebook {
   display: flex; gap: 5px; justify-content: center; align-items: center;
   min-height: 26px; margin-bottom: 8px; font-size: calc(17px * var(--text-scale));

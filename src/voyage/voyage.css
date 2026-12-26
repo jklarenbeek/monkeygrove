@@ -29,6 +29,8 @@
 .vz .at-paper button { padding:10px; }
 .vz-theatre { width:100%; overflow:hidden; border-radius:17px; }
 .vz .vz-sky { padding:0 0 7px; }
+.vz .vz-stage { padding:0; overflow:hidden; }
+.vz-stage svg { display:block; max-height:26dvh; }
 .vz .at-answers { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:1.55em; }
 .vz .at-paper progress+small { font-weight:800; }
 @media (prefers-reduced-motion:no-preference) {

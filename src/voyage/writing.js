@@ -1,11 +1,12 @@
 import { localSpeech } from '../locales.js';
-import { ask, button, card, panel, receipt, bar, tip, esc } from './ui.js';
+import { ask, button, card, cards, panel, picture, receipt, bar, tip, esc } from './ui.js';
+import { stage } from './sky.js';
 
 export function writing(ctx, back) {
   const { w } = ctx;
   const home = () => writing(ctx, back);
-  panel(w.write, button('vz-dict', '🎧 ' + w.dict, 'at-gold') + card(w.compare) +
-    button('vz-case0', '🐲 ' + w.paper0.split('. ')[0]) + button('vz-case1', '🗞️ ' + w.paper1.split('. ')[0]), {
+  panel(w.write, stage(8) + button('vz-dict', '🎧 ' + w.dict, 'at-gold') + card(w.compare) +
+    cards(picture('vz-case0', '🐲', w.paper0.split('. ')[0]) + picture('vz-case1', '🗞️', w.paper1.split('. ')[0])), {
     'vz-dict': () => dictate(ctx, home),
     'vz-case0': () => investigate(ctx, 0, home),
     'vz-case1': () => investigate(ctx, 1, home),
