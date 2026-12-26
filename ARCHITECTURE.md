@@ -366,6 +366,9 @@ scripts/
 - **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the
   camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
   with headroom for a stone and its number below the sum.
+- **Garden picture** (`atlas/plot-scene.js`). The garden page opens with a still drawing of
+  the plot as it is in the save: the house, the flowers and exactly as many plants as the
+  watering question counts.
 - **Music stage** (`stage/set.js`). The theatre is two draws of plain blocks. While a song
   panel is open, `StageController.update` moves the theatre into the part it leaves free. It
   also brings the camera closer. `stage/bars.js` is Kiki's instrument, with one bar for every

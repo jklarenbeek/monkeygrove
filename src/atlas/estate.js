@@ -15,6 +15,7 @@ import { canBuyHome, canCompare } from './credit.js';
 import { mortgage } from './mortgage.js';
 import { trailer } from './trailer.js';
 import { home } from './terrain.js';
+import { plotScene } from './plot-scene.js';
 import { tradeTotals } from '../town/freight.js';
 import { say as s, button as btn, choices, sheet, tip } from './paper.js';
 
@@ -84,10 +85,13 @@ function savings({ goal }, cash, construction) {
     ${status}</label>${construction ? btn('goal-' + goal, '🎯 ' + s('Wis', 'Remove')) : ''}`;
 }
 
+// One of the things to do on the plot: a large picture and its name.
+const card = (key, icon, title, cls = 'at-mint') => btn(key, `<i aria-hidden="true">${icon.trim()}</i><span>${title}</span>`, cls);
+
 function shopStreet(profile) {
   const tills = ['bakery', 'pizzeria'].map(id =>
     `<small>${t('business.zone.' + id)} · ${t('business.balance')} ${money(profile.business?.[id]?.shopCoins)}</small>`);
-  return btn('stall-shops', '🏪 ' + s('Winkels', 'Shops') + ' ›' + tills.join(''), 'at-mint at-wide');
+  return card('stall-shops', '🏪', s('Winkels', 'Shops') + tills.join(''));
 }
 
 function buildings(plot, cash) {
@@ -183,9 +187,9 @@ export function estate(g, first, back, toCoast) {
     const b = readGrove(p.groveLand), plot = b.plots[id];
     const freight = tradeTotals(p);
     const tabs = ['home', ...routes.filter(r => b.plots[r.id].flags).map(r => r.id)];
-    const menu = tabs.map(key => btn('lot-' + key, label(key), key === id ? 'at-mint' : '')).join('');
-    const root = sheet(s('Mijn tuin', 'My garden') + ' · 🍌' + p.bananas, `<div class="at-list at-tabs">${menu}</div>
-      <div class="at-card">
+    const menu = tabs.length > 1 && tabs.map(key => btn('lot-' + key, label(key), key === id ? 'at-mint' : '')).join('');
+    const root = sheet(s('Mijn tuin', 'My garden') + ` <span class="at-cash">🍌 ${p.bananas}</span>`, `${menu ? `<div class="at-list at-tabs">${menu}</div>` : ''}
+      <div class="at-card at-own">${plotScene(plot, id === 'home')}
         ${id === 'home' ? btn('flower-garden', '🌷 ' + t('garden.design') + ` › <small>🌱 ${seedCount(b.seedTypes)} / ${plants.length}</small>`, 'at-mint at-wide') : ''}
         <div class="at-list">${btn('garden', '🌱 ' + s('Kweken', 'Grow'), construction ? '' : 'at-gold')}
           ${btn('design', '🔨 ' + s('Bouwen', 'Build'), construction ? 'at-gold' : '')}</div>
@@ -194,15 +198,16 @@ export function estate(g, first, back, toCoast) {
         ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
-      ${plot.watered && !p.flags.firstQuest ? btn('garden-story', '🎬 ' + t('quest.reward'), 'at-gold at-wide') : ''}
-      ${plot.owned & 4 ? shopStreet(p) : ''}
-      ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i)
-        ? btn(key, icon + t(prefix + 'title') + ' ›', 'at-mint at-wide') : '').join('')}
-      ${btn('bike', '🚲 ' + t('bike.title') + ' ›', 'at-mint at-wide')}
-      ${canCompare(p) ? btn('trailer', '🥖 ' + t('loan.title') + ' ›', 'at-mint at-wide') : ''}
-      ${canBuyHome(p) ? btn('mortgage', '🏡 ' + t('home.title') + ' ›', 'at-mint at-wide') : ''}
-      ${id === 'home' ? btn('coast-garden', '🌷 ' + s('Mijn tuin in Lichtbaai', 'My garden on the coast') + ' ›', 'at-gold at-wide') : ''}
-      ${btn('view', '🏝️ ' + s('Bekijk mijn plek', 'See my plot'), 'at-mint at-wide')}
+      <div class="at-list at-cards">
+        ${plot.watered && !p.flags.firstQuest ? card('garden-story', '🎬', t('quest.reward'), 'at-gold') : ''}
+        ${card('view', '🏝️', s('Bekijk mijn plek', 'See my plot'), 'at-gold')}
+        ${id === 'home' ? card('coast-garden', '🏮', s('Mijn tuin in Lichtbaai', 'My garden on the coast'), 'at-gold') : ''}
+        ${plot.owned & 4 ? shopStreet(p) : ''}
+        ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i) ? card(key, icon, t(prefix + 'title')) : '').join('')}
+        ${card('bike', '🚲', t('bike.title'))}
+        ${canCompare(p) ? card('trailer', '🥖', t('loan.title')) : ''}
+        ${canBuyHome(p) ? card('mortgage', '🏡', t('home.title')) : ''}
+      </div>
       <details class="at-card"><summary>${s('Mijn kasboek', 'Garden accounts')}</summary>
         <p>${s('Verkocht', 'Sales')} 🍌${b.sales} · ${s('Zaad', 'Seeds')} 🍌${b.costs}</p>
         <p>${s('Saldo uit de tuin', 'Garden balance')} 🍌${b.sales - b.costs} · ${s('Gedeeld', 'Shared')} 🎁${b.shared}</p>
