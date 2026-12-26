@@ -242,3 +242,14 @@
   .rain-shop .at-paper header h2 { font-size:1.16em; }
   .rain-shop .rain-pocket { padding:1px; }
 }
+.at-side { display:contents; }
+/* A tablet has room for two columns: what you do on the left, where you can go on the right. */
+@media (min-width:900px) and (min-height:541px) {
+  .at-estate .at-paper { width:min(100%,960px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:18px; align-items:start; }
+  .at-estate .at-paper > :is(header,.at-tabs,.at-note) { grid-column:1/-1; }
+  .at-side { display:grid; gap:12px; }
+  .at-map .at-paper { width:min(100%,1040px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:18px; align-items:start; }
+  .at-map .at-paper > :is(header,.at-purse,.at-first-quest,.at-note) { grid-column:1/-1; }
+  .at-map .at-paper > .at-sea { grid-column:1; }
+  .at-map .at-paper > .at-cards { grid-column:2; }
+}

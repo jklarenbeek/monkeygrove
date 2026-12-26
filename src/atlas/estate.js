@@ -192,7 +192,7 @@ export function estate(g, first, back, toCoast) {
         ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
-      <div class="at-list at-cards">
+      <div class="at-side"><div class="at-list at-cards">
         ${plot.watered && !p.flags.firstQuest ? card('garden-story', '🎬', t('quest.reward'), 'at-gold') : ''}
         ${card('view', '🏝️', s('Bekijk mijn plek', 'See my plot'), 'at-gold')}
         ${id === 'home' ? card('coast-garden', '🏮', s('Mijn tuin in Lichtbaai', 'My garden on the coast'), 'at-gold') : ''}
@@ -207,7 +207,7 @@ export function estate(g, first, back, toCoast) {
         <p>${s('Saldo uit de tuin', 'Garden balance')} 🍌${b.sales - b.costs} · ${s('Gedeeld', 'Shared')} 🎁${b.shared}</p>
         ${freight ? `<p class="at-market-account">${s('Havenmarkt', 'Harbour market')} · ${s('Jij', 'You')} 🍌${freight.income} · ${s('Buren', 'Neighbours')} 🍌${freight.shared}</p>` : ''}
         <p>${s('Je bloemen groeien op het pad tussen de dorpen. Elke kamer geeft een gieter.', 'Your flowers grow on the path between villages. Each chamber gives a watering can.')}</p>
-      </details>`, key => {
+      </details></div>`, key => {
       if (p !== g.profile || p !== activeProfile()) return closeScreen();
       const [action, value] = key.split('-'), i = Number(value);
       if (key === 'garden-story') {
@@ -242,7 +242,7 @@ export function estate(g, first, back, toCoast) {
       }
       const newSeed = plants.findIndex((_, i) => (p.groveLand.seedTypes & (1 << i)) && !(oldSeeds & (1 << i)));
       show([wasQuest && !p.flags.firstQuest && '✨ ' + t('quest.complete'), newSeed >= 0 && '🌱 ' + t('garden.new_seed', { plant: plantName(newSeed) })].filter(Boolean).join(' · '));
-    }, exit, '', 'yard');
+    }, exit, 'at-estate', 'yard');
   }
   show();
 }

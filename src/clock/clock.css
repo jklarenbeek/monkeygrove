@@ -62,3 +62,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .ck-lamp.fresh, .ck-goal, .ck-sky.won .ck-goal { animation: none; } }
 .reduce-motion .ck-lamp.fresh, .reduce-motion .ck-goal { animation: none; }
+@media (min-width: 900px) and (min-height: 541px) {
+  .ck-clock .ck-paper { width: min(100%, 940px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
+  .ck-clock .ck-paper > * { grid-column: 1; }
+  .ck-clock .ck-paper > :is(header, .ck-reward, header + .ck-lead) { grid-column: 1 / -1; }
+  .ck-clock .ck-stories { grid-column: 2; grid-row: 3 / span 6; align-self: center; gap: 14px; }
+  .ck-clock .ck-paper .ck-stories button { grid-template-columns: 116px minmax(0, 1fr); }
+  .ck-clock .ck-picture { width: 116px; height: 104px; }
+}

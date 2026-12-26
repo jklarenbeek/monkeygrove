@@ -64,3 +64,11 @@
 .vz-signs { grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); }
 .vz .at-paper .vz-signs button { min-height:92px; padding:6px; font-size:46px; line-height:1.1; }
 @media (max-height:480px) { .vz-theatre { max-height:40dvh; } }
+@media (min-width:900px) and (min-height:541px) {
+  .vz .at-paper:has(.vz-doors) { width:min(100%,940px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:18px; }
+  .vz .at-paper:has(.vz-doors) > :is(header,.at-note) { grid-column:1/-1; }
+  .vz .at-paper:has(.vz-doors) > .vz-sky { grid-row:2; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+  .vz .at-paper:has(.vz-doors) .vz-theatre { height:100%; max-height:none; }
+  .vz .at-paper:has(.vz-doors) > .vz-doors { grid-row:2; grid-column:2; }
+  .vz .at-paper:has(.vz-doors) .vz-doors i { height:clamp(110px,18dvh,170px); }
+}
