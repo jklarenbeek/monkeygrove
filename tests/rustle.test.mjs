@@ -51,7 +51,15 @@ test('calm motion: a few leaves, no shaking and no bird', () => {
   assert.deepEqual(game.place.group.children.slice(1).map(x => x.count), [5]);
 });
 
-test('on Low only the lamps are there, and a finger on the sea is no error', () => {
-  const game = { place: { charm: { update() {} } }, world: { groundPoint: () => ({ x: 9, z: 9 }) } };
-  assert.doesNotThrow(() => InputController.prototype._touchSea.call({ game }, 10, 10));
+test('on Low a finger on the sea draws one ring, and none on land', () => {
+  const group = new THREE.Group(), at = { x: 9, z: 9 };
+  const place = { group, size: { w: 6, d: 6 }, charm: { update() {} }, cellAt: (x, z) => x < 6 && z < 6 ? {} : null };
+  const touch = () => InputController.prototype._touchSea.call({ game: { place, world: { groundPoint: () => at } } }, 10, 10);
+  touch();
+  assert.equal(group.children.length, 1);
+  run(1100);
+  assert.equal(group.children.length, 0);
+  at.x = at.z = 0;
+  touch();
+  assert.equal(group.children.length, 0);
 });

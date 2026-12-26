@@ -1,6 +1,6 @@
 // Tap a tree and it shakes. Leaves come down in the colours it wears now: green, blossom, autumn
 // or snow. In some trees a bird was asleep. It costs nothing, gives nothing and is not saved.
-import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
+import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, Vector3 } from 'three';
 import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
@@ -122,5 +122,26 @@ export function rustle(game, x, y) {
   } });
   const { elements: e } = rest;
   if (!calm && Math.round(e[12] * 5 + e[14] * 11) % 4 === 0) fly(place, crown, feathers[i % 3]);
+  return true;
+}
+
+// A finger on open water, for a slow device. Others get the rings, fish and whale of charm.js.
+export function ripple(place, x, z) {
+  if (place.cellAt(Math.floor(x + place.size.w / 2), Math.floor(z + place.size.d / 2))) return false;
+  const ring = new Mesh(new RingGeometry(.84, 1, 24).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0xeeffff, transparent: true, depthWrite: false }));
+  ring.material._owned = true;
+  ring.position.set(x, -.15, z); // just above the sea
+  ring.renderOrder = 2;
+  ring.scale.setScalar(.1);
+  place.group.add(ring);
+  audio.sfx('splash');
+  tween({ ms: 1000, onUpdate(_, k) {
+    ring.scale.setScalar(.1 + .9 * k);
+    ring.material.opacity = .85 * (1 - k);
+  }, onDone() {
+    ring.removeFromParent();
+    ring.geometry.dispose();
+    ring.material.dispose();
+  } });
   return true;
 }

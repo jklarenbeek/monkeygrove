@@ -10,6 +10,7 @@ import { t } from './i18n.js';
 import { delay } from './anim.js';
 import { TILE, IS_TOUCH, MOBILE_DEFAULT_ZOOM } from './config.js';
 import { screenDirToGridStep } from './world.js';
+import { ripple } from './rustle.js';
 
 export const JOYSTICK_RADIUS = 48;
 export const JOYSTICK_DEAD_ZONE = 0.22;
@@ -470,7 +471,9 @@ export class InputController {
   _touchSea(cx, cy) {
     const { place, world } = this.game;
     const at = place?.charm && world.groundPoint(cx, cy);
-    if (at) place.charm.touch?.(at.x, at.z); // on Low the sea has no answer
+    if (!at) return;
+    if (place.charm.touch) place.charm.touch(at.x, at.z);
+    else ripple(place, at.x, at.z);
   }
 
   _pickCellAt(cx, cy) {
