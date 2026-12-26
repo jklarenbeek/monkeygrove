@@ -82,7 +82,7 @@
 .ex-bars i { height:11px; background:#1381a8; border-radius:0 4px 4px 0; }
 .ex-bars span { white-space:nowrap; }
 .ex-bars div:nth-child(4) i { background:#ee8733; }
-.ex-diagram { display:block; max-width:100%; height:72px; margin:auto; fill:var(--ink); font-size:13px; }
+.ex-diagram { display:block; max-width:100%; height:clamp(64px,17vh,185px); margin:auto; fill:var(--ink); font-size:13px; }
 @media (min-width:630px), (min-width:510px) and (orientation:landscape) {
   .ex-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .ex-desk { grid-template-columns:1fr 1fr; width:min(100%,850px); align-items:center; }
@@ -109,6 +109,12 @@
 @media (min-width:800px) and (min-height:620px) {
   .ex-desk { font-size:1.16em; gap:25px; }
   .ex-sheet { padding:19px; }
+}
+@media (min-width:900px) and (min-height:700px) {
+  .screen.expedition-screen { font-size:calc(19px * var(--text-scale)); }
+  .expedition-screen > * { width:min(100%,920px); }
+  .expedition-screen .ex-desk { width:min(100%,1040px); font-size:1.05em; }
+  .ex-grid .ex-isle { height:clamp(142px,21vh,190px); }
 }
 .high-contrast .expedition-screen :is(button,.ex-sheet,.ex-work h3,.ex-input,.ex-tip,.ex-notes,.ex-text strong,.ex-job small) {
   background:#fff; color:#111; border-color:#111;

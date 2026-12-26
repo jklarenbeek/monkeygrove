@@ -102,12 +102,15 @@ export function diagram(v, input = '') {
     return `<div class="ex-bars">${labels.map((l, i) => `<div><b>${l}</b><i style="width:${(values[i] ?? last) * 66 / max}%"></i>
       <span>${values[i] ?? (last || '?')} ${unit}</span></div>`).join('')}</div>`;
   }
-  if (type === 'grid') return `<svg class="ex-diagram" viewBox="0 0 175 78"><path d="M12 61H${12 + a * 16}V${61 - b * 10}" stroke="#008d94" stroke-width="4" fill="none"/>
+  if (type === 'grid') {
+    const step = 15, down = 15 + b * step; // a step north is as long as a step east
+    return `<svg class="ex-diagram" viewBox="0 0 ${39 + a * step} ${26 + b * step}"><path d="M17 ${down}h${a * step}V15" stroke="#008d94" stroke-width="4" fill="none"/>
     ${Array.from({ length: b + 1 }, (_, row) => Array.from({ length: a + 1 }, (_, col) =>
-    `<circle cx="${12 + col * 16}" cy="${61 - row * 10}" r="2" fill="#18455f"/>`).join('')).join('')}
-    <text x="0" y="73">A</text><text x="${17 + a * 16}" y="${67 - b * 10}">B</text></svg>`;
+    `<circle cx="${17 + col * step}" cy="${down - row * step}" r="2.2" fill="#18455f"/>`).join('')).join('')}
+    <text x="1" y="${down + 9}">A</text><text x="${23 + a * step}" y="13">B</text></svg>`;
+  }
   const w = a * 6, h = b * 6;
-  return `<svg class="ex-diagram" viewBox="0 0 168 75"><rect x="4" y="18" width="${w}" height="${h}" fill="#91d981" stroke="#237f68" stroke-width="2"/>
+  return `<svg class="ex-diagram" viewBox="0 0 ${w + 50} ${h + 22}"><rect x="4" y="18" width="${w}" height="${h}" fill="#91d981" stroke="#237f68" stroke-width="2"/>
     ${v.cut ? `<rect x="4" y="18" width="18" height="12" fill="#56c4e7"/>` : ''}
-    <text x="4" y="13">${a} ${unit}</text><text x="${w + 10}" y="45">${b} ${unit}</text></svg>`;
+    <text x="4" y="13">${a} ${unit}</text><text x="${w + 10}" y="${23 + h / 2}">${b} ${unit}</text></svg>`;
 }
