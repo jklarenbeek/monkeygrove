@@ -72,3 +72,14 @@
   .vz .at-paper:has(.vz-doors) > .vz-doors { grid-row:2; grid-column:2; }
   .vz .at-paper:has(.vz-doors) .vz-doors i { height:clamp(110px,18dvh,170px); }
 }
+/* The Math studio: every subject its own colour. */
+.vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards i { background:var(--tile,#dff1ff); }
+.vz .at-cards button:nth-child(4n+2) { --tile:#ffe3d3; }
+.vz .at-cards button:nth-child(4n+3) { --tile:#dcf5d3; }
+.vz .at-cards button:nth-child(4n+4) { --tile:#ebe2ff; }
+@media (min-width:900px) and (min-height:541px) {
+  .vz .at-paper:has(.at-cards button:nth-child(5)) { width:min(100%,860px); }
+  .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards button:last-child { grid-column:auto; }
+  .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards button:last-child:nth-child(3n+2) { grid-column:span 2; }
+}
