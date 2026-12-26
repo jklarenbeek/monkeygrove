@@ -33,6 +33,14 @@ export const tryOn = (fur, hat, who = 'monkey') => drawn(`try:${who}:${fur}:${ha
   return { palette: all, layers: head };
 });
 
+// Three pieces of a trail, each in its own colour, as they fly behind a child.
+export const trailArt = ({ art, colors }) => `<svg class="figure" aria-hidden="true" viewBox="0 0 100 100" shape-rendering="crispEdges">${
+  [[4, 36, 52], [52, 6, 42], [60, 60, 32]].map(([x, y, size], i) => {
+    const s = size / art[0].length, runs = art.flatMap((row, r) => [...row.matchAll(/#+/g)].map(({ 0: run, index }) =>
+      `M${(x + index * s).toFixed(1)} ${(y + r * s).toFixed(1)}h${(run.length * s).toFixed(1)}v${s.toFixed(1)}h-${(run.length * s).toFixed(1)}z`));
+    return `<path fill="#${colors[i].toString(16).padStart(6, '0')}" d="${runs.join('')}"/>`;
+  }).join('')}</svg>`;
+
 // A friend who cheers in the light of the treasure chest, for the end of a song or a day in the shop.
 export const cheer = id => ['div', { class: 'chest-spot opened cheer', 'aria-hidden': 'true' },
   ['span', { class: 'chest-light' }], shown(picture(id), 'cheer-friend'), ['span', { class: 'chest-sparks', innerHTML: sparks }]];

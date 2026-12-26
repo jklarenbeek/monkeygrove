@@ -9,28 +9,26 @@ import { Player, PetFollower } from './player.js';
 import { makeCharacter } from './entities.js';
 import { HATS, FURS, MONKEY_HAT_Y, getCreature, DEFAULT_CREATURE_ID } from './models.js';
 import { buildVoxelMesh } from './voxel.js';
-
-const TRAIL_COLORS = { sparkle: 0xffd966, petal: 0xffb3c6, bubble: 0x9bd6ff, star: 0xc9a6ff, grove: 0x7ccf7c };
+import { Trail } from './trails.js';
 
 export class AvatarRig {
   constructor(game) {
     this.game = game;
-    this.trailT = 0; // ms since the last cosmetic-trail puff while hopping
+    this.trail = null; // what flies behind the explorer, one for each scene
   }
 
-  // The equipped cosmetic trail: a small colored puff behind the player while
-  // they hop. Called every frame; cheap no-op when no trail is equipped.
+  // The equipped trail from the shop, behind the player while they hop. Called every
+  // frame; costs nothing when no trail is equipped.
   updateTrail(dt) {
-    const game = this.game;
-    const trailId = game.profile?.avatar.trail;
-    if (!trailId || !game.player?.hopping || !game.particles) return;
-    this.trailT += dt;
-    if (this.trailT > 70) {
-      this.trailT = 0;
-      game.particles.emit(game.player.mesh.position.clone().add(new THREE.Vector3(0, 0.3, 0)), 2, {
-        colors: [TRAIL_COLORS[trailId] || 0xffd966], speed: 0.4, up: 0.8, life: 500, spread: 0.1,
-      });
+    const { profile, player, place, world, mode } = this.game, id = profile?.avatar.trail;
+    if (!id || !player || !place?.group) { this.trail?.remove(); this.trail = null; return; }
+    if (this.trail?.place !== place || this.trail.id !== id) {
+      this.trail?.remove();
+      this.trail = new Trail(place, id);
     }
+    // In a lesson nothing stays on the board: there the tiles and the things are counted.
+    if (player.hopping) this.trail.follow(dt, player.mesh.position, place.worldPos(player.x, player.z).y, mode === 'chamber');
+    this.trail.update(dt, world.camera.quaternion);
   }
 
   spawnAvatar() {

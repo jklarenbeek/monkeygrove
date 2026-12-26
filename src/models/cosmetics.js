@@ -145,12 +145,23 @@ export const FURS = [
 // Trails — particle colors for the movement trail cosmetic.
 // ---------------------------------------------------------------------------
 
+// `art` is one piece of the trail in pixels and `way` is how it moves (trails.js).
 export const TRAILS = [
-  { id: 'sparkle', nameKey: 'trail.sparkle', price: 60, color: '#ffd966' },
-  { id: 'petal', nameKey: 'trail.petal', price: 100, color: '#ffb3c6' },
-  { id: 'bubble', nameKey: 'trail.bubble', price: 100, color: '#9bd6ff' },
-  { id: 'star', nameKey: 'trail.star', price: 200, color: '#c9a6ff' },
+  { id: 'sparkle', nameKey: 'trail.sparkle', price: 60, color: '#ffd966',
+    way: 'twinkle', colors: [0xffd451, 0xfff0a8, 0xffb52b],
+    art: ['...#...', '...#...', '..###..', '#######', '..###..', '...#...', '...#...'] },
+  { id: 'petal', nameKey: 'trail.petal', price: 100, color: '#ffb3c6',
+    way: 'flutter', colors: [0xff9fc0, 0xffc4d8, 0xffe1ea],
+    art: ['..##.', '.####', '#####', '####.', '.##..'] },
+  { id: 'bubble', nameKey: 'trail.bubble', price: 100, color: '#9bd6ff',
+    way: 'rise', colors: [0x9bd6ff, 0xc9efff, 0x7cc3f5],
+    art: ['..###..', '.#...#.', '#..#..#', '#...#.#', '#.....#', '.#...#.', '..###..'] },
+  { id: 'star', nameKey: 'trail.star', price: 200, color: '#c9a6ff',
+    way: 'twinkle', colors: [0xc9a6ff, 0xffe27a, 0x9fc6ff],
+    art: ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.###.###.', '.#.....#.'] },
   // Memory Grove cosmetic (docs/06 §5, Phase 2): a grove-green trail of little
   // leaves, earned with the same bananas as everything else.
-  { id: 'grove', nameKey: 'trail.grove', price: 150, color: '#7ccf7c' },
+  { id: 'grove', nameKey: 'trail.grove', price: 150, color: '#7ccf7c',
+    way: 'flutter', colors: [0x7ccf7c, 0x4fae62, 0xb4dd6a],
+    art: ['....##', '..####', '.#####', '.####.', '####..', '#.....'] },
 ];

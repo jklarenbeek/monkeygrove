@@ -1,6 +1,8 @@
 import { t, explorerName } from '../i18n.js';
 import { say as s } from '../atlas/paper.js';
-import { render, closeScreen, TRAIL_EMOJI } from '../screens/core.js';
+import { render, closeScreen } from '../screens/core.js';
+import { trailArt } from '../screens/figures.js';
+import { TRAILS } from '../models.js';
 import { audio } from '../audio.js';
 import { activeProfile, canSpend, persistNow } from '../state.js';
 import { base, change, rack, fits, outfits, item } from './catalog.js';
@@ -74,7 +76,7 @@ function shelf(root, p, slot, look, show) {
   const el = root.querySelector('.dr-cards');
   el.innerHTML = list.map((row, i) => {
     const { total } = quote(p, row.look);
-    const art = slot === 'trail' ? `<span>${TRAIL_EMOJI[row.id]}</span>` : '<canvas width="128" height="128"></canvas>';
+    const art = slot === 'trail' ? `<span class="dr-trail">${trailArt(TRAILS.find(it => it.id === row.id))}</span>` : '<canvas width="128" height="128"></canvas>';
     return `<button id="${slot}-${i}" data-index="${i}">${art}<b>${row.name}</b>
       ${total ? `<small>🍌${total}</small>` : ''}</button>`;
   }).join('') || `<p>${s('Tik op het hartje bij je dier om je outfit hier te bewaren.',

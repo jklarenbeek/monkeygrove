@@ -1,14 +1,14 @@
 // Cosmetics + economy overlays: the shop (hats/furs/trails + streak freeze), the
 // pets/egg screen, the hatch animation, and Mimi's island-restoration worktable.
 import { open, heading, button, closeButton } from '../ui.js';
-import { flash, TRAIL_EMOJI, PET_EMOJI } from './core.js';
+import { flash, PET_EMOJI } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { activeProfile, spendBananas, ownItem, equip, persist } from '../state.js';
 import { sparks } from './chest-art.js';
 import { building } from './build-art.js';
 import { eggArt } from './egg-art.js';
-import { picture, shown, tryOn } from './figures.js';
+import { picture, shown, trailArt, tryOn } from './figures.js';
 import { HATS, FURS, TRAILS, PET_CREATURES, getCreature } from '../models.js';
 import { RARITY_STARS, BALANCE } from '../config.js';
 
@@ -20,7 +20,7 @@ const tooDear = () => { audio.sfx('boop'); flash(t('shop.too_pricey')); };
 const TABS = {
   hats: { items: HATS, slot: 'hat', icon: (it, me) => shown(tryOn(me.fur, it.id)) },
   furs: { items: FURS, slot: 'fur', icon: (it, me) => shown(me.creature === 'mimi' ? tryOn(it.id, null, 'mimi') : tryOn(it.id, me.hat)) },
-  trails: { items: TRAILS, slot: 'trail', icon: it => TRAIL_EMOJI[it.id] || '✨' },
+  trails: { items: TRAILS, slot: 'trail', icon: it => shown(trailArt(it)) },
 };
 let cur = 'hats'; // the next visit opens the same tab
 

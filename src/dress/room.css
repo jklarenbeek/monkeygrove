@@ -103,10 +103,11 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   content:"✓"; position:absolute; z-index:1; top:2px; left:2px; background:#007464; color:white;
   display:grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:14px;
 }
-.dr-cards canvas {
+.dr-cards :is(canvas,.dr-trail) {
   width:100%; min-height:25px; height:0; flex:1 1 0; object-fit:contain; filter:drop-shadow(0 2px 0 #38231932);
 }
 .dr-cards span { font-size:30px; }
+.dr-trail .figure { transform:translateY(7%) scale(.8); } /* clear of the price */
 .dr-cards b { font-weight:850; }
 .dr-cards small {
   position:absolute; top:2px; right:2px; border-radius:30px; background:#fff4b7;
