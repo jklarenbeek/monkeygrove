@@ -87,3 +87,23 @@
   .fest-step span { font-size:calc(14px * var(--text-scale)); }
   .fest-step b { font-size:calc(18px * var(--text-scale)); }
 }
+/* A tablet, or a large screen. */
+@media (min-width:740px) and (min-height:740px) {
+  .workshop-screen header { width:min(100%,720px); }
+  .workshop-screen nav button { min-width:62px; font-size:calc(20px * var(--text-scale)); padding:8px 18px; }
+  #fest-score { font-size:40px; }
+  .fest-tools { width:min(94%,500px); }
+  .fest-tools button { width:66px; height:66px; font-size:32px; }
+  #fest-tally { font-size:calc(26px * var(--text-scale)); min-width:236px; }
+  #fest-delta { font-size:calc(20px * var(--text-scale)); }
+  .fest-actions { width:min(100%,600px); min-height:124px; gap:14px; }
+  .fest-step { grid-template-columns:62px 1fr 62px; padding:9px 9px 12px; }
+  .fest-step span { font-size:calc(21px * var(--text-scale)); }
+  .fest-step b { font-size:calc(32px * var(--text-scale)); }
+  .fest-step button { width:62px; font-size:34px; padding:0; }
+  .fest-actions > button { min-height:74px; font-size:calc(22px * var(--text-scale)); }
+}
+@media (max-width:500px) and (orientation:portrait) {
+  .large-text .workshop-screen nav #fest-island span { display:none; }
+  .large-text .workshop-screen nav #fest-island { font-size:22px; }
+}

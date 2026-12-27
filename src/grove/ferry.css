@@ -180,3 +180,30 @@
   .large-text .ferry-screen .trip-fact { font-size:.75em; padding:2px 5px; }
   .large-text .ferry-screen .trip-prize { font-size:.65em; padding:2px 3px; }
 }
+/* A tablet, or a large screen: letters and buttons for the hand of a child that sits further away. */
+@media (min-width:740px) and (min-height:740px) {
+  .screen.grove-screen { font-size:calc(23px * var(--text-scale)); }
+  .grove-screen button { min-height:62px; padding:7px 22px; }
+  .trip-top { width:min(94%,720px); }
+  .trip-top nav button { font-size:calc(20px * var(--text-scale)); padding:8px 18px; }
+  .trip-cue { padding:9px 20px 9px 11px; gap:13px; }
+  .trip-cue > span { font-size:42px; }
+  .trip-stock, .trip-actions button { font-size:calc(22px * var(--text-scale)); }
+  .trip-actions { width:min(92%,620px); }
+  [data-load] strong { font-size:calc(27px * var(--text-scale)); }
+}
+/* Large letters where the words are shown: a button is as wide as its word, never one letter a line. */
+@media (min-width:501px) and (min-height:481px) {
+  .large-text .ferry-screen .trip-top { width:min(96%,720px); }
+  .large-text .ferry-screen .trip-top nav { grid-template-columns:auto minmax(0,1fr) auto; }
+  .large-text .ferry-screen .trip-top nav button { padding:6px 13px; white-space:nowrap; }
+  .large-text .ferry-screen .trip-top nav #trip-upper { justify-self:center; white-space:normal; }
+}
+@media (min-width:740px) and (min-height:740px) {
+  .larger-text .trip-actions { width:min(94%,760px); }
+  .large-text .ferry-screen .trip-actions button { font-size:calc(16px * var(--text-scale)); padding:6px 13px; }
+  .large-text .ferry-screen .trip-top nav #trip-upper { font-size:calc(16px * var(--text-scale)); }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .large-text .ferry-screen .trip-stock { font-size:calc(13px * var(--text-scale)); }
+}
