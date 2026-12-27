@@ -346,7 +346,8 @@ scripts/
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note
   of five that sound well in any order (`noteAt()`).
 - **Trees of the season** (`colourPlants()` in `climate.js`, every tier). Winter lays white on top of
-  a crown and cold green below. In spring and autumn each block of leaves picks one of a few hues.
+  a crown and cold green below. In spring and autumn each block of leaves picks one of a few hues. The blossom
+  trees have their own: red in autumn, pink under the snow in winter.
   Only the colours of a copied shape change, so it costs nothing extra to draw.
   A palm (`evergreen`) stays green and only wears snow, and on Music Beach not even that.
 - **Snow on the roofs** (`snowed()` in `climate.js`, every tier). A mesh with `snow`

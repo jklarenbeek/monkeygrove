@@ -116,12 +116,14 @@ function flurry() {
 const roofs = new WeakMap();
 const shared = geo => roofs.get(geo) || roofs.set(geo, snowed(geo)).get(geo);
 
-const trees = new WeakMap(), fir = new T.Color(0x6fae9f);
+const trees = new WeakMap(), fir = new T.Color(0x6fae9f), rose = new T.Color(0xf0a3c4);
 // No two leaves turn at the same moment: each block of a crown picks its own.
 const blends = {
   spring: [0xff91b5, 0xff91b5, 0xffadc8, 0xf77fa8].map(c => new T.Color(c)),
   autumn: [0xff8628, 0xff8628, 0xf9a834, 0xec5f2c].map(c => new T.Color(c)),
 };
+// The leaves of a blossom tree turn red.
+const cherry = [0xe2473c, 0xe2473c, 0xf0703a, 0xc4364a].map(c => new T.Color(c));
 const dice = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); };
 function colourPlants(group, sky) {
   bareRoofs.length = 0;
@@ -137,13 +139,15 @@ function colourPlants(group, sky) {
     if (!variants[sky.season]) {
       const geo = source.clone();
       geo._cached = true;
-      const col = geo.attributes.color, mixed = blends[sky.season];
+      const col = geo.attributes.color;
       for (let i = 0; i < col.count; i++) {
-        const g = col.getY(i);
-        if (g > col.getX(i) * 1.15 && g > col.getZ(i) * 1.2) {
+        const r = col.getX(i), g = col.getY(i), b = col.getZ(i);
+        const pink = sky.season !== 'spring' && b > g * 1.15 && r > b * 1.2;
+        if (pink || (g > r * 1.15 && g > b * 1.2)) {
           // In winter snow lies on every branch, and below it the green stays cold and dark.
           const frost = sky.season === 'winter', cold = frost && geo.attributes.normal.getY(i) < .7;
-          const tint = new T.Color(cold ? fir : mixed ? mixed[Math.floor(dice(i >> 2) * mixed.length)] : sky.leaf).multiplyScalar(cold ? .62 + g * .9 : frost ? .82 + g * .4 : .49 + g * .8);
+          const mixed = pink && !frost ? cherry : blends[sky.season];
+          const tint = new T.Color(cold ? pink ? rose : fir : mixed ? mixed[Math.floor(dice(i >> 2) * mixed.length)] : sky.leaf).multiplyScalar(cold ? .62 + g * .9 : frost ? .82 + g * .4 : .49 + g * .8);
           col.setXYZ(i, tint.r, tint.g, tint.b);
         }
       }

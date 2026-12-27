@@ -154,6 +154,31 @@ test('seasonal foliage restores the original summertime geometry and leaves shar
   }
 });
 
+test('a blossom tree is pink in spring and summer, red in autumn and under snow in winter', () => {
+  const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor(), c = new T.Color();
+  try {
+    const tree = art.prop(scene, 'bush', 0, 0, 0, 1), geo = tree.geometry.clone(), { count } = geo.attributes.color;
+    for (let i = 0; i < count; i++) { c.set(i % 2 ? '#ff9fc0' : i % 4 ? '#ffc3d8' : '#7d5143'); geo.attributes.color.setXYZ(i, c.r, c.g, c.b); }
+    tree.geometry = tree.foliage = geo;
+    const clock = new IslandClock(), game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    const worn = (season) => { s.season = season; clock.tick(game, 16); return tree.geometry.attributes; };
+    const bark = c.set('#7d5143').r, { color: spring } = worn('spring'), { color: summer } = worn('summer');
+    assert.deepEqual([...spring.array], [...summer.array]);
+    const { color: autumn } = worn('autumn'), { color: winter, normal } = worn('winter');
+    for (let i = 0; i < count; i++) for (const now of [autumn, winter]) {
+      const [r, g, b] = [now.getX(i), now.getY(i), now.getZ(i)];
+      if (!(i % 4)) assert.ok(Math.abs(r - bark) < 1e-4, 'the trunk stays');
+      else if (now === autumn) assert.ok(r > g * 2.5 && r > b * 2.5, 'red');
+      else if (normal.getY(i) > .7) assert.ok(Math.min(r, g, b) > Math.max(r, g, b) * .85, 'snow');
+      else assert.ok(r > g && b > g, 'pink below it');
+    }
+    geo.dispose();
+  } finally {
+    Object.assign(s, saved);
+    art.dispose();
+  }
+});
+
 test('northern lights stand in the drawn sky of a clear winter night only, and never on Low', () => {
   const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor();
   const seen = (season, phase, graphics = 'medium', fixed = null) => {
