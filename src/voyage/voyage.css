@@ -32,7 +32,7 @@
 .vz .vz-stage { padding:0; overflow:hidden; }
 .vz-stage svg { display:block; max-height:26dvh; }
 .vz .at-answers { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:1.55em; }
-.vz .at-paper progress+small { font-weight:800; }
+.vz .at-paper progress+small { display:block; font-weight:800; }
 @media (prefers-reduced-motion:no-preference) {
   :root:not(.reduce-motion) .vz-orbit { animation:vz-orbit 4s infinite ease-in-out alternate; }
   @keyframes vz-orbit { from { transform:translateY(-5px); } to { transform:translateY(4px); } }
@@ -82,4 +82,32 @@
   .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards button:last-child { grid-column:auto; }
   .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards button:last-child:nth-child(3n+2) { grid-column:span 2; }
+}
+/* A phone on its side: pictures on the left, what you can do on the right. */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px) {
+  :root .vz .at-paper { gap:9px 14px; }
+  :root .vz .at-paper:has(.vz-doors,.vz-stage,.at-cards button:nth-child(5)) { width:min(100%,780px); }
+  :root .vz .at-paper:has(.vz-doors) .vz-doors { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  :root:not(.larger-text) .vz .at-paper:has(.at-cards button:nth-child(5)):not(:has(.vz-doors)) .at-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  :root:not(.larger-text) .vz .at-paper:has(.at-cards button:nth-child(5)):not(:has(.vz-doors)) .at-cards button:last-child { grid-column:auto; }
+  :root .vz .at-paper:has(.vz-doors):has(.vz-sky),:root .vz .at-paper:has(.vz-stage) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-content:start; }
+  :root .vz .at-paper:has(.vz-sky) > :is(header,.at-note) { grid-column:1/-1; }
+  :root .vz .at-paper:has(.vz-doors) > .vz-sky { grid-row:2; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+  :root .vz .at-paper:has(.vz-doors) .vz-theatre { height:100%; max-height:none; }
+  :root .vz .at-paper:has(.vz-doors):has(.vz-sky) > .vz-doors { grid-row:2; grid-column:2; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :root .vz .at-paper:has(.vz-stage) > * { grid-column:2; }
+  :root .vz .at-paper:has(.vz-stage) > .vz-stage { grid-column:1; grid-row:2/span 4; align-self:start; }
+  :root .vz-stage svg { max-height:58dvh; }
+  :root .vz .at-cards button { hyphens:auto; }
+  .larger-text .vz .vz-doors span { font-size:.86em; }
+  /* An exercise: the question on the left, however many cards it has; the answers on the right with the hint below. */
+  :root .vz .at-paper:has(.vz-options) { width:min(100%,780px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 14px; align-content:start; }
+  :root .vz .at-paper:has(.vz-options) > * { grid-column:1; margin-bottom:9px; }
+  :root .vz .at-paper:has(.vz-options) > :is(header,.at-note) { grid-column:1/-1; }
+  :root .vz .at-paper:has(.vz-options) > :is(.vz-options,#vz-hint) { grid-column:2; grid-row:2/span 9; align-self:start; }
+  :root .vz .at-paper:has(.vz-options) > .vz-options:has(~ #vz-hint) { padding-bottom:60px; }
+  :root .vz .at-paper:has(.vz-options) > #vz-hint { align-self:end; }
+  :root .vz .at-paper:has(.vz-options) .vz-card { padding:10px 14px; }
+  :root .vz .at-paper:has(.vz-options) .vz-card svg { max-height:42dvh; }
+  :root .vz .at-paper:has(.vz-options) > .vz-theatre { max-height:27dvh; }
 }
