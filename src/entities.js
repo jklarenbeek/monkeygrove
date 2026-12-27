@@ -263,8 +263,11 @@ export class Particles {
 const PORTAL_H = 1.6;
 const VINE_BY_STAGE = ['', 'portalVine1', 'portalVine2', 'portalVine3', 'portalVine3'];
 
-// Soft round glow dot; per-sprite so place.dispose() can free map+material.
-function makeMoteTexture() {
+// Soft round glow dot. An island has dozens of them: they all wear this one picture (_cached:
+// place.dispose() frees the material and leaves the picture).
+let mote = null;
+function moteTexture() {
+  if (mote) return mote;
   const c = document.createElement('canvas');
   c.width = c.height = 32;
   const g = c.getContext('2d');
@@ -274,12 +277,14 @@ function makeMoteTexture() {
   grad.addColorStop(1, 'rgba(255,245,200,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 32, 32);
-  return new THREE.CanvasTexture(c);
+  mote = new THREE.CanvasTexture(c);
+  mote._cached = true;
+  return mote;
 }
 
 export function makeMoteSprite(color, size) {
   const mat = new THREE.SpriteMaterial({
-    map: makeMoteTexture(), color, transparent: true,
+    map: moteTexture(), color, transparent: true,
     depthWrite: false, blending: THREE.AdditiveBlending,
   });
   mat._owned = true;
@@ -376,7 +381,6 @@ export class LivingPortal {
     }
     if (this.star) {
       this.body.remove(this.star);
-      this.star.material.map.dispose();
       this.star.material.dispose();
       this.star = null;
     }
@@ -388,7 +392,6 @@ export class LivingPortal {
     // fireflies in the opening: even a gray gate keeps one shy spark alive
     for (const m of this.motes) {
       this.body.remove(m.sprite);
-      m.sprite.material.map.dispose();
       m.sprite.material.dispose();
     }
     this.motes = [];

@@ -277,7 +277,7 @@ export class HubPlace extends Place {
       this.group.remove(o);
       o.traverse((c) => {
         if (c.geometry && !c.geometry._cached) c.geometry.dispose?.();
-        if (c.material?._owned) { c.material.map?.dispose?.(); c.material.dispose?.(); }
+        if (c.material?._owned) { if (!c.material.map?._cached) c.material.map?.dispose?.(); c.material.dispose?.(); }
       });
     }
     delete this._plotSigns[buildId];
