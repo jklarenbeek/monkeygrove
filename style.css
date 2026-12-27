@@ -1458,7 +1458,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
 .large-text .dress { grid-template-columns:minmax(0,1fr); grid-template-rows:300px auto; overflow:auto; }
 .large-text .dr-shelf nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .large-text .dr-shelf footer { flex-wrap:wrap; }
-.large-text .dr-shelf .dr-cards { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(112px,auto); max-height:330px; }
+.large-text .dr-shelf .dr-cards { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:max-content; max-height:max(330px,46dvh); }
+.large-text .dr-cards button { min-height:max(112px,6.6em); }
 .large-text .dr-stage header h2 { overflow-wrap:anywhere; }
 .large-text .dr-tools { flex-wrap:wrap; }
 .large-text .at-seeds { grid-template-columns:minmax(0,1fr); }

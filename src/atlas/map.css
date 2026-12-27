@@ -325,5 +325,12 @@
   .at-paper .at-flower-grid { width:min(100%,30vh); }
 }
 @media (min-width:900px) and (min-height:700px) { .at-welcome { width:min(100%,520px); } .at-welcome .ex-isle { width:230px; max-height:24vh; } }
+/* The first questions of a new explorer have a tablet to themselves. */
+@media (min-width:900px) and (min-height:780px) {
+  .at-screen .at-paper:has(> .at-welcome) { width:min(100%,640px); }
+  .at-welcome { width:min(100%,620px); font-size:1.18em; }
+  .at-welcome input { min-height:76px; }
+  .at-welcome .ex-isle { width:290px; }
+}
 .large-text .at-routes { grid-template-columns:minmax(0,1fr); }
 @media (max-width:420px) { .larger-text .at-routes { grid-template-columns:minmax(0,1fr); } }

@@ -84,7 +84,7 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .dr-tools #dr-more + #dr-clear { margin-left:0; }
 .dr-cards {
   min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:start;
-  grid-auto-rows:minmax(max(80px,calc(50% - 5px)),auto); padding:5px 3px 6px; gap:8px;
+  grid-auto-rows:minmax(max(80px,4.7em,calc(50% - 5px)),auto); padding:5px 3px 6px; gap:8px;
   overflow:auto; touch-action:pan-y; overscroll-behavior:contain; scrollbar-width:thin;
 }
 .dr-cards p { grid-column:1/-1; margin:4px; align-self:center; font-size:.92em; text-align:center; }
@@ -153,3 +153,10 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .dress #dr-free[hidden] { display:none; }
 .dress #dr-free { flex:1; background:#0b867b; color:white; padding:4px 8px; }
 @media (max-width:400px) { .dr-shelf nav { grid-template-columns:repeat(6,auto); } .dr-shelf nav button { font-size:calc(10.5px * var(--text-scale)); letter-spacing:-.02em; } }
+/* On a tablet the names below the pictures are as large as anywhere else. */
+@media (min-width:700px) and (min-height:700px) {
+  .screen.dress { font-size:calc(20px * var(--text-scale)); }
+  .dr-shelf nav button { min-height:62px; }
+  .dr-shelf nav span { font-size:27px; }
+}
+@media (min-width:970px) and (min-height:700px) { .large-text .dr-shelf .dr-cards { max-height:none; } }
