@@ -319,6 +319,7 @@ function more(g, back) {
   sheet(s('Op het eiland', 'On the island'), `<div class="at-list at-cards">
       ${view('btn-ferry', t('start.ferry'))}
       ${view('btn-workshop', t('start.workshop'))}
+      ${view('photo', s('Foto’s', 'Photos'))}
       ${view('closet', s('Winkel', 'Shop'))}
       ${view('worktable', s('Eiland opknappen', 'Restore island'))}
       ${view('pets', s('Dieren', 'Pets'))}
@@ -328,11 +329,18 @@ function more(g, back) {
     if (id === 'school') return welcome(g, back, true);
     closeScreen();
     if (id === 'title') return g.showTitle();
+    if (id === 'photo') return openCamera(g);
     if (id === 'closet') return g.hub.openShop();
     if (id === 'worktable') return g.hub.openIsland();
     if (id === 'pets') return g.hub.openPets();
     g.switchTo(id.slice(4));
   }, back, 'at-strand at-island');
+}
+
+async function openCamera(g) {
+  const p = g.profile, place = g.place;
+  const mod = await loadActivity(import('../photo.js'), () => g.profile === p && p === activeProfile() && g.mode === 'hub' && place === g.place && !document.querySelector('#screens .screen'));
+  mod?.camera(g);
 }
 
 // Set the explorer down on an island and look around.

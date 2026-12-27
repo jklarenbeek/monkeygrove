@@ -203,6 +203,8 @@ src/
     result.js           chamber result chest + rewards
   duel.js               hot-seat duel mode + seeded challenge codes
   duel.css              the players as their own explorers, and the steps at the end
+  photo.js, photo.css   the camera from the map: a frame over the living island, a card to colour and
+                        save as a file; loaded on demand, keeps nothing, sends nothing, shows no name
   devtools.js           DEV-only debug hooks (window.__game); gated out of prod builds
   rng.js                seeded PRNG (mulberry32)
 tests/                  vitest: mathengine, curriculum, state migration, Mimi's Check and

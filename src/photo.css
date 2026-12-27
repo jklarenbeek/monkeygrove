@@ -1,0 +1,37 @@
+/* The camera: a frame over the living island, and the card that comes out of it. */
+.photographing #hud, .photographing #top-stack, .photographing #toasts { visibility:hidden !important; }
+.photographing #hud *, .photographing #top-stack * { visibility:hidden !important; }
+#camera { position:fixed; inset:0; z-index:30; pointer-events:none; overflow:hidden; --side:min(88vw, calc((100dvh - 210px) * .82)); }
+#camera button { pointer-events:auto; }
+.ph-frame { position:absolute; left:50%; top:calc(50% - 46px); width:var(--side); aspect-ratio:.82; transform:translate(-50%,-50%); border-radius:16px; box-shadow:0 0 0 100vmax #0a2a3a8c; }
+.ph-frame i { position:absolute; width:34px; height:34px; border:5px solid white; }
+.ph-frame i:nth-child(1) { left:-3px; top:-3px; border-width:5px 0 0 5px; border-radius:16px 0 0; }
+.ph-frame i:nth-child(2) { right:-3px; top:-3px; border-width:5px 5px 0 0; border-radius:0 16px 0 0; }
+.ph-frame i:nth-child(3) { left:-3px; bottom:-3px; border-width:0 0 5px 5px; border-radius:0 0 0 16px; }
+.ph-frame i:nth-child(4) { right:-3px; bottom:-3px; border-width:0 5px 5px 0; border-radius:0 0 16px; }
+#camera #ph-close { position:absolute; top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); }
+.ph-bar { position:absolute; inset:auto 0 calc(14px + env(safe-area-inset-bottom)); display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; padding:0 12px; }
+.ph-bar .btn { font-size:min(calc(17px * var(--text-scale)), 6vw, 6.4vh); min-height:48px; padding:.45em .95em; white-space:nowrap; }
+#camera .round-btn { flex:none; width:50px; height:50px; min-width:0; min-height:0; font-size:24px; }
+#ph-snap { width:78px; height:78px; border-radius:50%; border:6px solid white; background:#ff6b57; box-shadow:0 4px 0 #0a2a3a66; font-size:30px; display:grid; place-items:center; cursor:pointer; }
+#ph-snap:active { transform:translateY(3px) scale(.96); }
+.ph-flash { position:absolute; inset:0; background:white; opacity:0; }
+.flash .ph-flash { animation:ph-flash .5s ease-out; }
+@keyframes ph-flash { from { opacity:.95; } to { opacity:0; } }
+.ph-card, #ph-again, #ph-colour, #ph-save, #camera.done #ph-snap, #camera.done .ph-frame { display:none; }
+#camera.done { pointer-events:auto; background:#0a2a3ab8; }
+#camera.done #ph-again, #camera.done #ph-colour, #camera.done #ph-save { display:block; }
+#camera.done .ph-card { position:absolute; left:50%; top:calc(50% - 46px); margin:0; display:block; transform:translate(-50%,-50%) rotate(-2deg); }
+.ph-card img { display:block; max-width:min(86vw,560px); max-height:calc(100dvh - 190px); border-radius:8px; box-shadow:0 14px 34px #0009; }
+html:not(.reduce-motion) #camera.done .ph-card { animation:ph-drop .5s cubic-bezier(.2,1.3,.4,1); }
+@keyframes ph-drop { from { transform:translate(-50%,-120%) rotate(9deg); opacity:0; } }
+/* Held sideways: the buttons beside the picture. */
+@media (orientation:landscape) {
+  #camera { --side:min(calc(100vw - 210px), calc((100dvh - 34px) * 1.4)); }
+  .ph-frame { left:calc(50% - 50px); top:50%; aspect-ratio:1.4; }
+  .ph-bar { inset:0 calc(14px + env(safe-area-inset-right)) 0 auto; flex-direction:column; flex-wrap:nowrap; padding:62px 0 0; max-width:34vw; }
+  .ph-bar .btn { font-size:min(calc(17px * var(--text-scale)), 3.3vw, 6.4vh); }
+  #camera.done .ph-card { left:40%; top:50%; }
+  .ph-card img { max-width:min(calc(100vw - 250px), 62vw); max-height:calc(100dvh - 30px); }
+}
+.high-contrast .ph-frame { box-shadow:0 0 0 100vmax #000b; }

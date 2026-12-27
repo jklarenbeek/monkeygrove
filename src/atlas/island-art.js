@@ -45,6 +45,9 @@ const scenes = {
   closet: () => meadow + prop('stall', 52, 90, 82) + put(tryOn(null, 'pirate'), 116, 88, 54),
   worktable: () => meadow + put(building('bridge'), 80, 96, 112) + who('monkey', 28, 74, 34),
   pets: () => meadow + who('turtle', 34, 90, 44) + eggArt(0).replace('<svg', '<svg x="56" y="32" width="46" height="62"') + who('bunny', 126, 90, 50),
+  photo: () => meadow + who('bunny', 40, 90, 46) + who('monkey', 78, 92, 50)
+    + '<path d="M30 40v-9h9M95 31h9v9M104 84v9h-9M39 93h-9v-9" fill="none" stroke="#fff" stroke-width="3.500"/>'
+    + fill('#27455c', 'M112 58h38v28h-38zM122 52h14v7h-14z') + fill('#ffd166', 'M115 61h6v4h-6z') + '<circle cx="131" cy="73" r="9.500" fill="#eaf8ff"/><circle cx="131" cy="73" r="6" fill="#3f8fb5"/><circle cx="129" cy="71" r="2" fill="#fff"/>',
   // Three children, each a little older.
   school: () => meadow + fill('#8a5230', 'M42 10h76v44h-76zM50 54h5v22h-5zM105 54h5v22h-5z') + fill('#2f6d5b', 'M46 14h68v36h-68z')
     + '<text x="80" y="42" text-anchor="middle" font-size="27" font-weight="900" fill="#fff6dc">1 2 3</text>'

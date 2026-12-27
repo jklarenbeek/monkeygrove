@@ -7,9 +7,9 @@ import { scenery } from '../src/atlas/island-art.js';
 test('every card of the island page has its own scene', () => {
   const page = readFileSync(new URL('../src/atlas/map.js', import.meta.url), 'utf8');
   const ids = [...page.matchAll(/view\('([\w-]+)'/g)].map(m => m[1]);
-  assert.equal(ids.length, 6);
+  assert.equal(ids.length, 7);
   const art = ids.map(scenery);
-  assert.equal(new Set(art).size, 6);
+  assert.equal(new Set(art).size, 7);
   for (const svg of art) assert.doesNotMatch(svg, /NaN|undefined/);
   assert.equal(scenery('pets'), art[ids.indexOf('pets')], 'drawn once and kept');
 });
