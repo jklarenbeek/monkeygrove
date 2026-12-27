@@ -159,7 +159,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 320;   // decimal kB (÷1000), matches Vite's re
 // everything is calculated on the device, no pictures were added.
 // 2026-12-26: 2700 -> 2800 KiB for the life on the islands (houses, lanterns, smoke, boats, things
 // that answer a finger): 2698 KiB in 1.24.16, and all of it is code, no pictures or sound files.
-const PRECACHE_BUDGET_KIB = 2800;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-27: 2800 -> 2900 KiB for the cake, the sandcastle, the water of the villages and the ice
+// rink: 2803 KiB. It is fetched in the background after the first visit; the first load stays as it was.
+const PRECACHE_BUDGET_KIB = 2900;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');

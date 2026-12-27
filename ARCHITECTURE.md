@@ -1116,7 +1116,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2800 KiB** (2426 until 2026-12-25, 2700 until 1.24.16, which used 2698) covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 2900 KiB** (2426 until 2026-12-25, 2700 until 1.24.16, which used 2698, 2800 until 1.24.25, which used 2797) covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
