@@ -411,6 +411,11 @@ scripts/
   A tap on one that follows also stays a tap on the ground, so the line never blocks a walk.
 - **Banana leaves in the rain** (`umbrella.js`, every tier, two draws and only in the rain). The explorer and the
   pet (`place.heroes()`) hold a leaf overhead, above any hat. Not on board and not while carrying.
+- **Brooks and waterfalls** (`falls.js`, every tier, one draw for a brook in view). `brookSpots()` looks for one
+  high edge per island that faces the camera, with open sea before it and grass behind it that never goes down
+  and no tree in front. The ribbon of water and its stones share one small texture: column 0 is white for the
+  stones, the others slide a block at a time, faster where the water falls. Frozen in winter. A tap on the falling
+  water makes a fish jump (`touch`, asked by `onBody` in hub.js: the land is too near for a tap on the sea). Everyone walks through; no cell is changed.
 - **A kite in the wind** (`kite.js`, every tier, two draws and only in the wind). It rises from the explorer's hand,
   trails behind and makes a loop every thirteen seconds. Hidden on board, on a toy and while carrying.
 - **A lantern after dark** (`nightlight.js`, every tier, three small draws while it burns). `place.lamp` and fog light it;

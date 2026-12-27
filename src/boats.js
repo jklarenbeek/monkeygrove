@@ -14,6 +14,7 @@ import { hillSlide } from './slide.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
+import { falls } from './falls.js';
 
 const SPEED = .55, INVITES = 6.5; // tiles a second, and how close a boat has to be
 const crews = [
@@ -171,6 +172,7 @@ export function plainSea(place, lamps) {
   if (!place.water || place.landmarks === undefined) return lamps;
   const fleet = boats(place, { add() {} }, -.2, true), air = balloon(place, undefined, true);
   const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place);
+  const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   let time = 0;
   return {
     boats: fleet,
@@ -178,10 +180,12 @@ export function plainSea(place, lamps) {
     spring,
     slide,
     kites,
+    brooks,
     react(type, at) {
       if (type !== 'player-hop') return;
       spring?.step(at.x, at.z);
       slide?.step(at.x, at.z);
+      brooks?.step(at.x, at.z);
     },
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.(), near = place.ride || (at && place.worldPos(at.x, at.z));
@@ -193,6 +197,7 @@ export function plainSea(place, lamps) {
       leaves.update(dt);
       kites.update(dt);
       hand.update(dt);
+      brooks?.update(dt, near);
     },
     touch: (x, z) => fleet.greet(x, z) || ripple(place, x, z),
   };
