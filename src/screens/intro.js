@@ -252,7 +252,7 @@ export function showStory(onDone) {
     <div class="card" style="text-align:center">
       <div style="margin-bottom:10px">${storyHexagram(fallen)}</div>
       <div id="story-face" style="font-size:64px">${faces[0]}</div>
-      <div id="story-text" style="font-size:20px;font-weight:700;line-height:1.4;min-height:64px">${lines[0]}</div>
+      <div id="story-text" style="font-weight:700;line-height:1.4;min-height:64px">${lines[0]}</div>
     </div>
     <button class="btn green" id="story-next">${t('ui.ok')} →</button>
     <div style="flex:2"></div>
@@ -276,7 +276,7 @@ export function showFinale(onDone) {
     <div style="flex:1"></div>
     <div class="card" style="text-align:center">
       <div id="story-face" style="font-size:64px">${faces[0]}</div>
-      <div id="story-text" style="font-size:20px;font-weight:700;line-height:1.4;min-height:64px">${lines[0]}</div>
+      <div id="story-text" style="font-weight:700;line-height:1.4;min-height:64px">${lines[0]}</div>
     </div>
     <button class="btn green" id="story-next">${t('ui.ok')} →</button>
     <div style="flex:2"></div>

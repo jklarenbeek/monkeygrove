@@ -279,6 +279,11 @@ scripts/
   air (`plainSea` in `boats.js`). One rocket in six writes the number of the new year. It only looks. It never writes a save, a cell or
   a score and never uses the random numbers of a game. The whale and the fireworks stay
   out of lessons. Reduced motion switches off everything that moves.
+- **Whole words** (`wholewords.js`, loaded by `applyComfortSettings` only for letters above 110 %).
+  A long word on a button or in a title may be wider than its place, and the browser would cut it
+  anywhere. A `MutationObserver` on `#screens` looks at each new title and button before it is
+  drawn and makes only a text with a cut word smaller, never below its size at 100 %.
+  Running text and the rest of the page keep the size the child chose.
 - **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time
   between frames and gives up pixels, then the glow, then the sun shadows until play is
   smooth. A device that is still slow starts one tier lower next time, and one that

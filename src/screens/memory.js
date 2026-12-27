@@ -88,7 +88,7 @@ export function showProbeDone({ n, ok, phase, ...actions }) {
 
 // ---------- the anchor browser (§4.6) ----------
 
-const CODE_STYLE = 'font-family:inherit;font-size:16px;font-weight:800;padding:8px 12px;border-radius:12px;border:3px solid var(--cream-2);pointer-events:auto;user-select:text;width:120px;text-transform:uppercase';
+const CODE_STYLE = 'font-family:inherit;font-size:calc(16px * var(--text-scale));font-weight:800;padding:8px 12px;border-radius:12px;border:3px solid var(--cream-2);pointer-events:auto;user-select:text;width:120px;text-transform:uppercase';
 const tagline = (margin, text) => ['div', { class: 'tagline', style: 'margin:' + margin }, text];
 
 // Review adopted anchors, swap the landmark an image lives on, and start a memory

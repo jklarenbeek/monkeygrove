@@ -37,7 +37,7 @@ function face(ev, step) {
     : ['span', { style: 'font-size:56px' }, eventFace(ev)];
 }
 
-const LABEL = 'font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.7';
+const LABEL = 'font-size:calc(13px * var(--text-scale));letter-spacing:.04em;text-transform:uppercase;opacity:.7';
 
 function balance({ linesDrawn }) {
   return ['div', { style: 'margin-top:14px;opacity:.9' },
@@ -74,7 +74,7 @@ const page = (hexagram, faceProps, face, text, more, next) => [
   ['div', { class: 'card', style: 'text-align:center;max-width:420px;margin:0 auto' },
     ['div', { id: 'story-hex', innerHTML: hexagram }],
     ['div', { id: 'story-face', ...faceProps }, face],
-    ['div', { id: 'story-text', style: 'font-size:19px;font-weight:700;line-height:1.45;min-height:58px' }, rich(text)],
+    ['div', { id: 'story-text', style: 'font-weight:700;line-height:1.45;min-height:58px' }, rich(text)],
     more],
   button('story-next', 'green', 'next', next),
   ['div', { style: 'flex:2' }],
@@ -146,7 +146,7 @@ export function showAltar({ story, onClose }) {
           mark(`left:calc(${balancePct}% - 7px);top:-4px;width:14px;height:26px;border-radius:7px;background:#f4c95d;transition:left .5s ease`)],
         ['div', { style: 'font-weight:800;min-height:22px' }, inBalance && t('altar.in_balance')]],
       balance(bloom),
-      ['div', { style: 'margin-top:14px;font-size:14px;line-height:1.4;color:var(--ink-soft)' }, rich(t(bloom.complete ? 'altar.complete' : 'altar.goal'))],
-      ['div', { style: 'margin-top:10px;font-size:13px;line-height:1.4;opacity:.75' }, rich(t('altar.tip'))]],
+      ['div', { style: 'margin-top:14px;font-size:calc(14px * var(--text-scale));line-height:1.4;color:var(--ink-soft)' }, rich(t(bloom.complete ? 'altar.complete' : 'altar.goal'))],
+      ['div', { style: 'margin-top:10px;font-size:calc(13px * var(--text-scale));line-height:1.4;opacity:.75' }, rich(t('altar.tip'))]],
   ], { close: onClose });
 }

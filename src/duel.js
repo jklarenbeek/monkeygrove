@@ -85,7 +85,7 @@ export class Duel {
       <h2>⚔️ ${t('duel.title')}</h2>
       <div class="card" style="text-align:center">
         <div style="font-size:42px">${this.turn === 0 ? '🐵' : '🙈'}</div>
-        <div style="font-size:22px;font-weight:900;margin:8px 0">${t('duel.turn', { name: esc(pl.name) })}</div>
+        <div style="font-size:calc(22px * var(--text-scale));font-weight:900;margin:8px 0">${t('duel.turn', { name: esc(pl.name) })}</div>
         <div style="color:var(--ink-soft);font-weight:700">${t('duel.round', { n: this.round + 1, total: this.roundsProblems.length })}</div>
         <div style="margin-top:8px">${this._scores()}</div>
         ${this._receipt(last)}
@@ -155,7 +155,7 @@ export class Duel {
         <div class="card" style="text-align:center">
           ${this._receipt(player)}
           <div style="font-size:42px">🔄</div>
-          <div style="font-size:22px;font-weight:900">${t('duel.pass', { name: esc(next.name) })}</div>
+          <div style="font-size:calc(22px * var(--text-scale));font-weight:900">${t('duel.pass', { name: esc(next.name) })}</div>
         </div>
         <button class="btn green" id="duel-go">${t('ui.ok')}</button>
         <div style="flex:2"></div>
@@ -252,15 +252,15 @@ export function showDuelSetup(game) {
     ['div', { class: 'menu-row' }, button('duel-start', 'green', 'start', `⚔️ ${t('title.start')}`, { disabled: picked.length !== 2 })],
     ['div', { class: 'card' },
       ['h3', {}, `🔗 ${t('duel.code')}`],
-      ['div', { style: 'font-size:14px;color:var(--ink-soft);font-weight:700;margin-bottom:8px' }, t('duel.code_desc')],
+      ['div', { style: 'font-size:calc(14px * var(--text-scale));color:var(--ink-soft);font-weight:700;margin-bottom:8px' }, t('duel.code_desc')],
       ['div', { class: 'menu-row' },
         button('code-make', 'soft', 'make', `✨ ${t('duel.code')}`),
         ['input', {
           id: 'code-in', placeholder: t('duel.enter_code'), maxlength: 12, value: typed, on: { input: 'type' },
-          style: 'font-family:inherit;font-size:17px;font-weight:800;padding:10px 14px;border-radius:14px;border:3px solid var(--cream-2);pointer-events:auto;user-select:text;width:170px;text-transform:uppercase',
+          style: 'font-family:inherit;font-size:calc(17px * var(--text-scale));font-weight:800;padding:10px 14px;border-radius:14px;border:3px solid var(--cream-2);pointer-events:auto;user-select:text;width:170px;text-transform:uppercase',
         }],
         button('code-play', 'soft', 'play', `▶️ ${t('duel.play_code')}`)],
-      ['div', { id: 'code-out', style: 'margin-top:10px;font-size:24px;font-weight:900;text-align:center' }, code]],
+      ['div', { id: 'code-out', style: 'margin-top:10px;font-size:calc(24px * var(--text-scale));font-weight:900;text-align:center' }, code]],
   ], {
     close: () => game.showTitle(),
     pick(id) {

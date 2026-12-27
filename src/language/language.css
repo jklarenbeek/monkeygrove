@@ -59,6 +59,8 @@
 .lt-wrap :is(input,textarea) { width:100%; user-select:text; cursor:text; font-size:max(16px,1em); }
 .lt-built { padding:9px; border-radius:12px; border:2px dashed #538795; min-height:46px; background:white; }
 .lt-skills { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+@media (max-width:600px) { .large-text .lt-skills { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:370px) { .larger-text .lt-skills { grid-template-columns:minmax(0,1fr); } }
 .lt-skills button { padding:6px; }
 .lt-callout,.lt-hint,.lt-error { background:#cff3e1; color:var(--ink); border-radius:12px; padding:12px; }
 .lt-error,.lt-hint { background:#ffebb4; }

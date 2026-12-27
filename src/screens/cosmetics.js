@@ -51,10 +51,10 @@ export function showShop({ onClose, onChanged }) {
         ['div', { class: 't-name' }, t(it.nameKey)],
         ['div', { class: 't-price' }, equipped ? t('shop.equipped') : owned ? t('shop.equip') : `🍌 ${it.price}`]];
       })]],
-      ['div', { class: 'card', style: 'display:flex;align-items:center;gap:12px' },
+      ['div', { class: 'card card-row', style: 'display:flex;align-items:center;gap:12px' },
         ['div', { style: 'font-size:34px' }, '❄️'],
         ['div', { style: 'flex:1' }, ['b', {}, t('shop.freeze')], ` (${p.streak.freezes})`,
-          ['div', { style: 'font-size:13px;color:var(--ink-soft)' }, t('shop.freeze_desc')]],
+          ['div', { style: 'font-size:calc(13px * var(--text-scale));color:var(--ink-soft)' }, t('shop.freeze_desc')]],
         button('buy-freeze', 'soft', 'freeze', `🍌 ${BALANCE.streakFreezePrice}`)],
     ];
   }, {
@@ -99,7 +99,7 @@ export function showPets({ onClose, onChanged, onHatch }) {
             ['div', { id: 'egg-fill', style: `width:${Math.min(100, p.egg.points / p.egg.goal * 100)}%` }]]],
         ready && button('hatch-now', 'green', 'hatch', t('egg.hatch'))],
       ['div', { class: 'card' },
-        ['div', { style: 'font-size:14px;color:var(--ink-soft);font-weight:700;margin-bottom:8px' }, t('pets.choose')],
+        ['div', { style: 'font-size:calc(14px * var(--text-scale));color:var(--ink-soft);font-weight:700;margin-bottom:8px' }, t('pets.choose')],
         ['div', { class: 'tile-grid' }, PET_CREATURES.filter(c => c.id !== p.avatar.creature).map(c => {
           const owned = p.pets.includes(c.id);
           const equipped = p.avatar.pet === c.id;
@@ -159,7 +159,7 @@ export function showIsland({ profile, status, onClose, onFund, onAltar = null, b
   const row = (b, title, sub, right) => ['div', { class: 'skill-row build-row ' + b.state },
     shown(building(b.id), 'build-figure'),
     ['div', { style: 'flex:1' }, ['b', {}, title],
-      ['div', { style: 'font-size:13px;color:var(--ink-soft);line-height:1.3' }, sub]],
+      ['div', { style: 'font-size:calc(13px * var(--text-scale));color:var(--ink-soft);line-height:1.3' }, sub]],
     right];
   open(() => [
     closeButton(),
@@ -173,7 +173,7 @@ export function showIsland({ profile, status, onClose, onFund, onAltar = null, b
     ['div', { class: 'card' }, status.map(b => b.state === 'locked'
       ? row(b, t('island.locked_name'), t('island.locked_hint'))
       : row(b, t('build.' + b.id), t(`build.${b.id}_desc`), b.state === 'built'
-        ? ['div', { style: 'font-size:22px' }, '✅']
+        ? ['div', { style: 'font-size:calc(22px * var(--text-scale))' }, '✅']
         : button(undefined, profile.bananas >= b.playerCost ? 'green' : 'soft', { action: 'fund', with: b },
           `🍌 ${b.playerCost}`, { 'data-fund': b.id })))],
   ], {

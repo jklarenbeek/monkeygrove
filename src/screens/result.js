@@ -59,4 +59,4 @@ export function showResult({ rewards, hat, onGarden, guided = false, wonder = nu
 }
 
 export const wonderText = ({ titleKey, bodyKey }) => [['div', { style: 'font-weight:800' }, t(titleKey)],
-  ['div', { style: 'font-size:14px;line-height:1.5;color:var(--ink-soft);margin-top:6px' }, t(bodyKey)]];
+  ['div', { style: 'font-size:calc(14px * var(--text-scale));line-height:1.5;color:var(--ink-soft);margin-top:6px' }, t(bodyKey)]];

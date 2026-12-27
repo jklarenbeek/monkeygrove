@@ -118,7 +118,7 @@ function treeCard(report, story) {
     ['div', { class: 'tagline', style: 'margin:4px 0 10px' }, t('tree.sub')],
     treeSvg(litNodes, stateByPath),
     ['div', { class: 'chip', style: 'margin-top:10px' }, t('tree.count', { gold, lit: litNodes.size })],
-    ['div', { style: 'margin-top:10px;font-size:13px;line-height:1.4;text-align:left;display:inline-block' },
+    ['div', { style: 'margin-top:10px;font-size:calc(13px * var(--text-scale));line-height:1.4;text-align:left;display:inline-block' },
       legendRow('4px solid #f4c95d', 'gold'), legendRow('3px solid #7ccf7c', 'growing'),
       legendRow('2px solid #c9c3b8', 'sleep'), legendRow('2px dashed #c9c3b8', 'dream')],
     ['div', { class: 'tagline', style: 'margin-top:10px' }, t('tree.moral')]];
@@ -147,7 +147,7 @@ function memorySection({ adoptable = [], adopted = [], canWalk }, told) {
         `${wobbly ? '✨ ' : ''}${formatFact(factKey)}`, { 'data-adopt': factKey })))
       : ['div', { class: 'tagline', style: 'margin-top:8px' }, t('memory.none')],
     ['div', { class: told ? 'card' : 'card hidden', id: 'mem-story', style: 'max-width:400px;margin:12px auto 0;text-align:center' },
-      ['div', { id: 'mem-story-text', style: 'font-size:15px;line-height:1.5' }, told && rich(t('memory.anchor.' + told.factKey))],
+      ['div', { id: 'mem-story-text', style: 'font-size:calc(15px * var(--text-scale));line-height:1.5' }, told && rich(t('memory.anchor.' + told.factKey))],
       button('mem-story-confirm', told && !told.adopt ? 'hidden' : '', 'keep', t('memory.got_it'), { style: 'margin-top:10px' })],
     adopted.length > 0 && [
       ['div', { class: 'tagline', style: 'margin-top:14px' }, t('memory.adopted_title')],

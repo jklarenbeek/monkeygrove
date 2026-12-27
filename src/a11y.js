@@ -58,6 +58,7 @@ export function applyComfortSettings() {
   root.style.setProperty('--text-scale', String(scale));
   root.classList.toggle('large-text', scale >= 1.6);
   root.classList.toggle('larger-text', scale > 1.1);
+  if (scale > 1.1) import('./wholewords.js').then(m => m.watchWords()).catch(() => {}); // titles and buttons keep their words whole
   if (!s.dyslexiaFont) {
     root.classList.remove('dyslexia');
     return Promise.resolve();
