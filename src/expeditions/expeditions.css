@@ -116,6 +116,11 @@
   .expedition-screen .ex-desk { width:min(100%,1040px); font-size:1.05em; }
   .ex-grid .ex-isle { height:clamp(142px,21vh,190px); }
 }
+@media (min-width:900px) and (min-height:541px) and (max-height:699px) {
+  .screen.expedition-screen { font-size:calc(18px * var(--text-scale)); }
+  .expedition-screen > * { width:min(100%,880px); }
+  .expedition-screen .ex-desk { width:min(100%,1000px); font-size:1.05em; }
+}
 .high-contrast .expedition-screen :is(button,.ex-sheet,.ex-work h3,.ex-input,.ex-tip,.ex-notes,.ex-text strong,.ex-job small) {
   background:#fff; color:#111; border-color:#111;
 }
