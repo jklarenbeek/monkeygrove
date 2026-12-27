@@ -81,7 +81,8 @@ export function snowed(source) {
   const { min, max } = source.boundingBox, high = max.y - min.y, from = min.y + high * .3;
   // Four corners make one side of a block. On a low step of a roof the snow hangs over the edge,
   // but a wall of small blocks stays a wall: only right below snow that lies there.
-  const spot = i => `${position.getX(i).toFixed(2)},${position.getY(i).toFixed(2)},${position.getZ(i).toFixed(2)}`, lies = new Set();
+  // A place as one number, a hundred steps in a tile: many times quicker than as text.
+  const step = v => Math.round(v * 100) + 32768, spot = i => (step(position.getX(i)) * 65536 + step(position.getY(i))) * 65536 + step(position.getZ(i)), lies = new Set();
   for (let i = 0; i < color.count; i++) if (normal.getY(i) > .7) lies.add(spot(i));
   for (let i = 0; i < color.count; i += 4) {
     const ys = [0, 1, 2, 3].map(k => position.getY(i + k)), top = Math.max(...ys), tall = top - Math.min(...ys);
