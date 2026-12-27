@@ -413,6 +413,8 @@ scripts/
   pet (`place.heroes()`) hold a leaf overhead, above any hat. Not on board and not while carrying.
 - **A kite in the wind** (`kite.js`, every tier, two draws and only in the wind). It rises from the explorer's hand,
   trails behind and makes a loop every thirteen seconds. Hidden on board, on a toy and while carrying.
+- **A lantern after dark** (`nightlight.js`, every tier, three small draws while it burns). `place.lamp` and fog light it;
+  the pool on the ground and the glow keep the explorer easy to find. Children of a body marked `held` are things in a hand.
 - **Never a plank.** The creature models are thin from the side. Whoever turns towards something on the islands
   (`npc.js`, Mimi, the hosts of the villages) asks `broad()` in `anim.js`, which stays thirty degrees clear of side-on.
 - **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of

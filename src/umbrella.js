@@ -26,6 +26,7 @@ export function umbrellas(place) {
     const top = Math.min(who.headH ? who.headH + .5 : .9, (box.max.y - box.min.y) / body.scale.y);
     mesh.position.set(0, top + .06 - STALK * size, -.04);
     mesh.rotation.order = 'YXZ';
+    mesh.held = true;
     body.add(mesh);
     return { body, mesh, size, k: 0 };
   };
