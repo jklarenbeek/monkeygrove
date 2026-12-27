@@ -419,7 +419,7 @@ export function attachCharm(place) {
       fleet?.update(dt, near, time, place.lamp || 0);
       flock?.update(dt, near, time, night > .5 || !calm);
       ice?.update(dt, near, time);
-      flags?.update(time, place.lamp || 0);
+      flags?.update(dt, time, place.lamp || 0);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
@@ -434,6 +434,7 @@ export function attachCharm(place) {
       found?.step(x, z, toys?.heaps?.things); // before the leaves are scattered
       toys?.step(x, z, was);
       tree?.step(x, z);
+      flags?.step(x, z);
       was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.

@@ -322,7 +322,8 @@ scripts/
   and hop back. They are built on the first winter day, and stand still with calm motion.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
-  The poles count as lamps, so light falls on the ground there after dark.
+  The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note
+  of five that sound well in any order (`noteAt()`).
 - **Trees of the season** (`colourPlants()` in `climate.js`, every tier). Winter lays white on top of
   a crown and cold green below. In spring and autumn each block of leaves picks one of a few hues.
   Only the colours of a copied shape change, so it costs nothing extra to draw.

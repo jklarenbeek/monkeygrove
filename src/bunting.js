@@ -1,10 +1,12 @@
 // Ropes with little flags and lamps around the square of the great palm, and up into its crown. The
-// flags wear the colours of the season, the lamps glow after dark. On Medium and High. Two draws, and
-// the wind is worked out by the graphics card.
+// flags wear the colours of the season, the lamps glow after dark. Each tile below them plays a
+// note, so whoever hops around makes a tune, and flags and lamps dance along. On Medium and High.
+// Two draws, and the wind is worked out by the graphics card.
 import * as THREE from 'three';
 import { tagBloom } from './glow.js';
 import { reducedMotion } from './a11y.js';
 import { GFX } from './gfx.js';
+import { audio } from './audio.js';
 
 const KNOT = 1.78, TOP = 1.5, SAG = .3;
 const FLAGS = {
@@ -15,6 +17,14 @@ const FLAGS = {
 };
 const LOOK = new THREE.Vector3(.7, 0, -.7);
 const LAMPS = [0xffdc5e, 0xff7a55, 0x7fe0ff, 0xff9ad6];
+
+const FIVE = [0, 2, 4, 7, 9]; // these notes sound well in any order
+
+// The note of a tile, counted from the palm: up to the right, and up towards the back.
+export function noteAt(x, z) {
+  const n = x + 4 - z * 2;
+  return 67 + 12 * Math.floor(n / 5) + FIVE[((n % 5) + 5) % 5];
+}
 
 // The corners of the square: the largest one with four level corners, as high as the foot of the palm.
 export function corners(place, tree) {
@@ -106,13 +116,22 @@ export function bunting(place) {
   group.add(cloth, lights);
   group.userData.alive = true;
   place.group.add(group);
-  let worn = null;
+  const wide = poles[2].x - .42, deep = poles[2].z - .42;
+  let worn = null, glee = 0;
   return {
     group, poles,
-    update(time, lamp) {
-      force.value = reducedMotion() || GFX.ambientScale <= .5 ? 0 : 1;
+    // Somebody lands on (x, z).
+    step(x, z) {
+      const a = x - tree.x, b = z - tree.z;
+      if (Math.abs(a) > wide || Math.abs(b) > deep) return;
+      audio.note(noteAt(a, b));
+      glee = 1;
+    },
+    update(dt, time, lamp) {
+      glee = Math.max(0, glee - dt * 1.3);
+      force.value = reducedMotion() || GFX.ambientScale <= .5 ? 0 : 1 + 2.2 * glee * glee;
       wind.value = time;
-      shine.color.setScalar(.66 + .6 * lamp);
+      shine.color.setScalar(.66 + .6 * lamp + .5 * glee);
       if (worn === place.season) return;
       worn = place.season;
       const set = FLAGS[worn] || FLAGS.summer;

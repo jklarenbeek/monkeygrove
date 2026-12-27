@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { Group, Object3D } from 'three';
-import { bunting, corners } from '../src/bunting.js';
+vi.mock('../src/audio.js', () => ({ audio: { note: n => heard.push(n) } }));
+const heard = [];
+const { bunting, corners, noteAt } = await import('../src/bunting.js');
 
 // 'a' is level with the palm, 'b' one step up, 'x' is in the way.
 const square = (...rows) => {
@@ -24,10 +26,10 @@ test('without room for four poles there are no flags', () => {
 test('the flags change with the season, the rest keeps its colours', () => {
   const place = square('aaaaa', 'aaaaa', 'aaTaa', 'aaaaa', 'aaaaa'), flags = bunting(place), cloth = flags.group.children[0];
   const ink = cloth.geometry.attributes.color.array;
-  flags.update(0, 0);
+  flags.update(0, 0, 0);
   const summer = ink.slice();
   place.season = 'winter';
-  flags.update(1, 1);
+  flags.update(.02, 1, 1);
   const changed = [...ink.keys()].filter(i => ink[i] !== summer[i]);
   assert(changed.length > 100 && changed.length < ink.length / 3);
   assert.equal(cloth.lights.length, 4);
@@ -37,4 +39,14 @@ test('the flags change with the season, the rest keeps its colours', () => {
   for (let i = 0; i < array.length; i += 3) {
     if (!flags.poles.some(p => Math.hypot(p.x - array[i], p.z - array[i + 2]) < .2)) assert(array[i + 1] > .85, `${array[i + 1]} next to ${pole.x}`);
   }
+});
+
+test('each tile below the flags plays a note, the ground around it is quiet', () => {
+  const place = square('bbbbbbb', 'baaaaab', 'baaTaab', 'baaaaab', 'bbbbbbb'), flags = bunting(place);
+  heard.length = 0;
+  for (let z = 0; z < 5; z++) for (let x = 0; x < 7; x++) flags.step(x, z);
+  assert.equal(heard.length, 15);
+  assert(heard.every(n => n >= 60 && n <= 93), String(heard));
+  assert.equal(noteAt(0, 0), 76);
+  assert(noteAt(1, 0) > noteAt(0, 0) && noteAt(0, -1) > noteAt(0, 0));
 });
