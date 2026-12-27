@@ -119,14 +119,18 @@
 .high-contrast .village-screen .v-star { color:white; background:black; text-shadow:none; }
 .high-contrast .village-screen .v-star.v-mark { border-color:#ffe765; }
 @media (max-width:400px) {
-  .village-screen nav strong { font-size:calc(18px * var(--text-scale)); }
+  .village-screen nav strong { font-size:min(calc(18px * var(--text-scale)),5.8vw); }
   .village-screen .v-count { padding:6px; font-size:calc(13px * var(--text-scale)); }
   .village-screen .v-cue { font-size:calc(15px * var(--text-scale)); padding:8px; gap:6px; }
   .village-screen[data-mode=quiz] .v-cue { padding:10px 12px; font-size:calc(16px * var(--text-scale)); }
   .village-screen[data-mode=quiz] .v-cue > span { display:none; }
   .village-screen .v-note { font-size:calc(14px * var(--text-scale)); }
   .v-actions .v-choice { font-size:calc(14px * var(--text-scale)); }
-  .v-destination > span { font-size:calc(14px * var(--text-scale)); }
+  .v-destination > span { font-size:min(calc(14px * var(--text-scale)),5.6vw); }
+  /* Three names side by side on a small phone stay whole, also with large letters. */
+  .v-world.across .v-destination > span { font-size:min(calc(14px * var(--text-scale)),4.2vw); padding-inline:0; }
+  .village-screen[data-mode=map] .v-cue { font-size:min(calc(15px * var(--text-scale)),6vw); }
+  .village-screen[data-mode=map] .v-actions [data-do=moon] { font-size:min(calc(17px * var(--text-scale)),4.9vw); }
   .village-screen[data-mode=quiz] .v-actions button { font-size:calc(16px * var(--text-scale)); }
   .village-screen[data-toy=scales] .v-actions button { font-size:calc(16px * var(--text-scale)); }
 }
@@ -360,7 +364,8 @@
 }
 @media (max-width:365px) {
   .village-screen nav [data-do=daily] span { display:none; }
-  .village-screen[data-mode=map] nav strong { font-size:calc(15px * var(--text-scale)); }
+  .village-screen[data-mode=map] nav strong { font-size:min(calc(15px * var(--text-scale)),5.2vw); padding-inline:10px; }
+  .village-screen[data-mode=map] nav [data-do=daily] { font-size:min(calc(15px * var(--text-scale)),5.2vw); }
 }
 @media (max-width:365px), (orientation:landscape) and (max-height:520px) {
   .v-tweaks b, .v-tweaks [data-do=daily] span { display:none; }
