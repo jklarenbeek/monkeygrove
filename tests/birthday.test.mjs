@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 
 const heard = [], music = [];
-vi.mock('../src/audio.js', () => ({ audio: { note: (n, after) => heard.push([n, after]), overlay: name => music.push(name), sfx() {} } }));
+vi.mock('../src/audio.js', () => ({ audio: { note: (n, after) => heard.push([n, after]), overlay(name = null) { music.push(name); this.borrowed = name; }, borrowed: null, sfx() {} } }));
 vi.mock('../src/glow.js', () => ({ makeGlowSprite: () => new THREE.Sprite() }));
 const { archipelago } = await import('../src/atlas/grove.js');
 const { strand } = await import('../src/atlas/strand.js');
@@ -15,13 +15,13 @@ const { birthdayAge, birthdayCake, SONG } = await import('../src/birthday.js');
 class Island {
   constructor(built = []) {
     const { w, d, cells, markers } = parseLayout(grow(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built)), false)));
-    Object.assign(this, { season: 'summer', size: { w, d }, cells, markers, group: new THREE.Group() });
+    Object.assign(this, { season: 'summer', size: { w, d }, cells, markers, group: new THREE.Group(), mayBoard: () => true });
   }
   cellAt(x, z) { return this.cells[z]?.[x]; }
   worldPos(x, z) { return new THREE.Vector3(x, 0, z); }
 }
-let now = 0;
-beforeEach(() => { now = 1000; heard.length = music.length = 0; vi.spyOn(performance, 'now').mockImplementation(() => now); });
+let now = 1000;
+beforeEach(() => { now += 7e5; heard.length = music.length = 0; vi.spyOn(performance, 'now').mockImplementation(() => now); });
 afterEach(() => vi.restoreAllMocks());
 const run = (cake, seconds, step = .05) => { for (let t = 0; t < seconds - 1e-6; t += step) { now += step * 1000; cake.update(Math.min(.05, step), t); } };
 
@@ -64,14 +64,41 @@ test('the song plays once, the candles go out in the last line and burn again la
   run(cake, 2);
   assert.equal(cake.burning, 0);
   assert.deepEqual(heard.map(h => h[0]), SONG.map(n => n[1]));
-  assert.deepEqual(music, ['quiet', undefined]);
+  assert.deepEqual(music, ['quiet', null]);
   cake.step(x + 2, z); // still near: no second song
   run(cake, 15);
   assert.equal(cake.burning, 8);
   assert.equal(heard.length, SONG.length);
+  // Walking past it again stays quiet for ten minutes. A finger always may.
   cake.step(x + 9, z);
   cake.step(x + 2, z);
-  assert.equal(music.length, 3);
+  assert.equal(music.length, 2);
+  const later = birthdayCake(new Island(), 8); // back from a lesson
+  later.step(x + 2, z);
+  assert.equal(music.length, 2);
+  assert.equal(later.sing(), true);
+});
+
+test('the monkey of the title and a story do not start the song', () => {
+  const place = new Island(), cake = birthdayCake(place, 8), { x, z } = cake.spot;
+  place.mayBoard = () => false;
+  cake.step(x + 2, z);
+  delete place.mayBoard;
+  cake.step(x + 9, z);
+  cake.step(x + 2, z);
+  assert.deepEqual(music, []);
+});
+
+test('a page that brings its own music keeps it', async () => {
+  const { audio } = await import('../src/audio.js'), cake = birthdayCake(new Island(), 8);
+  cake.sing();
+  run(cake, 3);
+  audio.overlay('market');
+  const notes = heard.length;
+  run(cake, 12);
+  assert.equal(audio.borrowed, 'market');
+  assert.equal(heard.length, notes);
+  assert.equal(cake.burning, 8);
 });
 
 test('a slow device keeps time, and a child who leaves does not take the song along', () => {

@@ -500,7 +500,8 @@ scripts/
   stands on water, so it blocks nothing.
 - **Birthday cake** (`birthday.js`). Where a parent has entered the exact birth date, a cake with a
   candle for every year floats on that same pond for one day, on every tier; the festive tree stays
-  away that day. Near it or after a touch the birthday song plays and the candles go out. Its notes
+  away that day. After a touch, or near it once in ten minutes, the birthday song plays and the candles go out.
+  It takes the music only from the island: a page or shop with music of its own ends the song. Its notes
   are planned one by one, so the song stays behind when the child leaves. In the evening a rocket
   writes the age. Nothing is counted, paid, saved or sent.
 - **Sandcastle** (`sandcastle.js`, Music Beach, every tier, one draw besides the bucket). Coming to stand beside

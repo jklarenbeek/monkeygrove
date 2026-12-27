@@ -776,6 +776,7 @@ export const audio = {
 
   // Editors and the market temporarily borrow the hub. Leaving their
   // shared screen restores the underlying score, even via Escape.
+  get borrowed() { return overlayMusic; },
   overlay(name = null) {
     if (overlayMusic === name) return;
     overlayMusic = name;

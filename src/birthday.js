@@ -53,6 +53,8 @@ export const SONG = [];
   }
 }
 const BEAT = .34, LEAD = .6, LONG = LEAD + 23 * BEAT; // the band falls silent first
+const AGAIN = 6e5; // so long nobody hears it again without asking, also after a lesson
+let sung = -Infinity;
 
 export function birthdayCake(place, age = birthdayAge(activeProfile()?.curriculum?.birthDate)) {
   const spot = age > 0 && pondNear(place);
@@ -89,7 +91,7 @@ export function birthdayCake(place, age = birthdayAge(activeProfile()?.curriculu
   const sing = () => {
     if (song >= 0 || dark > 0) return false;
     song = next = 0;
-    from = performance.now();
+    from = sung = performance.now();
     audio.overlay('quiet');
     return true;
   };
@@ -108,6 +110,8 @@ export function birthdayCake(place, age = birthdayAge(activeProfile()?.curriculu
     update(dt, time, night = 0) {
       const calm = reducedMotion();
       if (!calm) group.position.y = -.2 + Math.sin(time * 1.1) * .02;
+      // A page or a shop has music of its own: then the song is over at once, and the candles stay lit.
+      if (song >= 0 && audio.borrowed !== 'quiet') song = -1;
       if (song >= 0) play();
       if (song > LONG) {
         song = -1;
@@ -129,10 +133,10 @@ export function birthdayCake(place, age = birthdayAge(activeProfile()?.curriculu
       });
       flames.instanceMatrix.needsUpdate = true;
     },
-    // Somebody lands on (x, z).
+    // Somebody lands on (x, z). Not the monkey of the title, and not in the middle of a story.
     step(x, z) {
       const close = Math.hypot(x - spot.x, z - spot.z) < 3.2;
-      if (close && !near) sing();
+      if (close && !near && place.mayBoard?.() && performance.now() - sung > AGAIN) sing();
       near = close;
     },
     // A finger on the cake. The land behind it is so near that input.js would take it for a tap on the ground.

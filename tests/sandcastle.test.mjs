@@ -11,7 +11,7 @@ beforeEach(() => {
   heard.length = 0;
   at = { x: 5, z: 5 };
   things = [];
-  place = { group: new THREE.Group(), worldPos: (x, z) => new THREE.Vector3(x, 0, z), playerAt: () => at, addEntity: e => things.push(e) };
+  place = { group: new THREE.Group(), worldPos: (x, z) => new THREE.Vector3(x, 0, z), playerAt: () => at, mayBoard: () => true, addEntity: e => things.push(e) };
   castle = sandcastle(place, 20, 20);
 });
 const run = seconds => { for (let i = 0; i < seconds * 20; i++) things.forEach(t => t.update(50)); };

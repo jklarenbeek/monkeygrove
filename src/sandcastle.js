@@ -108,7 +108,7 @@ export function sandcastle(place, x, z) {
     },
     update(ms) {
       const dt = Math.min(.05, ms / 1000), far = near();
-      if (far < 1.5 && !beside && step < LAST) add();
+      if (far < 1.5 && !beside && step < LAST && place.mayBoard?.()) add(); // not for the monkey of the title
       beside = far < 1.5;
       paper.update(dt);
       if (pop > 0) {
