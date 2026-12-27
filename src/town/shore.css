@@ -102,6 +102,9 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .hx-shelf { gap:6px; }
   .hx-hint { min-height:1.2em; }
 }
+@media (max-height:520px) and (orientation:landscape) {
+  .hx-land h2 { font-size:1.02em; }
+}
 @media (min-width:685px) and (orientation:landscape) {
   .screen.hx-screen { grid-template-columns:minmax(0,590px) minmax(313px,420px); gap:16px; }
   .hx-sea { width:min(100%,max(300px,calc(107dvh - 84px))); }
@@ -111,6 +114,7 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .screen.hx-screen { grid-template-columns:1fr 1fr; gap:8px; }
   .hx-tray { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .hx-tray svg { height:39px; }
+  .hx-tools button,.hx-tools #hx-designs { flex:1 1 auto; font-size:.86em; padding-inline:4px; }
   .hx-sea { width:min(100%,max(260px,calc(107dvh - 84px))); }
 }
 /* Long words in some languages keep their letters together on a small phone. */

@@ -171,6 +171,14 @@
   .at-academy .at-card:has(.at-pad) { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; align-items:center; }
   .at-academy .at-problem { grid-row:1/4; margin:0; }
   .at-academy .at-pad { grid-column:1/-1; }
+  /* The question, the keys and the check button fit together without scrolling. */
+  body:not(.large-text) .at-academy .at-paper:has(.at-pad) { gap:6px; }
+  .at-academy .at-paper:has(.at-pad) header { min-height:44px; }
+  .at-academy .at-card:has(.at-pad) { padding:7px 10px 9px; }
+  .at-academy .at-card:has(.at-pad) :is(h3,p) { margin:0; line-height:1.22; }
+  .at-academy .at-card:has(.at-pad) .at-problem { height:28dvh; }
+  .at-academy .at-card:has(.at-pad) output { padding:1px; }
+  .at-academy .at-pad { margin-top:4px; }
 }
 @media (orientation:landscape) and (max-height:520px) and (min-width:640px) {
   body:not(.large-text) .at-academy .at-pad { grid-template-columns:repeat(12,minmax(0,1fr)); }
