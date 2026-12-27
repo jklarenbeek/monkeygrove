@@ -115,7 +115,7 @@ export function showCheckup({ packId, onSkip = null, onStop = null } = {}) {
         whole ? numpad('np-val', typed, given) : ['div', { class: 'tile-grid' }, choices.map(({ value }) => ['button', {
           class: 'tile pressable warmup-choice', 'data-value': value, 'aria-label': `${instruction} ${mathText(value)}`,
           disabled: given, on: { click: { action: 'choose', with: String(value) } },
-        }, ['div', { class: 't-icon' }, '✨'], ['div', { class: 't-name' }, mathText(value)], ['div', { class: 't-price' }, t('placement.answer')]])],
+        }, ['div', { class: 't-icon' }, '✨'], ['div', { class: 't-name' }, equation(String(value))], ['div', { class: 't-price' }, t('placement.answer')]])],
       ], {
         key(key) {
           if (key !== 'ok') typed = press(typed, key, 7); // big_numbers reaches 7 digits

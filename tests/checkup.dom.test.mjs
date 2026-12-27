@@ -83,7 +83,9 @@ test('an answer that is not a whole number is picked from tiles, with fractions 
   const check = showCheckup({ packId: 'NL_PO', onStop: () => answers.push('stop') });
   const problem = { answer: '3/4', equation: '1/2 + 1/4 = ?', choices: [{ value: '3/4' }, { value: '2/6', tag: 'add_tops' }] };
   check.presentItem(problem, { count: 0 }, answer => answers.push([answer.value, answer.correct, answer.tag]));
-  assert.deepEqual(all('.frac').map(f => [f.querySelector('.n').textContent, f.querySelector('.d').textContent]), [['1', '2'], ['1', '4']]);
+  const drawn = place => all(place + ' .frac').map(f => [f.querySelector('.n').textContent, f.querySelector('.d').textContent].join('/'));
+  assert.deepEqual(drawn('.placement-eq'), ['1/2', '1/4']);
+  assert.deepEqual(drawn('.tile'), ['3/4', '2/6']);
   assert.equal(q('.placement-eq').textContent.replace(/\s+/g, ' ').trim(), '12 + 14 = ?');
   q('[data-value="2/6"]').click();
   assert.deepEqual(answers, [['2/6', false, 'add_tops']]);

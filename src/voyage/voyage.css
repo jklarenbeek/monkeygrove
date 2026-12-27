@@ -19,7 +19,9 @@
 .vz-path .vz-note-done { color:#176c49; background:#b9e8bc; }
 .vz #vz-note-cue { font-weight:850; }
 .vz-options { display:grid; gap:11px; }
+
 .vz-numbers { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:1.18em; }
+.vz-numbers:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .vz-line { display:flex; justify-content:space-between; gap:0; background:linear-gradient(transparent 46%,white 47% 54%,transparent 55%); }
 .vz .vz-line button { min-width:40px; border-radius:50%; width:15%; }
 .vz input,.vz textarea { font:inherit; min-width:0; width:100%; color:#122249; background:#fffcea; border-radius:13px; padding:10px; border:2px solid #faad4d; user-select:text; touch-action:auto; }

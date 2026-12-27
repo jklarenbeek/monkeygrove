@@ -5,6 +5,7 @@ import { loadSave, persistNow } from '../state.js';
 import { gardenPrize } from '../atlas/grove.js';
 import { prizeText } from '../atlas/seedprize.js';
 import { audio } from '../audio.js';
+import { stacked } from '../math/stacked.js';
 
 export const card = body => '<div class="vz-card">' + body + '</div>';
 export const grid = body => '<div class="at-list">' + body + '</div>';
@@ -73,6 +74,7 @@ export function ask(ctx, q, next, back) {
   const { w, rng } = ctx;
   const { title, body, answer, hint, why, narrow, score } = q;
   const solution = q.solution ?? answer;
+  const write = q.math ? text => stacked(esc(text)) : esc;   // a sum has real fractions, a story does not
   let help = false, tries = 0;
   const tell = message => {
     help = true;
@@ -92,7 +94,7 @@ export function ask(ctx, q, next, back) {
     }
     award(ctx, changes, !!ctx.complete, prize => {
       audio.sfx('correct');
-      receipt(ctx, title, body + card('✓ <strong>' + esc(solution) + '</strong><p>' + esc(why || hint) + '</p>') +
+      receipt(ctx, title, body + card('✓ <strong>' + write(solution) + '</strong><p>' + write(why || hint) + '</p>') +
         button('vz-next', w.next + ' ›', 'at-mint'), { 'vz-next': () => next(!help, prize) }, back, ctx.summary ? { bananas: prize.bananas } : prize);
     }, back);
   };
@@ -104,7 +106,7 @@ export function ask(ctx, q, next, back) {
     controls = '<div class="vz-options ' + (signs ? 'vz-signs' : narrow ? 'vz-numbers' : '') + '">' + choices.map((value, i) => {
       const id = 'vz-a' + i;
       actions[id] = () => submit(value);
-      return button(id, esc(q.labels?.[i] ?? q.format?.(value) ?? value));
+      return button(id, write(q.labels?.[i] ?? q.format?.(value) ?? value));
     }).join('') + '</div>';
   } else {
     controls = `<form><input type="text" maxlength="180" aria-label="${esc(title)}" spellcheck="false"

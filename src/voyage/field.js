@@ -3,6 +3,7 @@ import { mathText, t } from '../i18n.js';
 import { nextProblem, recordResult } from '../mathengine.js';
 import { FIELD } from '../math/generators/field.js';
 import { card, cards, picture, ask, panel, esc } from './ui.js';
+import { stacked } from '../math/stacked.js';
 import { trips, walk } from './walk.js';
 
 export const topics = [...Object.keys(FIELD), 'scale'];
@@ -26,7 +27,7 @@ export function maths(ctx, skill, next, back, lead = '') {
   const options = numberline ? Array.from({ length: q.model.params.ticks + 1 }, (_, i) => i) : null;
   const root = ask(ctx, {
     title, body: lead + card(`<h3>${esc(numberline ? ctx.w.line : writtenPrompt(q))}</h3>
-      ${primary ? drawing(q) : ''}<strong>${esc(mathText(q.equation))}</strong>`),
+      ${primary ? drawing(q) : ''}<strong>${stacked(esc(mathText(q.equation)))}</strong>`), math: true,
     answer: numberline ? q.meta.n : q.answer, narrow: true,
     solution: numberline ? q.equation : mathText(q.answer),
     options: numberline ? options : q.choices.map(c => c.value), format: mathText,
@@ -55,7 +56,7 @@ function exercise(ctx, skill, back) {
   } else if (skill === 'frac_terms') {
     const d = rng.int(3, 5), n = rng.int(1, d - 1);
     const options = Array.from({ length: d + 1 }, (_, i) => i);
-    const root = ask(ctx, { title: w.line, solution: n + '/' + d, body: card(`<h3>${n}/${d}</h3>`), options, sorted: true,
+    const root = ask(ctx, { title: w.line, solution: n + '/' + d, body: card(`<h3>${stacked(n + '/' + d)}</h3>`), math: true, options, sorted: true,
       labels: options.map(i => i === d ? '1' : i ? '●' : '0'), answer: n, hint: '0 → ' + n + ' × 1/' + d,
       why: n + ' × 1/' + d + ' = ' + n + '/' + d }, finish, back);
     markLine(root, d);
