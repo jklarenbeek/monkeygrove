@@ -1,5 +1,5 @@
-// Fireworks for the nights around New Year. A rocket climbs, and a flower of light opens
-// above the island: a ball, a ring, a heart, a star, a daisy or the new year. No bangs and no flash.
+// Fireworks for the nights around New Year and for a birthday (birthday.js). A rocket climbs, and a flower of light opens
+// above the island: a ball, a ring, a heart, a star, a daisy or a number. No bangs and no flash.
 // Everything a spark does follows from its age, so the graphics chip works it out alone:
 // one draw for each rocket and nothing to send but the time.
 import * as THREE from 'three';
@@ -23,9 +23,11 @@ const ball = (n, size) => Array.from({ length: n }, (_, i) => {
 });
 // Three dots wide, five dots high.
 const DIGITS = ['####.##.##.####', '.#.##..#..#.###', '###..#####..###', '###..####..####', '#.##.####..#..#', '####..###..####', '####..####.####', '###..#..#.#..#.', '####.#####.####', '####.####..####'];
-// The number of the new year, already on its last evening: a spark on every dot and between two dots.
-export function yearDots(now = new Date()) {
-  const dots = [], digits = [...String(now.getFullYear() + Number(now.getMonth() === 11))];
+// The new year, already on the last evening of the old one.
+export const newYear = (now = new Date()) => now.getFullYear() + Number(now.getMonth() === 11);
+// A number in sparks: one on every dot and one between two dots.
+export function numberDots(number) {
+  const dots = [], digits = [...String(number)];
   const lit = (d, x, y) => x < 3 && y < 5 && DIGITS[d][y * 3 + x] === '#';
   digits.forEach((d, i) => {
     const left = (i - (digits.length - 1) / 2) * 4.4 - 1;
@@ -48,17 +50,17 @@ const SHAPES = {
     const [x, y] = corner(i), [u, v] = corner(i + 1);
     return [x + (u - x) * f, y + (v - y) * f];
   }), ball(16, .28)],
-  year: () => [yearDots().map(([x, y]) => flat(1, () => [x * .165, y * .2])[0]), []],
+  number: n => [numberDots(n).map(([x, y]) => flat(1, () => [x * .165, y * .2])[0]), []],
   daisy: () => [flat(66, a => { const r = .5 + .5 * Math.abs(Math.cos(a * 3)); return [Math.sin(a) * r, Math.cos(a) * r]; }), ball(20, .28)],
 };
 export const shapes = Object.keys(SHAPES);
 
 // One small square for every spark and for each piece of its tail.
 const [SPARK, ROCKET, SHINE] = [0, 1, 2];
-export function sparks(name) {
-  const dir = [], info = [], trail = name === 'year' ? 2 : TRAIL; // a number has to stay sharp
+export function sparks(name, number = newYear()) {
+  const dir = [], info = [], trail = name === 'number' ? 2 : TRAIL; // a number has to stay sharp
   const add = (d, second, kind, lag, own) => { dir.push(d.x, d.y, d.z); info.push(second, kind, lag, own); };
-  SHAPES[name]().forEach((side, second) => side.forEach((d, i) => {
+  SHAPES[name](number).forEach((side, second) => side.forEach((d, i) => {
     for (let lag = 0; lag < trail; lag++) add(d, second, SPARK, lag, (i * .618) % 1);
   }));
   for (let lag = 0; lag < 12; lag++) add(across, 1, ROCKET, lag, 0);
@@ -130,9 +132,10 @@ const material = () => {
 // Made once and shared by every rocket and every visit.
 const forms = {};
 
-export function fireworks(place, most = ROCKETS) {
+// `number` is what one of the rockets writes.
+export function fireworks(place, most = ROCKETS, number = newYear()) {
   const sky = [];
-  let wait = 1.2, turn = shapes.indexOf('year');
+  let wait = 1.2, turn = shapes.indexOf('number');
   const rocket = () => {
     const free = sky.find(r => r.t > RISE + LIFE + .3);
     if (free || sky.length >= most) return free;
@@ -150,8 +153,8 @@ export function fireworks(place, most = ROCKETS) {
     const r = rocket();
     if (!r) return false;
     const name = shapes[turn++ % shapes.length], { uFrom, uAt, uOne, uTwo } = r.mesh.material.uniforms;
-    const [one, two] = COLOURS[name === 'year' ? 0 : Math.floor(Math.random() * COLOURS.length)];
-    r.mesh.geometry = forms[name] ??= sparks(name);
+    const [one, two] = COLOURS[name === 'number' ? 0 : Math.floor(Math.random() * COLOURS.length)];
+    r.mesh.geometry = forms[name === 'number' ? number : name] ??= sparks(name, number);
     uFrom.value.set(x, ground, z);
     uAt.value.set(x, high, z);
     uOne.value.set(one);
@@ -169,9 +172,9 @@ export function fireworks(place, most = ROCKETS) {
         wait = 1.5 + Math.random() * 2;
         // Measured on the screen, not on the ground: above the child, left or right.
         const wide = typeof innerWidth === 'number' && innerWidth > innerHeight ? 9 : 3.6;
-        const year = shapes[turn % shapes.length] === 'year'; // straight above the child, or a part falls off the screen
-        const side = year ? 0 : (Math.random() - .5) * wide * .7, back = year ? 1.2 : Math.random() * 1.2;
-        launch(near.x + side - back, near.z - side - back, { high: (near.y || 0) + (year ? 4.4 : 3.6 + Math.random() * .8) });
+        const written = shapes[turn % shapes.length] === 'number'; // straight above the child, or a part falls off the screen
+        const side = written ? 0 : (Math.random() - .5) * wide * .7, back = written ? 1.2 : Math.random() * 1.2;
+        launch(near.x + side - back, near.z - side - back, { high: (near.y || 0) + (written ? 4.4 : 3.6 + Math.random() * .8) });
       }
       for (const r of sky) {
         r.t += dt;

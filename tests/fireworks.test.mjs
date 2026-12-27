@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 const heard = [];
 vi.mock('../src/audio.js', () => ({ audio: { sfx: name => heard.push(name) } }));
-const { fireworks, shapes, sparks, yearDots, RISE } = await import('../src/fireworks.js');
+const { fireworks, shapes, sparks, newYear, numberDots, RISE } = await import('../src/fireworks.js');
 
 let place, sky;
 beforeEach(() => { heard.length = 0; place = { group: new THREE.Group() }; sky = fireworks(place); });
@@ -53,10 +53,10 @@ test('a slow device never has more than three rockets in the air', () => {
 });
 
 test('a rocket writes the number of the new year, also on the last evening of the old one', () => {
-  const picture = date => JSON.stringify(yearDots(date));
-  assert.equal(picture(new Date(2026, 11, 31, 20)), picture(new Date(2027, 0, 1, 20)));
-  assert.notEqual(picture(new Date(2027, 0, 1)), picture(new Date(2028, 0, 1)));
-  const dots = yearDots(new Date(2027, 0, 1));
+  assert.equal(newYear(new Date(2026, 11, 31, 20)), 2027);
+  assert.equal(newYear(new Date(2027, 0, 1, 20)), 2027);
+  assert.notDeepEqual(numberDots(2027), numberDots(2028));
+  const dots = numberDots(2027);
   const xs = dots.map(d => d[0]);
   assert.equal(Math.min(...xs), -Math.max(...xs), 'the number hangs in the middle');
   assert.equal(new Set(dots.map(String)).size, dots.length, 'no spark lies on another');

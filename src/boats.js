@@ -15,7 +15,8 @@ import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
 import { falls } from './falls.js';
-import { festiveTree } from './festivetree.js';
+import { birthdayCake } from './birthday.js';
+import { festiveTree, treeTime } from './festivetree.js';
 import { fireworks } from './fireworks.js';
 import { festiveNight } from './seasons.js';
 
@@ -177,7 +178,7 @@ export function plainSea(place, lamps) {
   const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place);
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
-  const tree = festiveTree(place), sky = fireworks(place, 3);
+  const cake = birthdayCake(place), tree = festiveTree(place, !cake && treeTime()), sky = fireworks(place, 3, cake?.age);
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
@@ -187,6 +188,7 @@ export function plainSea(place, lamps) {
     kites,
     brooks,
     tree,
+    cake,
     sky,
     react(type, at) {
       if (type !== 'player-hop') return;
@@ -194,6 +196,7 @@ export function plainSea(place, lamps) {
       slide?.step(at.x, at.z);
       brooks?.step(at.x, at.z);
       tree?.step(at.x, at.z);
+      cake?.step(at.x, at.z);
     },
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.(), near = place.ride || (at && place.worldPos(at.x, at.z));
@@ -207,8 +210,9 @@ export function plainSea(place, lamps) {
       hand.update(dt);
       brooks?.update(dt, near);
       if ((ask -= dt) <= 0) { ask = 60; festive = festiveNight(); }
+      cake?.update(dt, time, place.lamp || 0);
       tree?.update(dt, time, (place.lamp || 0) * .3); // a large shine turns white on blue snow
-      party = place.lamp > .8 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? festive);
+      party = place.lamp > .8 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? (festive || !!cake));
       sky.update(dt, near, party);
     },
     touch(x, z) {

@@ -498,6 +498,11 @@ scripts/
 - **Festive tree** (`festivetree.js`). From 6 December until 7 January a tree with lights
   floats on the pond beside the arrival, while the island has its winter, on every tier. It
   stands on water, so it blocks nothing.
+- **Birthday cake** (`birthday.js`). Where a parent has entered the exact birth date, a cake with a
+  candle for every year floats on that same pond for one day, on every tier; the festive tree stays
+  away that day. Near it or after a touch the birthday song plays and the candles go out. Its notes
+  are planned one by one, so the song stays behind when the child leaves. In the evening a rocket
+  writes the age. Nothing is counted, paid, saved or sent.
 - **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
   water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
   leans left or right. The shader takes the direction from the camera, so the path always
