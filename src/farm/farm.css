@@ -41,7 +41,7 @@
   .farm-field svg { max-height: 21vh; }
   .farm-friends svg { height: 36px; }
 }
-@media (min-width: 540px) and (max-height: 510px) {
+@media (min-width: 540px) and (max-height: 510px), (min-width: 900px) and (max-height: 699px) {
   .screen.farm-task .card:has(.farm-field) { grid-template-columns: 1fr 1.3fr; }
   .farm-task .card:has(.farm-field) > * { grid-column: 2; }
   .farm-task .card > .farm-field { grid-column: 1; grid-row: 1 / 9; }

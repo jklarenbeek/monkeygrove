@@ -105,7 +105,7 @@ button.pizza-board:active svg { transform: scale(.97); }
   .pizza-task .pizza-board svg { width: min(24vh, 155px); }
   .pizza-task .business-model:has(.business-feedback:not([hidden])) svg { max-height: 18vh; }
 }
-@media (min-width: 540px) and (max-height: 510px) {
+@media (min-width: 540px) and (max-height: 510px), (min-width: 900px) and (max-height: 699px) {
   .pizza-task h2 { display:none; }
   .screen.pizza-task { padding: 6px 66px 10px; }
   .pizza-task .screen-close { right: 6px; }
@@ -159,7 +159,7 @@ button.pizza-board:active svg { transform: scale(.97); }
 .baker-board svg:only-child { max-width: 100%; }
 .hand-batch { display: inline-flex; background: #fff6e0; border-radius: 10px; padding: 3px; }
 .hand-batch svg { width: 38px !important; max-width: none; }
-@media (min-width: 540px) and (max-height: 510px) {
+@media (min-width: 540px) and (max-height: 510px), (min-width: 900px) and (max-height: 699px) {
   .screen.hand-task .card { grid-template-columns: 1fr 1.2fr; }
   .hand-task .business-prompt, .hand-task .hand-slip, .hand-task .business-choice-grid, .hand-task .hand-steps, .hand-task .business-feedback, .hand-task .menu-row { grid-column: 2; }
   .hand-task .hand-pie, .hand-task .hand-tray { grid-column: 1; grid-row: 1 / 7; }
