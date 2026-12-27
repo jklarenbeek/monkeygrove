@@ -428,12 +428,12 @@ export class Room extends Place {
         s.material.dispose();
       }
       const put = (text, at, scale) => {
-        const s = makeTextSprite(text, { scale, bg: '#fff7de', fontSize: 42 });
+        const s = makeTextSprite(text, { scale, bg: '#fff7de', fontSize: 42, front: true });
         s.position.copy(at);
         this.group.add(s);
         return s;
       };
-      this.labels = [put('▶ ' + say('Speel mee', 'Join in'), top, 0.95), put('🚪 ' + say('Naar buiten', 'Go outside'), out, 0.7)];
+      this.labels = [put('▶ ' + say('Speel mee', 'Join in'), top, 1.2), put('🚪 ' + say('Naar buiten', 'Go outside'), out, 1)];
     };
     this.refreshLanguage();
   }

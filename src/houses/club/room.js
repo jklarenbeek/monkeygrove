@@ -52,8 +52,8 @@ export class ClubRoom extends Room {
     this.group.add(plates);
     // The four beats, written along the far side.
     for (let n = 0; n < 4; n++) {
-      const s = makeTextSprite(String(n + 1), { scale: 0.62, bg: '#fff7de', fontSize: 64 });
-      s.position.copy(this.worldPos(floor.x + n * 2, floor.z - 1, 0.28));
+      const s = makeTextSprite(String(n + 1), { scale: 1.05, bg: '#fff7de', fontSize: 64, front: true });
+      s.position.copy(this.worldPos(floor.x + n * 2, floor.z - 1, 0.36));
       this.group.add(s);
     }
     // Four friends stand at the start of their row and hop when it sounds.

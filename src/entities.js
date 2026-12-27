@@ -52,7 +52,7 @@ export function makeProp(model, targetH, cacheKey, opts = {}) {
 // first comes into view: an island has dozens of signs, and most of them wait around a corner.
 let ruler = null;
 export function makeTextSprite(text, opts = {}) {
-  const { fontSize = 64, color = '#4a3f35', bg = null, pad = 18, scale = 1 } = opts;
+  const { fontSize = 64, color = '#4a3f35', bg = null, pad = 18, scale = 1, front = false } = opts; // front: no wall cuts it
   const font = `900 ${fontSize}px 'Quicksand','Varela Round','Comic Sans MS',system-ui,sans-serif`;
   ruler ||= document.createElement('canvas').getContext('2d');
   // "2 3/4": the whole number, and beside it the fraction as a child writes it.
@@ -69,7 +69,7 @@ export function makeTextSprite(text, opts = {}) {
   tex.colorSpace = THREE.SRGBColorSpace; // without this dark ink turns grey
   tex.anisotropy = 4;
   // Words and numbers keep their exact ink. Neither haze nor the colour grade may fade them.
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, toneMapped: false });
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, fog: false, toneMapped: false, depthTest: !front });
   mat._owned = true;
   const sp = new THREE.Sprite(mat);
   sp.words = true;

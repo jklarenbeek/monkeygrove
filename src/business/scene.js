@@ -215,7 +215,7 @@ export class BusinessPlace extends Place {
     // shop sign over the counter (its background tinted to the shop's palette)
     const sign = this.zone.signAt;
     const bg = this.zone.signBg || '#fff8ecdd';
-    this._textSprite('zone', t(this.zone.titleKey), { bg, scale: 1.15, fontSize: 42 }, this.worldPos(sign.x, sign.z, sign.height ?? 1.2));
+    this._textSprite('zone', t(this.zone.titleKey), { bg, scale: 1.15, fontSize: 42, front: true }, this.worldPos(sign.x, sign.z, sign.height ?? 1.2));
     for (const [name, def] of Object.entries(this.stations)) {
       this.stationHits.push({ name, x: def.x, z: def.z });
       this.stationMarkers[name] = { ...def };
@@ -228,7 +228,7 @@ export class BusinessPlace extends Place {
         : this._prop(def.prop, def.x, def.z, { targetH: propHeight(def.prop, def.height), lift: def.lift ?? 0, rotation: def.rotation });
       if (name === 'counter') prop.visible = false; // the display case of furnish.js stands here
       this.registerPickable(prop, def, { anchorY: (def.height ?? 0.5) * 0.5, magnet: 30 });
-      const label = this._textSprite('business.station.' + name, t('business.station.' + name), { bg, scale: 0.86, fontSize: 36 }, this.worldPos(def.x, def.z, name === 'oven' ? 1.95 : Math.max(1.15, def.height + .21)));
+      const label = this._textSprite('business.station.' + name, t('business.station.' + name), { bg, scale: 1.08, fontSize: 36, front: true }, this.worldPos(def.x, def.z, name === 'oven' ? 1.95 : Math.max(1.15, def.height + .21)));
       this.registerPickable(label, def, { magnet: 0 });
     }
     for (const item of this.zone.decor) this._prop(item.key, item.x, item.z, item);

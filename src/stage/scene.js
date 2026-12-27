@@ -41,7 +41,6 @@ export class StagePlace extends Place {
   _textSprite(key, text, spriteOpts, position) {
     const sprite = makeTextSprite(text, spriteOpts);
     sprite.position.copy(position);
-    sprite.material.depthTest = false; // the folds of the curtain do not cut it
     this.group.add(sprite);
     this._textSprites.push({ key, sprite, opts: spriteOpts, position: position.clone() });
     return sprite;
@@ -53,7 +52,6 @@ export class StagePlace extends Place {
     for (const record of this._textSprites) {
       const next = makeTextSprite(t(record.key), record.opts);
       next.position.copy(record.position);
-      next.material.depthTest = false;
       this.group.add(next);
       this.group.remove(record.sprite);
       record.sprite.material?.map?.dispose?.();
@@ -125,7 +123,7 @@ export class StagePlace extends Place {
     this.addEntity(bob);
 
     // the name of the theatre, on the curtain
-    this._textSprite('build.stage', t('build.stage'), { bg: '#fff8ecee', scale: 0.8, fontSize: 46 }, this.worldPos(6, 2, 1.75).add(new THREE.Vector3(0, 0, -.2)));
+    this._textSprite('build.stage', t('build.stage'), { bg: '#fff8ecee', scale: 1.2, fontSize: 46, front: true }, this.worldPos(6, 2, 1.85).add(new THREE.Vector3(0, 0, -.2)));
   }
 
   // True when grid cell (x,z) is the gong (or right beside it) — the tap that opens songs.
