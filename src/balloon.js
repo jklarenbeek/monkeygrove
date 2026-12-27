@@ -69,13 +69,16 @@ export function mooring(place, taken = () => false) {
   let best = null, most = 0;
   for (let z = 1; z < d - 1; z++) for (let x = 1; x < w - 1; x++) {
     const c = at(x, z), off = Math.hypot(x - start.x, z - start.z);
-    if (off < 4 || off > 14 || !lawn(c) || landAt(x, z).id !== 'home' || taken(x, z)) continue;
+    if (off < 4 || off > 14 || !lawn(c) || landAt(x, z).id !== 'home' || 5 - off * .12 <= most || taken(x, z)) continue; // cannot win, not even with all the room there is
     let room = Infinity;
     for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const n = at(x + a, z + b); if (!lawn(n) || n.h !== c.h) room = 0; }
     if (!room) continue;
     for (const t of things) {
-      room = Math.min(room, Math.hypot(t.x - x, t.z - z) - (t.far || 0));
-      for (let k = 1; k < 5; k++) if (Math.hypot(t.x - x + k, t.z - z + k) < 1.4) room = 0; // hidden behind the balloon
+      const a = t.x - x, b = t.z - z;
+      if (Math.abs(a) > 7 || Math.abs(b) > 7) continue; // more room than five tiles does not count
+      room = Math.min(room, Math.hypot(a, b) - (t.far || 0));
+      for (let k = 1; k < 5; k++) if (Math.hypot(a + k, b + k) < 1.4) room = 0; // hidden behind the balloon
+      if (room <= 1.8) break;
     }
     const score = Math.min(room, 5) - off * .12;
     if (room > 1.8 && score > most) { most = score; best = { x, z }; }

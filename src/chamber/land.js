@@ -61,7 +61,13 @@ export function islandAt(spot) {
   if (land.hour === hour || fixed.some(b => spot.x >= b.x0 && spot.x <= b.x1 && spot.z >= b.z0 && spot.z <= b.z1)) return hour;
   return spread(land, spot.x, spot.z) < 1.3 ? land.hour ?? 0 : hour;
 }
+// Asked for the same tiles again and again, so the answers are kept.
+const owners = [];
 export function landAt(x, z) {
+  if (!(x >= 0 && x < 256 && z >= 0 && Number.isInteger(x) && Number.isInteger(z))) return nearestLand(x, z);
+  return owners[z * 256 + x] ??= nearestLand(x, z);
+}
+function nearestLand(x, z) {
   let best = lands[0], far = spread(best, x, z);
   for (let i = 1; i < lands.length; i++) {
     const next = spread(lands[i], x, z);

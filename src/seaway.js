@@ -6,7 +6,12 @@ export const STEPS = 144;
 const ROOM = 3;
 
 // A closed way round everything that is land, in places of the group.
+const ways = new WeakMap();
 export function seaway(place) {
+  if (!ways.has(place)) ways.set(place, around(place));
+  return ways.get(place);
+}
+function around(place) {
   const { w, d } = place.size, far = Math.hypot(w, d) / 2 + 2;
   const land = (x, z) => place.cellAt(Math.floor(x + w / 2), Math.floor(z + d / 2))
     || place.moored?.some(b => Math.abs(b.x - x) < b.wide && Math.abs(b.z - z) < .5);

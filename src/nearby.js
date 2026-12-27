@@ -27,15 +27,21 @@ export class Nearby {
   // Nothing grows here any more: a trampoline or a balloon stands on this lawn.
   mow({ x, z }, r) {
     this.mown.push({ x, z, r });
-    for (const field of this.fields) field.all = this.rest(field.all);
+    for (const field of this.fields) field.all = this.rest(field.all, this.mown.slice(-1));
     this.known = false;
   }
 
-  rest(all) {
+  rest(all, mown = this.mown) {
+    if (!mown.length) return all;
     let n = 0;
     for (let i = 0; i < all.length; i += 16) {
-      if (this.mown.some(({ x, z, r }) => Math.hypot(all[i + 12] - x, all[i + 14] - z) < r)) continue;
-      all.copyWithin(n, i, i + 16);
+      let gone = false;
+      for (let k = 0; k < mown.length && !gone; k++) {
+        const a = all[i + 12] - mown[k].x, b = all[i + 14] - mown[k].z;
+        gone = a * a + b * b < mown[k].r ** 2;
+      }
+      if (gone) continue;
+      if (n < i) all.copyWithin(n, i, i + 16);
       n += 16;
     }
     return n < all.length ? all.slice(0, n) : all;

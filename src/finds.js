@@ -143,10 +143,12 @@ const MAKE = {
 export function finds(place) {
   const made = {};
   // Not next to the snowman of winter or a puddle of spring.
-  const spot = () => {
+  let hidden; // the same for as long as this island stands, and looked at for every tile by whoever wants a free one
+  const look = () => {
     const toys = [...openSpots(place), ...openSpots(place, { salt: 3, each: 3 })];
-    return openSpots(place, { salt: 4, each: 30, apart: 1 }).find(s => s.id === 'home' && toys.every(t => Math.hypot(t.x - s.x, t.z - s.z) >= 2));
+    return openSpots(place, { salt: 4, each: 30, apart: 1 }).find(s => s.id === 'home' && toys.every(t => Math.hypot(t.x - s.x, t.z - s.z) >= 2)) || null;
   };
+  const spot = () => hidden === undefined ? hidden = look() : hidden;
   let time = 0, close = false;
   const play = (it) => {
     it.t = 0;
