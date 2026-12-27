@@ -71,7 +71,7 @@ function build(art, parent, { hull, sail, fur, face }, plain) {
 
 // A yellow arrow hops above a boat that is close enough to jump aboard.
 const INVITES = 6.5;
-function arrow(art, place) {
+export function arrow(art, place) {
   const sign = art.group(place.group), b = art.batch(sign, true);
   [[.6, .2, 0], [.42, .14, .14], [.24, .14, .28], [.1, .12, .4]].forEach(([w, h, y]) => {
     b.box(0xfffaf0, 0, -y - .02, 0, w + .1, h + .06, .16);

@@ -466,6 +466,7 @@ export class HubController {
     if (near) this.hubTalk(near);
     else if (spot) spot.run();
     else if (boats?.host) boats.hail(boats.host);
+    else if (place?.charm?.air?.host) place.charm.air.hail();
   }
 
   // ---------- scene contract (Game dispatch) ----------
@@ -474,10 +475,10 @@ export class HubController {
 
   onTap(x, z) {
     if (this.game.mode !== 'hub') return false;
-    return this.stepsAshore() || this.hubTap(x, z);
+    return this.stepsAshore() || !!this.game.place?.charm?.air?.tap(x, z) || this.hubTap(x, z);
   }
 
-  // On board of a boat every tap means: here I get off.
+  // On board of a boat or the balloon every tap means: here I get off.
   stepsAshore() {
     const { player } = this.game;
     if (!player?.riding) return false;
@@ -535,7 +536,8 @@ export class HubController {
     const near = this.hubNpcNear();
     if (near?.kind === 'farm') return { icon: '🚜', label: t('farm.title') };
     return near ? { icon: '💬', label: t('controls.talk') } : this.game.atlas?.nearby(this.game)
-      || (this.game.place?.charm?.boats?.host ? { icon: '⛵', label: say('Vaar', 'Sail') } : null);
+      || (this.game.place?.charm?.boats?.host ? { icon: '⛵', label: say('Vaar', 'Sail') } : null)
+      || (this.game.place?.charm?.air?.host ? { icon: '🎈', label: say('Vlieg', 'Fly') } : null);
   }
 
   refreshLanguage() {

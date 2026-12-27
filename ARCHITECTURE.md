@@ -320,6 +320,11 @@ scripts/
 - **Ice floes with penguins** (`floes.js`, winter, Medium and High). `floeSpots()` picks quiet water
   near land, always the same places, away from the route of the boats. A tap makes a penguin dive
   and hop back. They are built on the first winter day, and stand still with calm motion.
+- **The hot-air balloon** (`balloon.js`, Medium and High). `mooring()` finds the roomiest lawn near the
+  start, away from everything with a button. `cruise.js` puts the explorer and the pet in the basket, as it
+  does for the boats. It flies halfway between the middle and the coast, and the view widens with its
+  height. A tap or a step brings it down first, then everybody hops out on ground they could have walked
+  to. A guest never gets anywhere that the bridges do not lead.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note

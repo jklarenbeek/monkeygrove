@@ -1,7 +1,9 @@
 // Sail along! A tap on a little boat (boats.js) near the explorer rings its bell, and the explorer and
 // the pet jump aboard. The boat then sails its round a little faster, past all the islands. A tap or a
 // step brings them ashore, on open ground that they could have walked to. Nothing is counted,
-// paid or saved. With calm motion the boats lie at anchor and nobody jumps.
+// paid or saved. With calm motion the boats lie at anchor and nobody jumps. The hot-air balloon
+// (balloon.js) takes guests in the same way: `air` is how far the view goes up with it, and `land`
+// brings it down first.
 import { Vector3 } from 'three';
 import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
@@ -46,8 +48,9 @@ export function aboard(game, boat) {
   if (Math.hypot(boat.mesh.position.x - m.position.x, boat.mesh.position.z - m.position.z) > REACH) return false;
   const land = shores(place, player), view = new Vector3(), at = new Vector3(), from = new Vector3(), seat = new Vector3();
   if (!land.length) return false;
+  const mine = boat.seat || SEAT, theirs = boat.beside || BESIDE;
   const friend = pet?.mesh.parent && !pet.celebrating ? pet : null, start = m.position.clone(), petStart = friend?.mesh.position.clone();
-  const sit = (body, spot) => { body.position.copy(seat.copy(spot).applyMatrix4(boat.mesh.matrix)); body.rotation.set(0, boat.mesh.rotation.y + Math.PI / 2, 0); };
+  const sit = (body, spot) => { body.position.copy(seat.copy(spot).applyMatrix4(boat.mesh.matrix)); body.rotation.set(0, boat.face ?? boat.mesh.rotation.y + Math.PI / 2, 0); };
   const fly = (body, a, b, k, high) => { body.position.lerpVectors(a, b, k).y += Math.sin(k * Math.PI) * high; };
   let part = null, state = 'up';
   player.stop();
@@ -60,6 +63,7 @@ export function aboard(game, boat) {
   // Everything as before, and the explorer on this tile.
   const finish = (spot, petSpot) => {
     part?.cancel();
+    boat.leave?.(state !== 'down');
     boat.pace = 1;
     boat.rider = place.ride = player.trick = player.leave = player.riding = m.userData.rest = null;
     player.hopping = false;
@@ -80,19 +84,26 @@ export function aboard(game, boat) {
   player.trick = () => finish(...ashore());
   boat.rider = () => {
     if (game.mode !== 'hub' || game.place !== place || game.player !== player) { player.trick?.(); return; }
-    if (state !== 'on') return;
-    sit(m, SEAT);
-    if (friend) sit(friend.mesh, BESIDE);
-    view.set(boat.mesh.position.x, start.y, boat.mesh.position.z);
+    if (state !== 'on' && state !== 'landing') return;
+    sit(m, mine);
+    if (friend) sit(friend.mesh, theirs);
+    view.set(boat.mesh.position.x, start.y + (boat.air?.() || 0), boat.mesh.position.z);
     if (player.queue.length || player.moveIntent) player.leave();
   };
   player.leave = () => {
     if (state !== 'on') return;
-    state = 'down';
     view.sailing = false;
     boat.pace = 0;
     player.stop();
-    const [spot, petSpot] = ashore(), to = place.worldPos(spot.x, spot.z), petTo = place.worldPos(petSpot.x, petSpot.z);
+    const [spot, petSpot] = ashore(), to = place.worldPos(spot.x, spot.z), jump = () => jumpOff(spot, petSpot, to, place.worldPos(petSpot.x, petSpot.z));
+    if (!boat.land) { jump(); return; }
+    state = 'landing';
+    boat.land(to, jump);
+  };
+  const jumpOff = (spot, petSpot, to, petTo) => {
+    state = 'down';
+    player.stop();
+    const high = view.y - to.y;
     const petFrom = friend?.mesh.position.clone(), far = Math.hypot(to.x - m.position.x, to.z - m.position.z);
     from.copy(m.position);
     player.facing = Math.atan2(to.x - from.x, to.z - from.z);
@@ -100,7 +111,7 @@ export function aboard(game, boat) {
     part = tween({ ms: 480 + far * 55, ease: ease.linear, onUpdate(_, k) {
       fly(m, from, to, k, 1 + far * .16);
       m.rotation.y = player.facing;
-      view.lerpVectors(from, to, k).y = to.y;
+      view.lerpVectors(from, to, k).y = to.y + high * (1 - k);
       if (friend) fly(friend.mesh, petFrom, petTo, k, .7 + far * .16);
     }, onDone() {
       finish(spot, petSpot);
@@ -113,12 +124,13 @@ export function aboard(game, boat) {
   audio.sfx('swoosh');
   part = tween({ ms: 480 + far * 55, ease: ease.linear, onUpdate(_, k) {
     m.rotation.y = player.facing;
-    fly(m, start, at.copy(SEAT).applyMatrix4(boat.mesh.matrix), k, 1 + far * .16);
-    if (friend) fly(friend.mesh, petStart, at.copy(BESIDE).applyMatrix4(boat.mesh.matrix), k, .7 + far * .16);
+    fly(m, start, at.copy(mine).applyMatrix4(boat.mesh.matrix), k, 1 + far * .16);
+    if (friend) fly(friend.mesh, petStart, at.copy(theirs).applyMatrix4(boat.mesh.matrix), k, .7 + far * .16);
     view.lerpVectors(start, boat.mesh.position, k).y = start.y;
   }, onDone() {
     state = 'on';
-    view.sailing = true;
+    view.sailing = !boat.air;
+    view.aloft = !!boat.air;
     boat.pace = 3.4;
     audio.sfx('sparkle');
   } });

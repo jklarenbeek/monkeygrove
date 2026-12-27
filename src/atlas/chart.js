@@ -58,7 +58,7 @@ const bridge = (a, b, bright) => line(a, b, bright ? '#fff3b0' : '#7d4a28', 6.5)
 
 // The little boats (boats.js) where they sail now, in the ring of sea outside the islands.
 const crews = [['#e95d48', '#ff8f5c'], ['#2a9ccb', '#ffd451'], ['#57b963', '#ffb3d1'], ['#7d5fc4', '#a9e07a'], ['#f0a030', '#7fd8e8']];
-const afloat = ({ x, z }) => polar(Math.atan2(x, -z) * 6 / Math.PI, 161);
+const afloat = ({ x, z, aloft }) => polar(Math.atan2(x, -z) * 6 / Math.PI, aloft ? Math.min(150, Math.hypot(x, z) * 5.4) : 161); // the balloon flies over the islands
 const regatta = fleet => (fleet || []).map(({ mesh }, i) => {
   const [X, Y] = afloat(mesh.position), [hull, sail] = crews[i % 5];
   return `<g transform="translate(${X} ${Y}) scale(1.35)"><path fill="${hull}" d="M-6 2H6L4 5H-4Z"/><path fill="#fffdf3" d="M-6 1H6V2.4H-6Z"/><path fill="${sail}" d="M-.5 .4V-8L-5.5 .4ZM.8 .4V-6.5L4.8 .4Z"/></g>`;
