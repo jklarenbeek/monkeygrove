@@ -411,6 +411,8 @@ scripts/
   A tap on one that follows also stays a tap on the ground, so the line never blocks a walk.
 - **Banana leaves in the rain** (`umbrella.js`, every tier, two draws and only in the rain). The explorer and the
   pet (`place.heroes()`) hold a leaf overhead, above any hat. Not on board and not while carrying.
+- **A kite in the wind** (`kite.js`, every tier, two draws and only in the wind). It rises from the explorer's hand,
+  trails behind and makes a loop every thirteen seconds. Hidden on board, on a toy and while carrying.
 - **Never a plank.** The creature models are thin from the side. Whoever turns towards something on the islands
   (`npc.js`, Mimi, the hosts of the villages) asks `broad()` in `anim.js`, which stays thirty degrees clear of side-on.
 - **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of

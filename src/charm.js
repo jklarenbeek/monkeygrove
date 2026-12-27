@@ -25,6 +25,7 @@ import { trampoline } from './trampoline.js';
 import { hillSlide } from './slide.js';
 import { playmates } from './playmates.js';
 import { umbrellas } from './umbrella.js';
+import { kite } from './kite.js';
 import { floes } from './floes.js';
 import { fallingStar } from './fallingstar.js';
 import { dolphins } from './dolphins.js';
@@ -392,7 +393,7 @@ export function attachCharm(place) {
   const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, tree?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const slide = outdoors ? hillSlide(place) : null, mates = outdoors ? playmates(place, { spring, slide }) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, tree?.spot, air?.spot, spring?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
-  const leaves = outdoors ? umbrellas(place) : null;
+  const leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -410,6 +411,7 @@ export function attachCharm(place) {
     toys,
     tree,
     found,
+    kites,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -436,6 +438,7 @@ export function attachCharm(place) {
       spring?.update(dt);
       mates?.update(dt, near);
       leaves?.update(dt);
+      kites?.update(dt);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
