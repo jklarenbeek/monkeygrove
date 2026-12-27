@@ -8,8 +8,9 @@ import { makeTextSprite } from '../entities.js';
 import { OCCUPIED_MARKERS } from '../config.js';
 
 export class FloorModel {
-  constructor(place) {
+  constructor(place, signs) {
     this.place = place;
+    this.signs = signs;
     this.painted = [];   // [{x,z}]
     this.labels = [];    // sprites
     this.pending = [];   // scheduled paint steps — cancelled on clear
@@ -22,6 +23,7 @@ export class FloorModel {
     this.pending = [];
     for (const p of this.painted) this.place.resetCellTint(p.x, p.z);
     for (const l of this.labels) this.place.group.remove(l);
+    this.signs.drop(this.labels);
     this.painted = [];
     this.labels = [];
   }
@@ -49,10 +51,9 @@ export class FloorModel {
     return null;
   }
 
-  addLabel(x, z, text, color = '#2c6e49', lift = 0.55) {
+  addLabel(x, z, text, color = '#2c6e49', least = 24, stand) {
     const sp = makeTextSprite(text, { bg: '#ffffffee', color, scale: 0.8 });
-    const p = this.place.worldPos(x, z, lift);
-    sp.position.copy(p);
+    this.signs.stand(sp, { x, z }, 0.15, least, stand);
     this.place.group.add(sp);
     this.labels.push(sp);
   }
@@ -83,7 +84,7 @@ export class FloorModel {
         }
         if (skipCounts) {
           const count = (r + 1) * cols;
-          this._later(r * cols * 28 + 150, () => this.addLabel(spot.x0 + cols, spot.z0 + r, String(count)));
+          this._later(r * cols * 28 + 150, () => this.addLabel(spot.x0 + cols, spot.z0 + r, String(count), undefined, 18, { aside: r % 2 }));
         }
       }
       return true;
@@ -127,7 +128,7 @@ export class FloorModel {
       const pos = spot.x0 + Math.round((n / d) * (W - 1));
       this._later(W * 35 + 150, () => {
         this.place.tintCell(pos, spot.z0, 0xffd966);
-        this.addLabel(pos, spot.z0, `${n}/${d}`, '#b06a2c', 0.8);
+        this.addLabel(pos, spot.z0, `${n}/${d}`, '#b06a2c', 31, { row: 1 });
         audio.sfx('sparkle');
       });
       return true;
@@ -145,13 +146,13 @@ export class FloorModel {
         }
       };
       paint(Math.min(a, 12), spot.z0, 0x9bd6ff);
-      this.addLabel(spot.x0, spot.z0 - 1 >= 0 ? spot.z0 : spot.z0, String(a), '#4a6a8a');
+      this.addLabel(spot.x0, spot.z0 - 1 >= 0 ? spot.z0 : spot.z0, String(a), '#4a6a8a', 14);
       if (op === '+') {
         paint(Math.min(b, 12), spot.z0 + 1, 0xaef0b2);
-        this.addLabel(spot.x0, spot.z0 + 1, '+' + b, '#2c6e49');
+        this.addLabel(spot.x0, spot.z0 + 1, '+' + b, '#2c6e49', 14);
       } else {
         paint(Math.min(b, 12), spot.z0 + 1, 0xffc2b3);
-        this.addLabel(spot.x0, spot.z0 + 1, '−' + b, '#c2497a');
+        this.addLabel(spot.x0, spot.z0 + 1, '−' + b, '#c2497a', 14);
       }
       return true;
     }

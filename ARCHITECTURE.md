@@ -139,6 +139,7 @@ src/
                         the route, a numpad question at each landmark (no new scene)
     probeflow.js        the opt-in pre/post recall probe flow (stored on device)
   verbs.js              the four math interactions (fetch / array / number line / share)
+  verbs/signs.js        signs above tiles that never get smaller than a readable size on a phone
   island.js             pure logic: restoration blueprints, mastery gating, funding, perks
   mimi.js               Mimi's conversation ladder (most useful advice first)
   yijing/               vendored @yijingjs/core (hexagram engine); see PROVENANCE.md

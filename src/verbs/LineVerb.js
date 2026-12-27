@@ -22,36 +22,15 @@ export class LineVerb extends VerbBase {
     // end labels
     const a = this.tiles[0], b = this.tiles[this.n - 1];
     this.endA = makeTextSprite(String(lo), { bg: '#fff8ec', scale: 1.25 });
-    this.signs = [];
-    this._stand(this.endA, a, .72, 24);
+    this.signs.stand(this.endA, a, .72, 24);
     this.endB = makeTextSprite(String(hi), { bg: '#fff8ec', scale: 1.25 });
-    this._stand(this.endB, b, .72, 24);
+    this.signs.stand(this.endB, b, .72, 24);
     place.group.add(this.endA, this.endB);
     // tapping a floating end label means "walk to that end of the vine"
     place.registerPickable(this.endA, a, { magnet: 0 });
     place.registerPickable(this.endB, b, { magnet: 0 });
     this._showTicks(problem.scaffold ?? 1);
     hud.setAction('🔔');
-  }
-
-  // A sign with its foot above a tile. On a phone the whole line is on the screen and the board
-  // small, so a sign grows until it is `least` pixels tall. In the second row it stands higher.
-  _stand(sprite, tile, foot, least, row = 0) {
-    sprite.position.copy(this.ctx.place.worldPos(tile.x, tile.z, foot));
-    this.signs.push({ sprite, foot: sprite.position.y, least, row, wide: sprite.scale.x, tall: sprite.scale.y });
-    this.seen = null;
-  }
-
-  update() {
-    const { world } = this.ctx, unit = window.innerHeight * (world?.zoom || 1) / (world?.baseVSpan || 12);
-    if (unit === this.seen) return;
-    this.seen = unit;
-    const large = Math.min(window.innerWidth, window.innerHeight) >= 600 ? 1.4 : 1;
-    for (const { sprite, foot, least, row, wide, tall } of this.signs) {
-      const more = Math.max(1, least * large / (tall * unit)), high = tall * more;
-      sprite.scale.set(wide * more, high, 1);
-      sprite.position.y = foot + high * (.5 + row * 1.5);
-    }
   }
 
   // The bridge is never bare: landmarks are how magnitude is estimated
@@ -62,7 +41,7 @@ export class LineVerb extends VerbBase {
   _showTicks(level) {
     const { place } = this.ctx;
     for (const t of this.ticks) { place.unregisterPickable(t); place.group.remove(t); }
-    this.signs = this.signs.filter(s => !this.ticks.includes(s.sprite));
+    this.signs.drop(this.ticks);
     this.ticks = [];
     this.level = level;
     const span = this.hi - this.lo;
@@ -78,7 +57,7 @@ export class LineVerb extends VerbBase {
       this.ticks.push(mark);
       if (label) {
         const sp = makeTextSprite(label, { bg: big ? '#ffd966dd' : '#ffffffe0', color: '#154654', scale: 1.1 });
-        this._stand(sp, tile, .62, label.includes('/') ? 31 : 24, row);
+        this.signs.stand(sp, tile, .62, label.includes('/') ? 31 : 24, { row });
         place.group.add(sp);
         place.registerPickable(sp, tile, { magnet: 0 });
         this.ticks.push(sp);

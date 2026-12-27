@@ -26,7 +26,7 @@ export class ShareVerb extends VerbBase {
     }
     // pile display — tapping the floating 🥥 count means the stump (take-back)
     this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 1.1 });
-    this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
+    this.signs.stand(this.pileSprite, this.stumpPos, 0.45, 20);
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });
     // choose nearest k baskets
@@ -98,8 +98,9 @@ export class ShareVerb extends VerbBase {
     const { place } = this.ctx;
     place.unregisterPickable(this.pileSprite);
     place.group.remove(this.pileSprite);
+    this.signs.drop([this.pileSprite]);
     this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 1.1 });
-    this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
+    this.signs.stand(this.pileSprite, this.stumpPos, 0.45, 20);
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });
     this.refreshLanguage();

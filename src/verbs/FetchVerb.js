@@ -318,6 +318,7 @@ export class FetchVerb extends VerbBase {
   }
 
   update(dtMs) {
+    super.update(dtMs);
     for (const s of this.stones) s.update(dtMs);
   }
 
