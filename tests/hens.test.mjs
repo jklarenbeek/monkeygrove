@@ -11,12 +11,13 @@ const { Hens, BROOD } = await import('../src/farm/hens.js');
 // One step of the world is a hundred points on the screen.
 const world = { camera: {}, screenPos: v => ({ x: (v.x - v.z) * 100, y: (v.x + v.z) * 50 - v.y * 100 }) };
 const art = { batch: group => ({ box() {}, finish() { group.add(new THREE.Mesh(new THREE.BufferGeometry())); } }) };
-let place, hens;
+let place, hens, seed;
 beforeEach(() => {
   heard.length = 0;
   calm = false;
+  seed = 4711;
   place = { group: new THREE.Group(), worldPos: (x, z) => new THREE.Vector3(x, 0, z) };
-  hens = new Hens(place, art, [[4, 4, 1], [9, 4, 2]], { free: (x, z) => x > 0 && x < 13 && z > 2 && z < 6 });
+  hens = new Hens(place, art, [[4, 4, 1], [9, 4, 2]], { random: () => (seed = seed * 16807 % 2147483647) / 2147483647, free: (x, z) => x > 0 && x < 13 && z > 2 && z < 6 });
 });
 const run = seconds => { for (let i = 0; i < seconds * 20; i++) hens.update(50); };
 const tap = (mesh, up = 31) => { const { x, y } = world.screenPos(mesh.position); return hens.touch({ world }, x, y - up); };

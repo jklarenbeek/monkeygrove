@@ -6,7 +6,9 @@ import { ease, squashPulse } from '../anim.js';
 
 const HOP = 720;
 const ray = new Raycaster(), at = new Vector2();
-export const places = ['town', 'garden', 'shops', 'moon', 'today', 'gift', 'party', 'ending', 'won'];
+// On the first pages the picture opens things, on the pages of a feast there are only friends to greet.
+export const doors = ['town', 'shops', 'moon'];
+export const places = [...doors, 'garden', 'today', 'gift', 'party', 'ending', 'won'];
 
 export const does = (thing, action) => { thing.userData.does = action; return thing; };
 

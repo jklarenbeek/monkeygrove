@@ -198,9 +198,10 @@ export class FarmPlace extends Place {
     this.cellAt(spot.x, spot.z).walk = false;
     this.registerPickable(tuk, spot, { anchorY: .45 });
     this.farmer = spot;
-    // The hens keep to the two rows in front, clear of the signs of the fields and of the sea.
+    // The hens keep to the two rows in front, clear of the signs of the fields, of Tuk, who
+    // answers a finger from a tile away, and of the sea.
     const homes = [[9, 10, 0xfdf8f0, 0xfff1da], [10, 9, 0xb5653a, 0xe0a273], [13, 10, 0xfdf8f0, 0xfff1da]].map(([x, z, ...tints]) => [at(x, z).x, at(x, z).z, ...tints]);
-    const near = at(1, 9), far = at(15, 10);
+    const near = at(8, 9), far = at(15, 10);
     this.hens = this.addEntity(new Hens(this, art, homes, { free: (x, z) => x >= near.x && x <= far.x && z >= near.z && z <= far.z && this.cellAt(x, z)?.walk }));
     let clock = 0;
     this.addEntity({ update: dt => {

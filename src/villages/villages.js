@@ -25,7 +25,7 @@ import { invitation, dailyRound, completeTask, tryPiece } from './daily.js';
 import { sentences, reflection } from './reading.js';
 import { choose } from './quiz.js';
 import { Landscape } from './landscape.js';
-import { places } from './touch.js';
+import { doors, places } from './touch.js';
 import { villagePanel } from './panels.js';
 import '../grove/ferry.css';
 import './villages.css';
@@ -92,9 +92,9 @@ export class VillageScene {
   // A finger on the picture itself (touch.js).
   touch({ target, clientX, clientY }) {
     const { root, landscape } = this;
-    if (!places.includes(this.mode) || this.pendingPost || !root.isConnected || target.closest('.v-cue, .v-note, nav')) return;
+    if (!places.includes(this.mode) || this.pendingPost || !root.isConnected || target.closest('header, footer')) return;
     const box = root.getBoundingClientRect(), found = landscape.under(clientX - box.x, clientY - box.y, box.width, box.height);
-    if (found?.does) root.querySelector(`[data-do="${found.does}"]:enabled`)?.click();
+    if (found?.does) { if (doors.includes(this.mode)) root.querySelector(`[data-do="${found.does}"]:enabled`)?.click(); }
     else if (found?.plays) { audio.sfx('drop'); landscape.splash?.(); }
     else if (found?.pal && landscape.hops.add(found.pal)) audio.sfx('pop');
   }
