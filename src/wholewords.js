@@ -1,10 +1,12 @@
 // Whole words with large letters. A long word in a title or on a button may be wider than its
 // place. The browser then cuts it anywhere ("Rechenwerksta-tt"), which a child cannot read.
-// Such a text gets a little smaller, step by step, until its words are whole again. This runs
-// before the page is drawn, and only after `applyComfortSettings` saw letters above 110 %.
-const HOLDERS = 'h1,h2,h3,button,[role=button],legend,label,.t-name,.s-name,.build-row b';
+// Such a text gets a little smaller, step by step, until its words are whole again; when even the
+// normal size does not help, it keeps the size the child chose. This runs before the page is
+// drawn, and only after `applyComfortSettings` saw letters above 110 %.
+const HOLDERS = 'h1,h2,h3,button,[role=button],legend,label,.tagline,.t-name,.s-name,.build-row b';
 const WORD = /[^\s\u00AD/–-]{4,}/g;      // a word may still break at a hyphen
-const STEP = .93;
+const LONG = /[^\s\u00AD/–-]{4}/;           // numbers and counters are never measured
+const STEP = .93, SMALLEST = 12;
 
 let watching = false;
 const fitted = new Set();
@@ -15,27 +17,30 @@ function cut(text, holder, range) {
   for (const { 0: word, index } of text.data.matchAll(WORD)) {
     range.setStart(text, index);
     range.setEnd(text, index + word.length);
-    const [first, ...more] = range.getClientRects();
+    const parts = [...range.getClientRects()].filter(r => r.width > 1);   // not the empty end of a line
+    if (text.data[index - 1] === '\u00AD' && parts[0]?.width < parts[0]?.height / 2) parts.shift();  // the hyphen
+    const [first, ...more] = parts;
     if (!first) return false;
-    if (more.some(r => r.width > 1 && Math.abs(r.top - first.top) > first.height / 2)) return true;
+    if (more.some(r => Math.abs(r.top - first.top) > first.height / 2)) return true;
     if (first.right > edge.right + 1 || first.left < edge.left - 1) return true;
   }
   return false;
 }
 
 function fit(holder, range, scale) {
-  if (!holder.offsetParent) return;
+  if (!LONG.test(holder.textContent) || !holder.offsetParent) return;
   const walk = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
   for (let text = walk.nextNode(); text; text = walk.nextNode()) {
-    if (!text.data.trim() || !cut(text, holder, range)) continue;
-    const box = text.parentElement;
-    let size = parseFloat(getComputedStyle(box).fontSize);
-    const least = size / scale * STEP;     // about the size that everybody else sees
-    fitted.add(box);
-    while (size * STEP >= least) {
-      box.style.fontSize = `${size *= STEP}px`;
-      if (!cut(text, holder, range)) break;
+    if (!LONG.test(text.data) || !cut(text, holder, range)) continue;
+    const box = text.parentElement, before = box.style.fontSize;
+    let size = parseFloat(getComputedStyle(box).fontSize), whole = false;
+    const least = Math.max(SMALLEST, size / scale);     // the size that everybody else sees
+    while (!whole && size > least) {
+      box.style.fontSize = `${size = Math.max(least, size * STEP)}px`;
+      whole = !cut(text, holder, range);
     }
+    if (whole) fitted.add(box);
+    else box.style.fontSize = before;
   }
 }
 
@@ -49,7 +54,7 @@ export function keepWhole(root) {
   for (const holder of holders) fit(holder, range, scale);
 }
 
-/** After a turn of the screen or a new font: every text starts from its own size again. */
+/** After a turn of the screen, a new font or another letter size: every text starts from its own size again. */
 function again() {
   for (const box of fitted) box.style.fontSize = '';
   fitted.clear();
@@ -58,7 +63,8 @@ function again() {
 
 export function watchWords() {
   const pages = document.getElementById('screens');
-  if (watching || !pages) return;
+  if (!pages) return;
+  if (watching) return again();
   watching = true;
   new MutationObserver(changes => {
     const fresh = new Set();

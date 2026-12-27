@@ -525,13 +525,20 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 /* A story follows the letter size of the child as far as the screen allows; its button never leaves the view. */
 #story-text { font-size:max(19px, min(calc(19px * var(--text-scale)), 8vw, 8vh)); }
 .larger-text #story-next { position:sticky; bottom:max(8px, env(safe-area-inset-bottom)); }
-@media (max-height:700px) { .large-text #story-face { font-size:38px !important; min-height:0 !important; } }
+@media (max-height:700px) { /* the words come first: a smaller picture, and no second count of the lines */
+  .large-text #story-face { font-size:38px !important; min-height:0 !important; margin-top:0; }
+  .large-text .card:has(> #story-text) > :first-child { zoom:.6; }
+  .large-text #story-text ~ * { display:none; }
+  .large-text #story-text { font-size:max(19px, min(calc(19px * var(--text-scale)), 7.4vw, 7.4vh)); }
+  .large-text #story-face .story-friend { height:58px; }
+  .large-text #story-face .story-friend svg { height:56px; }
+}
 @media (orientation:landscape) and (max-height:520px) { /* the picture stands beside the words */
   .card:has(> #story-text) { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 22px; width:min(100%,680px); max-width:none !important; padding-block:12px; }
   .card:has(> #story-text) > :first-child { grid-area:1/1; margin:0 !important; zoom:.75; }
   .card > #story-face { grid-area:2/1; font-size:38px !important; min-height:0; margin:0; }
   .card > #story-text { grid-area:1/2/3; min-height:0 !important; }
-  .card > #story-text:not(:last-child) { grid-area:1/2; }
+  html:not(.large-text) .card > #story-text:not(:last-child) { grid-area:1/2; }
   .card > #story-text ~ * { grid-area:2/2; margin-top:4px !important; }
   #story-next { padding-block:7px; }
   .larger-text #story-next { position:static; }
@@ -541,6 +548,8 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 /* Large letters get wider tiles, never fewer than two in a row, so that a name stays whole. */
 .large-text .screen > .card > .tile-grid { grid-template-columns:repeat(auto-fill, minmax(min(calc(88px * var(--text-scale)), 40%), 1fr)); }
 @media (max-width:480px) { .larger-text :is(.build-row,.card-row) { flex-wrap:wrap; justify-content:flex-end; } .larger-text .card-row > div:nth-child(2) { min-width:70%; } .larger-text .build-row > div { min-width:60%; overflow-wrap:anywhere; } }
+.large-text .skill-row:not(.business-supply *):has(> .s-bar) { flex-wrap:wrap; gap:4px 10px; margin:11px 0; }
+.large-text .skill-row:not(.business-supply *):has(> .s-bar) > .s-name { flex:1 1 100%; }
 .large-text .screen > .card:has(> .build-row) { grid-template-columns:minmax(0,1fr) !important; }
 .large-text .screen > .screen-close ~ h2 { padding-inline:58px; }
 .tile {
@@ -608,7 +617,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 
 .placement-task {
   color: var(--ink);
-  font-size: clamp(16px, 2.6vw, 21px);
+  font-size: max(clamp(16px, 2.6vw, 21px), min(calc(16px * var(--text-scale)), 7vw));
   font-weight: 900;
   margin-bottom: 12px;
 }

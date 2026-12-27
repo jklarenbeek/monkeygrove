@@ -42,6 +42,8 @@ export function loadDyslexiaFont() {
   return dyslexiaFontPromise;
 }
 
+let words = null; // wholewords.js, only for a child with larger letters
+
 // Mirror the comfort settings onto the root element so CSS can react. Safe anytime.
 // Returns a promise that resolves once the dyslexia state is fully applied (the font is
 // awaited before the .dyslexia class flips, so there's no flash of the fallback font).
@@ -58,7 +60,8 @@ export function applyComfortSettings() {
   root.style.setProperty('--text-scale', String(scale));
   root.classList.toggle('large-text', scale >= 1.6);
   root.classList.toggle('larger-text', scale > 1.1);
-  if (scale > 1.1) import('./wholewords.js').then(m => m.watchWords()).catch(() => {}); // titles and buttons keep their words whole
+  if (scale > 1.1) words ??= import('./wholewords.js');
+  words?.then(m => m.watchWords()).catch(() => { words = null; }); // titles and buttons keep their words whole
   if (!s.dyslexiaFont) {
     root.classList.remove('dyslexia');
     return Promise.resolve();

@@ -41,11 +41,11 @@ const LABEL = 'font-size:calc(13px * var(--text-scale));letter-spacing:.04em;tex
 
 function balance({ linesDrawn }) {
   return ['div', { style: 'margin-top:14px;opacity:.9' },
-    ['div', { style: LABEL }, t('story.balance.label')],
+    ['div', { class: 's-name', style: LABEL }, t('story.balance.label')],
     ['div', { style: 'margin:6px 0' }, [0, 1, 2, 3, 4, 5].map(i => ['span', {
       style: `display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 3px;background:${i < linesDrawn ? '#7ccf7c' : 'rgba(255,255,255,.18)'}`,
     }])],
-    ['div', { style: 'font-weight:700' }, t('story.balance.value', { n: linesDrawn })]];
+    ['div', { style: 'font-size:calc(16px * var(--text-scale));font-weight:700' }, t('story.balance.value', { n: linesDrawn })]];
 }
 
 function eventText(ev) {
@@ -139,12 +139,12 @@ export function showAltar({ story, onClose }) {
     ['div', { class: 'card', style: 'text-align:center' },
       ['div', { style: 'display:contents', innerHTML: storyHexagram(story) }],
       ['div', { style: 'margin-top:16px' },
-        ['div', { style: LABEL }, t('altar.balance')],
+        ['div', { class: 's-name', style: LABEL }, t('altar.balance')],
         ['div', { style: 'position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.12);margin:8px 0' },
           mark('left:calc(50% - 14px);top:-3px;width:28px;height:24px;border-radius:8px;background:rgba(124,207,124,.25)'),
           mark('left:50%;top:-5px;bottom:-5px;width:2px;background:rgba(124,207,124,.8)'),
           mark(`left:calc(${balancePct}% - 7px);top:-4px;width:14px;height:26px;border-radius:7px;background:#f4c95d;transition:left .5s ease`)],
-        ['div', { style: 'font-weight:800;min-height:22px' }, inBalance && t('altar.in_balance')]],
+        ['div', { style: 'font-size:calc(16px * var(--text-scale));font-weight:800;min-height:22px' }, inBalance && t('altar.in_balance')]],
       balance(bloom),
       ['div', { style: 'margin-top:14px;font-size:calc(14px * var(--text-scale));line-height:1.4;color:var(--ink-soft)' }, rich(t(bloom.complete ? 'altar.complete' : 'altar.goal'))],
       ['div', { style: 'margin-top:10px;font-size:calc(13px * var(--text-scale));line-height:1.4;opacity:.75' }, rich(t('altar.tip'))]],

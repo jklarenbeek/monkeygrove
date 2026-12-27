@@ -160,3 +160,4 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .dr-shelf nav span { font-size:27px; }
 }
 @media (min-width:970px) and (min-height:700px) { .large-text .dr-shelf .dr-cards { max-height:none; } }
+@media (max-width:370px) { .larger-text .dr-shelf .dr-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }

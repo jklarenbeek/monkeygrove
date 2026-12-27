@@ -282,7 +282,8 @@ scripts/
 - **Whole words** (`wholewords.js`, loaded by `applyComfortSettings` only for letters above 110 %).
   A long word on a button or in a title may be wider than its place, and the browser would cut it
   anywhere. A `MutationObserver` on `#screens` looks at each new title and button before it is
-  drawn and makes only a text with a cut word smaller, never below its size at 100 %.
+  drawn and makes only a text with a cut word smaller, never below its size at 100 % or 12 px. If that
+  does not help, the size stays as it was. Numbers and counters are not measured.
   Running text and the rest of the page keep the size the child chose.
 - **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time
   between frames and gives up pixels, then the glow, then the sun shadows until play is

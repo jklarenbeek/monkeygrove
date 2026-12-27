@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, expect, test } from 'vitest';
-import { keepWhole } from '../src/wholewords.js';
+import { keepWhole, watchWords } from '../src/wholewords.js';
 
 // happy-dom draws nothing. Here a letter is .6 of its size wide, a button is 100 wide, and a word
 // that is wider than its button goes on in a second line, as in a browser.
@@ -35,14 +35,39 @@ test('a hyphen or a soft hyphen is a good place to break', () => {
   expect([...p.querySelectorAll('button')].map(e => e.style.fontSize)).toEqual(['20px', '20px']);
 });
 
-test('only the text itself changes, and it never gets smaller than it is for everybody else', () => {
+test('a word that does not even fit at the normal size keeps the size of the child', () => {
   const p = page('<button style="font-size:22px"><b style="font-size:22px">Gleichgewichtsanzeige</b><small style="font-size:15px">Neu</small></button>');
   expect(p.querySelector('button').style.fontSize).toBe('22px');
   expect(p.querySelector('small').style.fontSize).toBe('15px');
-  expect(parseFloat(p.querySelector('b').style.fontSize)).toBeGreaterThan(22 / 1.6 * .92);
+  expect(parseFloat(p.querySelector('b').style.fontSize)).toBe(22);
 });
 
 test('normal letters are left alone', () => {
   document.documentElement.className = '';
   expect(page('<button style="font-size:26px">Schleife</button>').querySelector('button').style.fontSize).toBe('26px');
+});
+
+test('only the text that is cut gets smaller, never below its size for everybody else', () => {
+  const b = page('<button style="font-size:22px"><b style="font-size:22px">Laternenfe</b><small style="font-size:15px">Neu</small></button>').querySelector('button');
+  expect(b.style.fontSize).toBe('22px');
+  expect(b.querySelector('small').style.fontSize).toBe('15px');
+  expect(parseFloat(b.querySelector('b').style.fontSize)).toBeLessThan(17);
+  expect(parseFloat(b.querySelector('b').style.fontSize)).toBeGreaterThanOrEqual(22 / 1.6);
+});
+
+test('a counter costs nothing: it is not even measured', () => {
+  let asked = 0;
+  Range.prototype.getClientRects = HTMLElement.prototype.getBoundingClientRect = () => { asked++; return []; };
+  page('<button style="font-size:26px">🍌 105</button><h2>3 × 4</h2>');
+  expect(asked).toBe(0);
+});
+
+test('a new letter size starts from the beginning, and normal letters take the change back', () => {
+  document.body.innerHTML = '<style>button { font-size:26px }</style><div id="screens"><button>Schleife</button></div>';
+  const b = document.querySelector('button');
+  watchWords();
+  expect(parseFloat(b.style.fontSize)).toBeLessThan(21);
+  document.documentElement.className = '';
+  watchWords();
+  expect(b.style.fontSize).toBe('');
 });
