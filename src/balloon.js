@@ -13,6 +13,8 @@ import { lawn, openSpots } from './playthings.js';
 import { landAt } from './chamber/land.js';
 import { aboard } from './cruise.js';
 import { arrow, seaway } from './seaway.js';
+import { makeCharacter } from './entities.js';
+import { getCreature } from './models.js';
 
 export const HIGH = 4.6; // above the ground, clear of every roof and tree
 const LOW = 2.1, REST = .16, NEAR = 3.4, SPEED = 2.3;
@@ -27,6 +29,34 @@ const clothOf = n => cloths[n] ??= shape(n, Math.round(n * 1.13), n, { R: '#f254
   if (y > tall - 2) return 'R';
   return 'RYRYBYRYRYBY'[Math.floor((Math.atan2(z - mid, x - mid) / Math.PI + 1) * 6) % 12];
 });
+
+// Behind the title it is in the air all the time. One slow round for each flight of the parrot
+// (flight.js): low where the child looks at it, higher in between, and never close to the parrot.
+// From the middle of the island, at even times, with the height of the basket.
+export const drift = new THREE.CatmullRomCurve3([
+  [8, 32, 2.7], [8, 24, 3.4], [8, 16, 3.8], [8, 8, 4.4], [10, 2, 4.2], [18, 2, 3], [22, -2, 2.6],
+  [18, -4, 3.2], [12, -4, 4.2], [12, 0, 4.4], [12, 8, 4.4], [12, 16, 3.8], [12, 24, 3.2], [12, 32, 2.9],
+].map(([x, z, y]) => new THREE.Vector3(x, y, z)), true);
+function float(at, u, time) {
+  drift.getPoint(u, at).y += Math.sin(time * .5) * .12;
+  return Math.max(0, Math.sin(time * .5 + 1)) ** 3; // now and then the burner
+}
+
+// Two friends in the basket. They wave in turn.
+function friends(ship) {
+  const two = [['redpanda', ship.seat], ['bunny', ship.beside]].map(([id, seat], i) => {
+    const who = makeCharacter(getCreature(id).small, .5, null, 'creature:' + id + ':s');
+    who.position.copy(seat);
+    who.rotation.y = i ? .9 : -.5;
+    ship.mesh.add(who);
+    return who;
+  });
+  return time => two.forEach((who, i) => {
+    const glad = Math.max(0, Math.sin(time * .7 + i * Math.PI));
+    who.position.y = (i ? ship.beside : ship.seat).y + Math.abs(Math.sin(time * 6)) * .14 * glad;
+    who.rotation.z = Math.sin(time * 6) * .12 * glad;
+  });
+}
 
 // The lawn on the first island with the most room around it, not far from the start, and with nothing
 // worth seeing right behind it.
@@ -108,6 +138,13 @@ function lens(place, much) {
   };
 }
 
+function point(sign, home, time) {
+  sign.visible = !!home;
+  if (!home) return;
+  sign.position.set(home.x + 1.15, home.y + 1.9 + Math.abs(Math.sin(time * 3)) * .25, home.z - .6);
+  sign.rotation.y = time * 2;
+}
+
 export function balloon(place, taken, plain = false) {
   const spot = mooring(place, taken);
   if (!spot) return null;
@@ -122,7 +159,7 @@ export function balloon(place, taken, plain = false) {
   // Halfway between the middle and the coast: over all the islands of the ring.
   const way = seaway(place).filter((_, i) => i % 6 === 0).map(p => p.clone().multiplyScalar(.6));
   const at = home.clone().setY(ground + REST), speed = new THREE.Vector3(), goal = new THREE.Vector3(), want = new THREE.Vector3();
-  let state = 'home', next = 0, climb = 0, turn = 0, landing = null, asked = 0, host = false, heat = 0;
+  let state = 'home', next = 0, climb = 0, turn = 0, landing = null, asked = 0, host = false, heat = 0, wave = null;
 
   const ship = {
     mesh, joy: 0, pace: 1, rider: null,
@@ -179,11 +216,7 @@ export function balloon(place, taken, plain = false) {
       const calm = reducedMotion(), { rider } = ship;
       host = !calm && idle() && !!near && !!place.mayBoard?.() && !place.routine?.shelter && !place.world?._shotTween && Math.hypot(near.x - home.x, near.z - home.z) < NEAR;
       if (asked) asked = host && place.board?.(ship, aboard) ? 0 : Math.max(0, asked - dt);
-      sign.visible = host;
-      if (host) {
-        sign.position.set(home.x + 1.15, ground + 1.9 + Math.abs(Math.sin(time * 3)) * .25, home.z - .6);
-        sign.rotation.y = time * 2;
-      }
+      point(sign, host && home, time);
       ship.joy = Math.max(0, ship.joy - dt);
       if (rider && ship.pace > 1 && state === 'home') { // everybody is on board
         state = 'tour';
@@ -191,7 +224,11 @@ export function balloon(place, taken, plain = false) {
         next = way.reduce((best, p, i) => Math.hypot(p.x - at.x, p.z - at.z) < Math.hypot(way[best].x - at.x, way[best].z - at.z) ? i : best, 0);
         audio.sfx('swoosh');
       }
-      if (state === 'tour') {
+      if (place.flight) {
+        state = 'film';
+        heat = float(at, place.flight.u, time);
+        if (!plain) (wave ??= friends(ship))(time);
+      } else if (state === 'tour') {
         rise(ground + HIGH + Math.sin(time * .5) * .25, dt);
         goal.copy(way[next]);
         const up = Math.min(1, Math.max(0, (at.y - ground - 1) / 2));

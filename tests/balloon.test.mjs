@@ -82,3 +82,21 @@ test('whoever changes their mind is not taken along later', () => {
   air.update(.05, home, 12, 0);
   assert.equal(boarded, 0);
 });
+
+test('behind the title it drifts slowly round, always clear of the parrot and its camera', async () => {
+  const { Flight } = await import('../src/flight.js');
+  for (const [aspect, toneMap] of [[1.8, true], [.5, true], [1.8, false], [.5, false]]) {
+    const place = island(), air = balloon(place), film = new Flight({ fly() {}, toneMap }, place), at = air.ship.mesh.position, was = new THREE.Vector3();
+    film.camera.aspect = aspect;
+    for (let i = 0, time = 0; i < 1800; i++) {
+      film.update(40);
+      air.update(.04, null, time += .04, 0);
+      if (i > 1) assert.ok(was.distanceTo(at) < .16, `calm at ${i}: ${was.distanceTo(at)}`);
+      was.copy(at);
+      for (const { x, y, z } of [film.bird.position, film.camera.position]) { // from the basket to the top of the cloth
+        assert.ok(Math.hypot(x - at.x, Math.max(0, at.y - y, y - at.y - 5.1), z - at.z) > 3.6, `room at ${i}, ${aspect}`);
+      }
+    }
+    assert.equal(air.state, 'film');
+  }
+});

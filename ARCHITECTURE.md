@@ -326,6 +326,8 @@ scripts/
   height. A tap or a step brings it down first, then everybody hops out on ground they could have walked
   to. A guest never gets anywhere that the bridges do not lead.
   Low has a cloth of ten blocks instead of sixteen, and a view that widens less.
+  Behind the title it drifts (`drift`) one round for each flight of the parrot, tied to `flight.u`, so it
+  is in view when the camera looks that way and never comes close. Two friends wave from the basket.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note

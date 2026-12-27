@@ -132,7 +132,7 @@ export class Flight {
   update(dt) {
     const s = dt / 1000, [p, f, side, eye, look, next] = this.v;
     this.time += s;
-    const u = (this.time * SPEED / this.length) % 1;
+    const u = this.u = (this.time * SPEED / this.length) % 1;
     this.path.getPointAt(u, p);
     this.path.getTangentAt(u, f);
     this.path.getTangentAt((u + .012) % 1, next);
