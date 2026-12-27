@@ -23,6 +23,7 @@ body:has(.screen.hx-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .hx-land h2 { font-size:1.42em; line-height:1.02; color:#103e53; text-shadow:0 1px #fff8; margin:0; padding:0; }
 /* The name of the place on a small paper sign: dark letters on the sea were hard to read. */
 .hx-land:not(.pk-board) header h2 { width:fit-content; max-width:100%; box-sizing:border-box; margin:0 auto; padding:.2em .7em .26em; border-radius:14px; background:#fffaee; box-shadow:0 2px 0 #0d3b4a40; }
+.hx-land:not(.pk-board) header small { display:inline-block; margin-top:3px; padding:.1em .75em .16em; border-radius:99px; background:#124d64; color:#eafcff; }
 .hx-land small { font-size:.88em; }
 .hx-land header button { font-size:1.4em; border-radius:50%; }
 .hx-land #hx-back { font-size:30px; }
