@@ -8,6 +8,7 @@ import { facade } from './facades.js';
 import { busker, settleBuskers } from './buskers.js';
 import { bridgeOf } from './dial.js';
 import { say } from './paper.js';
+import { sandcastle } from '../sandcastle.js';
 
 const { from, to: end } = bridgeOf('strand');
 export const bridge = { x: from.x, edge: from.z, to: end.z };
@@ -103,7 +104,7 @@ function boardwalk(place, art) {
   lamp.finish();
 }
 
-// Parasols, towels, surfboards, a sand castle and boats to look at.
+// Parasols, towels, surfboards, the sandcastle and boats to look at.
 function playground(place, art) {
   const b = art.batch(place.group);
   const solid = (x, z) => {
@@ -128,10 +129,8 @@ function playground(place, art) {
     const p = solid(x, z);
     art.prop(place.group, high > 2 ? 'palm' : 'palmSmall', p.x, 0, p.z, high, x).foliage = null; // always summer here
   }
-  const castle = solid(40, 69);
-  for (const [dx, dz, h] of [[-0.28, -0.28, 0.5], [0.28, -0.28, 0.62], [-0.28, 0.28, 0.42], [0.28, 0.28, 0.5]]) b.box(0xf0c983, castle.x + dx, h / 2, castle.z + dz, 0.26, h, 0.26);
-  b.box(0xe6bb72, castle.x, 0.16, castle.z, 0.62, 0.32, 0.62);
-  b.box(0xf54c63, castle.x + 0.36, 0.78, castle.z - 0.28, 0.2, 0.12, 0.04);
+  solid(40, 69);
+  place.castle = sandcastle(place, 40, 69);
   b.finish();
   // Sailing boats on the open sea.
   const calm = reducedMotion();

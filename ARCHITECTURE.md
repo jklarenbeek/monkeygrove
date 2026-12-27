@@ -503,6 +503,10 @@ scripts/
   away that day. Near it or after a touch the birthday song plays and the candles go out. Its notes
   are planned one by one, so the song stays behind when the child leaves. In the evening a rocket
   writes the age. Nothing is counted, paid, saved or sent.
+- **Sandcastle** (`sandcastle.js`, Music Beach, every tier, one draw besides the bucket). Coming to stand beside
+  it, or a tap from close by, adds walls, towers, a keep, a gate, shells and a flag. Six seconds after
+  the explorer has gone, the sea takes it back to its beginning. Every stage is one model from the
+  cache. Nothing is counted, paid or saved.
 - **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
   water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
   leans left or right. The shader takes the direction from the camera, so the path always
