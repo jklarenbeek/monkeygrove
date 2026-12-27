@@ -559,6 +559,11 @@ scripts/
   `nearby.js` hands the renderer only the small plants in and around the picture. `shadow.js`
   blends a shadow only at its edge, and the shadow map is drawn for every second picture. Code that runs for every frame reads settings with
   `renderSettings()`, never with `settings()`, which looks in storage.
+- **Programs stay** (`programs.js`). three.js throws a drawing program away with the last material that
+  wore it. Every step into a lesson and back therefore made the same 16 to 21 programs again, and on a
+  weak phone the picture waited for them. `clearPlace()` now keeps the first of each kind: about thirty for the
+  whole game, and none are made again. A new `ShaderMaterial` whose text differs per scene would add one
+  for every visit, so put what differs in a uniform.
 - **Short list** (`crowd.js`, the island only). Of eight hundred things a phone shows a
   tenth, yet the renderer walks past all of them twice for each picture. `Crowd.draw`
   leaves out whoever rests in a joined shape or stands more than five steps outside the

@@ -29,6 +29,7 @@ import { HubController } from './hub.js';
 import { runSceneTransition } from './scene-transition.js';
 import { placeStep, startSteps, worldStep } from './steps.js';
 import { drawUpdate, watchUpdates } from './update/notice.js';
+import { keepPrograms } from './programs.js';
 
 class Game {
   constructor() {
@@ -400,7 +401,7 @@ class Game {
     this.input.clearPathPreview();
     this.helper = null;
     this.helpKind = null;
-    if (this.place) { this.place.dispose(); this.place = null; }
+    if (this.place) { keepPrograms(this.world.renderer, this.world.scene); this.place.dispose(); this.place = null; }
     this.particles = null;
   }
 }
