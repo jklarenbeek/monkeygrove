@@ -73,7 +73,7 @@ export function island(id, lit = false) {
   return `<svg class="ex-isle" aria-hidden="true" viewBox="11 0 122 109">
     <ellipse cx="72" cy="85" rx="52" ry="15" fill="#117c94" opacity=".3"/>
     <path d="M8 78h17m-11 5h5m96 6h13m-96 9h12m62-35h18" stroke="#bafaff" stroke-width="2.4"/>
-    ${lit ? '<circle cx="72" cy="52" r="44" fill="#fff19f" opacity=".75"/>' : ''}
+    ${lit ? '<circle class="ex-glow" cx="72" cy="52" r="44" fill="#fff19f" opacity=".75"/>' : ''}
     ${block(0, 0, -1.6, 10, 10, 1, 'sand') + block(0, 0, -.6, 10, 10, .6, sea ? 'blue' : 'grass')}
     ${landmark(id)}${sea ? '' : tree + block(8, 8, 0, .9, .9, .8, 'gold')}
   </svg>`;

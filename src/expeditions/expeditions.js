@@ -7,7 +7,7 @@ import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
 import { render, esc } from '../screens/core.js';
-import { readBook, roles, openCase, complete, suggestion } from './book.js';
+import { readBook, roles, openCase, complete, lights, suggestion } from './book.js';
 import { mission } from './cases.js';
 import { coach, matches } from './coach.js';
 import { diagram } from './art.js';
@@ -57,6 +57,7 @@ export class Expeditions {
       this.voice = localSpeech(window.speechSynthesis?.getVoices() || [], this.lang);
       const b = this.root.querySelector('.ex-listen');
       if (b) b.hidden = !this.voice;
+      this.company();
     };
     window.speechSynthesis?.addEventListener('voiceschanged', this.voices);
     this.turned = () => this.company();
@@ -176,6 +177,7 @@ export class Expeditions {
       return;
     }
     this.helped = !!d.help;
+    this.fresh = lights(next, this.grade).length > lights(this.book, this.grade).length;
     this.book = next;
     this.temporary = false;
     this.reward = prize;
