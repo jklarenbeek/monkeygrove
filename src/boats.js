@@ -207,7 +207,7 @@ export function plainSea(place, lamps) {
       hand.update(dt);
       brooks?.update(dt, near);
       tree?.update(dt, time, (place.lamp || 0) * .3); // a large shine turns white on blue snow
-      party = place.lamp > .9 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? festiveNight());
+      party = place.lamp > .8 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? festiveNight());
       sky.update(dt, near, party);
     },
     touch(x, z) {
