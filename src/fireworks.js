@@ -50,7 +50,10 @@ const SHAPES = {
     const [x, y] = corner(i), [u, v] = corner(i + 1);
     return [x + (u - x) * f, y + (v - y) * f];
   }), ball(16, .28)],
-  number: n => [numberDots(n).map(([x, y]) => flat(1, () => [x * .165, y * .2])[0]), []],
+  number: n => {
+    const size = n < 100 ? 1.5 : 1; // an age is short, so it may be larger than a year
+    return [numberDots(n).map(([x, y]) => flat(1, () => [x * .165 * size, y * .2 * size])[0]), []];
+  },
   daisy: () => [flat(66, a => { const r = .5 + .5 * Math.abs(Math.cos(a * 3)); return [Math.sin(a) * r, Math.cos(a) * r]; }), ball(20, .28)],
 };
 export const shapes = Object.keys(SHAPES);

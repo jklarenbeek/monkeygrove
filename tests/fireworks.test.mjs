@@ -19,6 +19,12 @@ test('every shape is whole and stays small enough for a phone', () => {
   }
 });
 
+test('every age fits in the sky and is larger than a year', () => {
+  const tall = n => Math.max(...sparks('number', n).attributes.dir.array);
+  for (let age = 1; age < 19; age++) assert(sparks('number', age).attributes.dir.array.every(v => Math.abs(v) < 1.6), String(age));
+  assert(tall(8) > .55);
+});
+
 test('the sky is empty until the night comes, and empty again afterwards', () => {
   assert.equal(play(10), 0);
   assert.equal(place.group.children.length, 0);
