@@ -1,0 +1,1 @@
+import{u as e,ag as n,k as s}from"./index-D8OQgDir.js";function t(n){const s=(Number(n||0)/100).toFixed(2);return`€${(e().lang||"en").startsWith("en")?s:s.replace(".",",")}`}function i(e,t){const i=n(t).objectives.find(n=>n.businessModes?.includes(e));return i?s(i.titleKey):null}export{i as b,t as m};
