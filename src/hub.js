@@ -489,7 +489,7 @@ export class HubController {
   // A tap on the monkey or the pet itself. A tree only shakes: the tap also remains a tap on the ground.
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;
-    if (this.stepsAshore() || touchFriend(this.game, x, y)) return true;
+    if (this.stepsAshore() || this.game.place?.charm?.spring?.touch(this.game, x, y) || touchFriend(this.game, x, y)) return true;
     const thing = poke(this.game, x, y);
     if (!thing && !glimmer(this.game, x, y) && !rustle(this.game, x, y)) pluck(this.game, x, y);
     return thing === 'sat';

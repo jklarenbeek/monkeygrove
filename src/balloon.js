@@ -85,6 +85,7 @@ export function mooring(place, taken = () => false) {
 
 function build(place, art, blocks) {
   const mesh = art.group(place.group), b = art.batch(mesh), fire = art.batch(mesh, true);
+  mesh.userData.alive = true;
   // The basket, open at the top, with a rim that you can hold on to.
   b.box(0x9a6536, 0, .05, 0, 1.02, .1, 1.02);
   for (const [x, z, w, d] of [[.48, 0, .08, 1.04], [-.48, 0, .08, 1.04], [0, .48, 1.04, .08], [0, -.48, 1.04, .08]]) {
@@ -150,7 +151,7 @@ export function balloon(place, taken, plain = false) {
   if (!spot) return null;
   const home = place.worldPos(spot.x, spot.z), ground = home.y, art = sculptor();
   const { mesh, cloth, glow } = build(place, art, plain ? 10 : 16), view = lens(place, plain ? .16 : .38);
-  mesh.userData.alive = true;
+  place.nearby?.mow(home, .75);
   const shadow = makeContactShadow({ radius: .8, opacity: .26 });
   shadow.position.set(home.x, ground + .02, home.z);
   place.group.add(shadow);

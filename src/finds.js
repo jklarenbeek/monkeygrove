@@ -155,6 +155,7 @@ export function finds(place) {
   };
   return {
     get made() { return made; },
+    get spot() { return spot(); },
     update(dt) {
       const { season } = place, calm = reducedMotion();
       if (!(season in made)) made[season] = MAKE[season]?.(place, spot()) ?? null;

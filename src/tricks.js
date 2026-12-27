@@ -127,7 +127,7 @@ export function sit(game, { seat, tune = [], rock = 0 }) {
 
 // Is this finger on the body itself? `reach` is the smallest radius in pixels.
 const middle = new Vector3(), top = new Vector3();
-function touches(world, mesh, height, x, y, reach) {
+export function touches(world, mesh, height, x, y, reach) {
   middle.copy(mesh.position).y += height * .55;
   top.copy(mesh.position).y += height;
   const a = world.screenPos(mesh.parent.localToWorld(middle)), b = world.screenPos(mesh.parent.localToWorld(top));

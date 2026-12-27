@@ -10,6 +10,7 @@ export class Nearby {
   constructor(world) {
     this.world = world;
     this.fields = [];
+    this.mown = [];
     this.view = new Matrix4();
     this.probes = Array.from({ length: 2 }, () => ({ spot: new Vector3(), was: new Vector3() }));
     this.point = new Vector3();
@@ -17,10 +18,27 @@ export class Nearby {
 
   // `mesh` has all its plants in place. Call again after they were moved or resized.
   add(mesh) {
-    const all = mesh.instanceMatrix.array.slice(), old = this.fields.find(f => f.mesh === mesh);
+    const all = this.rest(mesh.instanceMatrix.array.slice()), old = this.fields.find(f => f.mesh === mesh);
     if (old) old.all = all;
     else { mesh.frustumCulled = false; this.fields.push({ mesh, all }); }
     this.known = false;
+  }
+
+  // Nothing grows here any more: a trampoline or a balloon stands on this lawn.
+  mow({ x, z }, r) {
+    this.mown.push({ x, z, r });
+    for (const field of this.fields) field.all = this.rest(field.all);
+    this.known = false;
+  }
+
+  rest(all) {
+    let n = 0;
+    for (let i = 0; i < all.length; i += 16) {
+      if (this.mown.some(({ x, z, r }) => Math.hypot(all[i + 12] - x, all[i + 14] - z) < r)) continue;
+      all.copyWithin(n, i, i + 16);
+      n += 16;
+    }
+    return n < all.length ? all.slice(0, n) : all;
   }
 
   update() {

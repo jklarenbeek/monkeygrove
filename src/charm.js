@@ -21,6 +21,7 @@ import { gulls } from './gulls.js';
 import { snowballs } from './snowballs.js';
 import { bunting } from './bunting.js';
 import { balloon } from './balloon.js';
+import { trampoline } from './trampoline.js';
 import { floes } from './floes.js';
 import { fallingStar } from './fallingstar.js';
 import { dolphins } from './dolphins.js';
@@ -385,7 +386,8 @@ export function attachCharm(place) {
   // Not where the boats sail, and not on the duck of summer or the buoys of the beach.
   const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
   const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, tree?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
-  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, tree?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
+  const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, tree?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
+  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, tree?.spot, air?.spot, spring?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -395,6 +397,7 @@ export function attachCharm(place) {
     ice,
     flags,
     air,
+    spring,
     sky,
     snow,
     rolling,
@@ -424,6 +427,7 @@ export function attachCharm(place) {
       ice?.update(dt, near, time);
       air?.update(dt, near, time, place.lamp || 0);
       flags?.update(dt, time, place.lamp || 0);
+      spring?.update(dt);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
@@ -439,6 +443,7 @@ export function attachCharm(place) {
       toys?.step(x, z, was);
       tree?.step(x, z);
       flags?.step(x, z);
+      spring?.step(x, z);
       was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.

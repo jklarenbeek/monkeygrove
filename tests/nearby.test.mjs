@@ -70,3 +70,19 @@ test('plants that grew are kept at their new size', () => {
   assert.equal(near.fields.length, 1);
   assert.equal(mesh.instanceMatrix.array[0], 3);
 });
+
+test('a mown lawn stays bare, also after the plants were laid out again', () => {
+  const w = world(), near = new Nearby(w), mesh = meadow(20), first = mesh.instanceMatrix.array.slice(), bare = () => spots({ mesh }).every(s => Math.hypot(...s.split(',').map(Number)) >= 1.5);
+  near.add(mesh);
+  near.update();
+  const before = mesh.count;
+  near.mow({ x: 0, z: 0 }, 1.5);
+  near.update();
+  assert.equal(before - mesh.count, 9);
+  assert.ok(bare());
+  mesh.instanceMatrix.array.set(first);
+  near.add(mesh);
+  near.update();
+  assert.equal(before - mesh.count, 9);
+  assert.ok(bare());
+});

@@ -328,6 +328,11 @@ scripts/
   Low has a cloth of ten blocks instead of sixteen, and a view that widens less.
   Behind the title it drifts (`drift`) one round for each flight of the parrot, tied to `flight.u`, so it
   is in view when the camera looks that way and never comes close. Two friends wave from the basket.
+- **The trampoline** (`trampoline.js`, every tier). `springSpot()` finds the nearest level lawn on the first
+  island with some room around it. Whoever stops there bounces eight times, higher and one note higher every
+  time, with a somersault or a twirl at the top. Passing over it is only a springy step. A tap on it or on the
+  explorer asks for more (`touch()`, before the tricks of `tricks.js`), a
+  step ends it at the next landing. `mow()` in `nearby.js` keeps the plants off that lawn and off the balloon's.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note
