@@ -31,7 +31,7 @@ export function watchUpdates(game) {
   document.getElementById('btn-update').onclick = () => { persistNow(); update().apply(); };
   window.addEventListener('groveupdate', event => {
     const free = game.mode === 'title' && document.querySelector('#screens .attract-screen') && !document.querySelector('dialog[open]');
-    if (event.detail === 'ready' && !free) event.preventDefault();
+    if (['ready', 'stuck'].includes(event.detail) && !free) event.preventDefault();
     drawUpdate();
   });
   drawUpdate();

@@ -85,14 +85,15 @@ test('a first visit leaves the line to the game, and a page that is put away sti
 });
 
 function device(controller, active) {
-  const it = { timers: [], updates: 0, copies: 0, found: [], refuse: false };
+  const it = { timers: [], nudges: [], updates: 0, copies: 0, loads: 0, playing: false, found: [], refuse: false }, kept = {};
   it.registration = { active, addEventListener: (_, fn) => it.found.push(fn),
     update: async () => { it.updates++; if (it.refuse) throw new Error('broken off'); } };
-  new Function('window', 'document', 'navigator', 'setTimeout', 'clearTimeout', 'setInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
-    { addEventListener() {}, dispatchEvent: () => true },
+  new Function('window', 'document', 'navigator', 'setTimeout', 'clearTimeout', 'setInterval', 'CustomEvent', 'sessionStorage', 'location', readFileSync(root('src/update/page.js'), 'utf8'))(
+    { addEventListener() {}, dispatchEvent: () => !it.playing },
     { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {} },
     { serviceWorker: { controller, addEventListener() {}, register: async () => { it.copies++; return it.registration; } } },
-    (fn, ms) => ms !== 10000 && it.timers.push([fn, ms]), () => {}, () => 0, class {});
+    (fn, ms) => ms !== 10000 && it[ms === 12000 ? 'nudges' : 'timers'].push([fn, ms]), () => {}, () => 0, class {},
+    { getItem: key => kept[key], setItem: (key, value) => { kept[key] = value; } }, { reload: () => { it.loads++; } });
   it.wait = () => new Promise(resolve => { setTimeout(resolve, 5); });
   it.arrive = (...states) => {
     const worker = it.registration.installing = { addEventListener: (_, fn) => { worker.change = fn; } };
@@ -134,6 +135,29 @@ test('also when the browser itself reports it, and on a first visit', async () =
   first.timers[0][0]();
   await first.wait();
   assert.equal(first.copies, 2, 'the browser forgot a copy that never became whole, so it is asked for anew');
+});
+
+test('a whole version that the browser keeps waiting is set free by one reload, never during play', async () => {
+  const it = device({}, {}), last = () => it.nudges.at(-1)[0]();
+  await it.wait();
+  it.arrive('installed', 'activated');
+  last();
+  assert.equal(it.loads, 0, 'this one started by itself');
+  it.playing = true;
+  it.arrive('installed');
+  last();
+  assert.equal(it.loads, 0, 'a child is playing');
+  it.playing = false;
+  last();
+  assert.equal(it.loads, 1);
+  it.arrive('installed');
+  last();
+  assert.equal(it.loads, 1, 'once, whatever happens');
+  const first = device(null, null);
+  first.timers.shift()[0]();
+  await first.wait();
+  first.arrive('installed');
+  assert.equal(first.nudges.length, 0, 'the first copy for playing offline changes nothing on the screen');
 });
 
 test('a page that started from the old version while the new one took over hears about it', async () => {
