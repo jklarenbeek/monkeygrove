@@ -47,6 +47,25 @@ test('one star per explorer and island day, no expiry, no farming previews or a 
   assert.deepEqual(readStars({ ...q.starTree, names: ['surplus'] }), q.starTree);
 });
 
+test('a walking pet jumps under a finger and lands where it stood; asleep it only stirs', () => {
+  const place = { size: { w: 6, d: 6 }, group: new T.Group(), markers: {}, worldPos: (x, z, lift = 0) => new T.Vector3(x, lift, z), cellAt: () => ({ walk: true, h: 0, ch: '.' }) };
+  const actors = new AmbientLife(place, new Rng('spring'), { petCount: 1, pets: ['kitten'] }), [cat] = place.animals, { mesh } = cat;
+  const at = mesh.position.clone(), run = (ms) => { let up = 0, tall = 0; for (let t = 0; t < ms; t += 20) { actors.update(20); up = Math.max(up, mesh.position.y - at.y); tall = Math.max(tall, mesh.scale.y / mesh.scale.x); } return { up, tall }; };
+  assert.equal(cat.cheer(), true);
+  assert.ok(run(700).up > .3);
+  assert.deepEqual(mesh.position.toArray(), at.toArray());
+  place.calm = true;
+  assert.equal(cat.cheer(), true);
+  assert.equal(run(700).up, 0);
+  place.calm = false;
+  place.routine = routine(new Date(), { season: 'summer', phase: 'night' });
+  run(100);
+  assert.equal(cat.cheer(), false);
+  const { up, tall } = run(700);
+  assert.ok(up === 0 && tall > .8 && tall < .95, `${up} ${tall}`);
+  assert.ok(Math.abs(run(100).tall - .68) < .01);
+});
+
 test('the 16 schedules drive live wildlife and sleeping residents, with a quiet still pose', () => {
   const place = {
     size: { w: 6, d: 6 }, group: new T.Group(), markers: {},

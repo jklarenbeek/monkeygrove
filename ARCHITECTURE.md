@@ -402,6 +402,9 @@ scripts/
   Meanwhile the camera and the arrow follow `mesh.userData.rest`, so the view stays still. Dots measure 0.14 tile, with a
   minimum of six pixels, under the flat camera too, and nothing is drawn while none fly. Calm
   motion keeps a quarter of them, at half speed.
+  Whoever lives on the island and can be touched stands in `place.animals` (`mesh`, `tall`, `cheer()`): the
+  walking pets on every tier and the playmates. Asleep they only stir. `place.mine` names the explorer's own
+  creature and pet, so nobody meets a copy of themselves.
 - **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of
   `chamber/woods.js` and lets leaves fall in the colours of the season; from one tree in four a
   bird flies up. The tap stays a tap on the ground too. The leaves fall nearer to the flat camera

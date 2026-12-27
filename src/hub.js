@@ -203,8 +203,8 @@ export class HubController {
     // A few full-size pets amble around as the grove wakes — never the creature
     // you ARE, nor the pet already following you (no walking copies of yourself).
     const avatar = g.profile.avatar || {};
-    const wanderRoster = ['bunny', 'duckling', 'kitten', 'redpanda', 'turtle', 'owl']
-      .filter((id) => id !== avatar.creature && id !== avatar.pet);
+    const mine = g.place.mine = [avatar.creature, avatar.pet];
+    const wanderRoster = ['bunny', 'duckling', 'kitten', 'redpanda', 'turtle', 'owl'].filter((id) => !mine.includes(id));
     // New ambient layer: fireflies brighten with portal stage, motes with
     // bloom, bees gather at the garden — all tier-scaled and reduced-motion-aware.
     const portalStages = ['tide', 'garden', 'stump', 'vines']

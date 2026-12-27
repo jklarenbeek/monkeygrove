@@ -31,7 +31,14 @@ function friend(place) {
   const from = new THREE.Vector3();
   return {
     at: new THREE.Vector3(), yaw: HERE,
-    asleep: false,
+    asleep: false, tall: SIZE, stir: 0,
+    get mesh() { return mesh; },
+    // A finger on it (tricks.js). True when it was awake.
+    cheer() {
+      if (this.asleep) this.stir = 1;
+      else if (!move) this.go(this.at, { ms: 620, high: .35, turn: 1, yaw: HERE });
+      return !this.asleep;
+    },
     get busy() { return !!move; },
     be(id) {
       if (id === who) return;
@@ -57,7 +64,7 @@ function friend(place) {
       let breath = 1 + Math.sin(time * 4) * .03, squat = 0;
       p.copy(this.at);
       mesh.rotation.set(0, this.yaw, 0);
-      if (this.asleep && !move) { mesh.rotation.x = .36; breath = .68 + Math.sin(time * 1.4) * .02; } // like the pets of ambient.js
+      if (this.asleep && !move) { mesh.rotation.x = .36; this.stir = Math.max(0, this.stir - dt / .7); breath = .68 + Math.sin(time * 1.4) * .02 + Math.sin(this.stir * Math.PI) * .2; } // like the pets of ambient.js
       if (move) {
         const m = move, k = Math.min(1, (m.t += dt * 1000) / m.ms), a = m.roll * k * Math.PI * 2;
         if (m.path) m.path(k, p); else p.lerpVectors(from, m.to, k);
@@ -73,13 +80,17 @@ function friend(place) {
   };
 }
 
+// Never a copy of the explorer or of their pet (hub.js).
+const like = (place, ids) => ids.find(id => !place.mine?.includes(id));
+
 // The corner that is furthest away from the explorer.
 const roomy = (corners, near) => corners.reduce((a, b) => near && b.distanceToSquared(near) > a.distanceToSquared(near) ? b : a);
 
 function jumper(place, mat) {
   const pal = friend(place), top = place.worldPos(mat.spot.x, mat.spot.z, .06), corners = [[1, -1], [-1, -1], [-1, 1], [1, 1]].map(([a, b]) => new THREE.Vector3(top.x + a * 1.12, top.y - .06, top.z + b * 1.12));
   let n = -1, wait = 2.5, round = 0;
-  pal.be('bunny');
+  pal.be(like(place, ['bunny', 'kitten', 'duckling']));
+  (place.animals ||= []).push(pal);
   pal.at.copy(corners[0]);
   return (dt, near, play, asleep) => {
     const free = play && !mat.guest && !(near && Math.hypot(near.x - top.x, near.z - top.z) < AWAY);
@@ -116,8 +127,9 @@ function climber(place, slide) {
     pal.go(foot, { ms: 300 + 900 * (1 - k), high: 0, lean: .5, yaw: 0, path: (q, out) => on(k + (1 - k) * (q * .4 + q * q * .6), out) });
   };
   pal.at.copy(rests[0]);
+  (place.animals ||= []).push(pal);
   return (dt, near, play, asleep) => {
-    pal.be(place.season === 'winter' ? 'penguin' : 'piglet');
+    pal.be(place.season === 'winter' ? 'penguin' : like(place, ['piglet', 'redpanda', 'kitten']));
     const free = play && !slide.guest && !(near && Math.abs(near.x - base.x) < AWAY && near.z > base.z - AWAY && near.z < foot.z + AWAY);
     if (!pal.busy) {
       if (step === -1) {

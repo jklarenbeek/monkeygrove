@@ -305,6 +305,15 @@ class WanderingPet {
     this.t = rng.float() * 5;
     this.wait = 900 + rng.float() * 2600;
     this.hop = null;
+    this.tall = .5;
+    this.joy = this.stir = 0;
+  }
+
+  // A finger on it (tricks.js). True when it was awake.
+  cheer() {
+    if (this.asleep) this.stir = 1;
+    else this.joy = 1;
+    return !this.asleep;
   }
 
   _playerCell() {
@@ -329,11 +338,20 @@ class WanderingPet {
     }
     const wet = now?.weather === 'rain';
     const splash = wet && this.id === 'duckling';
-    const asleep = resting(this.id, now) || now?.shelter || (wet && !splash && this.id !== 'turtle');
+    const asleep = this.asleep = !!(resting(this.id, now) || now?.shelter || (wet && !splash && this.id !== 'turtle'));
     m.rotation.z = now?.breeze ? .25 : 0;
     m.rotation.x = asleep ? .36 : 0;
     const stretch = asleep ? .68 : calm ? 1 : 1 + Math.sin(this.t * 4) * .03;
-    m.scale.set(this.baseScale, this.baseScale * stretch, this.baseScale);
+    this.stir = Math.max(0, this.stir - dtMs / 700);
+    m.scale.set(this.baseScale, this.baseScale * (stretch + (asleep ? Math.sin(this.stir * Math.PI) * .2 : 0)), this.baseScale);
+    if (this.joy > 0) { // a twirl in the air, and then it looks at the child for a while
+      this.joy = asleep ? 0 : Math.max(0, this.joy - dtMs / 620);
+      const k = 1 - this.joy;
+      m.rotation.y = Math.PI / 4 + (calm ? 0 : k * Math.PI * 2);
+      m.position.y = this.place.worldPos(this.cell.x, this.cell.z, .02).y + (calm ? 0 : Math.sin(this.joy * Math.PI) * .35);
+      this.wait = 2400;
+      return;
+    }
     if (asleep || calm) return;
     this.wait -= dtMs * (splash ? 2.8 : now?.pace ?? 1);
     if (this.wait > 0) return;
@@ -536,6 +554,7 @@ export class AmbientLife {
         new WanderingPet(place, this.rng, this.openCells, this.playerPos, pets[i % pets.length]),
       );
     }
+    place.animals = [...this.wanderers];
     // New glow/winged actors. Glow anchors are portal/build positions when
     // supplied, else the flower/deco anchors, else any open cell — region-scoped so
     // fireflies/motes cluster where they belong rather than hazing the whole screen.

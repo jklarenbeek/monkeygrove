@@ -13,9 +13,9 @@ const { playmates } = await import('../src/playmates.js');
 const { STEP_H } = await import('../src/config.js');
 const { settings } = await import('../src/state.js');
 
-const stage = (season = 'summer') => {
+const stage = (season = 'summer', mine = []) => {
   const { w, d, cells, markers } = parseLayout(grow(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], [])), false)));
-  const place = { size: { w, d }, cells, markers, season, landmarks: new Map(), group: new THREE.Group(), cellAt: (x, z) => cells[z]?.[x],
+  const place = { size: { w, d }, cells, markers, season, mine, landmarks: new Map(), group: new THREE.Group(), cellAt: (x, z) => cells[z]?.[x],
     worldPos: (x, z, lift = 0) => new THREE.Vector3(x - w / 2 + .5, (cells[z]?.[x]?.h || 0) * STEP_H + lift, z - d / 2 + .5) };
   const spring = trampoline(place), slide = hillSlide(place), before = place.group.children.length, mates = playmates(place, { spring, slide });
   mates.update(.02, null);
@@ -81,6 +81,25 @@ test('at night and in the rain they sleep beside their toys, and wake up again',
   let on = 0;
   run(20, null, () => { if (flat(bunny.position, mat) < .1) on++; });
   assert.ok(on > 100);
+});
+
+test('they are no copies of the explorer or the pet, and answer a finger', () => {
+  const { place, bunny, mat, run } = stage(), [jumper] = place.animals;
+  assert.equal(place.animals.length, 2);
+  assert.equal(jumper.mesh, bunny);
+  run(9, mat);
+  assert.equal(jumper.cheer(), true);
+  let high = 0;
+  run(1, mat, () => { high = Math.max(high, bunny.position.y); });
+  assert.ok(high > mat.y + .3 && flat(bunny.position, mat) > 1.4);
+  place.routine = { phase: 'night', weather: 'clear' };
+  run(1, mat);
+  const low = bunny.scale.y;
+  assert.equal(jumper.cheer(), false);
+  run(.35, mat);
+  assert.ok(bunny.scale.y > low * 1.1);
+  const other = stage('summer', ['bunny', 'piglet']);
+  assert.notEqual(other.bunny.children[0].geometry, bunny.children[0].geometry);
 });
 
 test('in winter a penguin takes the slide, and with calm motion both stand still beside the toys', () => {

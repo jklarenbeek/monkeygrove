@@ -89,3 +89,21 @@ test('nobody sits for ever, and a scene that changes finds the monkey on its fee
   updateTweens(500);
   assert.deepEqual([...m.position.toArray(), game.player.hopping, m.userData.rest], [2, 0, 0, false, null]);
 });
+
+test('an animal of the island jumps when it is touched, only stirs in its sleep, and a walk goes on', () => {
+  const game = island(), seen = [], animal = { mesh: new THREE.Group(), tall: .5, awake: true, cheer() { seen.push(this.awake); return this.awake; } };
+  animal.mesh.position.set(2, 0, 0);
+  game.place.group.add(animal.mesh);
+  game.place.animals = [animal];
+  assert.equal(touchFriend(game, 200, -27), true);
+  assert.equal(game.sparks, 1);
+  animal.awake = false;
+  assert.equal(touchFriend(game, 200, -27), true);
+  assert.equal(game.sparks, 1, 'no hearts from a sleeper');
+  assert.deepEqual(seen, [true, false]);
+  assert.equal(touchFriend(game, 250, -27), false, 'beside it');
+  game.player.pathTo(0, 0);
+  assert.equal(touchFriend(game, 200, -27), false, 'on the way a tap is for the ground');
+  animal.mesh.removeFromParent();
+  assert.equal(seen.length, 2);
+});
