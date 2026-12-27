@@ -1,13 +1,15 @@
 // Two friends who like the trampoline and the slide as well (charm.js, on Medium and High). A bunny
 // bounces while nobody else does. A piglet, in winter a penguin, climbs the slide from the wrong end,
 // slips now and then, and comes down with a whoosh. When the explorer is near they make room
-// and look on. They make no sound, fill no cell and use no random numbers of the game.
+// and look on. At night and in the rain they sleep beside their toys. They make no sound, fill no cell
+// and use no random numbers of the game.
 import * as THREE from 'three';
 import { makeCharacter } from './entities.js';
 import { getCreature } from './models.js';
 import { buildVoxelMesh } from './voxel.js';
 import { PENGUIN } from './floes.js';
 import { reducedMotion } from './a11y.js';
+import { resting } from './seasons.js';
 
 const SIZE = .5, AWAY = 2.6, SEES = 17;
 const HIGH = [.45, .8, 1.15, 1.15, 1.15, .7, .35];
@@ -29,6 +31,7 @@ function friend(place) {
   const from = new THREE.Vector3();
   return {
     at: new THREE.Vector3(), yaw: HERE,
+    asleep: false,
     get busy() { return !!move; },
     be(id) {
       if (id === who) return;
@@ -54,6 +57,7 @@ function friend(place) {
       let breath = 1 + Math.sin(time * 4) * .03, squat = 0;
       p.copy(this.at);
       mesh.rotation.set(0, this.yaw, 0);
+      if (this.asleep && !move) { mesh.rotation.x = .36; breath = .68 + Math.sin(time * 1.4) * .02; } // like the pets of ambient.js
       if (move) {
         const m = move, k = Math.min(1, (m.t += dt * 1000) / m.ms), a = m.roll * k * Math.PI * 2;
         if (m.path) m.path(k, p); else p.lerpVectors(from, m.to, k);
@@ -77,7 +81,7 @@ function jumper(place, mat) {
   let n = -1, wait = 2.5, round = 0;
   pal.be('bunny');
   pal.at.copy(corners[0]);
-  return (dt, near, play) => {
+  return (dt, near, play, asleep) => {
     const free = play && !mat.guest && !(near && Math.hypot(near.x - top.x, near.z - top.z) < AWAY);
     if (!pal.busy) {
       if (n < 0) {
@@ -96,6 +100,7 @@ function jumper(place, mat) {
         pal.go(roomy(corners, near), { high: .5 });
       }
     }
+    pal.asleep = asleep;
     pal.update(dt);
   };
 }
@@ -110,7 +115,7 @@ function climber(place, slide) {
     pal.go(foot, { ms: 300 + 900 * (1 - k), high: 0, lean: .5, yaw: 0, path: (q, out) => on(k + (1 - k) * (q * .4 + q * q * .6), out) });
   };
   pal.at.copy(rests[0]);
-  return (dt, near, play) => {
+  return (dt, near, play, asleep) => {
     pal.be(place.season === 'winter' ? 'penguin' : 'piglet');
     const free = play && !slide.guest && !(near && Math.abs(near.x - base.x) < AWAY && near.z > base.z - AWAY && near.z < foot.z + AWAY);
     if (!pal.busy) {
@@ -126,6 +131,7 @@ function climber(place, slide) {
       else if (step < STEPS) pal.go(on(1 - ++step / STEPS, to), { ms: 300, high: .14, yaw: Math.PI });
       else down(0);
     }
+    pal.asleep = asleep;
     pal.update(dt);
   };
 }
@@ -134,8 +140,9 @@ export function playmates(place, { spring, slide }) {
   const all = [spring && [jumper(place, spring), place.worldPos(spring.spot.x, spring.spot.z)], slide && [climber(place, slide), place.worldPos(slide.spot.x, slide.spot.z + 3)]].filter(Boolean);
   return {
     update(dt, near) {
-      const play = !reducedMotion() && !place.routine?.shelter;
-      for (const [live, { x, z }] of all) if (place.flight || !near || Math.hypot(near.x - x, near.z - z) < SEES) live(dt, near, play);
+      const now = place.routine, asleep = !!now && (resting('bunny', now) || now.shelter || now.weather === 'rain');
+      const play = !reducedMotion() && !asleep;
+      for (const [live, { x, z }] of all) if (place.flight || !near || Math.hypot(near.x - x, near.z - z) < SEES) live(dt, near, play, asleep);
     },
   };
 }

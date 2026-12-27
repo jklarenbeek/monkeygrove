@@ -340,7 +340,8 @@ scripts/
 - **The playmates** (`playmates.js`, Medium and High, two draws). A bunny uses the trampoline and a piglet, in
   winter the penguin of the floes, climbs the slide from the wrong end, while the explorer is not near. They
   make room (`AWAY`), are silent, fill no cell and always look half towards the camera, because the pet models
-  are thin from the side. With calm motion or bad weather they stand beside the toys.
+  are thin from the side. At night, in rain and in a storm they sleep
+  beside the toys, and with calm motion they stand there.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note

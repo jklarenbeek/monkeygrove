@@ -65,6 +65,24 @@ test('they make room for the explorer, and go on afterwards', () => {
   assert.ok(on > 100);
 });
 
+test('at night and in the rain they sleep beside their toys, and wake up again', () => {
+  const { place, bunny, climber, mat, slide, run } = stage(), tall = bunny.scale.y;
+  for (const now of [{ phase: 'night', weather: 'clear' }, { phase: 'day', weather: 'rain' }]) {
+    place.routine = { phase: 'day', weather: 'clear' };
+    run(7, null);
+    place.routine = now;
+    run(6, null);
+    run(5, null, () => {
+      assert.ok(flat(bunny.position, mat) > 1.4 && climber.position.z > slide.base.z + 4);
+      assert.ok(bunny.scale.y < tall * .8 && bunny.rotation.x > .3);
+    });
+  }
+  place.routine = { phase: 'day', weather: 'clear' };
+  let on = 0;
+  run(20, null, () => { if (flat(bunny.position, mat) < .1) on++; });
+  assert.ok(on > 100);
+});
+
 test('in winter a penguin takes the slide, and with calm motion both stand still beside the toys', () => {
   const { place, before, mates, bunny, climber, mat, slide, run } = stage();
   run(9, null);
