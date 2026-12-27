@@ -33,20 +33,22 @@ function chick(b) {
   for (const k of [-.064, .064]) b.box(0x2a2420, .085, .215, k, .03, .035, .01);
   for (const k of [-.035, .035]) b.box(0xff9d2e, 0, .02, k, .02, .05, .02);
 }
-function egg(b) {
-  b.box(0xfff6e4, 0, .09, 0, .15, .16, .15);
-  b.box(0xfff6e4, 0, .09, 0, .12, .2, .12);
+function egg(b, shell) {
+  for (const [w, y, h] of [[.1, .02, .04], [.16, .07, .06], [.18, .13, .06], [.15, .19, .06], [.1, .235, .03]]) {
+    b.box(shell, 0, y, 0, w, h, w * .8);
+    b.box(shell, 0, y, 0, w * .8, h, w);
+  }
 }
 
-// `homes` is a list of [x, z, tint] in tiles, `free(x, z)` tells where they may walk.
+// `homes` is a list of [x, z, colour, colour of the eggs] in tiles, `free(x, z)` tells where they may walk.
 export class Hens {
   constructor(place, art, homes, { free, random = Math.random } = {}) {
     Object.assign(this, { place, art, free, random, models: {}, hatched: 0 });
-    this.flock = homes.map(([x, z, tint], i) => {
+    this.flock = homes.map(([x, z, tint, shell], i) => {
       const mesh = this._shape(hen, tint);
       mesh.position.copy(place.worldPos(x, z));
       mesh.rotation.y = i * 1.9;
-      return { mesh, home: { x, z }, cell: { x, z }, goal: null, eggs: [], chicks: [], wait: 900 + i * 1300, clock: i * 2, air: 0, sits: 0 };
+      return { mesh, shell, home: { x, z }, cell: { x, z }, goal: null, eggs: [], chicks: [], wait: 900 + i * 1300, clock: i * 2, air: 0, sits: 0 };
     });
   }
 
@@ -60,8 +62,8 @@ export class Hens {
 
   // The first egg and the first chick are drawn when they are needed. The hidden model stays in the
   // place, so that its shape is freed with the rest.
-  _another(name, draw, at) {
-    const model = this.models[name] ||= this._shape(draw), one = model.clone();
+  _another(draw, at, tint = 'chick') {
+    const model = this.models[tint] ||= this._shape(draw, tint), one = model.clone();
     model.visible = false;
     one.visible = true;
     one.position.copy(at);
@@ -90,7 +92,7 @@ export class Hens {
     this._burst(mesh.position, .4, 8, [0xffffff, 0xf6ead8, 0xe6d3b8]);
     if (eggs.length + chicks.length < BROOD) {
       const free = NEST.findIndex((_, i) => !eggs.some(e => e.nest === i)), [x, z] = NEST[free];
-      const laid = this._another('egg', egg, mesh.position);
+      const laid = this._another(egg, mesh.position, one.shell);
       laid.position.set(mesh.position.x + x, this._floor(one), mesh.position.z + z);
       eggs.push({ mesh: laid, nest: free, age: 0, hatch: 0 });
     }
@@ -108,7 +110,7 @@ export class Hens {
   }
 
   _born(one, shell) {
-    const { mesh } = shell, small = this._another('chick', chick, mesh.position);
+    const { mesh } = shell, small = this._another(chick, mesh.position);
     one.eggs.splice(one.eggs.indexOf(shell), 1);
     mesh.removeFromParent();
     small.scale.setScalar(SIZE);
