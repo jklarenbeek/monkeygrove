@@ -1039,6 +1039,10 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
   a scene as JSON. The game uses none of them, so short stand-ins take their place: 12 kB gzip
   less to download at the start. Need one of them after all? Take it out of that list. A new
   version of three.js that looks different stops the build.
+- **three.js in a file of its own** (`manualChunks` in `vite.config.js`). Its name depends only on what is
+  in it, so it stays the same when the game changes, and an update keeps the copy that a device already
+  has: 87 kB gzip less for each new version. The page asks for it with a script tag beside the game, so
+  both arrive together. It counts in the first-load budget.
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.

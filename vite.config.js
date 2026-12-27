@@ -52,7 +52,12 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
           if (!file) throw Error(`The page asks for ${pack}.bin, which this build does not have`);
           return base + file;
         });
-        return html.replace('<meta name="description"', `<script>groveAhead={};${JSON.stringify(files)}.forEach(function(f){groveAhead[f]=fetch(f,{priority:"low"})})</script>\n<meta name="description"`);
+        // A script tag brings three.js in together with the game in every browser. Safari before
+        // version 17 passes over a modulepreload link, and would only ask once the game is here.
+        const both = html.replace('<link rel="modulepreload" crossorigin href=', '<script type="module" crossorigin src=')
+          .replace(/(<script type="module" crossorigin src="[^"]*\/three-[^"]*">)(?!<)/, '$1</script>');
+        if (!/<script [^>]*\/three-[^>]*><\/script>/.test(both)) throw Error('The page no longer asks for three.js beside the game');
+        return both.replace('<meta name="description"', `<script>groveAhead={};${JSON.stringify(files)}.forEach(function(f){groveAhead[f]=fetch(f,{priority:"low"})})</script>\n<meta name="description"`);
       } },
     },
     {
@@ -113,7 +118,9 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
     target: 'es2022',
     // Keep room for the market stories within the installed game budget.
     minify: 'terser',
-    chunkSizeWarningLimit: 1200, // three.js in one vendor chunk is fine
+    // three.js has a file of its own. Its name stays the same from one version to the next, so an
+    // update does not fetch it again (sw.js).
+    rollupOptions: { output: { manualChunks: id => id.includes('/node_modules/three/build/') ? 'three' : undefined } },
   },
   test: {
     environment: 'node',

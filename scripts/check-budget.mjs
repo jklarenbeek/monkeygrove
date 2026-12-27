@@ -183,14 +183,18 @@ const checks = [];
 
 // 1. First-load JS: the `index` entry chunk's gzip size — a HARD cap.
 const indexJs = findAsset(/^index-.*\.js$/);
+const threeJs = findAsset(/^three-.*\.js$/);
 if (!indexJs) {
   checks.push(fail('no index-*.js entry chunk found in dist/assets'));
+} else if (!threeJs || !indexHtml.includes('/three-') || /from"\.\/|import"\.\//.test(readFileSync(threeJs, 'utf8'))) {
+  // With the game in its name, or in its imports, every update would fetch it again.
+  checks.push(fail('three.js needs a file of its own, asked for by the page, that imports nothing'));
 } else {
   const messages = findAsset(/^messages-.*\.bin$/);
   const shaders = findAsset(/^glsl-.*\.bin$/);
   const sequences = findAsset(/^sequences-.*\.bin$/);
   const packed = [messages, shaders, sequences].reduce((sum, file) => sum + statSync(file).size, 0);
-  const gzipKb = (gzipSync(readFileSync(indexJs)).length + packed) / 1000;
+  const gzipKb = (gzipSync(readFileSync(indexJs)).length + gzipSync(readFileSync(threeJs)).length + packed) / 1000;
   const label = `first-load JS + shaders + base messages + curriculum: ${gzipKb.toFixed(2)} kB gzip (budget ${INDEX_JS_GZIP_BUDGET_KB} kB)`;
   checks.push(gzipKb <= INDEX_JS_GZIP_BUDGET_KB ? pass(label) : fail(label));
 }
