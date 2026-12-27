@@ -427,6 +427,10 @@ scripts/
   a tile of its own of the explorer's last fourteen. It follows over bridges, up hills and with one leap down the
   slide, not across the sea. After fourteen seconds of standing still they go their own way, on level grass only.
   A tap on one that follows also stays a tap on the ground, so the line never blocks a walk.
+- **The hens of the farm** (`farm/hens.js`, every tier). They stroll and peck in the two rows in front, clear of the
+  signs of the fields. A touched hen flutters up and leaves an egg, a touched egg gives a chick, and the chicks walk
+  behind their mother until the visit ends: three for each hen. Nothing is counted, paid or saved. `Farm.onBody()`
+  also lets the explorer, the pet, the trees, the flowers and the straw man answer, as on the home island.
 - **Banana leaves in the rain** (`umbrella.js`, every tier, two draws and only in the rain). The explorer and the
   pet (`place.heroes()`) hold a leaf overhead, above any hat. Not on board and not while carrying.
 - **Brooks and waterfalls** (`falls.js`, every tier, one draw for a brook in view). `brookSpots()` looks for one

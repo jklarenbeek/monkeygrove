@@ -8,6 +8,7 @@ import { cottage } from '../villages/cottages.js';
 import { reducedMotion } from '../a11y.js';
 import { t } from '../i18n.js';
 import { beds, boxesOf, icons } from './fields.js';
+import { Hens } from './hens.js';
 
 // Tuk's farm: three fields in front, and behind them the mill, the barn, the cow and the
 // stall. Everything a child has done stands there: the rows they sowed and the boxes they packed.
@@ -144,6 +145,8 @@ export class FarmPlace extends Place {
     b.box(0xd99c3a, s.x, 1.38, s.z, .3, .16, .28);
     this.cellAt(at(11, 9).x, at(11, 9).z).walk = false;
     b.finish().snow = true;
+    // Straw flies when a finger touches him (rustle.js).
+    this.toys = [{ spot: s.clone().setY(s.y + .95), wide: .45, sound: 'boop', colours: [0xf4d58a, 0xe9bd4f, 0xd99c3a, 0x3b7fc4] }];
     this._animals(art);
   }
 
@@ -188,21 +191,6 @@ export class FarmPlace extends Place {
     cow.rotation.y = -.75;
     this.group.add(cow);
     this.registerPickable(cow, stations.cow, { anchorY: .6, magnet: 30 });
-    const hens = [[9, 10, 0xfdf8f0], [10, 9, 0xb5653a], [4, 9, 0xfdf8f0]].map(([x, z, tint], i) => {
-      const hen = new THREE.Group(), h = art.batch(hen);
-      h.box(tint, 0, .2, 0, .3, .24, .22);
-      h.box(tint, .16, .36, 0, .14, .18, .14);
-      h.box(tint, -.18, .3, 0, .1, .18, .12);
-      h.box(0xe8432e, .16, .47, 0, .1, .06, .04);
-      h.box(0xffb02e, .26, .35, 0, .08, .05, .06);
-      for (const k of [-.05, .05]) h.box(0xffb02e, 0, .05, k, .03, .1, .03);
-      h.finish();
-      const home = at(x, z);
-      hen.position.copy(this.worldPos(home.x, home.z));
-      hen.rotation.y = i * 1.9;
-      this.group.add(hen);
-      return hen;
-    });
     const tuk = makeCharacter(getCreature('turtle').full, .9, null, 'creature:turtle:f'), spot = at(6, 9);
     tuk.position.copy(this.worldPos(spot.x, spot.z));
     tuk.rotation.y = .6;
@@ -210,17 +198,16 @@ export class FarmPlace extends Place {
     this.cellAt(spot.x, spot.z).walk = false;
     this.registerPickable(tuk, spot, { anchorY: .45 });
     this.farmer = spot;
+    // The hens keep to the two rows in front, clear of the signs of the fields and of the sea.
+    const homes = [[9, 10, 0xfdf8f0], [10, 9, 0xb5653a], [13, 10, 0xfdf8f0]].map(([x, z, tint]) => [at(x, z).x, at(x, z).z, tint]);
+    const near = at(1, 9), far = at(15, 10);
+    this.hens = this.addEntity(new Hens(this, art, homes, { free: (x, z) => x >= near.x && x <= far.x && z >= near.z && z <= far.z && this.cellAt(x, z)?.walk }));
     let clock = 0;
     this.addEntity({ update: dt => {
       if (reducedMotion()) return;
       clock += dt / 1000;
       cow.scale.y = 1 + Math.sin(clock * 1.7) * .012;
       cow.rotation.y = -.75 + Math.sin(clock * .4) * .12;
-      hens.forEach((hen, i) => {
-        const peck = Math.max(0, Math.sin(clock * 5 + i * 2)) * (Math.sin(clock * .7 + i * 1.6) > 0 ? 1 : 0);
-        hen.rotation.z = -peck * .55;
-        hen.rotation.y = i * 1.9 + Math.sin(clock * .35 + i) * .8;
-      });
     } });
   }
 

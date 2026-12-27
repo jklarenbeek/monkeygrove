@@ -13,6 +13,8 @@ import { gardenPrize } from '../atlas/grove.js';
 import { gardenTarget, prizeText } from '../atlas/seedprize.js';
 import { money } from '../screens/business-labels.js';
 import { ensureShop } from '../business/engine.js';
+import { touchFriend } from '../tricks.js';
+import { glimmer, pluck, poke, rustle } from '../rustle.js';
 import { FarmPlace } from './scene.js';
 import * as panels from './panels.js';
 import { bedOf, beds, boxesOf, bring, fillChurn, icons, levelOf, milkRound, newJob, openStall, readFarm, stallRound, stockOf, supply, work } from './fields.js';
@@ -63,6 +65,15 @@ export class Farm {
     audio.sfx('click');
     this.open(id);
     return true;
+  }
+
+  // What stands around answers a finger, as on the home island. The tap also remains a tap on the ground.
+  onBody(x, y) {
+    const g = this.game;
+    if (g.mode !== 'farm' || !g.place) return false;
+    if (g.place.hens?.touch(g, x, y) || touchFriend(g, x, y)) return true;
+    if (!poke(g, x, y) && !glimmer(g, x, y) && !rustle(g, x, y)) pluck(g, x, y);
+    return false;
   }
 
   open(id) {
