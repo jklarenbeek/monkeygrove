@@ -19,6 +19,7 @@ import { smoke } from './smoke.js';
 import { boats } from './boats.js';
 import { gulls } from './gulls.js';
 import { snowballs } from './snowballs.js';
+import { bunting } from './bunting.js';
 import { floes } from './floes.js';
 import { fallingStar } from './fallingstar.js';
 import { dolphins } from './dolphins.js';
@@ -364,6 +365,7 @@ function mirroredStar(place) {
 
 export function attachCharm(place) {
   noiseTexture();
+  const flags = place.water && !place.indoors && place.landmarks !== undefined ? bunting(place) : null; // before its lamps are counted
   const { position, doorways } = findGlass(place.group);
   const lamps = lamplight(place, doorways);
   const glass = windows(place, position), beam = beacon(place);
@@ -389,6 +391,7 @@ export function attachCharm(place) {
     gulls: flock,
     pod,
     ice,
+    flags,
     sky,
     snow,
     rolling,
@@ -416,6 +419,7 @@ export function attachCharm(place) {
       fleet?.update(dt, near, time, place.lamp || 0);
       flock?.update(dt, near, time, night > .5 || !calm);
       ice?.update(dt, near, time);
+      flags?.update(time, place.lamp || 0);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
