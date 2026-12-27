@@ -1498,13 +1498,15 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .screen.result-screen { zoom:max(1, calc(1.65 - .35 * var(--text-scale))); }
   .screen > .card:has(> .build-row) { zoom:1.15; width:min(100%,960px); max-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 34px; }
 }
-/* A phone on its side: shop, animals and workbench use the width, with more of each shelf in view. */
-@media (orientation:landscape) and (max-height:480px) and (min-width:600px) {
-  .screen > .card:has(> .tile-grid), .screen > .card:has(> .tile-grid) ~ .card, .screen > .card:has(~ .card > .tile-grid) { width:min(calc(100% - 104px),720px); max-width:none; padding-block:12px; }
-  .screen > .card:has(> .build-row) { width:min(calc(100% - 104px),720px); max-width:none; padding-block:10px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 24px; }
+/* A phone on its side and a laptop: shop, animals and workbench use the width, with more of each shelf in view. */
+@media (orientation:landscape) and (max-height:480px) and (min-width:600px), (min-width:900px) and (max-height:699px) {
+  .screen > .card:has(> .tile-grid), .screen > .card:has(> .tile-grid) ~ .card, .screen > .card:has(~ .card > .tile-grid) { width:min(calc(100% - 104px),max(720px,66vw)); max-width:none; padding-block:12px; }
+  .screen > .card:has(> .build-row) { width:min(calc(100% - 104px),max(720px,66vw)); max-width:none; padding-block:10px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 24px; }
   .screen:has(> .card > :is(.tile-grid,.build-row)) { padding-top:max(8px, env(safe-area-inset-top)); }
   .screen:has(> .card > :is(.tile-grid,.build-row)) > h2 { margin:4px 60px 8px; font-size:calc(23px * var(--text-scale)); }
+  .screen:has(> .card > .build-row) > .tagline { margin-inline:56px; }
 }
+@media (min-width:1200px) and (max-height:699px) { .screen > .card > .tile-grid { grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); } }
 /* What a child sees first: the title, the speech in the films. */
 @media (min-width:740px) and (min-height:700px) {
   .attract-bottom, #cutscene-dialog, #cutscene-skip, #cutscene-read { zoom:max(1, calc(1.65 - .35 * var(--text-scale))); }
