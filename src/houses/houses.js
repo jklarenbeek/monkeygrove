@@ -208,6 +208,8 @@ export class Houses {
       wide = box && box.left > innerWidth * 0.3;
     const want = { right: wide ? 1 - box.left / innerWidth : 0, bottom: box && !wide ? Math.min(0.7, 1 - box.top / innerHeight) : 0 };
     world.followObj = box ? place.stage : player.mesh;
+    // A wide screen shows the whole room, and follows nobody. Beside a panel it looks at the table and the friend.
+    world.followMode = box ? 'always' : 'zoomed';
     const { right, bottom } = world.cover,
       k = Math.min(1, dt / 180);
     if (this.club) {
