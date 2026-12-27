@@ -96,7 +96,7 @@ export class TouchBoard {
     // A wrapped sharing instruction can also extend into the board on a tablet.
     const header = mobile ? 'top-stack' : 'banner';
     const top = mobile || g.verb.shares ? document.getElementById(header).getBoundingClientRect().bottom + 31 : 112;
-    const floor = mobile ? h - 102 : h - 148;
+    const floor = mobile ? h - 102 : h - 100 - size;
     for (const [i, { cell, text, label, undo }] of items.entries()) {
       if (!buttons[i]) {
         const button = document.createElement('button');

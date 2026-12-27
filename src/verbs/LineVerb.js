@@ -21,16 +21,37 @@ export class LineVerb extends VerbBase {
     this.readyPulseAt = 0;
     // end labels
     const a = this.tiles[0], b = this.tiles[this.n - 1];
-    this.endA = makeTextSprite(String(lo), { bg: '#fff8ec', scale: 0.8 });
-    this.endA.position.copy(place.worldPos(a.x, a.z, 0.9));
-    this.endB = makeTextSprite(String(hi), { bg: '#fff8ec', scale: 0.8 });
-    this.endB.position.copy(place.worldPos(b.x, b.z, 0.9));
+    this.endA = makeTextSprite(String(lo), { bg: '#fff8ec', scale: 1.25 });
+    this.signs = [];
+    this._stand(this.endA, a, .72, 24);
+    this.endB = makeTextSprite(String(hi), { bg: '#fff8ec', scale: 1.25 });
+    this._stand(this.endB, b, .72, 24);
     place.group.add(this.endA, this.endB);
     // tapping a floating end label means "walk to that end of the vine"
     place.registerPickable(this.endA, a, { magnet: 0 });
     place.registerPickable(this.endB, b, { magnet: 0 });
     this._showTicks(problem.scaffold ?? 1);
     hud.setAction('🔔');
+  }
+
+  // A sign with its foot above a tile. On a phone the whole line is on the screen and the board
+  // small, so a sign grows until it is `least` pixels tall. In the second row it stands higher.
+  _stand(sprite, tile, foot, least, row = 0) {
+    sprite.position.copy(this.ctx.place.worldPos(tile.x, tile.z, foot));
+    this.signs.push({ sprite, foot: sprite.position.y, least, row, wide: sprite.scale.x, tall: sprite.scale.y });
+    this.seen = null;
+  }
+
+  update() {
+    const { world } = this.ctx, unit = window.innerHeight * (world?.zoom || 1) / (world?.baseVSpan || 12);
+    if (unit === this.seen) return;
+    this.seen = unit;
+    const large = Math.min(window.innerWidth, window.innerHeight) >= 600 ? 1.4 : 1;
+    for (const { sprite, foot, least, row, wide, tall } of this.signs) {
+      const more = Math.max(1, least * large / (tall * unit)), high = tall * more;
+      sprite.scale.set(wide * more, high, 1);
+      sprite.position.y = foot + high * (.5 + row * 1.5);
+    }
   }
 
   // The bridge is never bare: landmarks are how magnitude is estimated
@@ -41,11 +62,12 @@ export class LineVerb extends VerbBase {
   _showTicks(level) {
     const { place } = this.ctx;
     for (const t of this.ticks) { place.unregisterPickable(t); place.group.remove(t); }
+    this.signs = this.signs.filter(s => !this.ticks.includes(s.sprite));
     this.ticks = [];
     this.level = level;
     const span = this.hi - this.lo;
     const segs = Math.round(this.d * span);
-    const post = (frac, big, label) => {
+    const post = (frac, big, label, row = 0) => {
       const idx = Math.round(((frac - this.lo) / span) * (this.n - 1));
       const tile = this.tiles[idx];
       const mark = makeTextSprite('▲', { color: big ? '#e8a23d' : '#076d7b', scale: big ? 1.0 : 0.95 });
@@ -55,8 +77,8 @@ export class LineVerb extends VerbBase {
       place.registerPickable(mark, tile, { magnet: 0 });
       this.ticks.push(mark);
       if (label) {
-        const sp = makeTextSprite(label, { bg: big ? '#ffd966dd' : '#ffffffe0', color: '#154654', scale: 0.68 });
-        sp.position.copy(place.worldPos(tile.x, tile.z, big ? 0.92 : 0.82));
+        const sp = makeTextSprite(label, { bg: big ? '#ffd966dd' : '#ffffffe0', color: '#154654', scale: 1.1 });
+        this._stand(sp, tile, .62, label.includes('/') ? 31 : 24, row);
         place.group.add(sp);
         place.registerPickable(sp, tile, { magnet: 0 });
         this.ticks.push(sp);
@@ -72,12 +94,12 @@ export class LineVerb extends VerbBase {
       let label = null;
       if (level === 0) label = whole ? String(frac) : `${Math.round(frac * this.d)}/${this.d}`;
       else if (level === 1 && whole) label = String(frac);
-      else if (level === 1 && half) label = frac === 0.5 ? '½' : `${Math.floor(frac)}½`;
-      post(frac, whole || half, label);
+      else if (level === 1 && half) label = frac === 0.5 ? '1/2' : `${Math.floor(frac)} 1/2`;
+      post(frac, whole || half, label, level === 0 && segs > 7 ? i % 2 : 0); // many signs: two rows
     }
     // odd denominators have no exact ½ post — add the benchmark anchor anyway
     if (!hasHalfPost && this.lo < 0.5 && this.hi > 0.5) {
-      post(0.5, true, level <= 1 ? '½' : null);
+      post(0.5, true, level <= 1 ? '1/2' : null);
     }
   }
 

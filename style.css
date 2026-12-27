@@ -1508,9 +1508,13 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #touch-board button:not(.undo-share) { width:60px; height:60px; }
   #touch-board button:not(.undo-share)::before { left:29px; top:30px; }
   #touch-board button:not(.undo-share) > span { font-size:min(calc(23px * var(--text-scale)), 36px); padding:4px 10px; min-width:38px; }
+  #touch-board .undo-share span { font-size:min(calc(24px * var(--text-scale)), 36px); }
+  .vine-track { font-size:min(calc(22px * var(--text-scale)), 34px); }
 }
 .large-text #touch-board button:not(.undo-share) { width:64px; height:64px; }
 .large-text #touch-board button:not(.undo-share)::before { left:31px; top:32px; }
+#touch-board .bed-size button { width:auto; min-width:clamp(52px,20vw,80px); padding:0 8px; }
+@media (min-width:740px) and (min-height:600px) { #touch-board .bed-size button { min-width:92px; font-size:min(calc(24px * var(--text-scale)), 36px); } }
 /* A long word that no longer fits is divided as in a book. */
 .larger-text #screens { hyphens:auto; hyphenate-limit-chars:8 4 3; }
 .large-text .family-summary p, .large-text .parent-note { font-size:calc(16px * var(--text-scale)); }

@@ -25,7 +25,7 @@ export class ShareVerb extends VerbBase {
       place.cellAt(stump.x, stump.z).walk = false;
     }
     // pile display — tapping the floating 🥥 count means the stump (take-back)
-    this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 0.8 });
+    this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 1.1 });
     this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });
@@ -98,7 +98,7 @@ export class ShareVerb extends VerbBase {
     const { place } = this.ctx;
     place.unregisterPickable(this.pileSprite);
     place.group.remove(this.pileSprite);
-    this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 0.8 });
+    this.pileSprite = makeTextSprite('🥥 ' + this.shares.pile, { bg: '#fff8ec', scale: 1.1 });
     this.pileSprite.position.copy(place.worldPos(this.stumpPos.x, this.stumpPos.z, 1.0));
     place.group.add(this.pileSprite);
     place.registerPickable(this.pileSprite, this.stumpPos, { magnet: 0 });

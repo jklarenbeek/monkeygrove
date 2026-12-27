@@ -50,7 +50,7 @@ export class FloorModel {
   }
 
   addLabel(x, z, text, color = '#2c6e49', lift = 0.55) {
-    const sp = makeTextSprite(text, { bg: '#ffffffee', color, scale: 0.55 });
+    const sp = makeTextSprite(text, { bg: '#ffffffee', color, scale: 0.8 });
     const p = this.place.worldPos(x, z, lift);
     sp.position.copy(p);
     this.place.group.add(sp);
