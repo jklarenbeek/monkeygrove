@@ -191,6 +191,7 @@ export class HubController {
     g.player.onArrive = (x, z) => this.hubArrive(x, z);
     g.player.onBump = (x, z) => this.hubBump(x, z);
     g.place.playerAt = () => (g.player ? { x: g.player.x, z: g.player.z } : null);
+    g.place.heroes = () => [g.player, g.pet];
     g.place.board = (boat, aboard) => aboard(g, boat);
     g.place.mayBoard = () => { // the arrow of the boats waits until the first task is done
       const { atFerry, firstQuest } = g.profile?.flags || {};

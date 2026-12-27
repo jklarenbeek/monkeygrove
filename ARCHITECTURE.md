@@ -409,6 +409,8 @@ scripts/
   a tile of its own of the explorer's last fourteen. It follows over bridges, up hills and with one leap down the
   slide, not across the sea. After fourteen seconds of standing still they go their own way, on level grass only.
   A tap on one that follows also stays a tap on the ground, so the line never blocks a walk.
+- **Banana leaves in the rain** (`umbrella.js`, every tier, two draws and only in the rain). The explorer and the
+  pet (`place.heroes()`) hold a leaf overhead, above any hat. Not on board and not while carrying.
 - **Never a plank.** The creature models are thin from the side. Whoever turns towards something on the islands
   (`npc.js`, Mimi, the hosts of the villages) asks `broad()` in `anim.js`, which stays thirty degrees clear of side-on.
 - **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of
