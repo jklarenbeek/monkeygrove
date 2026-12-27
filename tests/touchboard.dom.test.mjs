@@ -32,3 +32,19 @@ it('leaves the labels alone until something moves', () => {
   expect(board.buttons[0].style.left).toBe(`${parseFloat(home) + 30}px`);
   board.destroy();
 });
+
+it('shows every number once: on the badge, or on the stone when the badge is out of view', () => {
+  document.body.innerHTML = '<div id="hud"><div id="top-stack"></div><div id="banner"></div></div>';
+  const stone = (x, value) => ({ x, z: 3, choice: { value }, label: { visible: true } });
+  const near = stone(1, 5), far = stone(900, 6);
+  const board = new TouchBoard({
+    mode: 'chamber', problem: { kind: 'fetch' }, world: { screenPos: p => p },
+    place: { worldPos: (x, z) => ({ x: 100 + x * 60, y: 200 + z * 40 }) },
+    verb: { stones: [near, far], ctx: { place: { markers: {} }, player: { carrying: null } } },
+  });
+  board.update(60);
+  expect(board.buttons.map(b => b.hidden)).toEqual([false, true]);
+  expect([near.label.visible, far.label.visible]).toEqual([false, true]);
+  board.destroy();
+  expect(near.label.visible).toBe(true);
+});

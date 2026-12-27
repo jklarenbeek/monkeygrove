@@ -127,6 +127,8 @@ export class TouchBoard {
       const { x, y } = separate(points, p, w, top, floor, size);
       points.push({ x, y, stone: p });
       btn.hidden = p.x < 0 || p.y < 0 || p.x > w || p.y > h;
+      // The stone carries the same number. Two of them would peep out from behind each other.
+      if (btn.cell.label) btn.cell.label.visible = btn.hidden;
       btn.style.left = x - size / 2 + 'px';
       btn.style.top = y - size / 2 + 'px';
       const dx = p.x - x, dy = p.y - y + 9;
@@ -135,7 +137,10 @@ export class TouchBoard {
     }
   }
 
-  destroy() { this.host.remove(); }
+  destroy() {
+    for (const { cell } of this.buttons) if (cell?.label) cell.label.visible = true;
+    this.host.remove();
+  }
 }
 
 // How far a number is from the stem between a label and its stone.

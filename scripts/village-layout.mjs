@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 export async function inspectVillages(page, size, shot) {
   const failures = [];
   await checkReadAloud(page);
-  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [640, 360], [1280, 800]]) {
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [640, 360], [1280, 800], [1366, 640], [1024, 600]]) {
     await size(width, height);
     const result = await page.evaluate(async () => {
       const { setLang } = await import('./src/i18n.js');

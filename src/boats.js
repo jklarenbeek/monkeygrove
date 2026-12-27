@@ -178,7 +178,7 @@ export function plainSea(place, lamps) {
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
   const tree = festiveTree(place), sky = fireworks(place, 3);
-  let time = 0, party = false;
+  let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
     air,
@@ -206,8 +206,9 @@ export function plainSea(place, lamps) {
       kites.update(dt);
       hand.update(dt);
       brooks?.update(dt, near);
+      if ((ask -= dt) <= 0) { ask = 60; festive = festiveNight(); }
       tree?.update(dt, time, (place.lamp || 0) * .3); // a large shine turns white on blue snow
-      party = place.lamp > .8 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? festiveNight());
+      party = place.lamp > .8 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? festive);
       sky.update(dt, near, party);
     },
     touch(x, z) {

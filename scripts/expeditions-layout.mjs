@@ -7,7 +7,7 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
   await page.locator('.expedition-screen').waitFor();
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
   const failures = [];
-  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [844, 390], [1280, 800]]) {
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [844, 390], [1280, 800], [1366, 640], [1024, 600]]) {
     await size(width, height);
     const results = await page.evaluate(async () => {
       const { mission } = await import('./src/expeditions/cases.js');
