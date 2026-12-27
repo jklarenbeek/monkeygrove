@@ -17,6 +17,7 @@ import { iceRink } from './rink.js';
 import { festiveTree, treeTime } from './festivetree.js';
 import { finds } from './finds.js';
 import { fireworks } from './fireworks.js';
+import { sparklers } from './sparklers.js';
 import { smoke } from './smoke.js';
 import { boats } from './boats.js';
 import { gulls } from './gulls.js';
@@ -384,7 +385,7 @@ export function attachCharm(place) {
   // Company for the walk over the island only. A lesson keeps its sea quiet.
   const outdoors = ring && place.landmarks !== undefined;
   const friend = outdoors ? whale(place, ring) : null;
-  const cake = outdoors ? birthdayCake(place) : null, sky = outdoors ? fireworks(place, undefined, cake?.age) : null;
+  const cake = outdoors ? birthdayCake(place) : null, sky = outdoors ? fireworks(place, undefined, cake?.age) : null, sticks = outdoors ? sparklers(place) : null;
   const snow = outdoors ? snowmen(place) : null;
   const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place, !cake && treeTime()) : null, pond = tree || cake;
   const found = outdoors ? finds(place) : null, plumes = outdoors ? smoke(place) : null;
@@ -455,7 +456,7 @@ export function attachCharm(place) {
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
       wish?.(near, night > .6 && (place.routine?.weather ?? 'clear') === 'clear');
       party = !!sky && night > .5 && calm && !reducedMotion() && (place.festive ?? (!!cake || festiveNight()));
-      sky?.update(dt, near, party);
+      for (const lights of [sky, sticks]) lights?.update(dt, near, party);
     },
     react(type, { x, z } = {}) {
       if (type !== 'player-hop') return;

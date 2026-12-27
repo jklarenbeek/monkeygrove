@@ -276,7 +276,9 @@ scripts/
   nights of 31 December and 1 January (`fireworks.js`). A flower opens dim and never
   flashes, a touch of the sea sends up a rocket, and the forecast keeps the sky clear from
   17:00 on those two days. Low has these fireworks too, with at most three rockets in the
-  air (`plainSea` in `boats.js`). One rocket in six writes the number of the new year. It only looks. It never writes a save, a cell or
+  air (`plainSea` in `boats.js`). One rocket in six writes the number of the new year,
+  with soft smoke behind it so that it can be read over snow. On the same nights the explorer, the pet and
+  up to three friends nearby hold a sparkler (`sparklers.js`, Medium and High, two draws). It only looks. It never writes a save, a cell or
   a score and never uses the random numbers of a game. The whale and the fireworks stay
   out of lessons. Reduced motion switches off everything that moves.
 - **Whole words** (`wholewords.js`, loaded by `applyComfortSettings` only for letters above 110 %).
