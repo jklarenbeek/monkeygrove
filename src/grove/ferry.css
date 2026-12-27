@@ -182,28 +182,42 @@
 }
 /* A tablet, or a large screen: letters and buttons for the hand of a child that sits further away. */
 @media (min-width:740px) and (min-height:740px) {
-  .screen.grove-screen { font-size:calc(23px * var(--text-scale)); }
-  .grove-screen button { min-height:62px; padding:7px 22px; }
+  .screen:is(.ferry-screen,.workshop-screen) { font-size:calc(23px * var(--text-scale)); }
+  :is(.ferry-screen,.workshop-screen) button { min-height:62px; padding:7px 22px; }
   .trip-top { width:min(94%,720px); }
   .trip-top nav button { font-size:calc(20px * var(--text-scale)); padding:8px 18px; }
   .trip-cue { padding:9px 20px 9px 11px; gap:13px; }
   .trip-cue > span { font-size:42px; }
   .trip-stock, .trip-actions button { font-size:calc(22px * var(--text-scale)); }
   .trip-actions { width:min(92%,620px); }
+  #trip-leave { padding:7px 14px; font-size:calc(18px * var(--text-scale)); }
   [data-load] strong { font-size:calc(27px * var(--text-scale)); }
 }
-/* Large letters where the words are shown: a button is as wide as its word, never one letter a line. */
+/* Large letters where the words are shown: a button is as wide as its word, never one letter a line.
+   The bar stops growing before the scene has no room left. */
 @media (min-width:501px) and (min-height:481px) {
-  .large-text .ferry-screen .trip-top { width:min(96%,720px); }
-  .large-text .ferry-screen .trip-top nav { grid-template-columns:auto minmax(0,1fr) auto; }
-  .large-text .ferry-screen .trip-top nav button { padding:6px 13px; white-space:nowrap; }
-  .large-text .ferry-screen .trip-top nav #trip-upper { justify-self:center; white-space:normal; }
+  .large-text .ferry-screen .trip-top { width:min(96%,860px); }
+  .large-text .ferry-screen .trip-top nav { grid-template-columns:repeat(3,auto); justify-content:space-between; }
+  .large-text .ferry-screen .trip-top nav button {
+    min-width:min-content; padding:6px 13px; font-size:21px; white-space:nowrap; overflow-wrap:normal;
+  }
+  .large-text .ferry-screen .trip-top nav #trip-upper { white-space:nowrap; font-size:inherit; }
+  .large-text .ferry-screen .trip-top nav { font-size:21px; }
+  .large-text .ferry-screen .trip-actions button { font-size:min(calc(13px * var(--text-scale)),22px); }
+  .large-text .ferry-screen .trip-top nav :is(#trip-workshop,#trip-villages) { white-space:normal; line-height:1.05; padding-inline:9px; }
 }
 @media (min-width:740px) and (min-height:740px) {
   .larger-text .trip-actions { width:min(94%,760px); }
   .large-text .ferry-screen .trip-actions button { font-size:calc(16px * var(--text-scale)); padding:6px 13px; }
-  .large-text .ferry-screen .trip-top nav #trip-upper { font-size:calc(16px * var(--text-scale)); }
+  .large-text .ferry-screen .trip-top nav, .large-text .ferry-screen .trip-top nav button { font-size:27px; }
 }
 @media (orientation:landscape) and (max-height:480px) {
   .large-text .ferry-screen .trip-stock { font-size:calc(13px * var(--text-scale)); }
+}
+/* On a phone the three buttons share one row: whole words before the very largest letters. */
+@media (max-width:500px) and (orientation:portrait) {
+  .large-text .ferry-screen .trip-actions :is(button,#trip-leave) { min-width:min-content; overflow-wrap:break-word; font-size:min(calc(13px * var(--text-scale)),5vw); }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .large-text .ferry-screen .trip-actions button { font-size:min(calc(13px * var(--text-scale)),2.7vw); }
 }

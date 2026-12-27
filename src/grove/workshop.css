@@ -106,4 +106,6 @@
 @media (max-width:500px) and (orientation:portrait) {
   .large-text .workshop-screen nav #fest-island span { display:none; }
   .large-text .workshop-screen nav #fest-island { font-size:22px; }
+  .large-text .workshop-screen nav { justify-content:space-between; }
+  .large-text .workshop-screen #fest-score { position:static; transform:none; }
 }

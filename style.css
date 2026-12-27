@@ -524,6 +524,9 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 
 /* grid of purchasables / pets / profiles */
 .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+/* Large letters get wider tiles, never fewer than two in a row, so that a name stays whole. */
+.large-text .screen > .card > .tile-grid { grid-template-columns:repeat(auto-fill, minmax(min(calc(88px * var(--text-scale)), 40%), 1fr)); }
+.large-text .screen:has(> .card > .tile-grid) > h2 { padding-inline:58px; }
 .tile {
   background: #fff; border: 3px solid var(--cream-2); border-radius: 18px; padding: 10px 6px;
   text-align: center; cursor: pointer; transition: transform .1s; position: relative; min-height: 96px; font-family: inherit;
