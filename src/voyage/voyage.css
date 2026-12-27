@@ -65,12 +65,17 @@
 .vz .at-paper .vz-signs button { min-height:92px; padding:6px; font-size:46px; line-height:1.1; }
 @media (max-height:480px) { .vz-theatre { max-height:40dvh; } }
 @media (min-width:900px) and (min-height:541px) {
-  .vz .at-paper:has(.vz-doors) { width:min(100%,940px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:18px; }
-  .vz .at-paper:has(.vz-doors) > :is(header,.at-note) { grid-column:1/-1; }
-  .vz .at-paper:has(.vz-doors) > .vz-sky { grid-row:2; display:grid; grid-template-rows:minmax(0,1fr) auto; }
-  .vz .at-paper:has(.vz-doors) .vz-theatre { height:100%; max-height:none; }
-  .vz .at-paper:has(.vz-doors) > .vz-doors { grid-row:2; grid-column:2; }
-  .vz .at-paper:has(.vz-doors) .vz-doors i { height:clamp(110px,18dvh,170px); }
+  .vz .at-paper:has(.vz-doors):has(.vz-sky) { width:min(100%,940px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:18px; }
+  .vz .at-paper:has(.vz-doors):has(.vz-sky) > :is(header,.at-note) { grid-column:1/-1; }
+  .vz .at-paper:has(.vz-doors):has(.vz-sky) > .vz-sky { grid-row:2; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+  .vz .at-paper:has(.vz-doors):has(.vz-sky) .vz-theatre { height:100%; max-height:none; }
+  .vz .at-paper:has(.vz-doors):has(.vz-sky) > .vz-doors { grid-row:2; grid-column:2; }
+  .vz .at-paper:has(.vz-doors):has(.vz-sky) .vz-doors i { height:clamp(110px,18dvh,170px); }
+  /* The star map: all eight mysteries in one view. */
+  :root .vz .at-paper:has(.vz-doors):not(:has(.vz-sky)) { width:min(100%,900px); }
+  :root .vz .at-paper:has(.vz-doors):not(:has(.vz-sky)) .vz-doors { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  :root .vz .at-paper:has(.vz-doors):not(:has(.vz-sky)) .vz-doors button:last-child:nth-child(n) { grid-column:auto; }
+  :root .vz .at-paper:has(.vz-doors):not(:has(.vz-sky)) .vz-doors i { height:clamp(84px,15dvh,150px); }
 }
 /* The Math studio: every subject its own colour. */
 .vz .at-paper:has(.at-cards button:nth-child(5)) .at-cards i { background:var(--tile,#dff1ff); }
