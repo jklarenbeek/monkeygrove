@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { sculptor } from '../grove/sculptor.js';
 import { reducedMotion } from '../a11y.js';
+import { islandTime } from '../seasons.js';
+import { renderSettings } from '../state.js';
 
 // Everything in a shop that is not a station: walls, oven, display case, tables and the
 // things a child has bought or earned. Solid shapes are merged, so a full room costs a
@@ -9,6 +11,8 @@ const looks = {
   bakery: { trim: 0x187f80, dark: 0x0f5f63, cloth: [0xfdf6e3, 0xf2b84b], brick: [0xc9714c, 0xb85f3f, 0xd98a60] },
   pizzeria: { trim: 0xb53942, dark: 0x8d2831, cloth: [0xfff6ea, 0xd8434a], brick: [0xb9583f, 0xa34a36, 0xcf7450] },
 };
+// What the windows show, by the time of day.
+const glass = { dawn: 0xffd9c2, day: 0x8bd7df, dusk: 0xffb08e, night: 0x24376e };
 const wood = 0x9b5632, darkWood = 0x673625, honey = 0xd89a55, cream = 0xffefb7;
 
 function loaf(b, x, y, z, k = 0, s = 1) {
@@ -31,7 +35,7 @@ const treat = { flatbread: loaf, berry_tart: (b, x, y, z, k, s) => tart(b, x, y,
 export const dish = id => treat[id] || ((b, x, y, z, k, s) => pie(b, x, y, z, s));
 
 function walls(place, b, { trim, dark }) {
-  const bakery = place.shopId === 'bakery', rows = place.zone.rows;
+  const bakery = place.shopId === 'bakery', rows = place.zone.rows, { phase } = islandTime(new Date(), renderSettings());
   for (const side of [0, 1]) {
     const count = side ? rows.length : rows[0].length;
     for (let i = 0; i < count; i++) {
@@ -52,7 +56,8 @@ function walls(place, b, { trim, dark }) {
       if (i % 4 === 0) box(0x8c4b35, 1.25, -.43, .23, 2.5, .23);
       else if (i % 4 === 2) {
         box(cream, 1.52, -.42, .94, 1.18, .12);
-        box(0x8bd7df, 1.52, -.35, .76, 1, .09);
+        box(glass[phase], 1.52, -.35, .76, 1, .09);
+        if (phase === 'night') for (const [k, y] of [[-.22, 1.86], [.2, 1.74]]) box(0xfff3b0, y, -.3, .06, .06, .02, k);
         box(0xffffd6, 1.52, -.29, .08, 1, .06);
         box(0xffffd6, 1.57, -.27, .8, .08, .08);
         box(dark, .98, -.24, .9, .14, .26);
