@@ -134,17 +134,17 @@ export function touches(world, mesh, height, x, y, reach) {
   return Math.hypot(a.x - x, a.y - y) < Math.max(reach, Math.abs(b.y - a.y) * 1.1);
 }
 
-// The animals that live here (`place.animals`). One looks up, jumps for joy and gives hearts. In its
-// sleep it only stirs.
+// The animals that live here (`place.animals`). One looks up, jumps for joy, gives hearts and
+// hops along (parade.js). In its sleep it only stirs.
 function touchAnimal(game, x, y) {
   const { world, player, place } = game;
   if (player?.hopping || player?.queue.length) return false;
   const one = place?.animals?.find(a => a.mesh?.parent && touches(world, a.mesh, a.tall, x, y, 16));
   if (!one) return false;
-  const awake = one.cheer();
+  const known = one.follows, awake = one.cheer();
   audio.sfx(awake ? 'pop' : 'boop');
   if (awake) hearts(game, one.mesh, one.tall);
-  return true;
+  return !known; // on whoever hops along already, a tap also remains a tap on the ground
 }
 
 export function touchFriend(game, x, y) {

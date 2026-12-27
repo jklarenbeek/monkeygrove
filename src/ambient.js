@@ -12,6 +12,7 @@ import { makeCharacter, makeMoteSprite } from './entities.js';
 import { AMBIENT, getCreature } from './models.js';
 import { Rng } from './rng.js';
 import { resting } from './seasons.js';
+import { Parade } from './parade.js';
 import { FLOOR_CHARS } from './config.js';
 
 // Per-type hard caps (high tier). Counts from the resolver are clamped to these
@@ -312,8 +313,19 @@ class WanderingPet {
   // A finger on it (tricks.js). True when it was awake.
   cheer() {
     if (this.asleep) this.stir = 1;
-    else this.joy = 1;
+    else {
+      this.joy = 1;
+      if (!this.place.calm) this.parade?.join(this);
+    }
     return !this.asleep;
+  }
+
+  get follows() { return !!this.parade?.line.includes(this); }
+
+  _leap(x, z, ms = 320, high = .16) {
+    const m = this.mesh, to = this.place.worldPos(x, z, .02);
+    m.rotation.y = Math.atan2(to.x - m.position.x, to.z - m.position.z);
+    this.hop = { from: m.position.clone(), to, k: 0, ms, high, cell: { x, z } };
   }
 
   _playerCell() {
@@ -329,11 +341,11 @@ class WanderingPet {
     const m = this.mesh;
     this.t += dtMs / 1000;
     if (this.hop) {
-      this.hop.k += dtMs / 320;
+      this.hop.k += dtMs / this.hop.ms;
       const k = Math.min(1, this.hop.k);
       m.position.lerpVectors(this.hop.from, this.hop.to, k);
-      m.position.y = this.hop.from.y + Math.sin(k * Math.PI) * 0.16;
-      if (k >= 1) { this.cell = this.hop.cell; this.hop = null; }
+      m.position.y += Math.sin(k * Math.PI) * this.hop.high;
+      if (k >= 1) { m.position.copy(this.hop.to); this.cell = this.hop.cell; this.hop = null; }
       return;
     }
     const wet = now?.weather === 'rain';
@@ -352,7 +364,14 @@ class WanderingPet {
       this.wait = 2400;
       return;
     }
-    if (asleep || calm) return;
+    if (asleep || calm) { this.parade?.leave(this); return; }
+    if (this.follows) {
+      const to = this.parade.next(this);
+      if (!to) return;
+      const far = Math.hypot(to.x - this.cell.x, to.z - this.cell.z) - 1;
+      this._leap(to.x, to.z, (to.late > 1 ? 150 : 200) + 60 * Math.max(0, far), .16 + .1 * Math.max(0, far));
+      return;
+    }
     this.wait -= dtMs * (splash ? 2.8 : now?.pace ?? 1);
     if (this.wait > 0) return;
     this.wait = 900 + this.rng.float() * 2600;
@@ -362,14 +381,9 @@ class WanderingPet {
       const nx = this.cell.x + dx, nz = this.cell.z + dz;
       if (pc && pc.x === nx && pc.z === nz) continue; // never hop onto the player
       const c = this.place.cellAt(nx, nz);
-      if (!c || !c.walk || c.h !== 0 || !FLOOR_CHARS.has(c.ch)) continue;
-      m.rotation.y = Math.atan2(dx, dz);
-      this.hop = {
-        from: m.position.clone(),
-        to: this.place.worldPos(nx, nz, 0.02),
-        k: 0,
-        cell: { x: nx, z: nz },
-      };
+      // Never up a hill. Down again it goes, when a parade has left it there.
+      if (!c || !c.walk || c.h > (this.place.cellAt(this.cell.x, this.cell.z)?.h || 0) || !FLOOR_CHARS.has(c.ch)) continue;
+      this._leap(nx, nz);
       break;
     }
   }
@@ -555,6 +569,8 @@ export class AmbientLife {
       );
     }
     place.animals = [...this.wanderers];
+    const parade = this.wanderers.length ? place.addReactor?.(new Parade(place)) : null;
+    for (const w of this.wanderers) w.parade = parade;
     // New glow/winged actors. Glow anchors are portal/build positions when
     // supplied, else the flower/deco anchors, else any open cell — region-scoped so
     // fireflies/motes cluster where they belong rather than hazing the whole screen.

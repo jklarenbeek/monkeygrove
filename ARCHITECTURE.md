@@ -405,6 +405,10 @@ scripts/
   Whoever lives on the island and can be touched stands in `place.animals` (`mesh`, `tall`, `cheer()`): the
   walking pets on every tier and the playmates. Asleep they only stir. `place.mine` names the explorer's own
   creature and pet, so nobody meets a copy of themselves.
+- **The parade** (`parade.js`, every tier). A walking pet that was touched hops along behind the explorer, each on
+  a tile of its own of the explorer's last fourteen. It follows over bridges, up hills and with one leap down the
+  slide, not across the sea. After fourteen seconds of standing still they go their own way, on level grass only.
+  A tap on one that follows also stays a tap on the ground, so the line never blocks a walk.
 - **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of
   `chamber/woods.js` and lets leaves fall in the colours of the season; from one tree in four a
   bird flies up. The tap stays a tap on the ground too. The leaves fall nearer to the flat camera
