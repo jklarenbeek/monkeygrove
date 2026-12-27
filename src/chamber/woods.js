@@ -73,6 +73,7 @@ export function plantWoods(place, { board } = {}) {
     mesh.receiveShadow = false;
     mesh.foliage = geo;
     mesh.evergreen = evergreen || flat;
+    mesh.straw = flat;
     place.group.add(mesh);
     all.push({ mesh, spots, unit: h / model.layers.length, layers: model.layers.length, flat, wide: flat ? 1 / 7 : 0 });
   }

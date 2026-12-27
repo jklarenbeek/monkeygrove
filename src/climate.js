@@ -143,9 +143,10 @@ function colourPlants(group, sky) {
       for (let i = 0; i < col.count; i++) {
         const r = col.getX(i), g = col.getY(i), b = col.getZ(i);
         const pink = sky.season !== 'spring' && b > g * 1.15 && r > b * 1.2;
-        if (pink || (g > r * 1.15 && g > b * 1.2)) {
-          // In winter snow lies on every branch, and below it the green stays cold and dark.
-          const frost = sky.season === 'winter', cold = frost && geo.attributes.normal.getY(i) < .7;
+        const frost = sky.season === 'winter', ear = frost && mesh.straw && geo.attributes.normal.getY(i) > .7 && dice(i >> 2) > .3;
+        if (pink || ear || (g > r * 1.15 && g > b * 1.2)) {
+          // In winter snow lies on every branch and most ears, and below it the green stays cold and dark.
+          const cold = frost && geo.attributes.normal.getY(i) < .7;
           const mixed = pink && !frost ? cherry : blends[sky.season];
           const tint = new T.Color(cold ? pink ? rose : fir : mixed ? mixed[Math.floor(dice(i >> 2) * mixed.length)] : sky.leaf).multiplyScalar(cold ? .62 + g * .9 : frost ? .82 + g * .4 : .49 + g * .8);
           col.setXYZ(i, tint.r, tint.g, tint.b);

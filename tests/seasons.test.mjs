@@ -179,6 +179,30 @@ test('a blossom tree is pink in spring and summer, red in autumn and under snow 
   }
 });
 
+test('ripe reeds stay golden the whole year, with snow on most of their ears in winter', () => {
+  const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor(), gold = new T.Color('#f4c95d');
+  try {
+    const reeds = art.prop(scene, 'bush', 0, 0, 0, 1), geo = reeds.geometry.clone(), { count } = geo.attributes.color;
+    for (let i = 0; i < count; i++) geo.attributes.color.setXYZ(i, gold.r, gold.g, gold.b);
+    Object.assign(reeds, { geometry: geo, foliage: geo, evergreen: true, straw: true });
+    const clock = new IslandClock(), game = { scene: { landscape: { scene, art } }, world: {}, canvas: document.createElement('canvas') };
+    for (s.season of ['spring', 'summer', 'autumn']) { clock.tick(game, 16); assert.equal(reeds.geometry, geo); }
+    s.season = 'winter';
+    clock.tick(game, 16);
+    const { color, normal } = reeds.geometry.attributes;
+    let tops = 0, white = 0;
+    for (let i = 0; i < count; i++) {
+      const snow = color.getZ(i) > gold.b * 1.5;
+      if (normal.getY(i) > .7) { tops++; white += snow; } else assert.ok(!snow, 'the stalks stay golden');
+    }
+    assert.ok(white > tops * .4 && white < tops, `${white} of ${tops}`);
+    geo.dispose();
+  } finally {
+    Object.assign(s, saved);
+    art.dispose();
+  }
+});
+
 test('northern lights stand in the drawn sky of a clear winter night only, and never on Low', () => {
   const s = settings(), saved = { ...s }, scene = new T.Scene(), art = sculptor();
   const seen = (season, phase, graphics = 'medium', fixed = null) => {
