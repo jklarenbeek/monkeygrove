@@ -353,6 +353,11 @@ scripts/
   (`straw`) stay golden and get snow on their tops.
   Only the colours of a copied shape change, so it costs nothing extra to draw.
   A palm (`evergreen`) stays green and only wears snow, and on Music Beach not even that.
+- **The ice rink** (`rink.js`, winter, Medium and High). `rinkSpot()` takes the nearest level meadow of
+  five by four tiles where nothing stands in winter; snowballs then keep off it. Two friends skate a
+  lying eight, a quarter apart, so they never touch. Their tracks are drawn on a small canvas that
+  the frost wipes clean. They turn round before the explorer, or wait when both ways are blocked.
+  The ice is ground to walk on: only a tap on a skater is caught.
 - **Snow on the roofs** (`snowed()` in `climate.js`, every tier). A mesh with `snow`
   gets a second shape in winter. On Low that work waits until the explorer has arrived, one roof
   at a time (`flurry()`), so the arrival is as quick as before. Music Beach stays warm, the town keeps the child's paint,

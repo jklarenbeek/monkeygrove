@@ -13,6 +13,7 @@ import { findGlass, findLamps, windows } from './lamps.js';
 import { snowmen } from './snowmen.js';
 import { playthings } from './playthings.js';
 import { birthdayCake } from './birthday.js';
+import { iceRink } from './rink.js';
 import { festiveTree, treeTime } from './festivetree.js';
 import { finds } from './finds.js';
 import { fireworks } from './fireworks.js';
@@ -385,19 +386,20 @@ export function attachCharm(place) {
   const friend = outdoors ? whale(place, ring) : null;
   const cake = outdoors ? birthdayCake(place) : null, sky = outdoors ? fireworks(place, undefined, cake?.age) : null;
   const snow = outdoors ? snowmen(place) : null;
-  const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place, !cake && treeTime()) : null;
+  const toys = outdoors ? playthings(place) : null, tree = outdoors ? festiveTree(place, !cake && treeTime()) : null, pond = tree || cake;
   const found = outdoors ? finds(place) : null, plumes = outdoors ? smoke(place) : null;
   const fleet = outdoors ? boats(place, ring, SEA) : null, flock = fleet && gulls(place, fleet.fleet);
   const pod = outdoors ? dolphins(place, ring, SEA) : null;
   const wish = outdoors ? mirroredStar(place) : null;
   // Not where the boats sail, and not on the duck of summer or the buoys of the beach.
   const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
-  const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, (tree || cake)?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
-  const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, (tree || cake)?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
+  const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, pond?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
+  const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, pond?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const slide = outdoors ? hillSlide(place) : null, mates = outdoors ? playmates(place, { spring, slide }) : null;
-  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, (tree || cake)?.spot, air?.spot, spring?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   const leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null, hand = outdoors ? nightlight(place) : null;
-  const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, (tree || cake)?.spot, air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
+  const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
+  const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
+  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -415,6 +417,7 @@ export function attachCharm(place) {
     toys,
     tree,
     cake,
+    rink,
     found,
     kites,
     brooks,
@@ -433,8 +436,8 @@ export function attachCharm(place) {
       toys?.update(dt);
       found?.update(dt);
       rolling?.update(dt);
-      tree?.update(dt, time, night);
-      cake?.update(dt, time, night);
+      pond?.update(dt, time, night);
+      rink?.update(dt, place.lamp || 0);
       ring?.update(dt);
       const calm = !place.routine || (!place.routine.shelter && place.routine.weather !== 'fog');
       fleet?.update(dt, near, time, place.lamp || 0);
@@ -461,8 +464,8 @@ export function attachCharm(place) {
       rolling?.step(x, z, was);
       found?.step(x, z, toys?.heaps?.things); // before the leaves are scattered
       toys?.step(x, z, was);
-      tree?.step(x, z);
-      cake?.step(x, z);
+      pond?.step(x, z);
+      rink?.step(x, z, was);
       flags?.step(x, z);
       spring?.step(x, z);
       slide?.step(x, z);
