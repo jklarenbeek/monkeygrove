@@ -508,6 +508,9 @@ scripts/
   it, or a tap from close by, adds walls, towers, a keep, a gate, shells and a flag. Six seconds after
   the explorer has gone, the sea takes it back to its beginning. Every stage is one model from the
   cache. Nothing is counted, paid or saved.
+- **Shallow water and the route of the bottle** (`villages/lagoon.js`). Every island of the villages lies in
+  rings of shallow water, one unlit draw each. On the page with the three villages a dotted line leads from
+  one to the next, and the bottle drifts along it. `lay()` follows the layout; side by side there is no line.
 - **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
   water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
   leans left or right. The shader takes the direction from the camera, so the path always

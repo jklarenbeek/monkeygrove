@@ -10,6 +10,7 @@ import { journey } from './moon.js';
 import { fly, mapPlane } from './plane.js';
 import { cottage, planter } from './cottages.js';
 import { seaside } from './seaside.js';
+import { route, shallow } from './lagoon.js';
 import { findGlass } from '../lamps.js';
 import { activities, paint, stopIndex, villages, yard } from './atlas.js';
 import { balance, celebration, frogRun } from './toys.js';
@@ -92,6 +93,7 @@ function islet(art, parent, w, d, colour, y = 0) {
   // A line of foam in front, where the sea washes against it.
   for (const [long, z] of [[w * .818 + .5, d / 2 + .16], [w + .36, d * .335 + .12]]) b.box(0xa9ece2, 0, y - .735, z, long, .07, .16);
   art.lawn(b.finish(), colour);
+  if (!y) shallow(art, parent, w, d);
 }
 
 function actor(art, parent, id, height, x, y, z) {
@@ -212,6 +214,7 @@ export class Landscape {
       if (post.flights) this.postPlane = mapPlane(art, scene, post.flights);
       const towns = villages.map((row) => buildTown(art, scene, row, post, this.wheels, true));
       this.isles = towns.map((site) => site.group);
+      this.route = route(art, scene);
       const shifts = towns.map((site, i) => chores(art, site, villages[i], v.now, v.profile.starTree?.stars));
       this.animate = (dt, t) => shifts.forEach((move) => move(t));
     } else if (mode === 'ending' || mode === 'party') {
@@ -260,6 +263,7 @@ export class Landscape {
       const y = wide ? .09 : (1 - i) / 3;
       group.position.set(x * rect.width / scale, (y * rect.height / scale - 1.14) * 1.031, 0);
     });
+    this.route?.lay(this.isles.map((group) => group.position), wide);
     if (this.nori || this.postPlane) this.area = [wide, rect.width / scale, rect.height / scale];
     this.scale = scale;
     return wide;
@@ -277,6 +281,7 @@ export class Landscape {
     if (this.art.glitter) this.art.glitter.position.x = Math.sin(t * 1.3) * -.12;
     if (this.art.drift) this.art.drift.position.x = 1.6 * Math.sin(t * .045);
     this.life?.move(t);
+    this.route?.move(t, this.calm);
     if (this.confetti) this.confetti.position.y = .172 * Math.sin(t * 2.38);
     this.animate?.(dt, t, this.calm);
     if (this.postPlane && this.area) this.postPlane(t, ...this.area);
@@ -286,6 +291,7 @@ export class Landscape {
 
   dispose() {
     this.life?.dispose();
+    this.route?.dispose();
     this.art.dispose();
   }
 }
