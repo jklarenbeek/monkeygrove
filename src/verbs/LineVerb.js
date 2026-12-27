@@ -46,7 +46,7 @@ export class LineVerb extends VerbBase {
     this.level = level;
     const span = this.hi - this.lo;
     const segs = Math.round(this.d * span);
-    const post = (frac, big, label, row = 0) => {
+    const post = (frac, big, label, row = 0, front = 0) => {
       const idx = Math.round(((frac - this.lo) / span) * (this.n - 1));
       const tile = this.tiles[idx];
       const mark = makeTextSprite('▲', { color: big ? '#e8a23d' : '#076d7b', scale: big ? 1.0 : 0.95 });
@@ -57,7 +57,7 @@ export class LineVerb extends VerbBase {
       this.ticks.push(mark);
       if (label) {
         const sp = makeTextSprite(label, { bg: big ? '#ffd966dd' : '#ffffffe0', color: '#154654', scale: 1.1 });
-        this.signs.stand(sp, tile, .62, label.includes('/') ? 31 : 24, { row });
+        this.signs.stand(sp, { x: tile.x + front, z: tile.z + front }, .62, label.includes('/') ? 31 : 24, { row });
         place.group.add(sp);
         place.registerPickable(sp, tile, { magnet: 0 });
         this.ticks.push(sp);
@@ -78,7 +78,8 @@ export class LineVerb extends VerbBase {
     }
     // odd denominators have no exact ½ post — add the benchmark anchor anyway
     if (!hasHalfPost && this.lo < 0.5 && this.hi > 0.5) {
-      post(0.5, true, level <= 1 ? '1/2' : null);
+      // with the fifths written above the line, this one stands on the grass in front of it
+      post(0.5, true, level <= 1 ? '1/2' : null, 0, level === 0 ? 3 : 0);
     }
   }
 
