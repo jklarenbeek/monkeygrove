@@ -164,7 +164,7 @@ export function setProximityPrompt(text) {
   if (text) {
     if (p.textContent !== text) p.textContent = text;
     p.classList.remove('hidden');
-  } else {
+  } else if (p.textContent) {
     p.textContent = '';
     p.classList.add('hidden');
   }

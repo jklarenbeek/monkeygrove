@@ -6,6 +6,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
+  InputController,
   joystickRepeatMs,
   joystickStepFromVector,
   joystickVectorFromPointer,
@@ -114,4 +115,20 @@ test('touch camera orbit requires a deliberate right-side drag', () => {
   assert.equal(shouldOrbitDrag({ startX: 250, dx: 10, dy: 0, pointerType: 'touch', width: 390 }), false);
   assert.equal(shouldOrbitDrag({ startX: 292, dx: 22, dy: 0, pointerType: 'touch', width: 390 }), true);
   assert.equal(shouldOrbitDrag({ startX: 40, dx: 9, dy: 0, pointerType: 'mouse', width: 390 }), true);
+});
+
+test('the action button is looked at on every new tile and ten times a second on the island, always in a lesson', () => {
+  let asked = 0;
+  const player = { x: 3, z: 4 }, game = { mode: 'hub', player }, input = { game, previewT: 0, refreshControlPrompt: () => asked++ };
+  const pictures = n => { asked = 0; for (let i = 0; i < n; i++) InputController.prototype.updateUX.call(input, 16); return asked; };
+  assert.equal(pictures(1), 1);
+  const second = pictures(60);
+  assert.ok(second >= 7 && second <= 10, String(second));
+  pictures(1);
+  player.x = 4;
+  assert.equal(pictures(1), 1, 'a new tile');
+  game.mode = 'chamber';
+  assert.equal(pictures(20), 20);
+  game.mode = 'hub';
+  assert.equal(pictures(1), 1, 'back on the island');
 });

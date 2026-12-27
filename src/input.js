@@ -330,6 +330,12 @@ export class InputController {
       this.previewT -= dtMs;
       if (this.previewT <= 0) this.clearPathPreview();
     }
+    // On the island ten times a second, and at once on a new tile. That spares a slow phone.
+    const { mode, player } = this.game, here = mode === 'hub' && player ? player.x * 1000 + player.z : null;
+    this.promptT = (this.promptT || 0) - dtMs;
+    if (here !== null && here === this.promptAt && this.promptT > 0) return;
+    this.promptAt = here;
+    this.promptT = 100;
     this.refreshControlPrompt();
   }
 

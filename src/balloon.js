@@ -150,17 +150,16 @@ export function balloon(place, taken, plain = false) {
   const spot = mooring(place, taken);
   if (!spot) return null;
   const home = place.worldPos(spot.x, spot.z), ground = home.y, art = sculptor();
-  const { mesh, cloth, glow } = build(place, art, plain ? 10 : 16), view = lens(place, plain ? .16 : .38);
+  const { mesh, cloth, glow } = build(place, art, plain ? 10 : 16), view = lens(place, plain ? .16 : .38), sign = arrow(art, place);
   place.nearby?.mow(home, .75);
   const shadow = makeContactShadow({ radius: .8, opacity: .26 });
   shadow.position.set(home.x, ground + .02, home.z);
   place.group.add(shadow);
-  const sign = arrow(art, place);
 
   // Halfway between the middle and the coast: over all the islands of the ring.
   const way = seaway(place).filter((_, i) => i % 6 === 0).map(p => p.clone().multiplyScalar(.6));
   const at = home.clone().setY(ground + REST), speed = new THREE.Vector3(), goal = new THREE.Vector3(), want = new THREE.Vector3();
-  let state = 'home', next = 0, climb = 0, turn = 0, landing = null, asked = 0, host = false, heat = 0, wave = null;
+  let state = 'home', next = 0, climb = 0, turn = 0, landing = null, asked = 0, host = false, heat = 0, wave = null, turns = 0;
 
   const ship = {
     mesh, joy: 0, pace: 1, rider: null,
@@ -218,6 +217,7 @@ export function balloon(place, taken, plain = false) {
       host = !calm && idle() && !!near && !!place.mayBoard?.() && !place.routine?.shelter && !place.world?._shotTween && Math.hypot(near.x - home.x, near.z - home.z) < NEAR;
       if (asked) asked = host && place.board?.(ship, aboard) ? 0 : Math.max(0, asked - dt);
       point(sign, host && home, time);
+      if (idle() && !host && !place.flight && !ship.joy && (turns = (turns + 1) % 5)) return; // on its lawn and nobody near
       ship.joy = Math.max(0, ship.joy - dt);
       if (rider && ship.pace > 1 && state === 'home') { // everybody is on board
         state = 'tour';
