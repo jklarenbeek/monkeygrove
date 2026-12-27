@@ -41,7 +41,7 @@ import { t, explorerName } from './i18n.js';
 import * as hud from './hud.js';
 import * as screens from './screens.js';
 import { audio } from './audio.js';
-import { delay } from './anim.js';
+import { broad, delay } from './anim.js';
 import { portalStage } from './config.js';
 import { attractSteps, openTitle } from './attract.js';
 import { readClub } from './houses/ledger.js';
@@ -418,8 +418,9 @@ export class HubController {
     }
     const dx = target.x - g.player.x, dz = target.z - g.player.z;
     g.player.face(dx, dz);
+    g.player.facing = broad(g.player.facing);
     if (target.kind === 'mimi') {
-      if (g.place.mimi && (dx || dz)) g.place.mimi.rotation.y = Math.atan2(-dx, -dz);
+      if (g.place.mimi && (dx || dz)) g.place.mimi.rotation.y = broad(Math.atan2(-dx, -dz));
       const line = this.mimiNext();
       const tok = g.flowToken;
       // "enough bananas for X!" walks you to the worktable the moment you
@@ -448,7 +449,7 @@ export class HubController {
       });
     } else {
       const npc = target.npc;
-      if (dx || dz) npc.mesh.rotation.y = Math.atan2(-dx, -dz);
+      if (dx || dz) npc.mesh.rotation.y = broad(Math.atan2(-dx, -dz));
       const now = g.place.routine;
       const turn = npc.lines || 0;
       npc.lines = (turn + 1) % 4;

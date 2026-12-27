@@ -4,6 +4,7 @@ import { makeCharacter, makeTextSprite } from '../entities.js';
 import { getCreature } from '../models.js';
 import { reducedMotion } from '../a11y.js';
 import { sculptor } from '../grove/sculptor.js';
+import { broad } from '../anim.js';
 import { t } from '../i18n.js';
 import { bridges, hatch, hidden, lastBridge, placeOf, places } from './dial.js';
 import { buildBridge } from './terrain.js';
@@ -169,7 +170,7 @@ function unwritten(place, art) {
     const x = hidden.x + dx, z = hidden.z + dz, p = place.worldPos(x, z);
     const friend = makeCharacter(getCreature(id).full, 0.9, null, 'creature:' + id + ':f');
     friend.position.copy(p);
-    friend.rotation.y = Math.atan2(-dx, -dz || 0.01);
+    friend.rotation.y = broad(Math.atan2(-dx, -dz || 0.01));
     place.group.add(friend);
     place.cellAt(x, z).walk = false;
     place.addGroundShadow(x, z, { radius: 0.36 });

@@ -7,6 +7,7 @@ import { makeProp, makeCharacter, makeTextSprite, LivingPortal } from '../entiti
 import { PROPS, CHARS, getCreature } from '../models.js';
 import { BUILDS, applyIslandRows } from '../island.js';
 import { GFX } from '../gfx.js';
+import { broad } from '../anim.js';
 import { t } from '../i18n.js';
 import { makeGlowSprite } from '../glow.js';
 import { attachBuildIdle, attachNestGlow } from '../reactive.js';
@@ -176,7 +177,7 @@ export class HubPlace extends Place {
         // greet: face the player when they're nearby
         const p = this.playerAt?.();
         if (p && Math.abs(p.x - this.mimiPos.x) + Math.abs(p.z - this.mimiPos.z) <= 2) {
-          const want = Math.atan2(p.x - this.mimiPos.x, p.z - this.mimiPos.z);
+          const want = broad(Math.atan2(p.x - this.mimiPos.x, p.z - this.mimiPos.z));
           mesh.rotation.y += (want - mesh.rotation.y) * Math.min(1, dt / 160);
         }
         if (this.memoryWalk) return; // Stay beside the route, without blocking a step mid-hop.

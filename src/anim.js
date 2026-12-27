@@ -103,3 +103,11 @@ export function squash(k) {
   const land = Math.sin(s * Math.PI);
   return { sy: 1 - 0.18 * land, sxz: 1 + 0.12 * land };
 }
+
+// The friends are thin from the side. Whoever wants to look at something never stands quite side-on to
+// the camera of the islands, but at least thirty degrees off it, towards the nearer side.
+export function broad(yaw) {
+  const off = Math.atan2(Math.sin(yaw - Math.PI / 4), Math.cos(yaw - Math.PI / 4)), a = Math.abs(off);
+  if (a <= Math.PI / 3 || a >= Math.PI * 2 / 3) return yaw;
+  return Math.PI / 4 + Math.sign(off) * Math.PI / 3 * (a > Math.PI / 2 + .1 ? 2 : 1);
+}

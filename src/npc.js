@@ -11,6 +11,7 @@ import { FLOOR_CHARS, MARKERS, OCCUPIED_MARKERS } from './config.js';
 import { Rng } from './rng.js';
 import { GFX } from './gfx.js';
 import { resting } from './seasons.js';
+import { broad } from './anim.js';
 
 // Pure steppability test (unit-tested): a cell an NPC may hop onto. Excludes anything
 // off-floor, raised, occupied/interactable, outside the home radius, or the player's
@@ -84,7 +85,7 @@ export class NpcRoutine {
     // tap-to-talk owns the moment (the NPC never wanders out from under a tap).
     const p = this.playerAt?.();
     if (p && Math.abs(p.x - this.pos.x) + Math.abs(p.z - this.pos.z) <= 2) {
-      const want = Math.atan2(p.x - this.pos.x, p.z - this.pos.z);
+      const want = broad(Math.atan2(p.x - this.pos.x, p.z - this.pos.z));
       this.mesh.rotation.y += (want - this.mesh.rotation.y) * Math.min(1, dt / 160);
       return;
     }
@@ -104,7 +105,7 @@ export class NpcRoutine {
     this.wait = 2200 + this.rng.float() * 3800;
     // sometimes just turn to tend the build ("work"); otherwise take one slow step.
     if (now?.phase === 'dusk' || this.rng.chance(now?.season === 'spring' ? .6 : .4)) {
-      this.mesh.rotation.y = Math.atan2(this.anchor.x - this.pos.x, this.anchor.z - this.pos.z);
+      this.mesh.rotation.y = broad(Math.atan2(this.anchor.x - this.pos.x, this.anchor.z - this.pos.z));
       return;
     }
     for (const [dx, dz] of this.rng.shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]])) {

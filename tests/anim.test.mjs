@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { dampRotateToward, lookAtYaw, idleBob, hopArc, squashPulse, wobble } from '../src/anim.js';
+import { broad, dampRotateToward, lookAtYaw, idleBob, hopArc, squashPulse, wobble } from '../src/anim.js';
 import { getCreature, CREATURE_IDS } from '../src/mesh/creatures.js';
 
 const close = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
@@ -47,4 +47,15 @@ test('every roster creature has an anim profile; crab/crabKing are not creatures
   assert.ok(!CREATURE_IDS.includes('crab') && !CREATURE_IDS.includes('crabKing'), 'crab/crabKing are not roster creatures');
   // getCreature falls back to monkey for an unknown id → never a crab profile
   assert.equal(getCreature('crab').id, 'monkey', 'crab cannot resolve to a crab profile');
+});
+
+test('nobody who looks at something stands side-on to the camera of the islands', () => {
+  const off = (yaw) => Math.abs(Math.atan2(Math.sin(yaw - Math.PI / 4), Math.cos(yaw - Math.PI / 4)));
+  for (let i = -36; i <= 36; i++) {
+    const yaw = i * Math.PI / 18, to = broad(yaw), a = off(to);
+    assert.ok(a <= Math.PI / 3 + 1e-9 || a >= Math.PI * 2 / 3 - 1e-9, `${i}: ${a}`);
+    assert.ok(Math.abs(Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw))) <= Math.PI / 6 + .11);
+  }
+  // Along the tiles everybody looks where they go.
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4]) assert.equal(broad(yaw), yaw);
 });

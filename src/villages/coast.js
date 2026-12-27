@@ -77,7 +77,7 @@ export function settleCoast(place, value) {
       hero.rotation.z = now.breeze ? .27 : 0;
       hero.scale.y = asleep ? .76 : now.weather === 'rain' ? .88 : 1;
       hero.rotation.x = asleep ? .38 : now.phase === 'dawn' ? -.19 : .05;
-      hero.rotation.y = now.phase === 'dusk' ? -.82 : .48 + (asleep ? 0 : .38 * Math.sin(time));
+      hero.rotation.y = now.phase === 'dusk' ? -.26 : .48 + (asleep ? 0 : .38 * Math.sin(time));
     } });
     const label = makeTextSprite((countAt(post, id) === 3 ? '★ ' : '') + t('village.' + id),
       { bg: '#fff8ec', fontSize: 44, scale: 1.03 });
