@@ -31,7 +31,7 @@
 .lt-wrap button:active { transform:translateY(2px); }
 .lt-wrap :focus-visible { outline:3px solid #db5932; outline-offset:2px; }
 .lt-wrap button.lt-night { color:var(--paper); border-color:#99ccd3; background:var(--night); }
-.lt-wrap header button { font-size:1.4em; padding:3px; border-radius:50%; }
+.lt-wrap header button { flex:none; width:1.5em; height:1.5em; min-width:46px; min-height:46px; font-size:1.4em; line-height:1; padding:0; border-radius:50%; }
 .lt-wrap .lt-mint { background:var(--mint); }
 .lt-wrap .lt-gold,.lt-wrap button[aria-pressed=true] {
   background:linear-gradient(#ffeeb2,#ffcc60); border-color:#eaa647; box-shadow:0 3px #a95f20;
@@ -102,4 +102,10 @@
   .lt-wrap { width:min(100%,700px); }
   .lt-wrap:has(.lt-spread,.lt-covers) { width:min(100%,1080px); }
 }
-@media (min-width:740px) and (max-width:899px) and (min-height:980px) { .screen.lt-screen { font-size:calc(18.5px * var(--text-scale,1)); } .lt-wrap { width:min(100%,680px); } }
+@media (min-width:740px) and (max-width:899px) and (min-height:980px) {
+  .screen.lt-screen { font-size:calc(22px * var(--text-scale,1)); }
+  .lt-wrap { width:min(100%,720px); }
+  /* Three books below each other, each with its picture beside it. */
+  .lt-covers { grid-template-columns:minmax(0,1fr); }
+  .lt-wrap button.lt-cover { grid-template:minmax(17.5dvh,auto) / minmax(0,1fr) minmax(0,1.1fr); }
+}

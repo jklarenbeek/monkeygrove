@@ -16,4 +16,6 @@
 .film-hidden { border: 3px dashed #ffffff59; background: #ffffff14; color: #fff; box-shadow: none; }
 .film-hidden .film-picture { background: #ffffff12; align-items: center; font-size: 30px; }
 .film-hidden small { color: #fff3d1; }
+/* Shelves of four on a tablet held upright are narrow for the longest names. */
+@media (min-width: 740px) and (max-width: 899px) { .film-shelf { gap: 10px; } .film { padding-inline: 5px; } .film-picture { margin-inline: -5px; } .film b { font-size: calc(15px * var(--text-scale)); } }
 .film-new { position: absolute; top: 7px; right: 7px; padding: 2px 9px; border-radius: 12px; background: #d8344f; color: #fff; font-size: calc(12px * var(--text-scale)); font-weight: 900; }
