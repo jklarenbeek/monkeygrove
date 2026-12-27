@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Place } from '../chamber/index.js';
 import { sculptor } from '../grove/sculptor.js';
+import { voxelMaterial } from '../voxel.js';
 import { orbitIsoOffset } from '../world.js';
 import { makeCharacter, makeTextSprite } from '../entities.js';
 import { CHARS, getCreature } from '../models.js';
@@ -17,6 +18,11 @@ const HIGH = 2.7;
 // How far the sand reaches around a room: three slabs that make a stepped coast. Even numbers,
 // so that the edge of the sand is the edge of a tile and the foam lies right against it.
 const beach = [[8, 8], [12, 4], [4, 12]];
+// The colour of the air outside. In the room the lamps are on.
+const air = { dawn: 0xffeade, dusk: 0xf6d2d8, night: 0x6586e6 };
+// Sky and sea in the windows.
+const view = { dawn: [0xffd9c2, 0x7fc4d6], day: [0xa9e6ff, 0x35b6d6], dusk: [0xffb38f, 0x8a86c4], night: [0x1d2c5e, 0x2a4a86] };
+const hour = () => islandTime(new Date(), renderSettings()).phase;
 // Wall, wood, frame, accent, two floor colours and the one who lives here.
 const styles = {
   crab: { wall: 0x2f7f93, wood: 0x1d5568, trim: 0xf25c54, accent: 0xffc93c, floor: [0x4a5b8c, 0x3d4c78], host: 'crab', wide: 15 },
@@ -28,7 +34,8 @@ const styles = {
   coconut: { wall: 0xe2f6c8, wood: 0x7cc46b, trim: 0x3f9142, accent: 0xff5f7e, floor: [0xe9c893, 0xddb97f], host: 'kitten' },
 };
 
-function wall(b, lamp, long, s, night) {
+function wall(b, lamp, long, s, now) {
+  const [sky, sea] = view[now], night = now === 'night';
   b.box(s.wall, 0, HIGH / 2, 0, long, HIGH, 0.2);
   b.box(s.wood, 0, 0.42, 0.06, long, 0.84, 0.2);
   for (let x = -long / 2 + 0.25; x < long / 2; x += 0.5) b.box(s.trim, x, 0.42, 0.17, 0.04, 0.78, 0.02);
@@ -38,10 +45,10 @@ function wall(b, lamp, long, s, night) {
   // Windows look out on the sea.
   for (const x of [-long * 0.3, long * 0.3]) {
     b.box(0xfffaf0, x, 1.68, 0.11, 1.5, 1.16, 0.12);
-    lamp.box(night ? 0x1d2c5e : 0xa9e6ff, x, 1.8, 0.16, 1.3, 0.72, 0.06);
-    lamp.box(night ? 0x2a4a86 : 0x35b6d6, x, 1.34, 0.16, 1.3, 0.28, 0.06);
+    lamp.box(sky, x, 1.8, 0.16, 1.3, 0.72, 0.06);
+    lamp.box(sea, x, 1.34, 0.16, 1.3, 0.28, 0.06);
     if (night) for (const [dx, y] of [[-0.4, 2], [0.1, 1.8], [0.45, 2.05], [-0.1, 2.08]]) lamp.box(0xfff3b0, x + dx, y, 0.2, 0.06, 0.06, 0.02);
-    else lamp.box(0xfff4a8, x + 0.38, 1.98, 0.2, 0.24, 0.24, 0.02);
+    else lamp.box(now === 'dusk' ? 0xff7a4a : 0xfff4a8, x + 0.38, now === 'day' ? 1.98 : 1.64, 0.2, 0.24, 0.24, 0.02);
     b.box(0xfffaf0, x, 1.68, 0.2, 0.07, 1.1, 0.06);
     b.box(0xfffaf0, x, 1.68, 0.2, 1.4, 0.06, 0.06);
     for (const k of [-1, 1]) for (let i = 0; i < 3; i++) b.box(i % 2 ? 0xfffaf0 : s.accent, x + k * (0.62 + i * 0.11), 1.7, 0.27, 0.11, 1.3 - i * 0.03, 0.09);
@@ -325,8 +332,8 @@ export class Room extends Place {
 
   surroundings() {
     const b = this.art.batch(this.group),
-      { w, d } = this.size;
-    b.box(0x8a5a3c, 0, -0.32, 0, w + 0.5, 0.62, d + 0.5);
+      { w, d } = this.size, now = hour();
+    b.box(now === 'night' ? 0xd19a78 : 0x8a5a3c, 0, -0.32, 0, w + 0.5, 0.62, d + 0.5);
     const sand = -0.5, wet = -0.58;
     beach.forEach(([a, c], i) => b.box(i ? 0xf0d49a : 0xf6dfae, 0, i ? -0.83 : -0.75, 0, w + a, 0.5, d + c));
     // Left on the beach: every side of the house has something, whichever way the camera looks.
@@ -356,14 +363,24 @@ export class Room extends Place {
       b.box(0x9aa7b0, x, wet + k * 0.25, z, k, k * 0.5, k * 0.8);
       b.box(0xb7c3ca, x + k * 0.1, wet + k * 0.6, z, k * 0.55, k * 0.3, k * 0.5);
     }
-    b.finish();
-    for (const [x, z, h] of [[-w / 2 - 2.6, d / 2 + 1.4, 2.4], [w / 2 + 2.4, -d / 2 - 1.6, 2.6], [-w / 2 - 2, -d / 2 - 2.2, 2.2]]) this.art.prop(this.group, 'palm', x, -0.5, z, h, x);
+    const outside = [b.finish()];
+    for (const [x, z, h] of [[-w / 2 - 2.6, d / 2 + 1.4, 2.4], [w / 2 + 2.4, -d / 2 - 1.6, 2.6], [-w / 2 - 2, -d / 2 - 2.2, 2.2]]) outside.push(this.art.prop(this.group, 'palm', x, -0.5, z, h, x));
+    if (!air[now]) return;
+    const tint = voxelMaterial().clone();
+    tint.color.setHex(air[now]);
+    tint._owned = true;
+    for (const mesh of outside) mesh.material = tint;
+    if (now !== 'night') return;
+    // Light falls out of the house on the sand.
+    const glow = this.art.batch(this.group);
+    [[3.4, 1.4, 0x7f86a0], [1.4, 3.4, 0x7f86a0], [2.4, 2.4, 0x7f86a0], [1.9, 0.9, 0xbfa184], [0.9, 1.9, 0xbfa184]].forEach(([a, c, hex], i) => glow.box(hex, 0, sand + 0.004 + i * 0.003, 0, w + a, 0.001, d + c));
+    glow.finish();
   }
 
   walls() {
     const { w, d } = this.size;
     // The Star House always looks out on the stars, the other houses when it is night.
-    const dark = this.house.id === 'pier' || islandTime(new Date(), renderSettings()).phase === 'night';
+    const now = this.house.id === 'pier' ? 'night' : hour();
     this.sides = [
       [0, -d / 2 - 0.1, 0, w], [-w / 2 - 0.1, 0, Math.PI / 2, d], [w / 2 + 0.1, 0, -Math.PI / 2, d], [0, d / 2 + 0.1, Math.PI, w],
     ].map(([x, z, turn, long]) => {
@@ -371,7 +388,7 @@ export class Room extends Place {
       side.rotation.y = turn;
       const b = this.art.batch(side),
         lamp = this.art.batch(side, true);
-      wall(b, lamp, long, this.style, dark);
+      wall(b, lamp, long, this.style, now);
       b.finish();
       lamp.finish();
       return { side, x: Math.sign(Math.round(x)), z: Math.sign(Math.round(z)) };
