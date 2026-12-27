@@ -49,3 +49,14 @@ test('values enter a message as text, and never become part of its template', ()
   assert.equal(fill('Hi {name}', { name: 'Bo & <Li>' }), 'Hi Bo & <Li>');
   assert.equal(fill('Hi {name}', { name: 'Pim' }), 'Hi Pim');
 });
+
+// "3 €" on two lines reads as two things. French also writes a space before ? ! : ; and », and without
+// this the mark begins a line of its own. The space that holds them together looks the same (U+00A0).
+test('a number keeps its unit, and a French sentence its last mark, at the end of a line', () => {
+  const unit = /[\d}½¼¾] (?:€|%|[cdm]?m[²³]?|km[²³]?|k?g|[cdm]?l|min|°C|км|[смд]?м[²³]?|к?г|м?л|мин)(?![\p{L}\d])/u;
+  for (const [lang, { activities = {}, ...core }] of Object.entries({ de, ru, es, pt, fr }))
+    for (const text of [...Object.values(core), ...Object.values(activities)]) {
+      assert.doesNotMatch(text, unit, `${lang}: use a no-break space (U+00A0) before the unit`);
+      if (lang === 'fr') assert.doesNotMatch(text, /\S [?!:;»]|« /, 'fr: use a no-break space (U+00A0) before the mark');
+    }
+});
