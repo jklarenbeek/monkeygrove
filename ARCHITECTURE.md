@@ -414,7 +414,7 @@ scripts/
 - **Brooks and waterfalls** (`falls.js`, every tier, one draw for a brook in view). `brookSpots()` looks for one
   high edge per island that faces the camera, with open sea before it and grass behind it that never goes down
   and no tree in front. The ribbon of water and its stones share one small texture: column 0 is white for the
-  stones, the others slide a block at a time, faster where the water falls. Frozen in winter. A tap on the falling
+  stones, the others slide a block at a time, faster where the water falls. Frozen in winter, and heard close by (`audio.stream`). A tap on the falling
   water makes a fish jump (`touch`, asked by `onBody` in hub.js: the land is too near for a tap on the sea). Everyone walks through; no cell is changed.
 - **A kite in the wind** (`kite.js`, every tier, two draws and only in the wind). It rises from the explorer's hand,
   trails behind and makes a loop every thirteen seconds. Hidden on board, on a toy and while carrying.

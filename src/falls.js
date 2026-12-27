@@ -172,7 +172,7 @@ export function falls(place, taken, ring) {
     all.push({ ...spot, mesh, foot: { x: base.x + spot.dx * .75, z: base.z + spot.dz * .75 } });
   };
   const spot = new THREE.Vector3();
-  let fish = null, up = 0, from = null, alone = ALONE, time = 0, drops = null, still = '';
+  let fish = null, up = 0, from = null, alone = ALONE, breath = 0, time = 0, drops = null, still = '';
   const frozen = () => place.season === 'winter';
   const splash = (at, many) => { if (!reducedMotion()) (drops ??= bits(place.group)).burst(at, true, many); };
   const jump = (fall) => {
@@ -225,8 +225,12 @@ export function falls(place, taken, ring) {
         time += dt;
         mat.map.offset.y = -Math.floor(time * .42 * ROWS) / ROWS % 1;
         alone -= dt;
-        const close = alone < 0 && near && all.find(({ foot }) => Math.hypot(foot.x - near.x, foot.z - near.z) < NEAR);
-        if (close) jump(close);
+      }
+      if (kind === 'flow' && near && (breath -= dt) < 0) {
+        breath = 1.2;
+        const far = ({ foot }) => Math.hypot(foot.x - near.x, foot.z - near.z), close = all.find(fall => far(fall) < NEAR);
+        if (close) audio.stream(1 - far(close) / NEAR);
+        if (close && alone < 0) jump(close);
       }
       drops?.update(dt);
       if (up <= 0) return;

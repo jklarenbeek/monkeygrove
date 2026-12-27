@@ -1,8 +1,8 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-const heard = [];
-vi.mock('../src/audio.js', () => ({ audio: { sfx(name) { heard.push(name); }, note(n) { heard.push(n); } } }));
+const heard = [], murmur = [];
+vi.mock('../src/audio.js', () => ({ audio: { sfx(name) { heard.push(name); }, note(n) { heard.push(n); }, stream(level) { murmur.push(level); } } }));
 const { archipelago } = await import('../src/atlas/grove.js');
 const { strand } = await import('../src/atlas/strand.js');
 const { TEMPLATES, parseLayout } = await import('../src/chamber/index.js');
@@ -24,7 +24,7 @@ const stage = (season = 'summer') => {
   for (let i = 0; i < 8; i++) water.update(0);
   // Seen from the south-east, forty pixels to a tile.
   const world = { screenPos: ({ x, y, z }) => ({ x: (x - z) * 28, y: (x + z) * 16 - y * 32 }) };
-  heard.length = 0;
+  heard.length = murmur.length = 0;
   const tap = ({ x, z }, right = 0) => { const p = world.screenPos({ x, y: -.2, z }); return water.touch({ world }, p.x + right, p.y); };
   return { place, tap, water, run: (secs, near, see) => { for (let t = 0; t < secs; t += .02) { water.update(.02, near); see?.(); } } };
 };
@@ -97,14 +97,19 @@ test('one jumps by itself, but only with somebody near', () => {
   const { water, run } = stage(), { foot } = water.all[0];
   run(20, { x: foot.x + 30, z: foot.z });
   assert.equal(water.fish, null);
-  run(.1, { x: foot.x + 3, z: foot.z });
+  assert.equal(murmur.length, 0);
+  run(1.3, { x: foot.x + 3, z: foot.z });
   assert.ok(water.fish);
+  // The water is heard, louder close by.
+  run(1.3, { x: foot.x + 1, z: foot.z });
+  assert.ok(murmur.length >= 2 && murmur.at(-1) > murmur[0] && murmur.every(v => v > 0 && v <= 1));
 });
 
 test('winter: ice that stands still and rings, without a fish', () => {
   const { water, tap, run } = stage('winter'), { foot, mesh, path } = water.all[0];
   run(12, { x: foot.x, z: foot.z });
   assert.equal(mesh.material.map.offset.y, 0);
+  assert.equal(murmur.length, 0);
   assert.equal(tap(foot), true);
   assert.equal(water.fish, null);
   water.step(path[0].x, path[0].z);

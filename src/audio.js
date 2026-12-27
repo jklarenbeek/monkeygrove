@@ -95,7 +95,7 @@ function pluck(midi, t, gain, dest) {
   tone({ freq: hz(midi) * 2, t, dur: 0.08, gain: gain * 0.25, dest });
 }
 
-function noise({ t, dur, gain, type = 'bandpass', freq = 1000, q = 1, sweepTo, dest = sfxBus }) {
+function noise({ t, dur, gain, type = 'bandpass', freq = 1000, q = 1, sweepTo, attack = .005, dest = sfxBus }) {
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
   src.loop = true;
@@ -107,7 +107,7 @@ function noise({ t, dur, gain, type = 'bandpass', freq = 1000, q = 1, sweepTo, d
   if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(gain, t + 0.005);
+  g.gain.linearRampToValueAtTime(gain, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(f);
   f.connect(g);
@@ -836,6 +836,15 @@ export const audio = {
       amp.gain.cancelScheduledValues(ctx.currentTime);
       amp.gain.setTargetAtTime(.0001, ctx.currentTime, .005);
     };
+  },
+
+  // The murmur of a waterfall close by, one breath of it. Whoever stands there asks for the next.
+  stream(level) {
+    if (!ctx || !ambienceOn || ambienceKey !== 'hub') return;
+    const t = ctx.currentTime + .05;
+    noise({ t, dur: 3, attack: .9, gain: .05 * level, freq: 1150 + Math.random() * 400, q: .5, sweepTo: 850, dest: ambienceBus });
+    const freq = 620 + Math.random() * 500;
+    tone({ freq, ramps: [[freq * 1.6, .06]], t: t + Math.random(), dur: .09, gain: .014 * level, dest: ambienceBus });
   },
 
   // Like sfx(), but adds small bounded pitch/gain jitter so repeats breathe.
