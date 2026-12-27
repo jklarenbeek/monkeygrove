@@ -1,7 +1,8 @@
 // The hot-air balloon. It stands on a quiet lawn near the start. A tap or the button, and the explorer
 // and the pet jump into the basket (cruise.js, as with the little boats). It rises, the view grows
 // wider, and it drifts over all the islands until a tap or a step brings it down. Without a guest it
-// floats home by itself. On Medium and High. Nothing is counted, paid or saved.
+// floats home by itself. On every tier: a slow device has a balloon of fewer blocks and a view that
+// widens less. Nothing is counted, paid or saved.
 import * as THREE from 'three';
 import { buildVoxelMesh, shape } from './voxel.js';
 import { sculptor } from './grove/sculptor.js';
@@ -11,20 +12,20 @@ import { audio } from './audio.js';
 import { lawn, openSpots } from './playthings.js';
 import { landAt } from './chamber/land.js';
 import { aboard } from './cruise.js';
-import { arrow, seaway } from './boats.js';
+import { arrow, seaway } from './seaway.js';
 
 export const HIGH = 4.6; // above the ground, clear of every roof and tree
-const LOW = 2.1, REST = .16, NEAR = 3.4, WIDER = .38, SPEED = 2.3;
-const WIDE = 22, TALL = 25, MID = (WIDE - 1) / 2;
+const LOW = 2.1, REST = .16, NEAR = 3.4, SPEED = 2.3;
 
-// Twelve strips of cloth, a white belt around the middle, narrow at the mouth.
-const round = y => y < 9 ? 3 + 7.6 * Math.sin(y / 9 * Math.PI / 2) ** .9 : 10.6 * Math.sqrt(Math.max(0, 1 - ((y - 9) / 16) ** 2));
-const CLOTH = shape(WIDE, TALL, WIDE, { R: '#f2545b', Y: '#ffcf3f', W: '#fff8ea', B: '#3fb4e5', O: '#ff9142' }, (x, y, z) => {
-  const far = Math.hypot(x - MID, z - MID), r = round(y);
-  if (far > r || (y > 0 && y < TALL - 2 && far < r - 2)) return null;
-  if (y === 11 || y === 12) return 'W';
-  if (y > TALL - 3) return 'R';
-  return 'RYRYBYRYRYBY'[Math.floor((Math.atan2(z - MID, x - MID) / Math.PI + 1) * 6) % 12];
+// Twelve strips of cloth, a white belt around the middle, narrow at the mouth. `n` blocks wide.
+const round = k => k < .36 ? .14 + .345 * Math.sin(k / .36 * Math.PI / 2) ** .9 : .485 * Math.sqrt(Math.max(0, 1 - ((k - .36) / .66) ** 2));
+const cloths = {};
+const clothOf = n => cloths[n] ??= shape(n, Math.round(n * 1.13), n, { R: '#f2545b', Y: '#ffcf3f', W: '#fff8ea', B: '#3fb4e5', O: '#ff9142' }, (x, y, z) => {
+  const mid = (n - 1) / 2, tall = Math.round(n * 1.13), far = Math.hypot(x - mid, z - mid), r = round(y / tall) * n;
+  if (far > r || (y > 0 && y < tall - 2 && far < r - 2)) return null;
+  if (y === Math.round(tall * .45)) return 'W';
+  if (y > tall - 2) return 'R';
+  return 'RYRYBYRYRYBY'[Math.floor((Math.atan2(z - mid, x - mid) / Math.PI + 1) * 6) % 12];
 });
 
 // The lawn on the first island with the most room around it, not far from the start, and with nothing
@@ -52,7 +53,7 @@ export function mooring(place, taken = () => false) {
   return best;
 }
 
-function build(place, art) {
+function build(place, art, blocks) {
   const mesh = art.group(place.group), b = art.batch(mesh), fire = art.batch(mesh, true);
   // The basket, open at the top, with a rim that you can hold on to.
   b.box(0x9a6536, 0, .05, 0, 1.02, .1, 1.02);
@@ -67,20 +68,51 @@ function build(place, art) {
   fire.box(0xfff0a0, 0, 2.2, 0, .1, .28, .1);
   fire.finish();
   const flame = mesh.children.at(-1);
-  const cloth = buildVoxelMesh(CLOTH, { cacheKey: 'charm:balloon' }), silk = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const cloth = buildVoxelMesh(clothOf(blocks), { cacheKey: 'charm:balloon' + blocks }), silk = new THREE.MeshLambertMaterial({ vertexColors: true });
   silk._owned = true;
   cloth.material = silk;
-  cloth.scale.setScalar(.122);
+  cloth.scale.setScalar(2.68 / blocks);
   cloth.position.y = 2.1;
   mesh.add(cloth);
-  return { mesh, flame, cloth, silk };
+  // The burner roars on the way up. After dark it makes a lantern of the cloth.
+  const glow = (heat, night, time) => {
+    flame.visible = heat > .05 || night > .3;
+    const burn = Math.max(heat, night * .45) * (.9 + .1 * Math.sin(time * 23));
+    flame.scale.set(1, .4 + burn, 1);
+    flame.position.y = 2.04 * (.6 - burn);
+    silk.color.setScalar(1 + Math.max(heat * .12, night * .8));
+    silk.emissive.set(0xff8f3a).multiplyScalar(night * (.3 + heat * .15));
+  };
+  return { mesh, cloth, glow };
 }
 
-export function balloon(place, taken) {
+// The view widens on the way up, as long as the camera follows the same explorer.
+function lens(place, much) {
+  let base = 0, wide = 0, guest = null;
+  const set = () => {
+    const { world } = place;
+    if (!guest || world?.followObj !== guest) { guest = null; return; }
+    world.span = base * (1 + much * wide);
+    world._applyProjection();
+    if (!wide) guest = null;
+  };
+  return {
+    start() { base = place.world?.span || 0; guest = place.world?.followObj || null; },
+    back() { wide = 0; set(); },
+    widen(aim, dt) {
+      if (!guest) return;
+      wide += (aim - wide) * Math.min(1, dt * 1.6);
+      if (!aim && wide < .004) wide = 0;
+      set();
+    },
+  };
+}
+
+export function balloon(place, taken, plain = false) {
   const spot = mooring(place, taken);
   if (!spot) return null;
   const home = place.worldPos(spot.x, spot.z), ground = home.y, art = sculptor();
-  const { mesh, flame, cloth, silk } = build(place, art);
+  const { mesh, cloth, glow } = build(place, art, plain ? 10 : 16), view = lens(place, plain ? .16 : .38);
   mesh.userData.alive = true;
   const shadow = makeContactShadow({ radius: .8, opacity: .26 });
   shadow.position.set(home.x, ground + .02, home.z);
@@ -90,7 +122,7 @@ export function balloon(place, taken) {
   // Halfway between the middle and the coast: over all the islands of the ring.
   const way = seaway(place).filter((_, i) => i % 6 === 0).map(p => p.clone().multiplyScalar(.6));
   const at = home.clone().setY(ground + REST), speed = new THREE.Vector3(), goal = new THREE.Vector3(), want = new THREE.Vector3();
-  let state = 'home', next = 0, climb = 0, turn = 0, landing = null, asked = 0, host = false, base = 0, wide = 0, heat = 0, spanFor = null;
+  let state = 'home', next = 0, climb = 0, turn = 0, landing = null, asked = 0, host = false, heat = 0;
 
   const ship = {
     mesh, joy: 0, pace: 1, rider: null,
@@ -104,16 +136,9 @@ export function balloon(place, taken) {
     leave(now) {
       landing = null;
       state = 'back';
-      if (now && spanFor && place.world?.followObj === spanFor) { wide = 0; zoom(); }
+      if (now) view.back();
     },
   };
-  function zoom() {
-    const { world } = place;
-    if (!spanFor || world?.followObj !== spanFor) { spanFor = null; return; }
-    world.span = base * (1 + WIDER * wide);
-    world._applyProjection();
-    if (!wide) spanFor = null;
-  }
   const steer = (dt, pace, near) => {
     want.set(goal.x - at.x, 0, goal.z - at.z);
     const far = want.length(), fast = near ? Math.min(pace, far * 1.4) : pace;
@@ -135,7 +160,6 @@ export function balloon(place, taken) {
     return !asked;
   };
   const idle = () => state === 'home' && !ship.rider;
-  mesh.name = 'balloon';
   place.registerPickable?.(mesh, () => idle() ? spot : null, { anchorY: 1.2, magnet: 24 });
 
   return {
@@ -163,8 +187,7 @@ export function balloon(place, taken) {
       ship.joy = Math.max(0, ship.joy - dt);
       if (rider && ship.pace > 1 && state === 'home') { // everybody is on board
         state = 'tour';
-        base = place.world?.span || 0;
-        spanFor = place.world?.followObj || null;
+        view.start();
         next = way.reduce((best, p, i) => Math.hypot(p.x - at.x, p.z - at.z) < Math.hypot(way[best].x - at.x, way[best].z - at.z) ? i : best, 0);
         audio.sfx('swoosh');
       }
@@ -181,11 +204,11 @@ export function balloon(place, taken) {
       } else if (state === 'back') {
         goal.copy(home);
         const far = steer(dt, near && Math.hypot(near.x - at.x, near.z - at.z) > 24 ? 9 : 3, true);
-        rise(ground + (far > .3 ? HIGH : REST), dt);
+        const free = !near || Math.hypot(near.x - home.x, near.z - home.z) > 1.3; // nobody on its lawn
+        rise(ground + (far > .3 ? HIGH : free ? REST : LOW), dt);
         if (far < .3 && at.y < ground + REST + .06) { state = 'home'; at.copy(home).setY(ground + REST); speed.set(0, 0, 0); climb = 0; }
       }
-      const aim = ['tour', 'down'].includes(state) ? Math.min(1, Math.max(0, (at.y - ground - REST) / HIGH)) : 0;
-      if (spanFor) { wide += (aim - wide) * Math.min(1, dt * 1.6); if (!aim && wide < .004) wide = 0; zoom(); }
+      view.widen(['tour', 'down'].includes(state) ? Math.min(1, Math.max(0, (at.y - ground - REST) / HIGH)) : 0, dt);
       const sway = calm || state === 'home' ? .25 : 1, hop = Math.sin(Math.min(1, ship.joy / .9) * Math.PI) * (state === 'home' ? .22 : 0);
       mesh.position.set(at.x, at.y + hop + (calm ? 0 : Math.sin(time * 1.3) * .03), at.z);
       const fast = Math.hypot(speed.x, speed.z);
@@ -195,13 +218,7 @@ export function balloon(place, taken) {
       ship.face += (Math.PI / 4 + look - ship.face) * Math.min(1, dt * 1.5);
       mesh.rotation.set(calm ? 0 : Math.sin(time * .9) * .025 * sway, 0, calm ? 0 : Math.cos(time * .7) * .025 * sway);
       mesh.updateMatrix();
-      // The burner roars on the way up and glows a little after dark.
-      flame.visible = heat > .05 || night > .3;
-      const burn = Math.max(heat, night * .45) * (calm ? 1 : .9 + .1 * Math.sin(time * 23));
-      flame.scale.set(1, .4 + burn, 1);
-      flame.position.y = 2.04 * (.6 - burn);
-      silk.color.setScalar(1 + Math.max(heat * .12, night * .8));
-      silk.emissive.set(0xff8f3a).multiplyScalar(night * (.3 + heat * .15)); // a lantern in the sky
+      glow(heat, night, calm ? 0 : time);
       const c = place.cellAt(Math.floor(at.x + place.size.w / 2), Math.floor(at.z + place.size.d / 2)), high = at.y - ground;
       shadow.position.set(at.x, (c ? place.worldPos(Math.floor(at.x + place.size.w / 2), Math.floor(at.z + place.size.d / 2)).y : -.2) + .03, at.z);
       shadow.scale.setScalar(1 + high * .18);

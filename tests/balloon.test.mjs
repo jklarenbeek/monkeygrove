@@ -53,6 +53,9 @@ test('it rises with a guest, comes down where asked, and floats home alone', () 
   run(40);
   assert.equal(down, 1);
   run(30);
+  assert.equal(air.state, 'back', 'somebody stands on its lawn');
+  assert.ok(ship.mesh.position.y - home.y > 1.5);
+  run(6, { x: home.x + 3, z: home.z });
   assert.equal(air.state, 'home');
   assert.ok(ship.mesh.position.distanceTo(home) < .5);
   assert.equal(place.world.span, 12);

@@ -7,8 +7,10 @@ import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
 import { ripple } from './rustle.js';
 import { aboard } from './cruise.js'; // comes with the boats, not with the first download
+import { arrow, seaway, STEPS } from './seaway.js';
+import { balloon } from './balloon.js';
 
-const STEPS = 144, ROOM = 3, SPEED = .55;
+const SPEED = .55, INVITES = 6.5; // tiles a second, and how close a boat has to be
 const crews = [
   { hull: 0xe95d48, sail: [0xfffaf0, 0xff8f5c], fur: 0x8a5a34, face: 0xf3c999 },
   { hull: 0x2a9ccb, sail: [0xffd451, 0xfffaf0], fur: 0xf6a13c, face: 0xfff0d6 },
@@ -16,27 +18,6 @@ const crews = [
   { hull: 0x7d5fc4, sail: [0xa9e07a, 0xfffaf0], fur: 0xfff3e2, face: 0xffc9d6 },
   { hull: 0xf0a030, sail: [0x7fd8e8, 0xfffaf0], fur: 0x5b4636, face: 0xe8d2b0 },
 ];
-
-// A closed way round everything that is land, in places of the group.
-export function seaway(place) {
-  const { w, d } = place.size, far = Math.hypot(w, d) / 2 + 2;
-  const land = (x, z) => place.cellAt(Math.floor(x + w / 2), Math.floor(z + d / 2))
-    || place.moored?.some(b => Math.abs(b.x - x) < b.wide && Math.abs(b.z - z) < .5);
-  const shore = Array.from({ length: STEPS }, (_, i) => {
-    const a = i / STEPS * Math.PI * 2;
-    for (let r = far; r > 0; r -= .5) if (land(Math.cos(a) * r, Math.sin(a) * r)) return r;
-    return 0;
-  });
-  // First as wide as the widest neighbour, then smooth. The mean of maxima never cuts a cape.
-  const wide = 6, turn = i => (i + STEPS * 2) % STEPS;
-  const near = (list, i, f) => f(Array.from({ length: wide * 2 + 1 }, (_, k) => list[turn(i + k - wide)]));
-  const reach = shore.map((_, i) => near(shore, i, l => Math.max(...l)));
-  const even = reach.map((_, i) => near(reach, i, l => l.reduce((n, v) => n + v, 0) / l.length));
-  return even.map((r, i) => {
-    const a = i / STEPS * Math.PI * 2;
-    return new THREE.Vector3(Math.cos(a) * (r + ROOM), 0, Math.sin(a) * (r + ROOM));
-  });
-}
 
 function build(art, parent, { hull, sail, fur, face }, plain) {
   const boat = art.group(parent), b = art.batch(boat), light = plain ? b : art.batch(boat, true);
@@ -67,19 +48,6 @@ function build(art, parent, { hull, sail, fur, face }, plain) {
   b.finish();
   if (!plain) light.finish();
   return boat;
-}
-
-// A yellow arrow hops above a boat that is close enough to jump aboard.
-const INVITES = 6.5;
-export function arrow(art, place) {
-  const sign = art.group(place.group), b = art.batch(sign, true);
-  [[.6, .2, 0], [.42, .14, .14], [.24, .14, .28], [.1, .12, .4]].forEach(([w, h, y]) => {
-    b.box(0xfffaf0, 0, -y - .02, 0, w + .1, h + .06, .16);
-    b.box(0xffc83d, 0, -y, .03, w, h, .16);
-  });
-  b.finish();
-  sign.visible = false;
-  return sign;
 }
 
 // The lantern on the bow lights the water after dark: soft in the middle, a little restless.
@@ -193,18 +161,20 @@ export function boats(place, ring, sea, plain = false) {
   };
 }
 
-// The sea of a slow device: the same boats and the same ride, one draw call for each boat in view.
+// A slow device: the same boats, one draw call for each boat in view, and the hot-air balloon.
 export function plainSea(place, lamps) {
   if (!place.water || place.landmarks === undefined) return lamps;
-  const fleet = boats(place, { add() {} }, -.2, true);
+  const fleet = boats(place, { add() {} }, -.2, true), air = balloon(place, undefined, true);
   let time = 0;
   return {
     boats: fleet,
+    air,
     update(dtMs) {
-      const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.();
+      const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.(), near = place.ride || (at && place.worldPos(at.x, at.z));
       time += dt;
       lamps.update(dtMs);
-      fleet.update(dt, place.ride || (at && place.worldPos(at.x, at.z)), time);
+      fleet.update(dt, near, time);
+      air?.update(dt, near, time, place.lamp || 0);
     },
     touch: (x, z) => fleet.greet(x, z) || ripple(place, x, z),
   };

@@ -1,7 +1,8 @@
 import { afterEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { boats, seaway } from '../src/boats.js';
+import { boats } from '../src/boats.js';
+import { seaway } from '../src/seaway.js';
 import { archipelago } from '../src/atlas/grove.js';
 import { strand } from '../src/atlas/strand.js';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
