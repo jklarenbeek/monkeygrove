@@ -211,7 +211,7 @@ export function surround(rows, theme, seed, islets = 0) {
 // Room for one great sight behind the board: nine tiles, a clear border and no tree before it.
 // It rises on the far side, so it can hide the sea and the woods but never a number. And to the
 // left or the right, because the question hangs over the middle on a wide screen.
-export const SIGHTS = ['tide', 'garden', 'stump', 'vines'];
+export const SIGHTS = ['tide', 'garden', 'stump', 'vines', 'business'];
 function stand(rows, board, w, d, theme, s) {
   if (!SIGHTS.includes(theme)) return rows;
   const grid = rows.map(row => [...row]);

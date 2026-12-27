@@ -505,7 +505,7 @@ scripts/
   lesson, at least two tiles from any land. They are ordinary wild land: same turf, foam,
   flowers and snow.
 - **Great sights** (`chamber/sights.js`). Every lesson world has one large thing to recognise it
-  by: a stranded ship, a glasshouse, a hollow stump, an old temple. `stand()` in `chamber/land.js`
+  by: a stranded ship, a glasshouse, a hollow stump, an old temple, a market hall with scales. `stand()` in `chamber/land.js`
   makes the room (letter `6`): behind the board, so it never covers a number, to the left or the
   right of the question, and without a tree in front. It reacts to a right answer (`joy`). One mesh on every tier. It takes part in winter (`snow`) and lights up (`glass`).
 - **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the

@@ -1,6 +1,7 @@
 // One great sight behind the board of every lesson world, so a child sees at once where it is:
 // a stranded ship at the Tide Pools, a glasshouse in the Banana Garden, a hollow stump somebody
-// lives in at the Sharing Stump, an old temple with crystals on Vine Heights. land.js makes the
+// lives in at the Sharing Stump, an old temple with crystals on Vine Heights, and a market hall with
+// golden scales where decimals, percentages and measures are at home. land.js makes the
 // room, on the far side of every number. One mesh each, the same on every tier.
 import * as THREE from 'three';
 import { buildVoxelMesh, shape } from '../voxel.js';
@@ -92,10 +93,42 @@ function temple() {
   });
 }
 
+function market() {
+  const [mx, mz] = [9, 8];
+  return shape(19, 21, 17, { S: '#cfc6b4', s: '#bdb3a0', W: '#fff6e4', B: '#2f86c8', b: '#a8703f', D: '#c48a55', d: '#7a5233', R: '#ef5b4f', O: '#ff9f43', G: '#6cc35a', Y: '#ffcf3f', y: '#ffe58a', L: '#ffdf8a' }, (x, y, z) => {
+    if (y < 2) return x >= y && x <= 18 - y && z >= y && z <= 16 - y ? ((x >> 2) + (z >> 2)) % 3 ? 'S' : 's' : null;
+    const front = z === 13, right = x === 15, left = x === 3, back = z === 3, inside = x > 2 && x < 16 && z > 2 && z < 14;
+    if (y < 9) {
+      if (!inside) return y === 7 && ((z === 14 && x % 5 === 4) || (x === 16 && z % 5 === 3)) ? 'L' : null; // lanterns under the roof
+      if ((front || back) && (left || right || x === mx)) return 'W';
+      if ((left || right) && z === mz) return 'W';
+      if (back || left || !(front || right)) return 'd'; // dark inside
+      if ((front || right) && y < 5) return y === 4 ? 'D' : (front ? x : z) % 3 ? 'b' : 'd'; // counters
+      if ((front || right) && y === 5) return ['R', 'R', 'G', 'O', 'O', 'Y', null][((front ? x : z + 4) >> 1) % 7]; // fruit in heaps
+      return null;
+    }
+    // A striped roof in steps, hanging over a little.
+    const step = Math.max(0, y - 10), l = 1 + step, r = 17 - step, n = 1 + step, f = 15 - step;
+    if (y < 15 && x >= l && x <= r && z >= n && z <= f) {
+      const along = x === l || x === r || (z !== n && z !== f && Math.min(x - l, r - x) < Math.min(z - n, f - z)) ? z : x;
+      const stripe = Math.floor((along + 1) / 2) % 2 ? 'B' : 'W';
+      if (y === 9) return (x === l || x === r || z === n || z === f) && stripe === 'B' ? 'B' : null; // the hem
+      return y === 14 && x > l && x < r && z > n && z < f ? 'W' : stripe;
+    }
+    // The golden scales: an apple weighs as much as a coin.
+    if (x === mx && z === mz && y < 21) return 'Y';
+    if (y === 19 && z === mz && x > 2 && x < 16) return 'y';
+    const pan = Math.min(Math.abs(x - 3), Math.abs(x - 15));
+    if (z === mz && !pan && y > 15 && y < 19) return y === 17 ? x < mx ? 'R' : 'O' : 'Y';
+    if (y === 16 && pan < 2 && Math.abs(z - mz) < 2) return 'Y';
+  });
+}
+
 const SIGHT = {
   tide: { build: ship, tall: 3.3, lean: .13, glass: [0xffd166], gifts: [0xffd166, 0xffe9a8, 0x8fe3ff] },
   garden: { build: glasshouse, tall: 2.35, glass: [0xbfe9f2], gifts: [0xff9fc0, 0xffd451, 0x8fd36f] },
   stump: { build: stump, tall: 2.3, glass: [0xffdf8a], gifts: [0x8fd36f, 0xffb36b, 0xff8f8f] },
+  business: { build: market, tall: 3.15, glass: [0xffdf8a], gifts: [0xffcf3f, 0xffe58a, 0x8fd0ff] },
   vines: { build: temple, tall: 2.75, gifts: [0xc9a6ff, 0xe9dcff, 0x9fe8ff] },
 };
 
