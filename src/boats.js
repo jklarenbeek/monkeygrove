@@ -10,6 +10,7 @@ import { aboard } from './cruise.js'; // comes with the boats, not with the firs
 import { arrow, seaway, STEPS } from './seaway.js';
 import { balloon } from './balloon.js';
 import { trampoline } from './trampoline.js';
+import { hillSlide } from './slide.js';
 
 const SPEED = .55, INVITES = 6.5; // tiles a second, and how close a boat has to be
 const crews = [
@@ -162,17 +163,22 @@ export function boats(place, ring, sea, plain = false) {
   };
 }
 
-// A slow device: the same boats, one draw call for each boat in view, the hot-air balloon and the trampoline.
+// A slow device: the same boats, one draw call for each boat in view, the balloon, the trampoline and the slide.
 export function plainSea(place, lamps) {
   if (!place.water || place.landmarks === undefined) return lamps;
   const fleet = boats(place, { add() {} }, -.2, true), air = balloon(place, undefined, true);
-  const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3);
+  const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place);
   let time = 0;
   return {
     boats: fleet,
     air,
     spring,
-    react(type, at) { if (type === 'player-hop') spring?.step(at.x, at.z); },
+    slide,
+    react(type, at) {
+      if (type !== 'player-hop') return;
+      spring?.step(at.x, at.z);
+      slide?.step(at.x, at.z);
+    },
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.(), near = place.ride || (at && place.worldPos(at.x, at.z));
       time += dt;

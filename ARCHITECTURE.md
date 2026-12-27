@@ -333,6 +333,10 @@ scripts/
   time, with a somersault or a twirl at the top. Passing over it is only a springy step. A tap on it or on the
   explorer asks for more (`touch()`, before the tricks of `tricks.js`), a
   step ends it at the next landing. `mow()` in `nearby.js` keeps the plants off that lawn and off the balloon's.
+- **The hill slide** (`slide.js`, every tier, one draw). `slideSpot()` looks for a hill of three terraces that
+  runs down towards the camera, with the sea beside its top. Whoever stops on the upper half slides down, the
+  pet behind, and jumps off beside the end, where the balloon does not hide them. `player.landing` is that place
+  during the ride, so a tap meanwhile plans its way from there. A tap on the slide walks to the top.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note

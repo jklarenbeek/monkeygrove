@@ -22,6 +22,7 @@ import { snowballs } from './snowballs.js';
 import { bunting } from './bunting.js';
 import { balloon } from './balloon.js';
 import { trampoline } from './trampoline.js';
+import { hillSlide } from './slide.js';
 import { floes } from './floes.js';
 import { fallingStar } from './fallingstar.js';
 import { dolphins } from './dolphins.js';
@@ -387,6 +388,7 @@ export function attachCharm(place) {
   const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
   const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, tree?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, tree?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
+  const slide = outdoors ? hillSlide(place) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => [found?.made.winter, tree?.spot, air?.spot, spring?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   let time = 0, was = null, party = false;
   return {
@@ -398,6 +400,7 @@ export function attachCharm(place) {
     flags,
     air,
     spring,
+    slide,
     sky,
     snow,
     rolling,
@@ -444,6 +447,7 @@ export function attachCharm(place) {
       tree?.step(x, z);
       flags?.step(x, z);
       spring?.step(x, z);
+      slide?.step(x, z);
       was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.
