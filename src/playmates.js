@@ -105,9 +105,10 @@ function jumper(place, mat) {
   };
 }
 
+// It rests where the balloon does not hide it.
 function climber(place, slide) {
-  const { spot, line, base, end } = slide, pal = friend(place), on = (k, out) => out.copy(line.getPoint(k)).add(base);
-  const rests = [[-1, 0], [0, 1]].map(([a, b]) => place.worldPos(spot.x + a, end.z + b)), foot = on(1, new THREE.Vector3()), to = new THREE.Vector3();
+  const { line, base, end } = slide, pal = friend(place), on = (k, out) => out.copy(line.getPoint(k)).add(base);
+  const rests = [[1, 0], [0, 1]].map(([a, b]) => place.worldPos(end.x + a, end.z + b)), foot = on(1, new THREE.Vector3()), to = new THREE.Vector3();
   const STEPS = 10;
   let step = -1, wait = 4, round = 0;
   const down = (k) => {
@@ -126,7 +127,7 @@ function climber(place, slide) {
       } else if (step === -2) { // down again: aside, or once more
         step = -1;
         wait = 4 + (++round * 5) % 7;
-        pal.go(roomy(rests, near), { high: .35 });
+        pal.go(roomy(rests, near), { ms: 420, high: .45 });
       } else if (!free || (round % 3 === 1 && step === 6)) down(1 - step / STEPS); // slipped, or somebody comes
       else if (step < STEPS) pal.go(on(1 - ++step / STEPS, to), { ms: 300, high: .14, yaw: Math.PI });
       else down(0);
