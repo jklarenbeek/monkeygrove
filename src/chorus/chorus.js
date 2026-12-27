@@ -22,10 +22,10 @@ import './chorus.css';
 const stage = game => canvas => theatre(canvas, game.canvas.dataset, reducedMotion());
 
 function shell(title, top, content) {
-  return `<section class="mc-game"><header>
+  return `<section class="mc-game"><div class="mc-pier"><header>
     ${button('back', '‹', '', `aria-label="${s('Terug', 'Back')}"`)}
     <h2>${title}</h2>${top}</header>
-    <canvas width="320" height="126" aria-hidden="true"></canvas>
+    <canvas width="320" height="126" aria-hidden="true"></canvas></div>
     <div class="mc-deck">${content}</div></section>`;
 }
 
