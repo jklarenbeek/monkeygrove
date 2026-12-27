@@ -272,6 +272,30 @@
   .at-map .at-paper > .at-sea { grid-column:1; }
   .at-map .at-paper > .at-cards { grid-column:2; }
 }
+/* A phone on its side: the picture on the left, the question and its answers on the right, without scrolling. */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px) {
+  body:not(.large-text) .at-estate .at-paper { width:min(100%,780px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; align-items:start; }
+  body:not(.large-text) .at-estate .at-paper > :is(header,.at-tabs,.at-note) { grid-column:1/-1; }
+  body:not(.large-text) .at-estate .at-side { display:grid; gap:9px; }
+  body:not(.large-text) .at-orders .at-paper:has(#kt-story) { width:min(100%,780px); gap:7px; }
+  body:not(.large-text) .at-orders .at-card:has(#kt-story) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-flow:dense; gap:7px 14px; align-items:center; }
+  body:not(.large-text) .at-orders .at-card:has(#kt-story) > * { grid-column:2; margin-block:0; }
+  body:not(.large-text) .at-orders .at-card:has(#kt-story) > :is(svg,.at-slip,.at-purse,#kt-colour,[aria-hidden]) { grid-column:1; }
+  body:not(.large-text) .at-orders .at-card:has(#kt-story) > :is(svg,.at-slip) { grid-row:span 3; max-height:38dvh; }
+  body:not(.large-text) .rain-shop .at-card:has(#kt-story) > :is(#kt-story,.at-list) { grid-column:1; }
+  body:not(.large-text) .at-orders .at-card:has(#kt-story):not(:has(.at-list svg)) > [aria-hidden] { grid-row:span 3; }
+  /* Large answers with a picture stand alone on the right. */
+  body:not(.large-text) .at-orders .at-card:has(#kt-story):has(.at-list svg) > #kt-story { grid-column:1; }
+  body:not(.large-text) .at-orders .at-card:has(#kt-story):has(.at-list svg) > .at-list { grid-row:1/span 3; }
+  body:not(.large-text) .herb-shop .at-card > [aria-hidden] { display:block; }
+  body:not(.large-text) .at-orders .at-paper:has(.at-bike) { width:min(100%,780px); gap:7px; }
+  body:not(.large-text) .at-orders .at-card:has(.at-bike) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-flow:dense; gap:7px 14px; align-items:center; }
+  body:not(.large-text) .at-orders .at-card:has(.at-bike) > * { grid-column:2; margin-block:0; }
+  body:not(.large-text) .at-orders .at-card:has(.at-bike) > :is(svg,h3,.at-purse,.at-bike + b) { grid-column:1; }
+  body:not(.large-text) .at-orders .at-card:has(.at-bike) > svg { grid-row:span 2; max-height:32dvh; }
+  body:not(.large-text) .at-estate .at-cards button { flex-direction:column; justify-content:center; gap:3px; padding:7px 4px; text-align:center; }
+  body:not(.large-text) .rain-shop .at-card:has(#kt-story) > .rain-pots { grid-row:1/span 3; }
+}
 /* One game at a time may be large there: bigger letters, pictures and buttons. */
 @media (min-width:900px) and (min-height:700px) {
   .at-screen:not(.at-map,.at-estate,.at-strand,.at-island,.ck-screen,.vz) { font-size:calc(20px * var(--text-scale)); }
