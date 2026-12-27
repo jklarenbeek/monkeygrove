@@ -4,7 +4,7 @@
 @media (min-aspect-ratio: 5/4) {
   .screen.stage-screen { align-items: flex-end; padding-right: max(3vw, 14px); }
   .stage-screen > .card, .screen.stage-screen .stage-menu { width: min(460px, 50vw); margin-inline: auto 0; }
-  .stage-screen > h2 { margin-right: 64px; }
+  .stage-screen:not(.business-screen) > h2 { margin-right: calc(min(460px, 50vw) / 2); translate: 50%; }
 }
 /* The songs hang under the curtain of the theatre. */
 .stage-menu .business-head { position: relative; padding: 7px 7px 13px 16px; border-radius: 26px 26px 0 0; background: repeating-linear-gradient(90deg, #a92935 0 7px, #c2343f 7px 15px, #98222e 15px 19px); }
@@ -24,6 +24,9 @@
 .btn.stage-night { color: #fff3cf; background: radial-gradient(circle at 4% 30%, #ffe9a3 0 1.3px, transparent 2px), radial-gradient(circle at 9% 68%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 14% 22%, #ffe9a3 0 1.3px, transparent 2px), radial-gradient(circle at 90% 70%, #fff 0 1.3px, transparent 2px), radial-gradient(circle at 93% 24%, #ffe9a3 0 1.3px, transparent 2px), radial-gradient(circle at 96% 74%, #fff 0 1.3px, transparent 2px), linear-gradient(#27407f, #40599f); box-shadow: 0 5px 0 #1b2d5e, 0 8px 12px var(--shadow); }
 .btn.stage-night:active { box-shadow: 0 1px 0 #1b2d5e; }
 
+/* The name of a song on a ribbon of the same curtain, readable above snow and sand. */
+.stage-screen:not(.business-screen) > h2 { z-index: 1; max-width: calc(min(460px, 100vw) - 148px); margin-bottom: -9px; padding: 5px 20px 7px; border: 3px solid #ffc94d; border-radius: 16px; color: #fff; text-shadow: 0 2px 3px #0006; font-size: calc(21px * var(--text-scale)); line-height: 1.15; background: repeating-linear-gradient(90deg, #a92935 0 7px, #b02c38 7px 15px, #98222e 15px 19px); }
+.stage-screen:not(.business-screen) > h2 + .card { padding-top: 22px; }
 /* A song: Kiki says what to do. */
 .stage-says { display: flex; align-items: center; gap: 9px; }
 .stage-says .face { display: block; width: 44px; height: 44px; margin: -4px 0; }
@@ -111,11 +114,12 @@
 .note-glyph { width: calc(38px * var(--text-scale)); height: calc(38px * var(--text-scale)); display: block; margin: 0 auto; }
 
 /* Little room: every key and the Done button in sight. */
+@media (max-height: 600px) and (min-aspect-ratio: 5/4) { .stage-says { padding-right: 40px; } }
 .stage-screen:not(.business-screen) .card > .menu-row { margin-top: 10px; }
 @media (max-height: 600px) {
   .screen.stage-screen:not(.business-screen) { padding-block: 6px; }
-  .stage-screen:not(.business-screen) > h2 { margin-bottom: 8px; }
-  .stage-screen:not(.business-screen) > .card { padding: 9px 14px; }
+  .stage-screen:not(.business-screen) > h2 { margin-bottom: -7px; padding-block: 2px 3px; font-size: calc(18px * var(--text-scale)); }
+  .stage-screen:not(.business-screen) > h2 + .card { padding: 13px 14px 9px; }
   .stage-screen:not(.business-screen) .business-prompt { margin: 0 0 5px; font-size: calc(15px * var(--text-scale)); }
   .stage-screen:not(.business-screen) .btn { min-height: 44px; padding-block: 5px; font-size: calc(16px * var(--text-scale)); }
   .stage-pads { height: 96px; margin: 7px 0; background-position: center 18px, center 70px; }
