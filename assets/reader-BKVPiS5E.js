@@ -1,1 +1,0 @@
-import{q as e,u as n}from"./index-BupnB3b7.js";function t(){const t=window.speechSynthesis,s=e(t?.getVoices()||[],n().lang||"en");if(!s)return null;let o=null;const a=()=>{o&&t.cancel()};return{stop:a,read(e){a();const n=new SpeechSynthesisUtterance(e);n.voice=s,n.lang=s.lang,n.rate=.88,o=n,n.onend=()=>{o===n&&(o=null)},t.speak(n)}}}export{t as r};
