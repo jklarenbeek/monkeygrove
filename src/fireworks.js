@@ -59,15 +59,17 @@ const SHAPES = {
 export const shapes = Object.keys(SHAPES);
 
 // One small square for every spark and for each piece of its tail.
-const [SPARK, ROCKET, SHINE] = [0, 1, 2];
+const [SPARK, ROCKET, SHINE, SMOKE] = [0, 1, 2, 3];
 export function sparks(name, number = newYear()) {
   const dir = [], info = [], trail = name === 'number' ? 2 : TRAIL; // a number has to stay sharp
   const add = (d, second, kind, lag, own) => { dir.push(d.x, d.y, d.z); info.push(second, kind, lag, own); };
+  // A number is there to be read: smoke behind it, or it is lost against the balloon and the snow.
+  if (name === 'number') add(across, 0, SMOKE, 0, 0);
   SHAPES[name](number).forEach((side, second) => side.forEach((d, i) => {
     for (let lag = 0; lag < trail; lag++) add(d, second, SPARK, lag, (i * .618) % 1);
   }));
   for (let lag = 0; lag < 12; lag++) add(across, 1, ROCKET, lag, 0);
-  add(across, 0, SHINE, 0, 0);
+  if (name !== 'number') add(across, 0, SHINE, 0, 0);
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
   geo.setIndex([0, 1, 2, 0, 2, 3]);
@@ -83,11 +85,12 @@ const material = () => {
     vertexShader: `
       attribute vec3 dir; attribute vec4 info;
       uniform float uT; uniform vec3 uFrom, uAt, uOne, uTwo;
-      varying vec2 vAt; varying vec3 vTint; varying float vGlow;
+      varying vec2 vAt; varying vec3 vTint; varying float vGlow, vSmoke;
       void main() {
         float second = info.x, kind = info.y, lag = info.z, own = info.w, size, t;
         vec3 p;
         vAt = position.xy;
+        vSmoke = 0.;
         vTint = mix(uOne, uTwo, second);
         if (kind < .5) {
           t = uT - ${RISE.toFixed(2)} - lag * .055;
@@ -104,6 +107,11 @@ const material = () => {
           vGlow = step(0., t) * (1. - smoothstep(.85, 1., k)) * (1. - lag / 12.);
           vTint = vec3(1., .8, .42);
           size = .17 * (1. - lag * .05);
+        } else if (kind > 2.5) {
+          t = uT - ${RISE.toFixed(2)};
+          p = uAt - vec3(0., .34 * t * t, 0.);
+          vGlow = vSmoke = .66 * smoothstep(0., .7, t) * (1. - smoothstep(.7, 1., t / ${LIFE.toFixed(2)}));
+          size = 5.2;
         } else {
           t = uT - ${RISE.toFixed(2)};
           p = uAt;
@@ -111,15 +119,16 @@ const material = () => {
           size = 3.4;
         }
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
-        gl_Position.xy += position.xy * size * vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * step(.001, abs(vGlow));
+        gl_Position.xy += position.xy * vec2(1., kind > 2.5 ? .42 : 1.) * size * vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * step(.001, abs(vGlow));
       }`,
     fragmentShader: `
-      varying vec2 vAt; varying vec3 vTint; varying float vGlow;
+      varying vec2 vAt; varying vec3 vTint; varying float vGlow, vSmoke;
       void main() {
         float far = 1. - min(1., length(vAt)), soft = far * far;
         // The shine around a flower only adds light. A spark also covers what is behind it,
         // or its colour would drown in the snow.
-        if (vGlow < 0.) gl_FragColor = vec4(vTint * soft * -vGlow, 0.);
+        if (vSmoke > 0.) gl_FragColor = vec4(vec3(.012, .02, .06) * vSmoke, 1.) * smoothstep(0., .8, far) * vec4(1., 1., 1., vSmoke);
+        else if (vGlow < 0.) gl_FragColor = vec4(vTint * soft * -vGlow, 0.);
         else {
           float heart = smoothstep(.42, .78, far);
           gl_FragColor = vec4((vTint * (soft * .3 + heart * .75) + heart * .06) * vGlow, (soft * .25 + heart * .75) * vGlow);

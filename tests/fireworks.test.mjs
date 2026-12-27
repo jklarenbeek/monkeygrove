@@ -67,3 +67,11 @@ test('a rocket writes the number of the new year, also on the last evening of th
   assert.equal(Math.min(...xs), -Math.max(...xs), 'the number hangs in the middle');
   assert.equal(new Set(dots.map(String)).size, dots.length, 'no spark lies on another');
 });
+
+test('only a number has smoke behind it, and it is drawn first', async () => {
+  const { sparks } = await import('../src/fireworks.js');
+  const kinds = name => { const info = sparks(name, 2027).getAttribute('info'); return Array.from({ length: info.count }, (_, i) => info.getY(i)); };
+  assert.equal(kinds('number').indexOf(3), 0);
+  assert(!kinds('number').includes(2));
+  assert(!kinds('heart').includes(3) && kinds('heart').includes(2));
+});
