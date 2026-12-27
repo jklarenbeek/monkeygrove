@@ -59,6 +59,8 @@ export class Expeditions {
       if (b) b.hidden = !this.voice;
     };
     window.speechSynthesis?.addEventListener('voiceschanged', this.voices);
+    this.turned = () => this.company();
+    window.addEventListener('resize', this.turned);
     this.save();
     this.show(this.grade >= 6 ? 'harbour' : 'grades');
     return true;
@@ -80,6 +82,15 @@ export class Expeditions {
     this.root.scrollTop = 0;
     this.root.focus({ preventScroll: true });
     if (mode === 'puzzle') this.input();
+    this.company();
+  }
+
+  // After the first step the friend stays along, as long as nothing has to scroll for it.
+  company() {
+    const host = this.root.querySelector('.ex-along');
+    if (!host) return;
+    host.hidden = false;
+    host.hidden = this.root.scrollHeight > this.root.clientHeight;
   }
 
   begin(role, hard = challenge(this, role)) {
@@ -126,6 +137,7 @@ export class Expeditions {
       : (missed ? this.t('Kijk nog eens. ', 'Try again. ') : '') + (this.errors === 2 && item.expression ? item.expression : tip);
     el.hidden = false;
     this.root.querySelector('.ex-hint').textContent = '💡 ↻';
+    this.company();
     el.scrollIntoView({ block: 'nearest' });
     this.save();
   }
@@ -238,6 +250,7 @@ export class Expeditions {
 
   exit() {
     this.stop();
+    window.removeEventListener('resize', this.turned);
     window.speechSynthesis?.removeEventListener('voiceschanged', this.voices);
   }
 

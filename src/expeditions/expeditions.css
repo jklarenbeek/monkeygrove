@@ -131,6 +131,9 @@
 .ex-host .ex-isle { width:auto; }
 .ex-host span { display:block; height:76%; width:auto; margin-left:-12px; }
 .ex-host span svg { display:block; height:100%; width:auto; }
+.ex-along[hidden] { display:none; }
+html:not(.reduce-motion) .ex-along span { animation:ex-hop .9s .15s; }
+@keyframes ex-hop { 0%,45%,100% { translate:0; } 22% { translate:0 -26%; } 66% { translate:0 -12%; } }
 .ex-text mark { background:#ffe371; color:#173751; border-radius:3px; }
 @media (max-height:590px) { .ex-host { height:58px; } }
 @media (max-height:400px) { .ex-host { display:none; } }

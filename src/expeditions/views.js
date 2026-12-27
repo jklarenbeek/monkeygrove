@@ -63,10 +63,10 @@ function pad(v, item) {
 
 const friends = { architect: 'bunny', trade: 'redpanda', hotel: 'bunny', restaurant: 'owl', weather: 'duckling', detective: 'monkey', bridge: 'turtle' };
 const art = {};
-function scene(role) {
+function scene(role, along) {
   const friend = friends[role];
   art[friend] ??= voxelSvg(getCreature(friend).full);
-  return `<div class="ex-host" aria-hidden="true">${island(role)}<span>${art[friend]}</span></div>`;
+  return `<div class="ex-host${along ? ' ex-along' : ''}" aria-hidden="true">${island(role)}<span>${art[friend]}</span></div>`;
 }
 
 function puzzle(v) {
@@ -84,7 +84,7 @@ function puzzle(v) {
   const chart = q.visual ? diagram(q.visual, v.plotValue()) : '';
   return bar(v, t(...jobs[q.role]), `<b>${index + 1} / ${q.stages.length}</b>`)
     + `<div class="ex-dots">${q.stages.map((_, i) => `<i class="${i <= index ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="ex-desk"><div class="ex-message">${index === 0 ? scene(q.role) : ''}<div class="ex-story ex-sheet">
+    <div class="ex-desk"><div class="ex-message">${scene(q.role, index > 0)}<div class="ex-story ex-sheet">
     <div class="ex-tools">${btn('line', '📖 ' + (line < 0 ? t('Zin voor zin', 'One line') : `${line + 1}/${entries.length} ›`))}
     ${listen}${btn('hint', '💡 ' + t('Tip', 'Hint'), 'ex-hint')}</div>
     ${story}<div class="ex-chart">${chart}</div>
