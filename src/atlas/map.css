@@ -272,11 +272,14 @@
   .at-map .at-paper > .at-sea { grid-column:1; }
   .at-map .at-paper > .at-cards { grid-column:2; }
 }
-/* A phone on its side: the picture on the left, the question and its answers on the right, without scrolling. */
+/* A screen on its side, phone, tablet or laptop: the picture on the left, the question and its answers on the right, without scrolling. */
 @media (orientation:landscape) and (max-height:520px) and (min-width:600px) {
   :root .at-estate .at-paper { width:min(100%,780px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; align-items:start; }
   :root .at-estate .at-paper > :is(header,.at-tabs,.at-note) { grid-column:1/-1; }
   :root .at-estate .at-side { display:grid; gap:9px; }
+  :root .at-estate .at-cards button { flex-direction:column; justify-content:center; gap:3px; padding:7px 4px; text-align:center; }
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px), (orientation:landscape) and (min-width:900px) {
   :root .at-orders .at-paper:has(#kt-story) { width:min(100%,780px); gap:7px; }
   :root .at-orders .at-card:has(#kt-story) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-flow:dense; gap:7px 14px; align-items:center; }
   :root .at-orders .at-card:has(#kt-story) > * { grid-column:2; margin-block:0; }
@@ -293,8 +296,21 @@
   :root .at-orders .at-card:has(.at-bike) > * { grid-column:2; margin-block:0; }
   :root .at-orders .at-card:has(.at-bike) > :is(svg,h3,.at-purse,.at-bike + b) { grid-column:1; }
   :root .at-orders .at-card:has(.at-bike) > svg { grid-row:span 2; max-height:32dvh; }
-  :root .at-estate .at-cards button { flex-direction:column; justify-content:center; gap:3px; padding:7px 4px; text-align:center; }
+  :root .at-orders .at-card:has(.at-bike) > .at-receipt { grid-column:1; grid-row:span 3; }
   :root .rain-shop .at-card:has(#kt-story) > .rain-pots { grid-row:1/span 3; }
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:521px) {
+  .at-screen:is(.at-orders,.at-academy) { font-size:calc(20px * var(--text-scale)); }
+  :root .at-orders .at-paper:is(:has(#kt-story),:has(.at-bike)), :root .at-academy .at-paper:has(.at-pad) { width:min(100%,46em); gap:12px; }
+  :root .at-orders .at-card:is(:has(#kt-story),:has(.at-bike)), :root .at-academy .at-card:has(.at-pad) { gap:12px 24px; padding:18px; }
+  /* The keys of a calculator, next to the question. */
+  .at-academy .at-card:has(.at-pad) { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+  .at-academy .at-card:has(.at-pad) > * { grid-column:1; margin:0; }
+  .at-academy .at-card:has(.at-pad) > .at-problem { grid-row:1/3; }
+  :root .at-academy .at-card > output { grid-area:1/2; }
+  .large-text .at-academy .at-card:has(.at-pad) > .at-problem { max-height:24dvh; }
+  .at-academy .at-paper:has(.at-pad) > .at-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :root .at-academy .at-card > .at-pad { grid-area:2/2/6; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:center; }
 }
 /* One game at a time may be large there: bigger letters, pictures and buttons. */
 @media (min-width:900px) and (min-height:700px) {
