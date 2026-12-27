@@ -9,6 +9,7 @@ import { audio } from '../audio.js';
 import { islandBloom } from '../story/engine.js';
 import { storyHexagram } from './hexagram.js';
 import { NARRATIVE_BEATS } from '../story/chapters.js';
+import { head, shown } from './figures.js';
 import { voxelSvg } from '../voxelsvg.js';
 import { getCreature } from '../mesh/creatures.js';
 import { reducedMotion } from '../a11y.js';
@@ -43,7 +44,7 @@ function balance({ linesDrawn }) {
   return ['div', { style: 'margin-top:14px;opacity:.9' },
     ['div', { class: 's-name', style: LABEL }, t('story.balance.label')],
     ['div', { style: 'margin:6px 0' }, [0, 1, 2, 3, 4, 5].map(i => ['span', {
-      style: `display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 3px;background:${i < linesDrawn ? '#7ccf7c' : 'rgba(255,255,255,.18)'}`,
+      style: `display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 3px;background:${i < linesDrawn ? '#7ccf7c' : 'rgba(110,84,48,.17)'}`,
     }])],
     ['div', { style: 'font-size:calc(16px * var(--text-scale));font-weight:700' }, t('story.balance.value', { n: linesDrawn })]];
 }
@@ -114,7 +115,8 @@ export function showStoryBeat(beatKey, ctx, onDone) {
   let step = 0;
   open(() => {
     const at = Math.min(step, pages.length - 1);
-    return page(hexagram, { style: 'font-size:56px;margin-top:10px' }, faces[at] || '✨', t(pages[at]), null, t('ui.ok') + ' →');
+    const who = faces[at] || '✨', art = head(who);
+    return page(hexagram, { style: 'font-size:56px;margin-top:10px' }, art ? shown(art) : who, t(pages[at]), null, t('ui.ok') + ' →');
   }, {
     next() {
       audio.sfx('click');
@@ -140,7 +142,7 @@ export function showAltar({ story, onClose }) {
       ['div', { style: 'display:contents', innerHTML: storyHexagram(story) }],
       ['div', { style: 'margin-top:16px' },
         ['div', { class: 's-name', style: LABEL }, t('altar.balance')],
-        ['div', { style: 'position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.12);margin:8px 0' },
+        ['div', { style: 'position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,#6e543024,#bfe5b8 50%,#6e543024);margin:8px 0' },
           mark('left:calc(50% - 14px);top:-3px;width:28px;height:24px;border-radius:8px;background:rgba(124,207,124,.25)'),
           mark('left:50%;top:-5px;bottom:-5px;width:2px;background:rgba(124,207,124,.8)'),
           mark(`left:calc(${balancePct}% - 7px);top:-4px;width:14px;height:26px;border-radius:7px;background:#f4c95d;transition:left .5s ease`)],

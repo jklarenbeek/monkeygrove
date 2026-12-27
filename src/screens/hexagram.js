@@ -21,7 +21,7 @@ export function storyHexagram(story, highlight = [], { shadow = false } = {}) {
       : '<span style="display:inline-block;width:56px;height:14px;border-radius:7px;background:currentColor"></span>'
         + '<span style="display:inline-block;width:16px"></span>'
         + '<span style="display:inline-block;width:56px;height:14px;border-radius:7px;background:currentColor"></span>';
-    const color = drawn ? (shadow ? '#b9c9dd' : '#f4c95d') : 'rgba(255,255,255,.18)';
+    const color = drawn ? (shadow ? '#b9c9dd' : '#f4c95d') : 'rgba(110,84,48,.17)';   // a groove in the cream of the card
     const pulse = hi.has(i) ? 'animation:slot-pulse 1.1s ease-in-out infinite;' : '';
     rows += `<div style="color:${color};line-height:0;margin:5px 0;${pulse}">${bar}</div>`;
   }

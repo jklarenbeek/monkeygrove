@@ -8,7 +8,7 @@ import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
 import { profiles, settings, createProfile, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
-import { portrait } from './figures.js';
+import { head, portrait } from './figures.js';
 import { forgetSteps } from '../steps.js';
 
 export function newExplorer() {
@@ -251,7 +251,7 @@ export function showStory(onDone) {
     <div style="flex:1"></div>
     <div class="card" style="text-align:center">
       <div style="margin-bottom:10px">${storyHexagram(fallen)}</div>
-      <div id="story-face" style="font-size:64px">${faces[0]}</div>
+      <div id="story-face" style="font-size:64px">${head(faces[0]) || faces[0]}</div>
       <div id="story-text" style="font-weight:700;line-height:1.4;min-height:64px">${lines[0]}</div>
     </div>
     <button class="btn green" id="story-next">${t('ui.ok')} →</button>
@@ -261,7 +261,7 @@ export function showStory(onDone) {
     audio.sfx('click');
     step++;
     if (step >= lines.length) { onDone(); return; }
-    el.querySelector('#story-face').textContent = faces[step];
+    el.querySelector('#story-face').innerHTML = head(faces[step]) || faces[step];
     el.querySelector('#story-text').innerHTML = lines[step];
     if (step === lines.length - 1) el.querySelector('#story-next').textContent = t('title.start') + ' 🍌';
   });
@@ -275,7 +275,7 @@ export function showFinale(onDone) {
   const el = render(`
     <div style="flex:1"></div>
     <div class="card" style="text-align:center">
-      <div id="story-face" style="font-size:64px">${faces[0]}</div>
+      <div id="story-face" style="font-size:64px">${head(faces[0]) || faces[0]}</div>
       <div id="story-text" style="font-weight:700;line-height:1.4;min-height:64px">${lines[0]}</div>
     </div>
     <button class="btn green" id="story-next">${t('ui.ok')} →</button>
@@ -285,7 +285,7 @@ export function showFinale(onDone) {
     audio.sfx('click');
     step++;
     if (step >= lines.length) { onDone(); return; }
-    el.querySelector('#story-face').textContent = faces[step];
+    el.querySelector('#story-face').innerHTML = head(faces[step]) || faces[step];
     el.querySelector('#story-text').innerHTML = lines[step];
     if (step === lines.length - 1) el.querySelector('#story-next').textContent = '🎪 ' + t('title.start');
   });
