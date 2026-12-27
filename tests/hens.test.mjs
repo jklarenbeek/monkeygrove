@@ -19,7 +19,7 @@ beforeEach(() => {
   hens = new Hens(place, art, [[4, 4, 1], [9, 4, 2]], { free: (x, z) => x > 0 && x < 13 && z > 2 && z < 6 });
 });
 const run = seconds => { for (let i = 0; i < seconds * 20; i++) hens.update(50); };
-const tap = mesh => { const { x, y } = world.screenPos(mesh.position); return hens.touch({ world }, x, y - 8); };
+const tap = (mesh, up = 31) => { const { x, y } = world.screenPos(mesh.position); return hens.touch({ world }, x, y - up); };
 
 test('a hen lays three eggs, a tapped egg gives a chick, and the chicks walk behind her', () => {
   const [one] = hens.flock;
@@ -33,8 +33,7 @@ test('a hen lays three eggs, a tapped egg gives a chick, and the chicks walk beh
   run(1.5);
   while (one.eggs.length) {
     const left = one.eggs.length;
-    one.mesh.position.x += 3; // she does not sit on them
-    assert.equal(tap(one.eggs[0].mesh), true);
+    assert.equal(tap(one.eggs[0].mesh, 12), true);
     hens.update(1000);
     assert.equal(one.eggs.length, left - 1);
   }
@@ -68,8 +67,13 @@ test('with calm motion and after dark nobody strolls, and a touch still gives an
   run(20);
   assert.equal(one.mesh.position.x, before.x);
   assert(one.mesh.position.y < before.y, 'she sits');
-  assert.equal(tap(one.mesh), true);
-  assert.equal(one.eggs.length, 1);
+  for (let i = 1; i <= BROOD; i++) {
+    assert.equal(tap(one.mesh), true);
+    assert.equal(one.eggs.length, i);
+    run(1);
+  }
+  const spots = [one.mesh, ...one.eggs.map(e => e.mesh)].map(m => m.position);
+  for (const a of spots) for (const b of spots) assert(a === b || Math.hypot(a.x - b.x, a.z - b.z) > .28, 'every egg lies in view');
 });
 
 test('a finger beside them is for somebody else', () => {

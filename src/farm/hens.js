@@ -11,6 +11,7 @@ export const BROOD = 3; // eggs and chicks of one hen together
 const SONG = [67, 69, 71, 74, 76, 79, 81, 83, 86]; // every chick sings a little higher
 const SIZE = 1.25, HEN = .62, CHICK = .35, GAP = .42, PACE = .62;
 const FLIGHT = 620, HATCH = 900;
+const NEST = [[.5, .16], [.16, .5], [.46, .46]]; // beside her, on the side of the viewer
 const SHELL = [0xfff6e4, 0xf3e2c4, 0xffd84a];
 const spot = new Vector3();
 const facing = (dx, dz) => Math.atan2(-dz, dx); // they look along x
@@ -87,11 +88,18 @@ export class Hens {
     const { mesh, eggs, chicks } = one;
     audio.sfx('boop', { pitch: 240, gain: .6 });
     this._burst(mesh.position, .4, 8, [0xffffff, 0xf6ead8, 0xe6d3b8]);
-    if (eggs.length + chicks.length < BROOD) eggs.push({ mesh: this._another('egg', egg, mesh.position), age: 0, hatch: 0 });
+    if (eggs.length + chicks.length < BROOD) {
+      const free = NEST.findIndex((_, i) => !eggs.some(e => e.nest === i)), [x, z] = NEST[free];
+      const laid = this._another('egg', egg, mesh.position);
+      laid.position.set(mesh.position.x + x, this._floor(one), mesh.position.z + z);
+      eggs.push({ mesh: laid, nest: free, age: 0, hatch: 0 });
+    }
     one.air = 1;
     one.sits = 0;
     if (!reducedMotion()) this._stroll(one, 3);
   }
+
+  _floor({ cell }) { return this.place.worldPos(cell.x, cell.z).y; }
 
   _hatch(shell) {
     if (shell.hatch) return;
@@ -175,7 +183,7 @@ export class Hens {
   update(dt) {
     const calm = reducedMotion(), night = (this.place.lamp || 0) > .6;
     for (const one of this.flock) {
-      const base = this.place.worldPos(one.cell.x, one.cell.z).y;
+      const base = this._floor(one);
       this._hen(one, dt, calm, night, base);
       this._eggs(one, dt, calm);
       this._chicks(one, dt, calm, base);
