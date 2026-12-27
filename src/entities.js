@@ -55,8 +55,13 @@ export function makeTextSprite(text, opts = {}) {
   const { fontSize = 64, color = '#4a3f35', bg = null, pad = 18, scale = 1 } = opts;
   const font = `900 ${fontSize}px 'Quicksand','Varela Round','Comic Sans MS',system-ui,sans-serif`;
   ruler ||= document.createElement('canvas').getContext('2d');
+  // "2 3/4": the whole number, and beside it the fraction as a child writes it.
+  const [, whole = '', above, below] = /^(?:(\d+) )?(\d+)\/(\d+)$/.exec(text) || [], small = font.replace(fontSize, fontSize * .62);
+  ruler.font = small;
+  const bar = above ? Math.max(ruler.measureText(above).width, ruler.measureText(below).width) + 8 : 0;
   ruler.font = font;
-  const w = Math.ceil(ruler.measureText(text).width) + pad * 2;
+  const before = whole ? ruler.measureText(whole).width + 12 : 0;
+  const w = Math.ceil(above ? before + bar : ruler.measureText(text).width) + pad * 2;
   const h = fontSize + pad * 2;
   const canvas = document.createElement('canvas');
   canvas.width = w * 2; canvas.height = h * 2;
@@ -86,7 +91,13 @@ export function makeTextSprite(text, opts = {}) {
     c.fillStyle = color;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(text, w / 2, h / 2 + 2);
+    if (!above) return c.fillText(text, w / 2, h / 2 + 2);
+    if (whole) c.fillText(whole, pad + (before - 12) / 2, h / 2 + 2);
+    const x = pad + before + bar / 2;
+    c.fillRect(x - bar / 2, h / 2 - 2.5, bar, 5);
+    c.font = small;
+    c.fillText(above, x, h / 2 - fontSize * .33);
+    c.fillText(below, x, h / 2 + fontSize * .4);
   };
   return sp;
 }

@@ -9,7 +9,7 @@ it('leaves the labels alone until something moves', () => {
   let shift = 0;
   const game = {
     mode: 'chamber', problem: { kind: 'fetch' }, world: { screenPos: p => p },
-    place: { worldPos: (x, z) => ({ x: 100 + x * 60 + shift, y: 200 + z * 40 }) },
+    place: { worldPos: (x, z) => ({ x: 100 + x * 80 + shift, y: 200 + z * 40 }) },
     verb: { stones, ctx: { place: { markers: {} }, player: { carrying: null } } },
   };
   const board = new TouchBoard(game);

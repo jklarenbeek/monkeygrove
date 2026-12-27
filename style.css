@@ -1418,12 +1418,15 @@ html.reduce-motion #scene-transition .scene-transition-core {
   position:absolute; left:0; top:0; width:48px; height:48px; padding:0;
   background:none; cursor:pointer; border:0; font:inherit; font-weight:900; color:var(--ink);
 }
-#touch-board span {
+#touch-board button > span {
   display:inline-block; white-space:nowrap; padding:3px 6px; border-radius:999px;
   min-width:28px; background:var(--cream); border:2px solid white; box-shadow:0 3px 0 #45372566;
   font-size:calc(16px * var(--text-scale));
 }
-#touch-board button:active span { background:var(--sun); }
+#touch-board button:active > span { background:var(--sun); }
+#touch-board .frac { font-size:.8em; line-height:1; margin:-5px 0 -5px 3px; }
+#touch-board .frac > .n { border-bottom-width:2px; }
+#touch-board .frac:first-child { margin-left:0; }
 #touch-board .undo-share {
   top:auto; left:12px; bottom:max(14px,env(safe-area-inset-bottom)); width:auto; min-width:90px;
 }
@@ -1498,6 +1501,12 @@ html.reduce-motion #scene-transition .scene-transition-core {
 .large-text .at-paper :is(button,select) { max-width:100%; white-space:normal; }
 
 .large-text #banner-equation { font-size:calc(20px * var(--text-scale)); letter-spacing:0; overflow-wrap:anywhere; }
+/* A tablet or a computer: numbers as large as the board (the size also stands in touchboard.js). */
+@media (min-width:740px) and (min-height:600px) {
+  #touch-board button:not(.undo-share) { width:60px; height:60px; }
+  #touch-board button:not(.undo-share)::before { left:29px; top:30px; }
+  #touch-board button:not(.undo-share) > span { font-size:min(calc(23px * var(--text-scale)), 36px); padding:4px 10px; min-width:38px; }
+}
 .large-text #touch-board button:not(.undo-share) { width:64px; height:64px; }
 .large-text #touch-board button:not(.undo-share)::before { left:31px; top:32px; }
 /* A long word that no longer fits is divided as in a book. */

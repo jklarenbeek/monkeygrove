@@ -1,6 +1,7 @@
 // The same cells as ray picking, with larger, keyboard-accessible labels
 // on small screens. No answer is inferred or submitted by the presenter.
 import { mathText, t } from './i18n.js';
+import { formatEquation } from './hud.js';
 
 const CROSSED = 1e5; // a detour of 300 pixels is better than a stem through a number
 
@@ -89,8 +90,8 @@ export class TouchBoard {
     }
     const items = markers(g.verb, g.problem.kind);
     const spots = [];
-    const size = document.documentElement.classList.contains('large-text') ? 64 : 48;
     const h = window.innerHeight, w = window.innerWidth;
+    const size = document.documentElement.classList.contains('large-text') ? 64 : w >= 740 && h >= 600 ? 60 : 48;
     const mobile = w <= 760 || h <= 480;
     // A wrapped sharing instruction can also extend into the board on a tablet.
     const header = mobile ? 'top-stack' : 'banner';
@@ -110,7 +111,12 @@ export class TouchBoard {
         // On a slow device the label can outlive its stone for a moment.
         btn.onclick = () => { if (!cell.taken) g.inputTapCell(cell); };
       }
-      if (btn.firstChild.textContent !== text) btn.firstChild.textContent = text;
+      if (btn.said !== text) {
+        btn.said = text;
+        // A fraction stands on the stone as it stands in the question.
+        if (/^[\d\s]+\/\d+$/.test(text)) btn.firstChild.innerHTML = formatEquation(text);
+        else btn.firstChild.textContent = text;
+      }
       if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
       btn.classList.toggle('undo-share', !!undo);
       if (!undo) spots.push({ btn, p: g.world.screenPos(g.place.worldPos(cell.x, cell.z, .83)) });
