@@ -152,7 +152,7 @@ export function balloon(place, taken, plain = false) {
   const home = place.worldPos(spot.x, spot.z), ground = home.y, art = sculptor();
   const { mesh, cloth, glow } = build(place, art, plain ? 10 : 16), view = lens(place, plain ? .16 : .38), sign = arrow(art, place);
   place.nearby?.mow(home, .75);
-  const shadow = makeContactShadow({ radius: .8, opacity: .26 });
+  const shadow = makeContactShadow({ radius: .8, opacity: .26, moves: true });
   shadow.position.set(home.x, ground + .02, home.z);
   place.group.add(shadow);
 

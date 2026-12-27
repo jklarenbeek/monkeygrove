@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { RESTING, Settle, join } from '../src/settle.js';
+import { makeContactShadow } from '../src/blobshadow.js';
 
 const paint = new THREE.MeshLambertMaterial({ vertexColors: true });
 function block(x, z, { hex = 0xff8800, geometry } = {}) {
@@ -135,4 +136,28 @@ test('neighbourhoods stay apart, so what is out of view is skipped', () => {
   assert.equal(g.drawn().length, 2);
   assert.ok(g.drawn().every(o => o.geometry.boundingSphere.radius < 5));
   assert.equal(join(g.things).attributes.position.count, 48);
+});
+
+test('the soft shadows on the ground become one shape per strength, and one that moves comes loose', () => {
+  const root = new THREE.Group(), settle = new Settle(root), at = [[0, 0], [3, 40], [-50, 2], [8, 8]];
+  const spots = at.map(([x, z], i) => { const m = makeContactShadow({ radius: .3 + i * .1, opacity: i === 3 ? .18 : .28 }); m.position.set(x, .02, z); root.add(m); return m; });
+  const other = makeContactShadow({ radius: .5, opacity: .18 }), walker = makeContactShadow({ moves: true });
+  root.add(other, walker);
+  const run = (ms) => { for (let t = 0; t < ms; t += 20) { root.updateMatrixWorld(true); settle.update(20); } };
+  run(4000);
+  assert.deepEqual(settle.joined.map(j => j.things.length).sort(), [2, 3]);
+  assert.equal(walker.layers.mask, 1);
+  const { mesh } = settle.joined.find(j => j.things.length === 3), { position, uv } = mesh.geometry.attributes;
+  assert.deepEqual([position.count, uv.count, mesh.geometry.index.count, mesh.renderOrder, mesh.material], [12, 12, 18, -1, spots[0].material]);
+  // Flat on the ground, each at its own size.
+  for (let i = 0; i < 12; i++) assert.ok(Math.abs(position.getY(i) - .02) < 1e-6);
+  const wide = [0, 1, 2].map(n => Math.max(...[0, 1, 2, 3].map(i => position.getX(n * 4 + i))) - Math.min(...[0, 1, 2, 3].map(i => position.getX(n * 4 + i))));
+  assert.deepEqual(wide.map(w => +w.toFixed(3)).sort(), [.6, .8, 1]);
+  spots[1].position.x += 1;
+  run(500);
+  assert.equal(spots[1].layers.mask, 1);
+  run(4000);
+  assert.deepEqual(settle.joined.map(j => j.things.length).sort(), [2, 2]);
+  settle.dispose();
+  for (const m of [...spots, other]) assert.equal(m.layers.mask, 1);
 });

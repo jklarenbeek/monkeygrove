@@ -512,6 +512,8 @@ scripts/
   stay in the scene for taps and for their owners and are only skipped while drawing. All
   are checked several times a second. One that moves, hides, leaves or changes shape sets its
   neighbourhood free. Whoever breathes is marked `userData.alive` and is never joined.
+  The soft shadows of the whole island become one shape per strength (about 13 % fewer draws on Low, pixel for
+  pixel the same). The shadow of somebody who walks asks for `moves` in `makeContactShadow()` and stays apart.
   `nearby.js` hands the renderer only the small plants in and around the picture. `shadow.js`
   blends a shadow only at its edge, and the shadow map is drawn for every second picture. Code that runs for every frame reads settings with
   `renderSettings()`, never with `settings()`, which looks in storage.

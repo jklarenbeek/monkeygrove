@@ -24,7 +24,7 @@ export function moveIntentHopTuning(strength = 0) {
 // geometry/material → nothing per-character to dispose (see blobshadow.js).
 function ensureShadow(self, place, radius) {
   if (!GFX.contactShadows) return;
-  if (!self.shadow) self.shadow = makeContactShadow({ radius });
+  if (!self.shadow) self.shadow = makeContactShadow({ radius, moves: true });
   place.group.add(self.shadow); // reparents from any previous place
 }
 

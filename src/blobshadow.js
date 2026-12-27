@@ -66,11 +66,13 @@ function blobMat(opacity) {
 // → THREE.Mesh: a flat quad lying on the ground (XZ plane), centered on its origin.
 // Add it under a static group (origin at the feet) or position it directly in a
 // place group. `radius` is the footprint half-width in world units.
-export function makeContactShadow({ radius = 0.4, opacity = 0.28, yOffset = 0.02 } = {}) {
+// Those of the ground are joined into one shape by settle.js, except whoever `moves`.
+export function makeContactShadow({ radius = 0.4, opacity = 0.28, yOffset = 0.02, moves = false } = {}) {
   const mesh = new THREE.Mesh(blobGeo(), blobMat(opacity));
   mesh.rotation.x = -Math.PI / 2;      // lie flat
   mesh.scale.set(radius * 2, radius * 2, 1);
   mesh.position.y = yOffset;            // lift off the floor to avoid z-fighting
   mesh.userData.contactShadow = true;
+  mesh.userData.alive = moves;
   return mesh;
 }
