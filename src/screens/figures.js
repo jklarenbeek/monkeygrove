@@ -52,6 +52,10 @@ export const tryOn = (fur, hat, who = 'monkey') => drawn(`try:${who}:${fur}:${ha
   return { palette: all, layers: head };
 });
 
+// An explorer as they look today: their own animal, fur and hat.
+export const portrait = ({ creature, fur, hat } = {}) => creature === 'mimi' ? tryOn(fur, null, 'mimi')
+  : creature && creature !== 'monkey' && picture(creature) || tryOn(fur, hat);
+
 // Three pieces of a trail, each in its own colour, as they fly behind a child.
 export const trailArt = ({ art, colors }) => `<svg class="figure" aria-hidden="true" viewBox="0 0 100 100" shape-rendering="crispEdges">${
   [[4, 36, 52], [52, 6, 42], [60, 60, 32]].map(([x, y, size], i) => {

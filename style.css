@@ -86,6 +86,7 @@ html, body {
   display: inline-flex; align-items: center; justify-content: center;
 }
 .round-btn.big { width: 66px; height: 66px; font-size: calc(30px * var(--text-scale)); }
+.round-btn[data-creature] { width: 68px; height: 68px; padding: 6px; }
 .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
 #btn-action.ready {
   background: #fffdf4;
@@ -105,6 +106,7 @@ html, body {
   transition: transform .08s, box-shadow .08s; min-height: 52px;
 }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--sun-deep); }
+.screen > .btn { flex-shrink: 0; } /* two lines of large letters stay inside the button */
 .btn.green { background: var(--leaf); box-shadow: 0 5px 0 var(--leaf-deep), 0 8px 12px var(--shadow); }
 .btn.green:active { box-shadow: 0 1px 0 var(--leaf-deep); }
 .btn.soft { background: var(--cream); box-shadow: 0 5px 0 #d8c9ae, 0 8px 12px var(--shadow); font-size: calc(17px * var(--text-scale)); padding: 10px 22px; }

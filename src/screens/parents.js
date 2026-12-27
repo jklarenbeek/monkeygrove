@@ -4,7 +4,7 @@
 // sections and the scroll position stay as the parent left them.
 import { loadActivity } from '../scenes/load.js';
 import { open, heading, button, closeButton } from '../ui.js';
-import { PET_EMOJI } from './core.js';
+import { portrait, shown } from './figures.js';
 import { stageLabel, topicLabel } from './school.js';
 import { expeditionReport } from './expedition-report.js';
 import { routes } from '../math/trail.js';
@@ -64,11 +64,11 @@ export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
     familyLink(),
     ['div', { class: 'card parent-picker-card' }, profiles.length
       ? ['div', { class: 'tile-grid parent-profile-grid' }, profiles.map((profile) => {
-        const { avatar, pets, curriculum } = profile;
+        const { avatar, curriculum } = profile;
         const pack = curriculum?.packId && getPack(curriculum.packId);
         const stage = pack && schoolStage(curriculum);
         return ['button', { class: 'tile parent-profile-tile', 'data-parent-profile': profile.id, on: { click: { action: 'choose', with: profile.id } } },
-          ['span', { class: 't-icon' }, PET_EMOJI[avatar?.creature || avatar?.pet || pets?.[0] || 'bunny'] || '🐵'],
+          ['span', { class: 't-icon' }, shown(portrait(avatar))],
           ['span', { class: 't-name' }, explorerName(profile)],
           stage && ['span', { class: 't-price' }, stageLabel(pack, stage)]];
       })]

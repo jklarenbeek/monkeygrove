@@ -1,13 +1,14 @@
 // Intro flow overlays: the attract loop, the title / player-select, the story
 // pages, and the Crab King finale.
 import { version as gameVersion } from '../../package.json';
-import { render, esc, PET_EMOJI, backBtn } from './core.js';
+import { render, esc, backBtn } from './core.js';
 import { storyHexagram } from './hexagram.js';
 import { t, explorerName } from '../i18n.js';
 import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
 import { profiles, settings, createProfile, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
+import { portrait } from './figures.js';
 import { forgetSteps } from '../steps.js';
 
 export function newExplorer() {
@@ -148,8 +149,6 @@ export function confirmRemoval(root, name, remove) {
 
 export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
   const ps = profiles();
-  const profileIcon = (profile) => PET_EMOJI[profile.avatar?.creature]
-    || PET_EMOJI[profile.avatar?.pet] || '🐵';
   let starting = false;
   const el = render(`
     <div class="card player-card">
@@ -157,7 +156,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
       <div class="tile-grid" id="profile-grid">
         ${ps.map((p) => `
           <button class="tile pressable" data-pid="${esc(p.id)}">
-            <div class="t-icon">${profileIcon(p)}</div>
+            <div class="t-icon"><span class="figure-box">${portrait(p.avatar)}</span></div>
             <div class="t-name">${esc(explorerName(p))}</div>
             <div class="t-price">🍌 ${p.bananas} · 🔥 ${p.streak.count}</div>
           </button>`).join('')}
@@ -213,7 +212,7 @@ export function editExplorer(p, done) {
       <input id="explorer-name" maxlength="16" autocomplete="off" value="${esc(explorerName(p))}">
       <div class="menu-row">${AVATAR_CREATURES.map(({ id, nameKey }) => `
         <button class="round-btn" type="button" data-creature="${id}" aria-label="${esc(t(nameKey))}"
-          aria-pressed="${p.avatar.creature === id}">${PET_EMOJI[id]}</button>`).join('')}</div>
+          aria-pressed="${p.avatar.creature === id}">${portrait({ creature: id })}</button>`).join('')}</div>
       <button class="btn green">✓ ${t('start.save')}</button>
     </form>`);
   let creature = p.avatar.creature;
