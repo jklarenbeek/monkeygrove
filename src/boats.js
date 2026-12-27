@@ -15,6 +15,9 @@ import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
 import { falls } from './falls.js';
+import { festiveTree } from './festivetree.js';
+import { fireworks } from './fireworks.js';
+import { festiveNight } from './seasons.js';
 
 const SPEED = .55, INVITES = 6.5; // tiles a second, and how close a boat has to be
 const crews = [
@@ -173,7 +176,9 @@ export function plainSea(place, lamps) {
   const fleet = boats(place, { add() {} }, -.2, true), air = balloon(place, undefined, true);
   const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place);
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
-  let time = 0;
+  // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
+  const tree = festiveTree(place), sky = fireworks(place, 3);
+  let time = 0, party = false;
   return {
     boats: fleet,
     air,
@@ -181,11 +186,14 @@ export function plainSea(place, lamps) {
     slide,
     kites,
     brooks,
+    tree,
+    sky,
     react(type, at) {
       if (type !== 'player-hop') return;
       spring?.step(at.x, at.z);
       slide?.step(at.x, at.z);
       brooks?.step(at.x, at.z);
+      tree?.step(at.x, at.z);
     },
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000), at = place.playerAt?.(), near = place.ride || (at && place.worldPos(at.x, at.z));
@@ -198,7 +206,15 @@ export function plainSea(place, lamps) {
       kites.update(dt);
       hand.update(dt);
       brooks?.update(dt, near);
+      tree?.update(dt, time, (place.lamp || 0) * .3); // a large shine turns white on blue snow
+      party = place.lamp > .9 && !place.routine?.shelter && place.routine?.weather !== 'fog' && !reducedMotion() && (place.festive ?? festiveNight());
+      sky.update(dt, near, party);
     },
-    touch: (x, z) => fleet.greet(x, z) || ripple(place, x, z),
+    touch(x, z) {
+      if (fleet.greet(x, z)) return true;
+      const answered = ripple(place, x, z);
+      if (answered && party && sky.launch(x, z, { ground: -.2, heard: true })) audio.sfx('swoosh');
+      return answered;
+    },
   };
 }

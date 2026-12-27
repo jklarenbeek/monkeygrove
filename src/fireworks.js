@@ -113,12 +113,12 @@ const material = () => {
 // Made once and shared by every rocket and every visit.
 const forms = {};
 
-export function fireworks(place) {
+export function fireworks(place, most = ROCKETS) {
   const sky = [];
   let wait = 1.2, turn = Math.floor(Math.random() * shapes.length);
   const rocket = () => {
     const free = sky.find(r => r.t > RISE + LIFE + .3);
-    if (free || sky.length >= ROCKETS) return free;
+    if (free || sky.length >= most) return free;
     const mesh = new THREE.Mesh(forms.ball ??= sparks('ball'), material());
     mesh.frustumCulled = false;
     mesh.renderOrder = 4;

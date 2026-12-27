@@ -275,7 +275,8 @@ scripts/
   visits the home island and answers a tap with a rainbow, and quiet fireworks on the
   nights of 31 December and 1 January (`fireworks.js`). A flower opens dim and never
   flashes, a touch of the sea sends up a rocket, and the forecast keeps the sky clear from
-  17:00 on those two days. It only looks. It never writes a save, a cell or
+  17:00 on those two days. Low has these fireworks too, with at most three rockets in the
+  air (`plainSea` in `boats.js`). It only looks. It never writes a save, a cell or
   a score and never uses the random numbers of a game. The whale and the fireworks stay
   out of lessons. Reduced motion switches off everything that moves.
 - **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time
@@ -495,8 +496,8 @@ scripts/
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its
   own find here. Nothing is counted, paid or saved.
 - **Festive tree** (`festivetree.js`). From 6 December until 7 January a tree with lights
-  floats on the pond beside the arrival, while the island has its winter. It stands on
-  water, so it blocks nothing.
+  floats on the pond beside the arrival, while the island has its winter, on every tier. It
+  stands on water, so it blocks nothing.
 - **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
   water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
   leans left or right. The shader takes the direction from the camera, so the path always

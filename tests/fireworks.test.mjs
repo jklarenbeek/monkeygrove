@@ -40,3 +40,14 @@ test('a rocket of the child itself is heard when it opens, and there is a limit'
   play(5);
   assert.equal(sky.launch(9, 0), true);
 });
+
+test('a slow device never has more than three rockets in the air', () => {
+  const small = fireworks(place, 3);
+  let most = 0;
+  for (let i = 0; i < 40; i++) {
+    small.launch(i, 0);
+    small.update(.05, null, false);
+    most = Math.max(most, small.flying);
+  }
+  assert.equal(most, 3);
+});
