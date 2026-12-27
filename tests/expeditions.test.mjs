@@ -222,3 +222,14 @@ test('Displayed decimal and percentage equations always give the exact expected 
   }
   assert.deepEqual(seen, new Set(['+', '−', '×', '÷', '/', '%']));
 });
+
+test('writes money in a result with two decimals or none, in every language', () => {
+  let broken = 0;
+  for (const lang of ['nl', 'en', 'de', 'ru', 'es', 'pt', 'fr']) for (const role of roles) for (const grade of [6, 7, 8])
+    for (const hard of [false, true]) for (let round = 0; round < 6; round++) {
+      const { result } = mission({ role, grade, hard, round }, lang);
+      for (const [, cents] of result.matchAll(/€\s?\d+[.,](\d+)/g)) { broken++; assert.equal(cents.length, 2, result); }
+      for (const [, cents] of result.matchAll(/\d+[.,](\d+)\s?€/g)) { broken++; assert.equal(cents.length, 2, result); }
+    }
+  assert.ok(broken > 20, String(broken));
+});

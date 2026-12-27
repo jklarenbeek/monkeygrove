@@ -80,7 +80,7 @@ function puzzle(v) {
   const story = `<div class="ex-text">${text}</div>`;
   const listen = btn('listen', '🔊', 'ex-listen', t('Lees voor', 'Listen'));
   const notebook = q.stages.slice(0, index).filter(a => a.phase === 'solve').map(a =>
-    `<span>${String(a.answer).replace('.', t(',', '.'))} ${esc(a.unit)}</span>`).join(' › ');
+    `<span>${String(a.unit === '€' && a.answer % 1 ? a.answer.toFixed(2) : a.answer).replace('.', t(',', '.'))} ${esc(a.unit)}</span>`).join(' › ');
   const action = item.options ? `<div class="ex-options">${item.options.map((x, i) =>
     btn('choice' + i, esc(x), 'ex-option')).join('')}</div>` : pad(v, item);
   const chart = q.visual ? diagram(q.visual, v.plotValue()) : '';
@@ -99,7 +99,7 @@ function win(v) {
   const { t, quest: q, book, grade } = v;
   const finished = lights(book, grade).length === 7;
   const next = suggestion(book, grade);
-  return bar(v, t(...jobs[q.role])) + `<section class="ex-sheet ex-welcome ex-won">
+  return bar(v, t(...jobs[q.role])) + `<section class="ex-sheet ex-welcome ex-won${v.fresh ? ' ex-fresh' : ''}">
     <div class="ex-news"><div class="ex-cheer" aria-hidden="true">${island(finished ? 'light' : q.role, true)}<span>${friendOf(q.role)}</span></div>${lanterns(v)}
     <h2>${finished ? t('De feestboot legt aan!', 'The festival boat arrives!') : t('Licht aan!', 'Light up!')} +5 🍌</h2>
     <p class="ex-prize" role="status">${esc(v.prize || '')}</p>

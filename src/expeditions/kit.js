@@ -8,6 +8,8 @@ export function kit(role, grade, stretch, round, lang) {
   const t = (...args) => phrase(lang, ...args);
   const n = value => String(Math.round(value * 1000) / 1000).replace('.', t(',', '.'));
   const euro = cents => '€' + (cents / 100).toFixed(2).replace('.', t(',', '.'));
+  // An amount after the euro sign: 7, but 0,80.
+  const amount = value => Number.isInteger(+value.toFixed(2)) ? n(value) : euro(value * 100).slice(1);
   const rng = new Rng([role, grade, stretch, round].join('/'));
   const pick = (...choices) => choices[round % choices.length];
   const local = text => measure(lang, text);
@@ -28,5 +30,5 @@ export function kit(role, grade, stretch, round, lang) {
     if (visual?.unit) visual.unit = local(visual.unit);
     return { role, grade, stretch, round, domain, lines, question, stages, result, visual };
   }
-  return { g: grade, s: stretch, t, n, euro, pick, goal, plan, step, why, play };
+  return { g: grade, s: stretch, t, n, euro, amount, pick, goal, plan, step, why, play };
 }

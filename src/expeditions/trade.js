@@ -1,4 +1,4 @@
-export function trade({ g, s, t, n, euro, pick, goal, plan, step, why, play }) {
+export function trade({ g, s, t, n, euro, amount, pick, goal, plan, step, why, play }) {
   const shells = t('schelpen', 'shells');
   if (g === 6) {
     const rate = s ? 3 : 4, cash = pick(8, 12, 16, 20, 24, 28), coins = cash * rate / 2;
@@ -40,10 +40,10 @@ export function trade({ g, s, t, n, euro, pick, goal, plan, step, why, play }) {
     step(t('Eerste prijs', 'Original price'), `${raised} ÷ ${100 + pct} × 100`, old, '€', t('Ga via 1%.', 'Work back via 1%.')),
     step(t('Prijs vandaag', 'Today’s price'), `${raised} × ${100 - pct} ÷ 100`, end, '€', t('Gebruik de hogere prijs voor de korting.', 'Discount the higher price.')),
     why(t('Waarom goedkoper?', 'Why is it cheaper?'), t('De korting gaat over meer geld.', 'The discount uses a larger base.'), t('De twee percentages vallen weg.', 'The two percentages cancel.'), t('Vergelijk de bedragen bij 100%.', 'Compare the two amounts used as 100%.')),
-  ], t(`Je bespaart €${n(old - end)}. De mast kan mee!`, 'You save €{0}. Take the mast aboard!', n(old - end)));
+  ], t(`Je bespaart €${amount(old - end)}. De mast kan mee!`, 'You save €{0}. Take the mast aboard!', amount(old - end)));
 }
 
-export function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
+export function restaurant({ g, s, t, n, amount, pick, goal, plan, step, why, play }) {
   const pizza = t('pizza’s', 'pizzas');
   if (g === 6) {
     const packs = pick(4, 6, 8, 10, 12, 14), grams = packs * (s ? 875 : 750);
@@ -99,5 +99,5 @@ export function restaurant({ g, s, t, n, pick, goal, plan, step, why, play }) {
       s ? t('Je betaalt per gast voor de kraam.', 'The stall price is per guest.') : fits ? t('Nee, geld tekort.', 'No, money short.') : t('Ja, er blijft geld over.', 'Yes, money left.'),
       t('Vergelijk alle kosten met wat je hebt.', 'Compare all costs with the money available.')),
   ], s ? t(`Vanaf ${Math.ceil(cost + fixed)} punten is alles betaald!`, 'Selling {0} slices covers everything!', Math.ceil(cost + fixed))
-    : t(`${pies} pizza’s. €${n(Math.abs(budget - cost))} ${fits ? 'over' : 'tekort'}.`, '{0} pizzas. €{1} {2}.', pies, n(Math.abs(budget - cost)), fits ? t('over', 'remaining') : t('tekort', 'short')));
+    : t(`${pies} pizza’s. €${amount(Math.abs(budget - cost))} ${fits ? 'over' : 'tekort'}.`, '{0} pizzas. €{1} {2}.', pies, amount(Math.abs(budget - cost)), fits ? t('over', 'remaining') : t('tekort', 'short')));
 }
