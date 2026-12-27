@@ -488,7 +488,7 @@ export const nl = {
   'shop.freeze_desc': 'Houdt je vlam veilig als je een dagje overslaat',
   'shop.cosmetic_note': 'Hoedjes & vachtkleuren staan op Aapje en Mimi 🐵',
   'hat.cap': 'Petje', 'hat.bow': 'Strikje', 'hat.crown': 'Kroontje', 'hat.flowercrown': 'Bloemenkrans',
-  'hat.beanie': 'Mutsje', 'hat.wizard': 'Tovenaarshoed', 'hat.pirate': 'Piratenhoed', 'hat.party': 'Feesthoedje',
+  'hat.beanie': 'Mutsje', 'hat.wizard': 'Tovenaars\u00adhoed', 'hat.pirate': 'Piratenhoed', 'hat.party': 'Feesthoedje',
   'fur.classic': 'Klassiek', 'fur.golden': 'Goud', 'fur.snow': 'Sneeuw', 'fur.pink': 'Roze',
   'fur.lavender': 'Lavendel', 'fur.mint': 'Mint', 'fur.midnight': 'Middernacht', 'fur.redpanda': 'Rode panda',
   'trail.sparkle': 'Glitters', 'trail.petal': 'Blaadjes', 'trail.bubble': 'Belletjes', 'trail.star': 'Sterretjes', 'trail.grove': 'Bosblaadjes',

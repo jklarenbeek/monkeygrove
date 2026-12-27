@@ -114,7 +114,7 @@ export const readers = {
     help: 'Ein Tipp oder ein zweiter Versuch zählt als Hilfe. Jede gelöste Aufgabe zählt einmal. Das ist keine Schulempfehlung.',
     empty: 'Hier siehst du nach dem ersten gelösten Rätsel deinen Fortschritt.',
     skills: {
-      spell: 'Rechtschreibung', verb: 'Verben', marks: 'Satzzeichen', class: 'Wortarten', syntax: 'Satzglieder',
+      spell: 'Recht\u00adschreibung', verb: 'Verben', marks: 'Satzzeichen', class: 'Wortarten', syntax: 'Satzglieder',
       meaning: 'Wortschatz', read: 'Textverständnis', source: 'Quellen', order: 'Sätze bauen', edit: 'Überarbeiten',
     },
     music: ['Singende Mühlen', 'Pizzapolka', 'Sternenorgel'],
