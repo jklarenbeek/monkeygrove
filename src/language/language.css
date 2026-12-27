@@ -104,6 +104,7 @@
 }
 @media (min-width:900px) and (min-height:541px) and (max-height:699px) {
   :root:not(.larger-text) .screen.lt-screen { font-size:18px; }
+  :root:not(.larger-text) .lt-skills { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .lt-wrap { width:min(100%,700px); }
   .lt-wrap:has(.lt-spread,.lt-covers) { width:min(100%,1000px); }
 }

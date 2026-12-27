@@ -301,6 +301,7 @@
 }
 @media (orientation:landscape) and (min-width:900px) and (min-height:521px) {
   .at-screen:is(.at-orders,.at-academy) { font-size:calc(20px * var(--text-scale)); }
+  .at-screen.at-orders .at-paper { width:min(100%,590px); }
   :root .at-orders .at-paper:is(:has(#kt-story),:has(.at-bike)), :root .at-academy .at-paper:has(.at-pad) { width:min(100%,46em); gap:12px; }
   :root .at-orders .at-card:is(:has(#kt-story),:has(.at-bike)), :root .at-academy .at-card:has(.at-pad) { gap:12px 24px; padding:18px; }
   /* The keys of a calculator, next to the question. */
