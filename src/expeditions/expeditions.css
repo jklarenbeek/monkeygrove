@@ -134,6 +134,23 @@
 .ex-along[hidden] { display:none; }
 html:not(.reduce-motion) .ex-along span { animation:ex-hop .9s .15s; }
 @keyframes ex-hop { 0%,45%,100% { translate:0; } 22% { translate:0 -26%; } 66% { translate:0 -12%; } }
+/* The light goes on: the glow opens behind the island, the new lamp jumps, and the friend with it. */
+.ex-news,.ex-then { display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; min-width:0; }
+@media (min-width:600px) and (max-height:699px) {
+  .expedition-screen .ex-won { display:grid; grid-template-columns:1fr 1fr; width:min(100%,820px); gap:24px; }
+}
+@media (max-height:490px) {
+  .expedition-screen .ex-won { padding:8px 14px; }
+  .ex-news,.ex-then { gap:6px; }
+  .ex-won .ex-isle { width:128px; height:104px; }
+}
+.ex-cheer { display:flex; align-items:flex-end; justify-content:center; }
+.ex-cheer span svg { display:block; height:84px; width:auto; margin-left:-16px; }
+html:not(.reduce-motion) .ex-cheer span { animation:ex-hop .9s .35s 2; }
+html:not(.reduce-motion) .ex-cheer circle { transform-origin:72px 52px; animation:ex-glow .6s backwards; }
+html:not(.reduce-motion) .ex-won .lit:not(:has(+ .lit)) { animation:ex-lamp .7s .4s backwards; }
+@keyframes ex-glow { from { transform:scale(0); } 70% { transform:scale(1.2); } }
+@keyframes ex-lamp { from { background:#337286; box-shadow:none; } 50% { transform:scale(1.8); } }
 .ex-text mark { background:#ffe371; color:#173751; border-radius:3px; }
 @media (max-height:590px) { .ex-host { height:58px; } }
 @media (max-height:400px) { .ex-host { display:none; } }

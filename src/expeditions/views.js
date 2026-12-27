@@ -63,10 +63,12 @@ function pad(v, item) {
 
 const friends = { architect: 'bunny', trade: 'redpanda', hotel: 'bunny', restaurant: 'owl', weather: 'duckling', detective: 'monkey', bridge: 'turtle' };
 const art = {};
-function scene(role, along) {
+function friendOf(role) {
   const friend = friends[role];
-  art[friend] ??= voxelSvg(getCreature(friend).full);
-  return `<div class="ex-host${along ? ' ex-along' : ''}" aria-hidden="true">${island(role)}<span>${art[friend]}</span></div>`;
+  return art[friend] ??= voxelSvg(getCreature(friend).full);
+}
+function scene(role, along) {
+  return `<div class="ex-host${along ? ' ex-along' : ''}" aria-hidden="true">${island(role)}<span>${friendOf(role)}</span></div>`;
 }
 
 function puzzle(v) {
@@ -98,15 +100,15 @@ function win(v) {
   const finished = lights(book, grade).length === 7;
   const next = suggestion(book, grade);
   return bar(v, t(...jobs[q.role])) + `<section class="ex-sheet ex-welcome ex-won">
-    ${island(finished ? 'light' : q.role, true)}${lanterns(v)}
+    <div class="ex-news"><div class="ex-cheer" aria-hidden="true">${island(finished ? 'light' : q.role, true)}<span>${friendOf(q.role)}</span></div>${lanterns(v)}
     <h2>${finished ? t('De feestboot legt aan!', 'The festival boat arrives!') : t('Licht aan!', 'Light up!')} +5 🍌</h2>
     <p class="ex-prize" role="status">${esc(v.prize || '')}</p>
-    <p>${esc(q.result)}</p>
-    ${btn('film', '🎬 ' + label('tale.fogTitle') + ' → 🌷')}
+    <p>${esc(q.result)}</p></div>
+    <div class="ex-then">${btn('film', '🎬 ' + label('tale.fogTitle') + ' → 🌷')}
     ${btn('garden', '🌷 ' + label('garden.visit'))}
     ${btn('next', t('Op naar ', 'Go to ') + t(...jobs[next]) + ' ›', 'ex-go')}
     ${btn('again', v.helped ? t('Zelf proberen', 'Try on my own') : !q.stretch ? t('Extra uitdaging', 'Extra challenge') : t('Nieuwe opdracht', 'New case'))}
-    ${btn('map', t('Naar de haven', 'To the harbour'))}</section>`;
+    ${btn('map', t('Naar de haven', 'To the harbour'))}</div></section>`;
 }
 
 export const views = { grades, harbour, puzzle, win };
