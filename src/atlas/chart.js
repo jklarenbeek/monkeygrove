@@ -64,6 +64,14 @@ const regatta = fleet => (fleet || []).map(({ mesh }, i) => {
   return `<g transform="translate(${X} ${Y}) scale(1.35)"><path fill="${hull}" d="M-6 2H6L4 5H-4Z"/><path fill="#fffdf3" d="M-6 1H6V2.4H-6Z"/><path fill="${sail}" d="M-.5 .4V-8L-5.5 .4ZM.8 .4V-6.5L4.8 .4Z"/></g>`;
 }).join('');
 
+// The hot-air balloon stands on its lawn, or hangs in the air where it is now.
+const aloft = (air, seat) => {
+  if (!air) return '';
+  const { x, z } = air.ship.mesh.position, [X, Y] = air.state === 'home' ? seat(air.spot) : afloat({ x, z, aloft: true });
+  return `<g data-balloon transform="translate(${X} ${Y})"><path d="M-3-6L-2.4 0M3-6L2.4 0" stroke="#8a5530" stroke-width=".9"/><rect x="-2.8" y="-.6" width="5.6" height="3.8" rx=".8" fill="#a8703f"/>
+    <circle cy="-14" r="8.6" fill="#ffcf3f"/><path d="M0-22.6Q-4.6-14 0-5.4 4.6-14 0-22.6M-6.2-20A8.6 8.6 0 0 0-6.2-8Q-9-14-6.2-20M6.2-20A8.6 8.6 0 0 1 6.2-8Q9-14 6.2-20" fill="#f2545b"/><circle cy="-14" r="8.6" fill="none" stroke="#fffbe9" stroke-width="1.1"/></g>`;
+};
+
 // Your own street and coast keep the colours you gave them.
 function street(d, [X, Y]) {
   const top = address(d.index, 0);
@@ -154,6 +162,6 @@ export function chart(g, book, state, now = new Date()) {
     <g pointer-events="none">${centreArt}${beam}${away ? line([M, M], pin, '#fff', 3, 'stroke-dasharray=".1 7"') : ''}
       <circle cx="${M}" cy="${M}" r="6" fill="#ffd451" stroke="#fffbe9" stroke-width="2"/></g>
     <ellipse data-trip="back-home" cx="${M}" cy="${M}" rx="62" ry="38" fill="transparent"/>
-    ${isles}<g pointer-events="none" class="at-pin" transform="translate(${pin})"><path fill="#f74056" stroke="white" stroke-width="2"
+    ${isles}<g pointer-events="none">${aloft(place.charm?.air, pinAt)}</g><g pointer-events="none" class="at-pin" transform="translate(${place.ride?.aloft ? [pin[0], pin[1] - 22] : pin})"><path fill="#f74056" stroke="white" stroke-width="2"
     d="M0 0Q-10 -10 -10 -15A10 10 0 1 1 10 -15Q10 -10 0 0Z"/><circle cy="-15" r="4" fill="white"/></g></svg>`;
 }
