@@ -43,7 +43,22 @@ export const WATER_TINT = {
 // and not the number of tiles. The big island gets about five samples a tile.
 const MAX_SHORE_DIST = 5;
 const SHORE_MARGIN = 6;
-function shoreField(place, detail = 5, most = 320) {
+// The island is built again after every lesson, nearly always with the same coast. So the last
+// fields are kept, each with the shape of its land. The small land of a lesson is quickly measured,
+// and would push the island out.
+const coasts = [], LARGE = 2000;
+export function shoreField(place, detail = 5, most = 320) {
+  const { w, d } = place.size, land = new Uint8Array(w * d);
+  if (land.length < LARGE) return measureShore(place, detail, most);
+  for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) land[z * w + x] = place.cellAt(x, z) ? 1 : 0;
+  const known = coasts.find(c => c.w === w && c.detail === detail && c.most === most && c.land.length === land.length && c.land.every((v, i) => v === land[i]));
+  if (known) return known.field;
+  const field = measureShore(place, detail, most);
+  coasts.unshift({ w, detail, most, land, field });
+  coasts.length = Math.min(coasts.length, 2);
+  return field;
+}
+function measureShore(place, detail, most) {
   const { w, d } = place.size;
   const span = Math.max(w, d) + SHORE_MARGIN * 2;
   const n = Math.min(most, Math.max(96, Math.round(span * detail)));
@@ -107,17 +122,8 @@ function bakeShoreField(place) {
 // The sea of a slow device: painted once, with a bright shore and a line of foam, then drawn as
 // a single picture without any light on it. Lighter than the two sheets of water it replaced.
 function paintedSurface(place, span, theme) {
-  const { data, n, span: wide } = shoreField(place, 4, 256), tint = WATER_TINT[theme] || WATER_TINT.hub;
-  const pixels = new Uint32Array(n * n), c = new THREE.Color(), colors = new Uint32Array(256);
-  const [shallow, deep, foam] = [tint.shallow, tint.deep, 0xf2fdff].map(hex => new THREE.Color(hex));
-  const step = THREE.MathUtils.smoothstep;
-  for (let d = 0; d < 256; d++) { // every distance from the shore has one colour
-    const far = d / 255, wash = 1 - step(far, .018, .055), ring = step(far, .1, .125) * (1 - step(far, .125, .15));
-    c.copy(shallow).lerp(deep, step(far, 0, .8)).lerp(foam, Math.min(1, wash * .75 + ring * .2) * tint.foam * .85).convertLinearToSRGB();
-    colors[d] = (255 << 24 | Math.round(c.b * 255) << 16 | Math.round(c.g * 255) << 8 | Math.round(c.r * 255)) >>> 0;
-  }
-  for (let i = 0; i < data.length; i++) pixels[i] = colors[data[i]];
-  const map = smooth(new Uint8Array(pixels.buffer), n, THREE.RGBAFormat);
+  const field = shoreField(place, 4, 256), { n, span: wide } = field;
+  const map = smooth((field.painted ??= {})[theme] ??= painted(field, theme), n, THREE.RGBAFormat);
   map.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map });
   mat._owned = true;
@@ -128,6 +134,19 @@ function paintedSurface(place, span, theme) {
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = -.22;
   return mesh;
+}
+function painted({ data, n }, theme) {
+  const tint = WATER_TINT[theme] || WATER_TINT.hub;
+  const pixels = new Uint32Array(n * n), c = new THREE.Color(), colors = new Uint32Array(256);
+  const [shallow, deep, foam] = [tint.shallow, tint.deep, 0xf2fdff].map(hex => new THREE.Color(hex));
+  const step = THREE.MathUtils.smoothstep;
+  for (let d = 0; d < 256; d++) { // every distance from the shore has one colour
+    const far = d / 255, wash = 1 - step(far, .018, .055), ring = step(far, .1, .125) * (1 - step(far, .125, .15));
+    c.copy(shallow).lerp(deep, step(far, 0, .8)).lerp(foam, Math.min(1, wash * .75 + ring * .2) * tint.foam * .85).convertLinearToSRGB();
+    colors[d] = (255 << 24 | Math.round(c.b * 255) << 16 | Math.round(c.g * 255) << 8 | Math.round(c.r * 255)) >>> 0;
+  }
+  for (let i = 0; i < data.length; i++) pixels[i] = colors[data[i]];
+  return new Uint8Array(pixels.buffer);
 }
 
 const WATER_VERT = /* glsl */`

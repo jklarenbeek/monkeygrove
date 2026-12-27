@@ -545,6 +545,10 @@ scripts/
   and all of them at once after a jump of the camera. It saves 13 to 18 % of the time for
   a picture on the processor. The matrix of a thing that is left out can be some pictures
   old, so ask `getWorldPosition()` and not `matrixWorld`.
+- **Kept between visits.** The island is built again after every lesson, nearly always the same. So the
+  shape of its land (`grow` in `chamber/land.js`), the measured coast and the painted sea (`shoreField` in
+  `water.js`), the way round the islands (`seaway.js`) and who owns a tile (`landAt`) are worked out once.
+  Whoever looks for a free spot asks `openSpots`, which walks over the map once for each island.
 - **Painted sea on Low** (`water.js`, 'flat'). The shore, the foam and the deep are painted into
   one small picture when a place is built. One plane without light or blending shows it, which
   costs the graphics chip no more than the two plain sheets of water before it.
