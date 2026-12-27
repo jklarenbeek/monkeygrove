@@ -13,6 +13,7 @@ import { seaside } from './seaside.js';
 import { route, shallow } from './lagoon.js';
 import { findGlass } from '../lamps.js';
 import { activities, paint, stopIndex, villages, yard } from './atlas.js';
+import { does, find, Hops } from './touch.js';
 import { balance, celebration, frogRun } from './toys.js';
 
 const hues = [
@@ -118,6 +119,7 @@ function buildTown(art, parent, town, post, wheels, small) {
     house.rotation.y = -x * .137;
     house.scale.setScalar(i === 1 ? 1.218 : 1.024);
     if (wheel) wheels.push(wheel);
+    if (!small) does(house, activities[i]);
   }
   for (const s of [-1, 1]) {
     art.prop(group, 'palmSmall', 3.97 * s, .01, -.87, 2.82, s * .49);
@@ -130,6 +132,7 @@ function buildTown(art, parent, town, post, wheels, small) {
   }
   const planterBox = planter(art, group, plot);
   planterBox.position.set(1.54, .017, 1.21);
+  if (!small) does(planterBox, 'garden');
   const mailbox = art.batch(group);
   mailbox.box(0x8a4c30, -1.904, .519, 1.14, .203, 1.041, .205);
   mailbox.box(0xde423e, -1.904, 1.113, 1.14, .78, .622, .628);
@@ -188,6 +191,7 @@ export class Landscape {
     this.time = 0;
     this.wheels = [];
     this.friends = [];
+    this.hops = new Hops();
     const bay = ['moon', 'signal', 'discovery'].includes(mode);
     const { trips } = journey(v.profile?.trail);
     this.waves = v.basket ? art.group(scene) : background(art, scene, bay ? { id: 'cape' } : town, mode === 'map', board?.type === 'mirror');
@@ -196,6 +200,7 @@ export class Landscape {
       const root = art.group(scene, 0, -1.7, 0);
       islet(art, root, 9.55, 3.9, 0x85c965);
       this.animate = shopStreet(art, root, v.now);
+      this.street = { root, door: ({ x, y }) => y < -1.55 ? null : { does: x < -1.5 ? 'supermarket' : x < 1.5 ? 'bakery' : 'pizzeria' } };
     } else if (v.basket) {
       this.indoors = true;
       this.animate = shopInterior(art, scene, v);
@@ -249,6 +254,9 @@ export class Landscape {
     this.confetti = celebration(this.art, this.scene);
   }
 
+  // `x` and `y` are pixels in a page of `w` by `h`.
+  under(x, y, w, h) { return find(this, x, y, w, h); }
+
   resize(rect, w, h) {
     const wide = rect.width > rect.height * 1.23;
     const across = this.isles ? wide ? 3 : 2 : 1;
@@ -271,6 +279,7 @@ export class Landscape {
 
   draw(renderer, dt) {
     const t = this.time += this.calm ? 0 : dt;
+    this.hops.rest();
     for (const wheel of this.wheels) wheel.rotation.z = .64 - t * (this.wind ? 2.25 : .69);
     this.friends.forEach((f, i) => {
       f.position.y = f.userData.baseY + (this.calm ? 0 : this.confetti
@@ -284,6 +293,7 @@ export class Landscape {
     this.route?.move(t, this.calm);
     if (this.confetti) this.confetti.position.y = .172 * Math.sin(t * 2.38);
     this.animate?.(dt, t, this.calm);
+    this.hops.update(dt, this.calm);
     if (this.postPlane && this.area) this.postPlane(t, ...this.area);
     if (this.nori && this.area) this.nori(t, ...this.area);
     renderer.render(this.scene, this.camera);

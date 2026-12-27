@@ -1,3 +1,5 @@
+import { does } from './touch.js';
+
 // Nori and Mum are made of the same little wooden blocks as the island.
 // One geometry batch per moving piece, owned by this visit's sculptor.
 function whale(art, scene, mum = false, crown = false) {
@@ -89,7 +91,8 @@ export function nightBay(art, scene, trips, v) {
   const hero = whale(art, scene);
   const family = !!trips;
   const mum = family && whale(art, scene, true, trips >= 2);
-  lighthouse(art, scene, v.profile.trail?.beam);
+  lighthouse(art, does(art.group(scene), 'beam'), v.profile.trail?.beam);
+  for (const one of [hero, mum]) if (one) one.root.userData.plays = 'splash';
   hero.root.scale.setScalar(family ? .62 : 1.05);
   hero.root.rotation.y = family ? -.28 : -.24;
   if (mum) {

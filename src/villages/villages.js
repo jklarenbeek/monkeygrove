@@ -25,6 +25,7 @@ import { invitation, dailyRound, completeTask, tryPiece } from './daily.js';
 import { sentences, reflection } from './reading.js';
 import { choose } from './quiz.js';
 import { Landscape } from './landscape.js';
+import { places } from './touch.js';
 import { villagePanel } from './panels.js';
 import '../grove/ferry.css';
 import './villages.css';
@@ -59,6 +60,7 @@ export class VillageScene {
     this.root.onclick = (event) => {
       const button = event.target.closest('button');
       if (button && !button.disabled && this.root.isConnected) this.act(button.dataset.do);
+      else if (!button) this.touch(event);
     };
     this.root.onkeydown = (event) => {
       if (event.repeat) { event.preventDefault(); return; }
@@ -85,6 +87,16 @@ export class VillageScene {
     this.loadVoice();
     this.show(this.shops ? 'shops' : this.atMoon ? 'moon' : this.town ? 'town' : 'map');
     return true;
+  }
+
+  // A finger on the picture itself (touch.js).
+  touch({ target, clientX, clientY }) {
+    const { root, landscape } = this;
+    if (!places.includes(this.mode) || this.pendingPost || !root.isConnected || target.closest('.v-cue, .v-note, nav')) return;
+    const box = root.getBoundingClientRect(), found = landscape.under(clientX - box.x, clientY - box.y, box.width, box.height);
+    if (found?.does) root.querySelector(`[data-do="${found.does}"]:enabled`)?.click();
+    else if (found?.plays) { audio.sfx('drop'); landscape.splash?.(); }
+    else if (found?.pal && landscape.hops.add(found.pal)) audio.sfx('pop');
   }
 
   chapter() {

@@ -532,6 +532,9 @@ scripts/
 - **Shallow water and the route of the bottle** (`villages/lagoon.js`). Every island of the villages lies in
   rings of shallow water, one unlit draw each. On the page with the three villages a dotted line leads from
   one to the next, and the bottle drifts along it. `lay()` follows the layout; side by side there is no line.
+- **Touching the pictures of the villages** (`villages/touch.js`, every tier). A house, a shop, the plant box or the
+  lighthouse presses its own button below (`does`), so the picture can never open more than the button may. Friends
+  hop and turn round, and the little whale blows water. Only on the pages in `places`, never beside a task.
 - **Light on the sea** (`water.js`). A low sun or the moon lays a glittering path on the
   water. `palette().glint` is its colour (black by day and below clouds), `lean` how far it
   leans left or right. The shader takes the direction from the camera, so the path always
