@@ -3,7 +3,7 @@
 // Such a text gets a little smaller, step by step, until its words are whole again; when even the
 // normal size does not help, it keeps the size the child chose. This runs before the page is
 // drawn, and only after `applyComfortSettings` saw letters above 110 %.
-const HOLDERS = 'h1,h2,h3,button,[role=button],legend,label,.tagline,.t-name,.s-name,.build-row b';
+const HOLDERS = 'h1,h2,h3,button,[role=button],legend,label,.tagline,.t-name,.s-name,.build-row b,.duel-who b';
 const WORD = /[^\s\u00AD/–-]{4,}/g;      // a word may still break at a hyphen
 const LONG = /[^\s\u00AD/–-]{4}/;           // numbers and counters are never measured
 const STEP = .93, SMALLEST = 12;

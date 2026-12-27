@@ -202,6 +202,7 @@ src/
     parents.js          parent dashboard: curriculum coverage, controls, skill overview
     result.js           chamber result chest + rewards
   duel.js               hot-seat duel mode + seeded challenge codes
+  duel.css              the players as their own explorers, and the steps at the end
   devtools.js           DEV-only debug hooks (window.__game); gated out of prod builds
   rng.js                seeded PRNG (mulberry32)
 tests/                  vitest: mathengine, curriculum, state migration, Mimi's Check and

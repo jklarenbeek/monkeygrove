@@ -14,6 +14,8 @@ import { audio } from './audio.js';
 import { BALANCE } from './config.js';
 import { esc, render as screen, WORLD_EMOJI } from './screens/core.js';
 import { button, heading, open } from './ui.js';
+import { portrait, shown } from './screens/figures.js';
+import './duel.css';
 
 const ROUNDS = 3;
 const render = html => screen(html, 'opaque duel-round');
@@ -66,9 +68,12 @@ export class Duel {
 
   start() { this._interstitial(); }
 
-  _scores() {
-    return [...this.players, ...this.partner ? [this.partner] : []].map(p =>
-      `<span style="display:inline-block;margin:0 8px;font-weight:900">${esc(p.name)}: ⭐ ${p.score == null ? '⏳' : Number(p.score)}</span>`).join('');
+  // Everybody who plays, each as its own explorer, with the stars so far. `now` stands in front.
+  _pair(now = null, step = () => '') {
+    const all = [...this.players, ...this.partner ? [this.partner] : []];
+    return `<div class="duel-pair${now ? '' : ' level'}">${all.map(p => `<div class="duel-who${p === now ? ' now' : ''}" data-step="${step(p)}">
+      ${portrait(profiles().find(one => one.id === p.id)?.avatar)}
+      <b>${esc(p.name)}<span class="sr-only">: </span></b><i>⭐ ${p.score == null ? '⏳' : Number(p.score)}</i></div>`).join('')}</div>`;
   }
 
   _receipt(player) {
@@ -84,10 +89,9 @@ export class Duel {
       <div style="flex:1"></div>
       <h2>⚔️ ${t('duel.title')}</h2>
       <div class="card" style="text-align:center">
-        <div style="font-size:42px">${this.turn === 0 ? '🐵' : '🙈'}</div>
+        ${this._pair(pl)}
         <div style="font-size:calc(22px * var(--text-scale));font-weight:900;margin:8px 0">${t('duel.turn', { name: esc(pl.name) })}</div>
         <div style="color:var(--ink-soft);font-weight:700">${t('duel.round', { n: this.round + 1, total: this.roundsProblems.length })}</div>
-        <div style="margin-top:8px">${this._scores()}</div>
         ${this._receipt(last)}
       </div>
       <button class="btn green" id="duel-go">${t('title.start')}</button>
@@ -154,7 +158,7 @@ export class Duel {
         <div style="flex:1"></div>
         <div class="card" style="text-align:center">
           ${this._receipt(player)}
-          <div style="font-size:42px">🔄</div>
+          ${this._pair(next)}
           <div style="font-size:calc(22px * var(--text-scale));font-weight:900">${t('duel.pass', { name: esc(next.name) })}</div>
         </div>
         <button class="btn green" id="duel-go">${t('ui.ok')}</button>
@@ -177,6 +181,10 @@ export class Duel {
     this.finished = true;
     const g = this.game, [a, b] = this.players;
     const winner = !b || a.score === b.score ? null : a.score > b.score ? a : b;
+    // Somebody elsewhere may still have to play: then nobody stands on a step yet.
+    const other = b || this.partner, open = other?.score === null || (other && other.score === undefined);
+    const first = open || a.score === other?.score ? null : !other || a.score > other.score ? a : other;
+    const step = p => open ? '' : !other ? '★' : !first || p === first ? 1 : 2;
     const title = this.solo ? '🏁 ' + t('duel.title') : winner
       ? t('duel.winner', { name: esc(winner.name), score: winner.score }) : t('duel.tie');
     const awards = this.players.map((player, index) => {
@@ -193,8 +201,8 @@ export class Duel {
     const el = render(`
       <div style="flex:1"></div>
       <h2>${title}</h2>
-      <div class="card" style="text-align:center">
-        <div>${this._scores()}</div>
+      <div class="card duel-end" style="text-align:center">
+        ${this._pair(first, step)}
         ${awards}
         ${this.code ? `<div style="margin-top:10px;font-weight:800">${t('duel.code')} <b>${esc(this.code)}</b></div>` : ''}
       </div>
@@ -244,7 +252,7 @@ export function showDuelSetup(game) {
       ['h3', {}, t('duel.pick2')],
       ['div', { class: 'tile-grid' }, ps.map(p => ['div', {
         class: 'tile pressable ' + (picked.includes(p.id) ? 'equipped' : ''), 'data-pid': p.id, on: { click: { action: 'pick', with: p.id } },
-      }, ['div', { class: 't-icon' }, '🐵'], ['div', { class: 't-name' }, explorerName(p)]])]],
+      }, ['div', { class: 't-icon' }, shown(portrait(p.avatar))], ['div', { class: 't-name' }, explorerName(p)]])]],
     ['div', { class: 'card' },
       ['div', { class: 'menu-row' }, Object.entries(WORLD_EMOJI).map(([w, emoji]) =>
         button(undefined, 'soft', { action: 'world', with: w }, `${emoji} ${t('world.' + w)}`,
