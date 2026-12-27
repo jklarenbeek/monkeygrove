@@ -16,7 +16,7 @@ const ICE = shape(17, 4, 15, { W: '#ffffff', w: '#e3f2fb', B: '#a9d8ee', b: '#7f
   return y === 2 ? (x * 5 + z * 3) % 7 ? 'W' : 'w' : y ? 'B' : 'b';
 });
 // It looks towards +z.
-const PENGUIN = shape(9, 12, 8, { K: '#2b3650', k: '#3d4b6b', W: '#ffffff', O: '#f59a2f', E: '#141a26', P: '#ffc2cf' }, (x, y, z) => {
+export const PENGUIN = shape(9, 12, 8, { K: '#2b3650', k: '#3d4b6b', W: '#ffffff', O: '#f59a2f', E: '#141a26', P: '#ffc2cf' }, (x, y, z) => {
   const side = Math.abs(x - 4);
   if (y === 0) return side > 0 && side < 3 && z > 3 && z < 7 ? 'O' : null;
   const wide = [0, 2.6, 3.1, 3.3, 3.2, 3, 2.6, 2.8, 3, 2.9, 2.3, 1.2][y], deep = wide * .85;

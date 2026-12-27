@@ -337,6 +337,10 @@ scripts/
   runs down towards the camera, with the sea beside its top. Whoever stops on the upper half slides down, the
   pet behind, and jumps off beside the end, where the balloon does not hide them. `player.landing` is that place
   during the ride, so a tap meanwhile plans its way from there. A tap on the slide walks to the top.
+- **The playmates** (`playmates.js`, Medium and High, two draws). A bunny uses the trampoline and a piglet, in
+  winter the penguin of the floes, climbs the slide from the wrong end, while the explorer is not near. They
+  make room (`AWAY`), are silent, fill no cell and always look half towards the camera, because the pet models
+  are thin from the side. With calm motion or bad weather they stand beside the toys.
 - **Flags around the great palm** (`bunting.js`, Medium and High). Ropes with flags and lamps hang on
   four poles around its square: two draws, the wind in the vertex shader, flags in the colours of the season.
   The poles count as lamps, so light falls on the ground there after dark. Each tile below plays a note
