@@ -24,3 +24,25 @@ export function keepPrograms(renderer, scene) {
     }
   });
 }
+
+/**
+ * The chip makes the programs for these things while the page goes on. A picture asked too early
+ * waits for them. `things` may still be outside the scene. Resolves at the latest after `most` ms.
+ * Not with `compileAsync` of three.js: that throws when somebody takes the things away meanwhile.
+ */
+export function programsReady({ renderer, scene, camera }, things = scene, most = 1500) {
+  const waiting = renderer.compile(things, camera, scene), late = performance.now() + most;
+  for (const material of waiting) if (isReady(material)) waiting.delete(material);
+  if (!waiting.size) return null;
+  return new Promise(done => {
+    const look = () => {
+      for (const material of waiting) if (isReady(material)) waiting.delete(material);
+      if (!waiting.size || performance.now() > late) done(); else setTimeout(look, 10);
+    };
+    look();
+  });
+  function isReady(material) {
+    const { currentProgram } = renderer.properties.get(material);
+    return !currentProgram || currentProgram.isReady();
+  }
+}

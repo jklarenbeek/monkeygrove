@@ -20,6 +20,7 @@ import { plantMeadow } from './meadow.js';
 import { Nearby } from '../nearby.js';
 import { Settle } from '../settle.js';
 import { Crowd } from '../crowd.js';
+import { programsReady } from '../programs.js';
 import { parseLayout } from './layout.js';
 
 // Hero props that may gently sway (CPU path A). Rocks/coconuts/lanterns/shells stay
@@ -423,10 +424,26 @@ export class Place {
     if ((!GFX.toneMap && !this.lawns) || typeof window === 'undefined') return;
     const ready = (attach) => {
       if (this.rising) this.rising.then(() => ready(attach)); // the title builds in steps (hub.js)
-      else if (!this.disposed) this.charm = this.addReactor(attach(this));
+      else if (!this.disposed) this._welcome(attach);
     };
     (GFX.toneMap ? import('../charm.js').then(m => ready(m.attachCharm)) : Promise.all([import('../lamps.js'), import('../boats.js')])
       .then(([lamps, sea]) => ready(place => sea.plainSea(place, lamps.attachLamps(place))))).catch(() => {});
+  }
+
+  // The newcomers wait outside until the chip can draw them, so that the picture never waits for them.
+  _welcome(attach) {
+    const here = new Set(this.group.children), charm = attach(this);
+    let arriving = new THREE.Group();
+    for (const thing of [...this.group.children]) if (!here.has(thing)) arriving.add(thing);
+    // Whoever takes the place away lets them in first, to be freed with the rest.
+    this.enter = () => {
+      if (!arriving) return;
+      for (const thing of [...arriving.children]) this.group.add(thing);
+      arriving = null;
+      if (!this.disposed) this.charm = this.addReactor(charm);
+    };
+    const wait = this.world.renderer?.compile && programsReady(this.world, arriving);
+    if (wait) wait.then(this.enter); else this.enter();
   }
 
   // Cosmetic micro-prop carpet — see scatter.js. Skipped at low tier so the
@@ -491,6 +508,7 @@ export class Place {
 
   dispose() {
     this.disposed = true;
+    this.enter?.();
     this.settle?.dispose();
     if (this.world.crowd === this.crowd) this.world.crowd = null;
     this.water?.dispose?.(); // free any in-flight water-life spawns before the sweep

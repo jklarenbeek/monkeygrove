@@ -12,6 +12,7 @@ import { AmbientLife, ambientExtras } from './ambient.js';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
 import { Flight } from './flight.js';
+import { programsReady } from './programs.js';
 
 // Start the title tour on the path in front of the shops. The normal
 // spawn sits behind the pizzeria when the village is fully built.
@@ -164,24 +165,10 @@ export function* attractSteps(hub) {
     if (near) pois.push({ x: near.x, z: near.z });
   }
   place.addEntity(tour(g, pois, flying));
-  yield ready(g.world);
+  yield programsReady(g.world);
   place.rising = null;
   whole();
 }
-
-// The graphics chip makes its programs while the page goes on. A picture asked too early waits for them.
-// Not with `compileAsync` of three.js: that throws when Play takes the island away meanwhile.
-export const ready = ({ renderer, scene, camera }) => new Promise((done) => {
-  const waiting = renderer.compile(scene, camera), late = performance.now() + 1500;
-  const look = () => {
-    for (const material of waiting) {
-      const { currentProgram } = renderer.properties.get(material);
-      if (!currentProgram || currentProgram.isReady()) waiting.delete(material);
-    }
-    if (!waiting.size || performance.now() > late) done(); else setTimeout(look, 10);
-  };
-  look();
-});
 
 // The hero strolls from sight to sight.
 function tour(g, pois, flying) {

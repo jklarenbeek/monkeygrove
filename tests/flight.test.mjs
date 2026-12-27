@@ -2,7 +2,7 @@ import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { ROUTE, flightPath, shotAt } from '../src/flight.js';
-import { ready } from '../src/attract.js';
+import { programsReady as ready } from '../src/programs.js';
 import { HubController } from '../src/hub.js';
 import { settings } from '../src/state.js';
 
