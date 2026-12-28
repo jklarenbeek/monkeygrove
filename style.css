@@ -688,14 +688,20 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 }
 
 /* gem tree */
-#gem-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; width: min(94vw, 520px); }
+.gem-card { container-type: inline-size; padding: 12px; }
+.gem-tree { display: block; width: 100%; max-width: 420px; margin: 0 auto 10px; border-radius: 14px; }
+#gem-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; max-width: 520px; margin: auto; }
+/* As large as a cell allows: that of 100 is the tightest. */
 .gem-cell {
-  aspect-ratio: 1; border-radius: 6px; background: #ffffff66; display: flex; align-items: center;
-  justify-content: center; font-size: clamp(8px, 1.9vw, 13px); font-weight: 900; color: var(--ink-soft);
+  aspect-ratio: 1; border-radius: 6px; background: #ffffff66; display: flex; align-items: center; justify-content: center; min-width: 0;
+  font-size: min(3.4vw, 17px); font-size: min(4.2cqw * var(--text-scale), 5cqw, 24px); font-weight: 900; color: var(--ink-soft);
 }
+.gem-cell:last-child { font-size: min(3.2vw, 16px); font-size: min(4cqw, 21px); }
 .gem-cell.head { background: var(--sun); color: var(--ink); }
-.gem-cell.lit { background: linear-gradient(135deg, #b8f5c0, #7ce3a0); box-shadow: 0 0 6px #7ce3a0cc; color: #2c6e49; animation: gem-glow 2.4s steps(5) infinite; }
-@keyframes gem-glow { 50% { box-shadow: 0 0 12px #7ce3a0; } }
+/* A gem that was earned keeps its number, and has the colour of its twin. */
+.gem-cell.lit { border-radius: 0; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); color: #173451;
+  background: linear-gradient(135deg, #fff9 0 34%, #fff0 34%), linear-gradient(315deg, #0001 0 30%, #0000 30%), var(--gem); animation: gem-in .45s var(--late) cubic-bezier(.34, 1.56, .64, 1) backwards; }
+@keyframes gem-in { from { transform: scale(0); } }
 
 /* mastery bars */
 .skill-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; }
@@ -1200,8 +1206,6 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   .screen h2 { font-size: calc(22px * var(--text-scale)); padding: 0 56px; }
   .attract-tagline { font-size: calc(14px * var(--text-scale)); padding: 6px 14px; }
   .attract-start { font-size: calc(20px * var(--text-scale)); padding: 14px 32px; }
-  #gem-grid { gap: 2px; }
-  .gem-cell { font-size: calc(7px * var(--text-scale)); border-radius: 4px; }
   .business-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .business-money-row .btn { flex: 1 1 92px; }
 }

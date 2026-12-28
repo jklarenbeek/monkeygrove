@@ -5,6 +5,7 @@
 import { open, heading, button, closeButton, rich } from '../ui.js';
 import { WORLD_EMOJI } from './core.js';
 import { wonderText } from './result.js';
+import { GEMS, gemOf, gemTree } from './gem-art.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { LOCI_EMOJI, formatFact } from '../memory/data.js';
@@ -173,9 +174,9 @@ export function showGems({ report, story, wonder = null, memory = null, onWonder
     heading(`🌳 ${t('gems.title')}`),
     ['div', { class: 'tagline', style: 'margin-bottom:8px' }, t('gems.sub')],
     ['div', { class: 'chip', style: 'margin-bottom:10px' }, `💎 ${t('gems.count', { n: report.gems.lit.length, total: report.gems.total })}`],
-    ['div', { class: 'card', style: 'display:flex;justify-content:center' }, ['div', { id: 'gem-grid' },
-      head('×'), ten.map(head), ten.map(r => [head(r), ten.map(c => lit.has(`${r}x${c}`)
-        ? ['div', { class: 'gem-cell lit' }, '💎'] : ['div', { class: 'gem-cell' }, r * c])])]],
+    ['div', { class: 'card gem-card' }, ['div', { innerHTML: gemTree(lit) }], ['div', { id: 'gem-grid' },
+      head('×'), ten.map(head), ten.map(r => [head(r), ten.map(c => ['div', lit.has(`${r}x${c}`)
+        ? { class: 'gem-cell lit', style: `--gem:${GEMS[gemOf(r, c) - 1]};--late:${gemOf(r, c) * 60}ms` } : { class: 'gem-cell' }, r * c])])]],
     ['div', { class: 'card', style: 'text-align:center' },
       ['h3', {}, `✨ ${t('gems.hex_title')}`],
       ['div', { id: 'hex-grid' }, hexGrid(report)],
