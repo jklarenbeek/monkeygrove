@@ -7,7 +7,7 @@ import { stacked } from '../math/stacked.js';
 import { trips, walk } from './walk.js';
 
 export const topics = [...Object.keys(FIELD), 'scale'];
-import { drawing, reasoning } from '../math/field-art.js';
+import { cue, drawing, reasoning } from '../math/field-art.js';
 import { hintArt } from '../math/hint-art.js';
 import { ensureHostable } from '../chamber/board.js';
 export { drawing, reasoning };
@@ -24,7 +24,7 @@ export function maths(ctx, skill, next, back, lead = '') {
   const q = ensureHostable(nextProblem(p.math, opts), p.math, opts);
   const primary = topics.includes(skill);
   const title = t('skill.' + skill);
-  const hint = mathText(reasoning(q));
+  const hint = mathText(cue(q));
   const numberline = q.kind === 'numberline';
   const start = Date.now();
   const options = numberline ? Array.from({ length: q.model.params.ticks + 1 }, (_, i) => i) : null;
@@ -35,7 +35,8 @@ export function maths(ctx, skill, next, back, lead = '') {
     solution: numberline ? q.equation : mathText(q.answer),
     options: numberline ? options : q.choices.map(c => c.value), format: mathText,
     sorted: numberline, labels: options?.map(n => n % q.meta.d === 0 ? n / q.meta.d : '●'),
-    art: primary || numberline ? '' : hintArt(q), // its own picture stands above it already
+    // Its own picture stands above it already. Only a fraction has to stand upright to have a top.
+    art: numberline ? '' : skill === 'frac_terms' ? `<strong>${stacked(hint)}</strong>` : primary ? '' : hintArt(q),
     hint: numberline ? '0 → ' + q.meta.n + ' × 1/' + q.meta.d : hint,
     why: primary && skill !== 'frac_terms' ? hint + ' = ' + q.answer : mathText(q.equation.replace(/[?⬚]/u, q.answer)),
     score(help, tries) {

@@ -54,7 +54,7 @@ function field(skill) {
       kind: 'fetch', equation, answer,
       prompt: { key: 'q.' + question, vars: { high, low } },
       choices: buildChoices(rng, answer, distractors.map(value => ({ value, tag: 'near_miss' }))),
-      model: { kind: 'field', params: { skillId: skill, meta, work } },
+      model: { kind: 'field', params: { skillId: skill, meta } },
       explain: { key: 'ex.field', vars: { work: solution } },
       difficulty: 550 + tier * 200,
       meta,

@@ -1,6 +1,6 @@
 // The picture below a hint, as HTML: in the panel of a lesson and under a question of a voyage.
 import { formatEquation } from '../hud.js';
-import { drawing } from './field-art.js';
+import { cue, drawing } from './field-art.js';
 import { sketch } from './sketch.js';
 
 const framed = (art, line) => `<div class="mp-field">${art}</div><div class="mp-caption">${formatEquation(line)}</div>`;
@@ -43,6 +43,6 @@ export function hintArt(problem) {
   if (drawn) return framed(drawn, problem.equation);
   if (kind === 'array') return table(params);
   if (kind === 'strip') return blocks(params);
-  if (kind === 'field') return framed(drawing(params), params.work);
+  if (kind === 'field') return framed(drawing(params), cue(params));
   return '';
 }

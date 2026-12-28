@@ -5,6 +5,7 @@ import { SKILLS } from '../src/math/config.js';
 import { nextProblem, skillSupportsKind } from '../src/math/selection.js';
 import { ensureHostable } from '../src/chamber/board.js';
 import { sketch } from '../src/math/sketch.js';
+import { cue } from '../src/math/field-art.js';
 import { hintArt } from '../src/math/hint-art.js';
 import { Rng } from '../src/rng.js';
 import { listPacks } from '../src/curriculum/index.js';
@@ -93,4 +94,12 @@ test('of a percentage the drawing asks for what the sum asks for, the part or th
     assert.deepEqual(given, part ? [String(part), '?'] : pct > 100 ? [String(base), '?'] : ['?', String(base)], p.equation);
   }
   assert.ok(whole > 10, 'some schools ask for the whole');
+});
+
+test('a field trip shows the way in its hint and keeps the answer for afterwards', () => {
+  for (const p of sums()) if (p.model?.kind === 'field') {
+    const line = cue(p);
+    if (p.skillId === 'frac_terms') assert.equal(line, p.equation.replace(' → ?', p.prompt.key === 'q.numerator' ? ' ▲' : ' ▼'));
+    else assert.match(line, / [+×−÷] /, p.equation);
+  }
 });

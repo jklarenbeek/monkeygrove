@@ -52,6 +52,9 @@ export function drawing({ skillId, meta: { a, b, c, values, s, map } }) {
     (outline ? text(x + width + 15, y + height / 2 + 5, b) + text(x + width / 2, y - 5, a) : ''));
 }
 
+// What a hint may say before the answer: the way there, or for the parts of a fraction where to look.
+export const cue = q => q.skillId === 'frac_terms' ? `${q.meta.a}/${q.meta.b} ${q.meta.flip ? '▲' : '▼'}` : reasoning(q);
+
 export function reasoning({ skillId, answer, meta: { a, b, c, flip, values, map, s } }) {
   switch (skillId) {
     case 'scale': return map + ' × ' + s;
