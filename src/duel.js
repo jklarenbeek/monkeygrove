@@ -245,18 +245,18 @@ export function showDuelSetup(game) {
   let picked = [], world = 'garden', typed = '', code = '';
   const newSeed = () => (Math.random() * 2 ** 30) >>> 0;
   open(() => [
-    ['button', { class: 'round-btn screen-close', id: 'duel-back', on: { click: 'close' } }, '✖️'],
+    ['button', { class: 'round-btn screen-close', id: 'duel-back', 'aria-label': t('nav.back'), on: { click: 'close' } }, '✖️'],
     heading(`⚔️ ${t('duel.title')}`),
     ['div', { class: 'tagline' }, t('duel.sub')],
     ['div', { class: 'card' },
       ['h3', {}, t('duel.pick2')],
-      ['div', { class: 'tile-grid' }, ps.map(p => ['div', {
-        class: 'tile pressable ' + (picked.includes(p.id) ? 'equipped' : ''), 'data-pid': p.id, on: { click: { action: 'pick', with: p.id } },
+      ['div', { class: 'tile-grid' }, ps.map(p => ['button', {
+        class: 'tile pressable ' + (picked.includes(p.id) ? 'equipped' : ''), 'data-pid': p.id, 'aria-pressed': String(picked.includes(p.id)), on: { click: { action: 'pick', with: p.id } },
       }, ['div', { class: 't-icon' }, shown(portrait(p.avatar))], ['div', { class: 't-name' }, explorerName(p)]])]],
     ['div', { class: 'card' },
       ['div', { class: 'menu-row' }, Object.entries(WORLD_EMOJI).map(([w, emoji]) =>
         button(undefined, 'soft', { action: 'world', with: w }, `${emoji} ${t('world.' + w)}`,
-          { 'data-world': w, style: w === world ? 'outline:4px solid var(--sun)' : null }))]],
+          { 'data-world': w, 'aria-pressed': String(w === world), style: w === world ? 'outline:4px solid var(--sun)' : null }))]],
     ['div', { class: 'menu-row' }, button('duel-start', 'green', 'start', `⚔️ ${t('title.start')}`, { disabled: picked.length !== 2 })],
     ['div', { class: 'card' },
       ['h3', {}, `🔗 ${t('duel.code')}`],

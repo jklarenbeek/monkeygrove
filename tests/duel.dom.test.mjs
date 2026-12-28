@@ -34,6 +34,9 @@ test('two players and a world are picked, and the last two choices count', () =>
   assert.deepEqual(chosen(), ['Sam', 'Noor']);
   all('[data-pid]')[2].click();
   assert.deepEqual(chosen(), ['Sam']);
+  assert.ok(all('[data-pid]').every(tile => tile.tagName === 'BUTTON'), 'the keyboard reaches them');
+  assert.deepEqual(all('[data-pid]').map(tile => tile.getAttribute('aria-pressed')), ['false', 'true', 'false']);
+  assert.deepEqual(all('[data-world][aria-pressed=true]').map(b => b.dataset.world), ['garden']);
   q('#duel-back').click();
   assert.equal(titles, 1);
 });
