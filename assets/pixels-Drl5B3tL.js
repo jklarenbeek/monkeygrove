@@ -1,0 +1,1 @@
+function t(t,n){const e={};return t.forEach((t,n)=>{for(const{0:o,1:h,index:r}of t.matchAll(/([A-Za-z])\1*/g))e[h]=(e[h]||"")+`M${r} ${n}h${o.length}v1.04h-${o.length}Z`}),Object.entries(e).map(([t,e])=>`<path fill="${"string"==typeof n?n:n[t]}" d="${e}"/>`).join("")}export{t as p};
