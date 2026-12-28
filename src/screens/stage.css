@@ -161,3 +161,6 @@
   .stage-beat.equipped { outline: 4px solid Highlight; }
   .stage-beads .on { background: Highlight; }
 }
+/* A tablet stands further away: the songs grow with the theatre beside them. */
+@media (min-width:740px) and (max-width:1099px) and (min-height:980px) { .screen.stage-screen { zoom:max(1, calc(1.7 - .35 * var(--text-scale))); } }
+@media (min-width:1100px) and (min-height:740px) { .screen.stage-screen { zoom:max(1, calc(1.4 - .2 * var(--text-scale))); } }
