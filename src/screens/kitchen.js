@@ -5,9 +5,16 @@ import { stand } from './figures.js';
 
 const box = (c, x, y, w, h, more = '') => `<path fill="${c}"${more} d="M${x} ${y}h${w}v${h}h${-w}z"/>`;
 
-function windowToSea(x, y, cloth) {
-  let art = box('#7a4a2b', x - 3, y - 3, 52, 50) + box('#8fdcf7', x, y, 46, 44) + box('#c9f0f7', x, y + 18, 46, 10) + box('#33b3c9', x, y + 27, 46, 17) + box('#7fdbe0', x, y + 27, 46, 1.5)
-    + box('#fff', x + 5, y + 8, 13, 3) + box('#fff', x + 8, y + 5.5, 7, 3) + box('#f4d58d', x + 23, y + 25, 20, 4) + box('#66b85a', x + 26, y + 22.5, 14, 3)
+// Sky, horizon, sea, the line between them and the clouds, by the hour.
+const outside = {
+  dawn: ['#a5dce8', '#ffe0b8', '#4fb4c0', '#ffe9c9', '#fff1e2'], day: ['#8fdcf7', '#c9f0f7', '#33b3c9', '#7fdbe0', '#fff'],
+  dusk: ['#f7a872', '#ffcf8f', '#3f8fb0', '#ffd9a0', '#ffc7a6'], night: ['#17395a', '#2a5f7c', '#1b5673', '#5f9fb4', '#4d7489'],
+};
+function windowToSea(x, y, cloth, hour) {
+  const [sky, low, sea, line, cloud] = outside[hour], night = hour === 'night';
+  let art = box('#7a4a2b', x - 3, y - 3, 52, 50) + box(sky, x, y, 46, 44) + box(low, x, y + 18, 46, 10) + box(sea, x, y + 27, 46, 17) + box(line, x, y + 27, 46, 1.5)
+    + (night ? box('#fff3c4', x + 28, y + 5, 5, 5) + [[4, 5], [12, 14], [17, 4], [40, 7], [42, 17], [7, 20]].map(([a, b]) => box('#fff8d8', x + a, y + b, 1, 1)).join('') : '')
+    + box(cloud, x + 5, y + 8, 13, 3) + box(cloud, x + 8, y + 5.5, 7, 3) + box('#f4d58d', x + 23, y + 25, 20, 4) + box('#66b85a', x + 26, y + 22.5, 14, 3)
     + box('#8a5a34', x + 32, y + 12, 1.8, 11) + box('#46a34c', x + 26, y + 10.5, 14, 2) + box('#5cbf58', x + 29, y + 8.5, 8, 2) + box('#46a34c', x + 25, y + 12.5, 3, 2.5) + box('#46a34c', x + 38, y + 12.5, 3, 2.5)
     + box('#e6fbff', x + 6, y + 33, 8, 1) + box('#e6fbff', x + 26, y + 38, 10, 1) + box('#9b6238', x + 22, y, 2, 44) + box('#9b6238', x, y + 21, 46, 2);
   for (let i = 0; i < 8; i++) art += box(i % 2 ? '#fffaf0' : cloth, x - 3 + i * 6.5, y - 5, 6.5, 8 + (i % 2 ? 0 : 1.5));
@@ -55,12 +62,13 @@ function work(x, y, pizza) {
   return art;
 }
 
-export function kitchen(pizza, wide) {
+export function kitchen(pizza, wide, hour = 'day') {
   const wall = pizza ? ['#a5e3d8', '#93d8cc'] : ['#ffeec9', '#fbe2b0'], cloth = pizza ? '#e5484d' : '#f5a53c', floor = 158;
   let back = '';
   for (let i = -12; i < 32; i++) back += box(wall[i & 1], i * 10, -40, 10, 200);
   for (let i = -8; i < 24; i++) back += box(i % 2 ? '#fff' : pizza ? '#4bb7ad' : '#f3c06b', i * 12, 112, 12, 9) + box(i % 2 ? (pizza ? '#4bb7ad' : '#f3c06b') : '#fff', i * 12, 121, 12, 9);
   back += box('#0001', -120, 130, 440, 3) + box(pizza ? '#c9efe7' : '#fff6df', -120, 133, 440, 26);
+  if (hour === 'night') back += box('#1d2b5c', -120, -40, 440, 200, ' fill-opacity=".14"');
   let top = box('#7d4a29', -120, floor + 6, 440, 260);
   for (let i = 0; i < 8; i++) top += box(['#d79a62', '#cf9058', '#dca36c'][i % 3], -120, floor + i * 26, 440, 25.2) + box('#fff3', -120, floor + i * 26, 440, 1.2);
   for (let i = 0; i < 40; i++) top += box('#b5773f', (i * 61.7) % 420 - 110, floor + 7 + (i * 37) % 200, 10 + i % 4 * 5, .9);
@@ -69,10 +77,10 @@ export function kitchen(pizza, wide) {
     ? jar(4, 0, '#e8432e') + jar(15, 0, '#8fbf4a') + plates(26, 0) + jar(42, 0, '#f4c95d')
     : loaf(3, 0) + jar(20, 0, '#f4c95d') + plates(31, 0) + jar(47, 0, '#8c5230');
   return `<svg aria-hidden="true" viewBox="${wide ? '-80 4 320 190' : '0 0 160 285'}" preserveAspectRatio="xMidYMin slice">${back}
-    ${windowToSea(10, 42, cloth)}${oven(80, 76, pizza)}
+    ${windowToSea(10, 42, cloth, hour)}${oven(80, 76, pizza)}
     <g transform="translate(-70 62)">${shelf(0, 0, 58, things)}</g><g transform="translate(-66 92)">${shelf(0, 0, 54, plates(4, 0) + jar(22, 0, '#ff8a2b') + jar(34, 0, '#6a3fc0'))}</g><g transform="translate(176 72)">${shelf(0, 0, 58, things)}</g>
     ${stand(pizza ? 'owl' : 'piglet', wide ? 34 : 0, floor, 47)}${top}
     ${pizza ? tomato(4, floor + 7) + tomato(12, floor + 10) + pot(64, floor + 6) : sack(-2, floor + 8) + loaf(62, floor + 6)}
     ${pizza ? pot(-40, floor + 8) + tomato(190, floor + 9) + tomato(200, floor + 7) : loaf(-46, floor + 8) + sack(196, floor + 8)}${work(22, floor + 58, pizza)}</svg>`;
 }
-export const behind = { pizzeria: backdrop(wide => kitchen(true, wide)), bakery: backdrop(wide => kitchen(false, wide)) };
+export const behind = { pizzeria: backdrop((...at) => kitchen(true, ...at)), bakery: backdrop((...at) => kitchen(false, ...at)) };

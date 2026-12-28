@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The kitchen and the farm lie behind their pages: only a picture, never in the way.
-import { beforeEach, test } from 'vitest';
+import { beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { backdrop } from '../src/screens/backdrop.js';
 import { kitchen } from '../src/screens/kitchen.js';
@@ -16,6 +16,16 @@ test('a picture is drawn once for a tall screen and once for a wide one', () => 
   assert.deepEqual([size(360, 640), size(360, 600), size(640, 360), size(360, 640)], ['tall', 'tall', 'wide', 'tall']);
   assert.deepEqual(asked, [false, true]);
   assert.equal(view()[1]['aria-hidden'], 'true');
+});
+
+test('the picture follows the hour of the island, and each hour is drawn once', () => {
+  const asked = [], view = backdrop((wide, hour) => { asked.push(hour); return hour; });
+  window.innerWidth = 360; window.innerHeight = 640;
+  vi.useFakeTimers();
+  const at = clock => { vi.setSystemTime(new Date(2026, 5, 10, clock)); return view()[1].innerHTML; };
+  try { assert.deepEqual([12, 0, 13, 1].map(at), ['day', 'night', 'day', 'night']); } finally { vi.useRealTimers(); }
+  assert.deepEqual(asked, ['day', 'night']);
+  assert.equal(new Set(['dawn', 'day', 'dusk', 'night'].map(hour => kitchen(true, false, hour))).size, 4);
 });
 
 test('each shop has its own kitchen, and the work goes on in front of it', () => {

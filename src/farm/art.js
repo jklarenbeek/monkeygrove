@@ -80,7 +80,17 @@ const cloud = (x, y, k) => `<path fill="#fff" fill-opacity=".9" transform="trans
 
 // Sky and hills, the barn and the mill, the cow behind her fence. The meadow runs on below,
 // so the card always lies in the grass.
-export function farmView(wide) {
+// The light of the hour lies over the whole picture. After dark the windows of the barn shine through it.
+const evenings = { dusk: ['#ff9b52', .2], night: ['#0f2b57', .5] };
+function evening(hour) {
+  if (!evenings[hour]) return '';
+  const [colour, much] = evenings[hour], shade = `<path fill="${colour}" fill-opacity="${much}" d="M-400-80H560V420H-400z"/>`;
+  if (hour === 'dusk') return shade;
+  const stars = Array.from({ length: 34 }, (_, i) => `<path fill="#fff8d8" d="M${(i * 37.7) % 340 - 90} ${(i * 13.9) % 52 - 66}h1.200v1.200h-1.200z"/>`).join('');
+  return shade + stars + '<path fill="#fff3c4" d="M22-50h12v3h3v12h-3v3h-12v-3h-3v-12h3z"/>' + [5, 35].map(w => block(22 + w + 1, 40.6, 10, 5, 1, 6, '#ffd873')).join('');
+}
+export function farmView(wide, hour = 'day') {
+  const [high, low] = { dusk: ['#ff9a5c', '#ffe6b0'], night: ['#123566', '#4f93ad'] }[hour] || ['#63c6f0', '#dff6ee'];
   let fence = '';
   for (let x = -96; x < 260; x += 16) fence += block(x, 60, 0, 3, 2, 13, '#fff6ea');
   fence = block(-100, 61, 4, 360, 1, 2.5, '#f1e2cc') + block(-100, 61, 9, 360, 1, 2.5, '#f1e2cc') + fence;
@@ -100,10 +110,10 @@ export function farmView(wide) {
       land += `<g transform="translate(${x} ${+(y - 9).toFixed(2)}) scale(.95)">${pixels(crops[ids[i >> 2]], ink)}</g>`;
     }
   }
-  return `<svg aria-hidden="true" viewBox="${wide ? '-70 -66 330 186' : '0 -78 160 285'}" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="farm-sky" x2="0" y2="1"><stop stop-color="#63c6f0"/><stop offset="1" stop-color="#dff6ee"/></linearGradient>
+  return `<svg aria-hidden="true"${hour === 'night' ? ' class="dark-sky"' : ''} viewBox="${wide ? '-70 -66 330 186' : '0 -78 160 285'}" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="farm-sky" x2="0" y2="1"><stop stop-color="${high}"/><stop offset="1" stop-color="${low}"/></linearGradient>
     <linearGradient id="farm-lawn" x2="0" y2="1"><stop stop-color="#97d765"/><stop offset="1" stop-color="#5fae45"/></linearGradient></defs>
     <path fill="url(#farm-sky)" d="M-400-80H560V20H-400z"/><path fill="#fff3a8" d="M22-50h12v3h3v12h-3v3h-12v-3h-3v-12h3z"/>
     ${cloud(-60, -52, 1)}${cloud(4, -34, .7)}${cloud(74, -46, .9)}${cloud(176, -52, 1)}
     ${hill(-150, 10, 190, 26, '#b3e0b4')}${hill(70, 10, 190, 32, '#a4d8ae')}${hill(-10, 10, 150, 18, '#c3e8b4')}<path fill="url(#farm-lawn)" d="M-400 8H560V420H-400z"/>
-    ${mill(112, 0)}${barn(22, 10)}${cow(92, 45)}${block(130, 46, 0, 14, 9, 8, '#f0c14d')}${block(133, 47, 8, 9, 7, 6, '#ffd873')}${fence}${grass}${land}${stand('turtle', -2, 116, 30)}</svg>`;
+    ${mill(112, 0)}${barn(22, 10)}${cow(92, 45)}${block(130, 46, 0, 14, 9, 8, '#f0c14d')}${block(133, 47, 8, 9, 7, 6, '#ffd873')}${fence}${grass}${land}${evening(hour)}${stand('turtle', -2, 116, 30)}</svg>`;
 }

@@ -36,5 +36,12 @@ test('a jug that holds more is drawn larger', () => {
 });
 
 test('the view over the farm stays light', () => {
-  for (const wide of [false, true]) assert.ok(farmView(wide).length < 130_000);
+  for (const wide of [false, true]) for (const hour of ['dawn', 'day', 'dusk', 'night']) assert.ok(farmView(wide, hour).length < 130_000);
+});
+
+test('the farm behind the page has the light of the hour, and says when its sky is dark', () => {
+  const views = ['day', 'dusk', 'night'].map(hour => farmView(false, hour));
+  assert.equal(new Set(views).size, 3);
+  assert.equal(farmView(false), views[0]);
+  assert.deepEqual(views.map(view => view.includes('class="dark-sky"')), [false, false, true]);
 });

@@ -437,7 +437,7 @@ scripts/
   gives a speech bubble its head after the first words, outside the first download. `cheer(id)`
   lets the friend of a song or a shop hop in the light of the chest when it is done.
 - **Places behind a page** (`screens/backdrop.js`). `backdrop(draw)` lays one still SVG behind a
-  card, drawn once for a tall and once for a wide screen: the kitchens of the shops
+  card, drawn once for each hour, tall and wide: the kitchens of the shops
   (`screens/kitchen.js`) and Tuk's farm (`farm/art.js`). It is hidden from screen readers and
   pale in high contrast.
 - **Drawings that carry numbers** (`atlas/academy-art.js`, `atlas/ride-art.js`, `atlas/flower-art.js`).
