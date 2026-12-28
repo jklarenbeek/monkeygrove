@@ -15,6 +15,7 @@ test('vite config registers an offline-capable, installable PWA', () => {
   assert.match(cfg, /VitePWA\(/, 'the VitePWA plugin is configured');
   assert.match(cfg, /filename: 'sw\.js'/, 'devices with an older game only ask for this name');
   assert.ok(cfg.includes('pwa-maskable-512.png') && cfg.includes("purpose: 'maskable'"), 'declares a maskable icon for Android');
+  assert.ok(cfg.includes("globIgnores: ['**/node_modules/**', 'pwa-*512.png']"), 'the large icons are for installing, not for playing offline');
   // The opt-in dyslexia font is kept OUT of the precache glob and runtime-cached instead, so
   // it still works offline once enabled without bloating every kid's first load (TODO_01).
   assert.doesNotMatch(cfg, /globPatterns:[^\]]*woff2/, 'the heavy dyslexia font is not in the precache glob');

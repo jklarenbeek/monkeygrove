@@ -256,7 +256,9 @@ if (!precache) {
     }
   }
   for (const name of readdirSync(DIST).filter((n) => n.endsWith('.png'))) {
-    if (!seen.has(name)) checks.push(fail('missing cached icon ' + name));
+    // The two large ones are for the phone, which asks for them once, while it installs online.
+    const large = /^pwa-.*512\.png$/.test(name);
+    if (seen.has(name) === large) checks.push(fail((large ? 'large icon in the offline package ' : 'missing cached icon ') + name));
   }
   const fallback = assets.find(f => /^fflate\.module-.*\.js$/.test(f));
   checks.push(fallback && seen.has('assets/' + fallback) && !indexHtml.includes(fallback)

@@ -101,6 +101,8 @@ export const gameConfig = ({ base = '/monkeygrove/', name = 'Monkey Grove', entr
         // chunk is large, so lift the cap. sw.js keeps the font after its first use.
         rollupFormat: 'iife',
         globPatterns: ['**/*.{js,css,html,png,svg}', 'assets/*.bin'],
+        // Only the phone asks for the two large icons, once, while it installs the game online.
+        globIgnores: ['**/node_modules/**', 'pwa-*512.png'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         buildPlugins: { vite: [{
           name: 'monkeygrove-pages',
