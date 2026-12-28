@@ -17,6 +17,11 @@ const TITLE_MS = 2700;
 let voice = null;   // this device can read the language of the game aloud
 let aloud = false;  // once a child asks for the voice, it reads every page
 
+// A hand shows a child who cannot read yet that the story waits for a tap: soon at first, and only
+// after a long time once a page has been turned.
+export const HAND_MS = { first: 5000, later: 15000 };
+let turned = false, hand = 0;
+
 let state = null; // { onSkip, resolve, armAt } while the overlay is open
 
 const el = (id) => document.getElementById(id);
@@ -38,7 +43,8 @@ function ensureRoot() {
         <span id="cutscene-text"></span>
       </div>
       <div id="cutscene-next">▼</div>
-    </div>`;
+    </div>
+    <div id="cutscene-hand" class="hidden" aria-hidden="true">👆</div>`;
   (el('ui') || document.body).appendChild(root);
   root.addEventListener('click', () => advancePage());
   root.querySelector('#cutscene-skip').addEventListener('click', (e) => {
@@ -53,6 +59,12 @@ function ensureRoot() {
     if (aloud) speak(); else voice?.stop();
   });
   return root;
+}
+
+function point(ms) {
+  clearTimeout(hand);
+  el('cutscene-hand')?.classList.add('hidden');
+  if (ms) hand = setTimeout(() => el('cutscene-hand')?.classList.remove('hidden'), ms);
 }
 
 function showVoice(root) {
@@ -140,15 +152,19 @@ export function showCutscenePage({ name = null, html = '', face = '✨', armMs =
   state.armAt = performance.now() + armMs;
   const page = new Promise((resolve) => { state.resolve = resolve; });
   if (aloud) speak();
+  point(turned || aloud ? HAND_MS.later : HAND_MS.first);
   return page;
 }
 
 export function advancePage() {
   if (state?.title) { state.title(); return; }
   if (!state?.resolve || performance.now() < state.armAt) return;
+  turned = true;
+  point(HAND_MS.later);
   // Words that are still out of sight come first: the last line stays in view, so the eye finds its place.
   const bar = el('cutscene-dialog'), below = bar.scrollHeight - bar.clientHeight - bar.scrollTop;
   if (below > 6) { bar.scrollTop += Math.min(below, Math.max(30, bar.clientHeight - 50)); return; }
+  point(0);
   audio.sfx('click');
   voice?.stop();
   // hide the bar between pages so the choreography plays unobstructed
@@ -163,6 +179,7 @@ export function cutsceneUiOpen() { return !!state; }
 export function closeCutsceneUi() {
   window.removeEventListener('keydown', onKey);
   window.speechSynthesis?.removeEventListener?.('voiceschanged', findVoice);
+  point(0);
   voice?.stop();
   voice = null; // the next scene can be in another language
   state?.title?.();

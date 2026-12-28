@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The cutscene dialog bar: tap-anywhere paging, the arm delay that protects a
 // fresh page from a stale double-tap, Skip/Escape, and screen-reader mirroring.
-import { beforeEach, test } from 'vitest';
+import { beforeEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   openCutsceneUi, showCutscenePage, advancePage, closeCutsceneUi, cutsceneUiOpen,
@@ -92,4 +92,28 @@ test('a tap first brings words into view that are still out of sight, and turns 
   await page;
   assert.deepEqual(seen, [150, 220, 220], 'nothing is skipped, the third tap turns the page');
   closeCutsceneUi();
+});
+
+test('a hand shows that the story waits for a tap: soon the first time, later once a page has been turned', async () => {
+  vi.resetModules();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    const ui = await import('../src/cutscene/dialog.js'), hand = () => !document.getElementById('cutscene-hand').classList.contains('hidden');
+    ui.openCutsceneUi({ onSkip: () => {} });
+    ui.showCutscenePage({ html: 'one', armMs: 0 });
+    assert.equal(hand(), false);
+    vi.advanceTimersByTime(ui.HAND_MS.first);
+    assert.equal(hand(), true);
+    ui.advancePage();
+    assert.equal(hand(), false);
+    vi.advanceTimersByTime(60000);
+    assert.equal(hand(), false, 'not between two pages');
+    ui.showCutscenePage({ html: 'two', armMs: 0 });
+    vi.advanceTimersByTime(ui.HAND_MS.later - 1);
+    assert.equal(hand(), false, 'who reads slowly is left alone');
+    vi.advanceTimersByTime(1);
+    assert.equal(hand(), true);
+    ui.closeCutsceneUi();
+    assert.equal(hand(), false);
+  } finally { vi.useRealTimers(); }
 });

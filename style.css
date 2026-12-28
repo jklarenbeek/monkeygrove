@@ -375,11 +375,19 @@ html, body {
   .large-text #cutscene-ui #cutscene-face { float: left; margin-right: 6px; line-height: 1; }
 }
 #cutscene-next {
-  position: absolute; right: 9px; bottom: 6px; font-size: calc(14px * var(--text-scale)); color: var(--pink);
+  position: absolute; right: 9px; bottom: 6px; font-size: calc(14px * var(--text-scale)); color: var(--leaf-text);
   animation: next-bounce 0.9s ease-in-out infinite;
 }
+#cutscene-hand {
+  position: absolute; z-index: 2; bottom: max(2px, env(safe-area-inset-bottom)); right: max(24px, calc(50% - 250px)); font-size: 40px; line-height: 1;
+  pointer-events: none; filter: drop-shadow(0 3px 2px #052d4988); animation: cutscene-hand 1.1s ease-in-out infinite;
+}
+#cutscene-hand.hidden { display: none; }
+@media (min-width: 760px) and (min-height: 700px) { #cutscene-hand { font-size: 54px; } }
+@keyframes cutscene-hand { 0%, 100% { transform: translateY(6px); } 45% { transform: translateY(-5px) scale(.94); } }
 html.reduce-motion #cutscene-dialog,
 html.reduce-motion #cutscene-next,
+html.reduce-motion #cutscene-hand,
 html.reduce-motion #cutscene-title,
 html.reduce-motion #cutscene-ui::before,
 html.reduce-motion #cutscene-ui::after { animation: none; }
