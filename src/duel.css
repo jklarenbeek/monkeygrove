@@ -31,6 +31,18 @@
   .duel-round .card { padding-block:10px; }
   .duel-end .duel-pair { margin-block:0 6px; }
   .duel-end:has(.duel-receipt) .duel-pair { align-self:start; }
+  /* Two prizes: each stands under its own explorer. */
+  .duel-round .duel-end:has(.duel-receipt ~ .duel-receipt) { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px 12px; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-pair { grid-area:1/1/2/3; display:grid; grid-template-columns:inherit; gap:12px; margin:0; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-who { max-width:none; grid-template-columns:auto auto; column-gap:8px; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-who b { align-self:end; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-who i { align-self:start; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-who .figure { grid-area:1/2/3; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-who.now .figure { width:62px; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-who:not([data-step=''])::after { grid-area:3/1/4/3; width:100%; margin-top:-3px; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) .duel-receipt .btn { padding:8px 10px; font-size:calc(17px * var(--text-scale)); }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) > .duel-receipt { grid-column:auto; margin:0; height:100%; }
+  .duel-end:has(.duel-receipt ~ .duel-receipt) > :not(.duel-pair, .duel-receipt) { grid-column:1/-1; }
 }
 @media (orientation:landscape) and (max-height:350px) {
   .screen.duel-round { padding-block:8px; }

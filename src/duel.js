@@ -191,7 +191,7 @@ export class Duel {
       const gift = player.chest?.duelPrize;
       if (!gift) return '';
       return `<div class="duel-receipt" role="status">
-        <b>${esc(player.name)} · 🍌 +${player.earned}</b>
+        <b>${esc(player.name)} · <span style="display:inline;white-space:nowrap">🍌 +${player.earned}</span></b>
         <span>${esc(player.chest.rewards.slice(1).join(' · '))}</span>
         <span>${esc(prizeText(gift, false))}</span>
         ${gift.seed == null ? '' : `<button class="btn green" id="duel-plant-${index}"
