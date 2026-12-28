@@ -1,7 +1,7 @@
 // The shore shares the island's voxel models and Lambert material. A batch
 // merges the solid blocks of one moving part into a single draw call.
 import * as T from 'three';
-import { buildVoxelMesh, voxelMaterial } from '../voxel.js';
+import { buildVoxelMesh, folkLight, voxelMaterial, warmth } from '../voxel.js';
 import { PROPS } from '../models/props.js';
 import { GFX } from '../gfx.js';
 import { reducedMotion } from '../a11y.js';
@@ -129,10 +129,15 @@ function paintSky({ parent, geo, colours, sea }, p) {
     for (const j of [0, 1]) field.setXYZ(i * 2 + j, c.r, c.g, c.b);
   });
   field.needsUpdate = true;
+  let sun, hemi;
   for (const light of parent.children) {
-    if (light.isDirectionalLight) light.color.copy(p.sun);
-    if (light.isHemisphereLight) light.color.copy(p.fill);
+    if (light.isDirectionalLight) (sun = light).color.copy(p.sun);
+    if (light.isHemisphereLight) (hemi = light).color.copy(p.fill);
   }
+  if (!sun || !hemi) return;
+  const own = warmth({ sun, hemi }, p.lamp, new T.Color()); // only in this picture
+  parent.onBeforeRender = () => folkLight.copy(own);
+  parent.onAfterRender = () => folkLight.setScalar(1);
 }
 const turf = new T.Color();
 function mow({ field, places, sample, much }, p) {

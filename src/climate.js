@@ -4,6 +4,7 @@ import { audio } from './audio.js';
 import { reducedMotion } from './a11y.js';
 import { GFX, GFX_TUNING } from './gfx.js';
 import { renderSettings } from './state.js';
+import { warmth } from './voxel.js';
 
 // Sky, horizon, direct light, sky fill, water tint, sea, deep sea, intensity, sun offset, stars.
 const lights = [
@@ -158,13 +159,6 @@ function colourPlants(group, sky) {
     }
     mesh.geometry = variants[sky.season];
   });
-}
-
-// Blue light takes the red out of a brown monkey. After sunset everybody keeps some of their own colour.
-export function warmth({ sun, hemi }, lamp, out) {
-  const { r, g, b } = hemi.color.clone().multiplyScalar(hemi.intensity).add(sun.color.clone().multiplyScalar(sun.intensity * .5));
-  const own = (light) => 1 + (Math.min(2.4, (Math.max(light, b) / light) ** .8) - 1) * lamp;
-  return out.setRGB(own(r), own(g), 1).multiplyScalar(1 + .2 * lamp);
 }
 
 const moon = new T.Color(0x2c4a7c);

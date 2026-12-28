@@ -470,9 +470,9 @@ scripts/
   water makes a fish jump (`touch`, asked by `onBody` in hub.js: the land is too near for a tap on the sea). Everyone walks through; no cell is changed.
 - **A kite in the wind** (`kite.js`, every tier, two draws and only in the wind). It rises from the explorer's hand,
   trails behind and makes a loop every thirteen seconds. Hidden on board, on a toy and while carrying.
-- **Everybody keeps their colour** (`warmth()` in `climate.js`, every tier, free). `makeCharacter` gives whoever breathes
+- **Everybody keeps their colour** (`warmth()` in `voxel.js`, every tier, free). `makeCharacter` gives whoever breathes
   one shared paint of their own (`folk()` in `voxel.js`). After sunset `world.js` makes it warmer while it draws its own
-  picture and plain again right after, so mirrors, portraits and rooms never see it.
+  picture and plain again right after, so mirrors, portraits and rooms never see it. Villages do the same (`paintSky()`).
 - **A lantern after dark** (`nightlight.js`, every tier, three small draws while it burns). `place.lamp` and fog light it;
   the pool on the ground and the glow keep the explorer easy to find. Children of a body marked `held` are things in a hand.
 - **Never a plank.** The creature models are thin from the side. Whoever turns towards something on the islands

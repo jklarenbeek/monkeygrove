@@ -140,6 +140,13 @@ export function folk(body) {
   return body;
 }
 
+// Blue light takes the red out of a brown monkey. After sunset everybody keeps some of their own colour.
+export function warmth({ sun, hemi }, lamp, out) {
+  const { r, g, b } = hemi.color.clone().add(hemi.groundColor).multiplyScalar(hemi.intensity * .5).add(sun.color.clone().multiplyScalar(sun.intensity * .5));
+  const own = (light) => 1 + (Math.min(2.4, (Math.max(light, b) / light) ** .8) - 1) * lamp;
+  return out.setRGB(own(r), own(g), 1).multiplyScalar(1 + .2 * lamp);
+}
+
 // GPU field wind. A variant of the voxel material whose vertex shader nudges
 // each vertex horizontally by an amount scaled by its LOCAL height — so blade tops sway
 // while bases stay planted — driven by a single shared `uTime` uniform (one write per

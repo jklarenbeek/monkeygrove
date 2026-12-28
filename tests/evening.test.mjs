@@ -1,11 +1,11 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { palette, warmth } from '../src/climate.js';
+import { palette } from '../src/climate.js';
 import { afterRain, forecast } from '../src/seasons.js';
 import { createWaterSurface } from '../src/water.js';
 import { attachLamps, findGlass, litTiles } from '../src/lamps.js';
-import { buildVoxelMesh, folkLight, voxelMaterial } from '../src/voxel.js';
+import { buildVoxelMesh, folkLight, voxelMaterial, warmth } from '../src/voxel.js';
 import { makeCharacter } from '../src/entities.js';
 import { PROPS } from '../src/models/props.js';
 
