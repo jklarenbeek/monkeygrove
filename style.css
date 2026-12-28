@@ -1533,9 +1533,22 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .result-screen #result-btns .btn { flex:1 1 125px; padding:9px; max-width:100%; overflow-wrap:anywhere; }
 }
 
+/* With larger letters the speech grows wider instead of taller, so it stays below the lesson. */
+@media (min-width:761px) and (min-height:481px) {
+  #bubble { zoom:var(--z, 1); max-width:min(calc(92vw / var(--z, 1)), calc(520px * var(--text-scale))); }
+  #bubble-text { overflow-wrap:break-word; }
+}
+/* In a lesson it stands between the joystick and the buttons, below every stone. The vine and the
+   row of questions need that place themselves. */
+@media (orientation:landscape) and (min-width:900px) and (min-height:481px) {
+  #hud[data-task]:not([data-task="hub"],[data-task="walk"],[data-task="numberline"]) ~ #top-stack:not(:has(> .asks)) #bubble {
+    bottom:max(14px,env(safe-area-inset-bottom)); max-width:calc((100vw - 420px) / var(--z, 1));
+  }
+  #hud[data-task="numberline"] ~ #top-stack #bubble { bottom:calc(max(90px,env(safe-area-inset-bottom)) / var(--z, 1)); }
+}
 /* A tablet stands further away than a phone: speech and hints grow with the island. */
 @media (min-width:900px) and (min-height:700px) {
-  #bubble { zoom:1.25; bottom:max(78px,env(safe-area-inset-bottom)); }
+  #bubble { --z:max(1, calc(1.5 - .25 * var(--text-scale))); bottom:max(78px,env(safe-area-inset-bottom)); }
   #verb-panel:not(.hidden) ~ #bubble { bottom:max(78px,env(safe-area-inset-bottom)); }
   #model-panel { zoom:max(1, calc(1.7 - .3 * var(--text-scale))); max-height:58dvh; }
   .screen > .card:has(> .tile-grid), .screen > .card:has(> .tile-grid) ~ .card, .screen > .card:has(~ .card > .tile-grid) { zoom:1.25; }
@@ -1557,12 +1570,12 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .attract-tagline { font-size:calc(24px * var(--text-scale)); }
 }
 @media (min-width:1300px) and (min-height:900px) {
-  #bubble { zoom:1.45; }
+  #bubble { --z:max(1.1, calc(1.8 - .35 * var(--text-scale))); }
   #model-panel { zoom:max(1.2, calc(1.95 - .3 * var(--text-scale))); max-height:50dvh; }
 }
 /* Held upright, a tablet shows the phone's pages, only larger. */
 @media (min-width:740px) and (max-width:899px) and (min-height:980px) {
   .screen:not(.attract-screen,.stage-screen,.bt-screen,.hx-screen,.village-screen,.house-screen,.lt-screen,.expedition-screen,.workshop-screen,.grove-screen,.dress,.at-strand) { zoom:1.3; }
-  #bubble { zoom:1.25; }
+  #bubble { --z:max(1, calc(1.5 - .25 * var(--text-scale))); }
   #model-panel { zoom:max(1, calc(1.7 - .3 * var(--text-scale))); max-height:45dvh; }
 }
