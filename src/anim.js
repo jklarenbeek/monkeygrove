@@ -45,7 +45,7 @@ export function updateTweens(dtMs) {
     const k = Math.min(1, tw.t / tw.ms);
     const v = tw.from + (tw.to - tw.from) * tw.ease(k);
     tw.onUpdate?.(v, k);
-    if (k >= 1) {
+    if (k >= 1 && !tw.cancelled) { // cancelled in its own last frame: it is not done
       active.delete(tw);
       tw.onDone?.();
     }

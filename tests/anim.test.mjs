@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { broad, dampRotateToward, lookAtYaw, idleBob, hopArc, squashPulse, wobble } from '../src/anim.js';
+import { tween, updateTweens, broad, dampRotateToward, lookAtYaw, idleBob, hopArc, squashPulse, wobble } from '../src/anim.js';
 import { getCreature, CREATURE_IDS } from '../src/mesh/creatures.js';
 
 const close = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
@@ -58,4 +58,13 @@ test('nobody who looks at something stands side-on to the camera of the islands'
   }
   // Along the tiles everybody looks where they go.
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4]) assert.equal(broad(yaw), yaw);
+});
+
+test('a tween that is cancelled in its own last frame is not done', () => {
+  const done = [];
+  const last = tween({ ms: 100, onUpdate(_, k) { if (k >= 1) last.cancel(); }, onDone: () => done.push('cancelled') });
+  tween({ ms: 100, onDone: () => done.push('whole') });
+  updateTweens(60);
+  updateTweens(60);
+  assert.deepEqual(done, ['whole']);
 });
