@@ -6,7 +6,7 @@ import { useQuickShadows } from './shadow.js';
 import { RESTING } from './settle.js';
 import { Pace, rememberTier } from './pace.js';
 import { makeSky, SKY_HORIZON } from './sky.js';
-import { setWind } from './voxel.js';
+import { folkLight, setWind } from './voxel.js';
 import { driftClouds } from './ground.js';
 import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
@@ -199,6 +199,7 @@ export class World {
     const hemi = new THREE.HemisphereLight(0xeaf6ff, 0xcdeac0, GFX_TUNING.hemiIntensity);
     this.hemi = hemi; // kept for the dev tuning panel (gfxdev.js)
     this.scene.add(hemi);
+    this.folk = new THREE.Color(1, 1, 1); // how much warmer everybody is than the light, see climate.js
     this.sun = new THREE.DirectionalLight(0xfff2d8, GFX_TUNING.sunIntensity);
     this.sun.position.set(8, 14, 5);
     if (this.shadows) {
@@ -549,6 +550,7 @@ export class World {
     this.sun.intensity = GFX_TUNING.sunIntensity * mood.sunMul;
     this.hemi.color.setHex(mood.hemiSky);
     this.hemi.groundColor.setHex(mood.hemiGround);
+    this.folk.setScalar(1);
     return mood;
   }
 
@@ -601,8 +603,10 @@ export class World {
       if (this.composer && this.glow !== false && (GFX.bloom || dof)) this.composer.render(this.scene, this.camera, { dof });
       else this.renderer.render(this.scene, this.camera);
     };
+    folkLight.copy(this.folk);
     if (this.crowd) this.crowd.draw(this.camera, picture);
     else picture();
+    folkLight.setScalar(1);
     shadowMap.autoUpdate = true; // other scenes draw with this renderer too
   }
 

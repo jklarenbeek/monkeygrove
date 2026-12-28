@@ -131,6 +131,15 @@ export function voxelMaterial() {
   return sharedMaterial;
 }
 
+// Whoever breathes wears the same paint, apart from everything else: in blue light a brown monkey would turn
+// black. world.js makes it warmer while it draws its own picture, and plain again for everybody else.
+const folkMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+export const folkLight = folkMaterial.color;
+export function folk(body) {
+  body.traverse((o) => { if (o.material === sharedMaterial) o.material = folkMaterial; });
+  return body;
+}
+
 // GPU field wind. A variant of the voxel material whose vertex shader nudges
 // each vertex horizontally by an amount scaled by its LOCAL height — so blade tops sway
 // while bases stay planted — driven by a single shared `uTime` uniform (one write per

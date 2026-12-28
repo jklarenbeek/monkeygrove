@@ -160,6 +160,13 @@ function colourPlants(group, sky) {
   });
 }
 
+// Blue light takes the red out of a brown monkey. After sunset everybody keeps some of their own colour.
+export function warmth({ sun, hemi }, lamp, out) {
+  const { r, g, b } = hemi.color.clone().multiplyScalar(hemi.intensity).add(sun.color.clone().multiplyScalar(sun.intensity * .5));
+  const own = (light) => 1 + (Math.min(2.4, (Math.max(r, g, b) / light) ** .8) - 1) * lamp;
+  return out.setRGB(own(r), own(g), 1).multiplyScalar(1 + .2 * lamp);
+}
+
 const moon = new T.Color(0x2c4a7c);
 function applyWorld(world, place, p) {
   const base = world.mood;
@@ -186,6 +193,7 @@ function applyWorld(world, place, p) {
     world.sun.intensity *= 1 + .35 * p.night;
   }
   world.hemi.groundColor.lerp(moon, night * .7);
+  warmth(world, p.lamp, world.folk);
   // Where there is work to do the northern lights are only a glimmer.
   place.water?.setNight?.(place.night, world.toneMap ? p.aurora * (place.lawns ? .9 : .4) : 0);
   if (world.toneMap) place.water?.setGlint?.(p.glint, p.lean);
@@ -346,6 +354,7 @@ export class IslandClock {
       if (game.place) {
         applyWorld(world, host, sky);
         if (host.indoors) {
+          world.folk.setScalar(1);
           world.sun.color.setHex(0xffe6be);
           world.hemi.color.setHex(0xfff4e1);
           world.hemi.groundColor.setHex(0xefbd92);

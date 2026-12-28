@@ -1,7 +1,7 @@
 // Entity factories & classes: characters, props, number stones, pots, crabs,
 // altar, chest, particles, and DOM-flight reward juice.
 import * as THREE from 'three';
-import { buildVoxelMesh, withPalette } from './voxel.js';
+import { buildVoxelMesh, folk, withPalette } from './voxel.js';
 import { CHARS, PROPS } from './models.js';
 import { tween, ease } from './anim.js';
 import { audio } from './audio.js';
@@ -36,7 +36,7 @@ export function makeCharacter(model, targetH, paletteOverride = null, cacheKey =
   g.userData.headH = targetH;
   g.userData.voxelScale = s;
   g.userData.alive = true; // settle.js leaves whoever breathes alone
-  return g;
+  return folk(g);
 }
 
 export function makeProp(model, targetH, cacheKey, opts = {}) {

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Player, PetFollower } from './player.js';
 import { makeCharacter } from './entities.js';
 import { HATS, FURS, MONKEY_HAT_Y, getCreature, DEFAULT_CREATURE_ID } from './models.js';
-import { buildVoxelMesh } from './voxel.js';
+import { buildVoxelMesh, folk } from './voxel.js';
 import { Trail } from './trails.js';
 
 export class AvatarRig {
@@ -57,7 +57,7 @@ export class AvatarRig {
       g.add(hm);
     }
     atlas?.accessories(g, creature, avatar, look);
-    return g;
+    return folk(g); // the hat and the coat too
   }
 
   refreshAvatar() {

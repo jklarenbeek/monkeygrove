@@ -1,11 +1,12 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { palette } from '../src/climate.js';
+import { palette, warmth } from '../src/climate.js';
 import { afterRain, forecast } from '../src/seasons.js';
 import { createWaterSurface } from '../src/water.js';
 import { attachLamps, findGlass, litTiles } from '../src/lamps.js';
-import { buildVoxelMesh } from '../src/voxel.js';
+import { buildVoxelMesh, folkLight, voxelMaterial } from '../src/voxel.js';
+import { makeCharacter } from '../src/entities.js';
 import { PROPS } from '../src/models/props.js';
 
 const at = (phase, weather = 'clear') => palette({ season: 'winter', phase, weather, blend: .5 });
@@ -141,4 +142,15 @@ test('a rainbow stands in the sky when the sun returns after rain, and never by 
   assert.equal(bow('dusk', 0), 1, 'it fades, it does not jump');
   assert.equal(bow('day', .5, 'rain'), 0);
   assert.equal(palette({ season: 'spring', phase: 'day', blend: .5 }).rainbow, 0);
+});
+
+test('in blue light everybody keeps their own warm colour, by day nothing changes', () => {
+  const lights = (sun, hemi) => ({ sun: new THREE.DirectionalLight(sun, 1.4), hemi: new THREE.HemisphereLight(hemi, 0xffffff, 1.2) });
+  const moonlight = lights(0x8fb0ff, 0x5a78d8), warm = warmth(moonlight, 1, new THREE.Color());
+  assert.ok(warm.r > warm.g && warm.g > warm.b && warm.r <= 2.4 * 1.2 + 1e-9);
+  assert.deepEqual(warmth(moonlight, 0, new THREE.Color()).toArray(), [1, 1, 1]);
+  const pal = makeCharacter({ palette: { a: '#8a5530' }, layers: [['a']] }, .5).children[0];
+  assert.equal(pal.material.color, folkLight);
+  assert.notEqual(pal.material, voxelMaterial());
+  assert.deepEqual(folkLight.toArray(), [1, 1, 1], 'plain for every other scene');
 });
