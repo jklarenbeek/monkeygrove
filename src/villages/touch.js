@@ -29,6 +29,18 @@ export function find({ scene, camera, street }, x, y, w, h) {
   return null;
 }
 
+// A friend may be no wider than a fingertip, so a finger just beside one counts too.
+const BESIDE = [[0, -12], [0, 12], [-12, 0], [12, 0]];
+export function near(view, x, y, w, h) {
+  const found = find(view, x, y, w, h);
+  if (found) return found;
+  for (const [dx, dy] of BESIDE) {
+    const beside = find(view, x + dx, y + dy, w, h);
+    if (beside?.pal) return beside;
+  }
+  return null;
+}
+
 // Friends that hop, with all they wear and carry. The scene moves them too, so each picture takes the hop
 // back first (`rest`) and adds it again after the scene has had its say (`update`).
 export class Hops {

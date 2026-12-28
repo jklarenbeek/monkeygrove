@@ -13,7 +13,7 @@ import { seaside } from './seaside.js';
 import { route, shallow } from './lagoon.js';
 import { findGlass } from '../lamps.js';
 import { activities, paint, stopIndex, villages, yard } from './atlas.js';
-import { does, find, Hops } from './touch.js';
+import { does, Hops, near } from './touch.js';
 import { balance, celebration, frogRun } from './toys.js';
 
 const hues = [
@@ -255,7 +255,7 @@ export class Landscape {
   }
 
   // `x` and `y` are pixels in a page of `w` by `h`.
-  under(x, y, w, h) { return find(this, x, y, w, h); }
+  under(x, y, w, h) { return near(this, x, y, w, h); }
 
   resize(rect, w, h) {
     const wide = rect.width > rect.height * 1.23;

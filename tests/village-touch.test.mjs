@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { Hops, does, find } from '../src/villages/touch.js';
+import { Hops, does, find, near } from '../src/villages/touch.js';
 
 const camera = new THREE.OrthographicCamera(-5, 5, 5, -5, .1, 100);
 camera.position.z = 50;
@@ -30,6 +30,14 @@ test('a house gives its button, a friend in front of it comes first, the sky giv
   assert.deepEqual(at(3, 0), { plays: 'splash' });
   assert.equal(at(-3, 3), null);
   assert.equal(at(4, 4), null);
+});
+
+test('a finger just beside a friend counts, just beside a house it does not', () => {
+  const by = (x, y) => near({ scene, camera }, 500 + x * 100, 500 - y * 100, 1000, 1000);
+  assert.deepEqual(by(0, .58), { pal });
+  assert.equal(by(0, .7), null);
+  assert.equal(by(-3, .58), null);
+  assert.deepEqual(by(-3, .4), { does: 'letter' });
 });
 
 test('the shops are one drawing, so the place of the finger tells which', () => {
