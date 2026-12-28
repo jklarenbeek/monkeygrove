@@ -572,8 +572,8 @@ scripts/
   whole game, and none are made again. A new `ShaderMaterial` whose text differs per scene would add one
   for every visit, so put what differs in a uniform.
   The programs of the decorations (`charm.js`) are made while the page goes on: `Place._welcome()` keeps them
-  outside the scene until then. Drawn in software, like on a weak chip, the way back to the island lost 2.9 seconds
-  before and 0.4 after. With a fast graphics card there is no difference to measure.
+  outside the scene until then. Drawn in software, like on a weak chip, the way back to the island lost 2.6 seconds
+  before and 0.3 after, a second lesson 1.2 and 0.3. With a fast graphics card there is no difference to measure.
 - **Short list** (`crowd.js`, the island only). Of eight hundred things a phone shows a
   tenth, yet the renderer walks past all of them twice for each picture. `Crowd.draw`
   leaves out whoever rests in a joined shape or stands more than five steps outside the
