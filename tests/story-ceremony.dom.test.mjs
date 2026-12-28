@@ -176,6 +176,22 @@ test('the Gem Tree renders the secret 64 as an 8×8 hexagram grid that fills wit
   assert.equal(host().querySelector('.hx').querySelectorAll('.hx-line').length, 6);
 });
 
+test('a number of the table that is tapped shows its sum, and the rows and columns it is made of', () => {
+  const info = { pct: 0, skills: [] };
+  showGems({ report: { worlds: { tide: info, garden: info, stump: info, vines: info }, gems: { lit: ['7x6', '6x7'], total: 100 } }, onClose: () => {} });
+  const cells = () => [...host().querySelectorAll('#gem-grid .gem-cell:not(.head)')], sum = () => host().querySelector('#gem-sum').textContent;
+  for (const [r, c] of [[6, 7], [7, 6], [1, 1], [10, 10]]) {
+    cells()[(r - 1) * 10 + c - 1].click();
+    assert.equal(sum(), `${r} × ${c} = ${r * c}`);
+    assert.equal(cells().filter(el => !el.classList.contains('far')).length, r * c, 'as many bright squares as the answer');
+    assert.equal(host().querySelectorAll('.gem-cell.head:not(.far)').length, r + c + 1);
+    assert.equal(host().querySelector('.picked').textContent, String(r * c));
+  }
+  cells()[99].click();
+  assert.equal(host().querySelectorAll('.far, .picked').length, 0);
+  assert.doesNotMatch(sum(), /=/);
+});
+
 test('the Gem Tree grows the Tree of Learning: 10 nodes, 22 paths, lit from mastery + story', () => {
   const skills = [
     { id: 'counting', nameKey: 'skill.add_20', rating: 1100, mastered: true, n: 20 },

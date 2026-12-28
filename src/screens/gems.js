@@ -166,18 +166,28 @@ function memorySection({ adoptable = [], adopted = [], canWalk }, told) {
 // tap to open, or just leave — never a nag. `onWonderOpen(id)` marks it seen.
 export function showGems({ report, story, wonder = null, memory = null, onWonderOpen, onAdopt, onOpenMemory, onClose }) {
   const lit = new Set(report.gems.lit), ten = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-  const head = text => ['div', { class: 'gem-cell head' }, text];
-  let told = null, wondered = false;
-  // Everything but the two cards a player can open stays the same while this is open.
+  let told = null, wondered = false, picked = null;
+  // A number that is tapped shows where it comes from: for 6 × 7 the six rows of seven stay bright.
+  const lies = (r, c) => picked && (r > picked[0] || c > picked[1]) ? ' far' : '';
+  const top = c => ['div', { class: 'gem-cell head' + lies(1, c) }, c], side = r => ['div', { class: 'gem-cell head' + lies(r, 1) }, r];
+  const cell = (r, c) => ['div', {
+    class: `gem-cell${lit.has(`${r}x${c}`) ? ' lit' : ''}${lies(r, c)}${picked?.[0] === r && picked[1] === c ? ' picked' : ''}`,
+    style: lit.has(`${r}x${c}`) ? `--gem:${GEMS[gemOf(r, c) - 1]};--late:${gemOf(r, c) * 60}ms` : undefined,
+    on: { click: { action: 'pick', with: [r, c] } },
+  }, r * c];
+  // Everything but the table and the two cards a player can open stays the same while this is open.
   const gems = [
     ['style', {}, HEX_STYLE],
     closeButton(),
     heading(`🌳 ${t('gems.title')}`),
     ['div', { class: 'tagline', style: 'margin-bottom:8px' }, t('gems.sub')],
     ['div', { class: 'chip', style: 'margin-bottom:10px' }, `💎 ${t('gems.count', { n: report.gems.lit.length, total: report.gems.total })}`],
-    ['div', { class: 'card gem-card' }, ['div', { innerHTML: gemTree(lit) }], ['div', { id: 'gem-grid' },
-      head('×'), ten.map(head), ten.map(r => [head(r), ten.map(c => ['div', lit.has(`${r}x${c}`)
-        ? { class: 'gem-cell lit', style: `--gem:${GEMS[gemOf(r, c) - 1]};--late:${gemOf(r, c) * 60}ms` } : { class: 'gem-cell' }, r * c])])]],
+  ];
+  const drawing = ['div', { innerHTML: gemTree(lit) }];
+  const table = () => ['div', { class: 'card gem-card' }, drawing,
+    ['div', { id: 'gem-sum', role: 'status' }, picked ? `${picked[0]} × ${picked[1]} = ${picked[0] * picked[1]}` : '👇'],
+    ['div', { id: 'gem-grid' }, ['div', { class: 'gem-cell head' }, '×'], ten.map(top), ten.map(r => [side(r), ten.map(c => cell(r, c))])]];
+  const secret = [
     ['div', { class: 'card', style: 'text-align:center' },
       ['h3', {}, `✨ ${t('gems.hex_title')}`],
       ['div', { id: 'hex-grid' }, hexGrid(report)],
@@ -193,7 +203,7 @@ export function showGems({ report, story, wonder = null, memory = null, onWonder
         ['div', { class: 's-star' }, s.mastered ? '🌟' : s.n > 0 ? '🌱' : '·']])])];
 
   open(() => [
-    gems,
+    gems, table(), secret,
     memory && memorySection(memory, told),
     wonder && ['div', { style: 'text-align:center;margin:10px 0' },
       button('gems-wonder', wondered ? 'soft hidden' : 'soft', 'wonder', `✨ ${t('result.wonder')}`),
@@ -203,6 +213,10 @@ export function showGems({ report, story, wonder = null, memory = null, onWonder
   ], {
     close: onClose,
     memory: () => onOpenMemory?.(),
+    pick([r, c]) {
+      picked = picked?.[0] === r && picked[1] === c ? null : [r, c];
+      audio.sfx('click');
+    },
     adopt(factKey) { told = { factKey, adopt: true }; audio.sfx('sparkle'); },
     reread(factKey) { told = { factKey }; audio.sfx('click'); },
     keep() {

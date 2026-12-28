@@ -705,9 +705,13 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 }
 .gem-cell:last-child { font-size: min(3.2vw, 16px); font-size: min(4cqw, 21px); }
 .gem-cell.head { background: var(--sun); color: var(--ink); }
+#gem-sum { position: sticky; top: calc(env(safe-area-inset-top, 0px) - max(20px, env(safe-area-inset-top, 0px))); z-index: 1; border-radius: 12px; background: var(--cream); min-height: 1.5em; margin-bottom: 6px; text-align: center; font-size: calc(24px * var(--text-scale)); line-height: 1.5; font-weight: 950; }
+.gem-cell:not(.head) { cursor: pointer; }
+.gem-cell.far { opacity: .28; }
 /* A gem that was earned keeps its number, and has the colour of its twin. */
 .gem-cell.lit { border-radius: 0; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); color: #173451;
   background: linear-gradient(135deg, #fff9 0 34%, #fff0 34%), linear-gradient(315deg, #0001 0 30%, #0000 30%), var(--gem); animation: gem-in .45s var(--late) cubic-bezier(.34, 1.56, .64, 1) backwards; }
+.gem-cell.picked { clip-path: none; border-radius: 6px; background: var(--sun); outline: 3px solid var(--ink); outline-offset: -1px; color: var(--ink); }
 @keyframes gem-in { from { transform: scale(0); } }
 
 /* mastery bars */
