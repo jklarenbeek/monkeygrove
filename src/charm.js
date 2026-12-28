@@ -25,6 +25,7 @@ import { snowballs } from './snowballs.js';
 import { bunting } from './bunting.js';
 import { balloon } from './balloon.js';
 import { trampoline } from './trampoline.js';
+import { fishing } from './fishing.js';
 import { hillSlide } from './slide.js';
 import { playmates } from './playmates.js';
 import { umbrellas } from './umbrella.js';
@@ -397,6 +398,7 @@ export function attachCharm(place) {
   const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, pond?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, pond?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const slide = outdoors ? hillSlide(place) : null, mates = outdoors ? playmates(place, { spring, slide }) : null;
+  const rod = outdoors ? fishing(place, fleet, [pond, found, air, spring, slide]) : null;
   const leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null, hand = outdoors ? nightlight(place) : null;
   const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
   const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
@@ -412,6 +414,7 @@ export function attachCharm(place) {
     air,
     spring,
     slide,
+    rod,
     sky,
     snow,
     rolling,
@@ -447,6 +450,7 @@ export function attachCharm(place) {
       air?.update(dt, near, time, place.lamp || 0);
       flags?.update(dt, time, place.lamp || 0);
       spring?.update(dt);
+      rod?.update();
       mates?.update(dt, near);
       leaves?.update(dt);
       kites?.update(dt);
@@ -467,10 +471,7 @@ export function attachCharm(place) {
       toys?.step(x, z, was);
       pond?.step(x, z);
       rink?.step(x, z, was);
-      flags?.step(x, z);
-      spring?.step(x, z);
-      slide?.step(x, z);
-      brooks?.step(x, z);
+      for (const toy of [flags, spring, slide, rod, brooks]) toy?.step(x, z);
       was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.

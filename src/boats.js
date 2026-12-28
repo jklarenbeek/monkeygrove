@@ -10,6 +10,7 @@ import { aboard } from './cruise.js'; // comes with the boats, not with the firs
 import { arrow, seaway, STEPS } from './seaway.js';
 import { balloon } from './balloon.js';
 import { trampoline } from './trampoline.js';
+import { fishing } from './fishing.js';
 import { hillSlide } from './slide.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
@@ -179,12 +180,14 @@ export function plainSea(place, lamps) {
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
   const cake = birthdayCake(place), tree = festiveTree(place, !cake && treeTime()), sky = fireworks(place, 3, cake?.age);
+  const rod = fishing(place, fleet, [cake || tree, air, spring, slide]);
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
     air,
     spring,
     slide,
+    rod,
     kites,
     brooks,
     tree,
@@ -194,6 +197,7 @@ export function plainSea(place, lamps) {
       if (type !== 'player-hop') return;
       spring?.step(at.x, at.z);
       slide?.step(at.x, at.z);
+      rod?.step(at.x, at.z);
       brooks?.step(at.x, at.z);
       tree?.step(at.x, at.z);
       cake?.step(at.x, at.z);
@@ -205,6 +209,7 @@ export function plainSea(place, lamps) {
       fleet.update(dt, near, time);
       air?.update(dt, near, time, place.lamp || 0);
       spring?.update(dt);
+      rod?.update();
       leaves.update(dt);
       kites.update(dt);
       hand.update(dt);

@@ -346,6 +346,12 @@ scripts/
   time, with a somersault or a twirl at the top. Passing over it is only a springy step. A tap on it or on the
   explorer asks for more (`touch()`, before the tricks of `tricks.js`), a
   step ends it at the next landing. `mow()` in `nearby.js` keeps the plants off that lawn and off the balloon's.
+- **The fishing rod** (`fishing.js`, every tier). `shoreSpot()` finds the nearest low lawn or beach with open
+  sea in front of it, only among tiles the explorer can walk to: on a new island some bridges are still
+  missing, so the rod may stand somewhere else there. Whoever stops beside it casts four times (`angle()`).
+  Fish, a boot, a duck, a bottle and sometimes a golden fish leap up and always leap back. A tap on the float
+  or the explorer brings the catch up sooner, without one it comes by itself, and a step ends it. Nothing is
+  counted, paid or saved.
 - **The hill slide** (`slide.js`, every tier, one draw). `slideSpot()` looks for a hill of three terraces that
   runs down towards the camera, with the sea beside its top. Whoever stops on the upper half slides down, the
   pet behind, and jumps off beside the end, where the balloon does not hide them. `player.landing` is that place
