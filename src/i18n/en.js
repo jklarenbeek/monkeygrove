@@ -13,6 +13,7 @@ export const en = {
   ...field, ...welcome, ...picnic, ...farm, ...film, ...quay, ...garden,
   'ui.library': 'Storybooks', 'ui.reload_game': 'Reload game', 'ui.update_coming': 'A new version is coming', 'ui.update_ready': 'New version! Tap here',
   'ui.update_look': 'Look for a new version', 'ui.update_newest': 'You have the newest version', 'ui.update_offline': 'No internet. Try again later.',
+  'ui.update_close': 'Close the game completely. Wait half a minute and open it again.',
   'ui.activity_error': 'This activity didn’t load. Choose something else or reload the game.',
   'ui.load_language': 'Could not open this language. Please try again.',
   // title & menus

@@ -185,3 +185,33 @@ test('a page that started from the old version while the new one took over hears
   assert.deepEqual(await start('Old', 'New', { controller: null }), [[], 0], 'a page straight from the server is the newest');
   assert.deepEqual(await start('Old', 'Old', { next: 'New' }), [['ready'], 2], 'also when it took over a moment later');
 });
+
+test('a parent who looks for a new version gets an answer, also when the browser gives none', async () => {
+  const never = new Promise(() => {}), ask = async ({ answers }) => {
+    const timers = [], window = { addEventListener() {}, dispatchEvent: () => true };
+    const r = { active: {}, installing: { addEventListener() {} }, addEventListener() {}, scope: 'https://example.org/monkeygrove/', update: () => never, unregister: async () => (answers ? true : never) };
+    let loads = 0, gone = 0;
+    new Function('window', 'document', 'navigator', 'location', 'sessionStorage', 'caches', 'fetch', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'CustomEvent', readFileSync(root('src/update/page.js'), 'utf8'))(
+      window, { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {}, querySelector: () => ({ src: '/monkeygrove/assets/index-Old.js' }) },
+      { serviceWorker: { controller: {}, addEventListener() {}, register: async () => r, getRegistrations: async () => [r] } },
+      { href: 'https://example.org/monkeygrove/', reload: () => { loads++; } }, { getItem: () => null, setItem() {} }, { keys: async () => { gone++; return []; } },
+      async (url) => new Response(`<script src="/monkeygrove/assets/index-${url.includes('now=') ? 'New' : 'Old'}.js"></script>`),
+      (fn, ms) => { timers.push([fn, ms]); }, () => {}, (fn, ms) => { if (ms === 500) timers.push([fn, ms]); }, () => {}, class {});
+    const rest = () => new Promise(resolve => { setTimeout(resolve, 5); });
+    await rest();
+    let said;
+    window.groveUpdate.look().then(word => { said = word; });
+    let ms = 0;
+    for (let i = 0; i < 6 && !said; i++) {
+      await rest();
+      for (const [fn, wait] of timers.splice(0).filter(t => t[1] !== 10000)) { ms += wait; fn(); }
+      await rest();
+    }
+    return { said, loads, gone, ms };
+  };
+  const stuck = await ask({ answers: false });
+  assert.deepEqual([stuck.said, stuck.loads, stuck.gone], ['close', 0, 0], 'only closing the game helps, and nothing is thrown away');
+  assert.ok(stuck.ms < 60000, 'within a minute');
+  const slow = await ask({ answers: true });
+  assert.deepEqual([slow.said, slow.loads], ['ready', 1], 'a browser that still answers fetches the game again');
+});

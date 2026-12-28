@@ -87,6 +87,12 @@
     }).catch(function () {});
   }
 
+  // Safari can leave an installation hanging when the page went away just as it began. Then nothing
+  // that this page asks of the browser gets an answer. Only a game that is closed for a while heals.
+  function within(ms, promise, otherwise) {
+    return Promise.race([promise, new Promise(function (resolve) { setTimeout(function () { resolve(otherwise); }, ms); })]);
+  }
+
   // A parent asks. Compare with the server itself, past every cache. When the normal way
   // brings nothing, fetch the game again. Only its files go, never what a child has saved.
   function look() {
@@ -95,14 +101,14 @@
       var theirs = entry(html);
       if (!theirs) return 'offline';
       if (mine() === theirs) return 'newest';
-      return check(true).then(function () {
+      return within(minute / 2, check(true), 'close').then(function (late) {
         return new Promise(function (resolve) {
           var tries = 0, timer = setInterval(function () {
-            var busy = registration && registration.installing;
+            var busy = !late && registration && registration.installing;
             if (update.state !== 'ready' && busy && ++tries < 120) return;
             clearInterval(timer);
             if (update.state === 'ready') return resolve(apply() && 'ready');
-            resolve(again());
+            resolve(within(minute / 4, again(), 'close'));
           }, 500);
         });
       });

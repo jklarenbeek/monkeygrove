@@ -1536,6 +1536,9 @@ A device keeps one complete version of the game. Three files in `src/update/` re
 - Now and then Chrome keeps a complete new version waiting for five minutes. After four seconds the
   page asks that version to start once more (`start()` in `page.js`, `message` in `sw.js`). Do not load the
   page for this: Chrome can hang when the versions change during a load.
+- Safari can leave a new version `installing` for ever when the page went away just as it arrived. Then
+  `update()`, `register()` and `unregister()` never answer, and only closing the game for a quarter of a minute
+  heals it. The button in Settings notices the silence (`within()`) and says so.
 
 Keep the address `sw.js`, a classic script. Games from before 1.24.0 have no
 `page.js` and only ever ask for that file. When it starts for the first time, the worker

@@ -469,6 +469,7 @@
   "ui.update_look": "Nach neuer Version suchen",
   "ui.update_newest": "Du hast die neueste Version",
   "ui.update_offline": "Kein Internet. Versuche es später noch einmal.",
+  "ui.update_close": "Schließe das Spiel ganz. Warte eine halbe Minute und öffne es wieder.",
   "ui.load_language": "Die Sprache konnte nicht geladen werden. Versuch es noch einmal.",
   "title.tagline": "Bring die Zahlen zurück!",
   "attract.tagline": "Der Krabbenkönig hat die Zahlen gestohlen. Weck die Insel!",

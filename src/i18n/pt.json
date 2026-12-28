@@ -468,6 +468,7 @@
   "ui.update_look": "Procurar uma versão nova",
   "ui.update_newest": "Tens a versão mais recente",
   "ui.update_offline": "Sem internet. Tenta mais tarde.",
+  "ui.update_close": "Fecha o jogo por completo. Espera meio minuto e abre-o de novo.",
   "ui.activity_error": "Não foi possível abrir esta atividade. Escolhe outra ou volta a carregar o jogo.",
   "ui.load_language": "Não foi possível abrir este idioma. Tenta outra vez.",
   "title.tagline": "Traz os números de volta!",

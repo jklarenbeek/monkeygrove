@@ -468,6 +468,7 @@
   "ui.update_look": "Buscar una versión nueva",
   "ui.update_newest": "Tienes la versión más nueva",
   "ui.update_offline": "No hay internet. Inténtalo más tarde.",
+  "ui.update_close": "Cierra el juego del todo. Espera medio minuto y ábrelo de nuevo.",
   "ui.activity_error": "No se ha podido abrir esta actividad. Elige otra o vuelve a cargar el juego.",
   "ui.load_language": "No se ha podido cargar este idioma. Vuelve a intentarlo.",
   "title.tagline": "¡Trae los números de vuelta!",
