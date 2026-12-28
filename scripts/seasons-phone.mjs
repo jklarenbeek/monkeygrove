@@ -46,8 +46,11 @@ await playFromFerry('sky', async ({ page, tap, profile, size, shot, errors }) =>
   await tap('[data-do=home]');
   await size(568, 320);
   await page.reload();
-  await see('spring', 'day');
-  await shot('sunny-title-reloaded');
+  // The title has the light of the island too, under a clear sky.
+  await page.locator('#attract-start').waitFor();
+  await see('winter', 'night');
+  assert.equal(await page.evaluate(() => document.getElementById('game-canvas').dataset.weather), 'clear');
+  await shot('night-title-reloaded');
   await tap('#attract-start');
   await see('winter', 'night');
   await shot('night-reloaded');
