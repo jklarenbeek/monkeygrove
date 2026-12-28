@@ -135,9 +135,9 @@ function paintSky({ parent, geo, colours, sea }, p) {
   }
 }
 const turf = new T.Color();
-function mow({ field, places, sample }, p) {
+function mow({ field, places, sample, much }, p) {
   turf.copy(sample);
-  if (p.season !== 'summer') turf.lerp(new T.Color(p.grass), .84);
+  if (p.season !== 'summer') turf.lerp(new T.Color(p.grass), much);
   for (const i of places) field.setXYZ(i, turf.r, turf.g, turf.b);
   field.needsUpdate = true;
 }
@@ -208,15 +208,15 @@ export function sculptor() {
     parent.add(mesh);
     return mesh;
   }
-  // Mark the surface of an island, never the toys or the child's chosen paint.
-  function lawn(mesh, grass) {
+  // Mark the surface of an island, far hills (`much` lower) or reeds, never the toys or the child's chosen paint.
+  function lawn(mesh, grass, much = .84) {
     const field = mesh.geometry.attributes.color;
     const places = [];
     const sample = new T.Color(grass);
     for (let i = 0; i < field.count; i++) {
       if (colour.fromBufferAttribute(field, i).getHex() === grass) places.push(i);
     }
-    lawns.push({ field, places, sample });
+    lawns.push({ field, places, sample, much });
   }
   function starlight(scene, horizon, z, glow) {
     stars = starField(batch(scene, true), horizon, z, glow);

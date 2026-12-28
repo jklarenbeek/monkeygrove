@@ -78,7 +78,9 @@ function background(art, scene, town, map, night) {
     const y = (map ? 16 : horizon - .8) - i * 13.11 % (map ? 34 : 18);
     waves.box(map ? 0x73ddde : idx === 2 ? 0x6683c3 : 0x68d2cd, x, y, -18, .29 + i % 5 * .127, .06, .05);
   }
-  art.air(clouds.finish()).position.y = -5.47;
+  const far = art.air(clouds.finish());
+  far.position.y = -5.47;
+  if (!map && !night) art.lawn(far, hill, idx === 2 ? .25 : .38);
   const wave = art.air(waves.finish(), .5);
   wave.position.y = -4.5;
   return wave;

@@ -1,5 +1,7 @@
 import { PALETTE } from '../config.js';
 
+const hills = [0x99d6bf, 0x81c7bb], reeds = [0x238b66, 0x72c967, 0x2cab6f, 0x8dd75c, 0x65be63, 0xacdf72];
+
 function skyline(art, scene) {
   const sky = art.gradient(scene, [0x53baf3, 0x9be5fc, 0xffefbf, 0xffde9d], [14, 2, -3, -20], true);
   sky.position.z = -36;
@@ -14,11 +16,11 @@ function skyline(art, scene) {
     b.box(0xfffdf7, x + .24, y + .33, -30, 1.53, .43, .46);
     b.box(0xfffdf7, x + .35, y + .62, -30, .67, .23, .46);
     for (let k = 0; k < 4; k++) {
-      const col = i % 2 ? 0x81c7bb : 0x99d6bf;
-      b.box(col, 3.25 * i, -1.32 + k * .29 + Math.sin(i) * .43, -28 + i % 2, 5.2 - k * 1.29, .41, .47);
+      b.box(hills[Math.abs(i % 2)], 3.25 * i, -1.32 + k * .29 + Math.sin(i) * .43, -28 + i % 2, 5.2 - k * 1.29, .41, .47);
     }
   }
-  art.air(b.finish());
+  const far = art.air(b.finish());
+  for (const hill of hills) art.lawn(far, hill, .38);
 }
 
 function islandsAtSea(art, scene) {
@@ -108,7 +110,9 @@ export function leaves(art, scene, s) {
     b.box(i < 4 ? 0x2cab6f : 0x8dd75c, x, 1.05 - i * .263, -.25, .31, .633, .32);
     b.box(i < 3 ? 0x65be63 : 0xacdf72, .11 * s, .16 + .26 * i, -.45, .35, .29, .32);
   }
-  return art.air(b.finish(), .7);
+  const mesh = art.air(b.finish(), .7);
+  for (const green of reeds) art.lawn(mesh, green, .5);
+  return mesh;
 }
 
 export function horizon(art, scene, picnic) {
