@@ -62,6 +62,7 @@ export class VillageScene {
       if (button && !button.disabled && this.root.isConnected) this.act(button.dataset.do);
       else if (!button) this.touch(event);
     };
+    this.root.onpointermove = (event) => this.point(event);
     this.root.onkeydown = (event) => {
       if (event.repeat) { event.preventDefault(); return; }
       if (event.key === 'Escape') this.act('back');
@@ -89,14 +90,32 @@ export class VillageScene {
     return true;
   }
 
-  // A finger on the picture itself (touch.js).
-  touch({ target, clientX, clientY }) {
+  // What answers at this point of the picture (touch.js): { door }, { plays }, { pal } or null.
+  under({ target, clientX, clientY }) {
     const { root, landscape } = this;
-    if (!places.includes(this.mode) || this.pendingPost || !root.isConnected || target.closest('header, footer')) return;
+    if (!places.includes(this.mode) || this.pendingPost || !root.isConnected || target.closest('header, footer')) return null;
     const box = root.getBoundingClientRect(), found = landscape.under(clientX - box.x, clientY - box.y, box.width, box.height);
-    if (found?.does) { if (doors.includes(this.mode)) root.querySelector(`[data-do="${found.does}"]:enabled`)?.click(); }
+    if (!found?.does) return found;
+    const door = doors.includes(this.mode) && root.querySelector(`[data-do="${found.does}"]:enabled`);
+    return door ? { door } : null;
+  }
+
+  // A finger on the picture itself.
+  touch(event) {
+    const { landscape } = this, found = this.under(event);
+    if (found?.door) found.door.click();
     else if (found?.plays) { audio.sfx('drop'); landscape.splash?.(); }
     else if (found?.pal && landscape.hops.add(found.pal)) audio.sfx('pop');
+  }
+
+  // A hand for the mouse above whatever answers, at most ten times a second.
+  point(event) {
+    if (event.pointerType !== 'mouse') return;
+    this.over = event;
+    this.pointing ||= setTimeout(() => {
+      this.pointing = 0;
+      this.view.style.cursor = this.under(this.over) ? 'pointer' : '';
+    }, 90);
   }
 
   chapter() {
