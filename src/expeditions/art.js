@@ -79,6 +79,31 @@ export function island(id, lit = false) {
   </svg>`;
 }
 
+// The sea that all seven expeditions are about, for screens with room to spare: every finished one lights a
+// buoy, brings the boat a buoy nearer to the harbour and takes away some of the mist.
+export function passage(count) {
+  const put = (x, y, size, art) => `<g transform="translate(${x} ${y}) scale(${size}) translate(-72 -70)">${art}</g>`;
+  const way = i => [168 + i * 66, 196 + (i % 2 ? 30 : -14)];
+  const buoys = Array.from({ length: 7 }, (_, i) => {
+    const [x, y] = way(i), lit = i < count;
+    return `${lit ? `<circle cx="${x}" cy="${y - 19}" r="44" fill="url(#ex-shine)"/><path d="M${x - 6} ${y + 15}h12v5h-3v5h3v5h-9v-5h-3z" fill="#ffe88a" opacity=".55"/>` : ''}
+      ${put(x, y, .85, block(3, 3, 0, 4, 4, 1.4, 'red') + block(3.8, 3.8, 1.4, 2.4, 2.4, 3.4, 'cream') + block(3.4, 3.4, 4.8, 3.2, 3.2, 2.4, lit ? 'gold' : 'ink') + block(3.8, 3.8, 7.2, 2.4, 2.4, .8, 'red'))}`;
+  });
+  const banks = [[250, 150, 230], [410, 176, 260], [540, 138, 210], [330, 214, 280], [600, 206, 190], [180, 184, 170]];
+  const mist = banks.map(([x, y, w], i) => `<path d="M${x} ${y}h${w}v14h${-w * .2}v12h${-w * .55}v-12h${-w * .25}z" opacity="${(.62 * (1 - count / 7) * (i < 4 ? 1 : .8)).toFixed(2)}"/>`).join('');
+  const stars = [[60, 34], [150, 58], [236, 26], [330, 52], [428, 24], [520, 60], [610, 30], [700, 66]].map(([x, y]) => `<path d="M${x} ${y}h4v4h-4z"/>`).join('');
+  const waves = [[40, 178], [120, 232], [250, 172], [310, 240], [470, 168], [520, 238], [640, 246], [30, 214]].map(([x, y]) => `M${x} ${y}h26`).join('');
+  return `<svg class="ex-passage" aria-hidden="true" viewBox="0 0 760 264"><defs><linearGradient id="ex-dusk" x2="0" y2="1"><stop stop-color="#23417f"/><stop offset="1" stop-color="#f2a98f"/></linearGradient>
+    <radialGradient id="ex-shine"><stop stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+    <path d="M0 0h760v150H0z" fill="url(#ex-dusk)"/><g fill="#fff6cf">${stars}<path d="M86 40h34v8h8v26h-8v8H86v-8h-8V48h8z"/></g>
+    <path d="M0 150v-22h60v-16h70v12h80v-20h54v-14h76v18h60v20h110v-14h74v-16h70v12h106v40z" fill="#6a5f9d" opacity=".7"/>
+    <path d="M0 144h760v120H0z" fill="#1f6f9d"/><path d="M0 144h760v26H0z" fill="#d98f98" opacity=".35"/><path d="${waves}" stroke="#a5e4f2" stroke-width="3" opacity=".6"/>
+    ${buoys.filter((_, i) => i % 2 === 0).join('')}
+    ${count === 7 ? '<circle cx="692" cy="130" r="92" fill="url(#ex-shine)"/>' : ''}${put(690, 188, 1.15, block(0, 0, -1.6, 10, 10, 1, 'sand') + block(0, 0, -.6, 10, 10, .6, 'grass') + landmark('light'))}
+    ${put(count ? way(count)[0] - 30 : 84, 214, .95, landmark('trade'))}
+    ${buoys.filter((_, i) => i % 2).join('')}<g fill="#eef6fb">${mist}</g></svg>`;
+}
+
 export function diagram(v, input = '') {
   if (!v) return '';
   const { type, values, labels, a, b, unit } = v;

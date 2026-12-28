@@ -4,7 +4,7 @@ import { getCreature } from '../mesh/creatures.js';
 import { voxelSvg } from '../voxelsvg.js';
 import { esc } from '../screens/core.js';
 import { jobs, roles, lights, roundFor, stretchFor, suggestion } from './book.js';
-import { island, diagram } from './art.js';
+import { island, diagram, passage } from './art.js';
 
 const btn = (id, html, cls = '', label = '') =>
   `<button type="button" class="${cls}" data-ex="${id}"${label ? ` aria-label="${esc(label)}"` : ''}>${html}</button>`;
@@ -45,7 +45,7 @@ function harbour(v) {
     return btn('job-' + id, `${island(id, lit)}<span>${t(...jobs[id])}<small>${status}</small></span>`, 'ex-job' + flag);
   }).join('');
   return bar(v, title, btn('grades', yearLabel(v.profile?.curriculum, grade), 'ex-grade'))
-    + `<section class="ex-harbour"><div class="ex-brief"><div>${lanterns(v)}<b>${won.length === 7
+    + `<section class="ex-harbour">${passage(won.length)}<div class="ex-brief"><div>${lanterns(v)}<b>${won.length === 7
     ? t('De feestboot is veilig thuis!', 'The festival boat is home!')
     : t('Help de feestboot door de mist.', 'Guide the festival boat through fog.')}</b></div>
     ${btn('track', tier + ' ↻', 'ex-track', t('Kies uitdaging. ', 'Choose difficulty. ') + tier)}</div>

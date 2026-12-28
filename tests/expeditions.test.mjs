@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { roles, phases, domains, readBook, lights, complete, stretchFor, suggestion, roundFor, openCase } from '../src/expeditions/book.js';
+import { passage } from '../src/expeditions/art.js';
 import { mission } from '../src/expeditions/cases.js';
 import { coach, matches } from '../src/expeditions/coach.js';
 import { createCurriculumState, setCurriculumGroep, applyParentPatch, curriculumStage,
@@ -232,4 +233,16 @@ test('writes money in a result with two decimals or none, in every language', ()
       for (const [, cents] of result.matchAll(/\d+[.,](\d+)\s?€/g)) { broken++; assert.equal(cents.length, 2, result); }
     }
   assert.ok(broken > 20, String(broken));
+});
+
+test('the sea of the seven lights has one lit buoy for every finished expedition, and no mist after the last', () => {
+  const lit = svg => svg.split('url(#ex-shine)').length - 1;
+  for (let count = 0; count <= 7; count++) {
+    const svg = passage(count);
+    assert.equal(lit(svg), count === 7 ? 8 : count, `${count} finished: the harbour itself shines only after the last`);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    assert.match(svg, /aria-hidden="true"/);
+  }
+  assert.match(passage(0), /opacity="0\.62"/);
+  assert.ok(passage(7).split('<g fill="#eef6fb">')[1].match(/opacity="[^"]+"/g).every(o => o === 'opacity="0.00"'));
 });

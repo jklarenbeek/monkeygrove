@@ -34,6 +34,8 @@
 .ex-flex,.ex-tools,.ex-brief { display:flex; gap:8px; align-items:center; justify-content:center; width:100%; }
 .expedition-screen .ex-gold, .expedition-screen .ex-hint { background:#ffe17a; }
 .ex-harbour { margin-block:auto; display:grid; gap:12px; }
+.ex-passage { display:none; width:100%; border:4px solid #fffdf3; border-radius:26px; }
+@media (min-width:600px) and (min-height:980px) { html:not(.large-text) .ex-passage { display:block; } }
 .ex-brief { background:#114860ed; color:white; padding:10px; justify-content:space-between; border-radius:20px; font-size:.93em; }
 .ex-lights { display:flex; gap:6px; margin:0 0 6px; }
 .ex-lights i { width:16px; height:19px; border-radius:5px; background:#337286; border-block:3px solid #164356; }
