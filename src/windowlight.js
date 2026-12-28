@@ -57,7 +57,7 @@ export function windowlight(windows, candles, phase, floor = () => true) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(colour, 3));
-  const material = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, toneMapped: false, fog: false });
+  const material = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, toneMapped: false, fog: false });
   geometry._owned = material._owned = true;
   const mesh = new Mesh(geometry, material);
   mesh.renderOrder = -1; // before every label, so no light lies over letters

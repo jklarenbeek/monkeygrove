@@ -124,11 +124,11 @@ function shine(mesh, level) {
 const blue = new T.Color(0x2b8fc4);
 function paintSky({ parent, geo, colours, sea }, p) {
   const field = geo.attributes.color;
-  // A flat sea keeps some blue under a low sun, and its deep never goes grey or black.
+  // The sea keeps some blue under a low sun, and its deep never goes grey or black.
   const water = p.sea.clone().lerp(blue, .45 * (p.low || 0));
   const near = p.deep.clone().lerp(water, .3 * (p.low || 0) + .3 * (p.night || 0));
   const sky = sea ? [water, water, near, near]
-    : colours.length === 6 ? [p.sky, p.sky, p.rim, p.sea, p.deep, p.deep] : [p.sky, p.sky, p.rim, p.rim];
+    : colours.length === 6 ? [p.sky, p.sky, p.rim, water, near, near] : [p.sky, p.sky, p.rim, p.rim];
   sky.forEach((c, i) => {
     for (const j of [0, 1]) field.setXYZ(i * 2 + j, c.r, c.g, c.b);
   });

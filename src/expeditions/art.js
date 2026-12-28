@@ -93,7 +93,7 @@ export function passage(count) {
   const mist = banks.map(([x, y, w], i) => `<path d="M${x} ${y}h${w}v14h${-w * .2}v12h${-w * .55}v-12h${-w * .25}z" opacity="${(.62 * (1 - count / 7) * (i < 4 ? 1 : .8)).toFixed(2)}"/>`).join('');
   const stars = [[60, 34], [150, 58], [236, 26], [330, 52], [428, 24], [520, 60], [610, 30], [700, 66]].map(([x, y]) => `<path d="M${x} ${y}h4v4h-4z"/>`).join('');
   const waves = [[40, 178], [120, 232], [250, 172], [310, 240], [470, 168], [520, 238], [640, 246], [30, 214]].map(([x, y]) => `M${x} ${y}h26`).join('');
-  return `<svg class="ex-passage" aria-hidden="true" viewBox="0 0 760 264"><defs><linearGradient id="ex-dusk" x2="0" y2="1"><stop stop-color="#23417f"/><stop offset="1" stop-color="#f2a98f"/></linearGradient>
+  return `<svg class="ex-passage" aria-hidden="true" viewBox="0 24 760 228"><defs><linearGradient id="ex-dusk" x2="0" y2="1"><stop stop-color="#23417f"/><stop offset="1" stop-color="#f2a98f"/></linearGradient>
     <radialGradient id="ex-shine"><stop stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
     <path d="M0 0h760v150H0z" fill="url(#ex-dusk)"/><g fill="#fff6cf">${stars}<path d="M86 40h34v8h8v26h-8v8H86v-8h-8V48h8z"/></g>
     <path d="M0 150v-22h60v-16h70v12h80v-20h54v-14h76v18h60v20h110v-14h74v-16h70v12h106v40z" fill="#6a5f9d" opacity=".7"/>

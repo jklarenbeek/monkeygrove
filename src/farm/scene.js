@@ -153,7 +153,7 @@ export class FarmPlace extends Place {
       const post = makeProp(PROPS.lantern, .72, 'prop:lantern'), spot = at(i, k);
       post.position.copy(this.worldPos(spot.x, spot.z));
       this.group.add(post);
-      this.cellAt(spot.x, spot.z).walk = false;
+      for (const c of [this.cellAt(spot.x, spot.z), k === 2 && this.cellAt(spot.x, spot.z - 1)]) if (c) c.walk = false; // nor behind it
     }
     const yard = b.finish();
     yard.snow = true;
