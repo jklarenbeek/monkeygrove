@@ -189,10 +189,7 @@ export async function showPlayerSelect(game) {
   // The start button has already been used. Give it back when this page cannot load.
   if (!panels) return token === game.flowToken ? showTitle(game) : undefined;
   panels.showTitle({
-    paint: async (cards, wanted) => {
-      const atlas = game.atlas || await import('./atlas/map.js').catch(() => null);
-      if (atlas && wanted()) atlas.portraits(game, cards, atlas);
-    },
+    paint: (who, wanted) => panels.dressUp(game, who, wanted),
     onLangChange: () => game.place?.refreshLanguage?.(),
     onPlay: (pid) => playAs(game, pid),
     onParents: () => showParentSelect(game, () => showPlayerSelect(game)),

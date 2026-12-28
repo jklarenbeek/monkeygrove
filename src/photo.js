@@ -9,7 +9,7 @@ import { t } from './i18n.js';
 import { say } from './atlas/paper.js';
 import { reducedMotion } from './a11y.js';
 import { activeProfile } from './state.js';
-import { portrait, picture } from './screens/figures.js';
+import { dressUp, explorer, picture } from './screens/figures.js';
 import './photo.css';
 
 const NEAR = 2.8;                                // zoom: the explorer fills a good part of the frame
@@ -36,13 +36,14 @@ export function snap(world, frame) {
 
 // A figure as a picture for the canvas. A photo without its little heads is still a photo.
 const load = art => new Promise(done => {
-  const size = art.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/);
+  const painted = art.match(/^<img .*src="([^"]+)"/)?.[1], size = painted || art.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/);
   if (!size) return done(null);
   const image = new Image();
   image.onload = () => done(image);
   image.onerror = () => done(null);
   const open = art.includes('xmlns=') ? '<svg' : '<svg xmlns="http://www.w3.org/2000/svg"';
-  image.src = 'data:image/svg+xml,' + encodeURIComponent(art.replace('<svg', `${open} width="${size[1]}" height="${size[2]}"`));
+  if (painted) image.src = painted;
+  else image.src = 'data:image/svg+xml,' + encodeURIComponent(art.replace('<svg', `${open} width="${size[1]}" height="${size[2]}"`));
 });
 
 export function drawCard(shot, look, heads, font) {
@@ -149,8 +150,9 @@ export function camera(g) {
     lookHere(g);
     shot = snap(g.world, $('.ph-frame').getBoundingClientRect());
     if (!calm) { root.classList.remove('flash'); void root.offsetWidth; root.classList.add('flash'); }
-    const { avatar } = activeProfile() || {}, pet = avatar?.pet && picture(avatar.pet);
-    heads = (await Promise.all([pet, portrait(avatar)].filter(Boolean).map(load))).filter(Boolean);
+    const me = activeProfile() || {}, pet = me.avatar?.pet && picture(me.avatar.pet);
+    await dressUp(g, [me], () => root.isConnected);
+    heads = (await Promise.all([pet, explorer(me)].filter(Boolean).map(load))).filter(Boolean);
     if (!root.isConnected) return;
     await show();
     if (!root.isConnected) return;

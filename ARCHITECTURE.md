@@ -197,7 +197,8 @@ src/
     intro.js            the title over the living island, a new explorer
     explorers.js        who plays, change or remove an explorer, story and finale on cards
                         (comes with panels.js). Everybody stands on an island: a drawing
-                        first, their own clothes once dress/mirror.js can paint them
+                        first, their own clothes once dress/mirror.js has painted them
+                        (`dressUp` and `explorer` in figures.js, also for duel and photo)
     checkup.js          Mimi's Check overlay: groep/birthday pages, probe items
                         (numpad or tiles), notebook progress, kleuter + done pages
     settings.js         language, audio, comfort/accessibility toggles, DEV panel

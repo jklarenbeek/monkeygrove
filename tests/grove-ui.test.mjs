@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mountGameShell } from './game-shell.mjs';
 import { newExplorer } from '../src/screens/intro.js';
 import { showTitle, editExplorer } from '../src/screens/explorers.js';
+import { dressUp } from '../src/screens/figures.js';
 import { readPost } from '../src/villages/atlas.js';
 import { keepDesign, seed } from '../src/grove/lanterns.js';
 import { activeProfile, migrate, persistNow, deleteProfile, profiles, selectProfile } from '../src/state.js';
@@ -52,22 +53,28 @@ test('two siblings, optional rename, old check draft and profile deletion stay i
   assert(!localStorage.getItem('monkeygrove.save').includes('harbour'));
 });
 
-test('everybody stands on an island of their own, first as a drawing and then in their clothes', () => {
+test('everybody stands on an island of their own, first as a drawing and then in their clothes', async () => {
   setup();
   const a = newExplorer(), b = newExplorer();
   Object.assign(a.avatar, { creature: 'duckling', pet: 'duckling' });
-  let cards, wanted;
-  showTitle({ onPlay() {}, paint: (...given) => { [cards, wanted] = given; } });
+  let who, wanted;
+  showTitle({ onPlay() {}, paint: async (...given) => { [who, wanted] = given; } });
   const self = i => document.querySelectorAll('.who-self')[i];
   assert.equal(document.querySelectorAll('.who-pet').length, 1, 'nobody walks with their own twin');
-  assert.deepEqual(cards.map(c => c.profile.id), [a.id, b.id]);
+  assert.deepEqual(who.map(p => p.id), [a.id, b.id]);
   assert.ok(self(0).querySelector('svg') && self(1).querySelector('svg'));
-  cards[1].done();
-  assert.equal(self(1).firstChild, cards[1].canvas);
-  assert.ok(self(0).querySelector('svg'), 'the other one waits for its own picture');
   assert.equal(wanted(), true);
   showTitle({ onPlay() {} });
   assert.equal(wanted(), false, 'nothing is painted for a page that has gone');
+  const asked = [], game = { atlas: { portraits(_, people, __, ready) { asked.push(people.length); ready(b, 'data:b'); ready(); } } };
+  assert.equal(await dressUp(game, [a, b]), true);
+  showTitle({ onPlay() {} });
+  assert.match(self(1).innerHTML, /^<img class="figure" alt="" src="data:b">$/);
+  assert.ok(self(0).querySelector('svg'), 'one that could not be painted stays a drawing');
+  assert.equal(await dressUp(game, [b]), false, 'the same look is painted once');
+  b.avatar.hat = 'bloom';
+  assert.equal(await dressUp(game, [b]), true, 'new clothes, new picture');
+  assert.deepEqual(asked, [2, 1]);
 });
 
 test('a stale tab cannot repopulate a profile deleted in another tab', () => {

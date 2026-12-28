@@ -14,7 +14,7 @@ import { audio } from './audio.js';
 import { BALANCE } from './config.js';
 import { esc, render as screen, WORLD_EMOJI } from './screens/core.js';
 import { button, heading, open } from './ui.js';
-import { portrait, shown } from './screens/figures.js';
+import { dressUp, explorer, shown } from './screens/figures.js';
 import './duel.css';
 
 const ROUNDS = 3;
@@ -72,7 +72,7 @@ export class Duel {
   _pair(now = null, step = () => '') {
     const all = [...this.players, ...this.partner ? [this.partner] : []];
     return `<div class="duel-pair${now ? '' : ' level'}">${all.map(p => `<div class="duel-who${p === now ? ' now' : ''}" data-step="${step(p)}">
-      ${portrait(profiles().find(one => one.id === p.id)?.avatar)}
+      ${explorer(profiles().find(one => one.id === p.id) || {})}
       <b>${esc(p.name)}<span class="sr-only">: </span></b><i>⭐ ${p.score == null ? '⏳' : Number(p.score)}</i></div>`).join('')}</div>`;
   }
 
@@ -244,7 +244,7 @@ export function showDuelSetup(game) {
   const ps = profiles();
   let picked = [], world = 'garden', typed = '', code = '';
   const newSeed = () => (Math.random() * 2 ** 30) >>> 0;
-  open(() => [
+  const draw = open(() => [
     ['button', { class: 'round-btn screen-close', id: 'duel-back', 'aria-label': t('nav.back'), on: { click: 'close' } }, '✖️'],
     heading(`⚔️ ${t('duel.title')}`),
     ['div', { class: 'tagline' }, t('duel.sub')],
@@ -252,7 +252,7 @@ export function showDuelSetup(game) {
       ['h3', {}, t('duel.pick2')],
       ['div', { class: 'tile-grid' }, ps.map(p => ['button', {
         class: 'tile pressable ' + (picked.includes(p.id) ? 'equipped' : ''), 'data-pid': p.id, 'aria-pressed': String(picked.includes(p.id)), on: { click: { action: 'pick', with: p.id } },
-      }, ['div', { class: 't-icon' }, shown(portrait(p.avatar))], ['div', { class: 't-name' }, explorerName(p)]])]],
+      }, ['div', { class: 't-icon' }, shown(explorer(p))], ['div', { class: 't-name' }, explorerName(p)]])]],
     ['div', { class: 'card' },
       ['div', { class: 'menu-row' }, Object.entries(WORLD_EMOJI).map(([w, emoji]) =>
         button(undefined, 'soft', { action: 'world', with: w }, `${emoji} ${t('world.' + w)}`,
@@ -291,4 +291,6 @@ export function showDuelSetup(game) {
       }).start();
     },
   }, { className: 'opaque' });
+  const page = draw();
+  dressUp(game, ps, () => page.isConnected).then(changed => changed && draw());
 }

@@ -67,22 +67,25 @@ function thumbnails(g, cards, { size = 128, atlas } = {}) {
   }
 }
 
-// Explorers in their own clothes for the page "Who is playing?". They are painted just before
-// the island in the same frame, so nobody sees them on the big canvas.
-export function portraits(g, cards, atlas) {
+// Explorers in their own clothes, as pictures for a page (`dressUp` in screens/figures.js). They
+// are painted just before the island in the same frame, so nobody sees them on the big canvas.
+export function portraits(g, everybody, atlas, ready) {
   const draw = () => {
     g.mirror = null;
     try {
-      for (const { profile, canvas, done } of cards) {
-        thumbnails(g, [{ look: wearing(profile), canvas }], { size: 320, atlas });
-        done();
+      for (const p of everybody) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 320;
+        thumbnails(g, [{ look: wearing(p), canvas }], { size: 320, atlas });
+        ready(p, canvas.toDataURL('image/webp', .92));
       }
-    } catch (error) { // the drawn animal stays, and the title goes on
+    } catch (error) { // the drawn animal stays, and the page goes on
       console.error('[portraits]', error);
     }
+    ready();
     return false;
   };
-  g.mirror = { draw, dispose() { g.mirror = null; } };
+  g.mirror = { draw, dispose() { g.mirror = null; ready(); } };
 }
 
 export function mirror(g, stage, cleanup) {

@@ -4,7 +4,7 @@
 // sections and the scroll position stay as the parent left them.
 import { loadActivity } from '../scenes/load.js';
 import { open, heading, button, closeButton } from '../ui.js';
-import { portrait, shown } from './figures.js';
+import { explorer, shown } from './figures.js';
 import { stageLabel, topicLabel } from './school.js';
 import { expeditionReport } from './expedition-report.js';
 import { routes } from '../math/trail.js';
@@ -68,11 +68,11 @@ export function showParentProfileSelect({ profiles = [], onChoose, onBack }) {
     familyLink(),
     ['div', { class: 'card parent-picker-card' }, profiles.length
       ? ['div', { class: 'tile-grid parent-profile-grid' }, profiles.map((profile) => {
-        const { avatar, curriculum } = profile;
+        const { curriculum } = profile;
         const pack = curriculum?.packId && getPack(curriculum.packId);
         const stage = pack && schoolStage(curriculum);
         return ['button', { class: 'tile parent-profile-tile', 'data-parent-profile': profile.id, on: { click: { action: 'choose', with: profile.id } } },
-          ['span', { class: 't-icon' }, shown(portrait(avatar))],
+          ['span', { class: 't-icon' }, shown(explorer(profile))],
           ['span', { class: 't-name' }, explorerName(profile)],
           stage && ['span', { class: 't-price' }, stageLabel(pack, stage)]];
       })]

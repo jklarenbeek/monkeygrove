@@ -15,8 +15,8 @@
 .who-spot { position:relative; display:block; width:138px; margin-inline:-20px; height:132px; flex:none; }
 .who-spot > .figure { position:absolute; left:0; bottom:0; width:100%; height:52px; }
 .who-self { position:absolute; left:26px; bottom:22px; width:88px; height:106px; display:grid; place-items:end center; }
-.who-self .figure, .who-self canvas { width:100%; height:100%; }
-.who-self canvas { width:112px; height:112px; margin:0 -12px -4px; }
+.who-self .figure { width:100%; height:100%; }
+.who-self img.figure { width:112px; height:112px; margin:0 -12px -4px; }
 .who-pet { position:absolute; right:2px; bottom:14px; width:36px; height:38px; }
 .who-pet .figure { width:100%; height:100%; }
 .who-new { font-size:52px; line-height:1.3; }

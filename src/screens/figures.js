@@ -56,6 +56,22 @@ export const tryOn = (fur, hat, who = 'monkey') => drawn(`try:${who}:${fur}:${ha
 export const portrait = ({ creature, fur, hat } = {}) => creature === 'mimi' ? tryOn(fur, null, 'mimi')
   : creature && creature !== 'monkey' && picture(creature) || tryOn(fur, hat);
 
+// The same explorer in everything from the dressing room. The figure in the game paints that
+// (dress/mirror.js), so it takes a moment: `dressUp` asks for it, and until then, or without
+// it, `explorer` gives the animal. A picture stays good for as long as the profile looks the same.
+const dressed = new Map(), looks = ({ id, avatar, groveLand }) => JSON.stringify([id, avatar, groveLand]);
+export const explorer = p => dressed.get(looks(p)) || portrait(p.avatar);
+export async function dressUp(game, everybody, wanted = () => true) {
+  const missing = everybody.filter(p => !dressed.has(looks(p)));
+  if (!missing.length) return false;
+  const atlas = game.atlas || await import('../atlas/map.js').catch(() => null);
+  if (!atlas || !wanted()) return false;
+  return new Promise(done => atlas.portraits(game, missing, atlas, (p, image) => {
+    if (p) dressed.set(looks(p), `<img class="figure" alt="" src="${image}">`);
+    else done(wanted());
+  }));
+}
+
 // Three pieces of a trail, each in its own colour, as they fly behind a child.
 export const trailArt = ({ art, colors }) => `<svg class="figure" aria-hidden="true" viewBox="0 0 100 100" shape-rendering="crispEdges">${
   [[4, 36, 52], [52, 6, 42], [60, 60, 32]].map(([x, y, size], i) => {

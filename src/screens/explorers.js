@@ -7,7 +7,7 @@ import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
 import { profiles, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
-import { drawn, head, picture, portrait } from './figures.js';
+import { drawn, explorer, head, picture, portrait } from './figures.js';
 import { newExplorer } from './intro.js';
 import { forgetSteps } from '../steps.js';
 import './who.css';
@@ -42,8 +42,7 @@ const ISLE = [
 ];
 const isle = () => drawn('isle', () => ({ layers: ISLE, palette: { s: '#ffe2a0', g: '#8fdc6a', h: '#7bcb5b', w: '#ffffff', r: '#ff9b85' } }));
 
-// `paint(cards)` draws every explorer in their own clothes as soon as those are loaded
-// (dress/mirror.js). Until then, and without it, the picture is the animal itself.
+// `paint(profiles, wanted)` is `dressUp`: it answers true once everybody has their clothes on.
 export function showTitle({ onPlay, onParents, onDuel, onLangChange, paint }) {
   const ps = profiles();
   let starting = false;
@@ -52,7 +51,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange, paint }) {
     <div class="who" id="profile-grid">
       ${ps.map((p) => `
         <button class="who-card pressable" data-pid="${esc(p.id)}">
-          <span class="who-spot">${isle()}<span class="who-self">${portrait(p.avatar)}</span>${
+          <span class="who-spot">${isle()}<span class="who-self">${explorer(p)}</span>${
             p.avatar.pet && p.avatar.pet !== (p.avatar.creature || 'monkey') ? `<span class="who-pet">${picture(p.avatar.pet)}</span>` : ''}</span>
           <span class="t-name">${esc(explorerName(p))}</span>
           <span class="t-price">🍌 ${p.bananas} · 🔥 ${p.streak.count}</span>
@@ -69,12 +68,9 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange, paint }) {
     </div>
   `);
   el.classList.add('who-screen');
-  const spots = el.querySelectorAll('.who-self');
-  paint?.(ps.map((profile, i) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 320;
-    return { profile, canvas, done: () => spots[i].replaceChildren(canvas) };
-  }), () => el.isConnected);
+  paint?.(ps, () => el.isConnected).then((changed) => {
+    if (changed) ps.forEach((p, i) => { el.querySelectorAll('.who-self')[i].innerHTML = explorer(p); });
+  });
 
   for (const tile of el.querySelectorAll('[data-pid]')) {
     tile.onclick = () => {
