@@ -82,6 +82,13 @@ export class ArrayVerb extends VerbBase {
 
   showModel() { return true; } // the soil bed itself is the model
 
+  // The answer that is kept is the whole bed. What stood open in the sum is a side of it.
+  solvedEquation() {
+    const { rows, cols, total, given } = this.ctx.problem.model.params;
+    const [r, c] = given === 'both' ? [rows, cols] : this.solved;
+    return `${r} × ${c} = ${total}`;
+  }
+
   // Tap the two corners directly. Plant still confirms the bed, so changing
   // a preview, including going back to the flag, never counts as an attempt.
   onCellTap(x, z) {
@@ -158,6 +165,7 @@ export class ArrayVerb extends VerbBase {
     else ok = n === total && r > 1 && c > 1;
     if (ok) {
       this.done = true;
+      this.solved = [r, c];
       // sprouts pop row by row with skip counts (all cancellable: a Home
       // press mid-celebration must not touch the disposed place)
       let i = 0;
