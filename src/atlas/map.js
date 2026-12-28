@@ -1,4 +1,4 @@
-import { friend } from '../screens/figures.js';
+import { dressUp, friend } from '../screens/figures.js';
 import { playerCourse } from '../language/curricula.js';
 import { persistNow, todayString, activeProfile, settings } from '../state.js';
 import { getPack, listPacks } from '../curriculum/index.js';
@@ -17,7 +17,7 @@ import { join, pier } from '../town/life.js';
 import { settleStreet } from '../town/street.js';
 import { guestAt, orders, townPrompt, walk } from '../town/orders.js';
 import { furnish as gardens } from './terrain.js';
-import { chart, evening } from './chart.js';
+import { chart, evening, self } from './chart.js';
 import { grow, islandAt } from '../chamber/land.js';
 import { routes, readGrove, fruitSeed as earnFruitSeed, archipelago as islands } from './grove.js';
 import { plantName } from './seedprize.js';
@@ -304,6 +304,7 @@ export function showMap(g) {
       }
       g.switchTo(id === 'btn-upper' ? 'expeditions' : 'villages', { fromMap: true });
   }
+  dressUp(g, [p], () => root.isConnected).then(changed => { if (changed) root.querySelector('.at-pin').innerHTML = self(p); });
   root.querySelector('.at-chart').onclick = e => {
     const id = e.target.dataset.trip;
     if (!id) return;

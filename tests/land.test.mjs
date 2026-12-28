@@ -250,6 +250,17 @@ test('the map wears the season and shows the boats, and a guest on board carries
   assert.equal(pin(), '361,200', 'at three o’clock, out at sea');
 });
 
+test('the pin on the map shows who is here', () => {
+  const place = { cellAt: (x, z) => (Math.hypot(x - 13, z - 9) < 5 ? { ch: '.' } : null) };
+  const g = { place, player: { x: 13, z: 9 } }, pin = () => chart(g, { plots: {} }, { told: Array(12).fill(false) }).split('class="at-pin"')[1];
+  assert.ok(!pin().includes('viewBox'), 'nobody plays yet');
+  g.profile = { id: 'a', avatar: { creature: 'bunny' } };
+  const bunny = pin();
+  assert.match(bunny, /<svg x="-11.5" y="-37.5" width="23" height="23"/);
+  g.profile.avatar.creature = 'owl';
+  assert.notEqual(pin(), bunny);
+});
+
 test('after dark the map has lamps and lit windows, and a grey day stays a day', () => {
   const place = { cellAt: (x, z) => (Math.hypot(x - 13, z - 9) < 5 ? { ch: '.' } : null) };
   const g = { place, player: { x: 13, z: 9 } }, state = { told: Array(12).fill(false) };

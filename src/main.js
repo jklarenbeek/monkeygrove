@@ -149,13 +149,14 @@ class Game {
       last = now;
       if (this.builder?.isConnected) return;
       if (this.builder) this.builder = null;
-      if (this.mirror?.draw(dt)) return;
+      const sheet = this.mirror; // leaves the canvas full of figures, so then the island is drawn again
+      if (sheet?.draw(dt)) return;
       if (now < this.pauseUntil) { this.world.update(0); return; }
       updateTweens(dt);
       this.update(dt);
       this.clock.tick(this, dt);
       if (this.scene?.draw) this.scene.draw(dt);
-      else this.world.update(dt, !this.place?.rising && !cover.hides(now));
+      else this.world.update(dt, !this.place?.rising && (!cover.hides(now) || !!sheet));
       this._gfxdev?.tick(dt);
     };
     requestAnimationFrame(loop);

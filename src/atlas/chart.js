@@ -7,6 +7,7 @@ import { islandAt, landAt, reach } from '../chamber/land.js';
 import { at } from './origin.js';
 import { say } from './paper.js';
 import { mix } from '../town/wear.js';
+import { within } from '../screens/figures.js';
 
 // The map is a clock. Every island is drawn from its real cells and sits at its own hour, whatever its
 // size in the world. `scale` is one cell on paper. The pin is the explorer's real cell.
@@ -140,6 +141,10 @@ export function pinAt(player) {
   return far > most ? [f(X + dx / far * most), f(Y + dy / far * most)] : [x, y];
 }
 
+// The red pin shows who is here: the explorer of the child, as it looks today.
+export const self = p => `<path fill="#f74056" stroke="white" stroke-width="2" d="M0 0Q-17 -15 -17 -26A17 17 0 1 1 17 -26Q17 -15 0 0Z"/>
+  <circle cy="-26" r="13.5" fill="#fffbe9"/>${p?.avatar ? within(p, 0, -26, 23) : ''}`;
+
 export function chart(g, book, state, now = new Date()) {
   const { place } = g, d = place.district, dark = evening(place);
   const pin = place.ride ? afloat(place.ride) : pinAt(g.player), away = !place.ride && islandAt(g.player);
@@ -168,6 +173,5 @@ export function chart(g, book, state, now = new Date()) {
     <g pointer-events="none">${dusk(centreArt, dark)}${beam}${away ? line([M, M], pin, '#fff', 3, 'stroke-dasharray=".1 7"') : ''}
       <circle cx="${M}" cy="${M}" r="6" fill="#ffd451" stroke="#fffbe9" stroke-width="2"/></g>
     <ellipse data-trip="back-home" cx="${M}" cy="${M}" rx="62" ry="38" fill="transparent"/>
-    ${isles}<g pointer-events="none">${aloft(place.charm?.air, pinAt)}</g><g pointer-events="none" class="at-pin" transform="translate(${place.ride?.aloft ? [pin[0], pin[1] - 22] : pin})"><path fill="#f74056" stroke="white" stroke-width="2"
-    d="M0 0Q-10 -10 -10 -15A10 10 0 1 1 10 -15Q10 -10 0 0Z"/><circle cy="-15" r="4" fill="white"/></g></svg>`;
+    ${isles}<g pointer-events="none">${aloft(place.charm?.air, pinAt)}</g><g pointer-events="none" class="at-pin" transform="translate(${place.ride?.aloft ? [pin[0], pin[1] - 22] : pin})">${self(g.profile)}</g></svg>`;
 }

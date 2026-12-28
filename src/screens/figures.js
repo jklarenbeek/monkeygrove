@@ -29,6 +29,12 @@ export const head = emoji => {
 // Inside a line of text, as tall as the letters around it.
 export const friend = emoji => `<span class="face" aria-hidden="true">${head(emoji) || emoji}</span>`;
 
+// The explorer inside a drawing (SVG), in a square with its middle on x, y.
+export const within = (p, x, y, size) => {
+  const place = `x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}"`, painted = explorer(p).match(/^<img .*src="([^"]+)"/);
+  return painted ? `<image ${place} href="${painted[1]}"/>` : explorer(p).replace('class="figure"', place);
+};
+
 // Standing in a drawing (SVG): feet on y, from x to the right.
 export const stand = (id, x, y, size) => picture(id).replace('class="figure"', `x="${x}" y="${y - size}" width="${size}" height="${size}"`)
   .replace('xMidYMid', 'xMidYMax');
