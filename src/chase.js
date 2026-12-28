@@ -137,8 +137,13 @@ export class Chase {
   update(dt) {
     const { flight, king, at, way, spot } = this, { world } = this.game;
     if (this.game.mode !== 'title' || world.flight !== flight) return this.end();
-    if (!this.page()) return;
     const s = Math.min(dt, 60) / 1000;
+    if (!this.page()) { // the settings or another page is open: the island behind it is as always
+      king.visible = false;
+      for (const it of this.loose) it.mesh.visible = false;
+      drain.value.w = this.grey *= Math.exp(-s * 3);
+      return;
+    }
     this.time += s;
     const t = this.time, lane = Math.sin(t * .83) * .42;
     at.copy(flight.bird.position);
@@ -190,7 +195,7 @@ export class Chase {
     this.wait -= dt;
     if (this.wait < 0 && room && !this.over && this.loose.length < 3) { this.wait = REST; this.drop(); }
     for (const it of [...this.loose]) {
-      it.age += s;
+      it.age += s; it.mesh.visible = true;
       const out = soft(it.age / .9), on = it.age / FLOAT, { mesh, button } = it;
       if (on > 1) it.fall += s;
       const x = king.userData.x * (1 - out) + it.lane * out, y = free(.42 + .43 * on) + Math.sin(Math.PI * out) * .12;

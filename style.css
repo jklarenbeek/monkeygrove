@@ -52,10 +52,12 @@ html, body {
 @keyframes dawn-y { from { transform:translateY(4px); } to { transform:translateY(24px); } }
 @keyframes dawn-wing { to { transform:scaleY(-.7); } }
 @media (orientation:landscape) and (max-height:520px) { #dawn { top:44%; width:44vh; } }
-#dawn[data-hour="night"] { filter:brightness(.55) saturate(.8); }
-#dawn[data-hour="dusk"] { filter:brightness(.88) sepia(.25); }
-html:has(#dawn[data-hour="night"]), html:has(#dawn[data-hour="night"]) body { background:linear-gradient(#093441,#124f64); }
-html:has(#dawn[data-hour="dusk"]), html:has(#dawn[data-hour="dusk"]) body { background:linear-gradient(#efa85c,#ffbd73 45%,#38848a); }
+html[data-hour="night"] #dawn { filter:brightness(.55) saturate(.8); }
+html[data-hour="dusk"] #dawn { filter:brightness(.88) sepia(.25); }
+html[data-hour="night"], html[data-hour="night"] body { background:linear-gradient(#093441,#124f64); }
+html[data-hour="dusk"], html[data-hour="dusk"] body { background:linear-gradient(#efa85c,#ffbd73 45%,#38848a); }
+html[data-hour="night"] { --sky-top:#093441; --sky-base:#124f64; }
+html[data-hour="dusk"] { --sky-top:#efa85c; --sky-base:#38848a; }
 @media (prefers-reduced-motion:reduce) { #dawn * { animation:none; } .dawn-x { transform:translate(140px,14px); } }
 
 #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
@@ -1075,7 +1077,7 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   animation: tagline-in .55s cubic-bezier(.34,1.56,.64,1) .7s backwards;
 }
 @keyframes tagline-in { 0% { transform: translateY(-14px) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.attract-bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.attract-bottom { position:relative; z-index:1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 /* The numbers of the title (chase.js): ten places to fill, and a button that goes along with each number in the air. */
 .chase { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .chase button { position:absolute; left:0; top:0; width:84px; height:84px; margin:-42px 0 0 -42px; padding:0; border:0; border-radius:50%; background:none; pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent; }

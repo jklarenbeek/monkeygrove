@@ -58,8 +58,8 @@ function title(map = null) {
   const hub = new HubController(game);
   hub.map = map;
   // The drawn island of the page, below the canvas.
-  const dawn = game.dawn = { style: {}, dataset: {}, remove: vi.fn() };
-  vi.stubGlobal('document', { getElementById: id => (id === 'dawn' ? dawn : null) });
+  const dawn = game.dawn = { style: {}, remove: vi.fn() };
+  vi.stubGlobal('document', { documentElement: { dataset: {} }, getElementById: id => (id === 'dawn' ? dawn : null) });
   hub.steps = [];
   hub.attractSteps = vi.fn(function* () {
     hub.steps.push('sea'); yield;

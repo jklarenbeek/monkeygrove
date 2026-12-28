@@ -97,3 +97,17 @@ test('the shader part fits this three.js, and asking twice changes nothing', () 
   assert.equal(THREE.UniformsUtils.clone(ShaderLib.lambert.uniforms).uDrain.value, drain.value, 'one value for all');
   for (const part of ['color_pars_vertex', 'project_vertex', 'color_pars_fragment', 'opaque_fragment']) assert.ok(ShaderLib.lambert[part.includes('fragment') ? 'fragmentShader' : 'vertexShader'].includes(`#include <${part}>`));
 });
+
+test('behind the settings there is no grey, no king and no number, and back on the title they go on', () => {
+  const { chase, run } = title(), shell = () => document.querySelector('.attract-shell');
+  run(6); buttons()[0].click();
+  const page = document.body.innerHTML; document.body.innerHTML = '<div>settings</div>';
+  run(3);
+  assert.equal(chase.king.visible, false); assert.ok(drain.value.w < .01);
+  assert.ok(chase.loose.every(it => !it.mesh.visible));
+  document.body.innerHTML = page; document.querySelectorAll('.chase, .chase-row').forEach(e => e.remove());
+  Object.defineProperty(shell().querySelector('.attract-logo'), 'offsetHeight', { value: 52 });
+  Object.defineProperty(shell().querySelector('.attract-bottom'), 'offsetTop', { value: 408 });
+  run(3);
+  assert.equal(chase.king.visible, true); assert.ok(drain.value.w > .8); assert.equal(chase.back.size, 1);
+});

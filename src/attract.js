@@ -6,8 +6,7 @@ import { TEMPLATES } from './chamber/templates.js';
 import { Player, PetFollower } from './player.js';
 import { Particles, makeCharacter, floatLabel } from './entities.js';
 import { getCreature } from './models.js';
-import { activeProfile, renderSettings } from './state.js';
-import { islandTime } from './seasons.js';
+import { activeProfile } from './state.js';
 import { BUILDS, applyIslandRows } from './island.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
 import { GFX } from './gfx.js';
@@ -33,18 +32,17 @@ export function openTitle(hub) {
   if (reducedMotion()) {
     const steps = hub.attractSteps();
     while (!steps.next().done);
+    delete document.documentElement.dataset.hour;
     return document.getElementById('dawn')?.remove();
   }
-  const g = hub.game, token = g.flowToken, { style } = g.canvas, drawn = document.getElementById('dawn');
-  // The drawn island waits in the light of the real one.
-  if (drawn) drawn.dataset.hour = islandTime(new Date(), renderSettings()).phase;
+  const g = hub.game, token = g.flowToken, { style } = g.canvas;
   let turn = 0;
   const show = () => {
     style.transition = 'opacity 1.4s ease-out';
     style.opacity = 1; // also for a player who has gone on already
     // The drawn island of index.html leaves for good.
     const dawn = document.getElementById('dawn');
-    if (dawn) { dawn.style.opacity = 0; setTimeout(() => dawn.remove(), 1400); }
+    if (dawn) { dawn.style.opacity = 0; setTimeout(() => { dawn.remove(); delete document.documentElement.dataset.hour; }, 1400); }
   };
   const open = () => {
     const here = () => g.mode === 'title' && token === g.flowToken;
