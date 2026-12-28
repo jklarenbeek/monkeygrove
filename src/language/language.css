@@ -1,8 +1,9 @@
 .screen.lt-screen {
   z-index:41;
   --night:#13233f; --paper:#fffae9; --ink:#102f47; --gold:#ffe296; --mint:#acedd3;
-  background:radial-gradient(ellipse at 18% 0%, #21626c, transparent 64%),
-    radial-gradient(ellipse at 100% 95%, #473261, transparent 57%), var(--night);
+  /* The shelves of room.js. They stay in the dark behind the page and show in the lamplight beside it. */
+  background:linear-gradient(90deg, #13233f38, #13233fc9 max(0px, 50% - 560px), #13233fc9 min(100%, 50% + 560px), #13233f38),
+    linear-gradient(#13233f73, transparent 120px), var(--shelves, none) center top / 900px 560px, var(--night);
   padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
   touch-action:pan-y; overscroll-behavior:contain; font-size:calc(16px * var(--text-scale,1)); color:var(--paper);
 }
@@ -96,6 +97,7 @@
 }
 @keyframes lt-float { from { transform:translateY(2px); } to { transform:translateY(-5px); } }
 @keyframes lt-glow { from { opacity:.4; } to { opacity:1; } }
+.high-contrast .lt-screen { background:var(--night); }
 .high-contrast .lt-wrap button { border-color:black; }
 .high-contrast .lt-wrap button.lt-night { border-color:white; }
 .high-contrast .lt-wrap button[aria-pressed=true] { color:white; background:black; border-color:white; }

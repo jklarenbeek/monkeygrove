@@ -13,6 +13,7 @@ import { story } from '../chorus/book.js';
 import { soundtrack } from '../chorus/music.js';
 import { home, studio, reading, feedback, lastDoor, journal } from './views.js';
 import { t } from '../i18n.js';
+import { furnish } from './room.js';
 import { prizeText } from '../atlas/seedprize.js';
 import { loadActivity } from '../scenes/load.js';
 import { saveReading } from './rewards.js';
@@ -49,6 +50,7 @@ export async function language(game, back, fromConcert = false) {
   const labels = readers[region?.lang];
   if (!region || !profile || profile !== activeProfile()) return;
   const root = render('', 'lt-screen', 'moon');
+  furnish(root);
   root.lang = region.lang === 'nl' ? region.lang : region.locale;
   const valid = () => root.isConnected && selected() === region &&
     game.flowToken === flowToken && game.profile === profile && game.mode === mode && activeProfile() === profile;

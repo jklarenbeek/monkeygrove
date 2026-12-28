@@ -4,6 +4,7 @@ import { profiles, selectProfile, settings } from '../state.js';
 import { explorerName, prepareLocale, setPageLanguage } from '../i18n.js';
 import { illustration } from './art.js';
 import { language } from './language.js';
+import { furnish } from './room.js';
 import { libraryLabels } from './readers.js';
 import { languagePicker, bindLanguage } from '../langFlags.js';
 import { baseLanguage, documentLanguage } from '../locales.js';
@@ -23,6 +24,7 @@ export function library(game, back) {
     <button id="reader-new" class="${readers.length ? 'lt-mint' : 'lt-gold'}">${readers.length ? w.add : w.start}</button>
     <button id="reader-leave" class="lt-night">${w.leave}</button>
     </section>`, 'lt-screen', 'moon');
+  furnish(root);
   root.lang = locale;
   bindLanguage(root, () => library(game, back));
   root.onkeydown = e => {
