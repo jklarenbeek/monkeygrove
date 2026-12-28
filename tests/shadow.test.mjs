@@ -2,6 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { DirectionalLight, ShaderChunk, Vector3 } from 'three';
 import { quickShadows, useQuickShadows } from '../src/shadow.js';
+import { sunCourse, sunWay } from '../src/seasons.js';
 import { World } from '../src/world.js';
 
 test('the installed three.js takes the quick shadows, with the full blend kept for the edges', () => {
@@ -45,14 +46,34 @@ test('shadows do not crawl while the view travels: the box moves by whole points
 });
 
 test('a shadow starts at the feet: the bias stays small in every box, and all of the land fits in', () => {
-  for (const span of [3, 9, 13, 24, 40]) for (const offset of [-9, -3, 8, 13]) {
+  for (const span of [3, 9, 13, 24, 40]) for (const way of [sunWay(0, 'winter'), sunWay(null, 'winter'), sunWay(.5, 'summer'), sunWay(1, 'winter')]) {
     const { sun, world, at } = sunny(1024, span), c = sun.shadow.camera;
-    world.sunOffset = offset;
+    world.sunWay = way;
     for (const [x, z] of [[0, 0], [span * .5, span * .3], [-span * .5, -span * .3]]) {
       const [, , deep] = at(0, 0, new Vector3(x, 0, z));
-      assert.ok(deep > 0 && deep < 1, `${span} ${offset}: ${deep}`);
+      assert.ok(deep > 0 && deep < 1, `${span} ${way}: ${deep}`);
     }
     const loose = -sun.shadow.bias * (c.far - c.near);
     assert.ok(loose > .01 && loose < .1, `${span}: ${loose}`);
   }
+});
+
+test('the sun goes one way over the sky, low at both ends and higher in summer', () => {
+  const tops = {};
+  for (const [season, month, date] of [['winter', 11, 28], ['spring', 3, 10], ['summer', 6, 1], ['autumn', 9, 10]]) {
+    let last = -Infinity, seen = 0, top = 0;
+    for (let min = 0; min < 1440; min++) {
+      const course = sunCourse(new Date(2026, month, date, 0, min), { phase: 'auto' });
+      if (course === null) continue;
+      const [x, y, z] = sunWay(course, season);
+      assert.ok(x > last && z > 0, `${season} ${min}: never back, always on the side of the camera`);
+      assert.ok(Math.hypot(x, z) / y < 1.45, `${season} ${min}: a shadow stays shorter than one and a half times its thing`);
+      last = x; seen++; top = Math.max(top, y);
+    }
+    assert.ok(seen > 9 * 60, `${season}: ${seen} minutes of sun`);
+    tops[season] = top;
+  }
+  assert.ok(tops.summer > tops.spring && tops.spring > tops.winter);
+  assert.equal(sunCourse(new Date(2026, 11, 28, 23), {}), null);
+  assert.equal(sunCourse(new Date(2026, 11, 28, 23), { phase: 'day' }), .8);
 });

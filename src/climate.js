@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { islandTime, phases, routine, islandDay, forecast, afterRain } from './seasons.js';
+import { islandTime, phases, routine, islandDay, forecast, afterRain, sunCourse, sunWay } from './seasons.js';
 import { audio } from './audio.js';
 import { reducedMotion } from './a11y.js';
 import { GFX, GFX_TUNING } from './gfx.js';
@@ -7,12 +7,12 @@ import { renderSettings } from './state.js';
 import { warmth } from './voxel.js';
 import { mist } from './mist.js';
 
-// Sky, horizon, direct light, sky fill, water tint, sea, deep sea, intensity, sun offset, stars.
+// Sky, horizon, direct light, sky fill, water tint, sea, deep sea, intensity, stars.
 const lights = [
-  [0x59bed1, 0xffd5a5, 0xffdaa4, 0xfff0dc, 0xffedc9, 0x54b8bf, 0x246079, .96, -9, 0],
-  [0x80d4f7, 0xffefc6, 0xfff2d8, 0xeaf6ff, 0xffffff, 0x54c5c6, 0x196399, 1, 8, 0],
-  [0xefa85c, 0xffbd73, 0xffb16f, 0xffe6cc, 0xffdfae, 0x38848a, 0x16465b, .96, 13, 0],
-  [0x093441, 0x28627a, 0x8bc4dc, 0x93c6dc, 0x76bfdb, 0x124f64, 0x071f30, .75, -3, 1],
+  [0x59bed1, 0xffd5a5, 0xffdaa4, 0xfff0dc, 0xffedc9, 0x54b8bf, 0x246079, .96, 0],
+  [0x80d4f7, 0xffefc6, 0xfff2d8, 0xeaf6ff, 0xffffff, 0x54c5c6, 0x196399, 1, 0],
+  [0xefa85c, 0xffbd73, 0xffb16f, 0xffe6cc, 0xffdfae, 0x38848a, 0x16465b, .96, 0],
+  [0x093441, 0x28627a, 0x8bc4dc, 0x93c6dc, 0x76bfdb, 0x124f64, 0x071f30, .75, 1],
 ];
 // How brightly lamps and windows burn at dawn, by day, at dusk and at night.
 const lamps = [.35, 0, .7, 1];
@@ -49,7 +49,7 @@ export function palette({ season, phase, blend, weather = 'clear', washed = fals
   const a = lights[blend < .5 ? (i + 3) % 4 : i];
   const b = lights[blend < .5 ? i : (i + 1) % 4];
   const t = T.MathUtils.smoothstep(blend * 2 - (blend < .5 ? 0 : 1), 0, 1);
-  const [sky, rim, sun, fill, water, sea, deep, power, offset, stars] = b.map((val, k) =>
+  const [sky, rim, sun, fill, water, sea, deep, power, stars] = b.map((val, k) =>
     k < 7 ? new T.Color(a[k]).lerp(new T.Color(val), t) : T.MathUtils.lerp(a[k], val, t));
   const late = T.MathUtils.lerp(lamps[blend < .5 ? (i + 3) % 4 : i], lamps[blend < .5 ? i : (i + 1) % 4], t);
   const [leaf, grass, shade, particle] = tints[season];
@@ -74,7 +74,7 @@ export function palette({ season, phase, blend, weather = 'clear', washed = fals
   // A rainbow needs a sun that is not too low.
   const rainbow = !washed || overcast > .5 ? 0 : { day: 1, dusk: Math.max(0, 1 - blend * 4), dawn: Math.max(0, blend * 4 - 3) }[phase] || 0;
   return { season, phase, night, lamp, rainbow, low, glint, lean, sky, rim, sun, fill, water, sea, deep, power: power * (1 - overcast * .37),
-    offset, stars: stars * (1 - overcast), aurora: season === 'winter' ? stars * (1 - overcast) : 0, leaf, grass, shade, particle, weather };
+    stars: stars * (1 - overcast), aurora: season === 'winter' ? stars * (1 - overcast) : 0, leaf, grass, shade, particle, weather };
 }
 
 // Snow lies on whatever looks up, from a third of the height of a house upwards.
@@ -200,7 +200,6 @@ function applyWorld(world, place, p) {
   // Where there is work to do the northern lights are only a glimmer.
   place.water?.setNight?.(place.night, world.toneMap ? p.aurora * (place.lawns ? .9 : .4) : 0);
   if (world.toneMap) place.water?.setGlint?.(p.glint, p.lean);
-  world.sunOffset = p.offset;
   if (world.fog) world.fog.color.copy(p.rim);
   if (world.sky) {
     const { color, position } = world.sky.geometry.attributes;
@@ -358,6 +357,12 @@ export class IslandClock {
       if (this.active !== host || this.applied?.season !== sky.season) colourPlants(root, sky);
       audio.weather(sky.weather, host.fixedLight || sky.phase, sky.season);
       game.canvas.dataset.weather = outside ? sky.weather : 'indoors';
+      // The sun keeps its place while a scene is open, or every shadow on the island would creep.
+      // The next scene finds it a little further on its way.
+      const chosen = title ? 'day' : host.light ? host.light.phase || 'day' : s.phase;
+      if (this.active !== host || this.chosen !== chosen || this.applied?.season !== sky.season)
+        world.sunWay = sunWay(sunCourse(new Date(), { phase: chosen }), sky.season);
+      this.chosen = chosen;
       this.active = host;
       this.applied = sky;
       this.mood = world.mood;

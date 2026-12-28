@@ -23,21 +23,43 @@ function landscape(date) {
 
 const twilight = 130; // real minutes, with the strongest colours halfway through
 
-export function islandTime(date, settings = {}) {
-  const season = seasons.includes(settings.season) ? settings.season : landscape(date);
-  if (phases.includes(settings.phase)) return { season, phase: settings.phase, blend: .5 };
-
+// The first light, the start of the evening and the minute it is now.
+function daylight(date) {
   // Count civil dates in UTC to avoid a lost or repeated hour at DST. Only
   // the local date components enter this curve. The clock below stays local.
   const y = date.getFullYear(), first = Date.UTC(y, 0, 1);
   const day = Date.UTC(y, date.getMonth(), date.getDate()) - first;
   const shift = Math.round(60 * Math.cos(2 * Math.PI * day / (Date.UTC(y + 1, 0, 1) - first)));
-  const dawn = 5 * 60 + shift, dusk = 19 * 60 - shift - twilight;
-  const now = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+  return { dawn: 5 * 60 + shift, dusk: 19 * 60 - shift - twilight, now: date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60 };
+}
+
+export function islandTime(date, settings = {}) {
+  const season = seasons.includes(settings.season) ? settings.season : landscape(date);
+  if (phases.includes(settings.phase)) return { season, phase: settings.phase, blend: .5 };
+  const { dawn, dusk, now } = daylight(date);
   if (now < dawn || now >= dusk + twilight) return { season, phase: 'night', blend: .5 };
   if (now < dawn + twilight) return { season, phase: 'dawn', blend: (now - dawn) / twilight };
   if (now < dusk) return { season, phase: 'day', blend: .5 };
   return { season, phase: 'dusk', blend: (now - dusk) / twilight };
+}
+
+// How far the sun is on its way, from 0 at the first light to 1 at the last. Null: the moon.
+// A chosen hour, a story and the title have one fixed place each.
+const places = { dawn: .1, day: .8, dusk: .95, night: null };
+export function sunCourse(date, { phase } = {}) {
+  if (phase in places) return places[phase];
+  const { dawn, dusk, now } = daylight(date), last = dusk + twilight;
+  return now < dawn || now >= last ? null : (now - dawn) / (last - dawn);
+}
+
+// Where the light comes from: one way over the sky, from the left to the right, low at both ends
+// and highest at noon. In summer it climbs higher than in winter. It always stands on the side
+// of the camera, so that faces and numbers are lit.
+const heights = { spring: [11, 15.5], summer: [12, 17], autumn: [11, 15.5], winter: [10, 13] };
+export function sunWay(course, season) {
+  if (course === null) return [-3, 14, 5];
+  const [low, high] = heights[season] || heights.summer;
+  return [-12 + 25 * course, low + (high - low) * Math.sin(Math.PI * course), 5];
 }
 
 export const weatherTypes = ['clear', 'rain', 'snow', 'wind', 'fog', 'storm'];

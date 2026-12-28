@@ -328,6 +328,11 @@ scripts/
   Plant variants share cached geometry by source and season. One instanced
   weather mesh follows the active scene and stays hidden in chambers,
   in high contrast and with reduced motion. The mobile tier uses fewer particles.
+- **One way for the sun** (`sunCourse()` and `sunWay()` in `seasons.js`). The hour says how far the sun is
+  on its way, the season how high it climbs. It goes from the left to the right once a day, low at both ends,
+  and never back; at night the moon has one place. A scene reads it when it opens and keeps it, because a sun
+  that moves by the second makes every edge of a shadow crawl. A chosen hour, a story and the title have a
+  fixed place.
 - **Prop density** (`scatter.js`, `GFX.decorDensity` — 0 low / 1 medium / 2 high): a
   cosmetic micro-prop carpet (grass/pebbles/flowers + themed accents) rendered as one
   `InstancedMesh` per type, deterministic from a Rng forked off the board seed, scaled

@@ -535,7 +535,7 @@ export class World {
   // the bias counts in parts of that depth: in a deep box a shadow comes loose from its feet.
   // And at its rim the shadows fade (shadow.js), so none of them jumps in or out.
   _aimSun(x, y, z) {
-    const { sun } = this, to = _sunTo.set(this.sunOffset ?? 8, 14, 5), at = _sunAt.set(x, y, z);
+    const { sun } = this, to = _sunTo.fromArray(this.sunWay || [8, 14, 5]), at = _sunAt.set(x, y, z);
     if (!sun.castShadow) {
       sun.target.position.copy(at);
       sun.position.copy(at).add(to);
