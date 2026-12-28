@@ -25,7 +25,7 @@ import { invitation, dailyRound, completeTask, tryPiece } from './daily.js';
 import { sentences, reflection } from './reading.js';
 import { choose } from './quiz.js';
 import { Landscape } from './landscape.js';
-import { doors, places } from './touch.js';
+import { doors, find, places } from './touch.js';
 import { villagePanel } from './panels.js';
 import '../grove/ferry.css';
 import './villages.css';
@@ -91,10 +91,10 @@ export class VillageScene {
   }
 
   // What answers at this point of the picture (touch.js): { door }, { plays }, { pal } or null.
-  under({ target, clientX, clientY }) {
+  under({ target, clientX, clientY }, look) {
     const { root, landscape } = this;
     if (!places.includes(this.mode) || this.pendingPost || !root.isConnected || target.closest('header, footer')) return null;
-    const box = root.getBoundingClientRect(), found = landscape.under(clientX - box.x, clientY - box.y, box.width, box.height);
+    const box = root.getBoundingClientRect(), found = landscape.under(clientX - box.x, clientY - box.y, box.width, box.height, look);
     if (!found?.does) return found;
     const door = doors.includes(this.mode) && root.querySelector(`[data-do="${found.does}"]:enabled`);
     return door ? { door } : null;
@@ -108,13 +108,14 @@ export class VillageScene {
     else if (found?.pal && landscape.hops.add(found.pal)) audio.sfx('pop');
   }
 
-  // A hand for the mouse above whatever answers, at most ten times a second.
+  // A hand for the mouse above whatever answers, at most ten times a second. A mouse is exact, so it is
+  // spared the wider search for a fingertip.
   point(event) {
     if (event.pointerType !== 'mouse') return;
     this.over = event;
     this.pointing ||= setTimeout(() => {
       this.pointing = 0;
-      this.view.style.cursor = this.under(this.over) ? 'pointer' : '';
+      this.view.style.cursor = this.under(this.over, find) ? 'pointer' : '';
     }, 90);
   }
 

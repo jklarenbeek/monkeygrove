@@ -255,7 +255,7 @@ export class Landscape {
   }
 
   // `x` and `y` are pixels in a page of `w` by `h`.
-  under(x, y, w, h) { return near(this, x, y, w, h); }
+  under(x, y, w, h, look = near) { return look(this, x, y, w, h); }
 
   resize(rect, w, h) {
     const wide = rect.width > rect.height * 1.23;
