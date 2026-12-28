@@ -163,7 +163,7 @@ function colourPlants(group, sky) {
 // Blue light takes the red out of a brown monkey. After sunset everybody keeps some of their own colour.
 export function warmth({ sun, hemi }, lamp, out) {
   const { r, g, b } = hemi.color.clone().multiplyScalar(hemi.intensity).add(sun.color.clone().multiplyScalar(sun.intensity * .5));
-  const own = (light) => 1 + (Math.min(2.4, (Math.max(r, g, b) / light) ** .8) - 1) * lamp;
+  const own = (light) => 1 + (Math.min(2.4, (Math.max(light, b) / light) ** .8) - 1) * lamp;
   return out.setRGB(own(r), own(g), 1).multiplyScalar(1 + .2 * lamp);
 }
 

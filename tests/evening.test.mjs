@@ -149,6 +149,8 @@ test('in blue light everybody keeps their own warm colour, by day nothing change
   const moonlight = lights(0x8fb0ff, 0x5a78d8), warm = warmth(moonlight, 1, new THREE.Color());
   assert.ok(warm.r > warm.g && warm.g > warm.b && warm.r <= 2.4 * 1.2 + 1e-9);
   assert.deepEqual(warmth(moonlight, 0, new THREE.Color()).toArray(), [1, 1, 1]);
+  const sunset = warmth(lights(0xff9a50, 0xffc890), 1, new THREE.Color());
+  assert.ok(sunset.r === sunset.g && sunset.g === sunset.b, 'golden light needs no help');
   const pal = makeCharacter({ palette: { a: '#8a5530' }, layers: [['a']] }, .5).children[0];
   assert.equal(pal.material.color, folkLight);
   assert.notEqual(pal.material, voxelMaterial());
