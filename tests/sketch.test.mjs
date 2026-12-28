@@ -1,0 +1,52 @@
+import { test } from 'vitest';
+import assert from 'node:assert/strict';
+import { createMathState } from '../src/mathengine.js';
+import { SKILLS } from '../src/math/config.js';
+import { nextProblem, skillSupportsKind } from '../src/math/selection.js';
+import { ensureHostable } from '../src/chamber/board.js';
+import { sketch } from '../src/math/sketch.js';
+import { Rng } from '../src/rng.js';
+
+// Easy and hard sums of every skill that asks for an answer stone.
+function* sums() {
+  for (const skill of Object.keys(SKILLS)) if (skillSupportsKind(skill, 'fetch')) {
+    for (let i = 0; i < 120; i++) {
+      const math = createMathState(3), opts = { skill, kind: 'fetch', rng: new Rng(skill + i), now: 1e12 };
+      Object.assign(math.skills[skill], { r: 300 + i * 10, n: 20 });
+      yield ensureHostable(nextProblem(math, opts), math, opts);
+    }
+  }
+}
+
+test('whoever asks for a hint gets something to look at, in every skill', () => {
+  for (const p of sums()) assert.ok((p.model && p.model.kind !== 'none') || sketch(p), p.skillId);
+});
+
+test('the drawings stay inside their frame, and no number stands on another', () => {
+  const drawn = new Set();
+  for (const p of sums()) {
+    const art = sketch(p)?.art;
+    if (!art) continue;
+    drawn.add(p.skillId);
+    assert.doesNotMatch(art, /NaN|undefined|null|Infinity/, p.equation);
+    const high = Number(/viewBox="0 0 280 ([\d.]+)"/.exec(art)[1]);
+    const words = [...art.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)" fill="[^"]+" text-anchor="(\w+)" font-size="([\d.]+)"[^>]*>([^<]*)</g)].map(([, x, y, at, size, what]) => {
+      const wide = [...what].reduce((n, c) => n + (c === '%' ? .95 : /[.,-]/.test(c) ? .32 : .6), 0) * size, left = at === 'end' ? x - wide : x - wide / 2;
+      return { what, y: +y, size: +size, left, right: left + wide };
+    });
+    assert.equal(words.length, art.split('<text').length - 1);
+    for (const w of words) {
+      assert.ok(w.left >= -2 && w.right <= 282 && w.y - w.size * .8 >= -1 && w.y <= high, `${p.equation}: ${w.what} runs out`);
+      assert.ok(w.size >= 10, `${p.equation}: ${w.what} is too small to read`);
+      for (const o of words) if (o !== w && Math.abs(o.y - w.y) < Math.min(o.size, w.size) * .7) {
+        assert.ok(w.right <= o.left + 1 || o.right <= w.left + 1, `${p.equation}: ${w.what} on ${o.what}`);
+      }
+    }
+    // To compare, all numbers must be there. Everywhere else the answer stays open.
+    if (!/compare|order/.test(p.skillId)) {
+      assert.ok(words.some((w) => w.what === '?') || p.skillId === 'scale' || p.skillId === 'frac_decimal', p.skillId);
+      if (!/scale|percent|dec_addsub|dec_muldiv/.test(p.skillId)) assert.ok(!words.some((w) => w.what === String(p.answer)) || [0.5, 50].includes(p.answer), `${p.equation} gives ${p.answer} away`);
+    }
+  }
+  assert.equal(drawn.size, 10);
+});

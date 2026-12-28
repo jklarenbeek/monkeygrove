@@ -225,6 +225,8 @@ export function showModelPanel(model) {
     const { skillId, meta, work } = model.params;
     html = `<div class="mp-field">${drawing({ skillId, meta })}</div>
       <div class="mp-caption">${formatEquation(work)}</div>`;
+  } else if (model.kind === 'sketch') {
+    html = `<div class="mp-field">${model.art}</div><div class="mp-caption">${formatEquation(model.equation)}</div>`;
   } else if (model.kind === 'strip') {
     const { a, b, op } = model.params;
     // place-value row: blocks of a thousand and a hundred, rods of ten and dots of one

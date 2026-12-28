@@ -1,4 +1,5 @@
 import { TouchBoard } from './touchboard.js';
+import { sketch } from './math/sketch.js';
 // ChamberFlow — owns a single math chamber from build to clear: choosing the
 // problem, constructing the diorama for its verb, presenting it, scoring the
 // answer (correct/​wrong), paying out via the RewardService, picking the next
@@ -712,7 +713,7 @@ export class ChamberFlow {
       return;
     }
     const shown = g.verb.showModel();
-    if (shown || !hud.showModelPanel(g.problem.model)) this.helperSay(t('helper.' + g.problem.kind).split('|'));
+    if (shown || !hud.showModelPanel(sketch(g.problem) || g.problem.model)) this.helperSay(t('helper.' + g.problem.kind).split('|'));
   }
 
   // Debug/test surface: jump straight into a chamber for a forced skill/kind, or a
