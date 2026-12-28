@@ -150,7 +150,6 @@ export class ChamberFlow {
     }));
     fxThemeAmbience(g.place, g.currentWorld); // light per-theme ambience (≪ hub)
     g.avatar.spawnAvatar();
-    g.player.ringed = kind !== 'share'; // there the baskets are tapped and nobody walks
     const spawn = (g.place.markers.P || [{ x: 2, z: 2 }])[0];
     g.player.setPlace(g.place, spawn.x, spawn.z);
     g.avatar.spawnPet(spawn);
@@ -372,6 +371,7 @@ export class ChamberFlow {
       hintUsed: () => { g.usedHint = true; },
     });
     g.verb.begin();
+    g.player.ring(problem.kind !== 'share'); // there the baskets are tapped and nobody walks
     const vars = this.promptVars(problem);
     hud.setTask(problem.kind);
     hud.setBanner(t(problem.prompt.key, vars), problem.equation);

@@ -50,7 +50,7 @@ test('in a lesson the explorer stands in a golden ring, still one drawing that o
   const place = () => ({ group: new THREE.Group(), cellAt: () => ({ h: 0 }), worldPos: (x, z) => new THREE.Vector3(x, 0, z) });
   const shadowOf = (ringed) => {
     const player = new Player(new THREE.Group());
-    player.ringed = ringed;
+    player.ring(ringed);
     const room = place();
     player.setPlace(room, 2, 3);
     assert.equal(room.group.children.filter((o) => o.userData.contactShadow).length, 1);
@@ -63,4 +63,14 @@ test('in a lesson the explorer stands in a golden ring, still one drawing that o
   assert.equal(ring.material.depthWrite, false);
   assert.equal(ring.userData.alive, true, 'never merged with the ground');
   assert.deepEqual([ring.position.x, ring.position.z], [2, 3]);
+  // The next sum in the same room may be of another kind.
+  const player = new Player(new THREE.Group()), room = place();
+  player.setPlace(room, 1, 1);
+  for (const on of [true, false, true]) {
+    player.ring(on);
+    const [shadow, ...more] = room.group.children.filter((o) => o.userData.contactShadow);
+    assert.equal(more.length, 0);
+    assert.equal(shadow.material === ring.material, on);
+    assert.deepEqual([shadow.position.x, shadow.position.z], [1, 1]);
+  }
 });

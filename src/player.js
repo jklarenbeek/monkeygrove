@@ -8,6 +8,7 @@ import { GFX } from './gfx.js';
 import { makeContactShadow } from './blobshadow.js';
 import { joystickRepeatMs } from './input.js';
 
+const FEET = 0.32; // half as wide as the shadow of the explorer
 const NO_SQUASH = { sy: 1, sxz: 1 };
 
 export function moveIntentHopTuning(strength = 0) {
@@ -53,7 +54,7 @@ export class Player {
     this.headH = 1.0;               // world height of head top (set by main)
     this.baseScale = mesh.scale.x || 1;
     this.moveIntent = null;         // held joystick/grid direction
-    this.ringed = false;            // a golden ring on the ground, in a lesson
+    this.ringed = false;            // see ring()
   }
 
   setPlace(place, x, z) {
@@ -66,7 +67,18 @@ export class Player {
     const p = place.worldPos(x, z);
     this.mesh.position.copy(p);
     place.group.add(this.mesh);
-    ensureShadow(this, place, 0.32);
+    ensureShadow(this, place, FEET);
+    trackShadow(this);
+  }
+
+  // A golden ring on the ground, or only the shadow. One room can hold both kinds of sum.
+  ring(on) {
+    if (on === this.ringed) return;
+    this.ringed = on;
+    this.shadow?.removeFromParent();
+    this.shadow = null;
+    if (!this.place) return;
+    ensureShadow(this, this.place, FEET);
     trackShadow(this);
   }
 
