@@ -260,6 +260,8 @@ scripts/
   (never `_owned`) → shared singletons that survive `Place.dispose()`; only the
   lightweight per-place mesh wrapper is freed. Hopping characters track the blob on the
   X/Z plane with Y pinned to the floor, so it never rides the hop arc. No shipped asset.
+  In a lesson the explorer's shadow has a golden ring (`player.ringed`), so a child finds them at
+  once between the stones.
 - **Camera moments** (`world.cameraShot`, `GFX.cameraMoments`): short, eased
   orthographic push-in/pull-back on non-gameplay beats (a gentle hub-arrival
   settle; a short welcome drift into each chamber's framing). Animates **span

@@ -33,6 +33,35 @@ function blobTexture() {
   return _tex;
 }
 
+// In a lesson the shadow of the explorer has a golden ring, in the colour of the walking stick: among
+// the stones and the friends a child then sees at once who to move. One drawing, as before.
+let _ring = null;
+function ringMat() {
+  if (_ring) return _ring;
+  let map = null;
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 128;
+    const soft = g.createRadialGradient(64, 64, 0, 64, 64, 44);
+    soft.addColorStop(0, 'rgba(34,42,22,.4)');
+    soft.addColorStop(1, 'rgba(34,42,22,0)');
+    g.fillStyle = soft;
+    g.fillRect(0, 0, 128, 128);
+    for (const [color, width] of [['#0d3a52d0', 23], ['#ffd54a', 13]]) {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      g.arc(64, 64, 52, 0, Math.PI * 2);
+      g.stroke();
+    }
+    map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    map._cached = true;
+  }
+  return _ring = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false });
+}
+
 let _geo = null;
 function blobGeo() {
   if (_geo) {
@@ -67,8 +96,8 @@ function blobMat(opacity) {
 // Add it under a static group (origin at the feet) or position it directly in a
 // place group. `radius` is the footprint half-width in world units.
 // Those of the ground are joined into one shape by settle.js, except whoever `moves`.
-export function makeContactShadow({ radius = 0.4, opacity = 0.28, yOffset = 0.02, moves = false } = {}) {
-  const mesh = new THREE.Mesh(blobGeo(), blobMat(opacity));
+export function makeContactShadow({ radius = 0.4, opacity = 0.28, yOffset = 0.02, moves = false, ring = false } = {}) {
+  const mesh = new THREE.Mesh(blobGeo(), ring ? ringMat() : blobMat(opacity));
   mesh.rotation.x = -Math.PI / 2;      // lie flat
   mesh.scale.set(radius * 2, radius * 2, 1);
   mesh.position.y = yOffset;            // lift off the floor to avoid z-fighting

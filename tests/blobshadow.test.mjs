@@ -1,6 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { makeContactShadow } from '../src/blobshadow.js';
+import { Player } from '../src/player.js';
 
 test('a contact shadow is a flat quad sized to its radius, lifted off the floor', () => {
   const blob = makeContactShadow({ radius: 0.5, yOffset: 0.02 });
@@ -42,4 +44,23 @@ test('the per-blob mesh is disposable-safe: only the lightweight wrapper is per-
   const wouldDisposeMat = !!blob.material?._owned;
   assert.equal(wouldDisposeGeo, false, 'shared geometry survives dispose');
   assert.equal(wouldDisposeMat, false, 'shared material survives dispose');
+});
+
+test('in a lesson the explorer stands in a golden ring, still one drawing that outlives the room', () => {
+  const place = () => ({ group: new THREE.Group(), cellAt: () => ({ h: 0 }), worldPos: (x, z) => new THREE.Vector3(x, 0, z) });
+  const shadowOf = (ringed) => {
+    const player = new Player(new THREE.Group());
+    player.ringed = ringed;
+    const room = place();
+    player.setPlace(room, 2, 3);
+    assert.equal(room.group.children.filter((o) => o.userData.contactShadow).length, 1);
+    return player.shadow;
+  };
+  const plain = shadowOf(false), ring = shadowOf(true);
+  assert.notStrictEqual(ring.material, plain.material);
+  assert.ok(ring.scale.x > plain.scale.x, 'wider than the feet');
+  assert.ok(!ring.material._owned && ring.geometry._cached, 'shared, so leaving a room keeps it');
+  assert.equal(ring.material.depthWrite, false);
+  assert.equal(ring.userData.alive, true, 'never merged with the ground');
+  assert.deepEqual([ring.position.x, ring.position.z], [2, 3]);
 });

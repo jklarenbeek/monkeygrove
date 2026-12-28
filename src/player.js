@@ -24,7 +24,7 @@ export function moveIntentHopTuning(strength = 0) {
 // geometry/material → nothing per-character to dispose (see blobshadow.js).
 function ensureShadow(self, place, radius) {
   if (!GFX.contactShadows) return;
-  if (!self.shadow) self.shadow = makeContactShadow({ radius, moves: true });
+  if (!self.shadow) self.shadow = makeContactShadow({ radius: self.ringed ? .52 : radius, moves: true, ring: self.ringed });
   place.group.add(self.shadow); // reparents from any previous place
 }
 
@@ -53,6 +53,7 @@ export class Player {
     this.headH = 1.0;               // world height of head top (set by main)
     this.baseScale = mesh.scale.x || 1;
     this.moveIntent = null;         // held joystick/grid direction
+    this.ringed = false;            // a golden ring on the ground, in a lesson
   }
 
   setPlace(place, x, z) {
