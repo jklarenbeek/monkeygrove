@@ -11,6 +11,7 @@ import { broad } from '../anim.js';
 import { t } from '../i18n.js';
 import { makeGlowSprite } from '../glow.js';
 import { BANYAN, gems } from '../gemtree.js';
+import { HATSTALL, NEST } from '../hubstalls.js';
 import { voxelMaterial } from '../voxel.js';
 import { attachBuildIdle, attachNestGlow } from '../reactive.js';
 import { attachNpcRoutine } from '../npc.js';
@@ -84,16 +85,21 @@ export class HubPlace extends Place {
     }
     const shop = (this.markers.O || [])[0];
     if (shop) {
-      const stand = makeProp(PROPS.sign, 0.85, 'prop:sign');
+      const stand = makeProp(HATSTALL, 1.44, 'prop:hatstall');
       stand.position.copy(this.worldPos(shop.x, shop.z));
       this.group.add(stand);
       this.registerPickable(stand, shop, { anchorY: 0.45 });
-      this.addGroundShadow(shop.x, shop.z, { radius: 0.4 });
+      this.addGroundShadow(shop.x, shop.z, { radius: 0.5 });
+      this.cellAt(shop.x, shop.z).walk = false;
     }
     const nest = (this.markers.N || [])[0];
     if (nest) {
       const egg = makeProp(PROPS.egg, 0.6, 'prop:egg');
       egg.position.copy(this.worldPos(nest.x, nest.z));
+      const straw = makeProp(NEST, 0.27, 'prop:nest');
+      straw.position.copy(egg.position);
+      egg.position.y += 0.07;
+      this.group.add(straw);
       this.group.add(egg);
       this.registerPickable(egg, nest, { anchorY: 0.3 });
       this.addGroundShadow(nest.x, nest.z, { radius: 0.34 });

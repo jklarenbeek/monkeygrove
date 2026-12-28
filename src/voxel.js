@@ -191,7 +191,7 @@ const geoCache = new Map();
 // cacheKey: pass a stable string to reuse geometry across instances (e.g. 'crab').
 // Models with palette overrides (skins) should include the override in the key.
 const GLASS = {
-  'prop:lantern': [0xffdf8a, 0xf0b94f], 'prop:bakeryBuilding': [0xbfe3f0], 'prop:pizzeriaBuilding': [0xbfe3f0],
+  'prop:lantern': [0xffdf8a, 0xf0b94f], 'prop:hatstall': [0xffdf8a], 'prop:bakeryBuilding': [0xbfe3f0], 'prop:pizzeriaBuilding': [0xbfe3f0],
 };
 
 export function buildVoxelMesh(model, opts = {}) {
@@ -210,7 +210,7 @@ export function buildVoxelMesh(model, opts = {}) {
   mesh.evergreen = /^prop:palm/.test(opts.cacheKey); // a palm neither blossoms nor turns orange
   if (opts.cacheKey === 'prop:lantern') mesh.lamp = true; // charm.js lights the ground below
   mesh.glass = GLASS[opts.cacheKey];                      // and these colours, after dark
-  mesh.snow = /^prop:(bakeryBuilding|pizzeriaBuilding|stump|rockA)$/.test(opts.cacheKey); // climate.js, in winter
+  mesh.snow = /^prop:(bakeryBuilding|pizzeriaBuilding|hatstall|stump|rockA)$/.test(opts.cacheKey); // climate.js, in winter
   mesh.castShadow = opts.castShadow !== false;
   mesh.receiveShadow = opts.receiveShadow === true;
   return mesh;

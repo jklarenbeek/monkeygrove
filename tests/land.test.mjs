@@ -272,3 +272,11 @@ test('after dark the map has lamps and lit windows, and a grey day stays a day',
   assert.ok(!night.includes('NaN'));
   assert.deepEqual(night.match(/<text[^]*?<\/text>/g), day.match(/<text[^]*?<\/text>/g), 'icons and hours stay as bright');
 });
+
+test('the hat stall and the gem tree stand in nobody\'s way', () => {
+  for (const { rows, built } of maps) {
+    const layout = parseLayout(grow(rows)), open = reached(layout).size, { O: [stall], T: [tree] } = layout.markers;
+    for (const { x, z } of [stall, tree]) layout.cells[z][x].walk = false;
+    assert.equal(reached(layout).size, open - 2, `with ${built.length} buildings`);
+  }
+});
