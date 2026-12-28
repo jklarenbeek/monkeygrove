@@ -1,4 +1,6 @@
 import { animal } from './season-art.js';
+import { islandTime } from '../seasons.js';
+import { renderSettings } from '../state.js';
 
 // Match the three shelf buttons. A milk carton, a shiny apple and a
 // scored loaf are built from the same blocks on the shelves and in the bag.
@@ -119,6 +121,48 @@ function scales(art, root, b) {
   };
 }
 
+// Sky and sea through a window, by the hour.
+const views = { dawn: [0xffd9c2, 0x7fc4d6, 0xfff0b0], day: [0xa9e6ff, 0x35b6d6, 0xfff4a8], dusk: [0xffb38f, 0x5f9fc0, 0xffe08a], night: [0x1d3c66, 0x1f5579, 0xfff3c4] };
+
+// The room around the stall: windows, flags and lamps above it, plants and a rug on the floor. Nothing here
+// looks like the goods, and nothing moves, so a child counts only what lies on the counter.
+function furnishRoom(room) {
+  const { phase } = islandTime(new Date(), renderSettings()), [sky, sea, light] = views[phase], z = -5.3;
+  for (const x of [-9.3, -3.1, 3.1, 9.3]) {
+    room.box(0xfffaf0, x, 6.05, z, 3.3, 2.7, .1);
+    room.box(sky, x, 6.05, z + .1, 2.9, 2.3, .1);
+    room.box(light, x + .75, 6.65, z + .16, .5, .5, .04);
+    room.box(sea, x, 5.3, z + .16, 2.9, .8, .06);
+    room.box(phase === 'night' ? 0x2b6b62 : 0x6cbf77, x - .65, 5.79, z + .18, 1.1, .2, .06);
+    room.box(phase === 'night' ? 0x2b6b62 : 0x6cbf77, x - .65, 5.97, z + .18, .6, .2, .06);
+    room.box(0xfffaf0, x, 6.05, z + .26, .13, 2.4, .06);
+    room.box(0xfffaf0, x, 6.05, z + .26, 3, .13, .06);
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) room.box(i % 2 ? 0xfff6dc : 0xf2785c, x + s * (1.62 - i * .2), 6.07, z + .4, .2, 2.6 - i * .12, .06);
+    room.box(0xb5673f, x, 7.5, z + .45, 3.9, .14, .1);
+    room.box(0xd98b4f, x, 4.67, z + .5, 3.2, .34, .3);
+    for (let i = -3; i <= 3; i++) {
+      room.box(0x3f9e57, x + i * .42, 4.93, z + .5, .4, .24, .2);
+      if (i % 2) room.box([0xff7fa0, 0xffd451][(i + 3) >> 1 & 1], x + i * .42, 5.09, z + .6, .2, .2, .1);
+    }
+  }
+  // Flags in the colours of the awning, on a line that hangs a little between its hooks.
+  for (let i = -24; i <= 24; i++) {
+    const x = i * .62, y = 8.75 - .34 * Math.sin(Math.PI * ((i + 24) % 12) / 12);
+    room.box(0xc98a54, x, y + .3, z, .64, .06, .05);
+    room.box([0x0d9986, 0xfff2c4, 0xf2785c][((i % 3) + 3) % 3], x, y + .06, z + .05, .4, .3, .05);
+    room.box([0x0d9986, 0xfff2c4, 0xf2785c][((i % 3) + 3) % 3], x, y - .16, z + .05, .2, .16, .05);
+  }
+  // Boards on the floor, a rug before the counter and a plant on either side.
+  for (let i = 0; i < 24; i++) room.box(0xf6c886, 0, -3 - i * .95, -4.7, 500, .07, .05);
+  for (let i = -8; i <= 8; i++) for (let k = 0; k < 12; k++) room.box(0xf6c886, i * 3.4 + (k % 2) * 1.7, -2.53 - k * .95, -4.7, .07, .95, .05);
+  for (const [w, h, c] of [[7, 1.7, 0x0d9986], [6.5, 1.35, 0xfff2c4], [6, 1, 0x2aa898]]) room.box(c, 0, -3.35, -4.6 + (7 - w) * .1, w, h, .05);
+  for (const x of [-4.5, 4.5, -7.6, 7.6]) {
+    room.box(0xb5593c, x, -2.62, -4, .86, .9, .3);
+    room.box(0xd87a52, x, -2.2, -3.9, 1.04, .22, .3);
+    for (const [dx, dy, w, h, c] of [[0, .75, .5, 1.7, 0x3f9e57], [-.42, .5, .5, 1, 0x55b862], [.42, .6, .5, 1.1, 0x55b862], [-.2, 1.35, .44, .7, 0x6fcb74], [.24, 1.2, .4, .6, 0x6fcb74]]) room.box(c, x + dx, -2 + dy, -4.1 + w * .1, w, h, .2);
+  }
+}
+
 export function shopInterior(art, scene, v) {
   const root = art.group(scene, 0, -1.6, 0);
   const b = art.batch(root);
@@ -128,6 +172,7 @@ export function shopInterior(art, scene, v) {
   for (let i = -10; i <= 10; i++) room.box(0x80cec4, i * 1.33, 2, -5.6, .35, 100, .1);
   room.box(0xffd798, 0, -52.1, -5, 500, 100, .4);
   room.box(0xe4aa67, 0, -2.05, -5, 500, .22, .4);
+  furnishRoom(room);
   room.finish();
   b.box(0x8e462f, 0, -.23, 0, 9.69, .46, 4.2);
   for (let i = -5; i <= 5; i++) b.box(i % 2 ? 0xffce84 : 0xffdf9a, i * .87, .01, 0, .87, .14, 4.15);
