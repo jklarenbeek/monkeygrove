@@ -150,7 +150,7 @@ export class ChamberFlow {
     }));
     fxThemeAmbience(g.place, g.currentWorld); // light per-theme ambience (≪ hub)
     g.avatar.spawnAvatar();
-    g.player.ringed = true;
+    g.player.ringed = kind !== 'share'; // there the baskets are tapped and nobody walks
     const spawn = (g.place.markers.P || [{ x: 2, z: 2 }])[0];
     g.player.setPlace(g.place, spawn.x, spawn.z);
     g.avatar.spawnPet(spawn);
