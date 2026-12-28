@@ -40,6 +40,7 @@ const skies = {
   storm: [0x244a5c, 0x628797, .84],
 };
 
+const moonlit = new T.Color(0x24697f);
 export function palette({ season, phase, blend, weather = 'clear', washed = false }) {
   const i = phases.indexOf(phase);
   // Blend night → dawn → day, then day → dusk → night. Both halves
@@ -58,8 +59,9 @@ export function palette({ season, phase, blend, weather = 'clear', washed = fals
   const lean = T.MathUtils.lerp(g[1], h[1], t);
   if (overcast) {
     const light = 1 - .8 * stars;
-    const grey = new T.Color(pale).multiplyScalar(light);
-    sky.lerp(new T.Color(high).multiplyScalar(light), overcast);
+    // By night clouds and mist are blue in the light of the moon, not grey.
+    const grey = new T.Color(pale).multiplyScalar(light).lerp(moonlit, .7 * stars);
+    sky.lerp(new T.Color(high).multiplyScalar(light).lerp(moonlit, .45 * stars), overcast);
     rim.lerp(grey, overcast);
     sun.lerp(grey, overcast * .64);
     water.lerp(grey, overcast * .57);
