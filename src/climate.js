@@ -5,6 +5,7 @@ import { reducedMotion } from './a11y.js';
 import { GFX, GFX_TUNING } from './gfx.js';
 import { renderSettings } from './state.js';
 import { warmth } from './voxel.js';
+import { mist } from './mist.js';
 
 // Sky, horizon, direct light, sky fill, water tint, sea, deep sea, intensity, sun offset, stars.
 const lights = [
@@ -229,7 +230,7 @@ function dust() {
   }), 152);
   mesh.frustumCulled = false;
   const m = new T.Matrix4(), scale = new T.Vector3(), colour = new T.Color();
-  let n = 0;
+  let n = 0, banks = null;
   function block(hex, x, y, z, w, h, angle = 0) {
     m.makeRotationZ(angle).scale(scale.set(w, h, .038));
     m.setPosition(x, y, z);
@@ -239,13 +240,20 @@ function dust() {
   return (parent, p, time, follow, calm) => {
     if (mesh.parent !== parent) parent.add(mesh);
     mesh.visible = !calm;
+    const low = !calm && follow && p.weather === 'fog';
+    if (low) banks ??= mist();
+    if (banks) {
+      if (low && banks.mesh.parent !== parent) parent.add(banks.mesh);
+      banks.mesh.visible = !!low;
+      if (low) banks.update(p, time, follow);
+    }
     if (calm) return;
     n = 0;
     const { weather, season, particle } = p;
     const storm = weather === 'storm', rain = storm || weather === 'rain';
     const wind = weather === 'wind', fog = weather === 'fog', snow = weather === 'snow';
     const motes = !snow && !wind && (season === 'summer' || season === 'winter');
-    const count = fog ? 13 : (GFX.tier === 'low' ? 19 : 38) * (rain ? 3 : snow ? 2 : 1);
+    const count = fog ? (follow ? 0 : 13) : (GFX.tier === 'low' ? 19 : 38) * (rain ? 3 : snow ? 2 : 1);
     mesh.material.opacity = fog ? .16 : rain ? .55 : .86;
     const width = follow ? 19.7 : 12;
     for (let i = 0; i < count; i++) {
@@ -254,7 +262,7 @@ function dust() {
       let x = i * 7.61 % width - width * .5;
       const z = follow ? 13.41 * i % 18 - 9 : 2;
       if (fog) {
-        block(0xf3ffff, x + Math.sin(drift * .3), (i % 5) * .59 - .35, follow ? z : -6, 4 + i % 3, .56);
+        block(0xf3ffff, x + Math.sin(drift * .3), (i % 5) * .59 - .35, -6, 4 + i % 3, .56);
       } else if (rain) {
         const d = (time * (storm ? 9 : 6.7) + i * 3.893) % 12;
         x = (x + width * .5 + d * (storm ? .38 : .16)) % width - width * .5;
@@ -282,7 +290,7 @@ function dust() {
     }
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; // none yet when the first day is a foggy one
     if (follow) mesh.position.copy(follow);
     else mesh.position.set(0, 0, 0);
   };

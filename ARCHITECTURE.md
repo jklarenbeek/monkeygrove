@@ -475,6 +475,8 @@ scripts/
   picture and plain again right after, so mirrors, portraits and rooms never see it. Villages do the same (`paintSky()`).
 - **A lantern after dark** (`nightlight.js`, every tier, three small draws while it burns). `place.lamp` and fog light it;
   the pool on the ground and the glow keep the explorer easy to find. Children of a body marked `held` are things in a hand.
+- **Mist** (`mist.js`, every tier, one draw, five banks on Low and fifteen above). Soft banks low over the ground of the
+  islands on a foggy day. They have their own place on the land. Flat scenes keep the square banks of `climate.js`.
 - **Light through the windows** (`windowlight.js`, every tier, one mesh that adds its colour). Shops (`business/furnish.js`)
   and the houses on the beach (`houses/rooms.js`) give it their windows, their candles and their floor. It is drawn before
   the labels. `climate.js` makes a room a little darker at dusk and at night, except with high contrast.
