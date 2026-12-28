@@ -6,18 +6,8 @@ import { closeScreen } from './core.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { filmShelf } from '../story/films.js';
-import { voxelSvg } from '../voxelsvg.js';
-import { getCreature } from '../mesh/creatures.js';
-import { CHARS, PROPS } from '../models.js';
-import { CREATURE_IDS } from '../mesh/creatures.js';
+import { filmArt } from './film-art.js';
 import './films.css';
-
-const model = face => CHARS[face] || PROPS[face] || (CREATURE_IDS.includes(face) ? getCreature(face).full : null);
-const pictures = new Map();
-function picture(face) {
-  if (!pictures.has(face)) pictures.set(face, voxelSvg(model(face)));
-  return pictures.get(face);
-}
 
 function card(film) {
   const { id, open: ready, fresh, chapter } = film;
@@ -25,7 +15,7 @@ function card(film) {
   if (!ready) return ['div', { class: 'film film-hidden', key: id },
     ['span', { class: 'film-picture', 'aria-hidden': 'true' }, '🔒'], ['small', {}, above], ['b', {}, t('film.hidden')]];
   return ['button', { type: 'button', class: 'film pressable film-' + (chapter ? 'main' : 'side'), id: 'film-' + id, key: id, on: { click: { action: 'play', with: id } } },
-    ['span', { class: 'film-picture', 'aria-hidden': 'true', innerHTML: picture(film.face) }],
+    ['span', { class: 'film-picture', 'aria-hidden': 'true', innerHTML: filmArt(id) }],
     ['small', {}, above], ['b', {}, t(film.title)],
     fresh ? ['span', { class: 'film-new' }, t('film.new')] : null];
 }

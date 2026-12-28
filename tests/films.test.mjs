@@ -1,6 +1,7 @@
 // The shelf with stories: what an explorer may watch again, also from an older save.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { filmArt } from '../src/screens/film-art.js';
 import { FILMS, FRIEND_FILMS, filmShelf, readFilms, rememberFilm, waitingFilm } from '../src/story/films.js';
 import { CUTSCENES } from '../src/cutscene/scenes.js';
 import { LINE_WORLD } from '../src/story/constants.js';
@@ -96,4 +97,14 @@ test('the scenes of friends who were home early play one per homecoming, in chap
   }
   assert.deepEqual(played, ['dot', 'reveal', 'kiki', 'sighting']);
   assert.deepEqual(open(p), ['intro', ...played]);
+});
+
+test('every story has a picture of its own on the shelf, with nothing missing in it', () => {
+  const art = FILMS.map(({ id }) => filmArt(id));
+  assert.equal(new Set(art).size, FILMS.length);
+  for (const [i, picture] of art.entries()) {
+    assert.doesNotMatch(picture, /undefined|NaN|null/, FILMS[i].id);
+    assert.ok(picture.split('class="figure"').length === 1, 'every figure has got its place');
+    assert.ok(picture.split('<svg').length > 2, FILMS[i].id + ' shows somebody');
+  }
 });
