@@ -238,7 +238,7 @@ export class InputController {
       this._moveJoystick(e);
       return;
     }
-    if (!state.pointers.has(e.pointerId)) return;
+    if (!state.pointers.has(e.pointerId)) return this._point(e);
     state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.game.mode === 'title') return;
     if (state.pointers.size >= 2 && state.pinch) {
@@ -246,6 +246,18 @@ export class InputController {
     } else if (state.pointers.size === 1 && state.downPos) {
       this._moveSinglePointerCamera(e, state);
     }
+  }
+
+  // The arrow of a mouse becomes a hand above whatever does something. Ten looks a second are enough.
+  _point({ pointerType, clientX, clientY }) {
+    if (pointerType !== 'mouse') return;
+    this.over = [clientX, clientY];
+    this.pointing ||= setTimeout(() => {
+      this.pointing = 0;
+      const { mode, place, world } = this.game;
+      const thing = mode !== 'title' && place && (this._pickCellAt(...this.over)?.target || world.magnetPick?.(...this.over));
+      this.canvas.style.cursor = thing ? 'pointer' : '';
+    }, 90);
   }
 
   _movePinchCamera(state) {

@@ -155,3 +155,23 @@ test('two-finger pan follows the view after a half-turn', () => {
   World.prototype.panByPixels.call(view, 60, 25);
   assert.ok(pan.length() < 1e-9);
 });
+
+test('a mouse shows a hand above whatever does something, and a finger never asks', async () => {
+  const { input, world } = controls(), state = { pointers: new Map() };
+  let asked = 0;
+  input.game.place = {};
+  input._pickCellAt = x => { asked++; return x > 200 ? { x: 1, z: 1, target: true } : { x: 2, z: 2 }; };
+  world.magnetPick = x => (x > 150 && x <= 200 ? { x: 1, z: 1 } : null);
+  const move = (clientX, pointerType = 'mouse') => input._onPointerMove({ clientX, clientY: 9, pointerId: 1, pointerType }, state);
+  const look = async (...at) => { at.forEach(x => move(x)); await new Promise(done => setTimeout(done, 130)); return input.canvas.style.cursor; };
+  assert.equal(await look(10, 90, 250), 'pointer', 'on the thing');
+  assert.equal(asked, 1, 'many moves, one look');
+  assert.equal(await look(180), 'pointer', 'beside it');
+  assert.equal(await look(100), '', 'on the ground');
+  input.game.mode = 'title';
+  assert.equal(await look(250), '');
+  asked = 0;
+  move(250, 'touch');
+  await new Promise(done => setTimeout(done, 130));
+  assert.equal(asked, 0);
+});
