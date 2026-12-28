@@ -9,6 +9,7 @@ import { busker, settleBuskers } from './buskers.js';
 import { bridgeOf } from './dial.js';
 import { say } from './paper.js';
 import { sandcastle } from '../sandcastle.js';
+import { campfire } from '../campfire.js';
 
 const { from, to: end } = bridgeOf('strand');
 export const bridge = { x: from.x, edge: from.z, to: end.z };
@@ -104,7 +105,7 @@ function boardwalk(place, art) {
   lamp.finish();
 }
 
-// Parasols, towels, surfboards, the sandcastle and boats to look at.
+// Parasols, towels, surfboards, the sandcastle, the campfire and boats to look at.
 function playground(place, art) {
   const b = art.batch(place.group);
   const solid = (x, z) => {
@@ -131,6 +132,8 @@ function playground(place, art) {
   }
   solid(40, 69);
   place.castle = sandcastle(place, 40, 69);
+  solid(29, 70); // between two musicians, with nothing in front of it but the sea
+  place.campfire = campfire(place, 29, 70, [{ x: 29, z: 69 }, { x: 28, z: 70 }]);
   b.finish();
   // Sailing boats on the open sea.
   const calm = reducedMotion();

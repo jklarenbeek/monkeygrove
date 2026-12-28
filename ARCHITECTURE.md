@@ -550,6 +550,10 @@ scripts/
   It takes the music only from the island: a page or shop with music of its own ends the song. Its notes
   are planned one by one, so the song stays behind when the child leaves. In the evening a rocket
   writes the age. Nothing is counted, paid, saved or sent.
+- **Campfire** (`campfire.js`, Music Beach, every tier). Whoever stops on one of the two cells behind it toasts
+  marshmallows. A tap eats one at any moment. Without taps each is eaten when golden; only a player who has
+  tapped can let one burn. The parts of the game run in `pastime.js`, shared with the fishing rod: every step
+  ends it at once and puts everything back. Its light only burns after dark (`place.lamp`).
 - **Sandcastle** (`sandcastle.js`, Music Beach, every tier, one draw besides the bucket). Coming to stand beside
   it, or a tap from close by, adds walls, towers, a keep, a gate, shells and a flag. Six seconds after
   the explorer has gone, the sea takes it back to its beginning. Every stage is one model from the

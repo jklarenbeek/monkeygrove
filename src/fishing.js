@@ -9,6 +9,7 @@ import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
 import { landAt } from './chamber/land.js';
 import { lawn, openSpots, reach } from './playthings.js';
+import { pastime } from './pastime.js';
 import { ripple } from './rustle.js';
 import { touches } from './tricks.js';
 
@@ -69,34 +70,16 @@ const THREAD = shape(1, 1, 1, { W: '#ffffff' }, () => 'W');
 
 // The game of the explorer who stands beside the rod: cast, wait, bite, up, and back into the sea.
 export function angle(game, line) {
-  const { player, place } = game, m = player?.mesh;
-  if (game.mode !== 'hub' || !m?.parent || player.hopping || player.locked || player.carrying || player.riding || player.queue.length || player.moveIntent) return false;
-  const { rest, water, dir, random } = line, calm = reducedMotion(), at = m.position.clone();
-  let part = null, prey = null, left = CASTS;
-  player.hopping = true; // a step that is asked for meanwhile waits in the queue
-  player.face(dir.x, dir.z);
-  m.rotation.y = player.facing;
-  line.guest = player;
-  line.pull = false;
-  player.trick = () => {
-    part?.cancel();
-    player.trick = line.guest = null;
-    player.hopping = false;
+  const { player, place } = game, { rest, water, dir, random } = line, calm = reducedMotion();
+  let prey = null, left = CASTS;
+  const play = pastime(game, line, () => {
     line.bend = 0;
     line.float.position.copy(rest);
     if (prey) back();
-  };
-  const over = () => player.queue.length || player.moveIntent || game.mode !== 'hub' || game.player !== player;
-  const end = () => { player.trick?.(); if (game.player === player) player._next(); };
-  // One part of the game. `move` may end it early by returning the next part.
-  const phase = (ms, move, then) => {
-    part = tween({ ms, ease: ease.linear, onUpdate(_, k) {
-      const next = over() ? end : move(k);
-      if (!next) return;
-      part.cancel();
-      next();
-    }, onDone: then });
-  };
+  });
+  if (!play) return false;
+  const { phase, end } = play, at = player.mesh.position.clone();
+  line.pull = false;
   const { position: f } = line.float;
   function cast() {
     if (!left--) return end();
