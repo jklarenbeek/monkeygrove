@@ -1,5 +1,19 @@
 import assert from 'node:assert/strict';
-import { playFromStart, failSave } from './phone.mjs';
+import { playFromStart } from './phone.mjs';
+
+// Refuse the one save that brings a finished walk or check. The play time is saved
+// every ten seconds as well, and must not use up the failure.
+const refuseResult = page => page.evaluate(() => {
+  const write = Storage.prototype.setItem;
+  const kept = raw => JSON.stringify(JSON.parse(raw).profiles[0].memory);
+  Storage.prototype.setItem = function (key, value) {
+    if (key === 'monkeygrove.save' && kept(value) !== kept(localStorage.getItem(key))) {
+      Storage.prototype.setItem = write;
+      throw new DOMException('Storage full', 'QuotaExceededError');
+    }
+    return write.call(this, key, value);
+  };
+});
 
 function controls({ page, tap, shot }) {
   page.setDefaultTimeout(20000);
@@ -59,7 +73,7 @@ await playFromStart('recall', async phone => {
         assert.equal((await profile()).bananas,before.bananas);
         assert.equal((await page.locator('#mem-np-val').textContent()).trim(),'');
       }
-      if (i === 3) await failSave(page);
+      if (i === 3) await refuseResult(page);
       await submit(2 * (i + 1));
     }
     await page.locator('#res-retry').waitFor();
@@ -67,7 +81,7 @@ await playFromStart('recall', async phone => {
     const failed = await profile();
     assert.equal(failed.memory.walks['skip-2'],undefined);
     assert.deepEqual(failed.groveLand,before.groveLand);
-    await failSave(page);
+    await refuseResult(page);
     await press('#res-retry');
     await page.locator('#res-retry').focus();
     await page.keyboard.press('Enter');
@@ -94,7 +108,7 @@ await playFromStart('recall', async phone => {
     await press('#mem-probe');
     for (let i=0; i<8; i++) {
       const [a,b] = (await page.locator('.placement-eq').textContent()).match(/\d+/g).map(Number);
-      if (i===7) await failSave(page);
+      if (i===7) await refuseResult(page);
       await submit(i===0 ? 0 : a*b);
     }
     await page.locator('#res-retry').waitFor();
