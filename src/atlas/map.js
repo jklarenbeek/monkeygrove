@@ -17,7 +17,7 @@ import { join, pier } from '../town/life.js';
 import { settleStreet } from '../town/street.js';
 import { guestAt, orders, townPrompt, walk } from '../town/orders.js';
 import { furnish as gardens } from './terrain.js';
-import { chart } from './chart.js';
+import { chart, evening } from './chart.js';
 import { grow, islandAt } from '../chamber/land.js';
 import { routes, readGrove, fruitSeed as earnFruitSeed, archipelago as islands } from './grove.js';
 import { plantName } from './seedprize.js';
@@ -238,7 +238,7 @@ export function showMap(g) {
       <span>🔥 ${p.streak.count}</span><b>🚩 ${total(book)}/4</b></div>
     ${p.flags.firstQuest ? `<div class="at-card at-first-quest"><p>${friend('🐵')} ${t('quest.invite')}</p><p>${t('quest.goal.' + questStage(p))}</p>
       ${btn('first-adventure', t(p.flags.firstQuest === 'garden' ? 'quest.reward' : 'quest.go'), 'at-gold at-wide')}</div>` : ''}
-    <div class="at-sea">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
+    <div class="at-sea${evening(g.place) ? ' at-night' : ''}">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list at-cards">
       ${card('island-story', '🎬', t('film.all'), 'at-mint', unseen ? '✨ ' + unseen : '')}
       ${card('clock', '🕰️', s('De eilandklok', 'The island clock'), 'at-gold', state.lit + '/12')}

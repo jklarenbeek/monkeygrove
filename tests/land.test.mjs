@@ -248,3 +248,15 @@ test('the map wears the season and shows the boats, and a guest on board carries
   place.ride = { x: 40, z: 0 };
   assert.equal(pin(), '361,200', 'at three o’clock, out at sea');
 });
+
+test('after dark the map has lamps and lit windows, and a grey day stays a day', () => {
+  const place = { cellAt: (x, z) => (Math.hypot(x - 13, z - 9) < 5 ? { ch: '.' } : null) };
+  const g = { place, player: { x: 13, z: 9 } }, state = { told: Array(12).fill(false) };
+  const draw = lamp => { place.lamp = lamp; return chart(g, { plots: {} }, state, new Date(2027, 0, 5, 9)); };
+  const day = draw(0), night = draw(1), count = (d, colour) => d.split(colour).length - 1;
+  assert.equal(draw(.45), day, 'rain');
+  assert.equal(count(day, '#ffdc78'), 0);
+  assert.equal(count(night, '#ffdc78'), 2 * 27 + count(day, '#885133'), 'three lamps on each bridge and a light behind every door');
+  assert.ok(!night.includes('NaN'));
+  assert.deepEqual(night.match(/<text[^]*?<\/text>/g), day.match(/<text[^]*?<\/text>/g), 'icons and hours stay as bright');
+});

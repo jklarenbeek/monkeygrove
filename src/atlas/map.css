@@ -34,6 +34,7 @@
 .at-map .at-paper { gap:10px; }
 .at-routes,.at-list,.at-answers,.at-pad,.at-digits { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .at-sea { background:linear-gradient(155deg,#159ba9,#2179a2); border:2px solid #d6fff5; border-radius:21px; padding:6px 6px 9px; }
+.at-sea.at-night { background:linear-gradient(155deg,#14497c,#1b2f6b); border-color:#a9c6ef; }
 .at-chart { display:block; width:100%; max-width:min(440px,66dvh); margin:0 auto; aspect-ratio:1; }
 .at-chart [data-trip] { cursor:pointer; }
 .at-map .at-list:not(:has(#language)) #chorus { grid-column:1/-1; }

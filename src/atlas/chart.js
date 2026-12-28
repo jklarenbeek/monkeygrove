@@ -6,6 +6,7 @@ import { hidden, placeOf, places } from './dial.js';
 import { islandAt, landAt, reach } from '../chamber/land.js';
 import { at } from './origin.js';
 import { say } from './paper.js';
+import { mix } from '../town/wear.js';
 
 // The map is a clock. Every island is drawn from its real cells and sits at its own hour, whatever its
 // size in the world. `scale` is one cell on paper. The pin is the explorer's real cell.
@@ -19,6 +20,13 @@ const wear = {
   autumn: ['#c3cd68', '#a3b859', '#e8893a', '#ef8b35'], winter: ['#eef8ff', '#d3e9f6', '#6aa898', '#8cc3b4'],
 };
 const dress = place => wear[place.season] || wear.summer;
+// After dark the land, the boats and the bridges turn blue, as outside. The icons, the hours and the pin stay bright.
+// The lamps also burn on a grey day (climate.js), and then the map keeps its daylight.
+export const evening = place => (place.lamp > .5 ? Math.round(place.lamp * 10) / 10 : 0);
+const door = '#885133', glow = '#ffdc78';
+const dusk = (art, dark) => (dark ? art.replace(/#[0-9a-f]{6}/g, c => (c === door ? glow : mix(c, '#1f3f9a', dark * .44))) : art);
+const lamp = ([x, y], r = 1.8) => `<circle cx="${x}" cy="${y}" r="${r * 3.6}" fill="${glow}" opacity=".34"/><circle cx="${x}" cy="${y}" r="${r}" fill="${glow}"/>`;
+const stars = [[14, 22], [40, 8], [28, 58], [372, 70], [388, 24], [345, 12], [10, 340], [36, 382], [70, 394], [362, 350], [390, 378], [330, 392]];
 const fit = (land, [wide, deep]) => ({ ...land, scale: [wide / (land.w + .5), deep / (land.d + .5)] });
 const home = { hour: 0, ...fit(reach('home'), [66, 37]), seat: [M, M], hit: 0 };
 const patches = [home, ...places.map(p => {
@@ -52,7 +60,7 @@ function land(place, patch) {
 }
 
 const cottage = ([x, y], s = 1, roof = '#e95d48') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 3V-5H5V3Z" fill="#fffae3"/>
-  <path d="M-7 -4L0 -11 7 -4Z" fill="${roof}"/><path d="M-1 3V-2H2V3Z" fill="#885133"/></g>`;
+  <path d="M-7 -4L0 -11 7 -4Z" fill="${roof}"/><path d="M-1 3V-2H2V3Z" fill="${door}"/></g>`;
 const line = (a, b, colour, width, more = '') => `<path d="M${a}L${b}" stroke="${colour}" stroke-width="${width}" ${more}/>`;
 const bridge = (a, b, bright) => line(a, b, bright ? '#fff3b0' : '#7d4a28', 6.5) + line(a, b, bright ? '#ffd451' : '#e0a869', 4.5, 'stroke-dasharray="2.4 1.6"');
 
@@ -133,23 +141,22 @@ export function pinAt(player) {
 }
 
 export function chart(g, book, state, now = new Date()) {
-  const { place } = g, d = place.district;
+  const { place } = g, d = place.district, dark = evening(place);
   const pin = place.ride ? afloat(place.ride) : pinAt(g.player), away = !place.ride && islandAt(g.player);
   const hour = now.getHours() % 12 + now.getMinutes() / 60;
-  const spokes = ['stump', 'town', 'moon', 'vines', 'strand', 'tide', 'bloom', 'garden', 'stars'].map(id => {
-    const { hour: h } = placeOf(id);
-    return bridge(polar(h, 24), polar(h, 120));
-  }).join('') + [[1, 2], [7, 8], [8, 9], [9, 10], [10, 11]].map(([a, b]) => bridge(polar(a, 136), polar(b, 136))).join('')
+  const roads = ['stump', 'town', 'moon', 'vines', 'strand', 'tide', 'bloom', 'garden', 'stars'].map(id => placeOf(id).hour);
+  const spokes = roads.map(h => bridge(polar(h, 24), polar(h, 120))).join('') + [[1, 2], [7, 8], [8, 9], [9, 10], [10, 11]].map(([a, b]) => bridge(polar(a, 136), polar(b, 136))).join('')
     + (d?.coast ? bridge(polar(2, 136), polar(3, 136)) : '') + (state.struck ? bridge(polar(1, 136), [352, 48], true) : '');
   const isles = patches.filter(p => p.hour && (p.hour < 13 || state.struck)).map(p => {
     const [x, y] = p.seat, flag = book.plots[p.id]?.flags, lit = p.hour > 12 || state.told[p.hour - 1];
     const art = p.id === 'town' && d ? street(d, p.seat, dress(place)[0]) : p.id === 'coast' && d?.coast ? inlet(d, p.seat, dress(place)[0]) : land(place, p);
     const extra = p.id === 'strand' ? ['#f2994a', '#9c4fd0', '#1f8f8a', '#2a7fb8'].map((c, i) => cottage([x - 33 + i * 22, y + (i % 3 ? -3 : 3)], .95, c)).join('') :
       ['mill', 'bloom', 'cape'].includes(p.id) ? cottage([x - 13, y + 1], .8) + cottage([x + 13, y + 1], .8) : '';
-    return `${lit ? `<circle cx="${x}" cy="${y}" r="32" fill="#ffe27a" opacity=".42"/>` : ''}${art}${extra}
+    return `${lit ? `<circle cx="${x}" cy="${y}" r="32" fill="#ffe27a" opacity=".42"/>` : ''}${dusk(art + extra, dark)}
       <text x="${x}" y="${y + (p.id === 'strand' ? 1 : 7)}" font-size="${p.id === 'strand' ? 19 : 21}" text-anchor="middle" fill="#000">${flag ? '🚩' : p.icon}</text>
       <circle data-trip="${trip(p.id, d)}" cx="${x}" cy="${y}" r="${p.hit}" fill="transparent"/>`;
   }).join('');
+  const lamps = dark ? roads.map(h => [58, 80, 102].map(r => lamp(polar(h, r))).join('')).join('') : '';
   const centreArt = land(place, home) + cottage(spot(home, at(14, 10)), .9)
     + `<g transform="translate(${spot(home, at(15, 7))})"><path d="M-2 3V-8H2V3Z" fill="#8a5530"/><path d="M-10 -7h20v-6h-4v-5h-4v-4h-4v4h-4v5h-4z" fill="${dress(place)[3]}"/>
       <path d="M-5 -11l2 -2 2 2 -2 2zM3 -13l2 -2 2 2 -2 2z" fill="#ffd451"/><path d="M-1 -17l2 -2 2 2 -2 2z" fill="#ff8fb0"/></g>`;
@@ -157,8 +164,8 @@ export function chart(g, book, state, now = new Date()) {
   return `<svg class="at-chart" viewBox="0 0 400 400" role="img" stroke-linecap="round" fill="none"
     aria-label="${say('De eilanden vormen een klok. Jij staat bij de rode speld. Je huis ligt in het midden.',
       'The islands form a clock. You are at the red pin. Your home is in the middle.')}">
-    <circle data-trip="clock" cx="${M}" cy="${M}" r="197" fill="transparent"/><g pointer-events="none">${rim(state)}${regatta(place.charm?.boats?.fleet)}${spokes}</g>
-    <g pointer-events="none">${centreArt}${beam}${away ? line([M, M], pin, '#fff', 3, 'stroke-dasharray=".1 7"') : ''}
+    <circle data-trip="clock" cx="${M}" cy="${M}" r="197" fill="transparent"/><g pointer-events="none">${dark ? stars.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1 + i % 3 * .5}" fill="#fff6d0" opacity="${dark}"/>`).join('') : ''}${rim(state)}${dark ? `<circle cx="${M}" cy="${M}" r="176" fill="#0b2468" opacity="${f(dark * 6) / 10}"/>` : ''}${dusk(regatta(place.charm?.boats?.fleet) + spokes, dark)}${lamps}</g>
+    <g pointer-events="none">${dusk(centreArt, dark)}${beam}${away ? line([M, M], pin, '#fff', 3, 'stroke-dasharray=".1 7"') : ''}
       <circle cx="${M}" cy="${M}" r="6" fill="#ffd451" stroke="#fffbe9" stroke-width="2"/></g>
     <ellipse data-trip="back-home" cx="${M}" cy="${M}" rx="62" ry="38" fill="transparent"/>
     ${isles}<g pointer-events="none">${aloft(place.charm?.air, pinAt)}</g><g pointer-events="none" class="at-pin" transform="translate(${place.ride?.aloft ? [pin[0], pin[1] - 22] : pin})"><path fill="#f74056" stroke="white" stroke-width="2"
