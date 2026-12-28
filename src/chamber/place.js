@@ -13,7 +13,7 @@ import { GFX, ambientMotionScale } from '../gfx.js';
 import { reducedMotion } from '../a11y.js';
 import { makeContactShadow } from '../blobshadow.js';
 import { createWaterSurface } from '../water.js';
-import { groundAttributes, groundMaterial } from '../ground.js';
+import { groundAttributes, groundMaterial, kindsOf, plainGround } from '../ground.js';
 import { beyond, noise } from './land.js';
 import { plantWoods } from './woods.js';
 import { plantMeadow } from './meadow.js';
@@ -180,9 +180,9 @@ export class Place {
       }
     }
     const geo = new THREE.BoxGeometry(1, 1, 1); // per-place, disposed with it
-    const mat = GFX.toneMap ? groundMaterial() : new THREE.MeshLambertMaterial();
+    const mat = GFX.toneMap ? groundMaterial() : plainGround();
     mat._owned = true;
-    if (GFX.toneMap) groundAttributes(list, this, geo, { sand: WORLD_THEME[this.theme]?.floor === 'sand', dunes: this.theme === 'tide' });
+    (GFX.toneMap ? groundAttributes : kindsOf)(list, this, geo, { sand: WORLD_THEME[this.theme]?.floor === 'sand', dunes: this.theme === 'tide' });
     const inst = new THREE.InstancedMesh(geo, mat, list.length);
     const m4 = new THREE.Matrix4();
     const color = new THREE.Color();

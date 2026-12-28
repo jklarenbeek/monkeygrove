@@ -273,7 +273,9 @@ scripts/
   soil) and the height of its four neighbours. The shader paints a grass lip over earth,
   soft corners below a step and a light rim at the shore. One 128² noise texture, made at
   start, serves the ground, the sea and the cloud shadows. The checker is softer and
-  still countable. Low has a plain floor in the same colours, with the same seasons.
+  still countable. Low has a plain floor in the same colours, with the same seasons. Its hills show
+  earth below the grass or the snow (`plainGround`): worked out for the corners of a tile only, so it
+  needs no extra triangle and no work for each point of the picture.
 - **Charm** (`charm.js`, a lazy chunk, Medium and High). Pools of lamplight at night,
   footprints on sand and snow, rings where a finger touches open water, a whale that
   visits the home island and answers a tap with a rainbow, and quiet fireworks on the

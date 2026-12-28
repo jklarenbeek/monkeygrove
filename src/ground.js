@@ -1,4 +1,4 @@
-// Painted ground for Medium and High. Low keeps the plain Lambert tiles.
+// Painted ground for Medium and High. Low has plain tiles with sides of earth (`plainGround`).
 //
 // One small noise texture is calculated once and shared by the ground and the
 // sea. A texture read costs a phone far less than noise in the shader. The
@@ -67,16 +67,34 @@ export function driftClouds(seconds, strength) {
 
 const KINDS = { o: 3 };
 export function groundAttributes(list, place, geo, { sand = false, dunes = false } = {}) {
-  const edges = new Float32Array(list.length * 4), kinds = new Float32Array(list.length);
+  const edges = new Float32Array(list.length * 4);
   list.forEach(({ x, z, c }, i) => {
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dz], k) => {
       const n = place.cellAt(x + dx, z + dz);
       edges[i * 4 + k] = n ? Math.min(1, Math.max(0, (n.h - c.h) * .75)) : place.indoors ? 0 : -1;
     });
-    kinds[i] = place.indoors ? 3 : KINDS[c.ch] ?? (c.wild?.crop ? 3 : c.wild || c.scenery ? (dunes || c.alt ? 1 : 0) : c.h > 0 ? (place.lawns ? 0 : 2) : c.alt || sand ? 1 : 0);
   });
   geo.setAttribute('aEdge', new THREE.InstancedBufferAttribute(edges, 4));
-  geo.setAttribute('aKind', new THREE.InstancedBufferAttribute(kinds, 1));
+  kindsOf(list, place, geo, { sand, dunes });
+}
+export function kindsOf(list, place, geo, { sand = false, dunes = false } = {}) {
+  geo.setAttribute('aKind', new THREE.InstancedBufferAttribute(Float32Array.from(list, ({ c }) => place.indoors ? 3
+    : KINDS[c.ch] ?? (c.wild?.crop ? 3 : c.wild || c.scenery ? (dunes || c.alt ? 1 : 0) : c.h > 0 ? (place.lawns ? 0 : 2) : c.alt || sand ? 1 : 0)), 1));
+}
+
+// Low: the top of a tile stays as it is. Below the grass or the snow its sides turn to earth. That is
+// worked out for the corners of a tile, so it costs a slow device nothing for each point of the picture.
+export function plainGround() {
+  const mat = new THREE.MeshLambertMaterial();
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = 'attribute float aKind;\n' + shader.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+if (normal.y < .5 && aKind < 2.5) {
+  float high = position.y + .5;
+  vColor.rgb = aKind < .5 ? mix(vec3(.36, .175, .065), mix(vec3(.52, .28, .115), vColor.rgb, .2), high) : vColor.rgb * mix(.62, .9, high);
+}`);
+  };
+  mat.customProgramCacheKey = () => 'plain-ground';
+  return mat;
 }
 
 const VARY = `

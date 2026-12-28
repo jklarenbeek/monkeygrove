@@ -6,7 +6,7 @@ vi.mock('../src/audio.js', () => ({ audio: { sfx() {} } }));
 vi.mock('../src/a11y.js', () => ({ reducedMotion: () => calm }));
 let calm = false;
 
-const { groundAttributes, noiseTexture } = await import('../src/ground.js');
+const { groundAttributes, kindsOf, noiseTexture, plainGround } = await import('../src/ground.js');
 const { attachCharm } = await import('../src/charm.js');
 const { festiveNight, forecast } = await import('../src/seasons.js');
 const { createWaterSurface } = await import('../src/water.js');
@@ -36,6 +36,18 @@ test('every tile knows its kind and which side meets the sea', () => {
   const edge = geo.attributes.aEdge;
   assert.equal(edge.getY(0), -1, 'the west side of the first tile is shore');
   assert.ok(edge.getX(3) > 0, 'the raised tile shades its neighbour');
+});
+
+test('hills on a slow device are earth at the sides, and their tops stay as they are', () => {
+  const place = island(2, 1, { lawns: true }), geo = new THREE.BoxGeometry();
+  place.cells[0][1].h = 2;
+  kindsOf(place.cells[0].map((c, x) => ({ x, z: 0, c })), place, geo);
+  assert.deepEqual([...geo.attributes.aKind.array], [0, 0]);
+  assert.equal(geo.attributes.aEdge, undefined, 'nothing that a slow device does not use');
+  const shader = { vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+  plainGround().onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /normal\.y < \.5 && aKind < 2\.5/);
+  assert.equal(shader.fragmentShader, THREE.ShaderLib.lambert.fragmentShader, 'no work for each point');
 });
 
 test('the noise is the same on every device, so the island never changes between visits', () => {
