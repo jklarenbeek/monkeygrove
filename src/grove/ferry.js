@@ -48,11 +48,12 @@ export class Ferry {
     flags.atFerry = true;
     flags.voyage = index;
     persistNow();
+    // The youngest are here on their first task. Then there is one thing to do: the expeditions come later.
     const root = this.root = render(`
       <div class="trip-top">
         <nav>
           <button id="trip-home" aria-label="${this.text('home')}">🏝️ <span>${this.text('home')}</span></button>
-          <button id="trip-upper" aria-label="${t('math.trips')}" title="${t('math.trips')}">🧭 <span>${t('math.trips')}</span></button>
+          <button id="trip-upper"${flags.firstQuest === 'ferry' ? ' hidden' : ''} aria-label="${t('math.trips')}" title="${t('math.trips')}">🧭 <span>${t('math.trips')}</span></button>
           <button id="trip-level" aria-label="${this.text(index >= 3 ? 'easier' : 'harder')}">
             <span>${this.text(index >= 3 ? 'easier' : 'harder')}</span> ${index >= 3 ? '−' : '+'}
           </button>
@@ -71,6 +72,9 @@ export class Ferry {
     root.classList.toggle('picnic-screen', q.task.scene === 'picnic');
     this.targets = [...root.querySelectorAll('[data-load]')];
     this.targets.forEach((button, i) => { button.onclick = () => this.load(i); });
+    // Whoever does not know yet what to do sees a hand that taps on a basket.
+    clearTimeout(this.hand);
+    if (flags.firstQuest === 'ferry') this.hand = setTimeout(() => this.targets[0].classList.add('tap-here'), 5000);
     root.querySelector('#trip-undo').onclick = () => {
       if (q.undo()) { audio.sfx('swoosh'); this.refresh(); }
     };
@@ -122,6 +126,8 @@ export class Ferry {
   }
 
   load(i) {
+    clearTimeout(this.hand);
+    this.targets[0].classList.remove('tap-here');
     const move = this.q.tap(i);
     if (!move) return;
     audio.sfx('drop', { pitch: .91 + this.q.board.counts[i] * .085 });
@@ -277,6 +283,7 @@ export class Ferry {
 
   exit() {
     this.exited = true;
+    clearTimeout(this.hand);
     this.observer?.disconnect();
     this.shore?.dispose();
   }
