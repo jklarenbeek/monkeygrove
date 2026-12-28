@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { TILE } from './config.js';
 import { GFX, GFX_TUNING, ambientMotionScale, isAuto } from './gfx.js';
 import { useQuickShadows } from './shadow.js';
+import { drain, useDrain } from './drain.js';
 import { RESTING } from './settle.js';
 import { Pace, rememberTier } from './pace.js';
 import { makeSky, SKY_HORIZON } from './sky.js';
@@ -130,6 +131,7 @@ export class World {
     // milky pastel. outputColorSpace stays the three.js default sRGB.
     this.toneMap = GFX.toneMap;
     if (this.toneMap) {
+      useDrain();
       this.renderer.toneMapping = THREE.NeutralToneMapping;
       this.renderer.toneMappingExposure = GFX_TUNING.exposure;
     }
@@ -372,6 +374,7 @@ export class World {
   // perspective camera when the feature flag built one. A no-op when already active.
   _useCamera(cam) {
     this.flight = null;
+    drain.value.w = 0; // the land never stays grey behind the title
     if (!cam || this.camera === cam) return;
     this.camera = cam;
   }

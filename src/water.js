@@ -15,6 +15,7 @@
 // between hub, chambers, and shops.
 import * as THREE from 'three';
 import { CLOUD_GLSL, clouds, noiseTexture } from './ground.js';
+import { DRAIN_GLSL, drain } from './drain.js';
 
 // One clock for every water surface of the session (see header).
 const EPOCH = (typeof performance !== 'undefined' && performance.now)
@@ -180,7 +181,7 @@ void main() {
 
 // All movement comes from sliding one shared noise texture (ground.js). The sea
 // reads it six times, which even a modest phone can afford over a full screen.
-const WATER_FRAG = CLOUD_GLSL + /* glsl */`
+const WATER_FRAG = CLOUD_GLSL + DRAIN_GLSL + /* glsl */`
 #include <fog_pars_fragment>
 uniform float uTime;
 uniform float uSpan;
@@ -254,7 +255,7 @@ void main() {
     }
   }
 
-  gl_FragColor = vec4(col * (1. - (1. - cloudShade(vXZ)) * .7), 1.);
+  gl_FragColor = vec4(drained(col * (1. - (1. - cloudShade(vXZ)) * .7), vXZ), 1.);
   #include <fog_fragment>
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -273,6 +274,7 @@ function shaderSurface(place, span, theme, reduced) {
       uSpan: { value: field.span },
       uNoise: { value: noiseTexture() },
       uCloud: clouds,
+      uDrain: drain,
       uNight: { value: 0 },
       uAurora: { value: 0 },
       uMotion: { value: reduced ? 0 : 1 },

@@ -6,7 +6,8 @@ import { TEMPLATES } from './chamber/templates.js';
 import { Player, PetFollower } from './player.js';
 import { Particles, makeCharacter, floatLabel } from './entities.js';
 import { getCreature } from './models.js';
-import { activeProfile } from './state.js';
+import { activeProfile, renderSettings } from './state.js';
+import { islandTime } from './seasons.js';
 import { BUILDS, applyIslandRows } from './island.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
 import { GFX } from './gfx.js';
@@ -34,7 +35,9 @@ export function openTitle(hub) {
     while (!steps.next().done);
     return document.getElementById('dawn')?.remove();
   }
-  const g = hub.game, token = g.flowToken, { style } = g.canvas;
+  const g = hub.game, token = g.flowToken, { style } = g.canvas, drawn = document.getElementById('dawn');
+  // The drawn island waits in the light of the real one.
+  if (drawn) drawn.dataset.hour = islandTime(new Date(), renderSettings()).phase;
   let turn = 0;
   const show = () => {
     style.transition = 'opacity 1.4s ease-out';
@@ -63,6 +66,8 @@ export function openTitle(hub) {
   style.opacity = 0;
   const late = setTimeout(open, 1500);
   const files = hub.map ? Promise.resolve() : import('./atlas/map.js').then((m) => { hub.map = m; }, () => {});
+  // The Crab King and the numbers. They join when they are there, and the flight does without them.
+  hub.chase ??= import('./chase.js').then((m) => m.Chase, () => { hub.chase = null; });
   return files.then(() => requestAnimationFrame(() => setTimeout(() => { clearTimeout(late); open(); })));
 }
 
@@ -81,7 +86,7 @@ export function* attractSteps(hub) {
   const place = g.place = new HubPlace(g.world, pct, {
     built,
     unlocked: [],
-    crabKing: true,
+    crabKing: false, // he is up in the air (chase.js)
     festival: true,
     routes: flying && (() => sea),
     later: true,
@@ -128,7 +133,10 @@ export function* attractSteps(hub) {
   g.world.defaultZoom = 1;
   g.world.follow(g.player.mesh, 5.4);
   // A parrot takes the child over the whole island. Less motion keeps the still close-up.
-  if (flying) g.place.addEntity(new Flight(g.world, g.place));
+  if (flying) {
+    const flight = g.place.addEntity(new Flight(g.world, g.place));
+    hub.chase?.then((Chase) => { if (Chase && g.place === place) place.addEntity(new Chase(g, flight)); });
+  }
   yield;
   // Keep the close-up clear of foreground clouds.
   const attractGlow = Object.values(g.place.portals || {}).map((s) => g.place.worldPos(s.x, s.z, 0.5));

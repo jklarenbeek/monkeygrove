@@ -341,11 +341,11 @@ export class IslandClock {
     // Walkable shops and the stage reuse the hub terrain. Keep them dry.
     const outside = game.place ? host.theme === 'hub' && (game.mode === 'hub' || game.mode === 'title')
       : !host.fixedLight && !host.indoors;
-    // The title is a curated sunny spring postcard. The playable island still follows local time.
+    // The title has the hour and the season of the island, and always a clear sky.
     const title = game.mode === 'title';
-    const sky = title ? (this.attract ??= { ...palette({ season: 'spring', phase: 'day', blend: .5 }), sky: new T.Color(0x4fb4ee), rim: new T.Color(0xcdeefb) })
+    const sky = title ? this.dry
       : host.light ? sceneSky(host.light) : outside ? this.sky : this.dry;
-    if (outside && game.place) host.routine = title ? (this.attractRoutine ??= routine(new Date(), sky)) : this.today;
+    if (outside && game.place) host.routine = this.today;
     if (game.place) host.calm = calm;
     const root = game.place ? host.group : host.scene;
     world.setMist?.(sky.weather === 'fog' && !s.highContrast);
@@ -359,7 +359,7 @@ export class IslandClock {
       game.canvas.dataset.weather = outside ? sky.weather : 'indoors';
       // The sun keeps its place while a scene is open, or every shadow on the island would creep.
       // The next scene finds it a little further on its way.
-      const chosen = title ? 'day' : host.light ? host.light.phase || 'day' : s.phase;
+      const chosen = host.light ? host.light.phase || 'day' : s.phase;
       if (this.active !== host || this.chosen !== chosen || this.applied?.season !== sky.season)
         world.sunWay = sunWay(sunCourse(new Date(), { phase: chosen }), sky.season);
       this.chosen = chosen;

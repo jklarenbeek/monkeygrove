@@ -94,9 +94,10 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
   pollGamepad();
   el.querySelector('#attract-start').addEventListener('click', start);
   // the whole screen starts the game — the menu row is the only island of
-  // "not yet" (clicks there must not bubble into start)
+  // "not yet" (clicks there must not bubble into start). While there are numbers
+  // to catch (chase.js), a tap that misses one must not take them away.
   el.querySelector('.attract-shell').addEventListener('click', (e) => {
-    if (!e.target.closest('button')) start();
+    if (!e.target.closest('button') && !el.querySelector('.chase')) start();
   });
   el.querySelector('#attract-menu').addEventListener('click', (e) => e.stopPropagation());
   bindLanguage(el, () => {

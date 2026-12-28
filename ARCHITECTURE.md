@@ -331,8 +331,7 @@ scripts/
 - **One way for the sun** (`sunCourse()` and `sunWay()` in `seasons.js`). The hour says how far the sun is
   on its way, the season how high it climbs. It goes from the left to the right once a day, low at both ends,
   and never back; at night the moon has one place. A scene reads it when it opens and keeps it, because a sun
-  that moves by the second makes every edge of a shadow crawl. A chosen hour, a story and the title have a
-  fixed place.
+  that moves by the second makes every edge of a shadow crawl. A chosen hour and a story have a fixed place.
 - **Prop density** (`scatter.js`, `GFX.decorDensity` — 0 low / 1 medium / 2 high): a
   cosmetic micro-prop carpet (grass/pebbles/flowers + themed accents) rendered as one
   `InstancedMesh` per type, deterministic from a Rng forked off the board seed, scaled
@@ -1233,7 +1232,7 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **No always-loaded webfont** — the 235 KB OpenDyslexic woff2 are registered at
   runtime via the FontFace API (`src/a11y.js`), kept out of the precache and never
   `@font-face`'d into the always-loaded CSS. The check fails if a woff2 lands in either.
-- **PWA precache ≤ 2900 KiB** (2426 until 2026-12-25, 2700 until 1.24.16, which used 2698, 2800 until 1.24.25, which used 2797) covers the ferry, picnic, lantern workshop,
+- **PWA precache ≤ 3000 KiB** (2426 until 2026-12-25, 2700 until 1.24.16, which used 2698, 2800 until 1.24.25, which used 2797, 2900 until 1.24.41, which used 2891) covers the ferry, picnic, lantern workshop,
   villages, expeditions, map, gardens, wardrobe, local teaching runtime,
   Operatie Plons, Bouwbaai and Lantern Coast. The allowance grew from
   1620 KiB to 1640 KiB for the walkable town and visiting villagers.
@@ -1550,6 +1549,18 @@ place is `rising`: the loop, the clock and the lamps leave it alone, and whoever
 leaves the rest unbuilt. It loads the same `map-*` chunk that Play needs. If that is late or fails, the title
 shows the home island from close by. Less motion always shows that still picture. The world on
 the title belongs to the last explorer, but nothing on it is saved.
+
+### The chase
+
+`src/chase.js` tells the start of the story behind the title. The Crab King flies ahead of the parrot with a
+sack of numbers. `src/drain.js` turns the land and the sea around him grey: it adds one shared uniform to the
+Lambert materials of three.js and to the sea, and works the amount out per corner. Low leaves that part out.
+The numbers 1 to 10 fall one at a time. A real, unseen button goes along with each of them, so a finger needs no
+aim. All of it stays between the name and Play, measured on the page. On a phone held sideways the row of caught
+numbers is in the corner; with too little room there is no chase. While it plays, a tap beside a number does not start the game. A caught number stays in the row and
+makes the grey patch smaller; with all ten the king flies off. Nothing is saved. The chunk loads after the
+buttons, and with less motion or without the map there is only the still picture. The title follows the hour and
+the season of the island clock, with a clear sky; the drawn island of `index.html` takes the same light.
 
 ## Story scenes
 

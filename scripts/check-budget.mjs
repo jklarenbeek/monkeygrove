@@ -161,7 +161,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 320;   // decimal kB (÷1000), matches Vite's re
 // that answer a finger): 2698 KiB in 1.24.16, and all of it is code, no pictures or sound files.
 // 2026-12-27: 2800 -> 2900 KiB for the cake, the sandcastle, the water of the villages and the ice
 // rink: 2803 KiB. It is fetched in the background after the first visit; the first load stays as it was.
-const PRECACHE_BUDGET_KIB = 2900;      // binary KiB (÷1024), matches workbox's report
+// 2026-12-28: 2900 -> 3000 KiB for the evening light, the sea behind the pages, the reading room and the
+// chase behind the title: 2901 KiB, again only code. The chase is fetched after the buttons are there.
+const PRECACHE_BUDGET_KIB = 3000;      // binary KiB (÷1024), matches workbox's report
 
 const DIST = 'dist';
 const ASSETS = join(DIST, 'assets');
@@ -327,6 +329,10 @@ if (!precache) {
     && splash.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/splash-')
     ? pass('Operatie Plons stays lazy and available offline')
     : fail('Operatie Plons needs an offline, on-demand script and stylesheet'));
+  const chase = assets.filter(f => /^chase-.*\.js$/.test(f));
+  checks.push(chase.length === 1 && seen.has('assets/' + chase[0]) && !indexHtml.includes('/chase-')
+    ? pass('the chase behind the title stays lazy and available offline')
+    : fail('the chase behind the title needs an offline, on-demand script'));
   const town = assets.filter(f => /^town-.*\.(js|css)$/.test(f));
   checks.push(town.some(f => f.endsWith('.js')) && town.some(f => f.endsWith('.css'))
     && town.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/town-')
