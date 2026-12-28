@@ -2,7 +2,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { sculptor } from '../src/grove/sculptor.js';
 import { Group } from 'three';
 import { closet, mix, soils, turf, wear } from '../src/town/wear.js';
-import { model } from '../src/town/models.js';
+import { lampWindows, model } from '../src/town/models.js';
+import { findGlass } from '../src/lamps.js';
 import { postcard } from '../src/town/bay.js';
 import { landscape } from '../src/town/hex-art.js';
 import { lot, starter } from '../src/town/plan.js';
@@ -65,4 +66,20 @@ test('a batch changes the colours of its own blocks when the season does, and ba
   mesh.wear('summer');
   expect([...color.array]).toEqual(first);
   art.dispose();
+});
+
+test('light shines through the windows of a house that works, and through nothing else', () => {
+  const sides = id => {
+    const art = sculptor(), root = new Group(), batch = art.batch(root);
+    const b = (x, z, y, w, d, h, c) => { batch.box(c, x + w / 2, y + h / 2, z + d / 2, w, h, d); return ''; };
+    model(lot(id), true, { b, top: (x, z, y, w, d, c) => b(x, z, y, w, d, .3, c) });
+    batch.finish().glass = lampWindows;
+    const { position } = findGlass(root);
+    art.dispose();
+    return position.length / 18; // two triangles
+  };
+  // Two windows in front and one beside; each block of glass has four upright sides.
+  expect(sides('home')).toBe(12);
+  expect(sides('flat')).toBe(44); // two below, three on both floors above, and one beside each
+  for (const id of ['wood', 'park', 'garden', 'fountain', 'pool']) expect(sides(id)).toBe(0);
 });

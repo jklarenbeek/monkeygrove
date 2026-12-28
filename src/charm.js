@@ -44,9 +44,9 @@ const up = new THREE.Vector3(0, 1, 0);
 
 // The lighthouse looks around after dark: two soft beams that turn once in twenty seconds.
 function beacon(place) {
-  let lamp = null;
-  place.group.traverse(o => { if (o.beacon) lamp = o; });
-  if (!lamp) return null;
+  const lamps = [];
+  place.group.traverse(o => { if (o.beacon) lamps.push(o); }); // Lantern Coast, and the one a child has lit
+  if (!lamps.length) return null;
   const LONG = 10, WIDE = 3, at = [], ray = [];
   for (const s of [-1, 1]) for (const side of [-1, 1]) {
     at.push(0, 0, 0, s * LONG, 0, 0, s * LONG, 0, side * WIDE);
@@ -65,16 +65,21 @@ function beacon(place) {
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   });
   mat._owned = true;
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.visible = false;
-  lamp.getWorldPosition(mesh.position).y += lamp.beacon;
-  place.group.add(mesh);
+  const beams = lamps.map(lamp => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.visible = false;
+    lamp.getWorldPosition(mesh.position).y += lamp.beacon;
+    place.group.add(mesh);
+    return mesh;
+  });
   return {
     update(time, level) {
       const glow = mat.uniforms.level;
       glow.value += (level * .8 - glow.value) * .04;
-      mesh.visible = glow.value > .01;
-      mesh.rotation.y = reducedMotion() ? .6 : time * Math.PI / 10;
+      beams.forEach((mesh, i) => {
+        mesh.visible = glow.value > .01;
+        mesh.rotation.y = (reducedMotion() ? .6 : time * Math.PI / 10) + i;
+      });
     },
   };
 }

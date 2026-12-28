@@ -391,6 +391,8 @@ scripts/
   villages keep the colours a child matches. A block says what it is (`turf`, `crown`, `paint`, `hedge`, `bloom`);
   `closet()` remembers those blocks of a batch and gives the mesh a `wear(season)`, which `climate.js` calls when a
   scene opens or the season changes. Only colours change, so it costs no draw.
+  After dark its houses have light in their windows, but only while they work (`working()`, `lampWindows`),
+  and the lighthouse that a child has lit turns a beam of its own.
 - **Snowmen** (`snowmen.js`, loaded with `charm.js`). One on every island in winter. He fills
   no cell: whoever walks into him sees him hop to a free one.
 - **A wave of joy** (`cheer()` in `voxel.js`). One uniform of the wind shader: after a right

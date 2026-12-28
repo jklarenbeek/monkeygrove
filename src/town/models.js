@@ -7,6 +7,8 @@ export const group = (x, y, body, cls = '') => `<g transform="translate(${x} ${y
 
 const cream = '#fff4cf', blue = '#285774', gold = '#ffcc3e', timber = '#a85b36';
 const glass = '#a9eff6', milk = '#fffced';
+// The windows of a house that works. Light shines through them after dark (lamps.js).
+export const lampWindows = ['#ffe472', glass];
 // The same shapes draw the paper editor and real blocks on the island.
 const paper = { b: block, top };
 const shade = (x, z, w, d) => top(x, z, 0, w, d, '#23744b55');

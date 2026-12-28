@@ -5,6 +5,7 @@ import { rotor } from './rotor.js';
 import { model, asphalt } from './models.js';
 import { linksAt, address, board, pier, quay, working } from './life.js';
 import { closet, soils } from './wear.js';
+import { lampWindows } from './models.js';
 import { east, row } from './plan.js';
 import { name } from './names.js';
 import { commute, keepsakes } from './visitors.js';
@@ -67,7 +68,9 @@ function premises(place, art, d, tile, i) {
   }
   const live = working(d.tiles, d.info, i);
   model(tile, live, { b, top: (x, z, y, w, depth, c) => b(x, z, y, w, depth, .3, c) });
-  leaves.close(batch.finish());
+  const walls = leaves.close(batch.finish());
+  if (live) walls.glass = lampWindows; // no road or no power: no light
+
   if (tile.id === 'wheel' || (tile.id === 'wind' && tile.style !== 1)) {
     const hub = rotor(place, art, art.group(g, -30, 0, -30), tile, live);
     if (tile.id === 'wheel') place.gondolas.set(i, hub);

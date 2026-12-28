@@ -9,6 +9,7 @@ import { beacon, corners, landscape } from './hex-art.js';
 import { design, siteModel, verge } from './sites.js';
 import { rotor } from './rotor.js';
 import { closet } from './wear.js';
+import { lampWindows } from './models.js';
 import { readGrove } from '../atlas/grove.js';
 
 // All of the flat paint, coast and stone faces share a single draw.
@@ -78,7 +79,7 @@ function scenery(place, art, cell, tile, { lit, river, swim }, market, ref, scal
     }
     for (const x of [8,49]) b(x,54,10,3,3,17,'#7c4835');
   }
-  leaves.close(body.finish());
+  leaves.close(body.finish()).glass = lampWindows;
   if (tile?.id !== 'road') place.cellAt(cell.x, cell.z).walk = false;
   place.addGroundShadow(cell.x, cell.z, { radius: .96, opacity: .21 });
   place.landmarks.set(cell.x + ',' + cell.z, { ...cell, kind: 'hex', market, ref });
@@ -86,7 +87,7 @@ function scenery(place, art, cell, tile, { lit, river, swim }, market, ref, scal
   if (tile || !lit) return;
   const light = art.batch(g, true);
   light.box(0xfffb9b, 0, 2.26, 0, .9, .45, .9);
-  light.finish();
+  light.finish().beacon = 2.26; // charm.js turns a beam of light at this height
   // The missing ducklings gather around the lamp when it comes on.
   const ducks = [0,1,2].map(i => {
     const duck = makeCharacter(getCreature('duckling').small, i ? .45 : .62, null, 'creature:duckling:s');
