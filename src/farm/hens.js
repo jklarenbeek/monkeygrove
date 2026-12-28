@@ -6,6 +6,7 @@ import { audio } from '../audio.js';
 import { dampRotateToward, squashPulse } from '../anim.js';
 import { reducedMotion } from '../a11y.js';
 import { touches } from '../tricks.js';
+import { folk } from '../voxel.js';
 
 export const BROOD = 3; // eggs and chicks of one hen together
 const SONG = [67, 69, 71, 74, 76, 79, 81, 83, 86]; // every chick sings a little higher
@@ -56,7 +57,7 @@ export class Hens {
     const group = new Group(), b = this.art.batch(group);
     draw(b, tint);
     b.finish();
-    this.place.group.add(group);
+    this.place.group.add(folk(group));
     return group;
   }
 
@@ -67,7 +68,7 @@ export class Hens {
     model.visible = false;
     one.visible = true;
     one.position.copy(at);
-    this.place.group.add(one);
+    this.place.group.add(folk(one));
     return one;
   }
 

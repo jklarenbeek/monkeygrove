@@ -418,7 +418,7 @@ scripts/
   at dusk, at night in any weather, and on a grey day. `mesh.glass` names the colours of a
   model that light up, `mesh.lights` where light falls on the ground, `mesh.beacon` the
   height of a turning beam. Medium and High lay soft pools of light on the ground. Low
-  loads `lamps.js` alone, for the island only: it recolours the tiles around a lamp in a few
+  loads `lamps.js` alone, for the island and the yards (farm, stage) only: it recolours the tiles around a lamp in a few
   steps at dusk, so a picture costs one small draw more, for the windows. A village house or an hour lamp only shines when its task or
   story is done.
 - **Toys of the season** (`playthings.js`, `snowmen.js`, `snowballs.js`, Medium and High, home islands only).

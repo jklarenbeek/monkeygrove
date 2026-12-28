@@ -3,10 +3,13 @@ import { Place } from '../chamber/index.js';
 import { RIM, surround } from '../chamber/land.js';
 import { makeCharacter, makeTextSprite } from '../entities.js';
 import { getCreature } from '../models.js';
+import { makeProp } from '../entities.js';
+import { PROPS } from '../models.js';
 import { sculptor } from '../grove/sculptor.js';
 import { cottage } from '../villages/cottages.js';
 import { reducedMotion } from '../a11y.js';
 import { t } from '../i18n.js';
+import { folk } from '../voxel.js';
 import { beds, boxesOf, icons } from './fields.js';
 import { Hens } from './hens.js';
 
@@ -29,6 +32,7 @@ const BOARD = [
 const at = (x, z) => ({ x: x + RIM, z: z + RIM });
 const plots = { bakery: at(3, 6), pizzeria: at(8, 6), grocery: at(13, 6) };
 const stations = { mill: at(2, 2), barn: at(6, 2), cow: at(10, 2), stall: at(14, 2) };
+const LAMPLIGHT = 0xffe27a; // the windows of the barn, lit after dark (lamps.js)
 const area = { mill: [1, 1], barn: [1, 1], cow: [1, 1], stall: [1, 1] };
 
 const plant = {
@@ -87,7 +91,7 @@ export class FarmPlace extends Place {
       this._sign(() => bed.face + ' ' + this.shopName(bed.id), this.worldPos(x + .5, z + 1.45, .5), plots[bed.id], 1.25);
     }
     for (const [id, spot] of Object.entries(stations)) {
-      if (id !== 'mill') this._sign(() => t('farm.' + id), this.worldPos(spot.x, spot.z, id === 'cow' ? 1.35 : 2.2), spot, 1.25);
+      if (id !== 'mill') this._sign(() => t('farm.' + id), this.worldPos(spot.x, spot.z, { cow: 1.35, barn: 2.75, stall: 2.2 }[id]), spot, 1.25);
       const [w, d] = area[id];
       for (let i = -w; i <= w; i++) for (let k = -d; k <= (id === 'cow' ? d : 0); k++) { const c = this.cellAt(spot.x + i, spot.z + k); if (c) c.walk = false; }
     }
@@ -144,7 +148,16 @@ export class FarmPlace extends Place {
     b.box(0xd99c3a, s.x, 1.28, s.z, .56, .06, .52);
     b.box(0xd99c3a, s.x, 1.38, s.z, .3, .16, .28);
     this.cellAt(at(11, 9).x, at(11, 9).z).walk = false;
-    b.finish().snow = true;
+    // Lanterns between the houses and beside the rows, where nobody has to pass.
+    for (const [i, k] of [[4, 2], [12, 2], [1, 9], [15, 9]]) {
+      const post = makeProp(PROPS.lantern, .72, 'prop:lantern'), spot = at(i, k);
+      post.position.copy(this.worldPos(spot.x, spot.z));
+      this.group.add(post);
+      this.cellAt(spot.x, spot.z).walk = false;
+    }
+    const yard = b.finish();
+    yard.snow = true;
+    yard.glass = [LAMPLIGHT];
     // Straw flies when a finger touches him (rustle.js).
     this.toys = [{ spot: s.clone().setY(s.y + .95), wide: .45, sound: 'boop', colours: [0xf4d58a, 0xe9bd4f, 0xd99c3a, 0x3b7fc4] }];
     this._animals(art);
@@ -160,7 +173,13 @@ export class FarmPlace extends Place {
     b.box(0x5a2f22, p.x, .55, p.z + .66, 1, 1.1, .04);
     for (const k of [-.5, 0, .5]) b.box(0xfff3da, p.x + k, .55, p.z + .69, .07, 1.1, .03);
     b.box(0xfff3da, p.x, 1.1, p.z + .69, 1.1, .08, .03);
-    b.box(0xffe27a, p.x, 1.72, p.z + .68, .26, .26, .04);
+    b.box(LAMPLIGHT, p.x, 1.72, p.z + .68, .26, .26, .04);
+    for (const k of [-.86, .86]) {
+      b.box(0xfff3da, p.x + k, .86, p.z + .66, .5, .5, .04);
+      b.box(LAMPLIGHT, p.x + k, .86, p.z + .69, .36, .36, .03);
+      b.box(0xfff3da, p.x + k, .86, p.z + .71, .05, .36, .02);
+      b.box(0xfff3da, p.x + k, .86, p.z + .71, .36, .05, .02);
+    }
   }
 
   _stall(b) {
@@ -189,7 +208,7 @@ export class FarmPlace extends Place {
     b.finish();
     cow.position.copy(this.worldPos(stations.cow.x, stations.cow.z));
     cow.rotation.y = -.75;
-    this.group.add(cow);
+    this.group.add(folk(cow));
     this.registerPickable(cow, stations.cow, { anchorY: .6, magnet: 30 });
     const tuk = makeCharacter(getCreature('turtle').full, .9, null, 'creature:turtle:f'), spot = at(6, 9);
     tuk.position.copy(this.worldPos(spot.x, spot.z));

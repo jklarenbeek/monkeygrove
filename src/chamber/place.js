@@ -159,6 +159,7 @@ export class Place {
       this.floor.setColorAt(c.instanceId, color.setHex(this._floorColors(c, x, z, {})));
     }
     this.floor.instanceColor.needsUpdate = true;
+    this.relight?.(); // lamps.js, on Low
   }
 
   _wildColor(cell, theme, x, z) {
@@ -418,10 +419,10 @@ export class Place {
   }
 
   // Lamplight, footprints and life at sea arrive when the scene already stands.
-  // Low loads the light of the lamps and the plain boats, on the island only. A failed download
+  // Low loads the light of the lamps and the plain boats, on the island only, and the lamps for a yard. A failed download
   // leaves a complete island behind.
   _charm() {
-    if ((!GFX.toneMap && !this.lawns) || typeof window === 'undefined') return;
+    if ((!GFX.toneMap && !this.lawns && !this.yard) || typeof window === 'undefined') return;
     const ready = (attach) => {
       if (this.rising) this.rising.then(() => ready(attach)); // the title builds in steps (hub.js)
       else if (!this.disposed) this._welcome(attach);
