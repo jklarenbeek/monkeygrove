@@ -252,13 +252,13 @@ html, body {
 .mp-same.tens { max-width: 243px; } /* five in a row */
 .mp-rod {
   width: 46px; height: 16px; border-radius: 5px; background: var(--leaf); color: #0a2413;
-  font-size: calc(11px * var(--text-scale)); font-weight: 900; display: flex; align-items: center; justify-content: center;
+  font-size: min(15px, calc(11px * var(--text-scale))); font-weight: 900; display: flex; align-items: center; justify-content: center;
   animation: toast-in .25s backwards;
 }
 .mp-block { /* a hundred: ten rods of ten in a square */
   width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: repeating-linear-gradient(#0000 0 3px, #ffffff40 3px 4px), repeating-linear-gradient(90deg, #0000 0 3px, #ffffff40 3px 4px), var(--leaf);
-  color: #0a2413; font-size: calc(13px * var(--text-scale)); font-weight: 900; animation: toast-in .25s backwards;
+  color: #0a2413; font-size: min(19px, calc(13px * var(--text-scale))); font-weight: 900; animation: toast-in .25s backwards;
 }
 .mp-block.big { width: 54px; height: 54px; box-shadow: 4px -4px 0 #12361f55; margin: 4px 5px 0 0; }
 .mp-rod.alt, .mp-block.alt { background-color: var(--leaf-deep); }
@@ -1410,8 +1410,8 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .mp-field:has(table) svg { max-height:calc(60dvh - 132px); }
   .mp-field + .mp-caption { margin-top:2px; }
   .mp-field table { line-height:1.1; }
-  .mp-block { width:28px; height:28px; font-size:calc(11px * var(--text-scale)); }
-  .mp-block.big { width:36px; height:36px; font-size:calc(12px * var(--text-scale)); }
+  .mp-block { width:28px; height:28px; font-size:min(13px, calc(11px * var(--text-scale))); }
+  .mp-block.big { width:36px; height:36px; font-size:min(13px, calc(12px * var(--text-scale))); }
   .mp-rod { width:32px; }
   .mp-same.tens { max-width:173px; }
 }
