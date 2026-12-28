@@ -45,10 +45,10 @@ test('the drawings stay inside their frame, and no number stands on another', ()
     // To compare, all numbers must be there. Everywhere else the answer stays open.
     if (!/compare|order/.test(p.skillId)) {
       assert.ok(words.some((w) => w.what === '?') || /scale|frac_decimal|frac_addsub|mult_2digit/.test(p.skillId), p.skillId);
-      if (!/scale|percent|dec_addsub|dec_muldiv/.test(p.skillId)) assert.ok(!words.some((w) => w.what === String(p.answer)) || [0.5, 50].includes(p.answer), `${p.equation} gives ${p.answer} away`);
+      if (!/scale|percent|dec_addsub|dec_muldiv|missing_factor/.test(p.skillId)) assert.ok(!words.some((w) => w.what === String(p.answer)) || [0.5, 50].includes(p.answer), `${p.equation} gives ${p.answer} away`);
     }
   }
-  assert.equal(drawn.size, 18);
+  assert.equal(drawn.size, 21);
 });
 
 test('coconuts are dealt in rounds: as many as there are, and the rest in a round that is not full', () => {

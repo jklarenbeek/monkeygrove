@@ -664,7 +664,7 @@ scripts/
   `npcSteppable()` predicate keeps NPCs off every interaction tile and the player's
   cell; the claim/free `walk` handshake + synced `npcs[]` row keep tap-to-talk valid
   mid-hop. Dedicated forked Rng (no gameplay RNG); roster-only (crab/crabKing excluded).
-- **Hints** are pictures. `math/sketch.js` draws them for counting on, division, fractions, decimals,
+- **Hints** are pictures. `math/sketch.js` draws them for counting on, a missing number, division, fractions, decimals,
   percentages, scale and numbers below zero; other sums show their `model` on the floor or in the hint
   panel. No drawing has words, and none gives the answer away. `tests/sketch.test.mjs` asks for a
   hint in every skill and checks that no number stands on another.

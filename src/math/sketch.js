@@ -88,6 +88,23 @@ function ruler({ n, d }, percent) {
     [0, 5, 10].map((k) => say(LEFT + WIDE * k / 10, 104, name(k))).join('') + say(end + (n / d > .9 ? -12 : 12), 61, '?', { size: 18, fill: WARM }), 110);
 }
 
+// Ten to a row, five and five. What is there is filled, and the empty places are the question.
+function places10({ a, c }) {
+  const rows = Math.ceil(c / 10), size = rows > 2 ? 12 : 22, x = 126 - size * 5;
+  return svg(Array.from({ length: c }, (_, i) =>
+    box(x + size * (i % 10) + (i % 10 > 4 ? 6 : 0), 6 + size * Math.floor(i / 10), size - 2, size - 2, i < a ? FULL : '#fff', i < a ? FULL : WARM)).join('') +
+    say(x + size * 10 + 26, 6 + size * (Math.floor(a / 10) + rows) / 2 + 6, '?', { size: 20, fill: WARM }), 10 + size * rows);
+}
+
+// Row after row until the number is reached. How many rows were that?
+function rowsTo({ a, b }) {
+  const high = Math.min(18, 132 / a), wide = Math.min(20, 170 / b), x = 140 - wide * b / 2, dot = Math.min(wide, high) * .4;
+  return svg(Array.from({ length: a }, (_, i) => Array.from({ length: b }, (_, k) =>
+    `<circle cx="${(x + wide * (k + .5)).toFixed(1)}" cy="${(5 + high * (i + .5)).toFixed(1)}" r="${dot.toFixed(1)}" fill="${i % 2 ? '#0b6b6d' : FULL}"/>`).join('') +
+    say(x + wide * b + 20, 5 + high * (i + .5) + 4, b * (i + 1), { size: Math.min(14, high) })).join('') +
+    `<path stroke="${WARM}" stroke-width="2.5" fill="none" d="M${x - 6} 6h-5V${4 + high * a}h5"/>` + say(x - 26, 12 + high * a / 2, '?', { size: 20, fill: WARM }), 10 + high * a);
+}
+
 // A bar in d pieces of which n are lit. `fine` draws smaller pieces over them.
 const strip = (y, n, d, { x = 52, long = 214, high = 22, fill = FULL, from = 0, fine = 0, open = false } = {}) => box(x, y, long, high, open ? '#fff' : SOFT) +
   `<rect x="${x + long * from / d}" y="${y}" width="${long * n / d}" height="${high}" fill="${fill}"/>` +
@@ -171,6 +188,9 @@ export function sketch(problem) {
   const { skillId, meta, equation, model } = problem;
   const drawn = {
     counting: () => stairs(meta),
+    number_bonds: () => places10(meta),
+    missing_addend: () => places10(meta),
+    missing_factor: () => rowsTo(meta),
     dec_compare: () => bars(equation.split('→')[0].split('·').map((n) => Number(n.replace(',', '.')))),
     signed_order: () => axis(meta.values),
     dec_addsub: () => columns(meta, equation.includes('−') ? '−' : '+'),
