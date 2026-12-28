@@ -35,7 +35,7 @@ export function showAttract({ onLibrary, onStart, onParents, onDuel, onLangChang
       </div>
 
       <div class="attract-bottom">
-        <button class="btn green attract-start" id="attract-start">▶ ${play}</button>
+        <div class="attract-go"><button class="btn green attract-start" id="attract-start">▶ ${play}</button></div>
         <div class="menu-row attract-menu" id="attract-menu">
           ${ps.length === 1 ? `<button class="btn soft" id="switch-explorer">${t('settings.switch_player')}</button>` : ''}
           <button class="btn soft" aria-label="${t('settings.title')}" id="start-settings">⚙️</button>

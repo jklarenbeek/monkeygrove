@@ -28,4 +28,3 @@
 .who-card:nth-child(even) .who-spot > * { animation-delay:-1.1s; }
 @keyframes who-breathe { 50% { transform:scale(1.02,.975); } }
 @media (min-width:700px) and (min-height:600px) { .who-card { zoom:1.35; } .who-title { font-size:calc(40px * var(--text-scale)); } }
-.reduce-motion .who-spot > * { animation:none !important; }

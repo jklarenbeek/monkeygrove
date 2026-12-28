@@ -1057,8 +1057,14 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 .attract-bottom { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .attract-start {
   font-size: calc(24px * var(--text-scale)); padding: 16px 46px; position: relative; overflow: hidden;
-  animation: start-pulse 1.3s ease-in-out infinite;
 }
+.attract-go { display:grid; max-width:100%; animation:start-pulse 1.3s ease-in-out infinite; }
+.start-self { height:0; width:0; min-width:100%; display:flex; align-items:flex-end; justify-content:center; z-index:1; }
+.start-self .figure { --tall:clamp(52px,9.5dvh,84px); flex:0 1 var(--tall); min-width:0; height:var(--tall); object-fit:contain; object-position:50% 100%; margin:0 -3px -5px; animation:start-land .55s cubic-bezier(.3,1.5,.6,1) backwards; }
+.start-self .figure:nth-child(2) { animation-delay:.12s; }
+.start-self .figure:nth-child(3) { animation-delay:.24s; }
+.start-self .figure:nth-child(n+4) { animation-delay:.36s; }
+@keyframes start-land { 0% { opacity:0; transform:translateY(-46px); } 70% { opacity:1; transform:scale(1.08,.9); } }
 .attract-start::after {
   content: ""; position: absolute; inset: -20% 0; transform: translateX(-75%) skewX(-22deg);
   background: linear-gradient(90deg, #fff0 calc(50% - 21px), #ffffff80 calc(50% - 16px) calc(50% + 16px), #fff0 calc(50% + 21px));

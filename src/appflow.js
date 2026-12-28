@@ -25,6 +25,18 @@ async function loadPanels(game) {
   return panels;
 }
 
+// Whoever plays on this device stands on the start button, for children who cannot read their
+// name yet. They come once the island behind it is there, so they never keep the title waiting.
+async function gather(game) {
+  const start = document.getElementById('attract-start'), here = () => !!start?.isConnected;
+  const people = profiles().slice(0, 5);
+  while (here() && (!game.place || game.place.rising)) await new Promise(done => setTimeout(done, 250));
+  if (!here() || !people.length) return;
+  const { dressUp, explorer } = await import('./screens/figures.js');
+  await dressUp(game, people, here);
+  if (here()) start.insertAdjacentHTML('beforebegin', `<div class="start-self" aria-hidden="true">${people.map(explorer).join('')}</div>`);
+}
+
 export function showTitle(game, books = false) {
   if (refreshOnTitle()) return;
   game.mode = 'title';
@@ -63,9 +75,10 @@ export function showTitle(game, books = false) {
     },
     onParents: () => showParentSelect(game),
     onDuel: () => game.startDuelSetup(),
-    onLangChange: () => { game.place?.refreshLanguage?.(); setTimeout(drawUpdate); },
+    onLangChange: () => { game.place?.refreshLanguage?.(); setTimeout(() => { drawUpdate(); gather(game); }); },
   });
   drawUpdate();
+  gather(game);
 }
 
 export async function showParentSelect(game, onBack = () => showTitle(game)) {
