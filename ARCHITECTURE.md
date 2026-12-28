@@ -440,8 +440,9 @@ scripts/
   lets the friend of a song or a shop hop in the light of the chest when it is done.
 - **Places behind a page** (`screens/backdrop.js`). `backdrop(draw)` lays one still SVG behind a
   card, drawn once for each hour, tall and wide: the kitchens of the shops
-  (`screens/kitchen.js`) and Tuk's farm (`farm/art.js`). It is hidden from screen readers and
-  pale in high contrast.
+  (`screens/kitchen.js`), Tuk's farm (`farm/art.js`) and the sea of the seven lights
+  (`expeditions/sea.js`), where every finished expedition lights a buoy, moves the boat and thins
+  the mist. It is hidden from screen readers and pale in high contrast.
 - **Drawings that carry numbers** (`atlas/academy-art.js`, `atlas/ride-art.js`, `atlas/flower-art.js`).
   A problem of the secondary school shows the numbers of its story and a question mark for the
   answer. The bike stands in the shop until it is paid, and the windows of the house light up

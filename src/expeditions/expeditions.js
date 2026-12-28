@@ -12,7 +12,12 @@ import { mission } from './cases.js';
 import { coach, matches } from './coach.js';
 import { diagram } from './art.js';
 import { views, challenge } from './views.js';
+import { openSea } from './sea.js';
+import { backdrop } from '../screens/backdrop.js';
 import './expeditions.css';
+
+// One sea for every number of lights. It lies behind the pages of a visit in a layer of its own.
+const seas = Array.from({ length: 8 }, (_, count) => backdrop((...at) => openSea(count, ...at)));
 
 export class Expeditions {
   constructor(game, fromFerry, fromMap) {
@@ -60,7 +65,7 @@ export class Expeditions {
       this.company();
     };
     window.speechSynthesis?.addEventListener('voiceschanged', this.voices);
-    this.turned = () => this.company();
+    this.turned = () => { this.sail(); this.company(); };
     window.addEventListener('resize', this.turned);
     this.save();
     this.show(this.grade >= 6 ? 'harbour' : 'grades');
@@ -77,13 +82,20 @@ export class Expeditions {
     this.stop();
     this.mode = mode;
     this.root.dataset.view = mode;
-    this.root.innerHTML = views[mode](this) + (this.temporary
+    this.root.innerHTML = '<div class="page-view" aria-hidden="true"></div>' + views[mode](this) + (this.temporary
       ? `<small role="alert">${this.t('Alleen deze keer bewaard', 'Saved for this visit only')}</small>` : '');
+    this.sail();
     this.voices();
     this.root.scrollTop = 0;
     this.root.focus({ preventScroll: true });
     if (mode === 'puzzle') this.input();
     this.company();
+  }
+
+  // The sea by the light of this hour, for a tall or a wide screen.
+  sail() {
+    const view = this.root.querySelector('.page-view');
+    if (view) view.innerHTML = seas[this.grade ? lights(this.book, this.grade).length : 0].art();
   }
 
   // After the first step the friend stays along, as long as nothing has to scroll for it.
