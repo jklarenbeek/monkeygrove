@@ -1,7 +1,7 @@
-// Two friends who like the trampoline and the slide as well (charm.js, on Medium and High). A bunny
-// bounces while nobody else does. A piglet, in winter a penguin, climbs the slide from the wrong end,
-// slips now and then, and comes down with a whoosh. When the explorer is near they make room
-// and look on. At night and in the rain they sleep beside their toys. They make no sound, fill no cell
+// Friends who like the trampoline, the slide and the swing as well (charm.js, on Medium and High). A bunny
+// bounces while nobody else does, and a red panda swings. A piglet, in winter a penguin, climbs the slide
+// from the wrong end, slips now and then, and comes down with a whoosh. When the explorer is near they make
+// room and look on. At night and in the rain they sleep beside their toys. They make no sound, fill no cell
 // and use no random numbers of the game.
 import * as THREE from 'three';
 import { makeCharacter } from './entities.js';
@@ -10,8 +10,10 @@ import { buildVoxelMesh } from './voxel.js';
 import { PENGUIN } from './floes.js';
 import { reducedMotion } from './a11y.js';
 import { resting } from './seasons.js';
+import { ROPE, SEAT } from './swing.js';
 
 const SIZE = .5, AWAY = 2.6, SEES = 17;
+const WIDE = [.24, .42, .6, .72, .72, .72, .6, .4, .2];
 const HIGH = [.45, .8, 1.15, 1.15, 1.15, .7, .35];
 // Which way to look when going from a to b: always half towards the child, because from the side they are thin.
 const HERE = Math.PI / 4;
@@ -50,7 +52,7 @@ function friend(place) {
       size = mesh.scale.x;
       place.group.add(mesh);
     },
-    // `path(k, out)` instead of a straight line, `turn` and `roll` in whole rounds, `lean` backwards.
+    // `path(k, out)` instead of a straight line, `turn` and `roll` in whole rounds, `lean` backwards (a number, or by `k`).
     go(to, { ms = 340, high = .3, turn = 0, roll = 0, lean = 0, path = null, yaw = null } = {}) {
       from.copy(this.at);
       if (yaw !== null) this.yaw = yaw;
@@ -69,7 +71,7 @@ function friend(place) {
         const m = move, k = Math.min(1, (m.t += dt * 1000) / m.ms), a = m.roll * k * Math.PI * 2;
         if (m.path) m.path(k, p); else p.lerpVectors(from, m.to, k);
         p.y += 4 * k * (1 - k) * m.high;
-        mesh.rotation.set(a - m.lean, this.yaw + m.turn * k * Math.PI * 2, 0);
+        mesh.rotation.set(a - (m.lean.call ? m.lean(k) : m.lean), this.yaw + m.turn * k * Math.PI * 2, 0);
         p.y += SIZE / 2 * (1 - Math.cos(a));
         squat = m.high ? Math.max(0, 1 - Math.min(k, 1 - k) / .12) * .2 : 0;
         breath = 1;
@@ -149,8 +151,48 @@ function climber(place, slide) {
   };
 }
 
-export function playmates(place, { spring, slide }) {
-  const all = [spring && [jumper(place, spring), place.worldPos(spring.spot.x, spring.spot.z)], slide && [climber(place, slide), place.worldPos(slide.spot.x, slide.spot.z + 3)]].filter(Boolean);
+// It swings while nobody comes near, and lets go at once when somebody else sits down.
+function swinger(place, swing) {
+  const { x, z } = swing.spot, corners = [[1, -1], [-1, -1], [-1, 1], [1, 1]].filter(([a, b]) => place.cellAt(x + a, z + b)?.walk).map(([a, b]) => place.worldPos(x + a, z + b).clone());
+  const pal = friend(place), foot = place.worldPos(x, z).clone(), plank = foot.clone().setY(foot.y + SEAT);
+  if (!corners.length) return null;
+  let n = -1, wait = 1.5, round = 0;
+  pal.be(like(place, ['redpanda', 'duckling', 'kitten']));
+  (place.animals ||= []).push(pal);
+  pal.at.copy(corners[0]);
+  const off = (near) => {
+    if (n > 0 && !swing.guest) swing.nudge(swing.angle);
+    n = -1;
+    wait = 3 + (++round * 5) % 4;
+    pal.at.copy(pal.mesh.position);
+    pal.go(roomy(corners, near), { ms: 420, high: .4 });
+  };
+  return (dt, near, play, asleep) => {
+    const free = play && !swing.guest && !(near && Math.hypot(near.x - foot.x, near.z - foot.z) < AWAY);
+    if (n >= 0 && swing.guest) off(near);
+    else if (!pal.busy) {
+      if (n < 0) {
+        wait -= dt;
+        if (near && pal.at.distanceTo(near) < 1.1) pal.go(roomy(corners, near));
+        else if (free && wait < 0) { n = 0; pal.go(plank, { high: .35 }); }
+      } else if (free && n < WIDE.length) {
+        const far = WIDE[n] * (n % 2 ? -1 : 1), angle = k => Math.sin(k * Math.PI) * far;
+        pal.go(plank, { ms: 760 + WIDE[n] * 170, high: 0, yaw: Math.PI / 2, lean: angle, path(k, at) {
+          const a = angle(k);
+          swing.carry(a);
+          at.set(plank.x + Math.sin(a) * ROPE, plank.y + (1 - Math.cos(a)) * ROPE, plank.z);
+        } });
+        n++;
+      } else off(near);
+    }
+    pal.asleep = asleep;
+    pal.update(dt);
+  };
+}
+
+export function playmates(place, { spring, slide, swing }) {
+  const seat = swing && swinger(place, swing);
+  const all = [seat && [seat, place.worldPos(swing.spot.x, swing.spot.z)], spring && [jumper(place, spring), place.worldPos(spring.spot.x, spring.spot.z)], slide && [climber(place, slide), place.worldPos(slide.spot.x, slide.spot.z + 3)]].filter(Boolean);
   return {
     update(dt, near) {
       const now = place.routine, asleep = !!now && (resting('bunny', now) || now.shelter || now.weather === 'rain');

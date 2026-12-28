@@ -9,13 +9,14 @@ const { grow } = await import('../src/chamber/land.js');
 const { applyIslandRows } = await import('../src/island.js');
 const { hillSlide } = await import('../src/slide.js');
 const { trampoline } = await import('../src/trampoline.js');
+const { starSwing, ROPE, SEAT } = await import('../src/swing.js');
 const { playmates } = await import('../src/playmates.js');
 const { STEP_H } = await import('../src/config.js');
 const { settings } = await import('../src/state.js');
 
 const stage = (season = 'summer', mine = []) => {
   const { w, d, cells, markers } = parseLayout(grow(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], [])), false)));
-  const place = { size: { w, d }, cells, markers, season, mine, landmarks: new Map(), group: new THREE.Group(), cellAt: (x, z) => cells[z]?.[x],
+  const place = { size: { w, d }, cells, markers, season, mine, landmarks: new Map(), group: new THREE.Group(), cellAt: (x, z) => cells[z]?.[x], canWalk: (a, b) => Math.abs(a.h - b.h) <= 1,
     worldPos: (x, z, lift = 0) => new THREE.Vector3(x - w / 2 + .5, (cells[z]?.[x]?.h || 0) * STEP_H + lift, z - d / 2 + .5) };
   const spring = trampoline(place), slide = hillSlide(place), before = place.group.children.length, mates = playmates(place, { spring, slide });
   mates.update(.02, null);
@@ -117,4 +118,27 @@ test('in winter a penguin takes the slide, and with calm motion both stand still
   assert.ok(flat(bunny.position, mat) > 1.4);
   assert.ok(all.find(m => m !== bunny).position.z > slide.base.z + 4);
   mates.update(.02, null);
+});
+
+test('a red panda swings while nobody comes near, and leaves the rope to whoever sits down', () => {
+  const { place } = stage(), swing = starSwing(place), before = place.group.children.length, mates = playmates(place, { swing }), at = place.worldPos(swing.spot.x, swing.spot.z);
+  const run = (secs, near, look = () => {}) => { for (let t = 0; t < secs; t += .02) { swing.update(.02); mates.update(.02, near); look(); } };
+  run(.02, null);
+  const panda = place.group.children[before];
+  let far = 0, off = 0, on = 0;
+  run(20, null, () => {
+    if (Math.abs(swing.angle) < .3 || flat(panda.position, at) > 1.4) return;
+    on++;
+    far = Math.max(far, Math.abs(swing.angle));
+    off = Math.max(off, Math.hypot(panda.position.x - at.x - Math.sin(swing.angle) * ROPE, panda.position.y - at.y - SEAT - (1 - Math.cos(swing.angle)) * ROPE, panda.position.z - at.z));
+  });
+  assert.ok(far > .65 && on > 100 && off < 1e-6, [far, on, off].join());
+  run(3, at); // somebody comes: it hops off and stays off
+  run(4, at, () => assert.ok(flat(panda.position, at) > 1.2));
+  for (let t = 0; t < 30 && Math.abs(swing.angle) < .5; t += .02) run(.02, null);
+  assert.ok(Math.abs(swing.angle) >= .5);
+  swing.guest = {}; // somebody sits down in the middle of a swing
+  swing.lay(0);
+  run(3, at, () => assert.equal(swing.angle, 0));
+  assert.ok(flat(panda.position, at) > 1.2);
 });

@@ -361,8 +361,9 @@ scripts/
   shares `reach()` in `playthings.js` with the fishing rod). Whoever stops there swings ten halves, a note at
   each top; a tap gives a push, a step jumps off. The seat hangs from `rope`, whose angle is the only thing that
   moves; `m.userData.rest` keeps the camera still. At rest `settle.js` joins both parts, so it costs no draw.
-- **The playmates** (`playmates.js`, Medium and High, two draws). A bunny uses the trampoline and a piglet, in
-  winter the penguin of the floes, climbs the slide from the wrong end, while the explorer is not near. They
+- **The playmates** (`playmates.js`, Medium and High, a draw each). A bunny uses the trampoline, a red panda the
+  swing (`carry()` moves the rope, and it lets go when somebody sits down) and a piglet, in winter the penguin
+  of the floes, climbs the slide from the wrong end, while the explorer is not near. They
   make room (`AWAY`), are silent, fill no cell and always look half towards the camera, because the pet models
   are thin from the side. At night, in rain and in a storm they sleep
   beside the toys, and with calm motion they stand there.

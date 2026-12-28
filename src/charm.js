@@ -398,9 +398,9 @@ export function attachCharm(place) {
   const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || (rod && Math.hypot(rod.water.x - x, rod.water.z - z) < 2.5) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
   const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, pond?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, pond?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
-  const slide = outdoors ? hillSlide(place) : null, mates = outdoors ? playmates(place, { spring, slide }) : null;
+  const slide = outdoors ? hillSlide(place) : null, swing = outdoors ? starSwing(place) : null, mates = outdoors ? playmates(place, { spring, slide, swing }) : null;
   const rod = outdoors ? fishing(place, fleet, [pond, found, air, spring, slide]) : null;
-  const swing = outdoors ? starSwing(place) : null, leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null, hand = outdoors ? nightlight(place) : null;
+  const leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null, hand = outdoors ? nightlight(place) : null;
   const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
   const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;

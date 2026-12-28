@@ -11,7 +11,8 @@ import { placeOf } from './atlas/dial.js';
 import { lawn, openSpots, reach } from './playthings.js';
 import { touches } from './tricks.js';
 
-const S = .1, TALL = 20, ROPE = 1.6, SEAT = (TALL - .5) * S - ROPE; // the height of the plank
+const S = .1, TALL = 20;
+export const ROPE = 1.6, SEAT = (TALL - .5) * S - ROPE; // the length of the ropes and the height of the plank
 export const SWINGS = [.24, .42, .6, .78, .94, 1.04, 1.04, .8, .52, .24]; // how far, in half swings
 const TUNE = [60, 64, 67, 69, 72, 76, 79, 72, 67, 60];
 const SPARKS = [0xffd64a, 0xffffff, 0x9fb4ff];
@@ -136,6 +137,8 @@ export function starSwing(place, taken) {
   const swing = {
     spot, root, rope, more: 0, guest: null, angle: 0,
     lay(a) { swing.angle = a; rope.rotation.z = a; },
+    // A playmate moves it (playmates.js).
+    carry(a) { force = 0; swing.lay(a); },
     // The empty seat goes on for a moment, from where it is.
     nudge(a) { force = Math.min(.5, Math.max(.12, Math.abs(a))) * (a < 0 ? -1 : 1); time = 0; },
     // Whoever stops here sits down. On the way somewhere else it is only a touch.
