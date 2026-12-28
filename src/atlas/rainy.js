@@ -7,6 +7,7 @@ import { prizeText, saveGardenPrize } from './seedprize.js';
 import { voice, readCase, stopReading } from './read-case.js';
 import { rainy } from './kite-cases.js';
 import { budget } from './rainy-plan.js';
+import { shelter } from './market-art.js';
 
 const line = key => t('rainy.' + key);
 const icons = { lunch:'🥪', bus:'🚌', kite:'🪁', drum:'🥁', book:'📘', spare:'☔' };
@@ -56,6 +57,7 @@ export function rainyDay(g, game, current, exit, again, advance) {
       ${button('kt-again', t('picnic.reset'))}
       ${advance ? button('kt-sell', advance.label + ' ›') : ''}` : '';
     const root = lessonSheet({ g, game, current, draw: show, exit }, line('title'), `<div class="at-card">
+      ${shelter(key, b.spare)}
       <div class="at-purse">${t('quay.coins')} · ${b.total} 🪙</div>
       <div id="kt-story" role="status">
         ${checked ? '' : '<h3>' + line(key) + '</h3>'}

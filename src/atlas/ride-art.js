@@ -3,16 +3,16 @@
 import { stand } from '../screens/figures.js';
 
 const dark = '#173f5a';
-const box = (c, x, y, w, h) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`;
-const cloud = (x, y, c) => box(c, x, y + 4, 34, 6) + box(c, x + 8, y, 17, 6);
-const tree = (x, y, c = '#4aa65a') => box('#8a5a35', x + 6, y - 10, 5, 10) + box(c, x, y - 24, 17, 15) + box('#6cc46a', x + 2, y - 28, 11, 6);
-const bloom = (x, y, c) => box('#3f9e4d', x + 2, y - 8, 2, 8) + box(c, x, y - 13, 6, 6) + box('#fff6cf', x + 2, y - 11, 2, 2);
+export const box = (c, x, y, w, h) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`;
+export const cloud = (x, y, c) => box(c, x, y + 4, 34, 6) + box(c, x + 8, y, 17, 6);
+export const tree = (x, y, c = '#4aa65a') => box('#8a5a35', x + 6, y - 10, 5, 10) + box(c, x, y - 24, 17, 15) + box('#6cc46a', x + 2, y - 28, 11, 6);
+export const bloom = (x, y, c) => box('#3f9e4d', x + 2, y - 8, 2, 8) + box(c, x, y - 13, 6, 6) + box('#fff6cf', x + 2, y - 11, 2, 2);
 const loaf = (x, y) => `<g transform="translate(${x} ${y}) rotate(-28)"><rect width="24" height="8" rx="4" fill="#e09a45"/><path d="M5 2l3 4M11 2l3 4M17 2l3 4" stroke="#fbd894" stroke-width="2"/></g>`;
-const drops = [...Array(16)].map((_, i) => box('#e7f5ff', 9 + i * 15, i * 29 % 47 + 6, 1.500, 7)).join('');
+export const drops = [...Array(16)].map((_, i) => box('#e7f5ff', 9 + i * 15, i * 29 % 47 + 6, 1.500, 7)).join('');
 
-const sky = rain => `${box(rain ? '#8fb0c9' : '#a4e6fa', 0, 0, 240, 84)}${rain ? cloud(176, 5, '#5f7d95') + cloud(202, 11, '#73909f') + cloud(24, 9, '#73909f') + '<path fill="#ffe066" d="M212 22h9l-5 9h7l-14 16 4-12h-6z"/>'
+export const sky = rain => `${box(rain ? '#8fb0c9' : '#a4e6fa', 0, 0, 240, 84)}${rain ? cloud(176, 5, '#5f7d95') + cloud(202, 11, '#73909f') + cloud(24, 9, '#73909f') + '<path fill="#ffe066" d="M212 22h9l-5 9h7l-14 16 4-12h-6z"/>'
   : box('#fff3b0', 199, 5, 24, 24) + box('#ffd84a', 203, 9, 16, 16) + cloud(20, 9, '#fff') + cloud(150, 5, '#fff')}`;
-const land = rain => `<path fill="${rain ? '#5c9f6b' : '#74c873'}" d="M0 48h28v-7h40v7h34v5h50v-9h48v6h40v34H0z"/>${box(rain ? '#7fb050' : '#98d957', 0, 55, 240, 14)}`;
+export const land = rain => `<path fill="${rain ? '#5c9f6b' : '#74c873'}" d="M0 48h28v-7h40v7h34v5h50v-9h48v6h40v34H0z"/>${box(rain ? '#7fb050' : '#98d957', 0, 55, 240, 14)}`;
 
 function bike(x, y, k) {
   const wheel = c => `<circle cx="${c}" cy="51" r="15" fill="#fffc"/><path stroke-width="1.500" d="M${c - 14} 51h28M${c} 37v28M${c - 10} 41l20 20M${c + 10} 41l-20 20"/><circle cx="${c}" cy="51" r="15"/>`;

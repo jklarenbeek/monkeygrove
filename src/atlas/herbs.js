@@ -1,4 +1,4 @@
-import { friend } from '../screens/figures.js';
+import { stall } from './market-art.js';
 
 // Two labelled shop samples, never a guide to identifying wild plants.
 const sprig = `<path d="M56 77Q55 50 61 24" fill="none" stroke="#326343" stroke-width="4"/>` +
@@ -23,11 +23,5 @@ export function jar(pick) {
     <path d="M25 9H88" stroke="#ffcb67" stroke-width="3"/></svg>`;
 }
 
-export function counter(key) {
-  const artwork = {
-    label: friend('🐒') + ' 🏷️ 💨', bark: jar('cinnamon'), custom: '📖 🍃 👨‍👩‍👧', study: '🧪 🧐 🫖',
-    share: '🌳 🛶 💬', wild: '🌿 🔍 🌱',
-  };
-  return `<div aria-hidden="true" style="background:repeating-linear-gradient(90deg,#ffdcc0 0 28px,#fff3d4 28px 56px);border-bottom:7px solid #a85830;border-radius:15px;padding:8px;font-size:2em">
-    ${artwork[key] || jar('mint') + ' ' + friend('🐒')}</div>`;
-}
+const inside = (art, x, y, size) => art.replace('<svg width="114"', `<svg x="${x}" y="${y}" width="${size}" height="${size * .88}"`);
+export const counter = key => stall(key, key === 'bark' ? inside(jar('cinnamon'), 128, 20, 52) : inside(jar('mint'), 128, 20, 52));

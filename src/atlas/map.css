@@ -225,6 +225,17 @@
 .at-card :is(b, p, h3, .at-receipt) { text-wrap:balance; }
 .at-bike { display:block; max-width:100%; max-height:19dvh; margin:auto; border-radius:14px; }
 
+.at-scene { display:block; width:100%; max-width:calc(20dvh * 240 / 84); margin:auto; border-radius:14px; }
+/* The baskets stand on a picnic blanket. */
+.at-blanket > div { margin-top:-6px; padding:10px 8px 8px; border-radius:0 0 14px 14px; background:repeating-linear-gradient(90deg,#ff8f7a59 0 16px,#0000 16px 32px),repeating-linear-gradient(#ff8f7a59 0 16px,#0000 16px 32px),#fff6e2; }
+.at-blanket > div svg { vertical-align:bottom; }
+.at-blanket:has(div) .at-scene { max-width:none; border-radius:14px 14px 0 0; }
+/* Where a screen is low, the question and its answers go first. */
+@media (max-height:595px) { .at-scene { max-width:calc(14dvh * 240 / 84); } .herb-shop .at-scene { max-width:calc(11dvh * 240 / 84); } .at-blanket:has(div) .at-scene { display:none; } .at-blanket > div { margin:0; border-radius:14px; } }
+@media (max-height:699px) { .rain-shop .at-scene { display:none; } }
+@media (max-height:420px) { .herb-shop .at-scene { display:none; } }
+.large-text .rain-shop .at-scene { display:none; }
+
 .at-slip {
   display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:9px;
   background:repeating-linear-gradient(#bb7241 0 25px,#b2693a 25px 28px);
@@ -292,6 +303,8 @@
   :root .at-orders .at-card:has(#kt-story):has(.at-list svg) > #kt-story { grid-column:1; }
   :root .at-orders .at-card:has(#kt-story):has(.at-list svg) > .at-list { grid-row:1/span 3; }
   :root .herb-shop .at-card > [aria-hidden] { display:block; }
+  :root .at-orders .at-card .at-scene { max-width:calc(30dvh * 240 / 84); }
+  :root .at-orders .at-card:has(.at-list svg) .at-scene { max-width:calc(17dvh * 240 / 84); }
   :root .at-orders .at-paper:has(.at-bike) { width:min(100%,780px); gap:7px; }
   :root .at-orders .at-card:has(.at-bike) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-flow:dense; gap:7px 14px; align-items:center; }
   :root .at-orders .at-card:has(.at-bike) > * { grid-column:2; margin-block:0; }

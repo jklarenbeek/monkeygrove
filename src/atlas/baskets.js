@@ -1,4 +1,4 @@
-import { friend } from '../screens/figures.js';
+import { lawn } from './market-art.js';
 
 // The price and quantity are also written on each button, so the picture
 // never has to be counted to understand an offer.
@@ -47,7 +47,5 @@ export function picnic(key, hint) {
     : key === 'left' || key === 'each' ? basket(2)
     : ['bulk','extra','saved'].includes(key) ? basket(6)
     : key ? '' : basket(6) + basket(2, true);
-  return `<div aria-hidden="true" style="background:linear-gradient(#a9edff 63%,#8cd879 63%);border-radius:16px;padding:8px;font-size:1.55em">
-    <div>${['🐒', '🐢', ...pair ? [] : ['🐰', '🐷', '🐥', '🦉']].map(friend).join(' ')}</div>
-    ${display}</div>`;
+  return `<div aria-hidden="true" class="at-blanket">${lawn(pair ? ['mimi', 'turtle'] : ['mimi', 'turtle', 'bunny', 'piglet', 'duckling', 'owl'], !display)}${display && `<div>${display}</div>`}</div>`;
 }
