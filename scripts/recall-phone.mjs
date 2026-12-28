@@ -95,7 +95,7 @@ await playFromStart('recall', async phone => {
     assert.equal(paid.groveLand.water,1);
     assert.equal(paid.groveLand.seedTypes,3);
     const card = await page.locator('.mem-done').innerText();
-    for (const word of ['🍌 +' + delta,'🥚 +4','MW2-4','🌱','Zonnebloem','💧 +1']) assert(card.includes(word),card);
+    for (const word of ['🍌 +' + delta,'🥚 +4','MW2-4','🌱','Zonnebloem','💧 +1']) assert(card.replaceAll('\u00a0',' ').includes(word),card);
     await press('#mem-more');
     await press('#mem-probe');
     await submit(0);
