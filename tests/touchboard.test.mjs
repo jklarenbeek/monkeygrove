@@ -36,3 +36,23 @@ test('labels keep apart, and no stem runs through another number', () => {
 test('a stone with room around it keeps its label right above it', () => {
   assert.deepEqual(separate([], { x: 200, y: 400 }, 390, 190, 742), { x: 200, y: 386 });
 });
+
+test('the explorer who waits among the stones is not hidden behind a number', () => {
+  const count = (told) => {
+    const rng = new Rng('peekaboo');
+    let behind = 0;
+    for (let round = 0; round < 400; round++) {
+      const points = [], me = { x: 90 + rng.float() * 210, y: 350 + rng.float() * 200 };
+      for (let i = 0; i < 6; i++) {
+        const stone = { x: 60 + rng.float() * 270, y: 330 + rng.float() * 240 };
+        points.push({ ...separate(points, stone, 390, 190, 742, 48, told ? me : null), stone });
+      }
+      points.forEach((a, i) => points.forEach((b, k) => assert.ok(i === k || Math.abs(a.x - b.x) >= 52 || Math.abs(a.y - b.y) >= 50)));
+      if (points.some((q) => Math.abs(q.x - me.x) < 24 && Math.abs(q.y - me.y) < 24)) behind++;
+    }
+    return behind;
+  };
+  const before = count(false), after = count(true);
+  assert.ok(before > 50, `${before} of 400 rooms before`);
+  assert.ok(after <= 4, `${after} of 400 rooms now`);
+});

@@ -4,6 +4,7 @@ import { mathText, t } from './i18n.js';
 import { formatEquation } from './hud.js';
 
 const CROSSED = 1e5; // a detour of 300 pixels is better than a stem through a number
+const HIDDEN = 60 ** 2; // and one of 60 pixels better than a number in front of the explorer
 
 function markers(verb, kind) {
   if (kind === 'share') {
@@ -127,10 +128,13 @@ export class TouchBoard {
     if (sight === this.sight) return;
     this.sight = sight;
     const points = [];
+    // Where the explorer began, not where they are now: a number never moves because somebody walks.
+    this.home ??= g.player && { x: g.player.x, z: g.player.z };
+    const me = this.home && g.world.screenPos(g.place.worldPos(this.home.x, this.home.z, .4));
     for (const { btn, p } of spots) {
       // Keep each 48px button clear of the others and of the cue. A small
       // stem still points to the exact stone when a label needs offsetting.
-      const { x, y } = separate(points, p, w, top, floor, size);
+      const { x, y } = separate(points, p, w, top, floor, size, me);
       points.push({ x, y, stone: p });
       btn.hidden = p.x < 0 || p.y < 0 || p.x > w || p.y > h;
       // The stone carries the same number. Two of them would peep out from behind each other.
@@ -157,20 +161,22 @@ function away(q, a, b) {
 }
 
 // A free spot for a label as near to its stone as possible. No stem may cross a number
-// when there is another way.
-export function separate(points, p, w, top, floor, size = 48) {
+// when there is another way, and none hides the explorer (`me`) when there is one nearby.
+export function separate(points, p, w, top, floor, size = 48, me = null) {
   const margin = size / 2 + 4;
   const x = Math.round(Math.max(margin, Math.min(w - margin, p.x)));
   const y = Math.round(Math.max(top, Math.min(floor, p.y - 14)));
   const clear = (cx, cy) => !points.some((q) => Math.abs(q.x - cx) < size + 4 && Math.abs(q.y - cy) < size + 2);
   const crosses = (cx, cy) => points.some(q => away(q, { x: cx, y: cy }, p) < size * .4 || (q.stone && away({ x: cx, y: cy }, q, q.stone) < size * .4));
-  if (clear(x, y) && !crosses(x, y)) return { x, y };
+  const hides = (cx, cy) => !!me && Math.abs(me.x - cx) < size / 2 + 10 && Math.abs(me.y - cy) < size / 2 + 12;
+  if (clear(x, y) && !crosses(x, y) && !hides(x, y)) return { x, y };
   let best = { x, y }, cost = Infinity;
   for (let cx = margin; cx <= w - margin; cx += 8) {
     for (let cy = top; cy <= floor; cy += 8) {
       let d = (cx - x) ** 2 + (cy - y) ** 2;
       if (d >= cost || !clear(cx, cy)) continue;
       if (crosses(cx, cy)) d += CROSSED;
+      if (hides(cx, cy)) d += HIDDEN;
       if (d >= cost) continue;
       cost = d;
       best = { x: cx, y: cy };

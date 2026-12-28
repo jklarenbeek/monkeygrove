@@ -48,3 +48,22 @@ it('shows every number once: on the badge, or on the stone when the badge is out
   board.destroy();
   expect(near.label.visible).toBe(true);
 });
+
+it('steps aside for the explorer at the start, and stands still while they walk', () => {
+  document.body.innerHTML = '<div id="hud"><div id="top-stack"></div><div id="banner"></div></div>';
+  const stone = { x: 2, z: 3, choice: { value: 5 }, label: { visible: true } };
+  const player = { x: 2, z: 2.6, carrying: null };
+  const board = new TouchBoard({
+    mode: 'chamber', problem: { kind: 'fetch' }, world: { screenPos: p => p }, player,
+    place: { worldPos: (x, z) => ({ x: 100 + x * 60, y: 200 + z * 40 }) },
+    verb: { stones: [stone], ctx: { place: { markers: {} }, player } },
+  });
+  const spot = () => [board.buttons[0].style.left, board.buttons[0].style.top];
+  board.update(60);
+  const first = spot();
+  expect(Math.max(Math.abs(parseFloat(first[0]) + 24 - 220), Math.abs(parseFloat(first[1]) + 24 - 304))).toBeGreaterThanOrEqual(30);
+  Object.assign(player, { x: 4, z: 5 });
+  board.sight = null; // and the window changed too
+  board.update(60);
+  expect(spot()).toEqual(first);
+});
