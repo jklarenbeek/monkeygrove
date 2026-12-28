@@ -1399,7 +1399,11 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #top-stack #banner { flex:none; max-width:48vw; }
   #banner-equation { font-size:clamp(19px,3vw,28px); letter-spacing:0; }
   #top-stack #bubble { padding:2px 6px; }
-  body:not(.large-text) #bubble-text { overflow-wrap:break-word; } /* whole words */
+  #bubble-text { overflow-wrap:break-word; } /* whole words */
+  /* Large letters: the sum above the words, so both have the whole width. */
+  .large-text #hud[data-task]:not([data-task="hub"]) ~ #top-stack:has(#bubble:not(.hidden)) { flex-direction:column; justify-content:flex-start; }
+  .large-text #hud[data-task]:not([data-task="hub"]) ~ #top-stack:has(#bubble:not(.hidden)) #banner { max-width:100%; }
+  .large-text #bubble-face { display:none; }
   #top-stack > .asks { position:fixed; left:150px; right:76px; bottom:max(6px,env(safe-area-inset-bottom)); width:auto;
     flex-wrap:nowrap; justify-content:safe center; overflow-x:auto; white-space:nowrap; }
   .asks .cue-button { flex:none; }
@@ -1423,6 +1427,10 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #hud[data-task]:not([data-task="hub"]) ~ #top-stack #bubble { gap:5px; }
   #hud[data-task]:not([data-task="hub"]) ~ #top-stack #bubble-face { display:none; }
   #bubble-next, #model-panel .cue-button { font-size:calc(13px * var(--text-scale)); padding:6px 8px; }
+  .larger-text #hud[data-task]:not([data-task="hub"]) ~ #top-stack:has(#bubble:not(.hidden)) { flex-direction:column; justify-content:flex-start; gap:2px; }
+  .larger-text #hud[data-task]:not([data-task="hub"]) ~ #top-stack:has(#bubble:not(.hidden)) #banner { max-width:100%; }
+  .large-text #bubble-text { font-size:calc(11.5px * var(--text-scale)); }
+  .large-text #bubble-next { font-size:calc(11px * var(--text-scale)); }
 }
 .family-summary, .family-details, [data-language-report] { width:min(100%,540px); overflow-wrap:anywhere; }
 .family-details :is(input,select,button,.chip) { max-width:100%; min-width:0; white-space:normal; }
@@ -1560,7 +1568,14 @@ html.reduce-motion #scene-transition .scene-transition-core {
 }
 .large-text #touch-board button:not(.undo-share) { width:64px; height:64px; }
 .large-text #touch-board button:not(.undo-share)::before { left:31px; top:32px; }
-#touch-board .bed-size button { width:auto; min-width:clamp(52px,20vw,80px); padding:0 8px; }
+#touch-board .bed-size button { width:auto; min-width:clamp(52px,20vw,80px); padding:0 8px; white-space:nowrap; }
+/* The largest letters: a sign stays inside its round button, and everything above the edge. */
+.large-text :is(#hud-top-right,#hud-bottom-right) .round-btn { font-size:28px; }
+.large-text :is(#hud-top-right,#hud-bottom-right) .round-btn.big { font-size:38px; }
+@media (max-width:760px), (max-height:480px) {
+  .large-text #touch-board .bed-size button { font-size:min(calc(20px * var(--text-scale)), 28px); }
+  .large-text #touch-board .undo-share span { font-size:min(calc(18px * var(--text-scale)), 28px); padding:6px 12px; }
+}
 @media (min-width:740px) and (min-height:600px) { #touch-board .bed-size button { min-width:92px; font-size:min(calc(24px * var(--text-scale)), 36px); } }
 /* A long word that no longer fits is divided as in a book. */
 .larger-text #screens { hyphens:auto; hyphenate-limit-chars:8 4 3; }
