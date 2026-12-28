@@ -5,7 +5,14 @@
 .business-supply .pantry .s-name { flex:none; overflow-wrap:normal; }
 .business-supply .pantry .btn { overflow-wrap:normal; padding-inline:7px; }
 .business-supply .pantry .curriculum-count { text-align:right; white-space:normal; }
-.business-supply .shop-tool { grid-template-columns:minmax(0,1fr) minmax(min-content,32%); }
+/* What it buys stands on the left: clear when it is theirs, waiting until then. */
+.business-supply .shop-tool { grid-template-columns:clamp(46px,17%,92px) minmax(0,1fr) minmax(min-content,28%); }
+.shop-gear { align-self:stretch; display:grid; place-items:center; padding:4px; border-radius:12px; background:#fff1d2; }
+.shop-gear .figure { width:100%; height:100%; max-height:84px; }
+.shop-gear.owned { background:#dff3d8; }
+.large-text .business-supply .shop-tool { grid-template-columns:minmax(0,1fr); }
+.large-text .shop-gear { height:84px; }
+@media (max-height:510px) { .shop-gear { padding:2px; } .shop-gear .figure { max-height:56px; } }
 .business-supply .shop-tool .btn { overflow-wrap:normal; }
 .business-supply .pantry .s-name br { display:none; }
 .pantry .curriculum-count { font-size:calc(16px * var(--text-scale)); font-weight:850; }

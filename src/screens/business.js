@@ -14,6 +14,7 @@ import { pizzaPrep, pizzaDish } from './pizza.js';
 import { reader } from '../reader.js';
 import { bakerArt, handmade } from './handmade.js';
 import { picture, shown } from './figures.js';
+import { gear } from './gear-art.js';
 import { shelf } from './pantry.js';
 import { handful, purse, tray } from './coins.js';
 
@@ -315,12 +316,11 @@ export function showBusinessStock({ business, shopId, onRestock, onClose, onUpgr
 
 function investments(business) {
   const plan = stockPlan(business), order = business.activeOrder;
-  const icons = { extra_oven: '🔥', bigger_pantry: '📦', bright_sign: '🌟' };
   const rows = Object.values(UPGRADES).map(({ id, titleKey, priceCents }) => {
     const owned = business.upgrades.includes(id), left = business.shopCoins - priceCents;
     const short = left >= 0 && plan && left < plan.cost;
-    return ['div', { class: 'shop-tool' },
-      ['div', {}, ['strong', {}, icons[id] + ' ' + t(titleKey)],
+    return ['div', { class: 'shop-tool' }, shown(gear(id), 'shop-gear' + (owned ? ' owned' : '')),
+      ['div', {}, ['strong', {}, t(titleKey)],
         ['div', {}, t('business.effect.' + id)],
         !owned && ['b', { class: short ? 'shop-short' : '' }, left < 0
           ? t('business.need', { cost: money(-left) })
