@@ -1,3 +1,5 @@
+import { tufts, turf } from './wear.js';
+
 // The SVG tray and the walking surface use the same polygons. One unit here
 // is a footstep. Consecutive corners define the outward sides in hex.js.
 export const corners = [[3,-5/3], [3,5/3], [0,10/3], [-3,5/3], [-3,-5/3], [0,-10/3]];
@@ -7,13 +9,14 @@ const paths = {
   v: ['#ae402b', '#f87c4b', 1.84],
 };
 
-export function landscape(sides, draw) {
+export function landscape(sides, draw, season = 'summer') {
+  const [blade, light, petal] = tufts(season);
   function plate(c, h, radius) {
     draw(c, h, corners.map(([x, y]) => [x * radius, y * radius]));
   }
   plate('#e6ab59', -.08, 1);
   plate('#fff0ad', -.05, .978);
-  plate(sides === 'gggggg' ? '#6ac869' : '#9bda5d', -.02, .94);
+  plate(turf(sides === 'gggggg' ? '#6ac869' : '#9bda5d', season), -.02, .94);
   for (const [k, [x, y]] of corners.entries()) {
     const [u, v] = corners[(k + 1) % 6];
     const dx = (u + x) / 2, dy = (y + v) / 2;
@@ -24,9 +27,9 @@ export function landscape(sides, draw) {
       draw(c, h, [point(start, a), point(end, a), point(end, b), point(start, b)]);
     };
     if (edge === 'g') {
-      stripe('#64ba4c', -.012, .53, .65, .25, -.16);
-      stripe('#cced76', -.011, .61, .69, .43, .12);
-      stripe('#fdf4c8', -.01, .69, .78, .23, .09);
+      stripe(blade, -.012, .53, .65, .25, -.16);
+      stripe(light, -.011, .61, .69, .43, .12);
+      stripe(petal, -.01, .69, .78, .23, .09);
       continue;
     }
     const [rim, fill, width] = paths[edge], h = { w: 0, v: .014, r: .028 }[edge];

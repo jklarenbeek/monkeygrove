@@ -8,11 +8,13 @@ import { centre, crossing, landmark } from './hex.js';
 import { beacon, corners, landscape } from './hex-art.js';
 import { design, siteModel, verge } from './sites.js';
 import { rotor } from './rotor.js';
+import { closet } from './wear.js';
 import { readGrove } from '../atlas/grove.js';
 
 // All of the flat paint, coast and stone faces share a single draw.
 function surface(place, board) {
-  const pos = [], colours = [], tint = new Color();
+  let pos = [], colours = [];
+  const tint = new Color();
   function face(colour, origin, points) {
     tint.set(colour);
     for (let j = 1; j + 1 < points.length; j++) {
@@ -23,21 +25,30 @@ function surface(place, board) {
       }
     }
   }
-  board.forEach((sides, i) => {
+  const paint = season => board.forEach((sides, i) => {
     if (!sides) return;
     const c = centre(i), p = place.worldPos(c.x, c.z);
     const layer = (colour, h, polygon) => face(colour, p, polygon.map(([x, z]) => [x, h, z]));
-    landscape(sides, layer);
+    landscape(sides, layer, season);
     corners.forEach(([x, z], k) => {
       const [u, v] = corners[(k + 1) % 6];
       face('#c77f48', p, [[x,-.08,z], [x,-.6,z], [u,-.6,v], [u,-.08,v]]);
     });
   });
+  paint('summer');
   const geo = new BufferGeometry();
   geo.setAttribute('position', new Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new Float32BufferAttribute(colours, 3));
   geo.computeVertexNormals();
-  place.group.add(new Mesh(geo, voxelMaterial()));
+  const mesh = new Mesh(geo, voxelMaterial());
+  // Another season: the same faces in the same order, in other colours.
+  mesh.wear = season => {
+    pos = []; colours = [];
+    paint(season);
+    geo.attributes.color.array.set(colours);
+    geo.attributes.color.needsUpdate = true;
+  };
+  place.group.add(mesh);
 }
 
 function scenery(place, art, cell, tile, { lit, river, swim }, market, ref, scale = 1) {
@@ -45,9 +56,9 @@ function scenery(place, art, cell, tile, { lit, river, swim }, market, ref, scal
   g.position.copy(place.worldPos(cell.x, cell.z));
   if (scale > 1.5) g.position.z -= .35;
   g.scale.setScalar(scale);
-  const body = art.batch(g);
-  const b = (x, z, y, w, d, h, c) => {
-    body.box(c, (x + w/2 - 30)/32, (y + h/2)/32, (z + d/2 - 30)/32, w/32, h/32, d/32);
+  const body = art.batch(g), leaves = closet();
+  const b = (x, z, y, w, d, h, c, kind) => {
+    leaves.hang(body.box(c, (x + w/2 - 30)/32, (y + h/2)/32, (z + d/2 - 30)/32, w/32, h/32, d/32), kind, c, x + z + y);
     return '';
   };
   if (tile) siteModel(tile, { b, top: (x,z,y,w,d,c) => b(x,z,y,w,d,.3,c) });
@@ -67,7 +78,7 @@ function scenery(place, art, cell, tile, { lit, river, swim }, market, ref, scal
     }
     for (const x of [8,49]) b(x,54,10,3,3,17,'#7c4835');
   }
-  body.finish();
+  leaves.close(body.finish());
   if (tile?.id !== 'road') place.cellAt(cell.x, cell.z).walk = false;
   place.addGroundShadow(cell.x, cell.z, { radius: .96, opacity: .21 });
   place.landmarks.set(cell.x + ',' + cell.z, { ...cell, kind: 'hex', market, ref });
@@ -111,7 +122,8 @@ export function settleHexes(place, art, d, profile) {
   const plot = readGrove(profile.groveLand).plots.home;
   surface(place, board);
   haul(place, art, d, profile);
-  const b = art.batch(place.group);
+  const b = art.batch(place.group), flowers = closet();
+  const grow = (kind, c, ...at) => flowers.hang(b.box(c, ...at), kind, c, at[0] + at[2]);
   const start = place.worldPos(crossing.x + 2, crossing.z);
   b.box(0xb87544, start.x - .72, -.14, start.z, 3.62, .13, 1.18);
   for (let n = -7; n <= 3; n++) b.box(0xf9b55d, start.x + .34*n, -.015, start.z, .31, .05, 1.18);
@@ -132,10 +144,10 @@ export function settleHexes(place, art, d, profile) {
       if (edge !== 'g') continue;
       const [x, z] = corners[k];
       const px = p.x + x * .73, pz = p.z + z * .73;
-      b.box(0x429544, px, .1, pz, .12, .23, .12);
-      b.box([0xfe6977,0xffdb37,0xfffceb][(i+k)%3], px, .24, pz, .25, .16, .24);
-      b.box(0x69be39, px + .19, .035, pz + .12, .18, .15, .16);
+      grow('hedge', '#429544', px, .1, pz, .12, .23, .12);
+      grow('bloom', ['#fe6977', '#ffdb37', '#fffceb'][(i+k)%3], px, .24, pz, .25, .16, .24);
+      grow('hedge', '#69be39', px + .19, .035, pz + .12, .18, .15, .16);
     }
   });
-  b.finish();
+  flowers.close(b.finish());
 }

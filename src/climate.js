@@ -131,6 +131,7 @@ function colourPlants(group, sky) {
   group.traverse((mesh) => {
     if (mesh.seasons) mesh.visible = mesh.seasons.includes(sky.season);
     snowOn(mesh, sky.season);
+    mesh.wear?.(sky.season); // the town and the coast of the child (town/wear.js)
     const source = mesh.foliage;
     if (!source) return;
     if (sky.season === 'summer' || (mesh.evergreen && sky.season !== 'winter')) { mesh.geometry = source; return; }

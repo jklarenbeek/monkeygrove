@@ -4,13 +4,27 @@ import { makeTextSprite } from '../entities.js';
 import { rotor } from './rotor.js';
 import { model, asphalt } from './models.js';
 import { linksAt, address, board, pier, quay, working } from './life.js';
-import { east } from './plan.js';
+import { closet, soils } from './wear.js';
+import { east, row } from './plan.js';
 import { name } from './names.js';
 import { commute, keepsakes } from './visitors.js';
 
 function street(art, place, d) {
-  const { box, finish } = art.batch(place.group);
+  const { box, finish } = art.batch(place.group), lawns = closet(), grass = soils[d.index % soils.length];
   const road = art.batch(place.group);
+  // Every lot is a lawn, as on the plan. The footpaths run in between.
+  d.tiles.forEach((tile, i) => {
+    const cell = address(d.index, i), { x, z } = place.worldPos(cell.x, cell.z), c = grass[(i + row(i) + d.index) % grass.length];
+    if (tile?.id === 'road') return;
+    const grow = (kind, colour, ...at) => lawns.hang(box(colour, ...at), kind, colour, i);
+    grow('turf', c, x, -.04, z, 1.7, .09, 1.7);
+    if (tile) return;
+    // Nothing built yet: a flower and some grass, never in the middle where the explorer stands.
+    const a = i * 2.4 + d.index, px = x + .56 * Math.cos(a), pz = z + .56 * Math.sin(a);
+    grow('hedge', '#429544', px, .1, pz, .07, .16, .07);
+    grow('bloom', ['#fe6977', '#ffdb37', '#fffceb'][i % 3], px, .2, pz, .16, .1, .16);
+    for (const [u, v] of [[-.42, .3], [.36, .46]]) grow('hedge', '#69be39', x + u * Math.cos(a) - v * Math.sin(a), .07, z + u * Math.sin(a) + v * Math.cos(a), .12, .1, .1);
+  });
   for (const [i, tile] of d.tiles.entries()) {
     if (tile?.id !== 'road') continue;
     const cell = address(d.index, i);
@@ -37,7 +51,7 @@ function street(art, place, d) {
       if (i % 2) road.box(0xfff8a6, x, .5, z + side, .11, .08, .11);
     }
   }
-  finish();
+  lawns.close(finish());
   road.finish();
 }
 
@@ -46,14 +60,14 @@ function premises(place, art, d, tile, i) {
   const g = art.group(place.group);
   g.position.copy(place.worldPos(cell.x, cell.z));
   g.scale.setScalar(1 / 32);
-  const batch = art.batch(g);
-  function b(x, z, y, w, depth, h, c) {
-    batch.box(c, x + w / 2 - 30, y + h / 2, z + depth / 2 - 30, w, h, depth);
+  const batch = art.batch(g), leaves = closet();
+  function b(x, z, y, w, depth, h, c, kind) {
+    leaves.hang(batch.box(c, x + w / 2 - 30, y + h / 2, z + depth / 2 - 30, w, h, depth), kind, c, x + z + y);
     return '';
   }
   const live = working(d.tiles, d.info, i);
   model(tile, live, { b, top: (x, z, y, w, depth, c) => b(x, z, y, w, depth, .3, c) });
-  batch.finish();
+  leaves.close(batch.finish());
   if (tile.id === 'wheel' || (tile.id === 'wind' && tile.style !== 1)) {
     const hub = rotor(place, art, art.group(g, -30, 0, -30), tile, live);
     if (tile.id === 'wheel') place.gondolas.set(i, hub);

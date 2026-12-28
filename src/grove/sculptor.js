@@ -174,6 +174,7 @@ export function sculptor() {
         colors.push(r, g, b);
       }
       for (const i of cube.index.array) ids.push(base + i);
+      return base; // the first of its 24 corners
     }
     function finish() {
       const geo = new T.BufferGeometry();

@@ -12,11 +12,11 @@ const paper = { b: block, top };
 const shade = (x, z, w, d) => top(x, z, 0, w, d, '#23744b55');
 
 
-function tree(b, x, z, h, c, snowy = false) {
+function tree(b, x, z, h, c, snowy = false, kind = 'crown') {
   let art = shade(x - 10, z - 7, 23, 18) + b(x - 2, z - 2, 0, 5, 5, h, timber);
   for (let i = 0; i < 3; i++) {
     const r = 11 - i * 2;
-    art += b(x - r, z - r, h + i * 7, 2 * r, 2 * r, 9, snowy && i === 2 ? milk : shadeHex(c, .89 + i * .1));
+    art += b(x - r, z - r, h + i * 7, 2 * r, 2 * r, 9, snowy && i === 2 ? milk : shadeHex(c, .89 + i * .1), kind);
   }
   return art;
 }
@@ -58,7 +58,7 @@ function house(id, c, style, live, { b }) {
     for (const n of [3, 8, 13]) out += b(23, 51, n, 13, 2, 2, gold);
   } else {
     out += b(22, 47, 0, 15, 6, 2, '#fff0bd');
-    for (const x of [9, 42]) out += b(x, 47, 0, 9, 6, 6, '#55b748') + b(x + 2, 48, 6, 4, 4, 3, '#fc6642');
+    for (const x of [9, 42]) out += b(x, 47, 0, 9, 6, 6, '#55b748', 'hedge') + b(x + 2, 48, 6, 4, 4, 3, '#fc6642');
   }
   return out;
 }
@@ -130,14 +130,14 @@ export function duck(x, z, y, b = block) {
 }
 
 function park(id, c, style, { b, top }) {
-  if (id === 'wood') return tree(b, 28, 14, 17, c, style === 2) + tree(b, 15, 35, 9, '#4eae51', style === 2)
-    + tree(b, 43, 39, 12, style === 1 ? '#ffa533' : '#9ad94c', style === 2);
+  if (id === 'wood') return tree(b, 28, 14, 17, c, style === 2, 'paint') + tree(b, 15, 35, 9, '#4eae51', style === 2)
+    + tree(b, 43, 39, 12, style === 1 ? '#ffa533' : '#9ad94c', style === 2, style === 1 ? 'paint' : 'crown');
   if (id === 'garden') {
     let out = '';
     for (const z of [9, 25, 41]) {
       out += b(9, z, 0, 43, 12, 4, timber) + top(11, z + 2, 4, 39, 8, '#613d30');
       for (const x of [13, 24, 36, 44]) {
-        out += b(x, z + 4, 4, 3, 3, 5 + style * 2, '#479946')
+        out += b(x, z + 4, 4, 3, 3, 5 + style * 2, '#479946', 'hedge')
           + b(x - 2, z + 2, 9 + style * 2, 7, 7, 5, z === 25 ? gold : c);
       }
     }

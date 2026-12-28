@@ -1,17 +1,12 @@
 import { say as s } from '../atlas/paper.js';
 import { reducedMotion } from '../a11y.js';
+import { seasonNow, soils, tufts, turf } from './wear.js';
 import { west, east, kit, row, col, colours } from './plan.js';
 import { linksAt, working } from './life.js';
 import { model, asphalt, block as b, group, path, point, top, duck } from './models.js';
 
 const xy = i => [74 + 60 * col(i) - 12 * row(i), 40 + 52 * row(i) + 8 * col(i)];
 const center = i => [xy(i)[0] + 24, xy(i)[1] + 30];
-const soils = [
-  ['#94d961', '#a8e069', '#8fdb75', '#a1db55'],
-  ['#ffdc84', '#ffe59d', '#ffedb4', '#ffd793'],
-  ['#69d696', '#79dda0', '#6ee0ad', '#89e7a1'],
-  ['#a4e7e0', '#bdede0', '#c4f7ed', '#a3e6e2'],
-];
 const foam = '#faffde', yellow = '#ffdf58';
 
 function road(tiles, i, index) {
@@ -41,9 +36,9 @@ function harbour(right, open) {
 }
 
 function shore(tiles, index, select, hints) {
-  const grass = soils[index % soils.length];
+  const season = seasonNow(), grass = soils[index % soils.length].map(c => turf(c, season)), [blade, , petal] = tufts(season);
   let ground = b(-5, -5, -22, 310, 310, 4, '#9effef') + b(-3, -3, -18, 306, 306, 9, '#ffc574')
-    + b(-1, -1, -9, 302, 302, 7, '#c7833d') + b(0, 0, -3, 300, 300, 3, '#58b55a');
+    + b(-1, -1, -9, 302, 302, 7, '#c7833d') + b(0, 0, -3, 300, 300, 3, season === 'winter' ? '#bdd6e6' : turf('#58b55a', season)); // also the lines between the lots
   for (const [i, t] of tiles.entries()) {
     const picked = select === i, mark = hints.includes(i);
     const x = col(i) * 60, z = row(i) * 60;
@@ -51,7 +46,7 @@ function shore(tiles, index, select, hints) {
     ground += top(x + .55, z + .55, 0, 58.9, 58.9, picked ? '#ffed90' : mark ? '#d9ee7a' : plot);
     if (!t && !mark) {
       const px = x + 5 + i * 7 % 33, pz = z + 6 + i * 13 % 32;
-      ground += top(px, pz, 0, 7, 4, '#fff9a7aa') + top(px + 7, pz + 6, 0, 4, 6, '#59b745aa');
+      ground += top(px, pz, 0, 7, 4, (season === 'summer' ? '#fff9a7' : petal) + 'aa') + top(px + 7, pz + 6, 0, 4, 6, blade + 'aa');
     }
     if (t?.id === 'road') ground += group(...point(x, z), road(tiles, i, index));
     if (picked || mark) {
@@ -132,8 +127,9 @@ export function paintBay(tiles, index, info, selected, hints, raised, guest) {
 }
 
 export function postcard(tiles) {
+  const lawn = turf('#a4e588', seasonNow());
   const squares = tiles.map((t, i) => {
-    const fill = !t ? '#a4e588' : t.id === 'road' ? '#375871' : colours[t.paint];
+    const fill = !t ? lawn : t.id === 'road' ? '#375871' : colours[t.paint];
     return `<rect x="${col(i) * 10}" y="${row(i) * 10}" width="10" height="10" rx="1" fill="${fill}"/>`;
   });
   return `<svg viewBox="0 0 50 50" aria-hidden="true">${squares.join('')}</svg>`;

@@ -22,14 +22,14 @@ export function verge(sides) {
 }
 
 function district(tiles, b) {
-  let out = b(3,3,0,54,54,3,'#f8cb74') + b(4,4,3,52,52,1,'#84cf51');
+  let out = b(3,3,0,54,54,3,'#f8cb74') + b(4,4,3,52,52,1,'#84cf51','turf');
   tiles.forEach((tile, i) => {
     if (!tile) return;
     const x = 5 + col(i)*10, z = 5 + row(i)*10, c = colours[tile.paint];
     const id = tile.id;
     if (id === 'road') out += b(x,z,4,10,10,1,asphalt[tile.style]) + b(x+3,z+4,5,4,2,1,'#ffec82');
     else if (['wood','park','garden'].includes(id)) {
-      out += b(x+3,z+3,4,4,4,6,'#a55c33') + b(x,z,9,10,10,8,c) + b(x+2,z+2,17,6,6,4,'#67b839');
+      out += b(x+3,z+3,4,4,4,6,'#a55c33') + b(x,z,9,10,10,8,c,'paint') + b(x+2,z+2,17,6,6,4,'#67b839','crown');
     } else {
       const h = id === 'flat' ? 22 : id === 'wind' || id === 'wheel' ? 16 : 8;
       out += b(x+1,z+1,4,8,8,h,'#fff1c7') + b(x+3,z+8,4,4,2,h-3,'#39798b') +
@@ -41,12 +41,12 @@ function district(tiles, b) {
 
 function garden(plot, b) {
   const crop = crops[plot.crop - 1], cream = '#fff8d9', wood = '#c07a40';
-  let out = b(1,7,0,58,46,2,'#9bda4e');
+  let out = b(1,7,0,58,46,2,'#9bda4e','turf');
   // A picket fence, stepping stones and the building actually in use.
   for (const x of [3,11,19,27,35,43,51]) out += b(x,6,1,5,4,13,cream);
   out += b(2,8,7,55,3,4,cream);
   if (plot.house != null) {
-    const small = (x,z,y,w,d,h,c) => b(18+x*.4,5+z*.4,2+y*.52,w*.4,d*.4,h*.52,c);
+    const small = (x,z,y,w,d,h,c,kind) => b(18+x*.4,5+z*.4,2+y*.52,w*.4,d*.4,h*.52,c,kind);
     const mill = plot.house === 1;
     if (!mill) out += model(lot(plot.house === 0 ? 'home' : 'shop', 0), false,
       { b: small, top: (x,z,y,w,d,c) => small(x,z,y,w,d,.4,c) });
@@ -77,7 +77,7 @@ export function siteModel(tile, art) {
   const b = art?.b || block;
   if (tile.id === 'estate') {
     if (!tile.plot.flowers?.some(Boolean)) return garden(tile.plot, b);
-    const half = offset => (x, z, y, w, d, h, c) => b(offset + x / 2, 14 + z / 2, y / 2, w / 2, d / 2, h / 2, c);
+    const half = offset => (x, z, y, w, d, h, c, kind) => b(offset + x / 2, 14 + z / 2, y / 2, w / 2, d / 2, h / 2, c, kind);
     return garden(tile.plot, half(0)) + gardenArt(tile.plot, half(30));
   }
   if (tile.id === 'district') return district(tile.tiles, b);

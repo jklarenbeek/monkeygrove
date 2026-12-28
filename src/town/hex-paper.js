@@ -5,6 +5,7 @@ import { design, siteModel, verge } from './sites.js';
 import { label } from './names.js';
 import { row, col } from './plan.js';
 import { model, block } from './models.js';
+import { seasonNow } from './wear.js';
 
 const side = k => ({ g: s('Gras', 'Grass'), r: s('Weg', 'Road'), v: s('Dorp', 'Village'), w: s('Rivier', 'River') })[k];
 export const title = i => [side('r'), side('w'), side('v'), s('Bos', 'Woods'), s('Bocht', 'Bend'), s('Brug', 'Bridge')][i];
@@ -17,7 +18,7 @@ function paint(sides) {
   landscape(sides, (color, z, polygon) => {
     const pts = polygon.map(([x,y]) => [(x * 10).toFixed(2), (y * 10.392).toFixed(2)]);
     layers.push([z, `<polygon fill="${color}" points="${pts.join(' ')}"/>`]);
-  });
+  }, seasonNow());
   return layers.sort(([a],[b]) => a - b).map(([,svg]) => svg).join('');
 }
 

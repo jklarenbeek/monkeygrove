@@ -386,6 +386,11 @@ scripts/
   gets a second shape in winter. On Low that work waits until the explorer has arrived, one roof
   at a time (`flurry()`), so the arrival is as quick as before. Music Beach stays warm, the town keeps the child's paint,
   and the clock in the square stays readable.
+- **The child's town and coast** (`town/wear.js`, every tier) wear the season on the plan and on foot, from one
+  list of colours. Lawns, wild flowers, hedges and small trees turn. Paint stays paint, and roads, rivers and
+  villages keep the colours a child matches. A block says what it is (`turf`, `crown`, `paint`, `hedge`, `bloom`);
+  `closet()` remembers those blocks of a batch and gives the mesh a `wear(season)`, which `climate.js` calls when a
+  scene opens or the season changes. Only colours change, so it costs no draw.
 - **Snowmen** (`snowmen.js`, loaded with `charm.js`). One on every island in winter. He fills
   no cell: whoever walks into him sees him hop to a free one.
 - **A wave of joy** (`cheer()` in `voxel.js`). One uniform of the wind shader: after a right
