@@ -68,6 +68,7 @@ export function showHud(on = true) {
 // Renders '3/4' as a stacked fraction, '?' and '⬚' as a pulsing slot.
 export function formatEquation(eq) {
   let html = stacked(mathText(eq))
+    .replace(/→ ([?⬚])( \S+)?/, (all) => all.replaceAll(' ', '\u00a0')) // the open place never stands alone on a line
     .replace(/\?/g, '<span class="slot">?</span>')
     .replace(/⬚/g, '<span class="slot">◯</span>');
   return html;
