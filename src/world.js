@@ -96,6 +96,14 @@ const DAYLIGHT = {
   breezy:  { sun: 0xfff6e0, hemiSky: 0xf0faff, hemiGround: 0xd6f0cc, sunMul: 1.03, waterMood: { r: 0.98, g: 1.02, b: 1.03 } },
 };
 
+// Where the lower edge of an element comes to rest. The banner drops in from above, so a look at the
+// screen at that moment would find it outside, and the lesson would open too large.
+function bottomAtRest(el) {
+  let y = el.offsetHeight;
+  for (let e = el; e; e = e.offsetParent) y += e.offsetTop;
+  return y;
+}
+
 export class World {
   constructor(canvas) {
     this.renderer = new THREE.WebGLRenderer({
@@ -295,7 +303,7 @@ export class World {
         const el = document.getElementById(id);
         if (!el || el.classList.contains('hidden')) continue;
         if (id !== 'banner' && getComputedStyle(el).position !== 'static') continue;
-        top = Math.max(top, el.getBoundingClientRect().bottom / (h || 1));
+        top = Math.max(top, bottomAtRest(el) / (h || 1));
       }
       top = Math.min(0.4, Math.max(0, top));
     } catch { /* no DOM (tests) -> no insets */ }

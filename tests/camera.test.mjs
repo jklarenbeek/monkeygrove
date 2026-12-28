@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { orbitIsoOffset, screenDirToGridStep } from '../src/world.js';
+import { orbitIsoOffset, screenDirToGridStep, World } from '../src/world.js';
 
 // Camera-moment guards: camera "moments" animate span/target only — never the angle — so
 // the screen→grid input mapping must be exactly what it is today. This truth table is
@@ -32,4 +32,14 @@ test('camera orbit rotates the presentation offset without changing its height o
   assert.notEqual(Number(rotated.z.toFixed(4)), Number(base.z.toFixed(4)), 'z offset changes when orbiting');
   assert.equal(Number(rotated.y.toFixed(4)), Number(base.y.toFixed(4)), 'camera height stays stable');
   assert.equal(Number(rotated.length().toFixed(4)), Number(base.length().toFixed(4)), 'camera distance stays stable');
+});
+
+test('a lesson leaves room for the banner while it still drops in from above', () => {
+  const stack = { offsetTop: 0, offsetParent: null };
+  const banner = { offsetTop: 10, offsetHeight: 90, offsetParent: stack, classList: { contains: () => false }, getBoundingClientRect: () => ({ bottom: -8 }) };
+  const known = { banner, hud: { dataset: { task: 'fetch' } } }, was = globalThis.document;
+  globalThis.document = { getElementById: id => known[id] || null };
+  try {
+    assert.deepEqual(World.prototype._viewInsets.call({ aspect: 1.44 }, 800), { top: .125, bottom: 84 / 800 });
+  } finally { globalThis.document = was; }
 });
