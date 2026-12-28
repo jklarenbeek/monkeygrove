@@ -50,19 +50,24 @@ export function home({ words: w, region, tales }, state, graph, grade) {
     <small>${w.yearNote}</small>`, total + '/3');
 }
 
+// A sign for each skill, for who finds a picture sooner than a word.
+const SIGNS = { spell: '🔤', verb: '🏃', marks: '❗', class: '🏷️', syntax: '🧩', meaning: '💬', read: '📖', source: '🔍', order: '🧱', edit: '✏️' };
+const sign = emoji => `<i aria-hidden="true">${emoji}</i>`;
+
 export function studio(course, state, grade) {
   const { words: w } = course;
   const resume = course.current(state, -1);
   const rows = Object.keys(SKILLS).map(id => {
     const k = state.skills[id];
-    return b('skill-' + id, `${label(course, id)}<small>${k.n ? k.solo + ' / ' + k.n : w.fresh}</small>`);
+    return b('skill-' + id, `${sign(SIGNS[id])}${label(course, id)}<small>${k.n ? k.solo + ' / ' + k.n : w.fresh}</small>`);
   });
   return frame(w, w.studio, `<div class="lt-paper">
+    <div class="lt-triptych">${[0, 1, 2].map(n => illustration(n, 1)).join('')}</div>
     ${resume ? b('resume', '▶ ' + w.continue + ' ' + label(course, resume.skillId) +
       ' · ' + year(w, state.practice.level), 'lt-gold') : ''}
     <p>${w.practice}</p>
-    ${b('mix', w.mix, 'lt-mint')}
-    ${b('skill-harbour', w.source + ' · ' + year(w, course.sourcesFor(grade).level))}
+    ${b('mix', sign('🎲') + w.mix, 'lt-mint')}
+    ${b('skill-harbour', sign('🗞️') + w.source + ' · ' + year(w, course.sourcesFor(grade).level))}
     <div class="lt-skills">${rows.join('')}</div>
     ${resume && !state.practice.solved ? `<small>${w.replace}</small>` : ''}
     </div>`, year(w, grade));

@@ -546,6 +546,12 @@ scripts/
   `atlas/facades.js` as SVG, so a house that changes on the island changes on its card too.
 - **Island scenes** (`atlas/island-art.js`). The six cards of "On the island" and the songs of the
   stage (`screens/stage.js`) show the models of the island in a small drawn scene.
+- **More drawings above a page.** `screens/film-art.js` has a scene for each story on the shelf, `atlas/market-art.js`
+  those of the apple baskets, the herb stall and the rainy day, `screens/gear-art.js` the oven, shelf and lights a shop
+  saves for. Each is made when its page opens and borrows its parts from `island-art.js`, `ride-art.js` and `figures.js`.
+- **Gem tree and memory walk** (`screens/gem-art.js`, `screens/walk-art.js`). A gem in the tree grows with the facts its
+  number adds to the table (6 × 7 and 7 × 6 belong to the gem of 7), and a fact that shines has the colour of its gem.
+  The walk shows the numbers that were counted and a question mark at the stop; never the answer.
 - **Things to find** (`finds.js`, Medium and High, home island). The season lines of the
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its

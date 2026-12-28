@@ -115,7 +115,7 @@ export const readers = {
     empty: 'Hier siehst du nach dem ersten gelösten Rätsel deinen Fortschritt.',
     skills: {
       spell: 'Recht\u00adschreibung', verb: 'Verben', marks: 'Satzzeichen', class: 'Wortarten', syntax: 'Satzglieder',
-      meaning: 'Wortschatz', read: 'Textverständnis', source: 'Quellen', order: 'Sätze bauen', edit: 'Überarbeiten',
+      meaning: 'Wortschatz', read: 'Text\u00adverständnis', source: 'Quellen', order: 'Sätze bauen', edit: 'Überarbeiten',
     },
     music: ['Singende Mühlen', 'Pizzapolka', 'Sternenorgel'],
   },

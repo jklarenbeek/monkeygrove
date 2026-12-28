@@ -62,6 +62,14 @@
 @media (max-width:600px) { .large-text .lt-skills { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:370px) { .larger-text .lt-skills { grid-template-columns:minmax(0,1fr); } }
 .lt-skills button { padding:6px; }
+.lt-wrap button > i { margin-right:.4em; font-style:normal; }
+/* The word needs the whole width: the sign stands above it, or stays away. */
+.larger-text .lt-skills i { display:block; margin:0; }
+@media (max-width:379px) { .lt-skills i { display:block; margin:0; } }
+@media (max-width:345px) { .lt-skills i { display:none; } }
+.lt-paper .lt-triptych { margin-bottom:12px; }
+.large-text .lt-paper .lt-triptych { display:none; }
+@media (max-height:699px) { .lt-paper .lt-triptych { display:none; } }
 .lt-callout,.lt-hint,.lt-error { background:#cff3e1; color:var(--ink); border-radius:12px; padding:12px; }
 .lt-error,.lt-hint { background:#ffebb4; }
 .lt-hint { text-align:left; flex:1 1 50%; }
