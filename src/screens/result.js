@@ -14,8 +14,9 @@ export function showChestRetry(retry, leave) {
   draw().querySelector('#res-retry').focus();
 }
 
-// `hat` is the picture of the player wearing a hat that was in the chest.
-export function showResult({ rewards, hat, onGarden, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
+// `hat` is the picture of the player wearing a hat that was in the chest. `friends()` gives the
+// pictures of the explorer and the pet. They wait beside the chest and jump when it opens.
+export function showResult({ rewards, hat, friends = () => [], onGarden, guided = false, wonder = null, onWonderOpen, onNext, onHome }) {
   let opened = false, told = false;
   const when = (on, name) => on ? name : name + ' hidden';
   const actions = [button('res-next', guided ? 'soft' : 'green', 'next', `${t('result.next')} →`),
@@ -28,7 +29,8 @@ export function showResult({ rewards, hat, onGarden, guided = false, wonder = nu
     ['div', { class: opened ? 'chest-spot opened' : 'chest-spot' },
       ['span', { class: 'chest-light', 'aria-hidden': 'true' }],
       ['button', { type: 'button', id: 'result-chest', 'aria-label': t('result.tap_chest'), disabled: opened, on: { click: 'chest' }, innerHTML: chestArt }],
-      ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: opened ? sparks : '' }]],
+      ['span', { class: 'chest-sparks', 'aria-hidden': 'true', innerHTML: opened ? sparks : '' }],
+      friends().map(art => ['span', { class: 'chest-friend', 'aria-hidden': 'true', innerHTML: art || '' }])],
     ['div', { class: when(!opened, 'tagline'), id: 'chest-hint' }, t('result.tap_chest')],
     ['div', { class: when(opened, 'reward-row'), id: 'reward-row' },
       opened && hat && ['div', { class: 'reward-item won-hat cheer' }, shown(hat, 'cheer-friend')],
@@ -56,6 +58,7 @@ export function showResult({ rewards, hat, onGarden, guided = false, wonder = nu
     },
     next: onNext, home: onHome, garden: onGarden,
   }, { className: 'result-screen' });
+  return draw;
 }
 
 export const wonderText = ({ titleKey, bodyKey }) => [['div', { style: 'font-weight:800' }, t(titleKey)],

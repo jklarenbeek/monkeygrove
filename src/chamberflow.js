@@ -33,7 +33,7 @@ import * as hud from './hud.js';
 import { closeScreen } from './screens/core.js';
 import { chestTicket } from './chamber/chest.js';
 import { showChestRetry, showResult } from './screens/result.js';
-import { tryOn } from './screens/figures.js';
+import { dressUp, explorer, picture, tryOn } from './screens/figures.js';
 import { showStoryBeat } from './screens/story.js';
 import { audio } from './audio.js';
 import { AmbientLife, ambientExtras } from './ambient.js';
@@ -608,8 +608,10 @@ export class ChamberFlow {
     const wonder = g.pendingWonder || null;
     g.pendingWonder = null;
     hud.showHud(false);
-    showResult({
+    const me = g.profile, { pet, creature = 'monkey' } = me.avatar;
+    const draw = showResult({
       rewards,
+      friends: () => [explorer(me), pet && pet !== creature && picture(pet)],
       hat: receipt.hat && tryOn(g.profile.avatar.fur, receipt.hat),
       guided,
       wonder,
@@ -628,6 +630,8 @@ export class ChamberFlow {
         g.startHub();
       })),
     });
+    const page = draw();
+    dressUp(g, [me], () => page.isConnected).then(changed => changed && draw());
   }
 
   // ---------- scene contract (Game dispatch) ----------

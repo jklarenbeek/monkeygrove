@@ -30,7 +30,7 @@ function pedestal(art, scene) {
 
 // One WebGL context. Paint all the tiles on a single contact sheet, copy
 // the cells to the shelf, then release the preview bodies immediately.
-function thumbnails(g, cards, { size = 128, atlas } = {}) {
+function thumbnails(g, cards, { size = 128, standing = false, atlas } = {}) {
   if (!cards.length) return;
   const r = g.world.renderer, webgl = r.domElement;
   const n = Math.ceil(Math.sqrt(cards.length));
@@ -52,7 +52,7 @@ function thumbnails(g, cards, { size = 128, atlas } = {}) {
       const center = bounds.getCenter(new T.Vector3());
       const scale = .94 / Math.max(span.x, span.y);
       turntable.scale.setScalar(scale);
-      turntable.position.set(i % n + .5 - center.x * scale, n - Math.floor(i / n) - .5 - center.y * scale, 0);
+      turntable.position.set(i % n + .5 - center.x * scale, n - Math.floor(i / n) - (standing ? .98 + bounds.min.y * scale : .5 + center.y * scale), 0);
       sheet.add(turntable);
     });
     r.setViewport(0, 0, width / r.getPixelRatio(), width / r.getPixelRatio());
@@ -76,7 +76,7 @@ export function portraits(g, everybody, atlas, ready) {
       for (const p of everybody) {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 320;
-        thumbnails(g, [{ look: wearing(p), canvas }], { size: 320, atlas });
+        thumbnails(g, [{ look: wearing(p), canvas }], { size: 320, standing: true, atlas });
         ready(p, canvas.toDataURL('image/webp', .92));
       }
     } catch (error) { // the drawn animal stays, and the page goes on

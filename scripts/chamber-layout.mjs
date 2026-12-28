@@ -12,6 +12,7 @@ await playFromStart('chamber-layout', async ({ page, tap, size, errors, shot }) 
     await size(width,height);
     const { bad, count } = await page.evaluate(async () => {
       const { showChestRetry, showResult } = await import('./src/screens/result.js');
+      const { explorer, picture } = await import('./src/screens/figures.js');
       const { setLang, t } = await import('./src/i18n.js');
       const { languages } = await import('./src/locales.js');
       const { prizeText } = await import('./src/atlas/seedprize.js');
@@ -46,7 +47,7 @@ await playFromStart('chamber-layout', async ({ page, tap, size, errors, shot }) 
           const garden = prizeText({ seed: guided ? 1 : 8 }, false);
           const rewards = ['🍌 +20','🎩 🎁','🥚 +3','🚩 ' + t('world.tide') + ' × 202','💧 +1', garden,'🌷 ' + t('quest.reward')];
           const wonder = { id:'twin_gem',titleKey:'wonder.tide_returns.title',bodyKey:'wonder.tide_returns.body' };
-          showResult({ guided, rewards, wonder, onGarden() {}, onNext() {}, onHome() {} });
+          showResult({ guided, rewards, wonder, friends: () => [explorer({ avatar: { hat: 'crown' } }), picture('dragon')], onGarden() {}, onNext() {}, onHome() {} });
           check('closed');
           document.getElementById('result-chest').click();
           check('opened');

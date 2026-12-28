@@ -595,7 +595,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .tile.locked { filter: grayscale(.9); opacity: .8; }
 .tile .t-icon { font-size: calc(34px * var(--text-scale)); line-height: 1.1; }
 .figure-box,.cheer-friend { display:block; }
-.figure { display:block; width:100%; height:100%; }
+.figure { display:block; width:100%; height:100%; object-fit:contain; }
 .face .figure, #bubble-face .figure, #cutscene-face .figure { width:1.35em; height:1.2em; }
 .face { display:inline-block; vertical-align:-.22em; }
 #story-face .figure { width:1.6em; height:1.35em; margin:0 auto; }
@@ -988,6 +988,11 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 #stage-prize span { display:inline-block; }
 .cheer-friend { height:128px; width:150px; margin-top:18px; animation: cheer-hop .7s cubic-bezier(.3,0,.5,1) .5s 4; transform-origin:50% 100%; }
 @keyframes cheer-hop { 0%,100% { transform:scale(1.06,.94); } 45% { transform:translateY(-16px) scale(.97,1.04); } }
+.chest-friend { --size:clamp(70px,min(25vw,20dvh),124px); position:absolute; bottom:2px; width:var(--size); height:var(--size); right:calc(100% - 6px); }
+.chest-friend .figure { object-position:50% 100%; }
+.chest-friend + .chest-friend { right:auto; left:calc(100% - 2px); --size:clamp(46px,min(15vw,12dvh),74px); }
+.opened .chest-friend { animation:cheer-hop .7s cubic-bezier(.3,0,.5,1) .15s 5; transform-origin:50% 100%; }
+.opened .chest-friend + .chest-friend { animation-delay:.42s; }
 .reward-row { align-items:center; }
 .won-hat { padding:0 14px 5px; }
 .won-hat .cheer-friend { height:66px; width:84px; margin-top:8px; }
@@ -1060,7 +1065,7 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 }
 .attract-go { display:grid; max-width:100%; animation:start-pulse 1.3s ease-in-out infinite; }
 .start-self { height:0; width:0; min-width:100%; display:flex; align-items:flex-end; justify-content:center; z-index:1; }
-.start-self .figure { --tall:clamp(52px,9.5dvh,84px); flex:0 1 var(--tall); min-width:0; height:var(--tall); object-fit:contain; object-position:50% 100%; margin:0 -3px -5px; animation:start-land .55s cubic-bezier(.3,1.5,.6,1) backwards; }
+.start-self .figure { --tall:clamp(52px,9.5dvh,84px); flex:0 1 var(--tall); min-width:0; height:var(--tall); object-position:50% 100%; margin:0 -3px -5px; animation:start-land .55s cubic-bezier(.3,1.5,.6,1) backwards; }
 .start-self .figure:nth-child(2) { animation-delay:.12s; }
 .start-self .figure:nth-child(3) { animation-delay:.24s; }
 .start-self .figure:nth-child(n+4) { animation-delay:.36s; }

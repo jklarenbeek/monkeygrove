@@ -252,3 +252,15 @@ test('the Altar renders the balance reading and closes', () => {
   host().querySelector('#scr-back').click();
   assert.equal(closed, true);
 });
+
+test('the explorer and the pet wait beside the chest and may dress later', () => {
+  let me = '<svg id="plain"></svg>';
+  const draw = showResult({ rewards: ['🍌 5'], friends: () => [me, null], onNext() {}, onHome() {} });
+  assert.equal(host().querySelectorAll('.chest-spot:not(.opened) .chest-friend').length, 2);
+  assert.ok(host().querySelector('.chest-friend #plain'));
+  me = '<img id="dressed">';
+  draw();
+  assert.ok(host().querySelector('.chest-friend #dressed') && !host().querySelector('#plain'));
+  host().querySelector('#result-chest').click();
+  assert.ok(host().querySelector('.opened .chest-friend #dressed'), 'and they stay when it opens');
+});
