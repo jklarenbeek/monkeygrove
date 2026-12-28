@@ -5,6 +5,7 @@ import { SKILLS } from '../src/math/config.js';
 import { nextProblem, skillSupportsKind } from '../src/math/selection.js';
 import { ensureHostable } from '../src/chamber/board.js';
 import { sketch } from '../src/math/sketch.js';
+import { hintArt } from '../src/math/hint-art.js';
 import { Rng } from '../src/rng.js';
 import { listPacks } from '../src/curriculum/index.js';
 import { createCurriculumState, setCurriculumGroep, eligibleSkillIds } from '../src/curriculum/placement.js';
@@ -28,7 +29,10 @@ function* sums() {
 }
 
 test('whoever asks for a hint gets something to look at, in every skill', () => {
-  for (const p of sums()) assert.ok(sketch(p) || /^(array|strip|field)$/.test(p.model?.kind), p.skillId); // what hud.js can draw
+  for (const p of sums()) {
+    assert.match(hintArt(p), /<(svg|div class="mp-(grid|pv))/, p.skillId);
+    if (!sketch(p) && p.model.kind === 'array') assert.ok(p.model.params.cols <= 12, `${p.equation}: squares wider than a phone`);
+  }
 });
 
 test('the drawings stay inside their frame, and no number stands on another', () => {

@@ -246,7 +246,7 @@ html, body {
 .mp-cell { width: 16px; height: 16px; border-radius: 5px; background: var(--leaf); animation: toast-in .25s backwards; }
 .mp-cell.alt { background: var(--leaf-deep); }
 .mp-cell.b { background: var(--coral); }
-.mp-rowlabel { font-size: calc(12px * var(--text-scale)); font-weight: 900; color: var(--ink-soft); align-self: center; padding-left: 5px; }
+.mp-rowlabel { font-size: min(17px, calc(12px * var(--text-scale))); font-weight: 900; color: var(--ink-soft); align-self: center; padding-left: 5px; }
 .mp-pv { display: flex; gap: 3px; align-items: center; justify-content: center; margin: 5px 0; flex-wrap: wrap; }
 .mp-same { display: flex; gap: 3px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .mp-same.tens { max-width: 243px; } /* five in a row */
