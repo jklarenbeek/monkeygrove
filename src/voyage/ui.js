@@ -78,7 +78,12 @@ export function ask(ctx, q, next, back) {
   let help = false, tries = 0;
   const tell = message => {
     help = true;
-    tip(message);
+    // A picture that helps to look, where the words could only have been the answer.
+    const art = root.querySelector('.vz-art');
+    if (!art || tries > 1) return void tip(message);
+    if (tries) tip(w.retry);
+    art.hidden = false;
+    art.scrollIntoView({ block: 'nearest' });
   };
   const submit = value => {
     if (!root.isConnected || value === '') return;
@@ -113,7 +118,8 @@ export function ask(ctx, q, next, back) {
       autocomplete="off" autocorrect="off" autocapitalize="off">${button('vz-send', w.check, 'at-mint')}</form>`;
     actions['vz-send'] = () => submit(root.querySelector('input').value.trim().normalize('NFC').replace(/[’‘]/gu, "'"));
   }
-  const root = panel(title, body + controls + button('vz-hint', '💡 ' + w.hint, 'at-link'), actions, back);
+  const sketch = q.art ? `<div class="vz-art" hidden>${q.art}</div>` : '';
+  const root = panel(title, body + sketch + controls + button('vz-hint', '💡 ' + w.hint, 'at-link'), actions, back);
   const form = root.querySelector('form');
   if (form) form.onsubmit = e => { e.preventDefault(); actions['vz-send'](); };
   return root;

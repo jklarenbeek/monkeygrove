@@ -1,5 +1,6 @@
 import { TouchBoard } from './touchboard.js';
 import { sketch } from './math/sketch.js';
+import { hintArt } from './math/hint-art.js';
 // ChamberFlow — owns a single math chamber from build to clear: choosing the
 // problem, constructing the diorama for its verb, presenting it, scoring the
 // answer (correct/​wrong), paying out via the RewardService, picking the next
@@ -704,7 +705,7 @@ export class ChamberFlow {
       const showAnchor = () => this.helperSay(this.shown = t(anchor.imageKey), { face: LOCI_EMOJI[anchor.lociId] || '🧠', ms: 5200 });
       const showModel = () => {
         this.shown = null;
-        if (g.verb.showModel() || !hud.showModelPanel(g.problem.model)) this.helperSay(t('hint.look'));
+        if (g.verb.showModel() || !hud.showModelPanel(hintArt(g.problem))) this.helperSay(t('hint.look'));
       };
       const anchorLeads = g.hintArm.arm === 'mem';
       g.lastHint = first === anchorLeads ? 'anchor' : 'model';
@@ -719,9 +720,9 @@ export class ChamberFlow {
       g.verb.showModel();
       return;
     }
-    if (hud.showModelPanel(sketch(g.problem))) return;
-    const shown = g.verb.showModel();
-    if (shown || !hud.showModelPanel(g.problem.model)) this.helperSay(t('helper.' + g.problem.kind).split('|'));
+    // A drawing says more than the floor does, where there is one.
+    const shown = !sketch(g.problem) && g.verb.showModel();
+    if (shown || !hud.showModelPanel(hintArt(g.problem))) this.helperSay(t('helper.' + g.problem.kind).split('|'));
   }
 
   // Debug/test surface: jump straight into a chamber for a forced skill/kind, or a

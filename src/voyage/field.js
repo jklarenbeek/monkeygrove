@@ -8,6 +8,8 @@ import { trips, walk } from './walk.js';
 
 export const topics = [...Object.keys(FIELD), 'scale'];
 import { drawing, reasoning } from '../math/field-art.js';
+import { hintArt } from '../math/hint-art.js';
+import { ensureHostable } from '../chamber/board.js';
 export { drawing, reasoning };
 
 function markLine(root, denominator) {
@@ -18,7 +20,8 @@ function markLine(root, denominator) {
 
 export function maths(ctx, skill, next, back, lead = '') {
   const { p, rng } = ctx;
-  const q = nextProblem(p.math, { rng, now: Date.now(), skill, kind: 'fetch', curriculum: p.curriculum });
+  const opts = { rng, now: Date.now(), skill, kind: 'fetch', curriculum: p.curriculum };
+  const q = ensureHostable(nextProblem(p.math, opts), p.math, opts);
   const primary = topics.includes(skill);
   const title = t('skill.' + skill);
   const hint = mathText(reasoning(q));
@@ -32,6 +35,7 @@ export function maths(ctx, skill, next, back, lead = '') {
     solution: numberline ? q.equation : mathText(q.answer),
     options: numberline ? options : q.choices.map(c => c.value), format: mathText,
     sorted: numberline, labels: options?.map(n => n % q.meta.d === 0 ? n / q.meta.d : '●'),
+    art: primary || numberline ? '' : hintArt(q), // its own picture stands above it already
     hint: numberline ? '0 → ' + q.meta.n + ' × 1/' + q.meta.d : hint,
     why: primary && skill !== 'frac_terms' ? hint + ' = ' + q.answer : mathText(q.equation.replace(/[?⬚]/u, q.answer)),
     score(help, tries) {

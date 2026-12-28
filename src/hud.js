@@ -2,7 +2,6 @@
 import { showFace } from './faces.js';
 import { mathText, t } from './i18n.js';
 import { audio } from './audio.js';
-import { drawing } from './math/field-art.js';
 import { stacked } from './math/stacked.js';
 
 const $ = (id) => document.getElementById(id);
@@ -179,59 +178,13 @@ export function setProximityPrompt(text) {
 
 
 
-export function showModelPanel(model) {
-  if (!model || model.kind === 'none') return false;
+// `art` comes from math/hint-art.js, which loads with the first lesson.
+export function showModelPanel(art) {
+  if (!art) return false;
   const p = $('model-panel');
-  let html;
-  if (model.kind === 'array') {
-    const { rows, cols } = model.params;
-    if (cols > 12) {
-      // partial products breakdown for big columns (e.g. 4 × 21)
-      const tens = Math.floor(cols / 10) * 10, ones = cols - tens;
-      html = `<div class="mp-caption">${rows} × ${cols} = ${rows} × ${tens} + ${rows} × ${ones}
-        = ${rows * tens} + ${rows * ones} = ?</div>`;
-    } else {
-      let cells = '';
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          cells += `<div class="mp-cell ${r % 2 ? 'alt' : ''}" style="animation-delay:${(r * cols + c) * 22}ms"></div>`;
-        }
-        cells += `<div class="mp-rowlabel" style="grid-column:${cols + 1}">${r === rows - 1 ? '?' : (r + 1) * cols}</div>`;
-      }
-      html = `<div class="mp-grid" style="grid-template-columns:repeat(${cols},16px) 30px">${cells}</div>
-        <div class="mp-caption">${rows} × ${cols} = ?</div>`;
-    }
-  } else if (model.kind === 'field') {
-    const { skillId, meta, work } = model.params;
-    html = `<div class="mp-field">${drawing({ skillId, meta })}</div>
-      <div class="mp-caption">${formatEquation(work)}</div>`;
-  } else if (model.kind === 'sketch') {
-    html = `<div class="mp-field">${model.art}</div><div class="mp-caption">${formatEquation(model.equation)}</div>`;
-  } else if (model.kind === 'strip') {
-    const { a, b, op } = model.params;
-    // place-value row: blocks of a thousand and a hundred, rods of ten and dots of one
-    // (the model that teaches carrying). 560 is five blocks and six rods, never 56 rods.
-    const numRow = (n, cls) => {
-      let s = '', seen = 0, rest = n;
-      for (const [worth, shape] of [[1000, 'mp-block big'], [100, 'mp-block'], [10, 'mp-rod'], [1, 'mp-cell']]) {
-        let same = '';
-        for (; rest >= worth; rest -= worth) {
-          same += `<div class="${shape} ${cls}" style="animation-delay:${seen++ * 60}ms">${worth > 1 ? worth : ''}</div>`;
-        }
-        if (same) s += `<div class="mp-same${worth === 10 ? ' tens' : ''}">${same}</div>`;
-      }
-      return `<div class="mp-pv">${s}<div class="mp-rowlabel">${n}</div></div>`;
-    };
-    html = numRow(a, '') +
-      `<div class="mp-caption" style="margin:0">${op}</div>` +
-      numRow(b, op === '+' ? 'alt' : 'b') +
-      `<div class="mp-caption">${a} ${op} ${b} = ?</div>`;
-  } else {
-    return false;
-  }
   hideBubble();
   $('toasts').replaceChildren();
-  p.innerHTML = `<div class="model-art">${html}</div><button class="cue-button">${t('cue.try')}</button>`;
+  p.innerHTML = `<div class="model-art">${art}</div><button class="cue-button">${t('cue.try')}</button>`;
   p.querySelector('button').onclick = hideModelPanel;
   p.classList.remove('hidden');
   announce(p.textContent);

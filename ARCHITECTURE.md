@@ -668,6 +668,8 @@ scripts/
   percentages, scale and numbers below zero; other sums show their `model` on the floor or in the hint
   panel. No drawing has words, and none gives the answer away. `tests/sketch.test.mjs` asks for a
   hint in every skill and checks that no number stands on another.
+  `math/hint-art.js` picks the drawing, the squares or the blocks of ten for a sum. It loads with the first
+  lesson and is shared by the lesson's panel and the 💡 of a voyage.
 - **Chamber juice** (`verbfx.js`): a consistent glow + ambience layer added
   *on top of* each verb's existing distinct effects — a staged theme-colored "local
   glow" wash on the model on correct (on the ground, never behind the banner), a gentle

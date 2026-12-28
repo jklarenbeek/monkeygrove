@@ -9,6 +9,7 @@ import { readPost } from '../src/villages/atlas.js';
 import { keepDesign, seed } from '../src/grove/lanterns.js';
 import { activeProfile, migrate, persistNow, deleteProfile, profiles, selectProfile } from '../src/state.js';
 import * as hud from '../src/hud.js';
+import { hintArt } from '../src/math/hint-art.js';
 
 function setup() {
   localStorage.clear();
@@ -97,10 +98,10 @@ test('one native Next, one Try, help replaces the cue, a new problem cancels bot
   el('bubble-next').click();
   assert.equal(el('bubble-text').textContent, 'Two');
   assert.equal(el('bubble-next').textContent, 'Try');
-  hud.showModelPanel({ kind: 'array', params: { rows: 4, cols: 27 } });
+  hud.showModelPanel(hintArt({ skillId: 'mult_2digit', equation: '4 × 27 = ?', meta: { a: 4, b: 27 } }));
   assert(!el('model-panel').textContent.includes('108'));
   assert(el('bubble').classList.contains('hidden'));
-  hud.showModelPanel({ kind: 'strip', params: { a: 1560, b: 39, op: '+' } });
+  hud.showModelPanel(hintArt({ skillId: 'big_numbers', model: { kind: 'strip', params: { a: 1560, b: 39, op: '+' } } }));
   const blocks = [...el('model-panel').querySelectorAll('.mp-pv')].map(row => [...row.querySelectorAll('.mp-same')].map(x => `${x.childElementCount}×${x.firstElementChild.textContent}`));
   assert.deepEqual(blocks, [['1×1000', '5×100', '6×10'], ['3×10', '9×']], 'hundreds are blocks, never fifty-six rods');
   hud.say('Transient', { transient: true });

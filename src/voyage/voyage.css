@@ -6,6 +6,9 @@
 .vz .at-paper { gap:14px; }
 .vz .at-note { color:var(--ink); }
 .vz-card,.vz-sky { background:#fff9e9; color:#153451; padding:14px; line-height:1.55; border-radius:20px; font-weight:690; box-shadow:0 4px #0517306e; }
+.vz-art { background:#fff9e9; color:#153451; padding:12px; border-radius:20px; text-align:center; box-shadow:0 4px #0517306e; }
+.vz-art[hidden] { display:none; }
+.vz-art .mp-field { margin:auto; }
 .vz-card strong { display:block; font-size:1.38em; font-variant-numeric:tabular-nums; }
 .vz-card p { line-height:1.5; font-weight:600; }
 .vz-card pre { background:#e4efe8; padding:5px 17px; width:max-content; margin:9px auto; font-size:1.6em; text-align:right; border-bottom:3px solid; }

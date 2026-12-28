@@ -141,16 +141,18 @@ function pieces({ a, b, c, d, minus }) {
 const hundred = ({ n }) => svg(Array.from({ length: 100 }, (_, i) =>
   box(80 + 12 * Math.floor(i / 10), 4 + 12 * (i % 10), 12, 12, i < n ? FULL : SOFT, '#fff')).join(''), 128);
 
-// Two rulers for one bar: hundredths above, the amount itself below.
-function share({ pct, base }) {
+// Two rulers for one bar: hundredths above, the amount itself below. With `part` given, the
+// question is the whole.
+function share({ pct, base, part }) {
+  const whole = part ? '?' : base, asked = part || '?';
   const most = Math.max(100, pct), at = (p) => LEFT + WIDE * p / most, step = pct % 10 ? pct % 25 ? 5 : 25 : 10;
   const far = (p) => Math.abs(at(p) - at(pct)) > 40;
   return svg(box(LEFT, 34, WIDE, 34, SOFT) + box(LEFT, 34, at(pct) - LEFT, 34, FULL, FULL) +
     Array.from({ length: Math.round(most / step) - 1 }, (_, i) => line(at(step * (i + 1)), 34, at(step * (i + 1)), 68, '#ffffffcc', 1.5)).join('') +
     (pct > 100 ? line(at(100), 26, at(100), 76, INK, 3) : '') +
-    [0, 100].filter(far).map((p) => say(at(p), 22, p + '%') + say(at(p), 92, p ? base : 0)).join('') +
-    (pct > 100 && !far(100) ? say(at(100) - 4, 22, '100%', { at: 'end' }) + say(at(100) + 3, 92, base, { at: 'end' }) : '') +
-    say(at(pct), 22, pct + '%', { fill: WARM }) + say(at(pct), 92, '?', { size: 19, fill: WARM }), 98);
+    [0, 100].filter(far).map((p) => say(at(p), 22, p + '%') + say(at(p), 92, p ? whole : 0, p && part ? { size: 19, fill: WARM } : {})).join('') +
+    (pct > 100 && !far(100) ? say(at(100) - 4, 22, '100%', { at: 'end' }) + say(at(100) + 3, 92, whole, { at: 'end' }) : '') +
+    say(at(pct), 22, pct + '%', { fill: WARM }) + say(at(pct), 92, asked, part ? {} : { size: 19, fill: WARM }), 98);
 }
 
 // Every centimetre on the map, and what it is outside.
@@ -161,18 +163,20 @@ function map({ s, map: n }) {
 }
 
 // The coconuts are dealt in rounds: one row is one for every basket, so the height of a pile is what
-// each basket gets. Whoever is left over lies in a round that is not full. Of a fraction, only the
+// each basket gets. Whoever is left over lies in a round that is not full, and the dashed line is how high
+// all piles would be with those shared as well. Of a fraction, only the
 // baskets that count are lit, a gap after every five helps counting, and the question is how many those hold together.
-function deal({ total, baskets, quotient }, take = 0) {
+function deal({ total, baskets, quotient, remainder }, take = 0) {
   const rows = Math.ceil(total / baskets), wide = Math.min(34, 216 / baskets), fives = (n) => 4 * Math.floor(n / 5);
   const high = Math.min(18, (98 - fives(rows - 1)) / rows), dot = Math.min(wide * .36, high * .43), up = (n) => n * high + fives(n - .5);
   const left = 134 - wide * baskets / 2, foot = 8 + up(rows), lit = (i) => !take || i % baskets < take;
   const x = (i) => left + wide * (i % baskets + .5), right = left + wide * baskets;
+  const fair = foot - up(quotient) - (remainder ? (up(quotient + 1) - up(quotient)) * remainder / baskets : 0);
   return svg(Array.from({ length: total }, (_, i) =>
     `<circle cx="${x(i).toFixed(1)}" cy="${(foot - up(Math.floor(i / baskets) + 1) + high / 2).toFixed(1)}" r="${dot.toFixed(1)}" fill="${i >= quotient * baskets ? '#e0669c' : lit(i) ? '#8d5a35' : '#d9c8b4'}"/>`).join('') +
     Array.from({ length: baskets }, (_, i) => `<path fill="${lit(i) ? '#e2a13d' : '#eadfc9'}" d="M${x(i) - wide * .44} ${foot + 1}h${wide * .88}l-${wide * .14} 13h-${wide * .6}Z"/>`).join('') +
     (take ? `<path stroke="${WARM}" stroke-width="2.5" fill="none" d="M${left + 2} ${foot + 17}v5H${left + wide * take - 2}v-5"/>` + say(left + wide * take / 2, foot + 40, '?', { size: 19, fill: WARM })
-      : `<path stroke="${WARM}" stroke-width="2.5" fill="none" d="M${right + 5} ${foot - up(quotient) + 1}h5V${foot - 1}h-5"/>` + say(right + 21, foot - up(quotient) / 2 + 7, '?', { size: 19, fill: WARM })),
+      : `<path stroke="${WARM}" stroke-width="2.5" fill="none" d="M${right + 5} ${fair + 1}h5V${foot - 1}h-5"/>` + (remainder ? `<path stroke="${WARM}" stroke-width="2" stroke-dasharray="5 4" d="M${left} ${fair + 1}H${right + 5}"/>` : '') + say(right + 21, (foot + fair) / 2 + 7, '?', { size: 19, fill: WARM })),
   foot + (take ? 44 : 18));
 }
 
@@ -183,7 +187,7 @@ function field({ a, b }) {
   return svg(say(24, 62, a) + part(x, cut, tens, '#a2e8d8') + (ones ? part(x + cut, wide - cut, ones, '#f9d9a0') : ''), 92);
 }
 
-// → what hud.showModelPanel() draws, or null for a sum with a model of its own.
+// → SVG, or '' for a sum with a model of its own (hint-art.js draws those).
 export function sketch(problem) {
   const { skillId, meta, equation, model } = problem;
   const drawn = {
@@ -205,5 +209,5 @@ export function sketch(problem) {
     percent_adv: () => share(meta),
     scale: () => map(meta),
   }[skillId] || (model?.kind === 'baskets' && (() => deal(model.params, skillId === 'frac_of_n' ? meta.n : 0)));
-  return drawn ? { kind: 'sketch', art: drawn(), equation } : null;
+  return drawn ? drawn() : '';
 }
