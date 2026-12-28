@@ -16,10 +16,14 @@ import { money, businessModeLabel } from './business-labels.js';
 import { STAGE_MODES } from '../stage/data.js';
 import { parentWonders } from '../story/wonders.js';
 import { helpActions, helpCard } from './help.js';
-import { confirmRemoval } from './intro.js';
+import { confirmRemoval } from './explorers.js';
 import { budget } from '../atlas/rainy-plan.js';
 import { chapters } from '../atlas/kite-cases.js';
 import { fares } from '../town/fare-cases.js';
+
+// What appflow.js needs for this page only, so it arrives together with it.
+export { aggregateBusinessReport } from '../business/engine.js';
+export { stageReport } from '../stage/engine.js';
 
 const SOFT = 'color:var(--ink-soft)';
 const card = (title, ...content) => ['div', { class: 'card' }, ['h3', {}, title], content];

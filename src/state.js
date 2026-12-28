@@ -3,7 +3,7 @@ import { readAlbum } from './chorus/album.js';
 import { readLibrary } from './language/state.js';
 import { readBook } from './expeditions/book.js';
 // Save/load, profiles, settings, streak, economy. localStorage under monkeygrove.*
-import { createMathState, SKILLS } from './mathengine.js';
+import { createMathState, SKILLS } from './math/config.js';
 import { readPost } from './villages/atlas.js';
 import { readBeach } from './houses/ledger.js';
 import { readClock } from './clock/save.js';
@@ -15,8 +15,8 @@ import { freshStory } from './story/engine.js';
 import { BALANCE, RARITY_WEIGHTS } from './config.js';
 import { createCurriculumState, estimateStageFromAge, refreshCurriculumForDate } from './curriculum/placement.js';
 import { getPack, suggestedPack } from './curriculum/index.js';
-import { createBusinessState, createShopState, ensureBusinessState } from './business/engine.js';
-import { createStageState, ensureStageState } from './stage/engine.js';
+import { createBusinessState, createShopState, ensureBusinessState } from './business/state.js';
+import { createStageState, ensureStageState } from './stage/state.js';
 import { createMemoryState, ensureMemory } from './memory/engine.js';
 import { DEFAULT_CREATURE_ID, COMPANION_IDS } from './mesh/creatures.js';
 

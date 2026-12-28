@@ -9,7 +9,8 @@ import { TouchBoard } from './touchboard.js';
 // currentWorld/isEcho/problem/...); this controller reads and writes them
 // through `this.game`.
 import * as THREE from 'three';
-import { Place, TEMPLATES, ensureHostable, varyLayout, scatterFetchSpots, snug } from './chamber/index.js';
+import { Place, TEMPLATES } from './chamber/index.js';
+import { ensureHostable, varyLayout, scatterFetchSpots, snug } from './chamber/board.js';
 import { surround } from './chamber/land.js';
 import { plantSight } from './chamber/sights.js';
 import { plantIslets } from './chamber/islets.js';

@@ -13,7 +13,7 @@ import { lanternFrame } from './grove/lantern-frame.js';
 import { HubPlace } from './chamber/index.js';
 import { Particles, makeProp } from './entities.js';
 import { PROPS } from './models.js';
-import { masteryReport } from './mathengine.js';
+import { masteryReport } from './math/results.js';
 import {
   addBananas, addEggPoints, touchDailyStreak, persist, persistNow, todayString,
 } from './state.js';
@@ -730,7 +730,7 @@ export class HubController {
         doFund();
       };
       screens.closeScreen();
-      g.playCutscene('finale', afterConfession, () => screens.showFinale(afterConfession));
+      g.playCutscene('finale', afterConfession, () => g.panels.showFinale(afterConfession));
     } else {
       doFund();
     }

@@ -3,7 +3,7 @@
 // narrative beats (reveal, crab sighting), then hands over to the hub build.
 // Sits beside the pure spine (engine.js, chapters.js); reaches the Game for
 // profile/mode/playCutscene.
-import { masteryReport } from '../mathengine.js';
+import { masteryReport } from '../math/results.js';
 import { eligibleSkillIds } from '../curriculum/placement.js';
 import { ensureStory, refreshStoryLines, worldBands, drawNarrativeLine, markBeat } from './engine.js';
 import { lineCeremonies, dueNarrativeBeat, dueSightingBeat, NARRATIVE_BEATS } from './chapters.js';

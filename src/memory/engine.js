@@ -5,7 +5,7 @@
 // understanding and the Elo/Echo review stay the single source of truth; anchors
 // are an encoding aid layered on top.
 import { getPack } from '../curriculum/index.js';
-import { FACT_SKILLS } from '../mathengine.js';
+import { FACT_SKILLS } from '../math/results.js';
 import {
   ANCHORS, ANCHOR_BY_FACT, anchorEntry, MEMORY_MIN_ORDER, MEMORY_MIN_GEMS,
   LOCI_ORDER, ALWAYS_LOCI, WALK_STEPS, WALK_MIN_STOPS, WALK_MAX_STOPS,

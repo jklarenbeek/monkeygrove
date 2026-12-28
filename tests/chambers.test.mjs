@@ -3,7 +3,8 @@
 // seeded board variation must never disturb task cells.
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { TEMPLATES, parseLayout, varyLayout, HOST_LIMITS } from '../src/chamber/index.js';
+import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
+import { varyLayout, HOST_LIMITS } from '../src/chamber/board.js';
 import { SOLID_MARKERS, OCCUPIED_MARKERS } from '../src/config.js';
 import { Rng } from '../src/rng.js';
 

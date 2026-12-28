@@ -16,25 +16,8 @@ import {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// ---------------------------------------------------------------- state -----
-
-export function createStageState() {
-  return { progress: {}, level: {}, seen: [], currentDay: 1 };
-}
-
-export function ensureStageState(profile) {
-  if (!profile.stage || typeof profile.stage !== 'object' || Array.isArray(profile.stage)) {
-    profile.stage = createStageState();
-  }
-  const ref = createStageState();
-  for (const [key, value] of Object.entries(ref)) {
-    if (profile.stage[key] === undefined) profile.stage[key] = structuredClone(value);
-  }
-  if (typeof profile.stage.progress !== 'object' || profile.stage.progress === null) profile.stage.progress = {};
-  if (typeof profile.stage.level !== 'object' || profile.stage.level === null) profile.stage.level = {};
-  if (!Array.isArray(profile.stage.seen)) profile.stage.seen = [];
-  return profile.stage;
-}
+// How the stage is saved, see state.js.
+export * from './state.js';
 
 // The song list for the stage menu: every song, flagged unlocked/locked by the child's
 // grade so difficulty ramps (locked songs still show, with the grade they open in).

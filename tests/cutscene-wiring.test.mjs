@@ -25,7 +25,7 @@ test('main.js reaches the cutscenes ONLY via the dynamic import (stays a lazy ch
 test('the intro plays as a cutscene with the DOM story cards as fallback', () => {
   assert.match(
     appflow,
-    /game\.playCutscene\('intro', done, \(\) => screens\.showStory\(done\)\)/,
+    /game\.playCutscene\('intro', done, \(\) => game\.panels\.showStory\(done\)\)/,
   );
 });
 
@@ -43,7 +43,7 @@ test('the reveal and sighting beats keep their latch-then-show order and DOM fal
 test('the finale interrupts the plaza funding, with showFinale as fallback, and returns to the island to build', () => {
   assert.match(
     hub,
-    /g\.playCutscene\('finale', afterConfession, \(\) => screens\.showFinale\(afterConfession\)\)/,
+    /g\.playCutscene\('finale', afterConfession, \(\) => g\.panels\.showFinale\(afterConfession\)\)/,
   );
   assert.match(hub, /hud\.toast\(t\('island\.crab_pays', \{ n: def\.contribution \}\)\);\s*doFund\(\);/s, 'crab still pays half before funding');
 });

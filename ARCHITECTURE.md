@@ -107,7 +107,9 @@ src/
   history.js            bounded per-day practice totals for maths and each language
   mathengine.js         pure logic: 39 rated skills, Elo-lite ratings, misconception
                         distractors, times-table fact gems, mastery report, review mix,
-                        year-specific selection and operand limits via profile.curriculum
+                        year-specific selection and operand limits via profile.curriculum.
+                        For lessons only: the title and the island import math/config.js
+                        and math/results.js themselves
   languageengine.js     language course loader and exercise API
   language/             selection, results, item sets, books, illustrations and practice
   curriculum/
@@ -183,16 +185,18 @@ src/
   anim.js               hand-rolled tween engine + easing, ticked from the main loop
   hud.js                DOM HUD: equation banner, chips, helper/Mimi bubble, toasts,
                         verb panels, action/hint buttons
-  screens.js            the screens of the first download: title, player picker, intro
-                        and finale, plus the shared close and emoji helpers
+  screens.js            the title screen, which is part of the first download, plus the
+                        shared close and emoji helpers
   ui.js                 host for screens drawn from data with @jarenjs/view, loaded on
                         demand (see [Screens](#screens))
   screens/              one module per screen family
     core.js             #screens and its one owner, render for HTML screens, backBtn,
                         flash, esc, closeScreen + emoji lookup tables
     panels.js           the panels on the island, loaded with the map (`game.panels`)
-    hexagram.js         the six-line motif shared by the intro and the ceremonies
-    intro.js            attract loop, title / player-select, story, Crab King finale
+    hexagram.js         the six-line motif shared by the story cards and the ceremonies
+    intro.js            the title over the living island, a new explorer
+    explorers.js        who plays, change or remove an explorer, story and finale on cards
+                        (comes with panels.js)
     checkup.js          Mimi's Check overlay: groep/birthday pages, probe items
                         (numpad or tiles), notebook progress, kleuter + done pages
     settings.js         language, audio, comfort/accessibility toggles, DEV panel
@@ -578,7 +582,7 @@ scripts/
   by: a stranded ship, a glasshouse, a hollow stump, an old temple, a market hall with scales. `stand()` in `chamber/land.js`
   makes the room (letter `6`): behind the board, so it never covers a number, to the left or the
   right of the question, and without a tree in front. It reacts to a right answer (`joy`). One mesh on every tier. It takes part in winter (`snow`) and lights up (`glass`).
-- **Framing a lesson.** `snug()` (`chamber/layout.js`) measures the land of a board as the
+- **Framing a lesson.** `snug()` (`chamber/board.js`) measures the land of a board as the
   camera sees it, without its rim of sea and cut corners. `World.frameBoard` fits that,
   with headroom for a stone and its number below the sum.
 - **Garden picture** (`atlas/plot-scene.js`). The garden page opens with a still drawing of
@@ -1144,6 +1148,10 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 - **First-load `index` JS plus compressed base messages, shaders and curriculum sequences ≤ 320 kB gzip.**
   Raised from 285 on 2026-12-25 for the painted island. The first download went from
   283.6 to about 287 kB. The rest of the space is deliberate room for growth.
+  On 2026-12-28 it went from 318 to 297.5 kB: the makers of sums (`math/selection.js`,
+  `chamber/board.js`), the rules of the shops and the stage (only their `state.js` heals a
+  save at the start) and the page with the explorers load when they are needed. The build
+  fails when lesson or shop rules come back into the first load.
   The installed game reads the 64 ladder steps and regional sequences from one cached data pack.
   The limit was lowered from 300 to 280 on
   2026-12-16, when Settings and the island panels left the first download (274.58 kB).

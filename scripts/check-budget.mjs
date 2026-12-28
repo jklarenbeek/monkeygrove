@@ -402,6 +402,14 @@ if (!postfxChunk) {
   checks.push(pass('bloom/DoF postfx chunk stays lazy'));
 }
 
+// The makers of all sums and the rules of the shops load with a lesson or a shop. One import
+// of mathengine.js or business/engine.js on the title or the island brings 20 kB back.
+if (indexJs) {
+  const code = readFileSync(indexJs, 'utf8'), early = ['off_by_table', 'bright_sign'].filter(word => code.includes(word));
+  checks.push(early.length ? fail(`index chunk contains lesson or shop rules (${early}), see src/mathengine.js`)
+    : pass('sums and shop rules stay out of the first load'));
+}
+
 const expedition = assets.find(f => /^expeditions-.*\.js$/.test(f));
 if (!expedition || indexHtml.includes('expeditions-')) checks.push(fail('expeditions must stay lazy'));
 else checks.push(pass('seven island expeditions stay lazy'));

@@ -19,7 +19,7 @@ import {
   yijing_entropy,
   yijing_isRoot,
 } from '../yijing/yijing.js';
-import { WORLDS } from '../mathengine.js';
+import { WORLDS } from '../math/config.js';
 import {
   FOUNDING_HEXAGRAM,
   LINE_BIT,

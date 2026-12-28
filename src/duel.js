@@ -3,7 +3,7 @@
 // with a shared seed, so both players face IDENTICAL chambers. Answers are
 // still recorded into each player's real profile (duel practice counts).
 import { createMathState, nextProblem, recordResult } from './mathengine.js';
-import { ensureHostable } from './chamber/index.js';
+import { ensureHostable } from './chamber/board.js';
 import { gardenPrize } from './atlas/grove.js';
 import { prizeText } from './atlas/seedprize.js';
 import { settings, profiles, selectProfile } from './state.js';

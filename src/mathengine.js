@@ -12,6 +12,9 @@
 //   selection.js    skill selection + nextProblem (the main entry point)
 //   results.js      scoring, fact gems, masteryReport
 //
+// Only code that loads with a lesson imports this barrel. The title and the island import
+// config.js and results.js themselves, so the makers of problems stay out of the first download.
+//
 // Pedagogy notes (docs/01-learn.md, docs/02-adaptive.md):
 // - Items are parameterized; params are chosen so expected success ≈ 0.6–0.7
 //   by targeting an item difficulty ~108 Elo points under the skill rating.

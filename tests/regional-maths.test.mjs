@@ -7,7 +7,7 @@ import { createCurriculumState, setCurriculumGroep, retargetCurriculumPack, appl
   eligibleSkillIds, checkupTarget, applyCheckupResult, schoolStage, stepForPack } from '../src/curriculum/placement.js';
 import { createCheckup, checkupNext, checkupRecord, checkupResult } from '../src/curriculum/checkup.js';
 import { createMathState, SKILLS, WORLDS, nextProblem, recordResult } from '../src/mathengine.js';
-import { ensureHostable } from '../src/chamber/layout.js';
+import { ensureHostable } from '../src/chamber/board.js';
 import { createShopState, nextBusinessOrder, completeOrder } from '../src/business/engine.js';
 
 const strict = (packId, order) => ({

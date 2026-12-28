@@ -2,7 +2,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { mountGameShell } from './game-shell.mjs';
-import { newExplorer, showTitle, editExplorer } from '../src/screens/intro.js';
+import { newExplorer } from '../src/screens/intro.js';
+import { showTitle, editExplorer } from '../src/screens/explorers.js';
 import { readPost } from '../src/villages/atlas.js';
 import { keepDesign, seed } from '../src/grove/lanterns.js';
 import { activeProfile, migrate, persistNow, deleteProfile, profiles, selectProfile } from '../src/state.js';

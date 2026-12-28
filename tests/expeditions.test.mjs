@@ -11,7 +11,7 @@ import { stageSongs } from '../src/stage/engine.js';
 import { DEC } from '../src/math/generators/decimals.js';
 import { Rng } from '../src/rng.js';
 import { createMathState, nextProblem, recordResult, WORLDS } from '../src/mathengine.js';
-import { ensureHostable } from '../src/chamber/layout.js';
+import { ensureHostable } from '../src/chamber/board.js';
 
 function placement(grade, miss = null) {
   const prior = setCurriculumGroep(createCurriculumState(), grade);

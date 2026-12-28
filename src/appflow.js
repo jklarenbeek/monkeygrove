@@ -7,11 +7,9 @@ import { drawUpdate, refreshOnTitle } from './update/notice.js';
 import { forgetSteps } from './steps.js';
 import { settings, profiles, activeProfile, selectProfile, deleteProfile, persist, persistNow, todayString } from './state.js';
 import { prepareLocale, setPageLanguage } from './i18n.js';
-import { masteryReport } from './mathengine.js';
+import { masteryReport } from './math/results.js';
 import { applyParentPatch } from './curriculum/placement.js';
 import { setMemoryEnabled } from './memory/engine.js';
-import { aggregateBusinessReport } from './business/engine.js';
-import { stageReport } from './stage/engine.js';
 import * as screens from './screens.js';
 import * as hud from './hud.js';
 import { audio } from './audio.js';
@@ -92,6 +90,7 @@ export async function showParents(game, profileId = null, onClose = () => showTi
   const p = profileId
     ? profiles().find((profile) => profile.id === profileId) || null
     : activeProfile();
+  const { aggregateBusinessReport, stageReport } = parents;
   parents.showParents({
     onReopen: (opened) => showParents(game, profileId, onClose, opened),
     details,
@@ -177,7 +176,7 @@ function arrive(game) {
       game.mode = 'title'; // still the first arrival: no other pop-ups yet
       arrive(game);
     };
-    game.playCutscene('intro', done, () => screens.showStory(done));
+    game.playCutscene('intro', done, () => game.panels.showStory(done));
     return;
   }
   if (game.profile.flags.atFerry) {
@@ -185,8 +184,11 @@ function arrive(game) {
   } else game.startHub();
 }
 
-export function showPlayerSelect(game) {
-  screens.showTitle({
+export async function showPlayerSelect(game) {
+  const token = game.flowToken, panels = game.panels || await loadPanels(game);
+  // The start button has already been used. Give it back when this page cannot load.
+  if (!panels) return token === game.flowToken ? showTitle(game) : undefined;
+  panels.showTitle({
     onLangChange: () => game.place?.refreshLanguage?.(),
     onPlay: (pid) => playAs(game, pid),
     onParents: () => showParentSelect(game, () => showPlayerSelect(game)),
@@ -230,7 +232,7 @@ export async function openSettings(game, devOpen = false) {
   panels.showSettings({
     onClose: () => screens.closeScreen(),
     onSwitchPlayer: () => showTitle(game),
-    onEdit: game.mode !== 'hub' ? null : () => screens.editExplorer(game.profile, () => {
+    onEdit: game.mode !== 'hub' ? null : () => panels.editExplorer(game.profile, () => {
       screens.closeScreen();
       game.avatar.refreshAvatar();
     }),
@@ -241,7 +243,7 @@ export async function openSettings(game, devOpen = false) {
         persist();
         game.startHub();
       };
-      game.playCutscene('intro', done, () => screens.showStory(done));
+      game.playCutscene('intro', done, () => panels.showStory(done));
     } : null,
     onCheck: game.mode === 'hub' ? () => game.startCheckupFromHub() : null,
     onLangChange: () => game.afterLanguageChange(),
