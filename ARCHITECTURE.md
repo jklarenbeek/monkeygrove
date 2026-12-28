@@ -469,6 +469,8 @@ scripts/
   sound, and the eight star stones of the Star Sea are a scale, so a child can play a tune
   (`place.toys`). They are asked first, then a lamp, a tree and the flowers. Each answers once at
   a time.
+  The crate of Lantern Coast sends a paper lantern up at every tap (`skylantern.js`, `sends`), one draw each and
+  at most six in the air.
   From low to high, all eight send up a rocket. A thing with a `seat` (the moon, the boat, the
   bench, the log by the fire) lets an explorer nearby sit down for a tune (`sit` in `tricks.js`).
   The next step ends it, and the cell of the explorer never changes.

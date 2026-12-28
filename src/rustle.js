@@ -5,6 +5,7 @@ import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
 import { sit } from './tricks.js';
+import { sendUp } from './skylantern.js';
 
 const base = new Vector3(), tip = new Vector3(), away = new Vector3(), still = new Matrix4(), lean = new Matrix4(), petal = new Vector3();
 const feathers = [0x4aa8d8, 0xff7a6b, 0xffd166];
@@ -200,6 +201,7 @@ export function poke(game, x, y) {
   busy.add(found);
   if (tone) { audio.note(sound); inOrder(place, found); }
   else audio.sfx(sound, { gain: .4 });
+  if (found.sends) sendUp(place, spot.clone().setY(spot.y + .2), colours);
   shed(place, spot.clone().setY(spot.y + .3), wide * .6, colours, reducedMotion(), tone ? { n: 6, big: .8, rise: 1.2, light: true } : { n: 14, big: 1.15, hop: 1, light: true });
   tween({ ms: tone ? 160 : 700, onDone() { busy.delete(found); } });
   return found.seat && sit(game, found) ? 'sat' : true;

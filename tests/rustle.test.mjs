@@ -155,3 +155,26 @@ test('a tree that bears something lets it fall on its own tile, where it jumps a
     assert.ok(!game.place.group.children.some(o => o.type === 'Group'), 'calm motion');
   } finally { audio.note = note; }
 });
+
+test('the crate of Lantern Coast sends up lanterns, a few at a time, and none with calm motion', async () => {
+  const { MOST } = await import('../src/skylantern.js');
+  const { world, place } = wood(), heard = [], { note } = audio;
+  audio.note = midi => heard.push(midi);
+  try {
+    place.toys = [{ spot: new THREE.Vector3(0, 0, 0), wide: .5, sound: 'pop', colours: [0xff8f5c, 0x7fd8e8], sends: true }];
+    const before = place.group.children.length, tap = () => { assert.equal(poke({ world, place }, 200, 300), true); run(750); };
+    tap();
+    const [lantern] = place.skyLanterns, low = lantern.position.y;
+    run(4000);
+    assert.ok(lantern.position.y > low + 1 && Math.abs(lantern.position.x) < 1.1);
+    for (let i = 0; i < MOST + 3; i++) tap();
+    assert.ok(place.skyLanterns.size <= MOST);
+    assert.ok(heard.length >= MOST && new Set(heard).size > 3);
+    run(10000);
+    assert.equal(place.skyLanterns.size, 0);
+    assert.equal(place.group.children.length, before, 'nothing stays behind');
+    settings().reduceMotion = true;
+    tap();
+    assert.equal(place.skyLanterns.size, 0);
+  } finally { audio.note = note; }
+});
