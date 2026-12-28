@@ -1,5 +1,6 @@
 // The houses on Music Beach: walk in, help the one who lives there and hear its tune.
 import { mountPlace } from '../scenes/mount.js';
+import { touchFriend } from '../tricks.js';
 import { houses } from '../atlas/strand.js';
 import { say } from '../atlas/paper.js';
 import { schoolStage } from '../curriculum/placement.js';
@@ -83,6 +84,8 @@ export class Houses {
     }
     return this.touch(x, z);
   }
+  // The explorer, the pet and the animals answer a finger (tricks.js), but never during a game.
+  onBody(x, y) { return this.game.mode === 'houses' && !this.repaint && !this.club?.walk && touchFriend(this.game, x, y); }
   near() {
     const { player, place } = this.game;
     // The whole club is one dance floor.

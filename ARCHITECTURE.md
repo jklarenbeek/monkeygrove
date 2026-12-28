@@ -415,13 +415,13 @@ scripts/
   answer. The bike stands in the shop until it is paid, and the windows of the house light up
   with the part that is paid. Crops stand in equal rows. `screens/pixels.js` turns rows of
   letters into such small pictures.
-- **Tricks and sparks** (`tricks.js`, `Particles` in `entities.js`). On the islands, never in a
-  lesson, a tap on the child's own monkey or its pet brings a twirl, a somersault or a dance.
+- **Tricks and sparks** (`tricks.js`, `Particles` in `entities.js`). On the islands and the farm, in
+  the shops, the beach houses and on the stage, but never in a lesson, a game or beside a sum, a tap on the child's own monkey or its pet brings a twirl, a somersault or a dance.
   Meanwhile the camera and the arrow follow `mesh.userData.rest`, so the view stays still. Dots measure 0.14 tile, with a
   minimum of six pixels, under the flat camera too, and nothing is drawn while none fly. Calm
   motion keeps a quarter of them, at half speed.
   Whoever lives on the island and can be touched stands in `place.animals` (`mesh`, `tall`, `cheer()`): the
-  walking pets on every tier and the playmates. Asleep they only stir. `place.mine` names the explorer's own
+  walking pets on every tier, the playmates and the audience of the stage. Asleep they only stir. `place.mine` names the explorer's own
   creature and pet, so nobody meets a copy of themselves.
 - **The parade** (`parade.js`, every tier). A walking pet that was touched hops along behind the explorer, each on
   a tile of its own of the explorer's last fourteen. It follows over bridges, up hills and with one leap down the

@@ -1,5 +1,5 @@
 // Tap your own monkey, or your pet, and it answers: a twirl, a somersault or a little dance.
-// Only on the islands, never in a lesson. It costs nothing, gives nothing and is not saved.
+// Never in a lesson, a game or beside a sum: `onBody()` of each scene sees to that. It costs nothing, gives nothing and is not saved.
 import { Vector3 } from 'three';
 import { tween, ease, squashPulse } from './anim.js';
 import { reducedMotion } from './a11y.js';

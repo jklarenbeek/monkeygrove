@@ -17,6 +17,7 @@ import { BALANCE } from '../config.js';
 import { BUSINESS_CUSTOMERS, shopById } from './data.js';
 import { BusinessPlace } from './scene.js';
 import { mountPlace } from '../scenes/mount.js';
+import { touchFriend } from '../tricks.js';
 import { nextWonderFor } from '../story/wonders.js';
 import {
   applyPaymentAction,
@@ -105,6 +106,9 @@ export class BusinessController {
     if (this.game.mode !== 'business') return false;
     return this.businessTap(x, z);
   }
+
+  // The explorer, the pet and the animals answer a finger (tricks.js), but never during a sum.
+  onBody(x, y) { return this.game.mode === 'business' && this.freeRoaming() && touchFriend(this.game, x, y); }
 
   // ---------- oven / bake step ----------
 

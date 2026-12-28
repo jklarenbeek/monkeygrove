@@ -5,6 +5,7 @@ import * as THREE from 'three';
 vi.mock('../src/audio.js', () => ({ audio: { sfx() {} } }));
 const { buildSet } = await import('../src/stage/set.js');
 const { buildBars } = await import('../src/stage/bars.js');
+const { updateTweens } = await import('../src/anim.js');
 const { ECHO_PADS } = await import('../src/stage/data.js');
 
 function lawn() {
@@ -35,6 +36,20 @@ test('the friends on the logs hop with a note, one after the other, and sit down
   assert.ok(up.every(v => v > 0) && up[0] > up[3]);
   set.hop(0);
   assert.deepEqual(set.friends.map(f => f.position.y), seats);
+});
+
+test('a friend on a log that is touched jumps alone, and sits down again', () => {
+  const place = lawn(), set = buildSet(place), seats = set.friends.map(f => f.position.y);
+  assert.equal(place.animals[1].cheer(), true);
+  let high = 0;
+  for (let i = 0; i < 40; i++) {
+    updateTweens(20);
+    set.hop(0);
+    high = Math.max(high, set.friends[1].position.y - seats[1]);
+    assert.equal(set.friends[0].position.y, seats[0]);
+  }
+  assert.ok(high > .3);
+  assert.ok(Math.abs(set.friends[1].position.y - seats[1]) < 1e-9);
 });
 
 test('Kiki has a bar for every key, and only the bar that sounds lights up', () => {

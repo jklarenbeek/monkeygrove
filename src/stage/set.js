@@ -3,6 +3,8 @@
 import { sculptor } from '../grove/sculptor.js';
 import { makeCharacter } from '../entities.js';
 import { getCreature } from '../models.js';
+import { ease, tween } from '../anim.js';
+import { reducedMotion } from '../a11y.js';
 
 const wood = [0xc98a4b, 0xbd7d40, 0xd4975a], red = [0xc7363f, 0xb12b36, 0xd64a4d], gold = 0xffc94d;
 const LISTENERS = [['bunny', 2.2, 7, .1], ['turtle', 3.7, 7, .5], ['duckling', 8.4, 7, -.1], ['hedgehog', 9.8, 7, -.3]];
@@ -89,5 +91,14 @@ export function buildSet(place) {
     return mesh;
   }).filter(Boolean);
   const base = friends.map(f => f.position.y);
-  return { friends, hop(k) { friends.forEach((f, i) => { f.position.y = base[i] + Math.max(0, k - i * .12) * .16; }); } };
+  // One that is touched jumps for joy (tricks.js), on top of what the music makes it do.
+  const joy = friends.map(() => 0);
+  place.animals = friends.map((mesh, i) => ({ mesh, tall: .5, follows: false, cheer() {
+    if (!joy[i]) tween({ ms: 520, ease: ease.linear, onUpdate(_, k) { joy[i] = 1 - k; lift(0, i); } });
+    return true;
+  } }));
+  const lift = (k, i) => {
+    friends[i].position.y = base[i] + Math.max(0, k - i * .12) * .16 + Math.sin(joy[i] * Math.PI) * (reducedMotion() ? .05 : .34);
+  };
+  return { friends, hop(k) { friends.forEach((_, i) => lift(k, i)); } };
 }

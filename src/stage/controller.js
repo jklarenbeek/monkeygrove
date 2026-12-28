@@ -19,6 +19,7 @@ import { nextWonderFor } from '../story/wonders.js';
 import { STAGE_MODES } from './data.js';
 import { StagePlace } from './scene.js';
 import { mountPlace } from '../scenes/mount.js';
+import { touchFriend } from '../tricks.js';
 import {
   ensureStageState,
   gradeStageRound,
@@ -64,6 +65,9 @@ export class StageController {
     if (this.game.mode !== 'stage') return false;
     return this.stageTap(x, z);
   }
+
+  // The explorer, the pet and the animals answer a finger (tricks.js), but never during a song.
+  onBody(x, y) { return this.game.mode === 'stage' && !this.round && touchFriend(this.game, x, y); }
 
   open() {
     this.showSongs();
