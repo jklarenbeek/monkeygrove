@@ -78,8 +78,6 @@ function mill(x, z) {
 const hill = (x, y, w, h, c) => Array.from({ length: 5 }, (_, i) => `<path fill="${c}" d="M${x + w * i * .1} ${y - h * i / 5}h${w * (1 - i * .2)}v${-h / 5 - .4}h${-w * (1 - i * .2)}Z"/>`).join('');
 const cloud = (x, y, k) => `<path fill="#fff" fill-opacity=".9" transform="translate(${x} ${y}) scale(${k})" d="M0 6h6V3h7V0h12v3h8v3h9v4H0Z"/>`;
 
-// Sky and hills, the barn and the mill, the cow behind her fence. The meadow runs on below,
-// so the card always lies in the grass.
 // The light of the hour lies over the whole picture. After dark the windows of the barn shine through it.
 const evenings = { dusk: ['#ff9b52', .2], night: ['#0f2b57', .5] };
 function evening(hour) {
@@ -89,6 +87,8 @@ function evening(hour) {
   const stars = Array.from({ length: 34 }, (_, i) => `<path fill="#fff8d8" d="M${(i * 37.7) % 340 - 90} ${(i * 13.9) % 52 - 66}h1.200v1.200h-1.200z"/>`).join('');
   return shade + stars + '<path fill="#fff3c4" d="M22-50h12v3h3v12h-3v3h-12v-3h-3v-12h3z"/>' + [5, 35].map(w => block(22 + w + 1, 40.6, 10, 5, 1, 6, '#ffd873')).join('');
 }
+// Sky and hills, the barn and the mill, the cow behind her fence. The meadow runs on below,
+// so the card always lies in the grass.
 export function farmView(wide, hour = 'day') {
   const [high, low] = { dusk: ['#ff9a5c', '#ffe6b0'], night: ['#123566', '#4f93ad'] }[hour] || ['#63c6f0', '#dff6ee'];
   let fence = '';
