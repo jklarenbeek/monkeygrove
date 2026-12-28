@@ -393,16 +393,16 @@ export function attachCharm(place) {
   const fleet = outdoors ? boats(place, ring, SEA) : null, flock = fleet && gulls(place, fleet.fleet);
   const pod = outdoors ? dolphins(place, ring, SEA) : null;
   const wish = outdoors ? mirroredStar(place) : null;
-  // Not where the boats sail, and not on the duck of summer or the buoys of the beach.
-  const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
+  // Not where the boats sail or the float lies, and not on the duck of summer or the buoys of the beach.
+  const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || (rod && Math.hypot(rod.water.x - x, rod.water.z - z) < 2.5) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
   const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, pond?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, pond?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const slide = outdoors ? hillSlide(place) : null, mates = outdoors ? playmates(place, { spring, slide }) : null;
   const rod = outdoors ? fishing(place, fleet, [pond, found, air, spring, slide]) : null;
   const leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null, hand = outdoors ? nightlight(place) : null;
-  const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
-  const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
-  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
+  const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
+  const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
+  const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,

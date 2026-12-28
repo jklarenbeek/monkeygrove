@@ -31,9 +31,10 @@ const stage = (random = () => .5) => {
 };
 afterEach(() => { cancelAllTweens(); settings().reduceMotion = false; });
 
-test('the rod stands by open water in full view, on a new island and on a finished one, where one can walk to', () => {
+test('the rod stands by open water in full view, after every building, where one can walk to', () => {
   const spots = [];
-  for (const built of [[], BUILDS.map(b => b.id)]) {
+  for (let n = 0; n <= BUILDS.length; n++) {
+    const built = BUILDS.slice(0, n).map(b => b.id);
     const place = island(built), spot = shoreSpot(place);
     spots.push(spot && [spot.x, spot.z].join());
     if (!spot) continue;
@@ -47,7 +48,7 @@ test('the rod stands by open water in full view, on a new island and on a finish
     }
     assert.ok(seen.has(x + ',' + z));
   }
-  assert.ok(spots.every(Boolean), 'both have one');
+  assert.ok(spots.every(Boolean), spots.join(' '));
   assert.equal(shoreSpot(island(), () => true), null);
 });
 
@@ -83,6 +84,21 @@ test('a tap on the float brings it up sooner', () => {
     cancelAllTweens();
   }
   assert.ok(times[1] < times[0] - 1500, times.join());
+});
+
+test('a tap at any moment never starts a second game', () => {
+  for (let ms = 20; ms < 7000; ms += 20) {
+    const { place, line, game, run, still } = stage();
+    vi.spyOn(line, 'show');
+    line.step(line.spot.x, line.spot.z);
+    run(ms);
+    if (line.guest) line.pull = true;
+    run(32000);
+    assert.equal(line.show.mock.calls.length, CASTS, 'tapped after ' + ms);
+    assert.equal(game.pet.celebrate.mock.calls.length, CASTS);
+    assert.equal(place.group.children.length, still, 'nothing is left behind');
+    cancelAllTweens();
+  }
 });
 
 test('a step ends it at any moment, and what was caught still leaps back', () => {

@@ -177,10 +177,10 @@ export function plainSea(place, lamps) {
   if (!place.water || place.landmarks === undefined) return lamps;
   const fleet = boats(place, { add() {} }, -.2, true), air = balloon(place, undefined, true);
   const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place);
-  const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
   const cake = birthdayCake(place), tree = festiveTree(place, !cake && treeTime()), sky = fireworks(place, 3, cake?.age);
   const rod = fishing(place, fleet, [cake || tree, air, spring, slide]);
+  const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,

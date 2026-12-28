@@ -205,7 +205,8 @@ export function fishing(place, fleet, others = [], random = Math.random) {
   bucket.position.copy(dir).multiplyScalar(.2).addScaledVector(side, -.4);
   const float = make(FLOAT, 'float', .075, place.group), thread = make(THREAD, 'thread', .02, place.group);
   place.group.add(stand);
-  place.registerPickable?.(stand, spot, { anchorY: .5, magnet: 20 });
+  // From afar a tap walks to it. Beside it the finger means the game itself: touch().
+  place.registerPickable?.(stand, () => { const at = place.playerAt?.(); return at?.x === spot.x && at.z === spot.z ? null : spot; }, { anchorY: .5, magnet: 20 });
   place.nearby?.mow(ground, .7);
   const line = {
     spot, dir, random, float, bend: 0, guest: null, pull: false,
@@ -218,11 +219,11 @@ export function fishing(place, fleet, others = [], random = Math.random) {
     },
     // On the way somewhere else nobody goes fishing: angle() sees to that.
     step(x, z) { if (x === spot.x && z === spot.z) place.board?.(line, angle); },
-    // A finger on the float, the rod or the explorer.
+    // A finger on the float, the rod, the bucket or the explorer.
     touch({ player, world }, x, y) {
       if (!player || player.x !== spot.x || player.z !== spot.z || player.queue.length) return false;
-      const a = world.screenPos(place.group.localToWorld(tip.copy(float.position)));
-      if (Math.hypot(a.x - x, a.y - y) > 48 && !touches(world, player.mesh, player.headH, x, y, 24)) return false;
+      const by = (thing, reach) => { const a = world.screenPos(thing.getWorldPosition(tip)); return Math.hypot(a.x - x, a.y - y) <= reach; };
+      if (!by(float, 48) && !by(rod, 30) && !by(bucket, 30) && !touches(world, player.mesh, player.headH, x, y, 24)) return false;
       if (!line.guest) return !!place.board?.(line, angle);
       return line.pull = true;
     },
