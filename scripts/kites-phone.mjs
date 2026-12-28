@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, refuseSave } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
 
 await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -49,7 +49,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   await page.keyboard.press('Space');
   await act('cash-11');
   const pending = await check(1);
-  const failWrite = () => refuseSave(page);
+  const failWrite = () => failSave(page);
   await failWrite();
   await act('reserve-7');
   await page.locator('.at-card [role="alert"]').waitFor();

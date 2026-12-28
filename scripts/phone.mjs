@@ -8,20 +8,6 @@ import { chromium } from 'playwright';
 import { findChrome } from './test-browser.mjs';
 import { createServer, preview } from 'vite';
 
-// Fail a single game save in this disposable browser, then restore storage.
-export async function failSave(page) {
-  await page.evaluate(() => {
-    const write = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'monkeygrove.save') {
-        Storage.prototype.setItem = write;
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      return write.call(this, key, value);
-    };
-  });
-}
-
 // Refuse one payout. The play time is saved every ten seconds as well, and must
 // not use up the failure meant for the reward.
 export async function refuseReward(page, bananas) {
@@ -58,7 +44,7 @@ export async function refusePayouts(page, wallet, index = 0) {
 
 // The storage is full for the next thing a child does. The game also saves the time played, every
 // ten seconds: that save passes, or it would come between the preparation and the tap.
-export const refuseSave = page => page.evaluate(() => {
+export const failSave = page => page.evaluate(() => {
   const write = Storage.prototype.setItem, played = raw => raw?.replace(/"msPlayed":\d+/g, '');
   Storage.prototype.setItem = function (key, value) {
     if (key === 'monkeygrove.save' && played(value) !== played(this.getItem(key))) {

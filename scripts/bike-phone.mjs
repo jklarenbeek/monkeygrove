@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, refuseSave } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
 
 await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => {
@@ -39,7 +39,7 @@ await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) =
   await ride('quiet', 4);
   await shot('loss');
   await unchanged(before);
-  await refuseSave(page);
+  await failSave(page);
   await ride(2);
   await page.locator('.at-note:not([hidden])').waitFor();
   await unchanged(before);
