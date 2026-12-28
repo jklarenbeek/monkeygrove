@@ -43,4 +43,7 @@ test('the sum a child has solved is true, in every skill and every kind of lesso
 test('a bed the child laid another way round stands in the sum as they laid it', () => {
   const p = { equation: '? × ? = 24', answer: 24, model: { params: { rows: 4, cols: 6, total: 24, given: 'total' } } };
   assert.equal(solved(p, [3, 8]), '3 × 8 = 24');
+  // A bed too deep for the island is turned. The sum keeps the order in which it was asked.
+  const deep = { equation: '9 × 4 = ?', answer: 36, model: { params: { rows: 4, cols: 9, total: 36, given: 'both' } } };
+  assert.equal(solved(deep, [4, 9]), '9 × 4 = 36');
 });

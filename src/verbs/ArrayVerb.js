@@ -82,11 +82,10 @@ export class ArrayVerb extends VerbBase {
 
   showModel() { return true; } // the soil bed itself is the model
 
-  // The answer that is kept is the whole bed. What stood open in the sum is a side of it.
+  // The answer that is kept is the whole bed. What stood open in the sum may be a side of it.
   solvedEquation() {
-    const { rows, cols, total, given } = this.ctx.problem.model.params;
-    const [r, c] = given === 'both' ? [rows, cols] : this.solved;
-    return `${r} × ${c} = ${total}`;
+    const { equation, answer, model: { params: { given, total } } } = this.ctx.problem;
+    return given === 'both' ? equation.replace('?', answer) : `${this.solved.join(' × ')} = ${total}`;
   }
 
   // Tap the two corners directly. Plant still confirms the bed, so changing
