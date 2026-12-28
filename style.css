@@ -567,6 +567,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .large-text .screen > .card:has(> .build-row) { grid-template-columns:minmax(0,1fr) !important; }
 .large-text .screen > .screen-close ~ h2 { padding-inline:58px; }
 .tile {
+  color: var(--ink);
   background: #fff; border: 3px solid var(--cream-2); border-radius: 18px; padding: 10px 6px;
   text-align: center; cursor: pointer; transition: transform .1s; position: relative; min-height: 96px; font-family: inherit;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
