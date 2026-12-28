@@ -88,6 +88,38 @@ function ruler({ n, d }, percent) {
     [0, 5, 10].map((k) => say(LEFT + WIDE * k / 10, 104, name(k))).join('') + say(end + (n / d > .9 ? -12 : 12), 61, '?', { size: 18, fill: WARM }), 110);
 }
 
+// A bar in d pieces of which n are lit. `fine` draws smaller pieces over them.
+const strip = (y, n, d, { x = 52, long = 214, high = 22, fill = FULL, from = 0, fine = 0, open = false } = {}) => box(x, y, long, high, open ? '#fff' : SOFT) +
+  `<rect x="${x + long * from / d}" y="${y}" width="${long * n / d}" height="${high}" fill="${fill}"/>` +
+  Array.from({ length: Math.max(0, fine - 1) }, (_, i) => line(x + long * (i + 1) / fine, y + high * .55, x + long * (i + 1) / fine, y + high, open ? LINE : '#0d3a5277', 1)).join('') +
+  Array.from({ length: d - 1 }, (_, i) => line(x + long * (i + 1) / d, y, x + long * (i + 1) / d, y + high, open ? LINE : '#fff', 2)).join('');
+const written = (y, n, d) => say(26, y + 9, n, { size: 13 }) + line(16, y + 12, 36, y + 12, INK) + say(26, y + 25, d, { size: 13 });
+
+// Which is the largest? Bars of the same length tell.
+const beside = (fractions) => svg(fractions.map((f, i) => {
+  const [n, d] = f.split('/').map(Number), y = 3 + i * 32;
+  return written(y, n, d) + strip(y + 1, n, d);
+}).join(''), 2 + 32 * fractions.length);
+
+// The same length again, in smaller pieces. How many of those are in it?
+function finer({ n, d, k }) {
+  const end = 52 + 214 * n / d;
+  return svg(written(5, n, d) + strip(6, n, d) + strip(62, 0, d, { fine: d * k, open: true }) +
+    `<path stroke="${WARM}" stroke-width="2.5" stroke-dasharray="5 4" d="M${end} 2V88"/>` + say(26, 79, '?', { size: 19, fill: WARM }), 92);
+}
+
+// Pieces of one size can be put together or taken away. Others are cut until they are.
+function pieces({ a, b, c, d, minus }) {
+  if (b === d && (minus || a + c <= d)) {
+    const at = minus ? a - c : a, cross = (i) => { const w = 248 / d, x = 16 + w * (at + i + .5); return line(x - 6, 24, x + 6, 36, '#fff', 3) + line(x + 6, 24, x - 6, 36, '#fff', 3); };
+    return svg(strip(12, a, d, { x: 16, long: 248, high: 36 }) + strip(12, c, d, { x: 16, long: 248, high: 36, from: at, fill: WARM }).replace(/^<rect[^>]*>/, '') +
+      (minus ? Array.from({ length: c }, (_, i) => cross(i)).join('') : ''), 60);
+  }
+  let small = Math.max(b, d);
+  while (small % b || small % d) small += Math.max(b, d);
+  return svg(written(5, a, b) + strip(6, a, b, { fine: small }) + say(8, 47, minus ? '−' : '+', { size: 17 }) + written(51, c, d) + strip(52, c, d, { fine: small, fill: WARM }), 80);
+}
+
 // A hundred squares, filled ten by ten.
 const hundred = ({ n }) => svg(Array.from({ length: 100 }, (_, i) =>
   box(80 + 12 * Math.floor(i / 10), 4 + 12 * (i % 10), 12, 12, i < n ? FULL : SOFT, '#fff')).join(''), 128);
@@ -127,6 +159,13 @@ function deal({ total, baskets, quotient }, take = 0) {
   foot + (take ? 44 : 18));
 }
 
+// A field too wide to count, cut where the tens end. Two sums a child knows make the one asked for.
+function field({ a, b }) {
+  const ones = b % 10, tens = b - ones, x = 40, wide = 226, cut = ones ? Math.max(120, Math.min(158, wide * tens / b)) : wide;
+  const part = (at, long, n, fill) => box(at, 28, long, 56, fill) + say(at + long / 2, 20, n) + say(at + long / 2, 62, `${a} × ${n}`, { size: 16 });
+  return svg(say(24, 62, a) + part(x, cut, tens, '#a2e8d8') + (ones ? part(x + cut, wide - cut, ones, '#f9d9a0') : ''), 92);
+}
+
 // → what hud.showModelPanel() draws, or null for a sum with a model of its own.
 export function sketch(problem) {
   const { skillId, meta, equation, model } = problem;
@@ -138,6 +177,10 @@ export function sketch(problem) {
     dec_muldiv: () => places(meta, equation.includes('×')),
     frac_dec_pct: () => ruler(meta, equation.includes('%')),
     frac_decimal: () => meta.d === 100 ? hundred(meta) : ruler(meta, false),
+    frac_compare: () => beside(equation.split('→')[0].split('·').map((f) => f.trim())),
+    frac_equiv: () => finer(meta),
+    mult_2digit: () => field(meta),
+    frac_addsub: () => pieces(meta),
     percent_of: () => share(meta),
     percent_adv: () => share(meta),
     scale: () => map(meta),

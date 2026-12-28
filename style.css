@@ -263,10 +263,6 @@ html, body {
 .mp-block.big { width: 54px; height: 54px; box-shadow: 4px -4px 0 #12361f55; margin: 4px 5px 0 0; }
 .mp-rod.alt, .mp-block.alt { background-color: var(--leaf-deep); }
 .mp-rod.b, .mp-block.b { background-color: var(--coral); }
-.mp-line { position: relative; height: 34px; margin: 12px 6px 2px; border-bottom: 5px solid var(--ink-soft); border-radius: 3px; }
-.mp-tick { position: absolute; bottom: -10px; width: 3px; height: 14px; background: var(--ink-soft); border-radius: 2px; }
-.mp-mark { position: absolute; bottom: -2px; transform: translateX(-50%); font-size: calc(22px * var(--text-scale)); animation: slot-pulse 1.1s infinite; }
-.mp-endlabel { position: absolute; bottom: -30px; transform: translateX(-50%); font-size: calc(14px * var(--text-scale)); font-weight: 900; }
 .mp-caption { font-size: calc(17px * var(--text-scale)); font-weight: 900; margin-top: 8px; }
 
 /* ---------- Mimi bubble ---------- */

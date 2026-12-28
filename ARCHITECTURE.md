@@ -664,10 +664,10 @@ scripts/
   `npcSteppable()` predicate keeps NPCs off every interaction tile and the player's
   cell; the claim/free `walk` handshake + synced `npcs[]` row keep tap-to-talk valid
   mid-hop. Dedicated forked Rng (no gameplay RNG); roster-only (crab/crabKing excluded).
-- **Hints** are pictures. A sum with a `model` shows it on the floor or in the hint panel; the ten
-  skills without one (counting on, decimals, percentages, scale, below zero) get a drawing from
-  `math/sketch.js`, and a division deals its coconuts there in rounds. It has no words and leaves the answer open; `tests/sketch.test.mjs` asks for
-  one in every skill and checks that nothing overlaps.
+- **Hints** are pictures. `math/sketch.js` draws them for counting on, division, fractions, decimals,
+  percentages, scale and numbers below zero; other sums show their `model` on the floor or in the hint
+  panel. No drawing has words, and none gives the answer away. `tests/sketch.test.mjs` asks for a
+  hint in every skill and checks that no number stands on another.
 - **Chamber juice** (`verbfx.js`): a consistent glow + ambience layer added
   *on top of* each verb's existing distinct effects — a staged theme-colored "local
   glow" wash on the model on correct (on the ground, never behind the banner), a gentle

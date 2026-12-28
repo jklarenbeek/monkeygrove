@@ -19,7 +19,7 @@ function* sums() {
 }
 
 test('whoever asks for a hint gets something to look at, in every skill', () => {
-  for (const p of sums()) assert.ok((p.model && p.model.kind !== 'none') || sketch(p), p.skillId);
+  for (const p of sums()) assert.ok(sketch(p) || /^(array|strip|field)$/.test(p.model?.kind), p.skillId); // what hud.js can draw
 });
 
 test('the drawings stay inside their frame, and no number stands on another', () => {
@@ -44,11 +44,11 @@ test('the drawings stay inside their frame, and no number stands on another', ()
     }
     // To compare, all numbers must be there. Everywhere else the answer stays open.
     if (!/compare|order/.test(p.skillId)) {
-      assert.ok(words.some((w) => w.what === '?') || p.skillId === 'scale' || p.skillId === 'frac_decimal', p.skillId);
+      assert.ok(words.some((w) => w.what === '?') || /scale|frac_decimal|frac_addsub|mult_2digit/.test(p.skillId), p.skillId);
       if (!/scale|percent|dec_addsub|dec_muldiv/.test(p.skillId)) assert.ok(!words.some((w) => w.what === String(p.answer)) || [0.5, 50].includes(p.answer), `${p.equation} gives ${p.answer} away`);
     }
   }
-  assert.equal(drawn.size, 14);
+  assert.equal(drawn.size, 18);
 });
 
 test('coconuts are dealt in rounds: as many as there are, and the rest in a round that is not full', () => {
@@ -59,5 +59,14 @@ test('coconuts are dealt in rounds: as many as there are, and the rest in a roun
     assert.equal(sketch(p).art.split('<path fill=').length - 1, baskets);
     if (p.skillId === 'frac_of_n') assert.equal(n['#8d5a35'], p.answer, p.equation);
     else assert.deepEqual([n['#8d5a35'], n['#e0669c'] || 0], [quotient * baskets, remainder], p.equation);
+  }
+});
+
+test('a hint about fractions shows the bars and never the answer itself', () => {
+  for (const p of sums()) if (/^frac_(addsub|equiv|compare)$/.test(p.skillId)) {
+    const { art } = sketch(p), names = [...art.matchAll(/font-size="13"[^>]*>(\d+)</g)].map(([, n]) => n);
+    const shown = names.filter((_, i) => i % 2 === 0).map((n, i) => n + '/' + names[i * 2 + 1]);
+    const asked = p.equation.match(/\d+\/\d+/g);
+    assert.ok(shown.every((f) => asked.includes(f)), `${p.equation}: ${shown}`);
   }
 });

@@ -201,19 +201,6 @@ export function showModelPanel(model) {
       html = `<div class="mp-grid" style="grid-template-columns:repeat(${cols},16px) 30px">${cells}</div>
         <div class="mp-caption">${rows} × ${cols} = ?</div>`;
     }
-  } else if (model.kind === 'numberline') {
-    const { n, d, lo = 0, hi = 1 } = model.params;
-    let ticks = '';
-    for (let i = 0; i <= d * (hi - lo); i++) {
-      ticks += `<div class="mp-tick" style="left:${(i / (d * (hi - lo))) * 100}%"></div>`;
-    }
-    const pos = ((n / d - lo) / (hi - lo)) * 100;
-    html = `<div class="mp-line" style="width:280px">${ticks}
-        <div class="mp-mark" style="left:${pos}%">🐵</div>
-        <div class="mp-endlabel" style="left:0">${lo}</div>
-        <div class="mp-endlabel" style="left:100%">${hi}</div>
-      </div>
-      <div class="mp-caption" style="margin-top:30px">${formatEquation(`${n}/${d}`)}</div>`;
   } else if (model.kind === 'field') {
     const { skillId, meta, work } = model.params;
     html = `<div class="mp-field">${drawing({ skillId, meta })}</div>
