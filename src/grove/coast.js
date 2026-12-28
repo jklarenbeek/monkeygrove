@@ -77,7 +77,7 @@ function seaAndShore(art, scene, picnic) {
       b.box(0x9ae6dd, s * 4.43, .031, -.31, .75, .04, .55);
     }
   }
-  const mesh = art.air(b.finish(), .5);
+  const mesh = art.ripples(art.air(b.finish(), .5), 144);
   if (picnic) art.lawn(mesh, PALETTE.grass);
   return mesh;
 }

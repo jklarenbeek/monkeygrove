@@ -319,3 +319,16 @@ test('a palm tree stays green and only wears snow in winter', () => {
     art.dispose();
   }
 });
+
+test('a low sun lays gold on two in three lines of the waves, and by day each has its own colour again', () => {
+  const art = sculptor(), scene = new T.Scene(), b = art.batch(scene, true);
+  for (let i = 0; i < 6; i++) b.box(0x72d9d3, i, 0, 0, 1, 1, 1);
+  b.box(0x8c4b35, 0, 1, 0, 1, 1, 1); // a plank in the same mesh keeps its colour
+  const mesh = art.ripples(b.finish(), 6), field = mesh.geometry.attributes.color, before = [...field.array];
+  const changed = () => Array.from({ length: 7 }, (_, i) => field.array[i * 72] !== before[i * 72]);
+  art.climate(palette({ season: 'summer', phase: 'dusk', blend: .5 }));
+  assert.deepEqual(changed(), [false, true, true, false, true, true, false]);
+  art.climate(palette({ season: 'summer', phase: 'day', blend: .5 }));
+  assert.deepEqual([...field.array], before);
+  art.dispose();
+});

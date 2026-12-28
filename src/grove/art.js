@@ -1,4 +1,5 @@
 import { duckling } from '../mesh/duckling.js';
+import { folk } from '../voxel.js';
 export { sculptor } from './sculptor.js';
 
 // Close-up rig of the island duckling. The cap, cheeks and eye glints
@@ -64,7 +65,8 @@ export function duck(art, parent, x, i, picnic) {
     }
   }
   face.finish();
-  return { actor, head, wings, eyes: eyes.finish(), smile: smile.finish(), x, y: actor.position.y };
+  const looks = { eyes: eyes.finish(), smile: smile.finish() };
+  return { actor: folk(actor), head, wings, ...looks, x, y: actor.position.y };
 }
 
 export function boat(art, group) {

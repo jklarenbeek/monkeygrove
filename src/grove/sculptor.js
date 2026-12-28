@@ -121,9 +121,13 @@ function shine(mesh, level) {
   mesh.material.opacity = level;
   mesh.visible = level > 0;
 }
+const blue = new T.Color(0x2b8fc4);
 function paintSky({ parent, geo, colours, sea }, p) {
   const field = geo.attributes.color;
-  const sky = sea ? [p.sea, p.sea, p.deep, p.deep]
+  // A flat sea keeps some blue under a low sun, and its deep never goes grey or black.
+  const water = p.sea.clone().lerp(blue, .45 * (p.low || 0));
+  const near = p.deep.clone().lerp(water, .3 * (p.low || 0) + .3 * (p.night || 0));
+  const sky = sea ? [water, water, near, near]
     : colours.length === 6 ? [p.sky, p.sky, p.rim, p.sea, p.deep, p.deep] : [p.sky, p.sky, p.rim, p.rim];
   sky.forEach((c, i) => {
     for (const j of [0, 1]) field.setXYZ(i * 2 + j, c.r, c.g, c.b);
@@ -146,6 +150,19 @@ function mow({ field, places, sample, much }, p) {
   for (const i of places) field.setXYZ(i, turf.r, turf.g, turf.b);
   field.needsUpdate = true;
 }
+// The lines of the waves: a low sun lays gold on two in three of them.
+const gold = new T.Color(0xffd9a0), line = new T.Color();
+function waveLines({ geometry }, count) {
+  const field = geometry.attributes.color;
+  return { field, source: field.array.slice(0, count * 72) };
+}
+function gild({ field, source }, { low = 0 }) {
+  for (let i = 0; i < source.length / 3; i++) {
+    line.fromArray(source, i * 3).lerp(gold, Math.floor(i / 24) % 3 ? low * .9 : 0); // 24 corners to a line
+    field.setXYZ(i, line.r, line.g, line.b);
+  }
+  field.needsUpdate = true;
+}
 const evening = new T.Color(0xffc4a0), dark = new T.Color(0x40578a);
 function tint({ mesh, much, sleeps }, { low = 0, night = 0 }) {
   mesh.material.color.setHex(0xffffff).lerp(evening, low * much * .7).lerp(dark, night * much * .85);
@@ -154,7 +171,7 @@ function tint({ mesh, much, sleeps }, { low = 0, night = 0 }) {
 
 export function sculptor() {
   const buffers = new Set();
-  const skies = [], lawns = [], airs = [], glows = [];
+  const skies = [], lawns = [], airs = [], glows = [], lines = [];
   let stars;
   const ink = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: T.DoubleSide });
   const cube = new T.BoxGeometry();
@@ -233,6 +250,8 @@ export function sculptor() {
     airs.push({ mesh, much, sleeps });
     return mesh;
   }
+  // The first `count` boxes of this mesh are the lines of waves.
+  const ripples = (mesh, count) => { lines.push(waveLines(mesh, count)); return mesh; };
   // Windows with the light on. `position` holds triangles in the space of the parent (charm.js).
   function panes(parent, position) {
     if (!position.length) return;
@@ -248,6 +267,7 @@ export function sculptor() {
     glows.forEach(mesh => shine(mesh, fixedLight ? Number(fixedLight === 'night') : p.lamp || 0));
     if (fixedLight) return;
     airs.forEach(part => tint(part, p));
+    lines.forEach(part => gild(part, p));
     skies.forEach(part => paintSky(part, p));
   }
   function dispose() {
@@ -258,5 +278,5 @@ export function sculptor() {
     cube.dispose();
     ink.dispose();
   }
-  return { batch, group, gradient, prop, dispose, climate, lawn, starlight, air, panes };
+  return { batch, group, gradient, prop, dispose, climate, lawn, starlight, air, ripples, panes };
 }
