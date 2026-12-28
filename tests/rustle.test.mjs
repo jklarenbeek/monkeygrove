@@ -125,3 +125,33 @@ test('a star stone plays its note under the finger, and another one can follow a
     assert.deepEqual(heard, [72, 73, 72]);
   } finally { audio.note = note; }
 });
+
+test('a tree that bears something lets it fall on its own tile, where it jumps and is gone', () => {
+  const heard = [], note = audio.note;
+  audio.note = n => { heard.push(n); };
+  try {
+    for (const [kind, season, falls] of [['fruit', 'summer', true], ['fruit', 'winter', false], ['oak', 'autumn', true], ['oak', 'spring', false], ['pine', 'winter', true], ['blossom', 'spring', false]]) {
+      const game = wood();
+      game.place.season = season;
+      game.place.woods.trees[0].kind = kind;
+      heard.length = 0;
+      assert.equal(rustle(game, 200, 245), true);
+      const thing = game.place.group.children.find(o => o.type === 'Group' && o.children[0].geometry.parameters.width !== .13);
+      assert.equal(!!thing, falls, kind + ' in ' + season);
+      let high = 0, low = 9, out = 0;
+      for (let t = 0; falls && t < 2500; t += 20) {
+        updateTweens(20);
+        const { x, y, z } = thing.position; // the camera looks to -z, and it is drawn three tiles nearer
+        high = Math.max(high, y); low = Math.min(low, y); out = Math.max(out, x, z - 3);
+      }
+      if (falls) { assert.ok(high > 1 && Math.abs(low) < 1e-6 && out < .5, [high, low, out].join()); assert.equal(heard.length, 2); }
+      run(3000);
+      assert.equal(game.place.group.children.length, 1, 'nothing stays behind');
+    }
+    settings().reduceMotion = true;
+    const game = wood();
+    game.place.woods.trees[0].kind = 'pine';
+    rustle(game, 200, 245);
+    assert.ok(!game.place.group.children.some(o => o.type === 'Group'), 'calm motion');
+  } finally { audio.note = note; }
+});

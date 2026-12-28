@@ -471,6 +471,8 @@ scripts/
   From low to high, all eight send up a rocket. A thing with a `seat` (the moon, the boat, the
   bench, the log by the fire) lets an explorer nearby sit down for a tune (`sit` in `tricks.js`).
   The next step ends it, and the cell of the explorer never changes.
+  A fruit tree, an oak or a pine also lets something fall (`DROPS`, by kind and season). It jumps up twice
+  with a note, stays on the tile of the tree and is gone after 2.6 seconds; calm motion leaves it out.
 - **Smoke and embers** (`smoke.js`, Medium and High, islands). A mesh that carries `puffs` or
   `embers` (places in its own space) gets smoke or sparks there. All of them are one instanced
   draw and move in the vertex shader. Calm motion hides them.

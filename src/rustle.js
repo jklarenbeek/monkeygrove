@@ -1,5 +1,5 @@
 // Tap a tree and it shakes. Leaves come down in the colours it wears now: green, blossom, autumn
-// or snow. In some trees a bird was asleep. It costs nothing, gives nothing and is not saved.
+// or snow. In some trees a bird was asleep, and some let something fall. It costs nothing, gives nothing and is not saved.
 import { BoxGeometry, Color, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, Vector3 } from 'three';
 import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
@@ -74,6 +74,47 @@ function shed(place, from, wide, colours, calm, { n = 14, big = 1, hop = 0, rise
   } });
 }
 
+// What falls out of a tree: boxes of [colour, width, height, x, y], the note of its landing, and when it hangs there.
+const DROPS = {
+  fruit: { parts: [[0xffc53d, .28, .26, 0, .13], [0x4aa84c, .12, .06, .06, .29]], note: 72, not: ['winter'] },
+  oak: { parts: [[0xd9994f, .21, .22, 0, .11], [0x7d5138, .27, .09, 0, .26]], note: 79, not: ['winter', 'spring'] },
+  pine: { parts: [[0x9a6640, .27, .13, 0, .065], [0xc08a58, .21, .12, 0, .19], [0x9a6640, .13, .1, 0, .3]], note: 67, not: [] },
+};
+// It falls beside the trunk, on the side of the viewer and never off the tile of the tree, jumps up twice
+// and is gone a moment later. Like the leaves it is drawn in front of the wood around.
+const JUMPS = [[.2, 0], [.4, .42], [.54, .14]]; // when it touches the ground, and how high it jumped before
+function drop(place, foot, high, kind) {
+  const what = DROPS[kind];
+  if (!what || what.not.includes(place.season)) return;
+  const thing = new Group(), front = away.clone();
+  for (const [color, w, h, x, y] of what.parts) {
+    const material = new MeshLambertMaterial({ color }), mesh = new Mesh(new BoxGeometry(w, h, w), material);
+    material._owned = true;
+    mesh.position.set(x, y, 0);
+    thing.add(mesh);
+  }
+  thing.rotation.y = foot.x * 3;
+  place.group.add(thing);
+  let landed = 0;
+  tween({ ms: 2600, ease: ease.linear, onUpdate(_, k) {
+    let y = 0;
+    const next = JUMPS.findIndex(([at]) => k < at);
+    if (next === 0) y = high * (1 - (k / JUMPS[0][0]) ** 2);
+    else if (next > 0) {
+      const from = JUMPS[next - 1][0], t = (k - from) / (JUMPS[next][0] - from);
+      y = 4 * t * (1 - t) * JUMPS[next][1];
+    }
+    if (landed < 2 && k >= JUMPS[landed][0]) audio.note(what.note + 5 * landed++);
+    const out = Math.min(1, k / JUMPS[2][0]) * .2; // to the right on the screen, so the trunk is not behind it
+    thing.position.set(foot.x + .25 + out, foot.y + y, foot.z + .15 - out).addScaledVector(front, -NEARER);
+    thing.rotation.z = Math.sin(Math.min(1, k / JUMPS[2][0]) * Math.PI * 2) * .5;
+    thing.scale.setScalar(Math.min(1, k * 20, (1 - k) * 9) || .01);
+  }, onDone() {
+    thing.removeFromParent();
+    for (const { geometry, material } of thing.children) { geometry.dispose(); material.dispose(); }
+  } });
+}
+
 function fly(place, from, colour, { size = 1, wing = 0 } = {}) {
   const bird = new Group(), part = (hex, w, h, d, x = 0, y = 0, z = 0) => {
     const material = new MeshLambertMaterial({ color: hex });
@@ -103,7 +144,7 @@ function fly(place, from, colour, { size = 1, wing = 0 } = {}) {
 export function rustle(game, x, y) {
   const { place, world } = game, tree = world.camera && under(place, world, x, y);
   if (!tree || busy.has(tree.key)) return false;
-  const { wood: { mesh }, i, tall, key } = tree, rest = new Matrix4(), calm = reducedMotion();
+  const { wood: { mesh, kind }, i, tall, key } = tree, rest = new Matrix4(), calm = reducedMotion();
   mesh.getMatrixAt(i, rest);
   const crown = base.setFromMatrixPosition(rest).clone();
   crown.y += tall * .7;
@@ -124,6 +165,7 @@ export function rustle(game, x, y) {
     mesh.instanceMatrix.needsUpdate = true;
   } });
   const { elements: e } = rest;
+  if (!calm) drop(place, new Vector3(e[12], e[13], e[14]), tall * .5, kind);
   if (!calm && Math.round(e[12] * 5 + e[14] * 11) % 4 === 0) fly(place, crown, feathers[i % 3]);
   return true;
 }
