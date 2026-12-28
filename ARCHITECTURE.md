@@ -555,7 +555,8 @@ scripts/
 - **Island scenes** (`atlas/island-art.js`). The six cards of "On the island" and the songs of the
   stage (`screens/stage.js`) show the models of the island in a small drawn scene.
 - **More drawings above a page.** `screens/film-art.js` has a scene for each story on the shelf, `atlas/market-art.js`
-  those of the apple baskets, the herb stall and the rainy day, `screens/gear-art.js` the oven, shelf and lights a shop
+  those of the apple baskets, the herb stall and the rainy day, `atlas/kite-art.js` those of the kites, the juice
+  stand and Tuk's workshop, `screens/gear-art.js` the oven, shelf and lights a shop
   saves for. Each is made when its page opens and borrows its parts from `island-art.js`, `ride-art.js` and `figures.js`.
 - **Great sights on the islands** (`chamber/sights.js`, `plantLandmarks`). The ship, glasshouse, stump and temple behind the
   lessons also stand on the island of their world, on every tier. `land.js` keeps a pad of three by three tiles (`6`) near
