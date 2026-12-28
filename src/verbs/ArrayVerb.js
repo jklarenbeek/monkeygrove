@@ -12,6 +12,11 @@ import { plant } from './flowerbed.js';
 // flag, then walk — the bed stretches between the flag and the monkey. Press
 // 🌱 again to plant the bed; press it back on the flag to take the flag back.
 
+// The bed is freshly dug, dark soil: green went lost beside the grass. Its rows are bands, and in a
+// band every square can be counted. [[even row], [odd row]], each for an even and an odd column.
+export const DRY = [[0xc0915f, 0xd2a574], [0xd2a574, 0xc0915f]];
+export const DUG = [[0x57331c, 0x744a2c], [0x673f24, 0x855836]];
+
 export class ArrayVerb extends VerbBase {
   begin() {
     const { place, hud } = this.ctx;
@@ -73,9 +78,7 @@ export class ArrayVerb extends VerbBase {
     for (let z = this.minZ; z <= this.maxZ; z++) {
       for (let x = this.minX; x <= this.maxX; x++) {
         const sel = r && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
-        place.tintCell(x, z, sel
-          ? ((z - r.z0) % 2 ? 0xaef0b2 : 0x8fe39a)
-          : ((x + z) % 2 ? 0xb98a5e : 0xa1764e));
+        place.tintCell(x, z, (sel ? DUG[(z - r.z0) % 2] : DRY[z % 2])[x % 2]);
       }
     }
     this.ctx.hud.setVerbPanel(this._panel());
