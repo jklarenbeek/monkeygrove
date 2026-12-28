@@ -12,6 +12,9 @@ const denylist = self.__PAGES__;
 const former = 'grove-former';
 
 self.skipWaiting();
+// Chrome sometimes misses that. A page that sees this version wait asks once more (page.js), and
+// for pages from before 1.24.35 the version does so itself (below).
+self.addEventListener('message', event => { if (event.data === 'start') self.skipWaiting(); });
 clientsClaim();
 precacheAndRoute(files);
 cleanupOutdatedCaches();
@@ -50,7 +53,9 @@ async function keepFormer() {
   for (const request of old) await kept.put(request, await cache.match(request));
 }
 
-self.addEventListener('install', event => event.waitUntil(Promise.all([hurry(), keepFormer().catch(() => {})])));
+self.addEventListener('install', event => event.waitUntil(Promise.all([hurry(), keepFormer().catch(() => {})]).then(() => {
+  for (const seconds of [4, 8]) setTimeout(() => self.skipWaiting(), seconds * 1000);
+})));
 
 // Games from before src/update/page.js never notice a new version. Reload those pages
 // once. A page that looks after itself has left a mark and is not disturbed.

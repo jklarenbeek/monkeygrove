@@ -85,18 +85,18 @@ test('a first visit leaves the line to the game, and a page that is put away sti
 });
 
 function device(controller, active) {
-  const it = { timers: [], nudges: [], updates: 0, copies: 0, loads: 0, playing: false, found: [], refuse: false }, kept = {};
+  const it = { timers: [], starts: [], asked: [], updates: 0, copies: 0, loads: 0, playing: false, found: [], refuse: false }, kept = {};
   it.registration = { active, addEventListener: (_, fn) => it.found.push(fn),
     update: async () => { it.updates++; if (it.refuse) throw new Error('broken off'); } };
   new Function('window', 'document', 'navigator', 'setTimeout', 'clearTimeout', 'setInterval', 'CustomEvent', 'sessionStorage', 'location', readFileSync(root('src/update/page.js'), 'utf8'))(
     { addEventListener() {}, dispatchEvent: () => !it.playing },
     { hidden: false, readyState: 'complete', currentScript: { getAttribute: () => '/monkeygrove/' }, addEventListener() {} },
     { serviceWorker: { controller, addEventListener() {}, register: async () => { it.copies++; return it.registration; } } },
-    (fn, ms) => ms !== 10000 && it[ms === 12000 ? 'nudges' : 'timers'].push([fn, ms]), () => {}, () => 0, class {},
+    (fn, ms) => ms !== 10000 && it[ms === 4000 ? 'starts' : 'timers'].push([fn, ms]), () => {}, () => 0, class {},
     { getItem: key => kept[key], setItem: (key, value) => { kept[key] = value; } }, { reload: () => { it.loads++; } });
   it.wait = () => new Promise(resolve => { setTimeout(resolve, 5); });
   it.arrive = (...states) => {
-    const worker = it.registration.installing = { addEventListener: (_, fn) => { worker.change = fn; } };
+    const worker = it.registration.installing = { postMessage: word => it.asked.push(word), addEventListener: (_, fn) => { worker.change = fn; } };
     it.found[0]();
     for (worker.state of states) worker.change();
   };
@@ -137,27 +137,30 @@ test('also when the browser itself reports it, and on a first visit', async () =
   assert.equal(first.copies, 2, 'the browser forgot a copy that never became whole, so it is asked for anew');
 });
 
-test('a whole version that the browser keeps waiting is set free by one reload, never during play', async () => {
-  const it = device({}, {}), last = () => it.nudges.at(-1)[0]();
+test('a whole version that the browser keeps waiting is asked to start again, without a page load', async () => {
+  const it = device({}, {}), last = () => it.starts.at(-1)[0]();
   await it.wait();
   it.arrive('installed', 'activated');
   last();
-  assert.equal(it.loads, 0, 'this one started by itself');
+  assert.deepEqual(it.asked, [], 'this one started by itself');
   it.playing = true;
   it.arrive('installed');
   last();
-  assert.equal(it.loads, 0, 'a child is playing');
-  it.playing = false;
   last();
-  assert.equal(it.loads, 1);
-  it.arrive('installed');
-  last();
-  assert.equal(it.loads, 1, 'once, whatever happens');
+  assert.deepEqual([it.asked, it.loads], [['start', 'start'], 0], 'also while a child plays, for nothing changes on the screen');
+  for (let i = 0; i < 99; i++) last();
+  assert.ok(it.starts.length <= 76, 'five minutes, then Chrome has let go by itself');
+  const slow = device({}, {});
+  slow.registration.waiting = { state: 'installed', postMessage: word => slow.asked.push(word) };
+  await slow.wait();
+  slow.starts[0][0]();
+  assert.deepEqual(slow.asked, ['start'], 'it was whole before this page listened');
   const first = device(null, null);
   first.timers.shift()[0]();
   await first.wait();
   first.arrive('installed');
-  assert.equal(first.nudges.length, 0, 'the first copy for playing offline changes nothing on the screen');
+  assert.equal(first.starts.length, 0, 'the first copy for playing offline has nothing to replace');
+  assert.match(readFileSync(root('src/update/sw.js'), 'utf8'), /'message'.*'start'.*skipWaiting\(\)/);
 });
 
 test('a page that started from the old version while the new one took over hears about it', async () => {

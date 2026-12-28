@@ -1529,8 +1529,9 @@ A device keeps one complete version of the game. Three files in `src/update/` re
   half a minute. During play a button waits on the island. Settings show the version
   and a button that compares with the server and, if nothing else works, fetches the
   game again. It never touches what is saved in localStorage.
-- Now and then Chrome keeps a complete new version waiting for five minutes. After twelve seconds the
-  start screen loads once more, which sets it free ('stuck' in `page.js`). A child who plays notices nothing.
+- Now and then Chrome keeps a complete new version waiting for five minutes. After four seconds the
+  page asks that version to start once more (`start()` in `page.js`, `message` in `sw.js`). Do not load the
+  page for this: Chrome can hang when the versions change during a load.
 
 Keep the address `sw.js`, a classic script. Games from before 1.24.0 have no
 `page.js` and only ever ask for that file. When it starts for the first time, the worker

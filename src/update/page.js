@@ -1,7 +1,7 @@
 // Brings an installed game up to date. This is a classic script of its own, beside the
 // game (see vite.config.js): when a version cannot start, this still fetches the next one.
-// It announces 'groveupdate' with 'coming', 'ready', 'stuck' or 'idle'. The game answers a ready
-// or stuck version with preventDefault() when a child is playing, and calls apply() later.
+// It announces 'groveupdate' with 'coming', 'ready' or 'idle'. The game answers 'ready'
+// with preventDefault() when a child is playing, and calls apply() later.
 (function () {
   var worker = navigator.serviceWorker;
   if (!worker) return;
@@ -35,7 +35,7 @@
     var whole = false;
     next.addEventListener('statechange', function () {
       if (next.state !== 'redundant') whole = true;
-      if (next.state === 'installed' && installed) setTimeout(function () { nudge(next); }, 12000);
+      if (next.state === 'installed' && installed) start(next, 75);
       if (whole) return;
       if (update.state === 'coming') tell('idle');
       retry();
@@ -43,16 +43,15 @@
   }
 
   // About one time in twenty Chrome keeps a whole new version waiting for five minutes, because it
-  // thinks the former one is still busy. Loading the page once more sets it free. Not while a
-  // child is playing (notice.js), and only once, so this can never keep reloading.
-  function nudge(next) {
-    if (next.state !== 'installed') return;
-    try {
-      if (sessionStorage.getItem('grove-nudged')) return;
-      if (!window.dispatchEvent(new CustomEvent('groveupdate', { cancelable: true, detail: 'stuck' }))) return;
-      sessionStorage.setItem('grove-nudged', 1);
-    } catch (e) { return; }
-    location.reload();
+  // thinks the former one is still busy. Asking that version to start once more sets it free (sw.js).
+  // Nothing changes on the screen, so this is fine while a child is playing. Loading the page
+  // instead also works, but Chrome can hang when the versions change during that load.
+  function start(next, times) {
+    setTimeout(function () {
+      if (next.state !== 'installed') return;
+      next.postMessage('start');
+      if (times > 1) start(next, times - 1);
+    }, 4000);
   }
 
   // A download broke off. What did arrive stays, so soon there is less to fetch.
@@ -134,6 +133,8 @@
     mark.catch(function () {}).then(function () { return worker.register(base + 'sw.js', { scope: base, updateViaCache: 'none' }); }).then(function (r) {
       if (r.active) installed = true;
       if (r.installing) follow(r.installing);
+      // On a slow device a new version can be whole before this page listens.
+      else if (r.waiting && installed) start(r.waiting, 75);
       if (r !== registration) r.addEventListener('updatefound', function () { follow(r.installing); });
       registration = r;
       check(true);
