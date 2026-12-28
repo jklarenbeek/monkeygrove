@@ -1,16 +1,7 @@
-// The Banyan Gem Tree. Its ten gems are the steps in which the table grows: the gem of 7 holds what
-// 7 adds, from 1 × 7 to 7 × 7 and back to 7 × 1. It begins small with the first of those, and is
-// whole with the last. The facts below have the colour of their gem, so 6 × 7 has that of 7 × 6.
-export const GEMS = ['#ffa8a0', '#ffc27a', '#ffe26a', '#c3ea72', '#86e3a2', '#84e2dc', '#94ccff', '#b9baff', '#dcb0ff', '#ffb0dc'];
-const box = (c, x, y, w, h) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`;
+// The Banyan Gem Tree as a drawing above its page, with the gems of gemtree.js.
+import { GEMS, grown } from '../gemtree.js';
 
-// Which gem a fact belongs to, and how far each of the ten has grown (0 … 1).
-export const gemOf = (a, b) => Math.max(a, b);
-export function grown(lit) {
-  const n = Array(11).fill(0);
-  for (const key of lit) { const [a, b] = key.split('x').map(Number); if (a <= 10 && b <= 10) n[gemOf(a, b)]++; }
-  return n.slice(1).map((count, i) => Math.min(1, count / (2 * i + 1)));
-}
+const box = (c, x, y, w, h) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`;
 
 const spots = [[52, 66], [84, 40], [90, 82], [122, 58], [130, 22], [160, 88], [168, 42], [204, 66], [212, 30], [244, 58]];
 const gem = (part, i) => {

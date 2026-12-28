@@ -11,6 +11,7 @@ import { villages } from './villages/atlas.js';
 import { readDesign } from './grove/lanterns.js';
 import { lanternFrame } from './grove/lantern-frame.js';
 import { HubPlace } from './chamber/index.js';
+import { grown } from './gemtree.js';
 import { Particles, makeProp } from './entities.js';
 import { PROPS } from './models.js';
 import { masteryReport } from './math/results.js';
@@ -156,6 +157,7 @@ export class HubController {
       unlocked: status.filter((b) => b.state === 'unlocked').map((b) => b.id),
       crabKing: !!g.profile.flags.festivalDone,
       festival: !!g.profile.flags.festivalDone,
+      gems: grown(report.gems.lit),
       routes: g.atlas && (rows => g.atlas.archipelago(rows, district)),
     }, gateStages, storyBloom);
     g.particles = new Particles(g.place.group);
@@ -178,6 +180,7 @@ export class HubController {
       g.place.group.add(mesh);
     }
     this.celebrateGateGrowth(pct, gateStages);
+    this.celebrateGems(report.gems.lit.length);
     g.avatar.spawnAvatar();
     const spawn = (g.place.markers.P || [{ x: 11, z: 11 }])[0];
     if (!this.placePlayerAtHubReturn()) {
@@ -248,6 +251,15 @@ export class HubController {
     tower.add(lamp, glow);
     place.group.add(tower);
     place.registerPickable(tower, cell, { anchorY: .7, magnet: 20 });
+  }
+
+  // Whoever comes back with more gems than before sees them sparkle in the tree.
+  celebrateGems(count) {
+    const g = this.game, tok = g.flowToken, { id } = g.profile, tree = g.place.tree;
+    if (tree && this.gemmed?.id === id && this.gemmed.count < count) {
+      delay(900, () => { if (tok === g.flowToken) g.particles?.confetti(tree.position.clone().setY(tree.position.y + 2), 24); });
+    }
+    this.gemmed = { id, count };
   }
 
   celebrateGateGrowth(pct, gateStages) {

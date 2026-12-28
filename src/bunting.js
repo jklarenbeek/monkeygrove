@@ -1,4 +1,4 @@
-// Ropes with little flags and lamps around the square of the great palm, and up into its crown. The
+// Ropes with little flags and lamps around the square of the gem tree, and up into its crown. The
 // flags wear the colours of the season, the lamps glow after dark. Each tile below them plays a
 // note, so whoever hops around makes a tune, and flags and lamps dance along. On Medium and High.
 // Two draws, and the wind is worked out by the graphics card.
@@ -20,13 +20,13 @@ const LAMPS = [0xffdc5e, 0xff7a55, 0x7fe0ff, 0xff9ad6];
 
 const FIVE = [0, 2, 4, 7, 9]; // these notes sound well in any order
 
-// The note of a tile, counted from the palm: up to the right, and up towards the back.
+// The note of a tile, counted from the tree: up to the right, and up towards the back.
 export function noteAt(x, z) {
   const n = x + 4 - z * 2;
   return 67 + 12 * Math.floor(n / 5) + FIVE[((n % 5) + 5) % 5];
 }
 
-// The corners of the square: the largest one with four level corners, as high as the foot of the palm.
+// The corners of the square: the largest one with four level corners, as high as the foot of the tree.
 export function corners(place, tree) {
   const foot = place.cellAt(tree.x, tree.z)?.h || 0, turns = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
   const size = [[2, 2], [2, 1], [1, 2]].find(([w, d]) => turns.every(([a, b]) => {

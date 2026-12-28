@@ -10,6 +10,8 @@ import { GFX } from '../gfx.js';
 import { broad } from '../anim.js';
 import { t } from '../i18n.js';
 import { makeGlowSprite } from '../glow.js';
+import { BANYAN, gems } from '../gemtree.js';
+import { voxelMaterial } from '../voxel.js';
 import { attachBuildIdle, attachNestGlow } from '../reactive.js';
 import { attachNpcRoutine } from '../npc.js';
 import { Place } from './place.js';
@@ -60,11 +62,17 @@ export class HubPlace extends Place {
     }
     const tree = (this.markers.T || [])[0];
     if (tree) {
-      this.tree = makeProp(PROPS.palm, 2.6, 'prop:bigpalm');
+      this.tree = makeProp(BANYAN, 2.6, 'prop:gemtree');
       this.tree.position.copy(this.worldPos(tree.x, tree.z));
       this.group.add(this.tree);
       this.registerPickable(this.tree, tree, { anchorY: 1.2, magnet: 30 });
       this.addGroundShadow(tree.x, tree.z, { radius: 0.7, opacity: 0.22 });
+      // What the child knows of the tables, as gems. On Low they are lit like all else, and drawn along with it.
+      const jewels = new THREE.Mesh(gems(this.island.gems || Array(10).fill(1), !this.island.gems), GFX.toneMap ? new THREE.MeshBasicMaterial({ vertexColors: true }) : voxelMaterial());
+      jewels.material._owned = GFX.toneMap;
+      jewels.position.copy(this.tree.position);
+      jewels.scale.copy(this.tree.scale);
+      this.group.add(jewels);
       // a soft magic glow crowns the gem tree on high tier (additive glow sprite);
       // gated to bloom so low/medium stay exactly as today
       if (GFX.bloom) {

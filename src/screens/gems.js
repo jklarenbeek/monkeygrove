@@ -5,7 +5,8 @@
 import { open, heading, button, closeButton, rich } from '../ui.js';
 import { WORLD_EMOJI } from './core.js';
 import { wonderText } from './result.js';
-import { GEMS, gemOf, gemTree } from './gem-art.js';
+import { gemTree } from './gem-art.js';
+import { GEMS, gemOf } from '../gemtree.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
 import { LOCI_EMOJI, formatFact } from '../memory/data.js';

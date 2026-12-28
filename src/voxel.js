@@ -206,7 +206,7 @@ export function buildVoxelMesh(model, opts = {}) {
     }
   }
   const mesh = new THREE.Mesh(geo, voxelMaterial());
-  if (/^prop:(palm|palmSmall|bigpalm|bush|tree)$/.test(opts.cacheKey)) mesh.foliage = geo;
+  if (/^prop:(palm|palmSmall|gemtree|bush|tree)$/.test(opts.cacheKey)) mesh.foliage = geo;
   mesh.evergreen = /^prop:palm/.test(opts.cacheKey); // a palm neither blossoms nor turns orange
   if (opts.cacheKey === 'prop:lantern') mesh.lamp = true; // charm.js lights the ground below
   mesh.glass = GLASS[opts.cacheKey];                      // and these colours, after dark
