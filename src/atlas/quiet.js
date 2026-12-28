@@ -5,6 +5,7 @@
 // spots that light the ground after dark, beside the windows, which do so by themselves. Only the houses
 // and the boat close a cell. Posts and stones stand on corners, where nobody walks.
 import { placeOf } from './dial.js';
+import { sendUp } from '../skylantern.js';
 
 const wood = 0x8a5530, dark = 0x6d4226, cream = 0xfffaf0, glow = 0xffe27a;
 export const closed = {
@@ -51,7 +52,7 @@ const straw = [0xffe27a, 0xf2c14e], drops = [0x8fe3ff, 0xdff6ff, 0x2a9ccb], spar
 const tints = [0xfff3a0, 0x9fe3ff, 0xffb3d1, 0xc9b6ff], paper = [0xff8f5c, 0xffc23d, 0xff8fb5, 0x7fd8e8, 0xa9e07a];
 const scale = [72, 74, 76, 77, 79, 81, 83, 84];
 const toys = {
-  coast: [[[-.5, .8, 4.5, .9], 'door', paper], [[1, .35, 5.4, .4], 'pop', paper, 0, { sends: true }], [[1.02, .3, 4.4, .5], 'hop', paper, 0, { seat: [1.02, .35, 4.5], tune: [79, 76, 72, 76, 79, 84, 79] }]],
+  coast: [[[-.5, .8, 4.5, .9], 'door', paper], [[1, .35, 5.4, .4], 'pop', paper, 0, { sends: sendUp }], [[1.02, .3, 4.4, .5], 'hop', paper, 0, { seat: [1.02, .35, 4.5], tune: [79, 76, 72, 76, 79, 84, 79] }]],
   moon: [[[.5, .8, 4.5, .9], 'door', drops], [[-2, .4, 4.5, .7], 'splash', drops, 0, { seat: [-2, .38, 4.5], tune: [67, 72, 76, 72, 67, 72, 76], rock: .3 }], [[2.5, .7, 4.5, .7], 'plant', [0xff8fb5, 0xffc23d, 0xa7e3d4]], [[3.5, .9, .5, .8], 'sparkle', tints, 0, { seat: [3.5, .42, .5], tune: [76, 79, 84, 0, 83, 79, 76, 72], rock: .26 }]],
   stars: [[[-.5, .9, -5.5, .9], 'door', tints], ...stones.map(([x, z], i) => [[x, .5, z, .5], scale[i], [tints[i % 4]], i + 1])],
   mill: [[[1, .7, 3, .6], 'swoosh', straw]],

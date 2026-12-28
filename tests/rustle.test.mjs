@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { audio } from '../src/audio.js';
-import { glimmer, pluck, poke, rustle } from '../src/rustle.js';
+import { glimmer, pluck, poke, rustle, send } from '../src/rustle.js';
 import { InputController } from '../src/input.js';
 import { settings } from '../src/state.js';
 import { cancelAllTweens, updateTweens } from '../src/anim.js';
@@ -157,11 +157,11 @@ test('a tree that bears something lets it fall on its own tile, where it jumps a
 });
 
 test('the crate of Lantern Coast sends up lanterns, a few at a time, and none with calm motion', async () => {
-  const { MOST } = await import('../src/skylantern.js');
+  const { MOST, sendUp } = await import('../src/skylantern.js');
   const { world, place } = wood(), heard = [], { note } = audio;
   audio.note = midi => heard.push(midi);
   try {
-    place.toys = [{ spot: new THREE.Vector3(0, 0, 0), wide: .5, sound: 'pop', colours: [0xff8f5c, 0x7fd8e8], sends: true }];
+    place.toys = [{ spot: new THREE.Vector3(0, 0, 0), wide: .5, sound: 'pop', colours: [0xff8f5c, 0x7fd8e8], sends: sendUp }];
     const before = place.group.children.length, tap = () => { assert.equal(poke({ world, place }, 200, 300), true); run(750); };
     tap();
     const [lantern] = place.skyLanterns, low = lantern.position.y;
@@ -173,6 +173,11 @@ test('the crate of Lantern Coast sends up lanterns, a few at a time, and none wi
     run(10000);
     assert.equal(place.skyLanterns.size, 0);
     assert.equal(place.group.children.length, before, 'nothing stays behind');
+    place.toys.push({ spot: new THREE.Vector3(.8, 0, 0), wide: .5, sound: 'hop', colours: [0xffffff] });
+    assert.equal(send({ world, place }, 220, 300), false, 'the bench beside it is nearer');
+    assert.equal(send({ world, place }, 203, 300), true);
+    assert.equal(place.skyLanterns.size, 1);
+    run(10000);
     settings().reduceMotion = true;
     tap();
     assert.equal(place.skyLanterns.size, 0);
