@@ -164,7 +164,12 @@ function colourPlants(group, sky) {
   });
 }
 
-const moon = new T.Color(0x2c4a7c);
+const moon = new T.Color(0x2c4a7c), evening = new T.Color(0xffd2a0);
+// Blue moonlight makes the sand of a lesson look like grey clay. So there the light of the night is warm.
+export function warmEvening({ sun, hemi }, night) {
+  sun.color.lerp(evening, night * .5);
+  hemi.color.lerp(evening, night * .3);
+}
 function applyWorld(world, place, p) {
   const base = world.mood;
   world.sun.color.copy(p.sun);
@@ -189,6 +194,7 @@ function applyWorld(world, place, p) {
     world.hemi.intensity *= 1 + .75 * p.night;
     world.sun.intensity *= 1 + .35 * p.night;
   }
+  if (place.lesson) warmEvening(world, p.night * (snowy ? .8 : 1)); // snow stays blue
   world.hemi.groundColor.lerp(moon, night * .7);
   warmth(world, p.lamp, world.folk);
   // Where there is work to do the northern lights are only a glimmer.

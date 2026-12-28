@@ -285,6 +285,8 @@ scripts/
   still countable. Low has a plain floor in the same colours, with the same seasons. Its hills show
   earth below the grass or the snow (`plainGround`): worked out for the corners of a tile only, so it
   needs no extra triangle and no work for each point of the picture.
+- **Night in a lesson** (`warmEvening` in `climate.js`, every tier). The light over the board is warm, so that sand
+  stays sand and the stones stand out. The sea around it stays blue.
 - **Charm** (`charm.js`, a lazy chunk, Medium and High). Pools of lamplight at night,
   footprints on sand and snow, rings where a finger touches open water, a whale that
   visits the home island and answers a tap with a rainbow, and quiet fireworks on the

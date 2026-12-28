@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { palette } from '../src/climate.js';
+import { palette, warmEvening } from '../src/climate.js';
 import { afterRain, forecast } from '../src/seasons.js';
 import { createWaterSurface } from '../src/water.js';
 import { attachLamps, findGlass, litTiles } from '../src/lamps.js';
@@ -155,4 +155,14 @@ test('in blue light everybody keeps their own warm colour, by day nothing change
   assert.equal(pal.material.color, folkLight);
   assert.notEqual(pal.material, voxelMaterial());
   assert.deepEqual(folkLight.toArray(), [1, 1, 1], 'plain for every other scene');
+});
+
+test('the sand of a lesson stays warm at night, and by day nothing changes', () => {
+  const p = palette({ season: 'summer', phase: 'night', blend: .5 }), sand = new THREE.Color(0xe8c690);
+  const world = night => { const w = { sun: { color: p.sun.clone() }, hemi: { color: p.fill.clone() } }; warmEvening(w, night); return w; };
+  const seen = ({ sun, hemi }) => sun.color.clone().add(hemi.color).multiply(sand);
+  const before = seen(world(0)), after = seen(world(1));
+  assert.ok(before.r < before.g, 'moonlight alone turns sand green');
+  assert.ok(after.r > after.g && after.g > after.b);
+  assert.ok(world(0).sun.color.equals(p.sun));
 });

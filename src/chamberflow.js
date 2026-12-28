@@ -133,6 +133,7 @@ export class ChamberFlow {
     // scattered to new spots — all seeded, so duels stay perfectly fair
     const rows = varyLayout(g.chamberRng.pick(templates), g.chamberRng);
     g.place = new Place(g.world, g.currentWorld || 'garden');
+    g.place.lesson = true; // warm light at night (climate.js)
     const seed = g.chamberRng.int(1, 1e9);
     g.place.buildFrom(surround(rows, g.place.theme, seed, GFX.decorDensity ? 2 : 0), { seed, board: rows });
     g.place.sight = plantSight(g.place); // loads with the lessons, not with the island
