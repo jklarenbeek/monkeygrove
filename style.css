@@ -1077,7 +1077,7 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   animation: tagline-in .55s cubic-bezier(.34,1.56,.64,1) .7s backwards;
 }
 @keyframes tagline-in { 0% { transform: translateY(-14px) scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.attract-bottom { position:relative; z-index:1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.attract-bottom { z-index:1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 /* The numbers of the title (chase.js): ten places to fill, and a button that goes along with each number in the air. */
 .chase { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .chase button { position:absolute; left:0; top:0; width:84px; height:84px; margin:-42px 0 0 -42px; padding:0; border:0; border-radius:50%; background:none; pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent; }
