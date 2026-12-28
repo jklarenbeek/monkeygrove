@@ -1,7 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ShaderChunk } from 'three';
+import { DirectionalLight, ShaderChunk, Vector3 } from 'three';
 import { quickShadows, useQuickShadows } from '../src/shadow.js';
+import { World } from '../src/world.js';
 
 test('the installed three.js takes the quick shadows, with the full blend kept for the edges', () => {
   const before = ShaderChunk.shadowmap_pars_fragment, after = quickShadows(before);
@@ -16,4 +17,42 @@ test('the installed three.js takes the quick shadows, with the full blend kept f
   const once = ShaderChunk.shadowmap_pars_fragment;
   useQuickShadows();
   assert.equal(ShaderChunk.shadowmap_pars_fragment, once);
+});
+
+// Where a point of the land falls on the shadow map, in points of that map.
+function sunny(size, span) {
+  const sun = new DirectionalLight();
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(size, size);
+  const world = { sun, sunOffset: 8, baseVSpan: span };
+  return { sun, world, at(x, z, thing) {
+    World.prototype._aimSun.call(world, x, 0, z);
+    sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+    sun.shadow.updateMatrices(sun);
+    const p = thing.clone().applyMatrix4(sun.shadow.matrix);
+    return [p.x * size, p.y * size, p.z];
+  } };
+}
+
+test('shadows do not crawl while the view travels: the box moves by whole points', () => {
+  for (const [size, span] of [[1024, 13], [2048, 9.7]]) {
+    const { at } = sunny(size, span), thing = new Vector3(1.3, .4, -2.1), first = at(0, 0, thing);
+    for (let i = 1; i < 60; i++) {
+      const now = at(i * .073, i * -.031, thing);
+      for (const k of [0, 1]) assert.ok(Math.abs((now[k] - first[k]) - Math.round(now[k] - first[k])) < .01, `${size}: ${now[k] - first[k]}`);
+    }
+  }
+});
+
+test('a shadow starts at the feet: the bias stays small in every box, and all of the land fits in', () => {
+  for (const span of [3, 9, 13, 24, 40]) for (const offset of [-9, -3, 8, 13]) {
+    const { sun, world, at } = sunny(1024, span), c = sun.shadow.camera;
+    world.sunOffset = offset;
+    for (const [x, z] of [[0, 0], [span * .5, span * .3], [-span * .5, -span * .3]]) {
+      const [, , deep] = at(0, 0, new Vector3(x, 0, z));
+      assert.ok(deep > 0 && deep < 1, `${span} ${offset}: ${deep}`);
+    }
+    const loose = -sun.shadow.bias * (c.far - c.near);
+    assert.ok(loose > .01 && loose < .1, `${span}: ${loose}`);
+  }
 });

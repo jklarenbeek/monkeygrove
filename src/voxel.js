@@ -126,14 +126,14 @@ const STRAIGHT = [0, 1, 2, 1, 3, 2], FLIPPED = [1, 3, 0, 3, 2, 0];
 let sharedMaterial = null;
 export function voxelMaterial() {
   if (!sharedMaterial) {
-    sharedMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+    sharedMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }); // no hole in the shadow of a crown above its trunk
   }
   return sharedMaterial;
 }
 
 // Whoever breathes wears the same paint, apart from everything else: in blue light a brown monkey would turn
 // black. world.js makes it warmer while it draws its own picture, and plain again for everybody else.
-const folkMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+const folkMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
 export const folkLight = folkMaterial.color;
 export function folk(body) {
   body.traverse((o) => { if (o.material === sharedMaterial) o.material = folkMaterial; });
@@ -160,7 +160,7 @@ const windUniforms = { uTime: { value: 0 }, uWindAmp: { value: 0 }, uCheer: { va
 let windMat = null;
 export function windMaterial() {
   if (windMat) return windMat;
-  windMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  windMat = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
   windMat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = windUniforms.uTime;
     shader.uniforms.uWindAmp = windUniforms.uWindAmp;

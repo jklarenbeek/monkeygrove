@@ -442,7 +442,8 @@ scripts/
   card, drawn once for each hour, tall and wide: the kitchens of the shops
   (`screens/kitchen.js`), Tuk's farm (`farm/art.js`) and the sea of the seven lights
   (`expeditions/sea.js`), where every finished expedition lights a buoy, moves the boat and thins
-  the mist. It is hidden from screen readers and pale in high contrast.
+  the mist. The books lie in front of a wall of shelves (`language/room.js`), one
+  picture that repeats as a background. It is hidden from screen readers and pale in high contrast.
 - **Drawings that carry numbers** (`atlas/academy-art.js`, `atlas/ride-art.js`, `atlas/flower-art.js`).
   A problem of the secondary school shows the numbers of its story and a question mark for the
   answer. The bike stands in the shop until it is paid, and the windows of the house light up
@@ -1526,6 +1527,13 @@ Reduced motion keeps the vehicles parked and skips animated trips.
 (`ROUTE`, cells of the home island) is evened out into gentle bends. `SHOTS` says when the
 camera leaves the eyes of the bird and floats above it. `World.fly()` gives the title its own
 perspective lens. Every other framing puts the normal camera back.
+Bird and camera look along a longer piece of the way (`along`), not along the path at one point,
+so a bend is a swing and not a jerk. A late picture slows the bird for a moment, it never jumps.
+
+The sun of the title and the island (`World._aimSun`) keeps its shadow box small, moves it by
+whole points of the shadow map and makes it only as deep as needed, because the bias counts in
+parts of that depth. `shadow.js` fades the shadows at the rim of the box. Whatever stands on the
+land throws a shadow, and so do the steps in the land. Only small flowers and stones do not.
 
 Until the game has loaded, the page itself shows the name and a small drawn island
 (`#boot` and `#dawn` in `index.html`). The title puts its name in the same place, and the

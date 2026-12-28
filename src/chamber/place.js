@@ -202,6 +202,7 @@ export class Place {
       it.c.instanceId = i;
     });
     inst.receiveShadow = true;
+    inst.castShadow = !this.indoors; // a step in the land throws its shade like all that stands on it
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     this.floor = inst;

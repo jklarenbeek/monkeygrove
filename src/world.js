@@ -28,6 +28,7 @@ export function orbitIsoOffset(angle = 0, dist = CAM_DIST, target = new THREE.Ve
 
 const CAM_OFF = orbitIsoOffset(0, CAM_DIST); // hot path: no per-frame clone
 const _screenV = new THREE.Vector3();        // scratch for screenPos/magnetPick
+const [_sunTo, _sunAt, _sunRight, _sunUp] = [0, 0, 0, 0].map(() => new THREE.Vector3());
 
 // Screen-space share of one ground-plane world unit under the iso camera
 // (derived from ISO_DIR so the two stay in sync) — used to pick a span that
@@ -206,10 +207,7 @@ export class World {
       this.sun.castShadow = true;
       const sz = GFX.shadowMapSize || 1024;
       this.sun.shadow.mapSize.set(sz, sz);
-      // Finer texels (2048) need less depth bias to stay crisp without peter-panning;
-      // 1024 keeps the original tuned value. Spot-check with the dev sliders (gfxdev.js).
-      this.sun.shadow.bias = sz >= 2048 ? -0.0009 : -0.0015;
-      this.sun.shadow.normalBias = 0.02;
+      this.sun.shadow.normalBias = 0.02; // the depth bias goes with the size of the box, see _aimSun
     }
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
@@ -526,14 +524,39 @@ export class World {
     }
     // The shared skydome rides with the camera so it always surrounds the view.
     if (this.sky) this.sky.position.copy(this.camera.position);
-    // Sun follows the action so the shadow camera stays tight.
-    this.sun.position.set(lx + (this.sunOffset ?? 8), ly + 14, lz + 5);
-    this.sun.target.position.set(lx, ly, lz);
-    if (this.sun.castShadow) {
-      const s = (this.baseVSpan || this.span) * 0.9;
-      const c = this.sun.shadow.camera;
-      c.left = -s; c.right = s; c.top = s; c.bottom = -s;
+    const seen = this.flight?.sight;
+    if (seen) this._aimSun(seen.x, 0, seen.z);
+    else this._aimSun(lx, ly, lz);
+  }
+
+  // The sun follows the action, so that its shadow box stays small and the shadows sharp. Three
+  // rules keep them quiet. The box grows in steps and moves by whole points of the shadow map,
+  // or every edge would crawl along with the camera. It is only as deep as it must be, because
+  // the bias counts in parts of that depth: in a deep box a shadow comes loose from its feet.
+  // And at its rim the shadows fade (shadow.js), so none of them jumps in or out.
+  _aimSun(x, y, z) {
+    const { sun } = this, to = _sunTo.set(this.sunOffset ?? 8, 14, 5), at = _sunAt.set(x, y, z);
+    if (!sun.castShadow) {
+      sun.target.position.copy(at);
+      sun.position.copy(at).add(to);
+      return;
+    }
+    const { shadow } = sun, flat = Math.hypot(to.x, to.z) / to.y;
+    const wish = this.flight ? this.flight.shade : (this.baseVSpan || this.span) * .9;
+    const half = 1.12 ** Math.ceil(Math.log(wish) / Math.log(1.12)), point = 2 * half / shadow.mapSize.x;
+    to.normalize();
+    _sunRight.set(0, 1, 0).cross(to).normalize();
+    _sunUp.copy(to).cross(_sunRight);
+    for (const way of [_sunRight, _sunUp]) { const d = at.dot(way); at.addScaledVector(way, Math.round(d / point) * point - d); }
+    const reach = half * flat + 9; // the ground at the rim of the box, and what stands on it
+    sun.target.position.copy(at);
+    sun.position.copy(at).addScaledVector(to, reach);
+    const c = shadow.camera;
+    if (c.right !== half || c.far !== reach * 2) {
+      c.left = c.bottom = -half; c.right = c.top = half;
+      c.near = 0; c.far = reach * 2;
       c.updateProjectionMatrix();
+      shadow.bias = -(.012 + point * .6) / c.far;
     }
   }
 

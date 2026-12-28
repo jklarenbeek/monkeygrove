@@ -16,7 +16,12 @@ export function quickShadows(source) {
 			if ( around < .5 || around > 4.5 ) {
 				shadow = middle;
 			} else {
-` + source.slice(from, end) + '			}\n\n		' + source.slice(end);
+` + source.slice(from, end) + `			}
+			// The rim of the shadow box: what comes in or goes out does so softly.
+			vec2 rim = abs( shadowCoord.xy * 2. - 1. );
+			shadow = mix( shadow, 1., smoothstep( .82, .98, max( rim.x, rim.y ) ) );
+
+		` + source.slice(end);
 }
 
 // Before the first material is compiled. Asking twice changes nothing.

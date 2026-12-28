@@ -1,7 +1,7 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { ROUTE, flightPath, shotAt } from '../src/flight.js';
+import { Flight, ROUTE, flightPath, shotAt } from '../src/flight.js';
 import { programsReady as ready } from '../src/programs.js';
 import { HubController } from '../src/hub.js';
 import { settings } from '../src/state.js';
@@ -30,6 +30,27 @@ test('the child sees through the eyes of the bird most of the time, and the bird
   assert.ok(eyes > 350, 'eyes ' + eyes);
   assert.ok(above > 250, 'above ' + above);
   out.forEach((v, i) => assert.ok(Math.abs(v - out[(i + 1) % 1000]) < .07, 'the camera never jumps at ' + i));
+});
+
+test('the camera never jerks, and one late picture is no jump', () => {
+  const land = { ...place, group: new THREE.Group(), size: { w: 60, d: 60 }, cellAt: () => null };
+  const flight = new Flight({ toneMap: true, fly() {} }, land), { camera } = flight;
+  camera.aspect = 16 / 9;
+  const eye = new THREE.Vector3(), turn = new THREE.Quaternion(), spin = new THREE.Vector3(), before = new THREE.Vector3();
+  const step = dt => {
+    flight.update(dt);
+    const far = camera.position.distanceTo(eye), q = camera.quaternion.clone().multiply(turn.clone().invert());
+    spin.set(q.x, q.y, q.z).multiplyScalar(2 * 60 * 180 / Math.PI * Math.sign(q.w));
+    const jerk = spin.distanceTo(before) * 60;
+    before.copy(spin); eye.copy(camera.position); turn.copy(camera.quaternion);
+    return { far, jerk };
+  };
+  for (let i = 0; i < 120; i++) step(1000 / 60);
+  let worst = 0;
+  for (let i = 0; i < flight.length / 4.4 * 60; i++) worst = Math.max(worst, step(1000 / 60).jerk);
+  assert.ok(worst < 120, 'degrees a second, each second: ' + worst); // it was 777
+  const usual = step(1000 / 60).far;
+  assert.ok(step(900).far < usual * 2.2, 'a picture that took a second');
 });
 
 function title(map = null) {

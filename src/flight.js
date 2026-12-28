@@ -89,7 +89,7 @@ const SHOTS = [
   { from: .36, to: .47, turn: 1.05, back: 5, up: 3.6 },
   { from: .655, to: .74, turn: -.85, back: 4.8, up: 3.4 },
 ];
-const BLEND = .035;
+const BLEND = .045;
 const soft = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * k * (k * (k * 6 - 15) + 10); };
 export function shotAt(u) {
   let best = { ...SHOTS[0], out: 0 };
@@ -107,6 +107,8 @@ export class Flight {
     this.length = this.path.getLength();
     this.camera = new THREE.PerspectiveCamera(50, 1, .06, 420);
     this.focus = new THREE.Object3D();
+    this.sight = new THREE.Vector3(); // the middle of the land that lies in view, with shadows
+    this.shade = GFX.shadowMapSize > 1024 ? 34 : 25; // and how far they reach from there
     Object.assign(this, makeParrot());
     place.group.add(this.bird);
     if (!GFX.shadows) {
@@ -121,7 +123,8 @@ export class Flight {
     this.flap = 0;
     this.beat = 1;
     this.bank = 0;
-    this.v = Array.from({ length: 6 }, () => new THREE.Vector3());
+    this.pace = 0;
+    this.v = Array.from({ length: 7 }, () => new THREE.Vector3());
     this.update(0);
     world.fly(this);
   }
@@ -129,8 +132,23 @@ export class Flight {
   // Names and numbers on signs belong to the game. They would only float in the way here.
   hush() { this.place.group.traverse((o) => { if (o.words) o.visible = false; }); }
 
+  // The way it goes around here, seen over `reach` of the round to both sides.
+  along(u, reach, way) {
+    const { v: { 6: far } } = this;
+    way.set(0, 0, 0);
+    for (const k of [.4, .7, 1]) {
+      way.add(this.path.getPointAt((u + reach * k) % 1, far));
+      way.sub(this.path.getPointAt((u - reach * k + 1) % 1, far));
+    }
+    way.y = 0;
+    return way.normalize();
+  }
+
   update(dt) {
-    const s = dt / 1000, [p, f, side, eye, look, next] = this.v;
+    const [p, f, side, eye, look, next] = this.v;
+    // One late picture must not become a jump: the bird loses a moment instead.
+    this.pace += (Math.min(dt, 60) - this.pace) * (dt ? .15 : 1);
+    const s = this.pace / 1000;
     this.time += s;
     const u = this.u = (this.time * SPEED / this.length) % 1;
     this.path.getPointAt(u, p);
@@ -144,10 +162,11 @@ export class Flight {
     this.beat += (wish - this.beat) * (1 - Math.exp(-s * 2.4));
     this.flap += s * (4.6 + 2.8 * this.beat);
     const stroke = Math.sin(this.flap), late = Math.sin(this.flap - .95);
-    p.y += -stroke * .05 * this.beat + Math.sin(this.time * 1.3) * .06;
-    this.bird.position.copy(p);
-    const yaw = Math.atan2(f.x, f.z);
-    this.bird.rotation.set(-Math.asin(f.y) * .8, yaw, this.bank);
+    p.y += Math.sin(this.time * 1.3) * .06;
+    this.bird.position.copy(p).y -= stroke * .05 * this.beat; // the viewer does not shake along with the wings
+    const nose = -Math.asin(f.y) * .8;
+    this.along(u, .02, f);
+    this.bird.rotation.set(nose, Math.atan2(f.x, f.z), this.bank);
     for (const { side: hand, shoulder, wrist } of this.wings) {
       shoulder.rotation.z = hand * (.1 + stroke * .62 * this.beat);
       wrist.rotation.z = hand * (-.06 + late * .5 * this.beat);
@@ -155,10 +174,11 @@ export class Flight {
     }
     this.rear.rotation.x = .08 - stroke * .05 * this.beat;
 
-    f.y = 0;
-    f.normalize();
-    side.set(f.z, 0, -f.x);
+    // The camera looks along a longer piece of the way than the bird, and beside the bird along a
+    // longer piece still. So it swings through a bend instead of jerking at each corner.
     const { out, turn: around, back, up } = shotAt(u), low = !this.world.toneMap;
+    this.along(u, .02 + .025 * out, f);
+    side.set(f.z, 0, -f.x);
     const tall = Math.max(0, 1 - this.camera.aspect); // a phone held upright looks further down
     const drop = (low ? 6.6 : 4.6) + tall * 2.4;
     eye.copy(p).addScaledVector(f, .2 + (drop - 4.6) * .1); // just over the crest, with the tip of the beak in view
@@ -181,6 +201,7 @@ export class Flight {
     camera.lookAt(look);
     this.focus.position.copy(p).addScaledVector(f, 5);
     this.focus.position.y = 0;
+    this.sight.copy(p).addScaledVector(f, this.shade * .6);
     if (this.shadow) {
       const { w, d } = this.place.size, x = Math.floor(p.x + w / 2), z = Math.floor(p.z + d / 2), ground = this.place.cellAt(x, z);
       this.shadow.visible = !!ground;

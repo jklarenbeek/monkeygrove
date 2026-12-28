@@ -99,7 +99,7 @@ function rainbowOf(sky, horizon, z) {
 
 function prop(parent, id, x, y, z, height, yaw = 0) {
   const model = PROPS[id];
-  const mesh = buildVoxelMesh(model, { cacheKey: 'prop:' + id, castShadow: false });
+  const mesh = buildVoxelMesh(model, { cacheKey: 'prop:' + id });
   mesh.position.set(x, y, z);
   mesh.scale.setScalar(height / model.layers.length);
   mesh.rotation.y = yaw;
@@ -206,6 +206,7 @@ export function sculptor() {
       geo.setIndex(ids);
       buffers.add(geo);
       const mesh = new T.Mesh(geo, unlit ? ink : voxelMaterial());
+      mesh.castShadow = !unlit;
       mesh.lights = lights;
       parent.add(mesh);
       return mesh;
