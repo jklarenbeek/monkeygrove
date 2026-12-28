@@ -556,6 +556,8 @@ scripts/
   `atlas/facades.js` as SVG, so a house that changes on the island changes on its card too.
 - **Island scenes** (`atlas/island-art.js`). The six cards of "On the island" and the songs of the
   stage (`screens/stage.js`) show the models of the island in a small drawn scene.
+- **Paper theatres** (`voyage/sky.js`, `voyage/sky-art.js`). The Star Sea and the clock share one evening sky for each
+  story. What stands in it is drawn in blocks, so it looks the same on every device. `peep(i)` is the middle, for a card.
 - **More drawings above a page.** `screens/film-art.js` has a scene for each story on the shelf, `atlas/market-art.js`
   those of the apple baskets, the herb stall and the rainy day, `atlas/kite-art.js` those of the kites, the juice
   stand and Tuk's workshop, `screens/gear-art.js` the oven, shelf and lights a shop
