@@ -348,11 +348,14 @@ export class IslandClock {
       if (game.place) {
         applyWorld(world, host, sky);
         if (host.indoors) {
-          world.folk.setScalar(1.25); // the lamps stand above them, their faces lie in the shade
+          // Evening comes indoors too, so that the oven, the candles and the lamps give light.
+          const day = s.highContrast ? 1 : sky.phase === 'night' ? .76 : sky.phase === 'dusk' ? .88 : 1;
+          world.folk.setScalar(1.25 / Math.sqrt(day)); // the lamps stand above them, their faces lie in the shade
           world.sun.color.setHex(0xffe6be);
           world.hemi.color.setHex(0xfff4e1);
           world.hemi.groundColor.setHex(0xefbd92);
-          world.sun.intensity = GFX_TUNING.sunIntensity;
+          world.sun.intensity = GFX_TUNING.sunIntensity * day;
+          world.hemi.intensity *= day;
         }
       }
       else host.art.climate(sky, host.fixedLight);

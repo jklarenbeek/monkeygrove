@@ -3,12 +3,13 @@ import { sculptor } from '../grove/sculptor.js';
 import { reducedMotion } from '../a11y.js';
 import { islandTime } from '../seasons.js';
 import { renderSettings } from '../state.js';
+import { windowlight } from '../windowlight.js';
 
 // Everything in a shop that is not a station: walls, oven, display case, tables and the
 // things a child has bought or earned. Solid shapes are merged, so a full room costs a
 // handful of draw calls. Place owns and frees the geometry.
 const looks = {
-  bakery: { trim: 0x187f80, dark: 0x0f5f63, cloth: [0xfdf6e3, 0xf2b84b], brick: [0xc9714c, 0xb85f3f, 0xd98a60] },
+  bakery: { trim: 0x187f80, dark: 0x0f5f63, cloth: [0xffffff, 0x3fa7a3], brick: [0xc9714c, 0xb85f3f, 0xd98a60] },
   pizzeria: { trim: 0xb53942, dark: 0x8d2831, cloth: [0xfff6ea, 0xd8434a], brick: [0xb9583f, 0xa34a36, 0xcf7450] },
 };
 // What the windows show, by the time of day.
@@ -35,7 +36,7 @@ const treat = { flatbread: loaf, berry_tart: (b, x, y, z, k, s) => tart(b, x, y,
 export const dish = id => treat[id] || ((b, x, y, z, k, s) => pie(b, x, y, z, s));
 
 function walls(place, b, { trim, dark }) {
-  const bakery = place.shopId === 'bakery', rows = place.zone.rows, { phase } = islandTime(new Date(), renderSettings());
+  const bakery = place.shopId === 'bakery', rows = place.zone.rows, { phase } = islandTime(new Date(), renderSettings()), windows = [];
   for (const side of [0, 1]) {
     const count = side ? rows.length : rows[0].length;
     for (let i = 0; i < count; i++) {
@@ -55,6 +56,7 @@ function walls(place, b, { trim, dark }) {
       for (const k of [-.25, .25]) box(k < 0 ? trim : 0xffcf67, 2.28, -.36, .2, .2, .04, k);
       if (i % 4 === 0) box(0x8c4b35, 1.25, -.43, .23, 2.5, .23);
       else if (i % 4 === 2) {
+        windows.push({ at: (along, into) => side ? [p.x - .3 + into, p.z + along] : [p.x + along, p.z - .3 + into], wide: .76, low: 1.02, high: 2.02, lean: .5 });
         box(cream, 1.52, -.42, .94, 1.18, .12);
         box(glass[phase], 1.52, -.35, .76, 1, .09);
         if (phase === 'night') for (const [k, y] of [[-.22, 1.86], [.2, 1.74]]) box(0xfff3b0, y, -.3, .06, .06, .02, k);
@@ -77,6 +79,12 @@ function walls(place, b, { trim, dark }) {
         }
       }
     }
+  }
+  const candles = place.zone.tables.map(({ x, z }) => { const p = place.worldPos(x, z); return { x: p.x + .06, y: .43, z: p.z + .06 }; });
+  place.group.add(windowlight(windows, candles, phase, (x, z) => !!place.cellAt(Math.floor(x + place.size.w / 2), Math.floor(z + place.size.d / 2))));
+  if (phase === 'dusk' || phase === 'night') for (const { x, y, z } of candles) {
+    b.box(0xfffaf0, x, y + .07, z, .1, .14, .1);
+    b.box(0xffc23c, x, y + .19, z, .06, .1, .06);
   }
 }
 
@@ -151,7 +159,9 @@ function tables(place, b, { cloth: [light, tint] }) {
     const p = place.worldPos(x, z);
     b.box(darkWood, p.x, .17, p.z, .14, .34, .14);
     b.box(darkWood, p.x, .03, p.z, .5, .06, .5);
-    b.box(light, p.x, .38, p.z, .92, .08, .92);
+    // The cloth hangs over the edge, with a coloured hem, so a table stands out from a floor of the same warm colours.
+    b.box(light, p.x, .345, p.z, .94, .15, .94);
+    b.box(tint, p.x, .25, p.z, .96, .06, .96);
     for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) if ((i + k) & 1) b.box(tint, p.x - .345 + i * .23, .423, p.z - .345 + k * .23, .23, .012, .23);
     b.box(0xffffff, p.x + .28, .49, p.z + .28, .1, .13, .1);
     b.box(0xf74f7e, p.x + .28, .6, p.z + .28, .13, .1, .13);

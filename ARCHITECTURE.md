@@ -475,6 +475,9 @@ scripts/
   picture and plain again right after, so mirrors, portraits and rooms never see it. Villages do the same (`paintSky()`).
 - **A lantern after dark** (`nightlight.js`, every tier, three small draws while it burns). `place.lamp` and fog light it;
   the pool on the ground and the glow keep the explorer easy to find. Children of a body marked `held` are things in a hand.
+- **Light through the windows** (`windowlight.js`, every tier, one mesh that adds its colour). Shops (`business/furnish.js`)
+  and the houses on the beach (`houses/rooms.js`) give it their windows, their candles and their floor. It is drawn before
+  the labels. `climate.js` makes a room a little darker at dusk and at night, except with high contrast.
 - **Never a plank.** The creature models are thin from the side. Whoever turns towards something on the islands
   (`npc.js`, Mimi, the hosts of the villages) asks `broad()` in `anim.js`, which stays thirty degrees clear of side-on.
 - **Trees that shake** (`rustle.js`). A tap on a tree of the islands moves that one instance of

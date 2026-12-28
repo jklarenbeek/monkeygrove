@@ -13,6 +13,7 @@ import { islandTime } from '../seasons.js';
 import { renderSettings } from '../state.js';
 import { blob } from '../atlas/facades.js';
 import { say } from '../atlas/paper.js';
+import { windowlight } from '../windowlight.js';
 
 const HIGH = 2.7;
 // How far the sand reaches around a room: three slabs that make a stepped coast. Even numbers,
@@ -292,6 +293,13 @@ export class Room extends Place {
       b.box(s.trim, side + x, 0.16, 2.5 + z, 0.42, 0.32, 0.42);
       b.box(s.accent, side + x, 0.36, 2.5 + z, 0.56, 0.12, 0.56);
     }
+    const now = hour();
+    if (now === 'dusk' || now === 'night') {
+      const candle = { x: side + 0.27, y: 0.565, z: 2.77 };
+      b.box(0xfffaf0, candle.x, 0.63, candle.z, 0.1, 0.13, 0.1);
+      b.box(0xffc23c, candle.x, 0.745, candle.z, 0.06, 0.1, 0.06);
+      this.group.add(windowlight([], [candle], now));
+    }
     b.box(0xb5474f, 0, 0.02, 4, 0.9, 0.06, 0.7);
     b.box(0xffd76a, 0, 0.035, 4, 0.7, 0.06, 0.5);
     b.finish();
@@ -391,6 +399,11 @@ export class Room extends Place {
       wall(b, lamp, long, this.style, now);
       b.finish();
       lamp.finish();
+      // The sun stands behind the two walls that are seen first. The club has light of its own.
+      if (this.house.id !== 'crab' && turn >= 0 && turn < 3) {
+        const at = middle => (along, into) => [middle + along, 0.2 + into];
+        side.add(windowlight([-long * 0.3, long * 0.3].map(x => ({ at: at(x), wide: 1.2, low: 1.22, high: 2.14, lean: turn ? -0.45 : 0.45 })), [], now));
+      }
       return { side, x: Math.sign(Math.round(x)), z: Math.sign(Math.round(z)) };
     });
     const eye = new T.Vector3();
