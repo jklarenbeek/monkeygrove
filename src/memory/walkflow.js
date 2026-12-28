@@ -121,10 +121,13 @@ export class MemoryWalk {
       index: stop.index,
       total: this.walk.stops.length,
       lociId: stop.lociId,
+      places: this.places(),
       onSubmit: (value) => stop.index === this.i && this.grade(value),
       onExit: () => this.leave(),
     });
   }
+
+  places() { return this.walk.stops.map(({ lociId }) => lociId); }
 
   // Returns true (advance) / false (wrong, let them try again) to the numpad.
   grade(value) {
@@ -164,7 +167,7 @@ export class MemoryWalk {
     finishMemory(g, this.collect, {
       id: this.walk.id, total, correct: this.correct, streak: this.best, now: Date.now(),
     }, feedback => g.panels.showWalkDone({
-      ...feedback, correct: this.correct, total, code: this.code,
+      ...feedback, correct: this.correct, total, code: this.code, step: this.walk.step, places: this.places(),
       bananas: this.earned, points: total * BALANCE.eggPerCorrect,
     }));
   }

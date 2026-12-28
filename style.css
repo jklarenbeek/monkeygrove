@@ -627,6 +627,11 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .mem-panel .tagline,.mem-panel h2 { color:#133e53; text-shadow:none; }
 .mem-panel .screen-close { font-size: min(28px, calc(20px * var(--text-scale))); }
 .mem-panel .card { overflow-wrap:anywhere; flex-shrink:0; }
+.mem-path { width:100%; }
+.walk-art { display:block; width:100%; max-width:calc(17dvh * 240 / 84); margin:4px auto 8px; border-radius:14px; }
+@media (max-height:719px) { .mem-panel:not(.mem-done) .placement-card .walk-art { display:none; } }
+@media (max-height:420px) { .walk-art { display:none; } }
+.large-text .mem-panel:not(.mem-done) .placement-card .walk-art { display:none; }
 .mem-panel .btn { white-space:normal; }
 .mem-panel [data-walk] { padding:6px 10px; min-width:56px; }
 .mem-panel .skill-row { flex-wrap:wrap; }

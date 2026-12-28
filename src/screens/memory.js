@@ -6,7 +6,8 @@
 import { open, heading, button, closeButton, numpad, press } from '../ui.js';
 import { t } from '../i18n.js';
 import { audio } from '../audio.js';
-import { LOCI_EMOJI, formatFact } from '../memory/data.js';
+import { ALWAYS_LOCI, LOCI_EMOJI, formatFact } from '../memory/data.js';
+import { walkArt } from './walk-art.js';
 
 const factProduct = (fk) => {
   const m = /^(\d+)x(\d+)$/.exec(String(fk));
@@ -18,10 +19,11 @@ const lociLabel = (id) => `${LOCI_EMOJI[id] || '🧠'} ${t('memory.loci.' + id)}
 // ---------- questions with a number pad ----------
 
 // `submit` returns false on a wrong answer → clear and let them try again.
-function ask({ above, task, question, exit, submit, onExit }) {
+function ask({ above, art, task, question, exit, submit, onExit }) {
   let typed = '', retry = false;
   open(() => [['div', { class: 'card placement-card' },
     ['div', { class: 'tagline', role: 'status' }, retry ? t('stage.almost') : above],
+    art && ['div', { innerHTML: art }],
     ['div', { class: 'placement-task' }, task],
     ['div', { class: 'placement-eq' }, question],
     numpad('mem-np-val', typed),
@@ -37,8 +39,9 @@ function ask({ above, task, question, exit, submit, onExit }) {
 // One stop on a skip-counting walk. The eq shows the running count so far
 // (·, then the previous number → ?), so the child skip-counts forward at the
 // landmark. `onSubmit(value)` returns true to advance, false to retry.
-export function showWalkStep({ step, index, total, lociId, onSubmit, onExit }) {
+export function showWalkStep({ step, index, total, lociId, places, onSubmit, onExit }) {
   ask({
+    art: places && walkArt(step, places, index),
     above: t('memory.walk_progress', { n: index + 1, total }),
     task: `${LOCI_EMOJI[lociId] || '🧠'} ${t('memory.walk_prompt', { step })}`,
     question: index === 0 ? t('memory.walk_first', { step }) : `${step * index} + ${step} = ?`,
@@ -61,7 +64,7 @@ export function showProbeItem({ index, total, a, b, onSubmit, onExit }) {
 // ---------- closing cards ----------
 
 const done = (face, id, { onClose, prize, onGarden, onContinue }, ...lines) => open(() => [['div', { class: 'card placement-card' },
-  ['div', { style: 'font-size:40px' }, face], lines,
+  face && ['div', { style: 'font-size:40px' }, face], lines,
   prize && ['div', { class: 'placement-task', id: 'mem-prize' }, prize.split(' · ').map(item => ['div', {}, item])],
   onGarden && button('mem-garden', 'green', 'garden', '🌱 ' + t('result.plant')),
   onContinue && button('mem-more', 'soft', 'more', '🧠 ' + t('memory.title')),
@@ -71,8 +74,9 @@ const done = (face, id, { onClose, prize, onGarden, onContinue }, ...lines) => o
 
 // The end-of-walk card: how many stops were right, and the shareable challenge
 // code (docs/06 §5) — a friend who enters it walks the identical skip-count.
-export function showWalkDone({ correct, total, code, bananas, points, ...actions }) {
-  done('🌳', 'mem-walk-home', actions,
+export function showWalkDone({ correct, total, code, bananas, points, step, places, ...actions }) {
+  done(places ? '' : '🌳', 'mem-walk-home', actions,
+    places && ['div', { class: 'mem-path', innerHTML: walkArt(step, places) }],
     ['div', { class: 'placement-task' }, t('memory.walk_done', { n: correct, total })],
     bananas && ['div', { class: 'placement-task' }, `🍌 +${bananas} · 🥚 +${points}`],
     code && [
@@ -100,6 +104,8 @@ export function showMemory({ anchors = [], loci = [], walkSteps = [], probe = fa
     closeButton(),
     heading(`🧠 ${t('memory.title')}`),
     ['div', { class: 'tagline', style: 'margin-bottom:10px' }, t('memory.browser_sub')],
+    // Before the first walk is open the stones are empty.
+    ['div', { class: 'mem-path', innerHTML: walkArt(walkSteps[0], ALWAYS_LOCI, walkSteps.length ? undefined : -1) }],
     walkSteps.length > 0 && ['div', { class: 'card', style: 'text-align:center' },
       ['h3', {}, `🚶 ${t('memory.walk_title')}`],
       tagline('4px 0 10px', t('memory.walk_sub')),

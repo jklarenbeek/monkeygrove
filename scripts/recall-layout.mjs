@@ -40,13 +40,13 @@ await playFromStart('recall-layout', async ({ page, tap, size, errors, shot }) =
         book.showMemory({ anchors:[{ factKey:'7x8', lociId:'gemtree' }], loci:['gemtree','shop'],
           walkSteps:[2,5,10,3,4,6,7,8,9], probe:true });
         check('book');
-        book.showWalkStep({ step:10, index:0, total:6, lociId:'gemtree' });
+        book.showWalkStep({ step:10, index:3, total:6, lociId:'gemtree', places:['shop','nest','mimi','gemtree','bakery','plaza'] });
         check('walk');
         book.showProbeItem({ index:7, total:8, a:7, b:8 });
         check('check');
         for (const seed of [1,8]) {
           const actions = { prize:prizeText({ seed, water:1 },false), onGarden() {}, onContinue() {} };
-          book.showWalkDone({ ...actions, correct:6, total:6, code:'MW10-6', bananas:21, points:6 });
+          book.showWalkDone({ ...actions, step:10, places:['shop','nest','mimi','gemtree','bakery','plaza'], correct:6, total:6, code:'MW10-6', bananas:21, points:6 });
           check('walk-reward');
           book.showProbeDone({ ...actions, n:8, ok:5, phase:'pre' });
           check('check-reward');

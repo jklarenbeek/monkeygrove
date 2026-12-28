@@ -40,6 +40,16 @@ test('a walk stop keeps the typed digits, takes four at most and clears a wrong 
   assert.equal(left, 1);
 });
 
+test('the path above a stop has the numbers that were counted, and never the one that is asked', () => {
+  const places = ['gemtree', 'shop', 'nest', 'mimi', 'bridge'];
+  for (let index = 0; index < places.length; index++) {
+    showWalkStep({ step: 7, index, total: 5, lociId: places[index], places });
+    const said = q('.walk-art').textContent;
+    assert.deepEqual((said.match(/\d+/g) || []).map(Number), [7, 14, 21, 28, 35].slice(0, index));
+    assert.equal(said.split('?').length, 2, 'one place asks');
+  }
+});
+
 test('the first stop asks for the first number of the walk', () => {
   showWalkStep({ step: 4, index: 0, total: 5, lociId: 'nest' });
   assert.match(q('.placement-eq').textContent, /4/);
