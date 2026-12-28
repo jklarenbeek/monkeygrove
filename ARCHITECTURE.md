@@ -550,6 +550,9 @@ scripts/
   It takes the music only from the island: a page or shop with music of its own ends the song. Its notes
   are planned one by one, so the song stays behind when the child leaves. In the evening a rocket
   writes the age. Nothing is counted, paid, saved or sent.
+- **The pointing hand** (👆). A child who cannot read sees where to tap when nothing happens for a few seconds: under
+  a page of a story (`cutscene/dialog.js`), under the first task and then beside the button at its gate (`hud.js`, `at-gate`),
+  and on a basket of the first ferry trip (`tap-here`). Only for beginners, never in a lesson, and never on an answer.
 - **Campfire** (`campfire.js`, Music Beach, every tier). Whoever stops on one of the two cells behind it toasts
   marshmallows. A tap eats one at any moment. Without taps each is eaten when golden; only a player who has
   tapped can let one burn. The parts of the game run in `pastime.js`, shared with the fishing rod: every step

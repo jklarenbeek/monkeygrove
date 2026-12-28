@@ -4,6 +4,7 @@ import { mountGameShell } from './game-shell.mjs';
 import { firstAdventure } from '../src/atlas/map.js';
 import { createProfile, loadSave, selectProfile } from '../src/state.js';
 import { setLang } from '../src/i18n.js';
+import { setAction, showFirstQuest } from '../src/hud.js';
 
 let game;
 beforeEach(() => {
@@ -28,4 +29,19 @@ it('brings a new explorer to the gate, and inside when they ask again', async ()
   await firstAdventure(game);
   expect(game.enterWorldFromPortal).toHaveBeenCalledWith('tide');
   expect(game.player.pathTo).toHaveBeenCalledTimes(1);
+});
+
+it('moves the hand from the banner to the button at the gate, and nowhere else', () => {
+  const button = document.getElementById('btn-action'), banner = document.getElementById('btn-first-quest');
+  const at = () => [button, banner].map(b => b.classList.contains('at-gate'));
+  showFirstQuest('tide');
+  setAction('💬', { ready: true });
+  expect(at()).toEqual([false, false]);
+  setAction('🌊', { ready: true });
+  expect(at()).toEqual([true, true]);
+  setAction(null);
+  expect(at()).toEqual([false, false]);
+  showFirstQuest(null);
+  setAction('🌊', { ready: true });
+  expect(at()).toEqual([false, false]);
 });

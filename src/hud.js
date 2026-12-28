@@ -122,8 +122,11 @@ export function setCombo(n) {
 }
 
 export function setAction(emoji, opts = {}) {
-  const b = $('btn-action');
+  const b = $('btn-action'), quest = $('btn-first-quest');
   b.classList.remove('ready', 'idle');
+  // At the gate of the first task the hand moves from the banner to this button.
+  const gate = emoji === '🌊' && quest?.dataset.quest === 'tide';
+  for (const button of [b, quest]) button?.classList.toggle('at-gate', gate);
   const visible = !!emoji || opts.visibleWhenIdle;
   actionHasContext = !!emoji;
   if (visible) {
