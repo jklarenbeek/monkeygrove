@@ -209,6 +209,7 @@ html, body {
   animation: drop-in .45s cubic-bezier(.34,1.56,.64,1); width: max-content; max-width: min(92vw, 560px);
 }
 @keyframes drop-in { 0% { transform: translate(-50%, -120%); } 100% { transform: translate(-50%, 0); } }
+#banner-equation .point { white-space:nowrap; }
 #banner-instruction { font-size: calc(15px * var(--text-scale)); font-weight: 700; color: var(--ink-soft); }
 #banner-equation { font-size: clamp(26px, 6vw, 40px); font-weight: 900; letter-spacing: 2px; }
 #banner-equation .slot { color: #d8452a; animation: slot-pulse 1.2s ease-in-out infinite; display: inline-block; }
@@ -1383,6 +1384,11 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #hud-top-left .chip-icon { font-size:17px; }
   #hud-top-left { flex-wrap:wrap; max-width:calc(100% - 170px); }
   #hud-bottom-right .round-btn.big { width:56px; height:56px; }
+}
+@media (max-width:760px) and (min-height:481px) { /* large letters: whole words, and the button below them */
+  .larger-text #top-stack #bubble { flex-wrap:wrap; justify-content:center; }
+  .larger-text #bubble-text { flex:1 1 11em; overflow-wrap:break-word; text-align:center; }
+  .large-text #bubble-face { display:none; }
 }
 @media (max-height:480px) and (min-width:500px) {
   #hud[data-task]:not([data-task="hub"]) #hud-top-left { display:none; }

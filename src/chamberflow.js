@@ -57,6 +57,9 @@ const HELPERS = {
   vines: { pet: 'owl', face: '🦉', nameKey: 'helper.owl' },
 };
 
+// Sums that need no words: `36 ÷ 5 = ?`.
+const CLEAR = new Set(['q.fetch', 'q.share_fetch', 'q.missing']);
+
 export class ChamberFlow {
   constructor(game) {
     this.game = game;
@@ -381,7 +384,11 @@ export class ChamberFlow {
     if (g.helper && problem.kind !== g.helpKind) {
       g.helpKind = problem.kind;
       const key = g.verb.shares?.remainder ? 'helper.share_remainder' : 'helper.' + problem.kind;
-      this.helperSay(t(key).split('|'));
+      const steps = t(key).split('|');
+      // `3/4 → ?` says nothing until somebody asks for the numerator. On a phone the bubble
+      // takes the place of the question under the sum, so the helper asks it first.
+      if (problem.kind === 'fetch' && !CLEAR.has(problem.prompt.key)) steps.unshift(t(problem.prompt.key, vars));
+      this.helperSay(steps);
     }
     g.world.resize();
     if (problem.scaffold === 0) g.verb.showModel();

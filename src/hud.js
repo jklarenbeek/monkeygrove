@@ -70,7 +70,8 @@ export function formatEquation(eq) {
   let html = stacked(mathText(eq))
     .replace(/→ ([?⬚])( \S+)?/, (all) => all.replaceAll(' ', '\u00a0')) // the open place never stands alone on a line
     .replace(/\?/g, '<span class="slot">?</span>')
-    .replace(/⬚/g, '<span class="slot">◯</span>');
+    .replace(/⬚/g, '<span class="slot">◯</span>')
+    .replace(/\([^()]*class="slot"[^()]*\)/, '<span class="point">$&</span>'); // nor does it leave (?, 3)
   return html;
 }
 
