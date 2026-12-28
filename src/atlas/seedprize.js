@@ -11,7 +11,7 @@ export function prizeText(prize, includeBananas = true, brief = false) {
   const label = seed && (brief ? seed.icon : prize.seed === star - 1 ? '+1 ' + plantName(prize.seed)
     : t('garden.new_seed', { plant: plantName(prize.seed) }));
   return [includeBananas && `🍌 +${prize.bananas}`, label && `🌱 ${label}`,
-    prize.water && `💧 +${prize.water}`].filter(Boolean).join(' · ');
+    prize.water && `💧\u00a0+${prize.water}`].filter(Boolean).join(' · ');
 }
 
 export function chamberPrize(p, landing, solo) {

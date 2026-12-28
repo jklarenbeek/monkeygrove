@@ -138,7 +138,7 @@ async function sky(phone) {
     if (k < 2 || k === 5) await retryStarSave(phone, q.answer, k);
     else await tap('#check');
     assert.match(await page.locator('.at-paper h2').innerText(), /⭐ \+1.*🍌 \+6/);
-    assert.match(await page.locator('.at-receipt').innerText(), /🌱.*💧 \+1/s);
+    assert.match(await page.locator('.at-receipt').innerText(), /🌱.*💧\s\+1/s);
     const saved = await profile();
     assert.equal(saved.bananas, balance + 6 * (k + 1));
     assert.equal(saved.groveLand.stars, k + 1);

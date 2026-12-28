@@ -50,7 +50,7 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   assert.deepEqual(sold.freight.deals, [0,0,1]);
   assert.equal(sold.groveLand.water, 1);
   assert.equal(sold.groveLand.seedTypes, 3);
-  assert.match(await page.locator('#hx-plant').innerText(), /💧 \+1/);
+  assert.match(await page.locator('#hx-plant').innerText(), /💧\s\+1/);
   assert((await page.locator('.fr-bill strong').innerText()).includes(`${3*n} − 1 = ${income} 🍌`));
   await inspect('receipt');
   await steps('fr-back');

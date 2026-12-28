@@ -43,7 +43,7 @@ await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) =
   await shot('retry');
   await page.keyboard.press('Enter');
   await page.locator('#order-plant').waitFor();
-  assert.match(await page.locator('#order-prize').innerText(), /🌱.*💧 \+1/);
+  assert.match(await page.locator('#order-prize').innerText(), /🌱.*💧\s\+1/);
   await shot('receipt');
   assert.equal((await profile()).bananas, before.bananas + 3);
   await steps('atlas-close', 'order-1', 'answer-4', 'go-village');

@@ -27,7 +27,7 @@ await playFromStart('chorus', async ({ page, tap, profile, size, shot, errors })
       await page.keyboard.press('Enter');
     } else await act('check');
     await page.locator('.mc-count').waitFor();
-    assert.match(await page.locator('.mc-prize').innerText(), /🍌 \+1.*🌱.*💧 \+1/);
+    assert.match(await page.locator('.mc-prize').innerText(), /🍌 \+1.*🌱.*💧\s\+1/);
     const paid = await profile();
     assert.equal(paid.bananas, old.bananas + 1);
     assert.equal(paid.groveLand.water, (old.groveLand?.water || 0) + 1);

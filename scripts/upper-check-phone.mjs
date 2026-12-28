@@ -81,7 +81,7 @@ await playFromFerry('upper-check', async ({ page, tap, profile, errors, shot }) 
   }
   assert.equal(paid.bananas, start.bananas + 10);
   assert.equal(paid.groveLand.water, readGrove(start.groveLand).water + 1);
-  assert.match(await page.locator('.placement-step').innerText(), /🍌 \+10.*🌱.*💧 \+1/s);
+  assert.match(await page.locator('.placement-step').innerText(), /🍌 \+10.*🌱.*💧\s\+1/s);
   await shot('receipt');
   assert.equal(c.birthDate, null);
   assert.equal(c.groep, 8);

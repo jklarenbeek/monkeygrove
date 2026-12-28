@@ -27,7 +27,7 @@ export async function retryWin({ page, profile, shot }, id, prior, seed = true) 
   const plant = page.locator('[data-do=plant]');
   assert.equal(await plant.count(), Number(seed));
   if (!seed) return assert.deepEqual(saved.groveLand, prior.groveLand);
-  assert.match(await plant.innerText(), /🍌 \+2.*🌱.*💧 \+1/);
+  assert.match(await plant.innerText(), /🍌 \+2.*🌱.*💧\s\+1/);
   const full = prior.groveLand.seedTypes === 255;
   if (full) assert.equal(saved.groveLand.starSeeds, prior.groveLand.starSeeds + 1);
   else assert(saved.groveLand.seedTypes > prior.groveLand.seedTypes);

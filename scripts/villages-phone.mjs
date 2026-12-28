@@ -104,7 +104,7 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
     }
     if (!i) await retryWin({ page, profile, shot }, 'millgame', before);
     await scene('won');
-    assert.match(await page.locator('[data-do=plant]').innerText(), /🍌 \+2.*💧 \+1/);
+    assert.match(await page.locator('[data-do=plant]').innerText(), /🍌 \+2.*💧\s\+1/);
     await shot(id + '-won');
     for (const kind of ['letter', 'riddle']) {
       await act('next');

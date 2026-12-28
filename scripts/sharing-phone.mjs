@@ -34,7 +34,7 @@ await playFromFerry('sharing', async ({ page, tap, profile, load, size, shot, er
     assert.equal(after.trail[skill].done, (before.trail?.[skill]?.done || 0) + 1);
     assert.equal(after.bananas, before.bananas + 2);
     assert.equal(after.groveLand.water, before.groveLand.water + 1);
-    assert.match(await page.locator(scene === 'trip' ? '.trip-prize' : '#fest-prompt').innerText(), /🍌 \+2.*🌱.*💧 \+1/s);
+    assert.match(await page.locator(scene === 'trip' ? '.trip-prize' : '#fest-prompt').innerText(), /🍌 \+2.*🌱.*💧\s\+1/s);
     assert(!await button.isVisible());
     await layout(page, '#' + scene + '-plant');
     await shot('saved-' + route);

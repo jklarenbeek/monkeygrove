@@ -112,7 +112,7 @@ async function checkAward({ page, profile, before, steps, shot, size }) {
   await page.locator('#bt-save').focus();
   await page.keyboard.press('Enter');
   await page.locator('#bt-plant').waitFor();
-  assert.match(await page.locator('#bt-prize').innerText(), /🌱.*💧 \+1/);
+  assert.match(await page.locator('#bt-prize').innerText(), /🌱.*💧\s\+1/);
   await fits(page);
   await shot('award');
   await size(320, 568);

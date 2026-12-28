@@ -47,7 +47,7 @@ await playFromStart('hex', async ({ page, tap, profile, errors, size, shot }) =>
     await page.keyboard.press('Enter');
   }
   await page.locator('#hx-plant').waitFor();
-  assert.match(await page.locator('#hx-plant').innerText(), /💧 \+1/);
+  assert.match(await page.locator('#hx-plant').innerText(), /💧\s\+1/);
   await shot('light');
   const p = await profile();
   assert.equal(p.bananas, before.bananas);

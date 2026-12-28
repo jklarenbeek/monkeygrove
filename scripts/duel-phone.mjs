@@ -78,7 +78,7 @@ await playFromStart(solo ? 'challenge' : 'duel', async ({ page, tap, size, shot,
     const earned = done[i].bananas - before[i].bananas;
     console.log('Explorer', i + 1, 'earned', earned, 'bananas');
     assert(row.includes('🍌 +' + earned), row);
-    assert.match(row, /🌱.*💧 \+1/);
+    assert.match(row, /🌱.*💧\s\+1/);
   }
   if (solo) assert.match(await page.locator('.duel-round').innerText(), /T3-0/);
   await size(568,320);

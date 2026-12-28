@@ -70,7 +70,7 @@ for (const full of [false, true]) {
     assert.equal(p.groveLand.plots.home.goal, 1);
     assert.equal(game.refreshHudCounts.mock.calls.length, 1);
     assert.match(document.querySelector('.at-paper h2').textContent, /⭐ \+1.*🍌 \+6/);
-    assert.match(document.querySelector('.at-receipt').textContent, /🌱.*💧 \+1/);
+    assert.match(document.querySelector('.at-receipt').textContent, /🌱.*💧\s\+1/);
     tap('academy-plant');
     const [owner, seed, resume] = game.atlas.openGarden.mock.calls[0];
     assert.equal(owner, game);

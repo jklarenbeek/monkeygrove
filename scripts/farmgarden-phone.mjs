@@ -51,7 +51,7 @@ await playFromStart('farmgarden', async ({ page, tap, profile, size, shot, error
       await tap('#farm-on');
     } else {
       for (const attempt of await page.evaluate(() => window.refused)) check(saved, attempt);
-      assert.match(receipt, /🌱.*💧 \+1/u);
+      assert.match(receipt, /🌱.*💧\s\+1/u);
       assert.equal(saved.groveLand.water, before.groveLand.water + 1);
       await shot('earned', 900);
       await size(568,320);

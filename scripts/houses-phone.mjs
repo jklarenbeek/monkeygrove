@@ -124,7 +124,7 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
       }
       const finished = await profile();
       assert.equal(finished.groveLand.water, before.groveLand.water + list.indexOf(game) + 1);
-      assert.match(await page.locator('#house-seed').innerText(), /🌱 .*💧 \+1/s);
+      assert.match(await page.locator('#house-seed').innerText(), /🌱 .*💧\s\+1/s);
       assert.match(await page.locator('.hs-cheer').innerText(), new RegExp('🍌 \\+' + (rounds + 3)));
       if (game === 'beat') {
         const earned = await profile();
@@ -210,7 +210,7 @@ async function studio({ page, tap, shot, profile, after, touch }) {
   const saved = await profile();
   assert.equal(saved.bananas, after.bananas + 1);
   assert.equal(saved.groveLand.water, after.groveLand.water + 1);
-  assert.match(await page.locator('.hs-tell.won').innerText(), /🍌 \+1.*🌱.*💧 \+1/);
+  assert.match(await page.locator('.hs-tell.won').innerText(), /🍌 \+1.*🌱.*💧\s\+1/);
   assert.deepEqual(saved.beach.club.beat, [0, 0, 255, 0]);
   await shot('studio');
   await tap('#club-plant');
