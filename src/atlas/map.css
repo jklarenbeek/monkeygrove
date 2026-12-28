@@ -120,8 +120,8 @@
   .at-paper .at-flower-card { grid-template-columns:max(min(48%,76vh),var(--beds,0px)) minmax(0,1fr); gap:6px 14px; align-items:start; display:grid; }
   .at-paper .at-flower-card:has(#flower-24) { --beds:294px; } /* five beds of 48 pixels in a row */
   .at-flower-card > * { grid-column:1 / -1; }
-  .at-flower-card > .at-flower-grid { grid-column:1; min-width:0; width:100%; }
-  .at-flower-card > .at-flower-seeds { grid-column:2; margin:0; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .at-flower-card > .at-flower-grid { grid-column:1; grid-row:2; min-width:0; width:100%; }
+  .at-flower-card > .at-flower-seeds { grid-column:2; grid-row:2; margin:0; grid-template-columns:repeat(3,minmax(0,1fr)); }
   .at-paper .at-flower-seeds button { min-height:56px; font-size:calc(12px * var(--text-scale)); }
 }
 .large-text .at-flower-seeds { grid-template-columns:repeat(2,minmax(0,1fr)); }
