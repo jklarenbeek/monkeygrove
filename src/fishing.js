@@ -8,7 +8,7 @@ import { tween, ease } from './anim.js';
 import { reducedMotion } from './a11y.js';
 import { audio } from './audio.js';
 import { landAt } from './chamber/land.js';
-import { lawn, openSpots } from './playthings.js';
+import { lawn, openSpots, reach } from './playthings.js';
 import { ripple } from './rustle.js';
 import { touches } from './tricks.js';
 
@@ -33,18 +33,6 @@ const RARE = .06;
 function model({ rows, F = '#fff', T = '#fff' }) {
   const w = rows[0].length;
   return shape(w, rows.length, 2, { ...base, F, T }, (x, y) => { const c = rows[rows.length - 1 - y][x]; return c !== '.' && c; });
-}
-
-// Every tile that the explorer can walk to from here. A bridge may still have to be built.
-function reach(place, start) {
-  const seen = new Set([start.z * 1000 + start.x]), queue = [start];
-  for (const { x, z } of queue) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const to = { x: x + a, z: z + b }, key = to.z * 1000 + to.x, c = place.cellAt(to.x, to.z);
-    if (!c?.walk || seen.has(key) || landAt(to.x, to.z).id !== 'home' || !place.canWalk(place.cellAt(x, z), c)) continue;
-    seen.add(key);
-    queue.push(to);
-  }
-  return seen;
 }
 
 // The nearest low lawn or beach with open sea in front of it, on the side of the viewer.

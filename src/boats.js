@@ -11,6 +11,7 @@ import { arrow, seaway, STEPS } from './seaway.js';
 import { balloon } from './balloon.js';
 import { trampoline } from './trampoline.js';
 import { fishing } from './fishing.js';
+import { starSwing } from './swing.js';
 import { hillSlide } from './slide.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
@@ -179,8 +180,8 @@ export function plainSea(place, lamps) {
   const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place);
   // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
   const cake = birthdayCake(place), tree = festiveTree(place, !cake && treeTime()), sky = fireworks(place, 3, cake?.age);
-  const rod = fishing(place, fleet, [cake || tree, air, spring, slide]);
-  const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
+  const rod = fishing(place, fleet, [cake || tree, air, spring, slide]), swing = starSwing(place);
+  const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
@@ -188,6 +189,7 @@ export function plainSea(place, lamps) {
     spring,
     slide,
     rod,
+    swing,
     kites,
     brooks,
     tree,
@@ -198,6 +200,7 @@ export function plainSea(place, lamps) {
       spring?.step(at.x, at.z);
       slide?.step(at.x, at.z);
       rod?.step(at.x, at.z);
+      swing?.step(at.x, at.z);
       brooks?.step(at.x, at.z);
       tree?.step(at.x, at.z);
       cake?.step(at.x, at.z);
@@ -210,6 +213,7 @@ export function plainSea(place, lamps) {
       air?.update(dt, near, time, place.lamp || 0);
       spring?.update(dt);
       rod?.update();
+      swing?.update(dt);
       leaves.update(dt);
       kites.update(dt);
       hand.update(dt);

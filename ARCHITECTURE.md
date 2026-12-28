@@ -356,6 +356,11 @@ scripts/
   runs down towards the camera, with the sea beside its top. Whoever stops on the upper half slides down, the
   pet behind, and jumps off beside the end, where the balloon does not hide them. `player.landing` is that place
   during the ride, so a tap meanwhile plans its way from there. A tap on the slide walks to the top.
+- **The swing** (`swing.js`, every tier). `swingSpot()` finds the nearest level lawn to the middle of Star Sea
+  with room for the seat on both sides, nothing tall in front, and 1.9 tiles to the toys of every season (it
+  shares `reach()` in `playthings.js` with the fishing rod). Whoever stops there swings ten halves, a note at
+  each top; a tap gives a push, a step jumps off. The seat hangs from `rope`, whose angle is the only thing that
+  moves; `m.userData.rest` keeps the camera still. At rest `settle.js` joins both parts, so it costs no draw.
 - **The playmates** (`playmates.js`, Medium and High, two draws). A bunny uses the trampoline and a piglet, in
   winter the penguin of the floes, climbs the slide from the wrong end, while the explorer is not near. They
   make room (`AWAY`), are silent, fill no cell and always look half towards the camera, because the pet models

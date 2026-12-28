@@ -46,6 +46,18 @@ export function openSpots(place, { salt = 0, each = 1, islands = null, apart = 3
   });
 }
 
+// Every tile of an island that the explorer can walk to from here. A bridge may still have to be built.
+export function reach(place, start, id = 'home') {
+  const seen = new Set([start.z * 1000 + start.x]), queue = [start];
+  for (const { x, z } of queue) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const to = { x: x + a, z: z + b }, key = to.z * 1000 + to.x, c = place.cellAt(to.x, to.z);
+    if (!c?.walk || seen.has(key) || landAt(to.x, to.z).id !== id || !place.canWalk(place.cellAt(x, z), c)) continue;
+    seen.add(key);
+    queue.push(to);
+  }
+  return seen;
+}
+
 const HEAP = {
   palette: { R: '#d9542b', O: '#f08a2c', Y: '#f7bd3f', B: '#a8562a' },
   layers: [
