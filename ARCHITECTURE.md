@@ -675,6 +675,7 @@ scripts/
   across plain floor tiles + a `build-complete` shoreline ripple, so a cleared chamber
   visibly blooms. Runs at every tier (it is the payoff beat; smaller carpet on low);
   purely cosmetic — `cell.walk`, pathing, and math rng streams are untouched.
+  A bed that is right (`flowerbed.js`) blooms with one colour for each row, so rows × columns can be seen.
 - **World reactivity** (`reactive.js`): a tiny event bus — `place.visualEvent(type,
   payload)` over an opt-in `_reactors` list (`player-hop`/`correct-answer`/`wrong-answer`/
   `build-complete`/`portal-stage-up`/…) — plus helpers `makePulse`/`onPlayerNear`/

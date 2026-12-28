@@ -5,6 +5,7 @@ import { PROPS } from '../models.js';
 import { t } from '../i18n.js';
 import { VerbBase } from './VerbBase.js';
 import { fxArrayGrowCell } from './verbfx.js';
+import { plant } from './flowerbed.js';
 
 // ---------- ARRAY: walk the bed — plant a corner flag, stretch, grow ----------
 // The monkey does the work: stand on the soil and press 🌱 to plant a corner
@@ -165,7 +166,8 @@ export class ArrayVerb extends VerbBase {
     if (ok) {
       this.done = true;
       this.solved = [r, c];
-      // sprouts pop row by row with skip counts (all cancellable: a Home
+      if (this.flag) this.flag.visible = false; // a flower comes up there as well
+      // flowers pop row by row with skip counts (all cancellable: a Home
       // press mid-celebration must not touch the disposed place)
       let i = 0;
       for (let z = 0; z < r; z++) {
@@ -174,8 +176,7 @@ export class ArrayVerb extends VerbBase {
         for (let x = 0; x < c; x++) {
           const wp = place.worldPos(rect.x0 + x, rect.z0 + z, 0.06);
           this._later(i * 36, () => {
-            // up to 80 of these at once — shadows off (baked AO covers it)
-            const s = makeProp(PROPS.sprout, 0.3, 'prop:sprout', { castShadow: false });
+            const s = plant(z);
             s.position.copy(wp);
             s.scale.multiplyScalar(0.001);
             place.group.add(s);
