@@ -1,3 +1,4 @@
+import { sign } from './signs.js';
 import { plantLandmarks } from '../chamber/sights.js';
 import { dressUp, friend } from '../screens/figures.js';
 import { playerCourse } from '../language/curricula.js';
@@ -243,24 +244,24 @@ export function showMap(g) {
       ${btn('first-adventure', t(p.flags.firstQuest === 'garden' ? 'quest.reward' : 'quest.go'), 'at-gold at-wide')}</div>` : ''}
     <div class="at-sea${evening(g.place) ? ' at-night' : ''}">${chart(g, book, state)}<div class="at-routes">${routeButtons}</div></div>
     <div class="at-list at-cards">
-      ${card('island-story', '🎬', t('film.all'), 'at-mint', unseen ? '✨ ' + unseen : '')}
-      ${card('clock', '🕰️', s('De eilandklok', 'The island clock'), 'at-gold', state.lit + '/12')}
-      ${p.island?.built?.includes('stage') ? card('stage', '🎼', t('stage.songs'), 'at-mint') : ''}
-      ${card('chorus', '🎵', s('De zevende stem', 'The seventh voice'), 'at-gold', (p.chorus?.plays.filter(Boolean).length || 0) + '/7')}
-      ${course ? card('language', '📖', s('Taalavonturen', 'English adventures'), '', (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
-      ${card('vz-open', '🌠', t('voyage'), 'at-mint')}
-      ${card('strand', '🎶', s('Muziekstrand', 'Music Beach'), 'at-mint', readBeach(p.beach).plays.filter(Boolean).length + '/7')}
-      ${p.memory?.enabled ? card('memory-grove', '🧠', t('memory.title'), 'at-mint') : ''}
-      ${card('my-plot', '🌷', s('Mijn tuin', 'My garden'), 'at-gold')}
-      ${card('wardrobe', '🧣', s('Aankleden', 'Dress up'), 'at-gold')}
-      ${card('town', '🏗️', s('Bouwbaai', 'Build Bay'), 'at-mint')}
-      ${card('coast', '🏮', s('Lichtbaai', 'Lantern Coast'), 'at-mint')}
-      ${g.place.district ? card('town-walk', '👣', s('Wandel in wijk ', 'Walk district ') + (g.place.district.index + 1), 'at-mint') : ''}
-      ${card('farm', '🚜', t('farm.title'), 'at-mint')}
-      ${card('btn-villages', '🏡', t('village.map'))}
-      ${card('btn-upper', '🧭', t('math.trips'))}
-      ${atHome ? '' : card('back-home', '🏝️', s('Naar huis', 'Go home'))}
-      ${card('academy', star ? '⭐' : '🔭', s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
+      ${card('island-story', sign('film'), t('film.all'), 'at-mint', unseen ? '✨ ' + unseen : '')}
+      ${card('clock', sign('clock'), s('De eilandklok', 'The island clock'), 'at-gold', state.lit + '/12')}
+      ${p.island?.built?.includes('stage') ? card('stage', sign('songs'), t('stage.songs'), 'at-mint') : ''}
+      ${card('chorus', sign('voice'), s('De zevende stem', 'The seventh voice'), 'at-gold', (p.chorus?.plays.filter(Boolean).length || 0) + '/7')}
+      ${course ? card('language', sign('book'), s('Taalavonturen', 'English adventures'), '', (p.language?.courses?.[course.id]?.books.filter(b => b.last).length || 0) + '/3') : ''}
+      ${card('vz-open', sign('star'), t('voyage'), 'at-mint')}
+      ${card('strand', sign('beach'), s('Muziekstrand', 'Music Beach'), 'at-mint', readBeach(p.beach).plays.filter(Boolean).length + '/7')}
+      ${p.memory?.enabled ? card('memory-grove', sign('mind'), t('memory.title'), 'at-mint') : ''}
+      ${card('my-plot', sign('tulip'), s('Mijn tuin', 'My garden'), 'at-gold')}
+      ${card('wardrobe', sign('shirt'), s('Aankleden', 'Dress up'), 'at-gold')}
+      ${card('town', sign('crane'), s('Bouwbaai', 'Build Bay'), 'at-mint')}
+      ${card('coast', sign('lantern'), s('Lichtbaai', 'Lantern Coast'), 'at-mint')}
+      ${g.place.district ? card('town-walk', sign('steps'), s('Wandel in wijk ', 'Walk district ') + (g.place.district.index + 1), 'at-mint') : ''}
+      ${card('farm', sign('tractor'), t('farm.title'), 'at-mint')}
+      ${card('btn-villages', sign('house'), t('village.map'))}
+      ${card('btn-upper', sign('compass'), t('math.trips'))}
+      ${atHome ? '' : card('back-home', sign('island'), s('Naar huis', 'Go home'))}
+      ${card('academy', sign(star ? 'gold' : 'scope'), s('Brugklas', 'Year 1 +'), star ? 'at-gold' : '')}
       ${ticket(p)}${added.map(b => btn(b.id, b.label, 'at-mint')).join('')}
       ${btn('more', s('Meer op het eiland', 'More on the island') + '  ›', 'at-link')}
     </div>`, go, closeScreen, 'at-map');

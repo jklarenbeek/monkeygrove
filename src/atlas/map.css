@@ -74,6 +74,7 @@
 /* Things to do: a large picture and its name. An odd last one takes the whole row. */
 .at-paper .at-cards button { flex-direction:row; display:flex; justify-content:flex-start; gap:9px; min-height:64px; padding:7px 9px; text-align:left; text-wrap:balance; }
 .at-cards i { flex:none; display:grid; place-items:center; width:45px; height:45px; border-radius:13px; background:#fffc; font-style:normal; font-size:26px; line-height:1; }
+.at-map .at-cards i svg { width:78%; height:78%; }
 .at-cards span { min-width:0; }
 .at-paper .at-cards .at-link { justify-content:center; text-align:center; }
 .at-cards button:last-child:nth-child(odd) { grid-column:1/-1; }
