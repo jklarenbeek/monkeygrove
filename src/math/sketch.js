@@ -1,5 +1,5 @@
-// The hint of a sum that has no blocks, baskets or number line of its own: a drawing without
-// words, so it speaks every language. It shows how to look at the sum, and leaves the answer open.
+// The hint of a sum that has no blocks or number line of its own: a drawing without words, so
+// it speaks every language. It shows how to look at the sum, and leaves the answer open.
 import { mathText } from '../i18n.js';
 
 const INK = '#173451', LINE = '#467690', FULL = '#138f91', SOFT = '#dcebe6', WARM = '#dc612e';
@@ -111,9 +111,25 @@ function map({ s, map: n }) {
     arrow(x + wide * (i + .5), 58, x + wide * (i + .5), 74) + say(x + wide * (i + .5), 96, s, { size })).join('') + say(140, 20, n + ' cm'), 104);
 }
 
+// The coconuts are dealt in rounds: one row is one for every basket, so the height of a pile is what
+// each basket gets. Whoever is left over lies in a round that is not full. Of a fraction, only the
+// baskets that count are lit, a gap after every five helps counting, and the question is how many those hold together.
+function deal({ total, baskets, quotient }, take = 0) {
+  const rows = Math.ceil(total / baskets), wide = Math.min(34, 216 / baskets), fives = (n) => 4 * Math.floor(n / 5);
+  const high = Math.min(18, (98 - fives(rows - 1)) / rows), dot = Math.min(wide * .36, high * .43), up = (n) => n * high + fives(n - .5);
+  const left = 134 - wide * baskets / 2, foot = 8 + up(rows), lit = (i) => !take || i % baskets < take;
+  const x = (i) => left + wide * (i % baskets + .5), right = left + wide * baskets;
+  return svg(Array.from({ length: total }, (_, i) =>
+    `<circle cx="${x(i).toFixed(1)}" cy="${(foot - up(Math.floor(i / baskets) + 1) + high / 2).toFixed(1)}" r="${dot.toFixed(1)}" fill="${i >= quotient * baskets ? '#e0669c' : lit(i) ? '#8d5a35' : '#d9c8b4'}"/>`).join('') +
+    Array.from({ length: baskets }, (_, i) => `<path fill="${lit(i) ? '#e2a13d' : '#eadfc9'}" d="M${x(i) - wide * .44} ${foot + 1}h${wide * .88}l-${wide * .14} 13h-${wide * .6}Z"/>`).join('') +
+    (take ? `<path stroke="${WARM}" stroke-width="2.5" fill="none" d="M${left + 2} ${foot + 17}v5H${left + wide * take - 2}v-5"/>` + say(left + wide * take / 2, foot + 40, '?', { size: 19, fill: WARM })
+      : `<path stroke="${WARM}" stroke-width="2.5" fill="none" d="M${right + 5} ${foot - up(quotient) + 1}h5V${foot - 1}h-5"/>` + say(right + 21, foot - up(quotient) / 2 + 7, '?', { size: 19, fill: WARM })),
+  foot + (take ? 44 : 18));
+}
+
 // → what hud.showModelPanel() draws, or null for a sum with a model of its own.
 export function sketch(problem) {
-  const { skillId, meta, equation } = problem;
+  const { skillId, meta, equation, model } = problem;
   const drawn = {
     counting: () => stairs(meta),
     dec_compare: () => bars(equation.split('→')[0].split('·').map((n) => Number(n.replace(',', '.')))),
@@ -125,6 +141,6 @@ export function sketch(problem) {
     percent_of: () => share(meta),
     percent_adv: () => share(meta),
     scale: () => map(meta),
-  }[skillId];
+  }[skillId] || (model?.kind === 'baskets' && (() => deal(model.params, skillId === 'frac_of_n' ? meta.n : 0)));
   return drawn ? { kind: 'sketch', art: drawn(), equation } : null;
 }

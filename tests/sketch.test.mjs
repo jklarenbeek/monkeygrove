@@ -48,5 +48,16 @@ test('the drawings stay inside their frame, and no number stands on another', ()
       if (!/scale|percent|dec_addsub|dec_muldiv/.test(p.skillId)) assert.ok(!words.some((w) => w.what === String(p.answer)) || [0.5, 50].includes(p.answer), `${p.equation} gives ${p.answer} away`);
     }
   }
-  assert.equal(drawn.size, 10);
+  assert.equal(drawn.size, 14);
+});
+
+test('coconuts are dealt in rounds: as many as there are, and the rest in a round that is not full', () => {
+  const colours = (p) => { const n = {}; for (const [, c] of sketch(p).art.matchAll(/<circle[^>]*fill="([^"]+)"/g)) n[c] = (n[c] || 0) + 1; return n; };
+  for (const p of sums()) if (p.model?.kind === 'baskets') {
+    const { total, baskets, quotient, remainder } = p.model.params, n = colours(p);
+    assert.equal(Object.values(n).reduce((a, b) => a + b), total, p.equation);
+    assert.equal(sketch(p).art.split('<path fill=').length - 1, baskets);
+    if (p.skillId === 'frac_of_n') assert.equal(n['#8d5a35'], p.answer, p.equation);
+    else assert.deepEqual([n['#8d5a35'], n['#e0669c'] || 0], [quotient * baskets, remainder], p.equation);
+  }
 });

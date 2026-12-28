@@ -267,8 +267,6 @@ html, body {
 .mp-tick { position: absolute; bottom: -10px; width: 3px; height: 14px; background: var(--ink-soft); border-radius: 2px; }
 .mp-mark { position: absolute; bottom: -2px; transform: translateX(-50%); font-size: calc(22px * var(--text-scale)); animation: slot-pulse 1.1s infinite; }
 .mp-endlabel { position: absolute; bottom: -30px; transform: translateX(-50%); font-size: calc(14px * var(--text-scale)); font-weight: 900; }
-.mp-baskets { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
-.mp-basket { background: #fff; border: 3px solid var(--cream-2); border-radius: 14px; padding: 6px 8px; min-width: 52px; }
 .mp-caption { font-size: calc(17px * var(--text-scale)); font-weight: 900; margin-top: 8px; }
 
 /* ---------- Mimi bubble ---------- */
@@ -1411,7 +1409,7 @@ html.reduce-motion #scene-transition .scene-transition-core {
   #top-stack #model-panel:not(.hidden) { display:flex; align-items:center; gap:10px; max-height:60dvh; }
   #model-panel .model-art { max-height:calc(60dvh - 20px); }
   #model-panel button { margin:0; }
-  .mp-field { width:min(230px,40vw); }
+  .model-art .mp-field { width:min(230px,40vw); margin:auto; }
   .mp-field svg { max-height:calc(60dvh - 92px); }
   .mp-field:has(table) svg { max-height:calc(60dvh - 132px); }
   .mp-field + .mp-caption { margin-top:2px; }

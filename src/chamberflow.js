@@ -719,8 +719,9 @@ export class ChamberFlow {
       g.verb.showModel();
       return;
     }
+    if (hud.showModelPanel(sketch(g.problem))) return;
     const shown = g.verb.showModel();
-    if (shown || !hud.showModelPanel(sketch(g.problem) || g.problem.model)) this.helperSay(t('helper.' + g.problem.kind).split('|'));
+    if (shown || !hud.showModelPanel(g.problem.model)) this.helperSay(t('helper.' + g.problem.kind).split('|'));
   }
 
   // Debug/test surface: jump straight into a chamber for a forced skill/kind, or a

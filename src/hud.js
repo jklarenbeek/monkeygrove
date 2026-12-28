@@ -201,15 +201,6 @@ export function showModelPanel(model) {
       html = `<div class="mp-grid" style="grid-template-columns:repeat(${cols},16px) 30px">${cells}</div>
         <div class="mp-caption">${rows} × ${cols} = ?</div>`;
     }
-  } else if (model.kind === 'baskets') {
-    const { total, baskets, remainder } = model.params;
-    let bs = '';
-    for (let b = 0; b < baskets; b++) {
-      bs += `<div class="mp-basket">🧺<br><b>?</b></div>`;
-    }
-    if (remainder > 0) bs += `<div class="mp-basket" style="border-color:var(--pink)">🍓<br><b>+${remainder}</b></div>`;
-    html = `<div class="mp-baskets">${bs}</div>
-      <div class="mp-caption">${total} ÷ ${baskets} = ?${remainder ? ` <span style="color:#c2497a">rest ${remainder}</span>` : ''}</div>`;
   } else if (model.kind === 'numberline') {
     const { n, d, lo = 0, hi = 1 } = model.params;
     let ticks = '';

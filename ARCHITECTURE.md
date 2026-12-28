@@ -666,7 +666,7 @@ scripts/
   mid-hop. Dedicated forked Rng (no gameplay RNG); roster-only (crab/crabKing excluded).
 - **Hints** are pictures. A sum with a `model` shows it on the floor or in the hint panel; the ten
   skills without one (counting on, decimals, percentages, scale, below zero) get a drawing from
-  `math/sketch.js`. It has no words and leaves the answer open; `tests/sketch.test.mjs` asks for
+  `math/sketch.js`, and a division deals its coconuts there in rounds. It has no words and leaves the answer open; `tests/sketch.test.mjs` asks for
   one in every skill and checks that nothing overlaps.
 - **Chamber juice** (`verbfx.js`): a consistent glow + ambience layer added
   *on top of* each verb's existing distinct effects — a staged theme-colored "local
