@@ -29,6 +29,7 @@ import { fishing } from './fishing.js';
 import { starSwing } from './swing.js';
 import { hillSlide } from './slide.js';
 import { playmates } from './playmates.js';
+import { peekaboo } from './peekaboo.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
@@ -403,7 +404,7 @@ export function attachCharm(place) {
   const ice = outdoors ? floes(place, ring, SEA, (x, z) => fleet.crosses(x, z) || (rod && Math.hypot(rod.water.x - x, rod.water.z - z) < 2.5) || place.moored?.some(b => Math.hypot(b.x - x, b.z - z) < b.wide + 2)) : null;
   const air = outdoors ? balloon(place, (x, z) => [found?.made.winter, pond?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
   const spring = outdoors ? trampoline(place, (x, z) => [found?.spot, pond?.spot, air?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 3)) : null;
-  const slide = outdoors ? hillSlide(place) : null, swing = outdoors ? starSwing(place) : null, mates = outdoors ? playmates(place, { spring, slide, swing }) : null;
+  const slide = outdoors ? hillSlide(place) : null, swing = outdoors ? starSwing(place) : null, mates = outdoors ? playmates(place, { spring, slide, swing }) : null, hider = outdoors ? peekaboo(place) : null;
   const rod = outdoors ? fishing(place, fleet, [pond, found, air, spring, slide]) : null;
   const leaves = outdoors ? umbrellas(place) : null, kites = outdoors ? kite(place) : null, hand = outdoors ? nightlight(place) : null;
   const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
@@ -429,7 +430,7 @@ export function attachCharm(place) {
     cake,
     rink,
     found,
-    kites,
+    kites, hider,
     brooks,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
@@ -457,7 +458,7 @@ export function attachCharm(place) {
       flags?.update(dt, time, place.lamp || 0);
       spring?.update(dt);
       for (const toy of [rod, swing]) toy?.update(dt);
-      mates?.update(dt, near);
+      for (const pals of [mates, hider]) pals?.update(dt, near);
       leaves?.update(dt);
       kites?.update(dt);
       hand?.update(dt);

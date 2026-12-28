@@ -27,7 +27,7 @@ const tricks = [
 ];
 let turn = 0;
 
-function hearts(game, mesh, height) {
+export function hearts(game, mesh, height) {
   const at = mesh.position.clone();
   at.y += height;
   game.particles?.emit(at, 7, { colors: HEARTS, speed: .9, up: 1.7, life: 700, spread: .2 });

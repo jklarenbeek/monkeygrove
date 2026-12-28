@@ -297,6 +297,7 @@ export class InputController {
     state.dragging = false; state.gestured = false;
     if (e.type !== 'pointerup' || this.game.mode === 'title' || wasGesture || this.joystick) return;
     if (!wasDrag) {
+      if (this.game.scene?.onGuest?.(e.clientX, e.clientY)) return this.clearPathPreview();
       const cell = this.pickCell(e.clientX, e.clientY);
       if (!cell?.thing && this.game.scene?.onBody?.(e.clientX, e.clientY)) return this.clearPathPreview();
       if (!cell) { this._touchSea(e.clientX, e.clientY); return; }

@@ -16,6 +16,7 @@ import { hillSlide } from './slide.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
+import { peekaboo } from './peekaboo.js';
 import { falls } from './falls.js';
 import { birthdayCake } from './birthday.js';
 import { festiveTree, treeTime } from './festivetree.js';
@@ -177,7 +178,7 @@ export function boats(place, ring, sea, plain = false) {
 export function plainSea(place, lamps) {
   if (!place.water || place.landmarks === undefined) return lamps;
   const fleet = boats(place, { add() {} }, -.2, true), air = balloon(place, undefined, true);
-  const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place);
+  const spring = trampoline(place, (x, z) => !!air && Math.hypot(air.spot.x - x, air.spot.z - z) < 3), slide = hillSlide(place), leaves = umbrellas(place), kites = kite(place), hand = nightlight(place), hider = peekaboo(place);
   // Once a year: the tree on the water and the fireworks, with fewer rockets in the air at once.
   const cake = birthdayCake(place), tree = festiveTree(place, !cake && treeTime()), sky = fireworks(place, 3, cake?.age);
   const rod = fishing(place, fleet, [cake || tree, air, spring, slide]), swing = starSwing(place);
@@ -190,7 +191,7 @@ export function plainSea(place, lamps) {
     slide,
     rod,
     swing,
-    kites,
+    kites, hider,
     brooks,
     tree,
     cake,
@@ -217,6 +218,7 @@ export function plainSea(place, lamps) {
       leaves.update(dt);
       kites.update(dt);
       hand.update(dt);
+      hider?.update(dt, near);
       brooks?.update(dt, near);
       if ((ask -= dt) <= 0) { ask = 60; festive = festiveNight(); }
       cake?.update(dt, time, place.lamp || 0);

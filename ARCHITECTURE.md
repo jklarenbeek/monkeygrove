@@ -565,6 +565,10 @@ scripts/
   friends (`chatter.*`) are true: flowers in a pair of boots, a rubber duck on the water, a
   coin under one heap of leaves, a mitten and then its partner. A new season line needs its
   own find here. Nothing is counted, paid or saved.
+- **Hide-and-seek** (`peekaboo.js`, every tier, one draw while it shows itself). A little purple dragon hides near the
+  explorer, behind a tree or a house of the square, and now and then looks round it. A tap or a visit finds it: it jumps
+  for joy and hops over land to the next place, if there is one in view. `hideouts()` keeps only the places where nothing
+  stands before it. `onGuest()` of the island asks it before the house under the finger, only while it looks out.
 - **Festive tree** (`festivetree.js`). From 6 December until 7 January a tree with lights
   floats on the pond beside the arrival, while the island has its winter, on every tier. It
   stands on water, so it blocks nothing.

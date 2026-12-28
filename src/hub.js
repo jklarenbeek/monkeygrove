@@ -500,6 +500,9 @@ export class HubController {
     return true;
   }
 
+  // Whoever looks round the corner of a house goes before the house (peekaboo.js).
+  onGuest(x, y) { return this.game.mode === 'hub' && !!this.game.place?.charm?.hider?.touch(this.game, x, y); }
+
   // A tap on the monkey or the pet itself. A tree only shakes: the tap also remains a tap on the ground.
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;

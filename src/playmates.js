@@ -28,7 +28,7 @@ function body(id) {
 }
 
 // A small animal that makes one move after another. With calm motion it ends its move at once and stands still.
-function friend(place) {
+export function friend(place) {
   let mesh = null, who = '', size = 1, move = null, time = 0;
   const from = new THREE.Vector3();
   return {
@@ -42,11 +42,11 @@ function friend(place) {
       return !this.asleep;
     },
     get busy() { return !!move; },
-    be(id) {
+    be(id, make = body) {
       if (id === who) return;
       who = id;
       mesh?.removeFromParent();
-      mesh = body(id);
+      mesh = make(id);
       mesh.rotation.order = 'YXZ';
       mesh.traverse((o) => { if (o.isMesh) o.castShadow = false; });
       size = mesh.scale.x;
