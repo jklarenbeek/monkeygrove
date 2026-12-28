@@ -549,6 +549,9 @@ scripts/
 - **More drawings above a page.** `screens/film-art.js` has a scene for each story on the shelf, `atlas/market-art.js`
   those of the apple baskets, the herb stall and the rainy day, `screens/gear-art.js` the oven, shelf and lights a shop
   saves for. Each is made when its page opens and borrows its parts from `island-art.js`, `ride-art.js` and `figures.js`.
+- **Great sights on the islands** (`chamber/sights.js`, `plantLandmarks`). The ship, glasshouse, stump and temple behind the
+  lessons also stand on the island of their world, on every tier. `land.js` keeps a pad of three by three tiles (`6`) near
+  the gate, where nothing with a job lies behind it. A tap makes them hop.
 - **Hat stall and nest** (`hubstalls.js`). The models at the shop and egg markers of the home island. Each stays inside
   its own tile; the stall blocks it, and `tests/land.test.mjs` checks that no way is lost.
 - **Gem tree and memory walk** (`gemtree.js`, `screens/gem-art.js`, `screens/walk-art.js`). The banyan on the home

@@ -15,7 +15,7 @@ export function parseLayout(rows) {
       const ch = rows[z][x] || '#';
       if (ch === '#') { cells[z].push(null); continue; }
       const wild = WILD[ch], h = wild?.h ?? HEIGHTS[ch] ?? 0;
-      const cell = { h, walk: ch !== 'H' && ch !== 'Q' && !wild?.tree, ch, alt: ch === ',' };
+      const cell = { h, walk: ch !== 'H' && ch !== 'Q' && !wild?.tree && !wild?.sight, ch, alt: ch === ',' };
       if (wild) cell.wild = wild;
       cells[z].push(cell);
       if (MARKER_CHARS.includes(ch)) {

@@ -273,6 +273,20 @@ test('after dark the map has lamps and lit windows, and a grey day stays a day',
   assert.deepEqual(night.match(/<text[^]*?<\/text>/g), day.match(/<text[^]*?<\/text>/g), 'icons and hours stay as bright');
 });
 
+test('the great sight of each lesson world stands on its own island, and hides nothing with a job', () => {
+  for (const { rows } of maps) {
+    const land = grow(rows), ground = [];
+    land.forEach((row, z) => [...row].forEach((ch, x) => { if (ch === '6') ground.push([x, z]); }));
+    const middles = ground.filter(([x, z]) => ground.filter(([a, b]) => Math.abs(a - x) < 2 && Math.abs(b - z) < 2).length === 9);
+    assert.equal(ground.length, 36);
+    assert.deepEqual(middles.map(([x, z]) => landAt(x, z).id).sort(), ['garden', 'stump', 'tide', 'vines']);
+    for (const [x, z] of ground) {
+      for (let k = 0; k < 4; k++) assert.equal(rows[z - k]?.[x - k] ?? '#', '#', `${x},${z} hides something`);
+      for (let k = 1; k < 3; k++) assert.ok(!WILD[land[z + k]?.[x + k]]?.tree, `a tree before ${x},${z}`);
+    }
+  }
+});
+
 test('the hat stall and the gem tree stand in nobody\'s way', () => {
   for (const { rows, built } of maps) {
     const layout = parseLayout(grow(rows)), open = reached(layout).size, { O: [stall], T: [tree] } = layout.markers;

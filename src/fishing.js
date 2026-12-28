@@ -44,7 +44,7 @@ export function shoreSpot(place, taken = () => false) {
     ...[0, 1, 2, 3].flatMap(salt => openSpots(place, { salt, each: salt % 2 ? 3 : 1, islands: { home: 1 } }))].filter(Boolean);
   const sights = [...(place.landmarks?.keys() || [])].map(k => k.split(',').map(Number)), low = Math.min(...near.map(t => place.cellAt(t.x, t.z)?.h ?? 9), 1);
   // Nothing tall between here and the viewer.
-  const seen = (x, z, h) => [[1, 1], [2, 2], [3, 3], [1, 2], [2, 1], [2, 3], [3, 2]].every(([a, b]) => { const c = place.cellAt(x + a, z + b); return !c || (c.h <= h + 1 && !c.wild?.tree && !place.landmarks?.has((x + a) + ',' + (z + b))); });
+  const seen = (x, z, h) => [[1, 1], [2, 2], [3, 3], [1, 2], [2, 1], [2, 3], [3, 2]].every(([a, b]) => { const c = place.cellAt(x + a, z + b); return !c || (c.h <= h + 1 && !c.wild?.tree && !c.wild?.sight && !place.landmarks?.has((x + a) + ',' + (z + b))); });
   const way = reach(place, start);
   let best = null, least = 24;
   for (let z = 1; z < d - 5; z++) for (let x = 1; x < w - 5; x++) {

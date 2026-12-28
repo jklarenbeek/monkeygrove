@@ -36,7 +36,7 @@ export function swingSpot(place, taken = () => false) {
     ...[0, 1, 2, 3].flatMap(salt => openSpots(place, { salt, each: salt % 2 ? 3 : 1, islands }))].filter(Boolean);
   const sights = [...(place.landmarks?.keys() || [])].map(k => k.split(',').map(Number)), way = reach(place, middle, 'stars');
   const flat = (x, z, h) => { const c = place.cellAt(x, z); return lawn(c) && c.h === h; };
-  const low = (x, z, h) => { const c = place.cellAt(x, z); return !c || (c.h <= h && !c.wild?.tree && !place.landmarks?.has(x + ',' + z)); };
+  const low = (x, z, h) => { const c = place.cellAt(x, z); return !c || (c.h <= h && !c.wild?.tree && !c.wild?.sight && !place.landmarks?.has(x + ',' + z)); };
   let best = null, least = 9;
   for (let z = 1; z < d - 1; z++) for (let x = 2; x < w - 2; x++) {
     const off = Math.hypot(x - middle.x, z - middle.z);

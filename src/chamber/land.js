@@ -6,7 +6,7 @@
 //   3 4 5     grass one, two and three steps high
 //   F G I J   a tree on the ground, or one, two and three steps high
 //   C         a field of wheat, open to walk through
-//   6         the ground below the great sight of a lesson world (sights.js)
+//   6         the ground below the great sight of a lesson world (sights.js), also on its own island
 //   7         the place on an islet for something small (islets.js)
 import { at } from '../atlas/origin.js';
 import { hidden, hourAt, placeOf } from '../atlas/dial.js';
@@ -90,6 +90,7 @@ const ring = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 
 
 let last = null;
 // The island is built again after every visit, almost always from the same map.
+const square = n => Array.from({ length: (2 * n + 1) ** 2 }, (_, i) => [i % (2 * n + 1) - n, Math.floor(i / (2 * n + 1)) - n]);
 export function grow(rows) {
   const map = rows.join('\n');
   if (last?.map !== map) last = { map, land: cultivate(rows) };
@@ -143,6 +144,26 @@ function cultivate(rows) {
     while (h > 1 && Array.from({ length: h }, (_, k) => was(c.x - k - 1, c.z - k - 1)).some(ch => ch !== '#')) h--;
     high.set(key(c.x, c.z), h);
   }
+  // The great sight of a lesson world stands on its island too, near the gate. It rises on new land
+  // where nothing with a job lies beside it or behind it.
+  const pads = new Set(), view = new Set();
+  for (const id of ['tide', 'garden', 'stump', 'vines']) {
+    const gate = placeOf(id);
+    let best = null;
+    for (const c of land) {
+      if (c.land.id !== id) continue;
+      const room = square(1).every(([a, b]) => high.has(key(c.x + a, c.z + b)));
+      if (!room || square(1).some(([a, b]) => [1, 2, 3].some(k => was(c.x + a - k, c.z + b - k) !== '#'))) continue;
+      const far = Math.hypot(c.x - gate.x, c.z - gate.z);
+      if (!best || far < best.far) best = { x: c.x, z: c.z, far };
+    }
+    if (!best) continue;
+    for (const [a, b] of square(1)) {
+      const k = key(best.x + a, best.z + b);
+      pads.add(k); high.set(k, 1);
+      for (let n = 0; n < 3; n++) view.add(key(best.x + a + n, best.z + b + n));
+    }
+  }
   for (let again = true; again;) {
     again = false;
     for (const c of land) for (const [a, b] of near) {
@@ -151,7 +172,7 @@ function cultivate(rows) {
       if (high.get(k) > top + 1) { high.set(k, top + 1); again = true; }
     }
   }
-  for (const c of land) grid[c.z][c.x] = HILL[high.get(key(c.x, c.z))];
+  for (const c of land) grid[c.z][c.x] = pads.has(key(c.x, c.z)) ? '6' : HILL[high.get(key(c.x, c.z))];
 
   // 3. What grows there. A tree is solid. It never closes a way and never hides one.
   const open = (x, z) => { const ch = is(x, z); return ch !== '#' && !WILD[ch]?.tree && !'HQT'.includes(ch); };
@@ -165,6 +186,7 @@ function cultivate(rows) {
     return parts > 1;
   };
   for (const c of land) {
+    if (view.has(key(c.x, c.z))) continue; // the sight stays in sight
     const h = high.get(key(c.x, c.z)), { wood, rows: orchard, wheat } = c.land;
     const edge = near.some(([a, b]) => { const ch = was(c.x + a, c.z + b); return ch !== '#'; });
     if (wheat && !h && !edge && noise(c.x, c.z, 4, 6) > .4) { grid[c.z][c.x] = 'C'; continue; }

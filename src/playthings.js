@@ -10,7 +10,7 @@ import { audio } from './audio.js';
 import { landAt } from './chamber/land.js';
 import { placeOf } from './atlas/dial.js';
 
-export const lawn = c => !!c && c.walk && (c.wild ? !c.wild.tree && !c.wild.crop : c.ch === '.');
+export const lawn = c => !!c && c.walk && (c.wild ? !c.wild.tree && !c.wild.sight && !c.wild.crop : c.ch === '.');
 const pick = (x, z) => { const s = Math.sin(x * 41.3 + z * 289.1) * 9157.31; return s - Math.floor(s); };
 
 // Every open spot around the middle of an island. The toys share one walk over the map.

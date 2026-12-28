@@ -1,3 +1,4 @@
+import { plantLandmarks } from '../chamber/sights.js';
 import { dressUp, friend } from '../screens/figures.js';
 import { playerCourse } from '../language/curricula.js';
 import { persistNow, todayString, activeProfile, settings } from '../state.js';
@@ -101,6 +102,7 @@ export function* furnishing(place, p, d) {
   settleStrand(place, p);
   yield;
   settleHours(place, clock(p));
+  plantLandmarks(place);
 }
 
 // A new explorer gives a name, a group and an age, then picks an animal in the dressing room.

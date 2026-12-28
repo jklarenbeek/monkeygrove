@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { buildVoxelMesh, shape } from '../voxel.js';
 import { reducedMotion } from '../a11y.js';
+import { landAt } from './land.js';
 
 function ship() {
   const half = [1.4, 2.4, 3, 3.4, 3.6, 3.6];
@@ -133,18 +134,40 @@ const SIGHT = {
 };
 
 export function plantSight(place) {
-  const sight = SIGHT[place.theme], ground = [];
-  place.cells.forEach((row, z) => row.forEach((c, x) => { if (c?.wild?.sight) ground.push({ x, z }); }));
-  if (!sight || !ground.length) return null;
-  const key = 'sight:' + place.theme, model = sight.model ||= sight.build();
-  const mesh = buildVoxelMesh(model, { cacheKey: key });
+  const ground = grounds(place);
+  if (!SIGHT[place.theme] || !ground.length) return null;
+  const mesh = raise(place, place.theme, ground[4]);
+  place.addReactor(joy(place, mesh, SIGHT[place.theme]));
+  return mesh;
+}
+
+// On the island each stands on the country of its own world, near the gate. It hops for a finger.
+export function plantLandmarks(place) {
+  const ground = grounds(place);
+  const middle = ({ x, z }) => ground.filter(o => Math.abs(o.x - x) < 2 && Math.abs(o.z - z) < 2).length === 9;
+  return ground.filter(middle).map((at) => {
+    const { id } = landAt(at.x, at.z), mesh = raise(place, id, at), glad = joy(place, mesh, SIGHT[id]);
+    place.addReactor(glad);
+    (place.toys ||= []).push({ spot: mesh.position.clone().setY(mesh.position.y + SIGHT[id].tall * .5), wide: 1.3, sound: 'bloom', colours: SIGHT[id].gifts, sends: () => glad.react('build-complete') });
+    return mesh;
+  });
+}
+
+function grounds(place) {
+  const found = [];
+  place.cells.forEach((row, z) => row.forEach((c, x) => { if (c?.wild?.sight) found.push({ x, z }); }));
+  return found;
+}
+
+function raise(place, id, { x, z }) {
+  const sight = SIGHT[id], model = sight.model ||= sight.build();
+  const mesh = buildVoxelMesh(model, { cacheKey: 'sight:' + id });
   mesh.glass = sight.glass; // lit after dark
   mesh.snow = true;         // white on top in winter
   mesh.scale.setScalar(sight.tall / model.layers.length);
-  mesh.position.copy(place.worldPos(ground[4].x, ground[4].z));
+  mesh.position.copy(place.worldPos(x, z));
   if (sight.lean) { mesh.rotation.x = sight.lean; mesh.position.y -= .12; }
   place.group.add(mesh);
-  place.addReactor(joy(place, mesh, sight));
   return mesh;
 }
 
