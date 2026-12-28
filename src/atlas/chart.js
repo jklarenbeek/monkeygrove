@@ -72,13 +72,12 @@ const aloft = (air, seat) => {
     <circle cy="-14" r="8.6" fill="#ffcf3f"/><path d="M0-22.6Q-4.6-14 0-5.4 4.6-14 0-22.6M-6.2-20A8.6 8.6 0 0 0-6.2-8Q-9-14-6.2-20M6.2-20A8.6 8.6 0 0 1 6.2-8Q9-14 6.2-20" fill="#f2545b"/><circle cy="-14" r="8.6" fill="none" stroke="#fffbe9" stroke-width="1.1"/></g>`;
 };
 
-// Your own street and coast keep the colours you gave them.
-function street(d, [X, Y]) {
+// Your own street and coast keep the colours you gave them. The lots still free are lawns.
+function street(d, [X, Y], grass) {
   const top = address(d.index, 0);
   const lots = d.tiles.map((tile, i) => {
-    if (!tile) return '';
     const p = address(d.index, i);
-    return `<rect x="${f(X - 19 + (p.x - top.x) * 4)}" y="${f(Y - 17 + (p.z - top.z) * 3.6)}" width="6.6" height="6" rx="1" fill="${tile.id === 'road' ? '#3d6171' : colours[tile.paint]}"/>`;
+    return `<rect x="${f(X - 19 + (p.x - top.x) * 4)}" y="${f(Y - 17 + (p.z - top.z) * 3.6)}" width="6.6" height="6" rx="1" fill="${!tile ? grass : tile.id === 'road' ? '#3d6171' : colours[tile.paint]}"/>`;
   }).join('');
   return `<rect x="${X - 24}" y="${Y - 17}" width="48" height="43" rx="5" fill="#0f5f7f"/><rect x="${X - 24}" y="${Y - 22}" width="48" height="43" rx="5" fill="#ffe6a4"/>${lots}`;
 }
@@ -144,7 +143,7 @@ export function chart(g, book, state, now = new Date()) {
     + (d?.coast ? bridge(polar(2, 136), polar(3, 136)) : '') + (state.struck ? bridge(polar(1, 136), [352, 48], true) : '');
   const isles = patches.filter(p => p.hour && (p.hour < 13 || state.struck)).map(p => {
     const [x, y] = p.seat, flag = book.plots[p.id]?.flags, lit = p.hour > 12 || state.told[p.hour - 1];
-    const art = p.id === 'town' && d ? street(d, p.seat) : p.id === 'coast' && d?.coast ? inlet(d, p.seat, dress(place)[0]) : land(place, p);
+    const art = p.id === 'town' && d ? street(d, p.seat, dress(place)[0]) : p.id === 'coast' && d?.coast ? inlet(d, p.seat, dress(place)[0]) : land(place, p);
     const extra = p.id === 'strand' ? ['#f2994a', '#9c4fd0', '#1f8f8a', '#2a7fb8'].map((c, i) => cottage([x - 33 + i * 22, y + (i % 3 ? -3 : 3)], .95, c)).join('') :
       ['mill', 'bloom', 'cape'].includes(p.id) ? cottage([x - 13, y + 1], .8) + cottage([x + 13, y + 1], .8) : '';
     return `${lit ? `<circle cx="${x}" cy="${y}" r="32" fill="#ffe27a" opacity=".42"/>` : ''}${art}${extra}
