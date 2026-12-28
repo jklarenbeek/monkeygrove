@@ -146,6 +146,9 @@ export function showCutscenePage({ name = null, html = '', face = '✨', armMs =
 export function advancePage() {
   if (state?.title) { state.title(); return; }
   if (!state?.resolve || performance.now() < state.armAt) return;
+  // Words that are still out of sight come first: the last line stays in view, so the eye finds its place.
+  const bar = el('cutscene-dialog'), below = bar.scrollHeight - bar.clientHeight - bar.scrollTop;
+  if (below > 6) { bar.scrollTop += Math.min(below, Math.max(30, bar.clientHeight - 50)); return; }
   audio.sfx('click');
   voice?.stop();
   // hide the bar between pages so the choreography plays unobstructed

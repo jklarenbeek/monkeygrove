@@ -79,3 +79,17 @@ test('Space/Enter advance the open page like a tap', async () => {
   await page;
   closeCutsceneUi();
 });
+
+test('a tap first brings words into view that are still out of sight, and turns the page after the last', async () => {
+  openCutsceneUi({ onSkip: () => {} });
+  let turned = false;
+  const page = showCutscenePage({ html: 'a long page in very large letters', armMs: 0 }).then(() => { turned = true; });
+  const bar = document.getElementById('cutscene-dialog');
+  let top = 0;
+  Object.defineProperties(bar, { scrollHeight: { value: 420 }, clientHeight: { value: 200 }, scrollTop: { get: () => top, set: v => { top = Math.min(220, v); } } });
+  const seen = [];
+  for (let taps = 0; taps < 9 && !turned; taps++) { advancePage(); await Promise.resolve(); await Promise.resolve(); seen.push(top); }
+  await page;
+  assert.deepEqual(seen, [150, 220, 220], 'nothing is skipped, the third tap turns the page');
+  closeCutsceneUi();
+});

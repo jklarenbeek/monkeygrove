@@ -337,7 +337,7 @@ html, body {
 #cutscene-dialog {
   position: relative; z-index: 1;
   display: flex; align-items: center; gap: 12px;
-  width: max-content; max-width: min(92vw, 560px);
+  width: max-content; max-width: min(calc(92vw / var(--z, 1)), calc(560px * var(--text-scale)));
   margin-bottom: max(30px, calc(env(safe-area-inset-bottom) + 22px));
   background: #fff9e9; border: 3px solid white; border-radius: 26px; color: #193e43;
   box-shadow: 0 6px 0 #c88b51, 0 13px 22px #052d4966; padding: 14px 30px 16px 18px;
@@ -362,6 +362,18 @@ html, body {
 #cutscene-name.hidden { display: none; }
 #cutscene-text { font-size: calc(18px * var(--text-scale)); font-weight: 700; line-height: 1.4; }
 #cutscene-text b { color: var(--leaf-text); }
+/* With large letters the words get the room: a whole page in view, because a tap turns it. */
+.large-text #cutscene-ui #cutscene-dialog { max-height: 66dvh; gap: 6px; padding: 8px 20px 9px 10px; }
+.large-text #cutscene-ui #cutscene-text { line-height: 1.2; }
+.large-text #cutscene-text::after { content: ''; display: inline-block; width: .9em; } /* room for the arrow */
+.large-text #cutscene-ui #cutscene-face { font-size: 30px; }
+@media (max-width: 760px), (max-height: 480px) {
+  .large-text #cutscene-ui #cutscene-dialog { max-width: calc(100vw - 14px); margin-bottom: 7px; border-radius: 18px; }
+}
+@media (max-width: 500px) {
+  .large-text #cutscene-ui #cutscene-dialog { display: block; padding: 6px 12px 8px; }
+  .large-text #cutscene-ui #cutscene-face { float: left; margin-right: 6px; line-height: 1; }
+}
 #cutscene-next {
   position: absolute; right: 9px; bottom: 6px; font-size: calc(14px * var(--text-scale)); color: var(--pink);
   animation: next-bounce 0.9s ease-in-out infinite;
@@ -1566,7 +1578,7 @@ html.reduce-motion #scene-transition .scene-transition-core {
 @media (min-width:1200px) and (max-height:699px) { .screen > .card > .tile-grid { grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); } }
 /* What a child sees first: the title, the speech in the films. */
 @media (min-width:740px) and (min-height:700px) {
-  .attract-bottom, #cutscene-dialog, #cutscene-skip, #cutscene-read { zoom:max(1, calc(1.65 - .35 * var(--text-scale))); }
+  .attract-bottom, #cutscene-dialog, #cutscene-skip, #cutscene-read { --z:max(1, calc(1.65 - .35 * var(--text-scale))); zoom:var(--z); }
   .attract-tagline { font-size:calc(24px * var(--text-scale)); }
 }
 @media (min-width:1300px) and (min-height:900px) {
