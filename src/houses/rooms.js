@@ -434,23 +434,27 @@ export class Room extends Place {
     });
   }
 
+  // A finger on a sign means what it says: to the game table, or to the door. The sign of the door
+  // hangs before the mat, so it never hides who stands there.
   signs() {
     const top = this.worldPos(this.mid.x, this.mid.z - 2, 2.85),
-      out = this.worldPos(this.door.x, this.door.z, 0.75);
+      out = this.worldPos(this.door.x + 0.8, this.door.z + 0.8, 0.1), table = { x: this.mid.x, z: this.mid.z - 2 };
     this.labels = [];
     this.refreshLanguage = () => {
       for (const s of this.labels) {
         this.group.remove(s);
+        this.unregisterPickable(s);
         s.material.map?.dispose();
         s.material.dispose();
       }
-      const put = (text, at, scale) => {
+      const put = (text, at, scale, cell) => {
         const s = makeTextSprite(text, { scale, bg: '#fff7de', fontSize: 42, front: true });
         s.position.copy(at);
         this.group.add(s);
-        return s;
+        s.raycast = (ray, hits) => s.visible && T.Sprite.prototype.raycast.call(s, ray, hits);
+        return this.registerPickable(s, cell, { magnet: 0 });
       };
-      this.labels = [put('▶ ' + say('Speel mee', 'Join in'), top, 1.2), put('🚪 ' + say('Naar buiten', 'Go outside'), out, 1)];
+      this.labels = [put('▶ ' + say('Speel mee', 'Join in'), top, 1.2, table), put('🚪 ' + say('Naar buiten', 'Go outside'), out, 1, this.door)];
     };
     this.refreshLanguage();
   }
