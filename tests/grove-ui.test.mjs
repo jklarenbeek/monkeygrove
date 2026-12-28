@@ -52,6 +52,24 @@ test('two siblings, optional rename, old check draft and profile deletion stay i
   assert(!localStorage.getItem('monkeygrove.save').includes('harbour'));
 });
 
+test('everybody stands on an island of their own, first as a drawing and then in their clothes', () => {
+  setup();
+  const a = newExplorer(), b = newExplorer();
+  Object.assign(a.avatar, { creature: 'duckling', pet: 'duckling' });
+  let cards, wanted;
+  showTitle({ onPlay() {}, paint: (...given) => { [cards, wanted] = given; } });
+  const self = i => document.querySelectorAll('.who-self')[i];
+  assert.equal(document.querySelectorAll('.who-pet').length, 1, 'nobody walks with their own twin');
+  assert.deepEqual(cards.map(c => c.profile.id), [a.id, b.id]);
+  assert.ok(self(0).querySelector('svg') && self(1).querySelector('svg'));
+  cards[1].done();
+  assert.equal(self(1).firstChild, cards[1].canvas);
+  assert.ok(self(0).querySelector('svg'), 'the other one waits for its own picture');
+  assert.equal(wanted(), true);
+  showTitle({ onPlay() {} });
+  assert.equal(wanted(), false, 'nothing is painted for a page that has gone');
+});
+
 test('a stale tab cannot repopulate a profile deleted in another tab', () => {
   setup();
   const a = newExplorer();

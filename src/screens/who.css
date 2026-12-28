@@ -1,0 +1,31 @@
+/* Who is playing? Every explorer on an island of their own. */
+.who-screen { overflow-y:auto; justify-content:safe center; gap:14px; }
+.who-title { margin:0; color:#fff; font-size:min(calc(30px * var(--text-scale)), 44px); font-weight:900; text-align:center; text-shadow:0 2px 0 #14506e, 0 0 14px #0d4f7a; }
+.who { flex:none; display:flex; flex-wrap:wrap; justify-content:center; gap:14px; width:100%; max-width:1150px; }
+.who-card {
+  --sky:#c9f1ff; --sea:#4fc3d8;
+  position:relative; width:min(calc(158px * var(--text-scale)), calc(50% - 7px)); flex:0 1 auto; padding:8px 8px 12px; border:4px solid #fff; border-radius:26px;
+  display:flex; flex-direction:column; align-items:center; gap:2px; overflow:hidden; color:var(--ink); font:inherit; cursor:pointer;
+  background:linear-gradient(var(--sky) 0 72px, var(--sea) 73px 133px, var(--cream) 134px); box-shadow:0 5px 0 var(--shadow);
+}
+.who-card:nth-child(4n+2) { --sky:#ffe3ef; --sea:#6fb8e8; }
+.who-card:nth-child(4n+3) { --sky:#fff0c4; --sea:#52c7b8; }
+.who-card:nth-child(4n) { --sky:#e6dcff; --sea:#5aa9e6; }
+.large-text .who-card { width:min(calc(158px * var(--text-scale)), 100%); }
+.who-spot { position:relative; display:block; width:138px; margin-inline:-20px; height:132px; flex:none; }
+.who-spot > .figure { position:absolute; left:0; bottom:0; width:100%; height:52px; }
+.who-self { position:absolute; left:26px; bottom:22px; width:88px; height:106px; display:grid; place-items:end center; }
+.who-self .figure, .who-self canvas { width:100%; height:100%; }
+.who-self canvas { width:112px; height:112px; margin:0 -12px -4px; }
+.who-pet { position:absolute; right:2px; bottom:14px; width:36px; height:38px; }
+.who-pet .figure { width:100%; height:100%; }
+.who-new { font-size:52px; line-height:1.3; }
+.who-card .t-name { font-size:calc(17px * var(--text-scale)); font-weight:900; overflow-wrap:anywhere; text-align:center; }
+.who-card .t-price { font-size:calc(14px * var(--text-scale)); font-weight:900; color:var(--ink-soft); }
+.high-contrast .who-card { border-color:#122638; background:#fff; }
+.high-contrast .who-card .t-price { color:inherit; }
+.who-spot > :not(:first-child) { animation:who-breathe 2.6s ease-in-out infinite; transform-origin:50% 100%; }
+.who-card:nth-child(even) .who-spot > * { animation-delay:-1.1s; }
+@keyframes who-breathe { 50% { transform:scale(1.02,.975); } }
+@media (min-width:700px) and (min-height:600px) { .who-card { zoom:1.35; } .who-title { font-size:calc(40px * var(--text-scale)); } }
+.reduce-motion .who-spot > * { animation:none !important; }

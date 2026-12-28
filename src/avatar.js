@@ -41,10 +41,10 @@ export class AvatarRig {
   // (default monkey). Fur tints only fur-capable creatures (monkey/mimi share
   // the F/f slots); hats anchor only on hat-capable creatures (monkey). The
   // ':f' cache-key suffix keeps the full body distinct from the chibi (':s').
-  makeAvatarMesh(avatar, look = this.game.profile?.groveLand) {
+  makeAvatarMesh(avatar, look = this.game.profile?.groveLand, atlas = this.game.atlas) {
     const creature = getCreature(avatar?.creature || DEFAULT_CREATURE_ID);
     const fur = creature.fur ? (FURS.find((f) => f.id === avatar?.fur) || FURS[0]) : null;
-    const body = this.game.atlas?.dressed(creature.full, look) || creature.full;
+    const body = atlas?.dressed(creature.full, look) || creature.full;
     // Dye combinations are personal and short lived in the mirror.
     const cacheKey = body === creature.full ? 'creature:' + creature.id + ':f' : null;
     const g = makeCharacter(body, 0.85, fur?.palette || null, cacheKey);
@@ -56,7 +56,7 @@ export class AvatarRig {
       hm.position.y = ((creature.hatY ?? MONKEY_HAT_Y) + (hat.dy || 0)) * vs;
       g.add(hm);
     }
-    this.game.atlas?.accessories(g, creature, avatar, look);
+    atlas?.accessories(g, creature, avatar, look);
     return g;
   }
 

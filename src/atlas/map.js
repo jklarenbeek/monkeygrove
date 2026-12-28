@@ -32,6 +32,7 @@ import { crossing } from '../town/hex.js';
 import { readBeach } from '../houses/ledger.js';
 import { wardrobe } from '../dress/room.js';
 export { accessories } from '../dress/art.js';
+export { portraits } from '../dress/mirror.js';
 import { ready, academy } from './academy.js';
 import { mapButtons } from '../openings.js';
 import { invited, album } from '../splash/album.js';

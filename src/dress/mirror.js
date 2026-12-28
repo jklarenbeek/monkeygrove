@@ -3,7 +3,7 @@ import { reducedMotion } from '../a11y.js';
 import { releaseBody } from '../avatar.js';
 import { TRAILS } from '../models.js';
 import { sculptor } from '../grove/sculptor.js';
-import { pigments } from './look.js';
+import { pigments, wearing } from './look.js';
 
 function studio() {
   const scene = new T.Scene();
@@ -30,18 +30,18 @@ function pedestal(art, scene) {
 
 // One WebGL context. Paint all the tiles on a single contact sheet, copy
 // the cells to the shelf, then release the preview bodies immediately.
-function thumbnails(g, cards) {
+function thumbnails(g, cards, { size = 128, atlas } = {}) {
   if (!cards.length) return;
   const r = g.world.renderer, webgl = r.domElement;
   const n = Math.ceil(Math.sqrt(cards.length));
-  const side = Math.min(128, Math.floor(Math.min(webgl.width, webgl.height) / n));
+  const side = Math.min(size, Math.floor(Math.min(webgl.width, webgl.height) / n));
   const width = n * side;
   const sheet = studio(), cam = new T.OrthographicCamera(0, n, n, 0, .1, 18);
   cam.position.z = 8;
   const bodies = [];
   try {
     cards.forEach(({ look, rear }, i) => {
-      const body = g.avatar.makeAvatarMesh(look, pigments(look));
+      const body = g.avatar.makeAvatarMesh(look, pigments(look), atlas);
       bodies.push(body);
       const turntable = new T.Group();
       turntable.rotation.x = .18;
@@ -65,6 +65,24 @@ function thumbnails(g, cards) {
     bodies.forEach(releaseBody);
     r.setViewport(0, 0, innerWidth, innerHeight);
   }
+}
+
+// Explorers in their own clothes for the page "Who is playing?". They are painted just before
+// the island in the same frame, so nobody sees them on the big canvas.
+export function portraits(g, cards, atlas) {
+  const draw = () => {
+    g.mirror = null;
+    try {
+      for (const { profile, canvas, done } of cards) {
+        thumbnails(g, [{ look: wearing(profile), canvas }], { size: 320, atlas });
+        done();
+      }
+    } catch (error) { // the drawn animal stays, and the title goes on
+      console.error('[portraits]', error);
+    }
+    return false;
+  };
+  g.mirror = { draw, dispose() { g.mirror = null; } };
 }
 
 export function mirror(g, stage, cleanup) {

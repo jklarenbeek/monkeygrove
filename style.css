@@ -522,10 +522,6 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 .menu-col { display: flex; flex-direction: column; gap: 14px; align-items: center; margin-top: 8px; }
 .menu-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-.player-card { flex:none; }
-.player-card .t-name { overflow-wrap:anywhere; }
-.player-card button { font:inherit; color:inherit; }
-.player-card .new-explorer-tile { background:#e9faec; }
 .attract-bottom { max-width:100%; }
 .screen.attract-screen { overflow-y:auto; }
 @media (max-height:480px) {

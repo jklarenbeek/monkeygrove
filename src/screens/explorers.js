@@ -7,9 +7,10 @@ import { languagePicker, bindLanguage } from '../langFlags.js';
 import { audio } from '../audio.js';
 import { profiles, deleteProfile, persistNow, equip } from '../state.js';
 import { AVATAR_CREATURES } from '../models.js';
-import { head, portrait } from './figures.js';
+import { drawn, head, picture, portrait } from './figures.js';
 import { newExplorer } from './intro.js';
 import { forgetSteps } from '../steps.js';
+import './who.css';
 
 // Browser confirmation buttons follow the OS language on a shared device.
 // Keep both actions in the selected language and make cancellation the default.
@@ -33,24 +34,33 @@ export function confirmRemoval(root, name, remove) {
   dialog.showModal();
 }
 
-export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
+// A round piece of beach with grass, a flower and a shell: everybody has one to stand on.
+const ISLE = [
+  ['..sssssss..', '.sssssssss.', 'sssssssssss', 'sssssssssss', 'sssssssssss', '.sssssssss.', '..sssssss..'],
+  ['...........', '...ggggg...', '.gghgggghg.', '.ghggghgggr', '.gggggggg..', '...gghg....', '...........'],
+  ['...........', '...........', '..w........'],
+];
+const isle = () => drawn('isle', () => ({ layers: ISLE, palette: { s: '#ffe2a0', g: '#8fdc6a', h: '#7bcb5b', w: '#ffffff', r: '#ff9b85' } }));
+
+// `paint(cards)` draws every explorer in their own clothes as soon as those are loaded
+// (dress/mirror.js). Until then, and without it, the picture is the animal itself.
+export function showTitle({ onPlay, onParents, onDuel, onLangChange, paint }) {
   const ps = profiles();
   let starting = false;
   const el = render(`
-    <div class="card player-card">
-      <h3>${t('title.who')}</h3>
-      <div class="tile-grid" id="profile-grid">
-        ${ps.map((p) => `
-          <button class="tile pressable" data-pid="${esc(p.id)}">
-            <div class="t-icon"><span class="figure-box">${portrait(p.avatar)}</span></div>
-            <div class="t-name">${esc(explorerName(p))}</div>
-            <div class="t-price">🍌 ${p.bananas} · 🔥 ${p.streak.count}</div>
-          </button>`).join('')}
-        <button class="tile pressable new-explorer-tile" id="tile-new">
-          <div class="t-icon">✨</div>
-          <div class="t-name">${t('title.new_player')}</div>
-        </button>
-      </div>
+    <h2 class="who-title">${t('title.who')}</h2>
+    <div class="who" id="profile-grid">
+      ${ps.map((p) => `
+        <button class="who-card pressable" data-pid="${esc(p.id)}">
+          <span class="who-spot">${isle()}<span class="who-self">${portrait(p.avatar)}</span>${
+            p.avatar.pet && p.avatar.pet !== (p.avatar.creature || 'monkey') ? `<span class="who-pet">${picture(p.avatar.pet)}</span>` : ''}</span>
+          <span class="t-name">${esc(explorerName(p))}</span>
+          <span class="t-price">🍌 ${p.bananas} · 🔥 ${p.streak.count}</span>
+        </button>`).join('')}
+      <button class="who-card pressable new-explorer-tile" id="tile-new">
+        <span class="who-spot">${isle()}<span class="who-self who-new">✨</span></span>
+        <span class="t-name">${t('title.new_player')}</span>
+      </button>
     </div>
     <div class="menu-row title-menu" id="title-menu">
       ${languagePicker()}
@@ -58,6 +68,13 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
       <button class="btn soft" id="btn-parents">${t('title.parents')}</button>
     </div>
   `);
+  el.classList.add('who-screen');
+  const spots = el.querySelectorAll('.who-self');
+  paint?.(ps.map((profile, i) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 320;
+    return { profile, canvas, done: () => spots[i].replaceChildren(canvas) };
+  }), () => el.isConnected);
 
   for (const tile of el.querySelectorAll('[data-pid]')) {
     tile.onclick = () => {
@@ -72,7 +89,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
           deleteProfile(tile.dataset.pid);
           // The steps are of the device, not of one explorer. They go with any explorer that goes.
           forgetSteps();
-          showTitle({ onPlay, onParents, onDuel, onLangChange });
+          showTitle({ onPlay, onParents, onDuel, onLangChange, paint });
         });
       }, 900);
     };
@@ -85,7 +102,7 @@ export function showTitle({ onPlay, onParents, onDuel, onLangChange }) {
   };
   bindLanguage(el, () => {
     onLangChange?.();
-    showTitle({ onPlay, onParents, onDuel, onLangChange });
+    showTitle({ onPlay, onParents, onDuel, onLangChange, paint });
   });
   el.querySelector('#btn-parents').onclick = onParents;
   el.querySelector('#btn-duel')?.addEventListener('click', onDuel);
