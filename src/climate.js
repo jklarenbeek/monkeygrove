@@ -348,7 +348,7 @@ export class IslandClock {
       if (game.place) {
         applyWorld(world, host, sky);
         if (host.indoors) {
-          world.folk.setScalar(1);
+          world.folk.setScalar(1.25); // the lamps stand above them, their faces lie in the shade
           world.sun.color.setHex(0xffe6be);
           world.hemi.color.setHex(0xfff4e1);
           world.hemi.groundColor.setHex(0xefbd92);
