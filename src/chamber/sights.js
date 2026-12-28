@@ -142,15 +142,16 @@ export function plantSight(place) {
 }
 
 // On the island each stands on the country of its own world, near the gate. It hops for a finger.
-export function plantLandmarks(place) {
+// One at a time, so that a slow device can draw in between.
+export function* plantLandmarks(place) {
   const ground = grounds(place);
   const middle = ({ x, z }) => ground.filter(o => Math.abs(o.x - x) < 2 && Math.abs(o.z - z) < 2).length === 9;
-  return ground.filter(middle).map((at) => {
+  for (const at of ground.filter(middle)) {
+    yield;
     const { id } = landAt(at.x, at.z), mesh = raise(place, id, at), glad = joy(place, mesh, SIGHT[id]);
     place.addReactor(glad);
     (place.toys ||= []).push({ spot: mesh.position.clone().setY(mesh.position.y + SIGHT[id].tall * .5), wide: 1.3, sound: 'bloom', colours: SIGHT[id].gifts, sends: () => glad.react('build-complete') });
-    return mesh;
-  });
+  }
 }
 
 function grounds(place) {

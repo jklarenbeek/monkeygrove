@@ -102,7 +102,7 @@ export function* furnishing(place, p, d) {
   settleStrand(place, p);
   yield;
   settleHours(place, clock(p));
-  plantLandmarks(place);
+  yield* plantLandmarks(place);
 }
 
 // A new explorer gives a name, a group and an age, then picks an animal in the dressing room.
