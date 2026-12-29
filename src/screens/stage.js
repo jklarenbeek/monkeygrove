@@ -38,7 +38,7 @@ export function showStagePrize({ prize, onNext, onFilm, onGarden, onMenu }) {
       ['p', { id: 'stage-prize', class: 'reward-item', role: 'status' }, prize.split(' · ').map((part, i) => [null, i > 0 && ' · ', ['span', {}, part]])],
       ['div', { class: 'menu-row' },
         button('stage-next', 'green', 'next', t('cue.next') + ' ›'),
-        button('stage-film', 'soft', 'film', '🎬 ' + t('tale.echoTitle') + ' → 🌷'),
+        button('stage-film', 'soft', 'film', '🎬 ' + t('tale.echoTitle') + ' →\u00a0🌷'),
         button('stage-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
         button('stage-menu', 'soft', 'menu', '🎵 ' + t('stage.songs'))]],
     ['div', { style: 'flex:2' }],

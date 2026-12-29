@@ -1,13 +1,13 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave, plain } from './phone.mjs';
 
 await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => {
     for (const id of ids) await tap('#' + id);
   };
   const ride = (...ids) => steps(...ids.map(id => typeof id === 'number' ? 'answer-' + id : 'bike-' + id));
-  const text = () => page.locator('.at-card').innerText();
+  const text = () => plain(page.locator('.at-card'));
   await steps('group-4', 'age-9', 'btn-atlas', 'my-plot', 'plant-1', 'answer-12', 'design', 'goal-0', 'garden');
   const before = await profile();
   assert.equal(before.groveLand.plots.home.goal, 0);
@@ -16,7 +16,7 @@ await playFromStart('bike', async ({ page, tap, profile, errors, size, shot }) =
   await steps('bike');
   await shot('start');
   await ride(16);
-  assert.match(await page.locator('.at-note').innerText(), /8 \+ 10 − 4/);
+  assert.match(await plain(page.locator('.at-note')), /8 \+ 10 − 4/);
   await ride(14);
   await shot('plans');
   await ride('now', 'storm');

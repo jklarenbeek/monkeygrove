@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave, plain } from './phone.mjs';
 
 await playFromStart('press', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -31,7 +31,7 @@ await playFromStart('press', async ({ page, tap, profile, errors, size, shot }) 
   await chooseLanguage(page,'en-GB');
   await size(360,640);
   await steps('attract-start','btn-atlas','my-plot','kite-press');
-  assert.match(await page.locator('#kt-story').innerText(),/20 ÷ 10/);
+  assert.match(await plain(page.locator('#kt-story')),/20 ÷ 10/);
   await shot('interest');
   await page.locator('#kt-fee-2').focus();
   await page.keyboard.press('Space');

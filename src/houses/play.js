@@ -282,7 +282,7 @@ export function play(house, { rounds, deal, houses, onWin, onDone, onBack, title
   const collect = () => {
     if (!solved || receipt || closed) return;
     receipt = onWin(solved);
-    note = [solved.text, receipt || t('garden.reward_error')].join(' · ');
+    note = [solved.text.replace(/\.$/, ''), receipt || t('garden.reward_error')].join(' · ');
     // The tiles are inert now. Reveal the next action after the panel redraws,
     // including wins from a delayed beat or a tap on the dance floor.
     queueMicrotask(() => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { playFromStart, chooseLanguage } from './phone.mjs';
+import { playFromStart, chooseLanguage, plain } from './phone.mjs';
 import { loadCourse } from '../src/language/course.js';
 import { GB, NL } from '../src/language/curricula.js';
 import { reader } from './book-reader.mjs';
@@ -23,7 +23,7 @@ async function solve({ page, tap, profile }) {
     for (let i = 0; i < count && !await page.locator('#vz-next').count(); i++) await tap('#vz-a' + i);
   }
   assert.equal((await profile()).bananas, before + 1);
-  assert.match(await page.locator('.vz-prize').innerText(), /🍌 .1/);
+  assert.match(await plain(page.locator('.vz-prize')), /🍌 .1/);
   await tap('#vz-next');
 }
 

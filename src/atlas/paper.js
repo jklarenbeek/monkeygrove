@@ -8,6 +8,11 @@ export const button = (key, text, cls = '') => `<button type="button" class="${c
 // The longest word decides how large the letters can be: no word is cut in two.
 export const fitting = (name, gap = /\s+/) => `<span style="--long:${Math.max(...name.split(gap).map(word => word.length))}">${name}</span>`;
 
+// A sum stays on one line, and so do a small picture and its word. A sum of words that is too long goes on
+// with its sign in front. Only the words between the tags change.
+const glued = text => text.replace(/([\d?%]) (?=[−+×÷=] (?:🍌|🪙 )?[\d?])/g, '$1\u00a0').replace(/([−+×÷=]|🪙|🍲) (?=\S)/g, '$1\u00a0').replace(/ (?=[−+]\d)/g, '\u00a0');
+export const whole = html => html.replace(/>[^<]+/g, glued);
+
 // A place to go or a thing to do, for a `.at-cards` list: a picture, its name and how far you are.
 export const card = (key, icon, name, cls = '', count = '') => button(key,
   `<i aria-hidden="true">${icon}</i><span>${name}${count === '' ? '' : `<small>${count}</small>`}</span>`, cls);
@@ -15,7 +20,7 @@ export const card = (key, icon, name, cls = '', count = '') => button(key,
 export function sheet(title, content, act, back, cls = '', music = null) {
   const close = back ? button('atlas-close', '‹', 'at-back') : '';
   const root = render(`<section class="at-paper">
-    <header>${close}<h2>${title}</h2></header>${content}
+    <header>${close}<h2>${title}</h2></header>${whole(content)}
     <p class="at-note" role="status" hidden></p></section>`, 'at-screen ' + cls, music);
   if (back) root.querySelector('#atlas-close').ariaLabel = say('Terug', 'Back');
   // A canvas pointerup can open this sheet before Chrome sends the same
@@ -40,7 +45,7 @@ export function tip(message) {
   const note = document.querySelector('.at-note');
   if (!note) return;
   note.hidden = false;
-  note.textContent = message;
+  note.textContent = glued(message);
   note.scrollIntoView({ block: 'nearest' });
 }
 

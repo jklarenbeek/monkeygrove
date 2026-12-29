@@ -167,7 +167,7 @@ function result(game, book, moves, receipt) {
       <div class="sp-actions">${button('sp-retry', s('Nog eens', 'Replay'))}
         ${button('sp-next', daily ? s('Foto’s', 'Photos') : i === 6 ? s('Finale!', 'Final!') :
           finale ? photoTitle() : s('Volgende', 'Next') + ' ›', 'sp-gold')}</div>
-      ${receipt ? button('sp-film', '🎬 ' + t('tale.photoTitle') + ' → 🌷') : ''}
+      ${receipt ? button('sp-film', '🎬 ' + t('tale.photoTitle') + ' →\u00a0🌷') : ''}
     </div>
   </div>`;
 }

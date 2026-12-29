@@ -25,6 +25,10 @@
 .day-money .money-tray { --cash:38px; min-height:54px; margin:0; padding:6px 6px 7px; border-bottom-width:6px; gap:1px 3px; }
 .business-review .day-money { margin:10px auto 0; }
 .business-summary { align-items:center; gap:9px; }
+@media (max-height:700px) {
+  .business-summary { gap:6px; padding-block:10px; }
+  .business-summary .reward-item:not(.day-money) { padding-block:4px; }
+}
 .business-review .btn { overflow-wrap:normal; padding-inline:8px; }
 /* The customer stands behind the counter and looks over the edge of the card. */
 .pay-guest { display:block; margin:auto auto -13px; flex:none; pointer-events:none; }

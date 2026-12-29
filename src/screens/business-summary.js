@@ -60,7 +60,7 @@ export function showBusinessDaySummary({ report, till, prize, friend, review = [
         { 'data-review-value': value, disabled: !!answers[i] }))],
       i === question && answers[i] && earned()]),
     ['div', { class: 'menu-row' },
-      prize && button('business-film', 'soft', 'film', '🎬 ' + t('tale.knockTitle') + ' → 🌷'),
+      prize && button('business-film', 'soft', 'film', '🎬 ' + t('tale.knockTitle') + ' →\u00a0🌷'),
       prize && button('business-garden', 'soft', 'garden', '🌷 ' + t('garden.visit')),
       button('business-done', 'green', 'done', t('business.done')),
       button('business-next', 'soft', 'next', `${t('cue.next')} ›`, { hidden: !answers[now] || now === tasks.length - 1 })],

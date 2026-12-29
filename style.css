@@ -880,6 +880,8 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   margin: 0;
   font-size: calc(24px * var(--text-scale));
 }
+/* The name of the shop stands in front of the room and its signs. */
+.business-panel:not(.stage-menu) h2 { padding: 4px 18px 6px; border-radius: 999px; background: #154d60; text-shadow: none; }
 
 .business-order-card {
   margin-top: 8px;

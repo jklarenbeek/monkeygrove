@@ -34,7 +34,7 @@ export function openSea(count, wide, hour = 'day') {
   const mist = [[.02, 4, .5], [.42, -12, .6], [.24, 40, .55], [.66, 62, .4], [-.06, 88, .5], [.4, 108, .6]]
     .map(([x, y, w], i) => `<path d="M${(x * W).toFixed()} ${far + y}h${(w * W).toFixed()}v13h${(-.2 * w * W).toFixed()}v11h${(-.55 * w * W).toFixed()}v-11h${(-.25 * w * W).toFixed()}z" opacity="${((dark ? .3 : .55) * thick * (i % 2 ? .8 : 1)).toFixed(2)}"/>`).join('');
   const [boatX, boatY] = count ? way(count - 1) : wide ? [12, far + 74] : [-2, far + 56];
-  const sun = dark ? '#fff3c4' : hour === 'day' ? '#fff3a8' : '#ffe2a0', sunX = wide ? 130 : 70, sunY = hour === 'day' ? 34 : far - 74;
+  const sun = dark ? '#fff3c4' : hour === 'day' ? '#fff3a8' : '#ffe2a0', sunX = wide ? 130 : 70, sunY = wide && hour === 'day' ? 34 : far - 74;
   return `<svg aria-hidden="true"${dark || hour === 'dusk' ? ' class="dark-sky"' : ''} viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin slice"><defs>
     <linearGradient id="sea-air" x2="0" y2="1"><stop stop-color="${high}"/><stop offset="1" stop-color="${low}"/></linearGradient>
     <linearGradient id="sea-water" x2="0" y2="1"><stop stop-color="${distant}"/><stop offset=".6" stop-color="${near}"/></linearGradient>

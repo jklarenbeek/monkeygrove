@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, plain } from './phone.mjs';
 
 // No developer hooks. Repeat the same taps on the installed public game.
 await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) => {
@@ -63,8 +63,8 @@ await playFromStart('weave', async ({ page, tap, profile, errors, size, shot }) 
   await page.locator('#btn-action[aria-label="Mijn tuin"]').waitFor();
   await steps('btn-action','hx-edit');
   await page.locator('#trade-0').waitFor();
-  assert.match(await page.locator('#trade-0').innerText(), /6 × 🍌2 = 🍌12/);
-  assert.match(await page.locator('#trade-1').innerText(), /3 × 🍌2 = 🍌6\s+🎁 3 🥕/);
+  assert.match(await plain(page.locator('#trade-0')), /6 × 🍌2 = 🍌12/);
+  assert.match(await plain(page.locator('#trade-1')), /3 × 🍌2 = 🍌6\s+🎁 3 🥕/);
   await page.reload();
   await steps('attract-start','btn-atlas','my-plot','trade-0','answer-9','coast-garden');
   assert.equal(await balance(), start + 5);

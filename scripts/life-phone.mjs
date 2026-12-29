@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { failSave, playFromStart } from './phone.mjs';
+import { failSave, playFromStart, plain } from './phone.mjs';
 
 // One installed explorer, starting on the main island. Never seed the town.
 await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) => {
@@ -31,7 +31,7 @@ await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) =
   await shot('board');
   await steps('order-0', 'answer-5');
   assert.equal((await profile()).bananas, before.bananas);
-  assert.match(await page.locator('.at-note').innerText(), /4 − 1/);
+  assert.match(await plain(page.locator('.at-note')), /4 − 1/);
   const pending = await profile();
   for (let i = 0; i < 2; i++) {
     await failSave(page);

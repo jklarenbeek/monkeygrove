@@ -44,7 +44,7 @@ export function kiteShop(g, back, chapter = 0, colour = 0) {
       shopping || herb ? illustration(pick) + '<span style="display:block">' + line(pick) + '</span>' : line(pick), 'at-gold');
     const end = `<p class="at-receipt" role="status">${line('end')}
       ${game.prize ? '<br>' + prizeText(game.prize) : ''}</p>
-      ${slip ? button('kt-film', '🎬 ' + t('tale.coinsTitle') + ' → 🌷', 'at-mint') : ''}
+      ${slip ? button('kt-film', '🎬 ' + t('tale.coinsTitle') + ' →\u00a0🌷', 'at-mint') : ''}
       ${herb ? button('kt-sprig', '🎬 🌿 ' + line('sprig'), 'at-gold') : ''}
       ${next && unlocked(p, chapter + 1) ? button('kt-sell', next[2] + t(next[1] + 'title') + ' ›', 'at-mint') : ''}
       ${button('kt-exit', t('garden.visit'))}${button('kt-again', t('picnic.reset'))}`;

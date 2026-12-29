@@ -1,11 +1,11 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, refuseReward } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseReward, plain } from './phone.mjs';
 
 await playFromStart('mortgage', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
   const act = (...ids) => steps(...ids.map(id => typeof id === 'number' ? 'answer-' + id : 'home-' + id));
-  const card = () => page.locator('.at-card').innerText();
+  const card = () => plain(page.locator('.at-card'));
   await steps('group-8','age-12','btn-atlas','my-plot','plant-0','answer-8','design','goal-0','garden');
   assert.equal(await page.locator('#mortgage').count(), 0);
   await steps('trailer','loan-long','loan-storm','answer-0','loan-next','loan-next','loan-next','loan-next',

@@ -56,6 +56,9 @@ export const failSave = page => page.evaluate(() => {
 });
 
 // A new explorer first sees how the story begins. Journeys about something else skip it.
+// The words on a page. A sum that stays on one line has spaces that do not break.
+export const plain = async locator => (await locator.innerText()).replace(/\u00a0/g, ' ');
+
 export async function skipOpening(page) {
   const skip = page.locator('#cutscene-skip');
   await skip.waitFor({ timeout: 30000 });

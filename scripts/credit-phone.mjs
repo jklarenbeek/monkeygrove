@@ -1,12 +1,12 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave, plain } from './phone.mjs';
 
 await playFromStart('credit', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
   const act = (...ids) => steps(...ids.map(id => typeof id === 'number' ? 'answer-' + id : 'loan-' + id));
-  const card = () => page.locator('.at-card').innerText();
-  const receipt = () => page.locator('.at-receipt').innerText();
+  const card = () => plain(page.locator('.at-card'));
+  const receipt = () => plain(page.locator('.at-receipt'));
   const last = async cash => {
     await act('next','next','next','next');
     assert((await receipt()).includes('🪙 ' + cash));
