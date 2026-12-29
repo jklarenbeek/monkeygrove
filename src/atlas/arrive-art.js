@@ -2,15 +2,15 @@
 // Crab King, the numbers fall out of his sack, and they lie on the beach when the child arrives.
 import { CHARS } from '../models.js';
 import { figure } from '../digits.js';
-import { arm, body, hand, head, mirror, pole, rotor, sack, tub } from '../title-models.js';
+import { arm, body, hand, head, mirror, pole, rotor, sack, tail, tub } from '../title-models.js';
 import { drawn } from '../screens/figures.js';
 import { voxelSvg } from '../voxelsvg.js';
 import { fill, framed, prop, put, who } from './island-art.js';
 
 // The bird with both wings out, in one model: [part, x, y, z].
-const parts = [[mirror(hand), 0, 2, 1], [mirror(arm), 7, 2, 1], [body, 13, 0, 0], [head, 13, 1, 6], [arm, 18, 2, 1], [hand, 24, 2, 1]];
+const parts = [[tail, 13, 1, 0], [mirror(hand), 0, 2, 9], [mirror(arm), 7, 2, 9], [body, 13, 0, 8], [head, 13, 1, 14], [arm, 18, 2, 9], [hand, 24, 2, 9]];
 function parrot() {
-  const layers = Array.from({ length: 6 }, () => Array.from({ length: 11 }, () => Array(31).fill('.')));
+  const layers = Array.from({ length: 6 }, () => Array.from({ length: 19 }, () => Array(31).fill('.')));
   for (const [part, x, y, z] of parts) part.layers.forEach((layer, up) => layer.forEach((row, back) => [...row].forEach((c, i) => {
     if (c !== '.') layers[y + up][z + back][x + i] = c;
   })));
@@ -36,7 +36,7 @@ const beach = fill('#d9f7f5', wide(74, 3)) + fill('#f1d9a3', wide(77, 23)) + fil
 
 const SCENES = {
   name: () => sky + fill('#fff', cloud(4, 18, 26) + cloud(-66, 34, 30) + cloud(176, 22, 26)) + sea(56) + beach
-    + king(126, 54, .8) + number(3, 100, 50, 17, -8) + number(7, 84, 68, 19, 8) + bird(32, 46, 62, -6) + who('mimi', 60, 97, 36) + prop('palm', -34, 88, 70),
+    + king(126, 54, .8) + number(3, 100, 50, 17, -8) + number(7, 84, 68, 19, 8) + bird(32, 51, 62, -6) + who('mimi', 60, 97, 36) + prop('palm', -34, 88, 70),
   group: () => sky + fill('#fff', cloud(18, 14, 28) + cloud(120, 30, 24) + cloud(-70, 24, 30) + cloud(196, 16, 28)) + sea(70) + fill('#c9f3f5', 'M8 82h20v2h-20zM116 90h26v2h-26zM-60 88h22v2h-22zM188 80h20v2h-20z')
     + king(94, 74, 1.25) + number(1, 136, 46, 19, 8) + number(2, 154, 70, 20, -8) + number(4, 132, 94, 21, 6) + bird(18, 58, 66, 6),
   age: () => sky + fill('#fff', cloud(20, 20, 26) + cloud(-60, 30, 28) + cloud(190, 26, 26)) + sea(56) + beach

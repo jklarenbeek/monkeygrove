@@ -396,12 +396,11 @@ html[data-hour="dusk"] { --sky-top:#efa85c; --sky-base:#38848a; }
   filter: drop-shadow(0 3px 2px #052d4988); animation: hand-in .3s 2s both, hand-aside 1.1s 2s ease-in-out infinite;
 }
 html.reduce-motion :is(#btn-first-quest, #btn-action)::after { animation: hand-in .01s 2s both; }
-/* And at the stones of the first lesson of all (touchboard.js). */
+/* And at the stones, until the first right answer of all (touchboard.js). */
 #touch-board .pointed::after {
   content: '👆'; position: absolute; z-index: 2; top: calc(50% + 10px); left: calc(50% - 12px); font-size: 40px; line-height: 1; pointer-events: none;
   filter: drop-shadow(0 3px 2px #052d4988); animation: hand-in .25s both, cutscene-hand 1.1s ease-in-out infinite;
 }
-#touch-board .pointed { z-index: 2; }
 html.reduce-motion #touch-board .pointed::after { animation: none; }
 @keyframes hand-aside { 0%, 100% { transform: translateX(-6px); } 45% { transform: translateX(5px) scale(.94); } }
 @keyframes hand-in { from { opacity: 0; } }

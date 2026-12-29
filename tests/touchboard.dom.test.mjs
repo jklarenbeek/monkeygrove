@@ -68,13 +68,13 @@ it('steps aside for the explorer at the start, and stands still while they walk'
   expect(spot()).toEqual(first);
 });
 
-const lesson = (chambers = 0) => {
+const lesson = (correct = 0) => {
   document.body.innerHTML = '<div id="hud"><div id="top-stack"></div><div id="banner"></div></div>';
   // As the verb keeps them: the right stone first.
   const stones = [[5, 5, 760], [1, 1, 67], [6, 2, 758], [2, 7, 759]].map(([x, z, value], i) => ({ x, z, choice: { value, tag: i ? 'other' : 'correct' } }));
   const player = { x: 3, z: 3, carrying: null }, idle = { last: performance.now() };
   const board = new TouchBoard({
-    mode: 'chamber', problem: { kind: 'fetch' }, world: { screenPos: p => p }, player, idle, profile: { stats: { chambers } },
+    mode: 'chamber', problem: { kind: 'fetch' }, world: { screenPos: p => p }, player, idle, profile: { stats: { correct } },
     place: { worldPos: (x, z) => ({ x: 60 + x * 70, y: 200 + z * 60 }) },
     verb: { stones, ctx: { place: { markers: { A: [{ x: 4, z: 4 }] } }, player } },
   });
@@ -100,6 +100,6 @@ it('points a newcomer who waits past every stone, and to the altar with a stone 
   expect(after(100)).toEqual([]); // a touch sends the hand away
 });
 
-it('leaves everybody who has finished a lesson alone', () => {
+it('leaves everybody who has given a right answer alone', () => {
   expect(lesson(1).after(20000)).toEqual([]);
 });

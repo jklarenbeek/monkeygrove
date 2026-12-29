@@ -152,11 +152,11 @@ export class TouchBoard {
     }
   }
 
-  // In the first lesson of all, a hand shows a child who cannot read what to do. It goes past every
+  // Until the first right answer of all, a hand shows a child who waits what to do. It goes past every
   // stone in turn, so it never tells the answer. Whoever carries a stone sees where to bring it.
   point() {
     const { game: g, buttons } = this, quiet = performance.now() - Math.max(this.since, g.idle?.last ?? Infinity) - QUIET;
-    const stones = quiet > 0 && g.problem.kind === 'fetch' && !g.profile.stats.chambers ? buttons.filter(b => !b.hidden) : [];
+    const stones = quiet > 0 && g.problem.kind === 'fetch' && !g.profile.stats.correct ? buttons.filter(b => !b.hidden) : [];
     const at = g.player?.carrying ? stones.find(b => !b.cell.choice) : stones[Math.floor(quiet / POINT) % stones.length];
     if (at === this.pointed) return;
     this.pointed?.classList.remove('pointed');

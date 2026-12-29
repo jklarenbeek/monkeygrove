@@ -263,7 +263,7 @@ scripts/
   In a lesson where they walk, the explorer's shadow has a golden ring (`player.ring()`), so a child finds them at
   once between the stones; `touchboard.js` keeps the numbers off the spot where they begin.
     Its labels follow the board from back to front, because the verb keeps the right stone first in its list and the
-    order must tell nothing. In the first lesson of all, a hand passes every stone when nobody touches anything
+    order must tell nothing. Until the first right answer of all, a hand passes every stone when nobody touches anything
     for 8 seconds, and stays at the altar for a child with a stone in hand.
 - **Camera moments** (`world.cameraShot`, `GFX.cameraMoments`): short, eased
   orthographic push-in/pull-back on non-gameplay beats (a gentle hub-arrival
