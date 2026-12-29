@@ -1,0 +1,1 @@
+import{bW as n,bV as t}from"./index-DSzPtyNF.js";function e(){const e=n();return e.highContrast?"day":t(new Date,e).phase}function r(n){const t={},r=()=>{const r=innerWidth>innerHeight,i=e();return t[r+i]??=n(r,i)};return Object.assign(()=>["div",{class:"page-view","aria-hidden":"true",innerHTML:r()}],{art:r})}export{r as b,e as h};
