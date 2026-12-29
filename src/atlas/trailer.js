@@ -78,7 +78,7 @@ function compare(game, plan) {
     const alt = trailerPlan(key, plan.storm), end = alt.rows.at(-1);
     const total = alt.terms?.cost ?? alt.price;
     return `<div>${key === plan.route ? '✓ ' : ''}${line(key)}<br>
-      <b>${total} / ${end.missing ? '⛔ ' + t('bike.month') + ' 1 · ' + line('stop') + ' ' + end.missing : '🪙 ' + end.cash}</b>
+      <b>${total} / ${end.missing ? '⛔ ' + t('bike.month') + ' 1 · ' + line('stop') + '\u00a0' + end.missing : '🪙 ' + end.cash}</b>
       ${alt.terms ? '<br>' + line('interest') + ' ' + alt.terms.interest + ' · ' + alt.terms.payments.join(' + ') : ''}</div>`;
   }).join('')}
     ${ready ? button('loan-exit', t('garden.visit'), 'at-gold') :

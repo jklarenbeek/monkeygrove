@@ -117,7 +117,7 @@ body:has(.screen.bt-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   .bt-place header { padding-inline:7px; }
 }
 @media (min-width:780px) and (min-aspect-ratio:1/1), (orientation:landscape) and (max-height:570px) {
-  .screen.bt-screen { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); width:100%; padding-inline:max(8px,calc((100vw - 1200px) / 2)); }
+  .screen.bt-screen { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); width:100%; padding-inline:max(clamp(8px,(100vw - 900px) * .13,36px),calc((100vw - 1200px) / 2)); }
   .bt-board { width:clamp(min(100%,312px),84dvh,100%); }
   .bt-desk { background:#08637c9c; padding:15px; border-radius:26px; }
   .bt-place header { padding-inline:4px; }
