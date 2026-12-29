@@ -129,7 +129,7 @@ export function iceRink(place, taken) {
   group.position.copy(home);
   group.userData.alive = true;
   place.group.add(group);
-  for (const x of [-1.1, 0, 1.1]) place.nearby?.mow({ x: home.x + x, z: home.z }, 2);
+  for (const x of [-1.1, 0, 1.1]) place.mow?.({ x: home.x + x, z: home.z }, 2);
   const flakes = bits(place.group), over = new THREE.Vector3();
   let near = false, frost = 0, fun = 5, turns = 0, way = 1, turned = 0;
 

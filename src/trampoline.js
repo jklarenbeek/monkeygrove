@@ -105,7 +105,7 @@ export function trampoline(place, taken) {
     place.group.add(mesh);
     return mesh;
   });
-  place.nearby?.mow(at, 1.12);
+  place.mow?.(at, 1.12);
   rim.position.y += .03;
   cloth.rotation.y = Math.PI / 4; // the star stands upright on the screen
   const edge = at.clone();

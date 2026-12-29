@@ -9,21 +9,9 @@ import { CHARS } from './models.js';
 import { audio } from './audio.js';
 import { settings } from './state.js';
 import { drain } from './drain.js';
+import { figure } from './digits.js';
 
 const LAST = 10; // the numbers of the first lessons
-const FONT = [
-  ['###', '#.#', '#.#', '#.#', '###'], ['.#.', '##.', '.#.', '.#.', '###'], ['###', '..#', '###', '#..', '###'],
-  ['###', '..#', '###', '..#', '###'], ['#.#', '#.#', '###', '..#', '..#'], ['###', '#..', '###', '..#', '###'],
-  ['###', '#..', '###', '#.#', '###'], ['###', '..#', '..#', '.#.', '.#.'], ['###', '#.#', '###', '#.#', '###'],
-  ['###', '#.#', '###', '..#', '###'],
-];
-const inks = { Y: '#ffd23f', O: '#e8902a' };
-export function figure(n) {
-  const rows = [0, 1, 2, 3, 4].map(r => [...String(n)].map(d => FONT[d][r]).join('.'));
-  // Two blocks deep, a darker one behind, from the lowest row up.
-  return { palette: inks, layers: rows.reverse().map(r => [r.replaceAll('#', 'O'), r.replaceAll('#', 'Y')]) };
-}
-
 const wood = { W: '#b4773f', w: '#8f5a2c', B: '#f2b53a' };
 const ring = (a, b = a) => ['..' + a.repeat(5) + '..', '.' + b.repeat(7) + '.', ...Array(5).fill(a.repeat(9)), '.' + b.repeat(7) + '.', '..' + a.repeat(5) + '..'];
 const tub = { palette: wood, layers: [ring('w'), ring('W', 'w'), ring('B')] };

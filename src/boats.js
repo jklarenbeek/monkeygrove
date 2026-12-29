@@ -17,6 +17,7 @@ import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
 import { peekaboo } from './peekaboo.js';
+import { starBlocks } from './blocks.js';
 import { falls } from './falls.js';
 import { birthdayCake } from './birthday.js';
 import { festiveTree, treeTime } from './festivetree.js';
@@ -183,6 +184,7 @@ export function plainSea(place, lamps) {
   const cake = birthdayCake(place), tree = festiveTree(place, !cake && treeTime()), sky = fireworks(place, 3, cake?.age);
   const rod = fishing(place, fleet, [cake || tree, air, spring, slide]), swing = starSwing(place);
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
+  const blocks = starBlocks(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9));
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
@@ -192,7 +194,7 @@ export function plainSea(place, lamps) {
     rod,
     swing,
     kites, hider,
-    brooks,
+    brooks, blocks,
     tree,
     cake,
     sky,
@@ -220,6 +222,7 @@ export function plainSea(place, lamps) {
       hand.update(dt);
       hider?.update(dt, near);
       brooks?.update(dt, near);
+      blocks?.update(dt);
       if ((ask -= dt) <= 0) { ask = 60; festive = festiveNight(); }
       cake?.update(dt, time, place.lamp || 0);
       tree?.update(dt, time, (place.lamp || 0) * .3); // a large shine turns white on blue snow

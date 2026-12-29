@@ -19,7 +19,7 @@ const { eight, iceRink, rinkSpot } = await import('../src/rink.js');
 class Island {
   constructor(built = [], season = 'winter') {
     const { w, d, cells, markers } = parseLayout(grow(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built)), false)));
-    Object.assign(this, { season, size: { w, d }, cells, markers, group: new THREE.Group(), mayBoard: () => true, mown: [], nearby: { mow: (at, r) => this.mown.push([at, r]) } });
+    Object.assign(this, { season, size: { w, d }, cells, markers, group: new THREE.Group(), mayBoard: () => true, mown: [], mow: (at, r) => this.mown.push([at, r]) });
   }
   cellAt(x, z) { return this.cells[z]?.[x]; }
   worldPos(x, z) { return new THREE.Vector3(x, 0, z); }

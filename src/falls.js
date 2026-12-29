@@ -168,7 +168,7 @@ export function falls(place, taken, ring) {
     mesh.receiveShadow = true;
     mesh.userData.alive = true;
     place.group.add(mesh);
-    for (const { x, z } of spot.path) { const p = place.worldPos(x, z); place.nearby?.mow({ x: p.x, z: p.z }, .56); }
+    for (const { x, z } of spot.path) { const p = place.worldPos(x, z); place.mow?.({ x: p.x, z: p.z }, .56); }
     all.push({ ...spot, mesh, foot: { x: base.x + spot.dx * .75, z: base.z + spot.dz * .75 } });
   };
   const spot = new THREE.Vector3();

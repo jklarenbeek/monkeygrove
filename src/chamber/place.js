@@ -295,8 +295,19 @@ export class Place {
       }
       const cell = this.cellAt(spot.x, spot.z);
       if (key === 'palm' || key === 'rockA' || key === 'rockB') cell.walk = false;
+      else (this.loose ??= []).push(prop); // may make way for a toy
     }
     if (this.theme !== 'hub') this._landmark(rng);
+  }
+
+  // A toy stands on this lawn: no meadow grows through it and no bush of the decoration stands on it.
+  mow(at, r) {
+    this.nearby?.mow(at, r);
+    this.loose = this.loose?.filter((prop) => {
+      const free = Math.hypot(prop.position.x - at.x, prop.position.z - at.z) > r + .45;
+      if (!free) prop.removeFromParent();
+      return free;
+    });
   }
 
   // Every walkable tile reachable from (any) start over the |dh|<=1 hop graph —

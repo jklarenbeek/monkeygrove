@@ -130,7 +130,7 @@ export function starSwing(place, taken) {
   rope.position.y = SEAT + ROPE;
   root.add(rope);
   place.group.add(root);
-  place.nearby?.mow(at, 1);
+  place.mow?.(at, 1);
   // From afar a tap walks to it. Beside it the finger means a push: touch().
   place.registerPickable?.(root, () => { const who = place.playerAt?.(); return who?.x === spot.x && who.z === spot.z ? null : spot; }, { anchorY: .9, magnet: 24 });
   let force = 0, time = 0;

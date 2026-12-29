@@ -489,7 +489,7 @@ export class HubController {
 
   onTap(x, z) {
     if (this.game.mode !== 'hub') return false;
-    return this.stepsAshore() || !!this.game.place?.charm?.air?.tap(x, z) || this.hubTap(x, z);
+    return this.stepsAshore() || !!this.game.place?.charm?.air?.tap(x, z) || !!this.game.place?.charm?.blocks?.tap(this.game, x, z) || this.hubTap(x, z);
   }
 
   // On board of a boat or the balloon every tap means: here I get off.
@@ -506,7 +506,7 @@ export class HubController {
   // A tap on the monkey or the pet itself. A tree only shakes: the tap also remains a tap on the ground.
   onBody(x, y) {
     if (this.game.mode !== 'hub') return false;
-    if (this.stepsAshore() || this.game.place?.charm?.spring?.touch(this.game, x, y) || this.game.place?.charm?.rod?.touch(this.game, x, y) || this.game.place?.charm?.swing?.touch(this.game, x, y) || send(this.game, x, y) || touchFriend(this.game, x, y)
+    if (this.stepsAshore() || this.game.place?.charm?.blocks?.touch(this.game, x, y) || this.game.place?.charm?.spring?.touch(this.game, x, y) || this.game.place?.charm?.rod?.touch(this.game, x, y) || this.game.place?.charm?.swing?.touch(this.game, x, y) || send(this.game, x, y) || touchFriend(this.game, x, y)
       || this.game.place?.charm?.brooks?.touch(this.game, x, y) || this.game.place?.charm?.cake?.touch(this.game, x, y)
       || this.game.place?.charm?.rink?.touch(this.game, x, y) || this.game.place?.castle?.touch(this.game, x, y) || this.game.place?.campfire?.touch(this.game, x, y)) return true;
     const thing = poke(this.game, x, y);

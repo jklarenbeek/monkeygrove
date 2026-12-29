@@ -362,7 +362,15 @@ scripts/
   island with some room around it. Whoever stops there bounces eight times, higher and one note higher every
   time, with a somersault or a twirl at the top. Passing over it is only a springy step. A tap on it or on the
   explorer asks for more (`touch()`, before the tricks of `tricks.js`), a
-  step ends it at the next landing. `mow()` in `nearby.js` keeps the plants off that lawn and off the balloon's.
+  step ends it at the next landing. `Place.mow()` keeps that lawn free, and the lawn of every other toy: no
+  meadow grows through it (`nearby.js`) and the loose bushes of the decoration (`place.loose`) make way.
+- **The star blocks** (`blocks.js`, every tier, a draw each). `blockSpots()` finds three level cells in a row, as
+  near to the start as it gets, with a way in at both ends and no door or friend hidden behind them. Whoever hops
+  along under them bumps each one: `update()` compares the head of the explorer with the block, so it happens in
+  the middle of the hop. A number of `digits.js` comes out, one more and one note higher every time. After ten
+  the blocks are gone for fourteen seconds and the count starts again at one. A tap under a block jumps against
+  it (`tap()` for the block and the ground, `touch()` for the explorer). After sunset they glow with the lamps
+  (`place.lamp`). Nothing is asked, paid or saved.
 - **The fishing rod** (`fishing.js`, every tier). `shoreSpot()` finds the nearest low lawn or beach with open
   sea in front of it, only among tiles the explorer can walk to: on a new island some bridges are still
   missing, so the rod may stand somewhere else there. Whoever stops beside it casts four times (`angle()`).

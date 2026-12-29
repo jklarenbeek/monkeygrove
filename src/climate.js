@@ -327,6 +327,7 @@ export class IslandClock {
       reading.weather = forecast(date, reading.season, s.weather);
       if (reading.weather !== this.today?.weather || reading.phase !== this.today.phase || reading.season !== this.today.season || islandDay(date) !== this.today.day) {
         this.today = routine(date, reading);
+        this.fair = reading.weather === 'clear' ? this.today : routine(date, { ...reading, weather: 'clear' }); // behind the title
       }
       reading.washed = afterRain(date, reading.season, s.weather);
       if (reading.weather !== this.sky?.weather || reading.washed !== this.washed || reading.phase !== this.sky.phase || reading.season !== this.sky.season || reading.blend !== this.blend) {
@@ -345,7 +346,7 @@ export class IslandClock {
     const title = game.mode === 'title';
     const sky = title ? this.dry
       : host.light ? sceneSky(host.light) : outside ? this.sky : this.dry;
-    if (outside && game.place) host.routine = this.today;
+    if (outside && game.place) host.routine = title ? this.fair : this.today;
     if (game.place) host.calm = calm;
     const root = game.place ? host.group : host.scene;
     world.setMist?.(sky.weather === 'fog' && !s.highContrast);

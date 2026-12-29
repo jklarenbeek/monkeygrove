@@ -178,7 +178,7 @@ export function fishing(place, fleet, others = [], random = Math.random) {
   place.group.add(stand);
   // From afar a tap walks to it. Beside it the finger means the game itself: touch().
   place.registerPickable?.(stand, () => { const at = place.playerAt?.(); return at?.x === spot.x && at.z === spot.z ? null : spot; }, { anchorY: .5, magnet: 20 });
-  place.nearby?.mow(ground, .7);
+  place.mow?.(ground, .7);
   const line = {
     spot, dir, random, float, bend: 0, guest: null, pull: false,
     rest: new Vector3(), water: ground.clone().addScaledVector(dir, OUT).setY(SEA),

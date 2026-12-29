@@ -2,7 +2,8 @@
 import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { Chase, figure } from '../src/chase.js';
+import { Chase } from '../src/chase.js';
+import { figure } from '../src/digits.js';
 import { drain, useDrain } from '../src/drain.js';
 import { audio } from '../src/audio.js';
 

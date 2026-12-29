@@ -332,3 +332,26 @@ test('a low sun lays gold on two in three lines of the waves, and by day each ha
   assert.deepEqual([...field.array], before);
   art.dispose();
 });
+
+test('behind the title the animals live a dry day, whatever the weather does, and the next morning another one', () => {
+  const s = settings(), saved = { ...s };
+  vi.useFakeTimers();
+  try {
+    Object.assign(s, { season: 'summer', phase: 'day', weather: 'rain' });
+    const clock = new IslandClock(), place = { theme: 'hub', group: new T.Scene() }, light = () => ({ color: new T.Color(), groundColor: new T.Color(), intensity: 1 });
+    const game = { place, mode: 'title', world: { sun: light(), hemi: light(), folk: new T.Color(), scene: new T.Scene() }, canvas: document.createElement('canvas') };
+    vi.setSystemTime(local(7, 12));
+    clock.tick(game, 16);
+    assert.equal(place.routine.weather, 'clear');
+    const { day } = place.routine;
+    vi.setSystemTime(new Date(2026, 6, 2, 12));
+    clock.tick(game, 16);
+    assert.notEqual(place.routine.day, day);
+    game.mode = 'hub';
+    clock.tick(game, 16);
+    assert.equal(place.routine.weather, 'rain');
+  } finally {
+    vi.useRealTimers();
+    Object.assign(s, saved);
+  }
+});

@@ -161,7 +161,7 @@ export function hillSlide(place) {
   const top = place.worldPos(spot.x, spot.z), base = top.clone().setY(top.y - 3 * STEP_H), mesh = build(line);
   mesh.position.copy(base);
   place.group.add(mesh);
-  for (let i = 0; i < LONG; i++) place.nearby?.mow({ x: base.x, z: base.z + i }, .62);
+  for (let i = 0; i < LONG; i++) place.mow?.({ x: base.x, z: base.z + i }, .62);
   const slide = {
     mesh, spot, line, base, guest: null, end: { x: spot.x + 1, z: spot.z + LONG }, // in sight, and not behind the balloon
     dust: () => DUST[place.season] || DUST.summer,

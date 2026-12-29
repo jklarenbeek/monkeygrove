@@ -148,8 +148,8 @@ function welcomeGrove(place, art) {
     const x = spawn.x + dx, z = spawn.z + dz, cell = place.cellAt(x, z);
     if (!cell?.walk || cell.ch !== '.' || place.landmarks.has(x + ',' + z)) continue;
     const p = place.worldPos(x, z);
-    art.prop(place.group, plant, p.x + Math.sign(dx) * .28, p.y, p.z + Math.sign(dz) * .28,
-      plant === 'palmSmall' ? 1.4 : .55);
+    (place.loose ??= []).push(art.prop(place.group, plant, p.x + Math.sign(dx) * .28, p.y, p.z + Math.sign(dz) * .28,
+      plant === 'palmSmall' ? 1.4 : .55)); // makes way for a toy (Place.mow)
   }
   const b = art.batch(place.group), light = art.batch(place.group, true);
   for (const [dx, dz] of [[1, -1], [1, 2], [3, 2]]) {

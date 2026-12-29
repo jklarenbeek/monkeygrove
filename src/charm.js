@@ -30,6 +30,7 @@ import { starSwing } from './swing.js';
 import { hillSlide } from './slide.js';
 import { playmates } from './playmates.js';
 import { peekaboo } from './peekaboo.js';
+import { starBlocks } from './blocks.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
@@ -410,6 +411,7 @@ export function attachCharm(place) {
   const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
   const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
+  const blocks = outdoors ? starBlocks(place, (x, z) => rink?.covers(x, z) || [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9)) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -431,7 +433,7 @@ export function attachCharm(place) {
     rink,
     found,
     kites, hider,
-    brooks,
+    brooks, blocks,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -459,9 +461,7 @@ export function attachCharm(place) {
       spring?.update(dt);
       for (const toy of [rod, swing]) toy?.update(dt);
       for (const pals of [mates, hider]) pals?.update(dt, near);
-      leaves?.update(dt);
-      kites?.update(dt);
-      hand?.update(dt);
+      for (const toy of [leaves, kites, hand, blocks]) toy?.update(dt);
       brooks?.update(dt, near);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
       if (friend && (calm || friend.state !== 'away')) friend.update(dt, near);
