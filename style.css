@@ -479,6 +479,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
   justify-content: flex-start; overflow-y: auto; padding: max(20px, env(safe-area-inset-top)) 16px 28px;
   background: linear-gradient(#bfe8f7e6, #7ec8e3e6); backdrop-filter: blur(5px);
   animation: screen-in .25s ease-out;
+  font-size: calc(16px * var(--text-scale)); /* for every text that has no size of its own */
 }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 .screen.opaque { background: linear-gradient(#bfe8f7, #7ec8e3); }
@@ -1166,7 +1167,8 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   text-shadow:none; text-align:left; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
 :is(.profile-confirm,.activity-error) form { display:grid; gap:12px; text-align:center; }
-:is(.profile-confirm,.activity-error) form h2 { font-size:1.2em; color:inherit; text-shadow:none; margin:0; }
+:is(.profile-confirm,.activity-error) form h2 { font-size:1.2em; color:inherit; text-shadow:none; margin:0; padding:0; }
+:is(.profile-confirm,.activity-error) form button { padding-inline:8px; }
 .activity-error button { min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .profile-confirm [value=delete] { background:#ffdfcd; color:#8d2814; }
 :is(.profile-confirm,.activity-error,.language-dialog)::backdrop { background:#081d37a8; }
