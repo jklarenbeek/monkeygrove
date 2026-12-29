@@ -31,3 +31,16 @@ test('the land around the plot wears the season, and the crop stays easy to coun
   assert.equal(plotScene(growing, true), pictures[1], 'summer when nobody says otherwise');
   assert.equal(new Set(pictures.map(art => count(art, '#73be51'))).size, 1);
 });
+
+test('the picture follows the hour, and the crop stays as easy to count after dark', () => {
+  const growing = plot({ crop: 2, watered: false }), hours = ['dawn', 'day', 'dusk', 'night'];
+  const pictures = hours.map(hour => plotScene(growing, true, 'winter', hour));
+  assert.equal(pictures[0], pictures[1]);
+  assert.equal(new Set(pictures).size, 3);
+  for (const art of pictures) {
+    assert.doesNotMatch(art, /NaN|undefined/);
+    assert.equal(count(art, '#73be51'), count(pictures[1], '#73be51'));
+  }
+  // The veil of the night lies under the crop, not over it.
+  assert.ok(pictures[3].indexOf('fill="#0f2b57"') < pictures[3].indexOf('fill="#73be51"'));
+});

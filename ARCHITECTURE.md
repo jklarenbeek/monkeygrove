@@ -645,6 +645,8 @@ scripts/
 - **Garden picture** (`atlas/plot-scene.js`). The garden page opens with a still drawing of
   the plot as it is in the save: the house, the flowers and exactly as many plants as the
   watering question counts.
+  It follows the season and the hour (`hourNow` in `screens/backdrop.js`). At night the field is drawn above the
+  veil, by a lantern, so every plant stays easy to count.
 - **Music stage** (`stage/set.js`). The theatre is two draws of plain blocks. While a song
   panel is open, `StageController.update` moves the theatre into the part it leaves free. It
   also brings the camera closer. `stage/bars.js` is Kiki's instrument, with one bar for every

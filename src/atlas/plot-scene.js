@@ -1,6 +1,6 @@
 // The child's own plot as a small picture: the house, the flowers and the crop exactly as
 // they stand in the save. Drawn with the blocks of Build Bay, still, and only when asked.
-import { block, group, model } from '../town/models.js';
+import { block, group, model, point } from '../town/models.js';
 import { shadeHex } from '../voxelsvg.js';
 import { flowers, gardenArt, plantShape } from './garden.js';
 import { crops } from './grove.js';
@@ -43,21 +43,39 @@ const hill = (x, w, h, c) => {
   return out;
 };
 
-export function plotScene(plot, own, season = 'summer') {
-  const [sky, land, [near, right, far], lawn, petals, leaves] = wear[season] || wear.summer;
+// The light of the hour: a sky of its own and a veil over the land. After dark there are a moon and stars, the house has
+// light in its windows, and a lantern shines on the field: its colours stay bright, so that every plant is easy to count.
+const hours = { dusk: { sky: ['#ff9a5c', '#ffe6b0'], veil: ['#ff9b52', .16] }, night: { sky: ['#123566', '#4f7fa8'], veil: ['#0f2b57', .46] } };
+const stars = Array.from({ length: 26 }, (_, i) => `<path fill="#fff8d8" d="M${(i * 41.3) % 300 - 40} ${(i * 7.3) % 20 - 46}h1.300v1.300h-1.300z"/>`).join('');
+const MOON = '<path fill="#fff3a8" d="M196-40h12v3h3v12h-3v3h-12v-3h-3v-12h3Z"/>'; // by day the sun
+const LANTERN = [130, 52]; // in front of the field, on its left
+function light(hour, windows, lit) {
+  if (!hours[hour]) return '';
+  const [colour, much] = hours[hour].veil, veil = `<path fill="${colour}" fill-opacity="${much}" d="M-80-48h380v130h-380Z"/>`;
+  if (hour === 'dusk') return veil;
+  const [x, z] = LANTERN, [cx, cy] = point(170, 32, 5); // the middle of the field
+  return veil + stars + MOON + windows + `<ellipse cx="${cx}" cy="${cy}" rx="72" ry="44" fill="url(#plot-glow)"/>` + lit
+    + block(x, z, 0, 3, 3, 16, timber) + block(x - 1.5, z - 1.5, 16, 6, 6, 7, '#ffe08a') + block(x - 2.5, z - 2.5, 23, 8, 8, 2, timber);
+}
+
+export function plotScene(plot, own, season = 'summer', hour = 'day') {
+  const [day, land, [near, right, far], lawn, petals, leaves] = wear[season] || wear.summer;
   const tree = model({ id: 'wood', ...leaves }, false);
   const at = (x, art) => group(x, 0, art);
   const house = homes[plot.house] ? model(homes[plot.house], true) : tree;
-  const tiles = own ? [house, gardenArt(plot, block), field(plot)] : [tree, house, field(plot)];
+  const sky = hours[hour]?.sky || day, dark = hour === 'night', left = 4 + (own ? 0 : 68);
+  const windows = homes[plot.house] && homes[plot.house].id !== 'wind' ? group(left, 0, [13, 37].map(x => block(x, 45, 6, 8, 1, 9, '#ffe07a')).join('')) : '';
+  const tiles = own ? [house, gardenArt(plot, block)] : [tree, house], crop = at(140, field(plot));
   return `<svg class="at-plot" aria-hidden="true" viewBox="-34 -48 268 118" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="plot-sky" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+    <defs><linearGradient id="plot-sky" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>${dark ? '<radialGradient id="plot-glow"><stop stop-color="#ffd98a" stop-opacity=".62"/><stop offset=".55" stop-color="#ffd98a" stop-opacity=".34"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>' : ''}</defs>
     <path fill="url(#plot-sky)" d="M-80-48h380v52h-380Z"/>
     <path fill="${land}" d="M-80 2h380v80h-380Z"/>
-    <path fill="#fff3a8" d="M196-40h12v3h3v12h-3v3h-12v-3h-3v-12h3Z"/>
+    ${dark ? '' : MOON}
     ${cloud(-12, -38, .9)}${cloud(84, -44, .7)}${cloud(142, -30, .8)}
     ${hill(-60, 120, 20, near)}${hill(110, 150, 24, right)}${hill(40, 110, 13, far)}
     ${block(-70, -14, -8, 370, 110, 8, lawn)}
-    ${tiles.map((art, i) => at(4 + i * 68, art)).join('')}
+    ${tiles.map((art, i) => at(4 + i * 68, art)).join('')}${dark ? '' : crop}
     ${[[2, 64], [62, 66], [128, 60], [196, 60], [-18, 58]].map(([x, z], i) => block(x, z, 0, 1.4, 1.4, 4, '#398f45') + block(x - 1.4, z - 1.4, 4, 4.2, 4.2, 3, petals[i % 3])).join('')}
+    ${light(hour, windows, crop)}
   </svg>`;
 }

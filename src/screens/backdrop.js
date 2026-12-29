@@ -5,13 +5,17 @@ import './backdrop.css';
 import { islandTime } from '../seasons.js';
 import { renderSettings } from '../state.js';
 
+// The hour a drawing shows. High contrast keeps the clear picture of the day.
+export function hourNow() {
+  const settings = renderSettings();
+  return settings.highContrast ? 'day' : islandTime(new Date(), settings).phase;
+}
+
 // `view.art()` gives the drawing itself, for a page that is written as HTML.
 export function backdrop(draw) {
   const views = {};
   const art = () => {
-    const wide = innerWidth > innerHeight, settings = renderSettings();
-    // High contrast keeps the clear picture of the day.
-    const phase = settings.highContrast ? 'day' : islandTime(new Date(), settings).phase;
+    const wide = innerWidth > innerHeight, phase = hourNow();
     return views[wide + phase] ??= draw(wide, phase);
   };
   return Object.assign(() => ['div', { class: 'page-view', 'aria-hidden': 'true', innerHTML: art() }], { art });
