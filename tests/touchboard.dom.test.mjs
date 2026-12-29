@@ -67,3 +67,39 @@ it('steps aside for the explorer at the start, and stands still while they walk'
   board.update(60);
   expect(spot()).toEqual(first);
 });
+
+const lesson = (chambers = 0) => {
+  document.body.innerHTML = '<div id="hud"><div id="top-stack"></div><div id="banner"></div></div>';
+  // As the verb keeps them: the right stone first.
+  const stones = [[5, 5, 760], [1, 1, 67], [6, 2, 758], [2, 7, 759]].map(([x, z, value], i) => ({ x, z, choice: { value, tag: i ? 'other' : 'correct' } }));
+  const player = { x: 3, z: 3, carrying: null }, idle = { last: performance.now() };
+  const board = new TouchBoard({
+    mode: 'chamber', problem: { kind: 'fetch' }, world: { screenPos: p => p }, player, idle, profile: { stats: { chambers } },
+    place: { worldPos: (x, z) => ({ x: 60 + x * 70, y: 200 + z * 60 }) },
+    verb: { stones, ctx: { place: { markers: { A: [{ x: 4, z: 4 }] } }, player } },
+  });
+  const said = () => board.buttons.filter(b => b.classList.contains('pointed')).map(b => b.textContent);
+  expect(board.since).toBeGreaterThan(0); // the time to load the lesson does not count
+  board.since = -Infinity;
+  const after = ms => { idle.last = performance.now() - ms; board.update(60); return said(); };
+  return { board, player, after };
+};
+
+it('tells the numbers in the order of the board, not with the right one first', () => {
+  const { board } = lesson();
+  board.update(60);
+  expect(board.buttons.map(b => b.textContent)).toEqual(['67', '758', '759', '760']);
+});
+
+it('points a newcomer who waits past every stone, and to the altar with a stone in hand', () => {
+  const { player, after } = lesson();
+  expect(after(7000)).toEqual([]);
+  expect([8100, 9700, 11300, 12900, 14500].map(ms => after(ms)[0])).toEqual(['67', '758', '759', '760', '67']);
+  player.carrying = {};
+  expect(after(9000)).toEqual(['✨']);
+  expect(after(100)).toEqual([]); // a touch sends the hand away
+});
+
+it('leaves everybody who has finished a lesson alone', () => {
+  expect(lesson(1).after(20000)).toEqual([]);
+});

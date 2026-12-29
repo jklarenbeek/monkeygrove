@@ -5,6 +5,7 @@ import { formatEquation } from './hud.js';
 
 const CROSSED = 1e5; // a detour of 300 pixels is better than a stem through a number
 const HIDDEN = 60 ** 2; // and one of 60 pixels better than a number in front of the explorer
+const QUIET = 8000, POINT = 1600; // ms without a touch before a hand helps a newcomer, and how long it stays at one stone
 
 function markers(verb, kind) {
   if (kind === 'share') {
@@ -16,7 +17,9 @@ function markers(verb, kind) {
     return all;
   }
   if (kind !== 'fetch') return [];
-  const all = verb.stones.filter((s) => !s.taken).map((cell) => ({
+  // From the back of the board to the front. The verb puts the right stone first in its list, and the
+  // order here is what a screen reader says and which label gets the best spot: it must tell nothing.
+  const all = verb.stones.filter((s) => !s.taken).sort((a, b) => a.x + a.z - b.x - b.z || a.x - b.x).map((cell) => ({
     cell, text: mathText(cell.choice.value), label: mathText(cell.choice.value),
   }));
   const altar = verb.ctx.place.markers.A?.[0];
@@ -27,6 +30,7 @@ function markers(verb, kind) {
 export class TouchBoard {
   constructor(game) {
     this.game = game;
+    this.since = performance.now();
     const host = this.host = document.createElement('div');
     host.id = 'touch-board';
     document.getElementById('hud').prepend(host);
@@ -123,6 +127,7 @@ export class TouchBoard {
       if (!undo) spots.push({ btn, p: g.world.screenPos(g.place.worldPos(cell.x, cell.z, .83)) });
     }
     while (buttons.length > items.length) buttons.pop().remove();
+    this.point();
     // Most of the time nobody moves and every label can stay where it is.
     const sight = [w, h, top, size, ...spots.flatMap(({ p }) => [Math.round(p.x * 2), Math.round(p.y * 2)])].join();
     if (sight === this.sight) return;
@@ -145,6 +150,18 @@ export class TouchBoard {
       btn.style.setProperty('--stem', Math.hypot(dx, dy) + 'px');
       btn.style.setProperty('--angle', (Math.atan2(dy, dx) - Math.PI / 2) + 'rad');
     }
+  }
+
+  // In the first lesson of all, a hand shows a child who cannot read what to do. It goes past every
+  // stone in turn, so it never tells the answer. Whoever carries a stone sees where to bring it.
+  point() {
+    const { game: g, buttons } = this, quiet = performance.now() - Math.max(this.since, g.idle?.last ?? Infinity) - QUIET;
+    const stones = quiet > 0 && g.problem.kind === 'fetch' && !g.profile.stats.chambers ? buttons.filter(b => !b.hidden) : [];
+    const at = g.player?.carrying ? stones.find(b => !b.cell.choice) : stones[Math.floor(quiet / POINT) % stones.length];
+    if (at === this.pointed) return;
+    this.pointed?.classList.remove('pointed');
+    at?.classList.add('pointed');
+    this.pointed = at;
   }
 
   destroy() {
