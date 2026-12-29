@@ -706,6 +706,9 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   font-size: calc(22px * var(--text-scale)); font-weight: 950;
 }
 
+.checkup-numpad .numpad-key.green { container-type: inline-size; }
+.checkup-numpad .green span { font-size: min(1em, calc(100cqw / var(--long) / .8)); }
+
 /* gem tree */
 .gem-card { container-type: inline-size; padding: 12px; }
 .gem-tree { display: block; width: 100%; max-width: 420px; margin: 0 auto 10px; border-radius: 14px; }

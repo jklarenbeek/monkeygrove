@@ -47,14 +47,17 @@ export const button = (id, kind, action, label, more) =>
 export const closeButton = (label = '✖️') =>
   ['button', { class: 'round-btn screen-close', id: 'scr-back', 'aria-label': t('nav.back'), on: { click: 'close' } }, label];
 
+// The longest word decides how large the letters of a key can be.
+const fit = text => ['span', { style: '--long:' + Math.max(...text.split(' ').map(word => word.replace('’', '').length)) }, text];
+
 // The number pad under a question. Every key does the action `key`: a digit, 'del' or 'ok'.
 export const numpad = (id, typed, disabled = false) => {
-  const key = (value, label = value, extra = '') => ['button', {
-    class: 'btn soft numpad-key ' + extra, 'data-np': value, 'aria-label': label, disabled, on: { click: { action: 'key', with: value } },
+  const key = (value, label = value, extra = '', name = label) => ['button', {
+    class: 'btn soft numpad-key ' + extra, 'data-np': value, 'aria-label': name, disabled, on: { click: { action: 'key', with: value } },
   }, label];
   return [
     ['div', { class: 'numpad-display', id, 'aria-live': 'polite' }, typed || '\u00a0'],
-    ['div', { class: 'checkup-numpad' }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(n)), key('del', '⌫'), key(0), key('ok', t('ui.ok'), 'green')],
+    ['div', { class: 'checkup-numpad' }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => key(n)), key('del', '⌫'), key(0), key('ok', fit(t('ui.ok')), 'green', t('ui.ok'))],
   ];
 };
 

@@ -43,7 +43,7 @@ function counterPanel(v, nav, prompt, button) {
   const top = text => nav(v, say(done ? 'receipt' : 'supermarket'), 'back', done ? 'home' : offer ? 'undoJob' : 'help')
     + prompt(v, text, '🦊');
   const product = o => (o.shop === 'bakery' ? '🥖 ' : '🍕 ') + t(o.titleKey);
-  const demand = o => say('buyers', { n: o.demand, price: money(o.price) });
+  const demand = o => say('buyers', { n: o.demand, price: money(o.price) }).replace(/ × /, '\u00a0×\u00a0');
   if (!offer) return {
     top: top(say('chooseStock')),
     note: till + (v.help ? ' · ' + say('stockHelp') : ''),
@@ -149,7 +149,7 @@ export function shopPanel(v, { nav, prompt, button, iconButton }) {
     + prompt(v, text, '🦊');
   const help = v.help || v.missed;
   if (mode === 'basket') {
-    const list = lines.map(({ n, i }) => n + ' × ' + say('good' + i)).join(', ');
+    const list = lines.map(({ n, i }) => n + '\u00a0×\u00a0' + say('good' + i)).join(', ');
     const { action, i } = adjustment(b);
     const hint = i < 0 ? say('bagReady') : say(action === 'undo' ? 'bagLess' : 'bagMore', { item: say('good' + i) });
     const mark = (id) => help && id === action ? 'v-mark' : '';
