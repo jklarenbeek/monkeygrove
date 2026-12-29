@@ -1,1 +1,0 @@
-import{bU as n,bT as e}from"./index-D7Uu9LGB.js";function t(t){const i={},r=()=>{const r=innerWidth>innerHeight,a=n(),s=a.highContrast?"day":e(new Date,a).phase;return i[r+s]??=t(r,s)};return Object.assign(()=>["div",{class:"page-view","aria-hidden":"true",innerHTML:r()}],{art:r})}export{t as b};
