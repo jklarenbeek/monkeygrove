@@ -55,10 +55,22 @@ export const failSave = page => page.evaluate(() => {
   };
 });
 
-// A new explorer first sees how the story begins. Journeys about something else skip it.
-// The words on a page. A sum that stays on one line has spaces that do not break.
-export const plain = async locator => (await locator.innerText()).replace(/\u00a0/g, ' ');
+// A sum that stays on one line has spaces that do not break. The checks read them as ordinary spaces.
+function plainSpaces(page) {
+  const locator = Object.getPrototypeOf(page.locator('body'));
+  if (locator.plain) return page;
+  locator.plain = true;
+  const plain = text => typeof text === 'string' ? text.replace(/\u00a0/g, ' ') : text;
+  for (const name of ['innerText', 'textContent']) {
+    const read = locator[name];
+    locator[name] = async function (...args) { return plain(await read.apply(this, args)); };
+  }
+  const all = locator.allInnerTexts;
+  locator.allInnerTexts = async function () { return (await all.call(this)).map(plain); };
+  return page;
+}
 
+// A new explorer first sees how the story begins. Journeys about something else skip it.
 export async function skipOpening(page) {
   const skip = page.locator('#cutscene-skip');
   await skip.waitFor({ timeout: 30000 });
@@ -108,7 +120,7 @@ export async function playFromStart(name, play, init, firstButton = '#attract-st
     browser = await chromium.launch({ executablePath: chrome, headless: true,
       args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'] });
     const page = await browser.newPage({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, locale: 'nl-NL' });
-    page.setDefaultTimeout(12000);
+    plainSpaces(page).setDefaultTimeout(12000);
     page.on('pageerror', (err) => { console.error(err); errors.push(err.message); });
     page.on('request', (r) => { if (!r.url().startsWith(url) && r.url().startsWith('http')) errors.push(r.url()); });
     const shot = async (id, ms = 450) => {

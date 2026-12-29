@@ -107,7 +107,7 @@ export function showMemory({ anchors = [], loci = [], walkSteps = [], probe = fa
     // Before the first walk is open the stones are empty.
     ['div', { class: 'mem-path', innerHTML: walkArt(walkSteps[0], ALWAYS_LOCI, walkSteps.length ? undefined : -1) }],
     walkSteps.length > 0 && ['div', { class: 'card', style: 'text-align:center' },
-      ['h3', {}, `🚶 ${t('memory.walk_title')}`],
+      heading(`🚶 ${t('memory.walk_title')}`, 'h3'),
       tagline('4px 0 10px', t('memory.walk_sub')),
       ['div', { style: 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center' },
         walkSteps.map(step => button(undefined, 'green', { action: 'walk', with: step }, '+' + step, { 'data-walk': step, 'aria-label': t('memory.walk_step', { step }) }))],

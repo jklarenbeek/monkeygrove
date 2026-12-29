@@ -23,7 +23,7 @@ test('a walk stop keeps the typed digits, takes four at most and clears a wrong 
     step: 6, index: 2, total: 5, lociId: 'shop',
     onSubmit: value => { answers.push(value); return value === '18'; }, onExit: () => { left++; },
   });
-  assert.equal(q('.placement-eq').textContent, '12 + 6 = ?');
+  assert.equal(q('.placement-eq').textContent.replaceAll('\u00a0', ' '), '12 + 6 = ?');
   type(['ok']);
   assert.deepEqual(answers, [], 'nothing typed is not an answer');
   const key = q('[data-np="1"]');
@@ -63,9 +63,9 @@ test('a probe question accepts every answer and opens the next one empty', () =>
     onSubmit: value => { answers.push(value); if (!index) ask(1); },
   });
   ask(0);
-  assert.equal(q('.placement-eq').textContent, '7 × 8 = ?');
+  assert.equal(q('.placement-eq').textContent.replaceAll('\u00a0', ' '), '7 × 8 = ?');
   type([5, 4, 'ok']);
-  assert.equal(q('.placement-eq').textContent, '7 × 9 = ?');
+  assert.equal(q('.placement-eq').textContent.replaceAll('\u00a0', ' '), '7 × 9 = ?');
   assert.equal(shown(), '', 'no digit of the last question is left');
   type([6, 3, 'ok']);
   assert.deepEqual(answers, ['54', '63']);
@@ -94,7 +94,7 @@ test('the memory book starts walks and codes and moves a fact to another landmar
   });
   const select = q('[data-swap="7x8"]');
   assert.deepEqual(all('[data-swap]').map(s => s.value), ['shop', 'nest']);
-  assert.match(all('.s-name')[0].textContent, /6 × 8 = 48/);
+  assert.match(all('.s-name')[0].textContent.replaceAll('\u00a0', ' '), /6 × 8 = 48/);
   const code = q('#mem-code-in');
   code.value = 'mw7-5';
   select.value = 'mimi';

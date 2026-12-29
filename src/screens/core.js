@@ -59,6 +59,13 @@ export function flash(text) {
   setTimeout(() => el.remove(), 2600);
 }
 
+// A sum stays on one line, and so do a small picture and its word. A long sum, and a sum of words,
+// goes on with its sign in front. In HTML only the words between the tags change.
+const SUM = /(?:€|🍌|🪙 )?[\d?][\d.,/%]*(?: [−+×÷=] (?:€|🍌|🪙 )?[\d?][\d.,/%]*)+/g;
+export const glued = text => text.replace(SUM, sum => sum.length > 22 ? sum : sum.replaceAll(' ', '\u00a0'))
+  .replace(/([−+×÷=]|🪙|🍲) (?=\S)/g, '$1\u00a0').replace(/ (?=[−+]\d)/g, '\u00a0');
+export const whole = html => html.replace(/>[^<]+/g, glued);
+
 export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

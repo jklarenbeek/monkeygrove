@@ -69,7 +69,7 @@ for (const correct of [true, false]) {
     const scored = m.answers.filter(a => !a.unscored);
     assert.equal(Object.values(saved.math.skills).reduce((sum, s) => sum + s.n, 0), scored.length);
     assert.equal(game.refreshHudCounts.mock.calls.length, 1);
-    assert.match(document.querySelector('[role=status]').textContent, /🍌 \+10.*🌱.*💧\s\+1/);
+    assert.match(document.querySelector('[role=status]').textContent.replaceAll('\u00a0', ' '), /🍌 \+10.*🌱.*💧\s\+1/);
     q('plant').click();
     q('done-play').click();
     assert.equal(onDone.mock.calls.length, 1);

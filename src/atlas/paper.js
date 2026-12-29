@@ -1,5 +1,5 @@
 import { phrase } from '../i18n/text.js';
-import { render } from '../screens/core.js';
+import { glued, render, whole } from '../screens/core.js';
 import { settings } from '../state.js';
 import { audio } from '../audio.js';
 
@@ -7,11 +7,6 @@ export const say = (...args) => phrase(settings().lang, ...args);
 export const button = (key, text, cls = '') => `<button type="button" class="${cls}" id="${key}">${text}</button>`;
 // The longest word decides how large the letters can be: no word is cut in two.
 export const fitting = (name, gap = /\s+/) => `<span style="--long:${Math.max(...name.split(gap).map(word => word.length))}">${name}</span>`;
-
-// A sum stays on one line, and so do a small picture and its word. A sum of words that is too long goes on
-// with its sign in front. Only the words between the tags change.
-const glued = text => text.replace(/([\d?%]) (?=[−+×÷=] (?:🍌|🪙 )?[\d?])/g, '$1\u00a0').replace(/([−+×÷=]|🪙|🍲) (?=\S)/g, '$1\u00a0').replace(/ (?=[−+]\d)/g, '\u00a0');
-export const whole = html => html.replace(/>[^<]+/g, glued);
 
 // A place to go or a thing to do, for a `.at-cards` list: a picture, its name and how far you are.
 export const card = (key, icon, name, cls = '', count = '') => button(key,

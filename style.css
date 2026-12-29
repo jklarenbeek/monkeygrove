@@ -646,6 +646,7 @@ html.reduce-motion #cutscene-ui::after { animation: none; }
 @media (max-height:839px) { .larger-text .mem-panel:not(.mem-done) .placement-card .walk-art { display:none; } }
 @media (max-height:420px) { .walk-art { display:none; } }
 .large-text .mem-panel:not(.mem-done) .placement-card .walk-art { display:none; }
+.mem-panel .card h3 { font-size:min(calc(21px * var(--text-scale)), max(14px, calc((100vw - 88px) / var(--long, 1) / .66))); }
 .mem-panel .btn { white-space:normal; }
 .mem-panel [data-walk] { padding:6px 10px; min-width:56px; }
 .mem-panel .skill-row { flex-wrap:wrap; }
@@ -1244,7 +1245,7 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 }
 
 @media (max-width: 480px) {
-  .screen h2 { font-size: calc(22px * var(--text-scale)); padding: 0 56px; }
+  .screen h2 { font-size: min(calc(22px * var(--text-scale)), max(14px, calc((100vw - 144px) / var(--long, 1) / .74))); padding: 0 56px; }
   .attract-tagline { font-size: calc(14px * var(--text-scale)); padding: 6px 14px; }
   .attract-start { font-size: calc(20px * var(--text-scale)); padding: 14px 32px; }
   .business-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

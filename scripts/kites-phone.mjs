@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, failSave, plain } from './phone.mjs';
+import { chooseLanguage, playFromStart, failSave } from './phone.mjs';
 
 await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -42,7 +42,7 @@ await playFromStart('kites', async ({ page, tap, profile, errors, size, shot }) 
   await page.reload();
   await chooseLanguage(page,'en-GB');
   await steps('attract-start','btn-atlas','my-plot','kite-stall');
-  assert.match(await plain(page.locator('#kt-story')),/3 \+ 3 \+ 3/);
+  assert.match(await page.locator('#kt-story').innerText(),/3 \+ 3 \+ 3/);
   await act('sales-9','profit-9');
   await shot('profit');
   await page.locator('#kt-profit-5').focus();
@@ -89,7 +89,7 @@ async function fair({ page, tap, steps, act, size, paper, shot, check, paid, fai
   await page.locator('#kite-stamp').waitFor();
   await page.reload();
   await steps('attract-start','btn-atlas','my-plot','kite-stamp');
-  assert.match(await plain(page.locator('#kt-story')),/4 − 2/);
+  assert.match(await page.locator('#kt-story').innerText(),/4 − 2/);
   await act('rain-2','reuse-9');
   const invested = await check(3);
   await visitPrize(page, profile, tap, 4);
@@ -134,7 +134,7 @@ async function family(page, shot) {
   await shot('family');
   assert.match(await report.innerText(),/9 → 5 · with help/);
   for (const id of ['stamp','roof']) assert.equal(await page.locator('[data-' + id + '] b').count(),5);
-  assert.match(await plain(page.locator('[data-stamp]')),/6 → 2 · with help/);
+  assert.match(await page.locator('[data-stamp]').innerText(),/6 → 2 · with help/);
   const roof = page.locator('[data-roof]');
   assert.match(await roof.innerText(),/Only sellers may enter → Everyone can come in · with help/);
   await roof.scrollIntoViewIfNeeded();

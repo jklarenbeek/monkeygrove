@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, refuseReward, plain } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseReward } from './phone.mjs';
 
 await playFromStart('loft', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -41,7 +41,7 @@ await playFromStart('loft', async ({ page, tap, profile, errors, size, shot }) =
   await chooseLanguage(page,'en-GB');
   await size(360,640);
   await steps('attract-start','btn-atlas','my-plot','kite-loft');
-  assert.match(await plain(page.locator('#kt-story')),/4 − 1/);
+  assert.match(await page.locator('#kt-story').innerText(),/4 − 1/);
   await shot('principal');
   await page.locator('#kt-part-3').focus();
   await page.keyboard.press('Space');

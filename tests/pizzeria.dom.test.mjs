@@ -55,7 +55,7 @@ test('Olli counts basil, measures sauce and shades the selected share in both la
       show('repeated_addition_orders', { trays: 4, perTray: 3 }, String(id));
       assert.match(q('.business-prompt').textContent, /basil/);
       q('#business-hint').click();
-      assert.match(q('#business-feedback').textContent, /3 \+ 3 \+ 3 \+ 3/);
+      assert.match(q('#business-feedback').textContent.replaceAll('\u00a0', ' '), /3 \+ 3 \+ 3 \+ 3/);
       const opts = all('[data-total]').map(b => Number(b.dataset.total));
       assert.equal(opts.filter(n => n === 12).length, 1);
       position.add(opts.indexOf(12));
@@ -127,7 +127,7 @@ test('the shift review uses this kitchen, shows actual sales and recognises a ti
     assert.equal(visible.length, 1);
     const card = visible[0];
     assert.equal(card.dataset.reviewIndex, String(i));
-    if (task === demand) assert.match(card.textContent, /3 × Tomatenpizza/);
+    if (task === demand) assert.match(card.textContent.replaceAll('\u00a0', ' '), /3 × Tomatenpizza/);
     const choice = card.querySelector(`[data-review-value="${task.answer}"]`);
     assert(next.hidden);
     choice.click();

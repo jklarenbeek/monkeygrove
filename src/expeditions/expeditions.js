@@ -6,7 +6,7 @@ import { saveGardenPrize, prizeText, gardenStory, gardenTarget } from '../atlas/
 import { activeProfile, persistNow, settings } from '../state.js';
 import { audio } from '../audio.js';
 import { showHud } from '../hud.js';
-import { render, esc } from '../screens/core.js';
+import { render, esc, whole } from '../screens/core.js';
 import { readBook, roles, openCase, complete, lights, suggestion } from './book.js';
 import { mission } from './cases.js';
 import { coach, matches } from './coach.js';
@@ -82,7 +82,7 @@ export class Expeditions {
     this.stop();
     this.mode = mode;
     this.root.dataset.view = mode;
-    this.root.innerHTML = '<div class="page-view" aria-hidden="true"></div>' + views[mode](this) + (this.temporary
+    this.root.innerHTML = '<div class="page-view" aria-hidden="true"></div>' + whole(views[mode](this)) + (this.temporary
       ? `<small role="alert">${this.t('Alleen deze keer bewaard', 'Saved for this visit only')}</small>` : '');
     this.sail();
     this.voices();

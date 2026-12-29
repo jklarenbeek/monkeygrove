@@ -176,7 +176,7 @@ test('the order card offers only the next step, leaves the shop in view and clos
   assert.ok(q('.screen').classList.contains('business-screen'), 'the 3D shop stays visible behind the card');
   assert.equal(q('.chip').textContent, 'A & <b>');
   assert.equal(q('#business-close').getAttribute('aria-label'), 'Close', 'an icon has a name');
-  assert.equal(q('h3').textContent, '2 × Flatbread · €3.75');
+  assert.equal(q('h3').textContent.replaceAll('\u00a0', ' '), '2 × Flatbread · €3.75');
   assert.deepEqual(open(), ['restock']);
   q('#business-restock').click();
   show({});

@@ -179,7 +179,7 @@ test('the Gem Tree renders the secret 64 as an 8×8 hexagram grid that fills wit
 test('a number of the table that is tapped shows its sum, and the rows and columns it is made of', () => {
   const info = { pct: 0, skills: [] };
   showGems({ report: { worlds: { tide: info, garden: info, stump: info, vines: info }, gems: { lit: ['7x6', '6x7'], total: 100 } }, onClose: () => {} });
-  const cells = () => [...host().querySelectorAll('#gem-grid .gem-cell:not(.head)')], sum = () => host().querySelector('#gem-sum').textContent;
+  const cells = () => [...host().querySelectorAll('#gem-grid .gem-cell:not(.head)')], sum = () => host().querySelector('#gem-sum').textContent.replaceAll('\u00a0', ' ');
   for (const [r, c] of [[6, 7], [7, 6], [1, 1], [10, 10]]) {
     cells()[(r - 1) * 10 + c - 1].click();
     assert.equal(sum(), `${r} × ${c} = ${r * c}`);

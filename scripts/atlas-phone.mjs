@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart, refusePayouts, plain } from './phone.mjs';
+import { playFromStart, refusePayouts } from './phone.mjs';
 import { puzzle } from '../src/atlas/academy.js';
 
 // Use Chrome's actual audio graph. Deny the first start attempt and require
@@ -48,8 +48,8 @@ async function garden({ tap, shot, profile, page }) {
   await tap('#answer-14');
   assert.equal((await profile()).groveLand.plots.home.watered, false);
   await tap('#answer-12');
-  assert.match(await plain(page.locator('#trade-0')), /6 × 🍌2 = 🍌12/);
-  assert.match(await plain(page.locator('#trade-1')), /3 × 🍌2 = 🍌6\s+🎁 3 🥕/);
+  assert.match(await page.locator('#trade-0').innerText(), /6 × 🍌2 = 🍌12/);
+  assert.match(await page.locator('#trade-1').innerText(), /3 × 🍌2 = 🍌6\s+🎁 3 🥕/);
   await shot('harvest-choices');
   await tap('#trade-1');
   await shot('profit');
@@ -58,7 +58,7 @@ async function garden({ tap, shot, profile, page }) {
   assert.equal((await profile()).bananas, 7);
   assert.equal((await profile()).groveLand.shared, 3);
   await tap('#design');
-  assert.match(await plain(page.locator('#goal-0')), /Nog 🍌5 nodig/);
+  assert.match(await page.locator('#goal-0').innerText(), /Nog 🍌5 nodig/);
   await tap('#goal-1');
   assert.equal((await profile()).groveLand.plots.home.goal, 1);
   await tap('#goal-1');
@@ -92,8 +92,8 @@ async function retryStarSave({ page, tap, profile, shot }, answer, name) {
   for (let count = 1; count <= 2; count++) {
     await tap('#check');
     assert.equal(await page.evaluate(() => window.refused.length), count);
-    assert.match(await plain(page.locator('.at-note')), /beloning.*bewaard/);
-    assert.equal(await plain(page.locator('output')), String(answer));
+    assert.match(await page.locator('.at-note').innerText(), /beloning.*bewaard/);
+    assert.equal(await page.locator('output').innerText(), String(answer));
     assert.equal(await page.locator('#again,#academy-plant,.at-receipt,.at-pad button:enabled,#clue:enabled').count(), 0);
     const unpaid = await profile();
     assert(unpaid.stats.msPlayed >= before.stats.msPlayed);
@@ -131,14 +131,14 @@ async function sky(phone) {
   assert.equal(start.seedTypes, 133); // Tulips, strawberries and carrots.
   for (let k = 0; k < 6; k++) {
     const q = puzzle(k, 'nl');
-    assert.equal(await plain(page.locator('.at-formula')), q.line);
+    assert.equal(await page.locator('.at-formula').innerText(), q.line);
     if (k === 0) await tap('#clue');
     if (k === 1) await shot('negative');
     for (const c of String(q.answer)) await tap('#digit' + c);
     if (k < 2 || k === 5) await retryStarSave(phone, q.answer, k);
     else await tap('#check');
-    assert.match(await plain(page.locator('.at-paper h2')), /⭐ \+1.*🍌 \+6/);
-    assert.match(await plain(page.locator('.at-receipt')), /🌱.*💧\s\+1/s);
+    assert.match(await page.locator('.at-paper h2').innerText(), /⭐ \+1.*🍌 \+6/);
+    assert.match(await page.locator('.at-receipt').innerText(), /🌱.*💧\s\+1/s);
     const saved = await profile();
     assert.equal(saved.bananas, balance + 6 * (k + 1));
     assert.equal(saved.groveLand.stars, k + 1);
@@ -216,7 +216,7 @@ await playFromStart('atlas', async phone => {
   await sky(phone);
   await tap('#my-plot');
   await tap('#design');
-  assert.match(await plain(page.locator('#build-0')), /🍌61 − 12 = 🍌49/);
+  assert.match(await page.locator('#build-0').innerText(), /🍌61 − 12 = 🍌49/);
   await tap('#build-0');
   assert.equal(await page.locator('.at-card progress').count(), 0);
   await tap('#build-0');
