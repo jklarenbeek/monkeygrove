@@ -10,6 +10,7 @@ import { t } from './i18n.js';
 import { delay } from './anim.js';
 import { TILE, IS_TOUCH, MOBILE_DEFAULT_ZOOM } from './config.js';
 import { screenDirToGridStep } from './world.js';
+import { leaveWithEscape } from './screens/core.js';
 import { ripple } from './rustle.js';
 
 export const JOYSTICK_RADIUS = 48;
@@ -86,6 +87,7 @@ export class InputController {
   }
 
   _onKeyDown(e) {
+    leaveWithEscape(e);
     const game = this.game;
     if (game.mode === 'title' || document.querySelector('#screens .screen')) return;
     if (e.target?.matches?.('input[type=range]')) return;

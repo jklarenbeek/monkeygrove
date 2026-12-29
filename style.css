@@ -1308,10 +1308,11 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
 
 /* Visible keyboard focus everywhere (mouse/touch users are unaffected). */
 :focus-visible {
-  outline: 3px solid var(--sun-deep);
+  outline: 3px solid var(--sun);   /* a light ring between two dark ones shows on every background */
   outline-offset: 2px;
-  border-radius: 6px;
+  box-shadow: 0 0 0 7px #123f52;
 }
+.screen:focus-visible { outline:0; box-shadow:none; }
 /* Magical scene transitions */
 #scene-transition {
   position: fixed;

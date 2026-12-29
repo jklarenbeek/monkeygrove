@@ -51,6 +51,18 @@ export function backBtn() {
   return `<button class="round-btn screen-close" id="scr-back" aria-label="${esc(t('nav.back'))}">✖️</button>`;
 }
 
+// Escape is the back button of the open page. Lessons and games with a key of their own (`onkeydown`)
+// go back by themselves; the page that opens after that must not close with the same key.
+export function leaveWithEscape(e) {
+  if (e.key !== 'Escape' || e.repeat || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+  const page = host()?.querySelector('.screen');
+  if (!page || page.onkeydown || e.target.matches?.('select') || !(page.contains(e.target) || e.target === document.body)) return;
+  const back = page.querySelector('#scr-back, #atlas-close');
+  if (!back || back.disabled) return;
+  e.preventDefault();
+  back.click();
+}
+
 export function flash(text) {
   const el = document.createElement('div');
   el.className = 'toast';

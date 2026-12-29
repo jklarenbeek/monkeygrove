@@ -117,3 +117,22 @@ test('a hand shows that the story waits for a tap: soon the first time, later on
     assert.equal(hand(), false);
   } finally { vi.useRealTimers(); }
 });
+
+test('Enter on a chosen button is for that button, and anywhere else it turns the page', async () => {
+  openCutsceneUi({ onSkip: () => {} });
+  let turned = false;
+  const page = showCutscenePage({ html: 'Hello', armMs: 0 }).then(() => { turned = true; });
+  const press = (target, more) => {
+    const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...more });
+    target.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  const skip = document.getElementById('cutscene-skip');
+  assert.equal(press(skip), false, 'the browser may press the button');
+  assert.equal(press(skip, { repeat: true }), true, 'a held key presses it once');
+  await Promise.resolve();
+  assert.equal(turned, false);
+  assert.equal(press(document.body), true);
+  await page;
+  assert.equal(turned, true);
+});

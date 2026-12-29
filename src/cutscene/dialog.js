@@ -55,6 +55,7 @@ function ensureRoot() {
   root.querySelector('#cutscene-read').addEventListener('click', (e) => {
     e.stopPropagation();
     aloud = !aloud;
+    if (e.detail) e.currentTarget.blur();   // after a tap or the mouse, the next key turns the page again
     showVoice(root);
     if (aloud) speak(); else voice?.stop();
   });
@@ -88,6 +89,11 @@ function speak() {
 
 function onKey(e) {
   if (!state) return;
+  // A button that was chosen with the keyboard keeps its own key, as on the title page and the island.
+  if ((e.key === ' ' || e.key === 'Enter') && e.target?.closest?.('#cutscene-ui button')) {
+    if (e.repeat) e.preventDefault();
+    return;
+  }
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advancePage(); }
   else if (e.key === 'Escape') { e.preventDefault(); state.onSkip?.(); }
 }
