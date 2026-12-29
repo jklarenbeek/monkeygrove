@@ -216,7 +216,7 @@ html[data-hour="dusk"] { --sky-top:#efa85c; --sky-base:#38848a; }
 }
 @keyframes drop-in { 0% { transform: translate(-50%, -120%); } 100% { transform: translate(-50%, 0); } }
 #banner-equation .point { white-space:nowrap; }
-#banner-instruction { font-size: calc(15px * var(--text-scale)); font-weight: 700; color: var(--ink-soft); }
+#banner-instruction { font-size: calc(15px * var(--text-scale)); font-weight: 700; color: var(--ink-soft); text-wrap: balance; }
 #banner-equation { font-size: clamp(26px, 6vw, 40px); font-weight: 900; letter-spacing: 2px; }
 #banner-equation .slot { color: #d8452a; animation: slot-pulse 1.2s ease-in-out infinite; display: inline-block; }
 @keyframes slot-pulse { 50% { transform: scale(1.18); } }

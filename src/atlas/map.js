@@ -107,6 +107,9 @@ export function* furnishing(place, p, d) {
   yield* plantLandmarks(place);
 }
 
+// The longest word of a school year decides how large its letters can be: no word is cut in two.
+const fitting = name => `<span style="--long:${Math.max(...name.split(/\s+/).map(word => word.length))}">${name}</span>`;
+
 // A new explorer gives a name, a group and an age, then picks an animal in the dressing room.
 // Later only the group and the age come back here, from the map.
 export function welcome(g, done, edit = false) {
@@ -156,7 +159,7 @@ export function welcome(g, done, edit = false) {
     const content = `<div class="at-welcome">${edit ? island(age ? 'trade' : 'light', true) : arrival(step)}
       ${count(age ? 3 : 2)}${school}<h2>${prompt}</h2>
       <div class="at-digits${!age && pack.locale ? ' at-years' : ''}">${numbers.map(n =>
-        btn(step + '-' + n, age || !pack.locale ? n : stageLabel(pack, 'grade_' + n), 'at-cream')).join('')}</div>
+        btn(step + '-' + n, age || !pack.locale ? n : fitting(stageLabel(pack, 'grade_' + n)), 'at-cream')).join('')}</div>
       ${btn(step + '-skip', s('Liever overslaan', 'Skip this question'), 'at-link')}</div>`;
     const root = sheet('', content, id => {
       const n = Number(id.split('-')[1]) || null;
