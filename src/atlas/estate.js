@@ -18,7 +18,7 @@ import { home } from './terrain.js';
 import { plotScene } from './plot-scene.js';
 import { hourNow } from '../screens/backdrop.js';
 import { tradeTotals } from '../town/freight.js';
-import { say as s, button as btn, card, choices, sheet, tip } from './paper.js';
+import { say as s, button as btn, card, choices, fitting, sheet, tip } from './paper.js';
 
 const label = id => id === 'home' ? s('Thuis', 'Home') : t('world.' + id);
 const price = n => n ? '🍌 ' + n : s('Gratis', 'Free');
@@ -132,6 +132,8 @@ export async function openTown(root, g, p, back, ref, toCoast) {
   mod?.build(g, back, ref, toCoast);
 }
 
+// The name under a seed may break at a hyphen: the buttons are small.
+export const seedName = name => fitting(name, /[\s\u00ad-]+/);
 const plantIcons = flowers.map(plant => plantArt(plant.id));
 
 export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScreen), initial = 1) {
@@ -148,16 +150,16 @@ export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScre
     }).join('');
     const seeds = plants.map((plant, i) => {
       const known = book.seedTypes & (1 << i), name = plantName(i);
-      return `<button id="seed-${i + 1}" ${known ? `aria-pressed="${selected === i + 1}"` : 'disabled'} class="${selected === i + 1 ? 'at-gold' : ''}"><i>${known ? plantIcons[i] : plantShadow(plant.id) + '<b>🔒</b>'}</i><small>${name}</small></button>`;
+      return `<button id="seed-${i + 1}" ${known ? `aria-pressed="${selected === i + 1}"` : 'disabled'} class="${selected === i + 1 ? 'at-gold' : ''}"><i>${known ? plantIcons[i] : plantShadow(plant.id) + '<b>🔒</b>'}</i><small>${seedName(name)}</small></button>`;
     }).join('');
     const root = sheet('🌷 ' + t('garden.design'), `<div class="at-card at-flower-card">
       <p>${t('garden.instructions')}</p>
       <div class="at-flower-grid" style="--garden-size:${size}">${cells}</div>
       ${message ? `<p role="status">${message}</p>` : ''}
       <div class="at-flower-seeds">${seeds}
-        ${book.peppermint ? `<button id="seed-${mint}" aria-pressed="${selected === mint}" class="${selected === mint ? 'at-gold' : ''}"><i>${plantIcons[mint - 1]}</i><small>${plantName(mint - 1)}</small></button>` : ''}
-        ${book.starSeeds ? `<button id="seed-${star}" aria-pressed="${selected === star}" class="${selected === star ? 'at-gold' : ''}" ${spare ? '' : 'disabled'}><i>${plantIcons[star - 1]}</i><small>${plantName(star - 1)} × ${spare}</small></button>` : ''}
-        <button id="seed-0" aria-pressed="${selected === 0}" class="${selected === 0 ? 'at-gold' : ''}"><i>↶</i><small>${t('garden.clear')}</small></button></div>
+        ${book.peppermint ? `<button id="seed-${mint}" aria-pressed="${selected === mint}" class="${selected === mint ? 'at-gold' : ''}"><i>${plantIcons[mint - 1]}</i><small>${seedName(plantName(mint - 1))}</small></button>` : ''}
+        ${book.starSeeds ? `<button id="seed-${star}" aria-pressed="${selected === star}" class="${selected === star ? 'at-gold' : ''}" ${spare ? '' : 'disabled'}><i>${plantIcons[star - 1]}</i><small>${seedName(plantName(star - 1) + ' ×\u00a0' + spare)}</small></button>` : ''}
+        <button id="seed-0" aria-pressed="${selected === 0}" class="${selected === 0 ? 'at-gold' : ''}"><i>↶</i><small>${seedName(t('garden.clear'))}</small></button></div>
       <p>🌱 ${t('garden.collection')} · ${seedCount(book.seedTypes)} / ${plants.length}</p>
       ${book.starSeeds ? `<small>${t('garden.star_move')}</small>` : ''}
       <p>${t('garden.unlock')}</p></div>

@@ -10,8 +10,9 @@ export function prizeText(prize, includeBananas = true, brief = false) {
   const seed = Number.isInteger(prize.seed) && flowers[prize.seed];
   const label = seed && (brief ? seed.icon : prize.seed === star - 1 ? '+1 ' + plantName(prize.seed)
     : t('garden.new_seed', { plant: plantName(prize.seed) }));
-  return [includeBananas && `🍌 +${prize.bananas}`, label && `🌱 ${label}`,
-    prize.water && `💧\u00a0+${prize.water}`].filter(Boolean).join(' · ');
+  const water = prize.water && `💧\u00a0+${prize.water}`;
+  // The drop of water stays on the line of the seed: alone under it, it looks lost.
+  return [includeBananas && `🍌 +${prize.bananas}`, [label && `🌱 ${label}`, water].filter(Boolean).join('\u00a0·\u00a0')].filter(Boolean).join(' · ');
 }
 
 export function chamberPrize(p, landing, solo) {

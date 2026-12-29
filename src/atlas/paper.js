@@ -5,6 +5,8 @@ import { audio } from '../audio.js';
 
 export const say = (...args) => phrase(settings().lang, ...args);
 export const button = (key, text, cls = '') => `<button type="button" class="${cls}" id="${key}">${text}</button>`;
+// The longest word decides how large the letters can be: no word is cut in two.
+export const fitting = (name, gap = /\s+/) => `<span style="--long:${Math.max(...name.split(gap).map(word => word.length))}">${name}</span>`;
 
 // A place to go or a thing to do, for a `.at-cards` list: a picture, its name and how far you are.
 export const card = (key, icon, name, cls = '', count = '') => button(key,

@@ -12,7 +12,7 @@ import { island } from '../expeditions/art.js';
 import { t, explorerName } from '../i18n.js';
 import * as hud from '../hud.js';
 import { audio } from '../audio.js';
-import { say as s, sheet, button as btn, card } from './paper.js';
+import { say as s, sheet, button as btn, card, fitting } from './paper.js';
 import { scenery } from './island-art.js';
 import { arrival } from './arrive-art.js';
 import { label } from '../town/names.js';
@@ -106,9 +106,6 @@ export function* furnishing(place, p, d) {
   settleHours(place, clock(p));
   yield* plantLandmarks(place);
 }
-
-// The longest word of a school year decides how large its letters can be: no word is cut in two.
-const fitting = name => `<span style="--long:${Math.max(...name.split(/\s+/).map(word => word.length))}">${name}</span>`;
 
 // A new explorer gives a name, a group and an age, then picks an animal in the dressing room.
 // Later only the group and the age come back here, from the map.
