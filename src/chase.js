@@ -10,24 +10,9 @@ import { audio } from './audio.js';
 import { settings } from './state.js';
 import { drain } from './drain.js';
 import { figure } from './digits.js';
+import { pole, rotor, sack, tub } from './title-models.js';
 
 const LAST = 10; // the numbers of the first lessons
-const wood = { W: '#b4773f', w: '#8f5a2c', B: '#f2b53a' };
-const ring = (a, b = a) => ['..' + a.repeat(5) + '..', '.' + b.repeat(7) + '.', ...Array(5).fill(a.repeat(9)), '.' + b.repeat(7) + '.', '..' + a.repeat(5) + '..'];
-const tub = { palette: wood, layers: [ring('w'), ring('W', 'w'), ring('B')] };
-const pole = { palette: { w: '#8f5a2c' }, layers: Array(10).fill(['w']) };
-const rotor = { palette: { R: '#ff6b5e', W: '#fff4e6', B: '#f2b53a' }, layers: [
-  ['.....RRR.....', '.....WWW.....', '.....RRR.....', '......W......', '......W......', 'RWR...B...RWR', 'RWRWWBBBWWRWR', 'RWR...B...RWR', '......W......', '......W......', '.....RRR.....', '.....WWW.....', '.....RRR.....'],
-] };
-const cloth = { S: '#d8b98a', s: '#b9966a', r: '#c4453c' };
-const sack = { palette: cloth, layers: [
-  ['..sss..', '.sssss.', 'sssssss', 'sssssss', 'sssssss', '.sssss.', '..sss..'],
-  ...Array(4).fill(['.SSSSS.', 'SSSSSSS', 'SSSSSSS', 'SSSSSSS', 'SSSSSSS', 'SSSSSSS', '.SSSSS.']),
-  ['.......', '..SSS..', '.SSSSS.', '.SSSSS.', '.SSSSS.', '..SSS..', '.......'],
-  ['.......', '.......', '..rrr..', '..rrr..', '..rrr..', '.......', '.......'],
-  ['.......', '..S.S..', '.S...S.', '.......', '.S...S.', '..S.S..', '.......'],
-] };
-
 const LOW = 3.4; // he flies over the roofs of the stalls, never through the ground
 const soft = x => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 const AHEAD = 9, FLOAT = 7, REST = 2300; // how far he flies ahead, how many seconds a number floats, and the pause between two

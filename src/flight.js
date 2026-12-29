@@ -6,25 +6,8 @@ import { buildVoxelMesh } from './voxel.js';
 import { GFX } from './gfx.js';
 import { makeContactShadow } from './blobshadow.js';
 import { at } from './atlas/origin.js';
+import { arm, body, hand, head, mirror, tail } from './title-models.js';
 
-const palette = { R: '#f2483c', D: '#c9302f', Y: '#ffc83a', G: '#35b86b', B: '#2c86e0', N: '#1f5fb8', W: '#fff4e6', E: '#2e2433', K: '#4a3f4c', O: '#ffb02e' };
-const body = { palette, layers: [
-  ['.....', '.....', '.RRR.', '.RRR.', '.RRR.', '.RRR.', '..R..'],
-  ['..D..', '.RRR.', 'RRRRR', 'RRRRR', 'RRRRR', 'RRRRR', '.RRR.'],
-  ['..D..', '.DDD.', '.RRR.', '.RRR.', '.RRR.', '.RRR.', '.RRR.'],
-] };
-const head = { palette, layers: [
-  ['.....', '.WWW.', '.WWW.', '.....', '.....'],
-  ['.RRR.', 'RWWWR', '.WWW.', '..K..', '..K..'],
-  ['.RRR.', 'RRRRR', '.EWE.', '..O..', '..O..'],
-  ['.RRR.', '.RRR.', '.RRR.', '.....', '.....'],
-  ['..D..', '..R..', '.....', '.....', '.....'],
-] };
-const tail = { palette, layers: [['..N..', '.BNB.', '.BRB.', '.BRB.', '.RRR.', '.RRR.', '.RDR.', '.RDR.', '..D..']] };
-// Wings from the shoulder outwards: red cover, yellow band, blue flight feathers.
-const arm = { palette, layers: [['BBBBBB', 'BBBBBB', 'GGGGGG', 'YYYYYY', 'RRRRRR', 'RRRRR.']] };
-const hand = { palette, layers: [['N.N.N..', 'NBNBNBN', 'BBBBBB.', 'GGGGG..', 'YYYY...', 'RR.....']] };
-const mirror = ({ layers }) => ({ palette, layers: layers.map(l => l.map(r => [...r].reverse().join(''))) });
 const SIZE = .085;
 
 function makeParrot() {

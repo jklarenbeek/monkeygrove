@@ -574,6 +574,10 @@ scripts/
   (`screens/pixels.js`). A new card gets a new sign here.
 - **Paper theatres** (`voyage/sky.js`, `voyage/sky-art.js`). The Star Sea and the clock share one evening sky for each
   story. What stands in it is drawn in blocks, so it looks the same on every device. `peep(i)` is the middle, for a card.
+- **The first questions** (`atlas/arrive-art.js`). Name, group and age each have a picture in which the chase of the
+  title goes on: the parrot sees the Crab King, the numbers fall, and they lie on the beach. The blocks of the parrot,
+  the tub and the sack are in `title-models.js`, without three.js, for the title and these pictures. The same questions
+  from the map keep the lighthouse and the boat. The pictures are as high as those, so no button moves.
 - **More drawings above a page.** `screens/film-art.js` has a scene for each story on the shelf, `atlas/market-art.js`
   those of the apple baskets, the herb stall and the rainy day, `atlas/kite-art.js` those of the kites, the juice
   stand and Tuk's workshop, `screens/gear-art.js` the oven, shelf and lights a shop

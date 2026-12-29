@@ -153,6 +153,8 @@
 .at-arrive .at-link { width:100%; }
 .at-welcome { width:min(100%,360px); margin:auto; display:grid; gap:16px; }
 .at-welcome .ex-isle { margin:auto; width:160px; max-height:21vh; }
+/* As high as the island it replaces, so that nothing below it moves. */
+.at-welcome .at-tale { width:100%; height:143px; border-radius:18px; }
 .at-welcome input { min-width:0; width:100%; box-sizing:border-box; min-height:58px; padding:8px 14px; font:inherit; font-size:1.35em; font-weight:900;
   text-align:center; border-radius:17px; color:var(--ink); background:var(--foam); border:3px solid #fff; }
 .at-welcome input:focus { outline:4px solid #ffc755; }
@@ -363,13 +365,14 @@
   .flower-garden .at-paper .at-flower-seeds small { font-size:.95em; overflow-wrap:normal; }
   .at-paper .at-flower-grid { width:min(100%,30vh); }
 }
-@media (min-width:900px) and (min-height:700px) { .at-welcome { width:min(100%,520px); } .at-welcome .ex-isle { width:230px; max-height:24vh; } }
+@media (min-width:900px) and (min-height:700px) { .at-welcome { width:min(100%,520px); } .at-welcome .ex-isle { width:230px; max-height:24vh; } .at-welcome .at-tale { width:100%; height:205px; } }
 /* The first questions of a new explorer have a tablet to themselves. */
 @media (min-width:900px) and (min-height:780px) {
   .at-screen .at-paper:has(> .at-welcome) { width:min(100%,640px); }
   .at-welcome { width:min(100%,620px); font-size:1.18em; }
   .at-welcome input { min-height:76px; }
   .at-welcome .ex-isle { width:290px; }
+  .at-welcome .at-tale { width:100%; height:259px; }
 }
 .large-text .at-routes { grid-template-columns:minmax(0,1fr); }
 @media (max-width:420px) { .larger-text .at-routes { grid-template-columns:minmax(0,1fr); } }

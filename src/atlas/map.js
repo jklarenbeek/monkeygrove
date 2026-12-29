@@ -14,6 +14,7 @@ import * as hud from '../hud.js';
 import { audio } from '../audio.js';
 import { say as s, sheet, button as btn, card } from './paper.js';
 import { scenery } from './island-art.js';
+import { arrival } from './arrive-art.js';
 import { label } from '../town/names.js';
 import { join, pier } from '../town/life.js';
 import { settleStreet } from '../town/street.js';
@@ -114,7 +115,7 @@ export function welcome(g, done, edit = false) {
   let group = draft.groep;
   const count = n => `<small>${edit ? n - 1 : n} / ${edit ? 2 : 4}</small>`;
   const introduce = () => {
-    const root = sheet('', `<form class="at-welcome">${island('light', true)}
+    const root = sheet('', `<form class="at-welcome">${arrival('name')}
       ${count(1)}<h2><label for="explorer-name">${t('title.wizard_name_title')}</label></h2>
       <input id="explorer-name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"
         placeholder="${esc(explorerName(p))}" value="${Number.isSafeInteger(p.aliasNumber) ? '' : esc(explorerName(p))}">
@@ -152,7 +153,7 @@ export function welcome(g, done, edit = false) {
       <select id="math-school">${listPacks().map(item =>
         `<option value="${item.id}"${item.id === pack.id ? ' selected' : ''}>${t(item.countryKey)}</option>`).join('')}</select>
     </label>`;
-    const content = `<div class="at-welcome">${island(age ? 'trade' : 'light', true)}
+    const content = `<div class="at-welcome">${edit ? island(age ? 'trade' : 'light', true) : arrival(step)}
       ${count(age ? 3 : 2)}${school}<h2>${prompt}</h2>
       <div class="at-digits${!age && pack.locale ? ' at-years' : ''}">${numbers.map(n =>
         btn(step + '-' + n, age || !pack.locale ? n : stageLabel(pack, 'grade_' + n), 'at-cream')).join('')}</div>
