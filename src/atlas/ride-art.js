@@ -21,6 +21,9 @@ function bike(x, y, k) {
     <path fill="#e8a13c" stroke="${dark}" stroke-width="3" stroke-linejoin="round" d="M67 18h27l-3 14H70z"/><path stroke="#ffd58a" stroke-width="2" d="M70 23h21M71 28h19"/></g>`;
 }
 
+// Mimi's near arm on the handlebar and near leg on the pedal, in front of the frame.
+const rider = '<path d="M114 33l10 1 13-1M110 39l12 4 0 14" fill="none" stroke="#976848" stroke-width="5" stroke-linejoin="round"/>' + box('#eed8ba', 134, 30, 5, 5) + box('#eed8ba', 119, 57, 8, 4);
+
 export function ride(owned, rain, trailer, price) {
   if (!owned) return `<svg viewBox="0 0 240 84" aria-hidden="true" class="at-bike">${sky(rain)}${land(rain)}${tree(10, 60)}
     ${box('#ffe3b3', 84, 14, 140, 55)}${box('#e9bd84', 84, 64, 140, 5)}${box('#d9f4ff', 94, 26, 92, 36)}${box('#ffffff88', 100, 26, 9, 36)}${box('#a86a3f', 194, 30, 22, 39)}${box('#bfe8f7', 198, 34, 14, 14)}
@@ -30,8 +33,8 @@ export function ride(owned, rain, trailer, price) {
     ${stand('mimi', 40, 76, 38)}${bloom(12, 72, '#ff8fb0')}${bloom(24, 74, '#ffd23f')}</svg>`;
   return `<svg viewBox="0 0 240 84" aria-hidden="true" class="at-bike">${sky(rain)}${land(rain)}${tree(176, 58)}${tree(214, 61, '#3f9a63')}${trailer ? '' : tree(8, 60)}
     ${box('#f2ca72', 0, 62, 240, 22)}${box('#ffe29a', 0, 62, 240, 2)}${[14, 74, 134, 194].map(x => box('#fff1c4', x, 77, 26, 2)).join('')}<ellipse cx="124" cy="71" rx="54" ry="3.500" fill="#87472044"/>
-    ${loaf(68, 19)}${stand('mimi', 97, 38, 34)}${bike(0, 4, 1)}
-    ${trailer ? `<path d="M56 52h36" stroke="${dark}" stroke-width="4"/>${loaf(10, 40)}${loaf(26, 41)}${loaf(39, 40)}<path fill="#e8a13c" stroke="${dark}" stroke-width="3" stroke-linejoin="round" d="M7 38h58l-4 21H11z"/><path stroke="#ffd58a" stroke-width="3" d="M10 45h52M11 52h49"/><circle cx="35" cy="61" r="8.500" fill="#fff" stroke="${dark}" stroke-width="4"/>`
+    ${loaf(73, 28)}${stand('mimi', 91, 42, 39)}${bike(20, 14.5, .84)}${rider}
+    ${trailer ? `<path d="M56 54h38" stroke="${dark}" stroke-width="4"/>${loaf(10, 40)}${loaf(26, 41)}${loaf(39, 40)}<path fill="#e8a13c" stroke="${dark}" stroke-width="3" stroke-linejoin="round" d="M7 38h58l-4 21H11z"/><path stroke="#ffd58a" stroke-width="3" d="M10 45h52M11 52h49"/><circle cx="35" cy="61" r="8.500" fill="#fff" stroke="${dark}" stroke-width="4"/>`
     : bloom(16, 72, '#ff8fb0') + bloom(40, 76, '#ffd23f')}${bloom(222, 74, '#fff')}${rain ? drops : ''}</svg>`;
 }
 
