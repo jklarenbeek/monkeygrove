@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { keepWhole, watchWords } from '../src/wholewords.js';
 
 // happy-dom draws nothing. Here a letter is .6 of its size wide, a button is 100 wide, and a word
@@ -70,4 +70,16 @@ test('a new letter size starts from the beginning, and normal letters take the c
   document.documentElement.className = '';
   watchWords();
   expect(b.style.fontSize).toBe('');
+});
+
+test('a part of the page that opens later is measured when it opens', async () => {
+  document.body.innerHTML = '<div id="screens"><details><summary>Mehr</summary><h3 style="font-size:26px">Schleife</h3><div class="chip" style="font-size:26px">Schleife</div></details></div>';
+  const [title, chip] = document.querySelectorAll('h3,.chip'), part = document.querySelector('details');
+  Object.defineProperty(HTMLElement.prototype, 'offsetParent', { configurable: true, get() { return this.closest('details:not([open])') ? null : document.body; } });
+  vi.resetModules();
+  (await import('../src/wholewords.js')).watchWords();
+  expect([title, chip].map(e => e.style.fontSize)).toEqual(['26px', '26px']);
+  part.open = true;
+  part.dispatchEvent(new Event('toggle'));
+  for (const e of [title, chip]) expect(parseFloat(e.style.fontSize)).toBeLessThan(21);
 });

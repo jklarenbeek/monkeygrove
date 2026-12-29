@@ -29,12 +29,17 @@ const SOFT = 'color:var(--ink-soft)';
 const card = (title, ...content) => ['div', { class: 'card' }, ['h3', {}, title], content];
 const chip = (...text) => ['div', { class: 'chip' }, text.join(': ')];
 const note = text => ['div', { class: 'parent-note' }, text];
+/** '2026-12-25' as a parent writes it: "25 dec 2026". The day stays on one line. */
+export function day(date, lang = document.documentElement.lang || 'en') {
+  const at = new Date(date);
+  return isNaN(at) ? String(date) : new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(at).replaceAll(' ', '\u00a0');
+}
 const paragraph = text => ['p', {}, text];
 const pill = (coverage, ...text) => ['span', { class: 'curriculum-pill ' + coverage }, text.join(' · ')];
 const pills = content => ['div', { class: 'curriculum-objectives' }, content];
 const row = (name, ...content) => ['div', { class: 'skill-row' }, ['div', { class: 's-name' }, name], content];
 const bar = share => ['div', { class: 's-bar' }, ['div', { class: 's-fill', style: `width:${Math.round(share * 100)}%` }]];
-const aside = (width, text) => ['div', { style: `font-size:12px;${SOFT};min-width:${width}px;text-align:right` }, text];
+const aside = (width, text) => ['div', { style: `font-size:calc(12px * var(--text-scale));${SOFT};min-width:${width}px;text-align:right` }, text];
 
 // The deeper "cohesion of nature" reveals (SUPER_PROMPT Phase 7) — a door, not a
 // worksheet: gentle "did you know" cards for the parent about the one structure under
@@ -43,8 +48,8 @@ const aside = (width, text) => ['div', { style: `font-size:12px;${SOFT};min-widt
 function wondersCard() {
   const cards = parentWonders();
   return cards.length > 0 && card(`✨ ${t('parents.wonders')}`, cards.map(w => ['div', { style: 'margin-bottom:10px' },
-    ['div', { style: 'font-weight:800' }, t(w.titleKey)],
-    ['div', { style: `font-size:14px;line-height:1.5;${SOFT}` }, t(w.bodyKey)]]));
+    ['div', { style: 'font-weight:800;font-size:calc(16px * var(--text-scale))' }, t(w.titleKey)],
+    ['div', { style: `font-size:calc(14px * var(--text-scale));line-height:1.5;${SOFT}` }, t(w.bodyKey)]]));
 }
 
 export function curriculumPackLabel(pack) {
@@ -102,7 +107,7 @@ function curriculumStatus({ curriculum }) {
       chip(t('parents.stage'), stageLabel(pack, stage)),
       groep > 0 && chip(t('parents.groep'), stageLabel(pack, 'grade_' + groep)),
       level && chip(t('parents.level'), '≈ ' + (pack.locale ? stageLabel(pack, 'grade_' + level.grade) + (level.top ? '+' : '') : level.label)),
-      checkup?.completed && checkup.on && chip(t('parents.last_check'), checkup.on)],
+      checkup?.completed && checkup.on && chip(t('parents.last_check'), day(checkup.on))],
     topics && ['p', { class: 'parent-note' }, ['strong', {}, t('math.topics')],
       ' · ' + topics.map(skill => topicLabel(pack, stage, skill)).join(' · ')],
     checkup?.misconceptions?.length > 0 && [
@@ -274,7 +279,7 @@ function skillReport(profile, report) {
   return card(`${t('parents.skills')} — ${explorerName(profile)}`, note(t('parents.independent_note')), practised.length
     ? practised.map(s => row(t(s.nameKey), bar(s.independent || 0),
       aside(90, `${s.independent == null ? '—' : Math.round(s.independent * 100) + '%'} · ${t('parents.attempts', { n: s.n })}${s.independentMastered ? ' · 🌟' : ''}`)))
-    : ['p', { style: 'font-size:14px;' + SOFT }, '—']);
+    : ['p', { style: 'font-size:calc(14px * var(--text-scale));' + SOFT }, '—']);
 }
 
 // `profile` is the live player: a callback changes it, and the next draw shows it.
@@ -291,7 +296,7 @@ export function showParents({ report, details = false, profile, onReopen, busine
     studied(profile) && ['div', { 'data-language-report': true, innerHTML: language }],
     ['details', { class: 'family-details', open: details },
       ['summary', { class: 'btn soft' }, t('start.details')],
-      ['div', { class: 'card' }, ['p', { style: 'margin:0;font-size:15px;line-height:1.5' }, t('parents.body')]],
+      ['div', { class: 'card' }, ['p', { style: 'margin:0;font-size:calc(15px * var(--text-scale));line-height:1.5' }, t('parents.body')]],
       profile?.post?.mimi && onClearGuide && ['section', { class: 'card' },
         ['h3', {}, t('parentGuide.title')],
         paragraph(t('parentGuide.explain')),

@@ -132,7 +132,7 @@
 .at-digits { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .at-digits button { min-height:61px; font-size:1.4em; }
 .at-school { display:grid; gap:5px; font-size:.94em; color:var(--ink); font-weight:850; }
-.at-school select { min-width:0; max-width:100%; min-height:44px; padding:6px 12px; font:inherit;
+.at-school select { min-width:0; max-width:100%; min-height:44px; padding:6px 12px; font:inherit; font-size:max(16px, 1em);
   text-align:center; border-radius:14px; color:var(--ink); background:var(--foam); border:2px solid #fff; }
 .at-welcome:has(.at-school) { gap:9px; }
 .at-welcome .at-school { color:#fff; background:#134b67; border-radius:14px; padding:8px; }

@@ -36,7 +36,7 @@ export function helpCard(state) {
       ['summary', { style: 'padding:9px 0;cursor:pointer;font-weight:700' }, helpText('q.' + id)],
       ['p', { style: 'margin:0 0 10px;line-height:1.5' }, helpText('a.' + id, { details: t('start.details'), settings: t('settings.title') })]]),
     ['h3', { style: 'margin-top:18px' }, helpText('last')],
-    ['p', { style: 'font-size:14px;line-height:1.5' }, helpText('lastHow')],
+    ['p', { style: 'font-size:.88em;line-height:1.5' }, helpText('lastHow')],
     button('help-steps', 'soft', 'helpSteps', helpText(on ? 'stop' : 'keep'), { 'aria-pressed': String(on) }),
     on && (lines.length ? ['ol', { class: 'help-steps', reversed: true, style: 'line-height:1.6' }, lines.map(line => ['li', {}, line])] : ['p', {}, helpText('none')]),
     desks.length > 0 && [

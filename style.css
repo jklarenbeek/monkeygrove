@@ -762,18 +762,20 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   font-weight: 900;
 }
 
-.curriculum-controls select {
-  min-height: 34px;
-  max-width: min(240px, 72vw);
+.curriculum-controls :is(select, input) { /* high enough for a finger; from 16px on a phone does not zoom in */
+  min-height: 44px;
+  max-width: min(260px, 100%);
   border: 2px solid var(--cream-2);
   border-radius: 12px;
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: calc(13px * var(--text-scale));
+  font-size: max(16px, calc(13px * var(--text-scale)));
   font-weight: 800;
   padding: 5px 9px;
 }
+.screen .card details > summary { min-height:44px; padding-block:10px; cursor:pointer; }
+.screen .card:is([data-help], .ex-report) { font-size:calc(16px * var(--text-scale)); }
 
 .curriculum-domain {
   margin: 10px 0 14px;
@@ -1473,7 +1475,9 @@ html.reduce-motion #scene-transition .scene-transition-core {
   .large-text #bubble-next { font-size:calc(11px * var(--text-scale)); }
 }
 .family-summary, .family-details, [data-language-report] { width:min(100%,540px); overflow-wrap:anywhere; }
-.family-details :is(input,select,button,.chip) { max-width:100%; min-width:0; white-space:normal; }
+.family-details :is(input,select,button,.chip) { max-width:100%; min-width:0; }
+.family-details :is(button,.chip) { white-space:normal; }
+.curriculum-controls select { white-space:nowrap; text-overflow:ellipsis; }
 .family-summary p { line-height:1.4; font-weight:600; }
 .family-details > summary { cursor:pointer; text-align:center; }
 .family-details :is(.skill-row,.curriculum-pill,.curriculum-objectives) { max-width:100%; overflow-wrap:anywhere; }
@@ -1483,6 +1487,9 @@ html.reduce-motion #scene-transition .scene-transition-core {
 /* A name on its own line, so no word is cut in two beside the bar. */
 .family-details .skill-row:has(> .s-bar) { flex-wrap:wrap; gap:4px 10px; margin:11px 0; }
 .family-details .skill-row:has(> .s-bar) > .s-name { flex:1 1 100%; }
+.larger-text .family-details .skill-row { flex-wrap:wrap; }
+.larger-text .family-details .skill-row > .s-name { flex:1 1 100%; }
+.large-text .screen .card :is(p, .parent-note) { hyphens:auto; }
 #explorer-name { border-radius:14px; padding:10px; font:inherit; border:2px solid var(--leaf-deep); }
 [data-creature][aria-pressed=true] { outline:4px solid var(--leaf-deep); }
 .attract-shell .attract-start { max-width:94vw; white-space:normal; overflow-wrap:anywhere; }

@@ -3,7 +3,7 @@
 // Such a text gets a little smaller, step by step, until its words are whole again; when even the
 // normal size does not help, it keeps the size the child chose. This runs before the page is
 // drawn, and only after `applyComfortSettings` saw letters above 110 %.
-const HOLDERS = 'h1,h2,h3,button,[role=button],legend,label,.tagline,.t-name,.s-name,.build-row b,.duel-who b';
+const HOLDERS = 'h1,h2,h3,button,[role=button],legend,label,.tagline,.t-name,.s-name,.build-row b,.duel-who b,.chip,.curriculum-pill';
 const WORD = /[^\s\u00AD/–-]{4,}/g;      // a word may still break at a hyphen
 const LONG = /[^\s\u00AD/–-]{4}/;           // numbers and counters are never measured
 const STEP = .93, SMALLEST = 12;
@@ -71,6 +71,8 @@ export function watchWords() {
     for (const { target, addedNodes } of changes) if (addedNodes.length && target.isConnected) fresh.add(target);
     for (const piece of fresh) if (![...fresh].some(other => other !== piece && other.contains(piece))) keepWhole(piece);
   }).observe(pages, { childList: true, subtree: true });
+  // A closed part of a page has no size to measure. It gets its turn when it opens.
+  pages.addEventListener('toggle', ({ target }) => { if (target.open) keepWhole(target); }, true);
   addEventListener('resize', again);
   document.fonts?.addEventListener?.('loadingdone', again);
   again();
