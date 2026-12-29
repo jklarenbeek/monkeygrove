@@ -1166,6 +1166,9 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   box-shadow:0 8px 0 #102f4790,0 20px 70px #112c47a6; font:inherit;
   text-shadow:none; text-align:left; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
+/* These two ask something important, so the question grows with the letters too, up to what a small phone can hold in whole words. */
+:is(.profile-confirm,.activity-error) { font-size:min(calc(16px * var(--text-scale)),6.2vmin); }
+:is(.profile-confirm,.activity-error) .btn { font-size:min(calc(17px * var(--text-scale)),7.2vmin); }
 :is(.profile-confirm,.activity-error) form { display:grid; gap:12px; text-align:center; }
 :is(.profile-confirm,.activity-error) form h2 { font-size:1.2em; color:inherit; text-shadow:none; margin:0; padding:0; }
 :is(.profile-confirm,.activity-error) form button { padding-inline:8px; }

@@ -49,9 +49,19 @@ export function checkBounds(v, label, errors) {
   }
   const rect = (sel) => el.querySelector(sel)?.getBoundingClientRect();
   const header = rect('header'), bottom = rect('footer');
+  const cue = rect('.v-cue');
+  for (const button of cue ? el.querySelectorAll('nav button') : []) {
+    const r = button.getBoundingClientRect();
+    if (r.right > cue.left + 1 && r.left < cue.right - 1 && r.bottom > cue.top + 1 && r.top < cue.bottom - 1) fail(button.dataset.do + ' under the question');
+  }
   for (const sel of ['.v-bars', '.v-sky > div', '.v-tag', '.v-ring', '.v-beacon', '.v-chart', '.v-clock']) {
     const r = rect(sel);
     if (r && (r.top < header.bottom - 1 || (r.right > bottom.left && r.bottom > bottom.top + 1))) fail(sel + ' overlap');
+  }
+  // Two buttons in one row never lie on top of each other.
+  const row = [...el.querySelectorAll('footer button')].map(b => [b.dataset.do, b.getBoundingClientRect()]);
+  for (const [i, [one, r]] of row.entries()) for (const [two, q] of row.slice(i + 1)) {
+    if (r.right > q.left + 1 && r.left < q.right - 1 && r.bottom > q.top + 1 && r.top < q.bottom - 1) fail(one + ' on ' + two);
   }
   if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) fail('scroll');
 }

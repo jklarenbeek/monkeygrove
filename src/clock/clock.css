@@ -1,6 +1,8 @@
 .ck-screen .ck-paper { gap: 10px; }
 .ck-reward { display:grid; gap:9px; color:#133e53; text-align:center; text-wrap:balance; overflow-wrap:anywhere; }
 .ck-clock .ck-ask { color:#133e53; }
+/* The question lies on paper, because the sea behind it is too dark for dark letters. */
+.ck-clock .ck-ask > :is(b,p:not(:empty)) { justify-self:center; padding:6px 14px; border-radius:16px; background:#fff9e9; }
 .ck-paper button { font: inherit; font-weight: 850; }
 .ck-lead { margin: 0; text-align: center; font-weight: 800; line-height: 1.28; color: #fff; text-shadow: 0 1px 3px #0b3550; text-wrap: balance; }
 .ck-clock .ck-lead { justify-self: center; padding: 6px 14px; border-radius: 16px; background: #0f3f58d9; text-shadow: none; }
@@ -20,7 +22,7 @@
 .ck-picture svg { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ck-lamps { display: flex; flex-wrap: wrap; gap: 5px; }
 .ck-stories b { align-self: end; overflow-wrap: anywhere; }
-.ck-lamps i { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; background: #cfdde0; color: #3d5c68; }
+.ck-lamps i { width: calc(25px * var(--text-scale)); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: calc(13px * var(--text-scale)); background: #cfdde0; color: #3d5c68; }
 .ck-lamps i.on { background: #ffd451; color: #5d3900; box-shadow: 0 0 7px #ffc83a; }
 .ck-night { background: linear-gradient(#15154a, #3a3788 70%, #4e479c); }
 .screen.ck-night h2 { color: #fff6cf; text-shadow: 0 2px 4px #0c0c36; }

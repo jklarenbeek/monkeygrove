@@ -133,14 +133,19 @@ async function finishBook({ page, profile }, act, i) {
 
 async function saveRetry({ page, profile, shot, tap }, first, act) {
   const before = await profile();
+  // Only the time played goes on by itself. The game saves it every ten seconds.
+  const unchanged = async () => {
+    const now = await profile();
+    assert.deepEqual(now, { ...before, stats: { ...before.stats, msPlayed: now.stats.msPlayed } });
+  };
   await failSave(page);
   await act('opt' + first.options.indexOf(first.answer));
   await page.locator('.lt-retry').waitFor();
-  assert.deepEqual(await profile(), before);
+  await unchanged();
   await shot('save-retry');
   await failSave(page);
   await act('retry');
-  assert.deepEqual(await profile(), before);
+  await unchanged();
   await page.keyboard.press('Enter');
   await page.locator('.lt-prize').waitFor();
   const paid = await profile();
