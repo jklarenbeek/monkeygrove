@@ -287,7 +287,7 @@ test('a full collection earns one Starflower, even after changing goals and tryi
   assert.equal(p.groveLand.starSeeds,3);
   assert.equal(p.groveLand.water,5);
   assert.equal(p.bananas,before + 2);
-  assert.match(document.querySelectorAll('.at-receipt')[1].textContent,/🌱 \+1/);
+  assert.match(document.querySelectorAll('.at-receipt')[1].textContent,/🌱\s\+1/);
   const saved = structuredClone(p.flags.rainy);
   tap('kt-again','kt-drum');
   split(3,5);

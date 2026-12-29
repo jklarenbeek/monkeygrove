@@ -12,7 +12,7 @@ export function prizeText(prize, includeBananas = true, brief = false) {
     : t('garden.new_seed', { plant: plantName(prize.seed) }));
   const water = prize.water && `💧\u00a0+${prize.water}`;
   // The drop of water stays on the line of the seed: alone under it, it looks lost.
-  return [includeBananas && `🍌 +${prize.bananas}`, [label && `🌱 ${label}`, water].filter(Boolean).join('\u00a0·\u00a0')].filter(Boolean).join(' · ');
+  return [includeBananas && `🍌 +${prize.bananas}`, [label && `🌱\u00a0${label}`, water].filter(Boolean).join('\u00a0·\u00a0')].filter(Boolean).join(' · ');
 }
 
 export function chamberPrize(p, landing, solo) {

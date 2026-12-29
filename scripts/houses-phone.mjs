@@ -124,7 +124,7 @@ await playFromStart('houses', async ({ page, tap, shot, profile, errors, size })
       }
       const finished = await profile();
       assert.equal(finished.groveLand.water, before.groveLand.water + list.indexOf(game) + 1);
-      assert.match(await page.locator('#house-seed').innerText(), /🌱 .*💧\s\+1/s);
+      assert.match(await page.locator('#house-seed').innerText(), /🌱\s.*💧\s\+1/s);
       assert.match(await page.locator('.hs-cheer').innerText(), new RegExp('🍌 \\+' + (rounds + 3)));
       if (game === 'beat') {
         const earned = await profile();

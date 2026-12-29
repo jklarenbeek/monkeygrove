@@ -81,7 +81,7 @@ test('each newly solved chamber gets a plantable seed, including after the last 
     assert.equal(p.groveLand.water,i);
     assert.equal(p.groveLand.streak,i);
     assert.equal(p.groveLand.plots.tide.flags,i);
-    if (i > 7) assert.match(prize.rewards.join(' '),/🌱 \+1 Starflower/);
+    if (i > 7) assert.match(prize.rewards.join(' '),/🌱\s\+1 Starflower/);
     const saved = JSON.parse(localStorage.getItem('monkeygrove.save')).profiles[0];
     assert.deepEqual(readGrove(saved.groveLand),p.groveLand);
   }

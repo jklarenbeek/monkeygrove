@@ -70,7 +70,7 @@ await playFromStart('club', async ({ page, tap, profile, size, shot, errors }) =
 
   await page.locator('#house-again').waitFor();
   assert.match(await page.locator('.hs-cheer').innerText(), /🍌 \+7/);
-  assert.match(await page.locator('#house-seed').innerText(), /🌱 .*💧\s\+1/s);
+  assert.match(await page.locator('#house-seed').innerText(), /🌱\s.*💧\s\+1/s);
   await size(320, 568);
   await shot('party');
   await button('#house-garden');

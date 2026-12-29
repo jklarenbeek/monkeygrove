@@ -139,7 +139,7 @@ const games = {
             ['svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' },
               Array.from({ length: Math.max(0, at - 1) }, (_, i) => line(i, i + 1)),
               done ? (picture.join || [[length - 1, 0]]).map(([a, b]) => line(a, b)) : ''],
-            stars.map((s, i) => tile(i, 'star ' + (i < at ? 'on ' : '') + (look && i === at ? 'look' : ''), String(s.n), { style: `left:${s.x}%;top:${s.y}%`, disabled: done }))],
+            stars.map((s, i) => tile(i, 'star ' + (i < at ? 'on ' : '') + (look && i === at ? 'look' : ''), String(s.n), { style: `--x:${s.x}%;--y:${s.y}%`, disabled: done }))],
         ];
       },
       go(i) {

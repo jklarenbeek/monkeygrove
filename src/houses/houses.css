@@ -8,7 +8,7 @@
 .hs-panel .btn { color: #fff; width: 100%; white-space: normal; }
 .hs-panel .btn.soft, .hs-panel .btn.sun { color: #133e53; }
 .hs-back { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; background: #d8f4fc; font-size: 24px; line-height: 1; box-shadow: 0 3px #12456144; }
-.hs-panel p { margin: 0; font-weight: 800; line-height: 1.25; font-size: calc(17px * var(--text-scale)); overflow-wrap: anywhere; }
+.hs-panel p { margin: 0; text-wrap: balance; font-weight: 800; line-height: 1.25; font-size: calc(17px * var(--text-scale)); overflow-wrap: anywhere; }
 .hs-panel .hs-tell { font-size: calc(16px * var(--text-scale)); color: #1d6076; min-height: 1.25em; }
 .hs-panel .hs-tell.won { background: #ffe994; border-radius: 14px; padding: 7px; color: #133e53; }
 .hs-panel .hs-cheer { font-size: calc(26px * var(--text-scale)); }
@@ -63,7 +63,8 @@
 .hs-sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hs-sky line { stroke: #ffe27a; stroke-width: 1.4; stroke-linecap: round; }
 .hs-sky.done { box-shadow: inset 0 0 60px #ffe27a88; }
-.hs-sky .star { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff3b0; color: #1d2c5e; font-size: 17px; box-shadow: 0 0 10px #ffe27a99; }
+/* No star hangs over the edge of the sky, however small the sky is. */
+.hs-sky .star { position: absolute; left: clamp(24px, var(--x), 100% - 24px); top: clamp(24px, var(--y), 100% - 24px); transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff3b0; color: #1d2c5e; font-size: 17px; box-shadow: 0 0 10px #ffe27a99; }
 .hs-sky .star.on { background: #ffc93c; border: 3px solid #fff; }
 
 /* boats */

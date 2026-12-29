@@ -16,7 +16,7 @@ test('the longest word decides the letters, and a seed may break at a hyphen', (
 });
 
 test('the drop of water stays on the line of the seed', () => {
-  assert.match(prizeText({ bananas: 2, seed: 1, water: 1 }), /^🍌 \+2 · 🌱 .+\u00a0·\u00a0💧\u00a0\+1$/u);
+  assert.match(prizeText({ bananas: 2, seed: 1, water: 1 }), /^🍌 \+2 · 🌱\u00a0.+\u00a0·\u00a0💧\u00a0\+1$/u);
   assert.equal(prizeText({ bananas: 2, water: 1 }), '🍌 +2 · 💧\u00a0+1');
   assert.equal(prizeText({ bananas: 2 }), '🍌 +2');
 });
