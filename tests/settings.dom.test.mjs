@@ -68,6 +68,13 @@ test('graphics and the sky show the choice, and the weather follows the season',
   }
 });
 
+test('the letters of the sky menus follow the longest text they can ever show, not the one of today', () => {
+  open();
+  const texts = [...document.querySelectorAll('.sky-pickers option:not([value=auto])')].map(o => `${t('sky.auto')} · ${o.textContent}`);
+  assert.equal(texts.length, 14);
+  assert.equal(q('.sky-pickers').style.getPropertyValue('--long'), String(Math.max(...texts.map(text => text.length))));
+});
+
 test('a language repaints the screen, follows the explorer, and can be changed again', async () => {
   const changed = vi.fn(), close = vi.fn();
   open({ onLangChange: changed, onEdit() {}, onClose: close });

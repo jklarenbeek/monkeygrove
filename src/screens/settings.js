@@ -18,13 +18,18 @@ const SIZES = [1, 1.15, 1.3, 1.6, 2];
 const strong = { style: 'font-weight:800' };
 const markup = html => ['div', { style: 'display:contents', innerHTML: html }];
 
-function skyPicker(s, key, values) {
+const skies = { season: seasons, phase: phases, weather: weatherTypes };
+
+// A menu cannot wrap. The longest text of this language decides how large its letters can be.
+const longestSky = () => Math.max(...Object.values(skies).flat().map(id => `${t('sky.auto')} · ${t('sky.' + id)}`.length));
+
+function skyPicker(s, key) {
   const date = new Date();
   const local = key === 'weather' ? forecast(date, islandTime(date, s).season) : islandTime(date)[key];
   return ['label', {}, t('sky.' + key),
     ['select', { id: 'sky-' + key, value: s[key], on: { change: { action: 'sky', with: key } } },
       ['option', { value: 'auto' }, t('sky.auto') + ' · ' + t('sky.' + local)],
-      values.map(id => ['option', { value: id }, t('sky.' + id)])]];
+      skies[key].map(id => ['option', { value: id }, t('sky.' + id)])]];
 }
 
 export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, onEdit, onStory, onCheck }) {
@@ -47,8 +52,7 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
         ['span', strong, t('settings.lang')], markup(languagePicker(true))],
       ['div', { class: 'set-tiles' },
         sound('sfx', !!s.sfx, '🔊'), sound('music', !!s.music, '🎵'), sound('ambience', s.ambience !== false, '🌊')],
-      ['div', { class: 'sky-pickers' },
-        skyPicker(s, 'season', seasons), skyPicker(s, 'phase', phases), skyPicker(s, 'weather', weatherTypes)],
+      ['div', { class: 'sky-pickers', style: '--long:' + longestSky() }, Object.keys(skies).map(key => skyPicker(s, key))],
       ['div', { class: 'set-rows' },
         choice('motion', 'motion', '🐢', 'reduce_motion', reducedMotion()),
         comfort('font', 'dyslexiaFont', 'dyslexia_font', '🔤'),

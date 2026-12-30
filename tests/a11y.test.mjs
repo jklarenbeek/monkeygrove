@@ -159,6 +159,14 @@ test('text-scale and the colour-blind palette are opt-in and wired in CSS', () =
   assert.match(css, /:root\.colorblind\s*\{/, 'colour-blind palette is a class (opt-in, normal mode untouched)');
 });
 
+// Pages set a letter size and measure it in the same moment. With calm movement on, a transition of
+// even .001 s on every element gave them the old size, so words stayed cut and buttons left the screen.
+test('calm movement changes a page at once', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const times = [...css.matchAll(/transition-duration:\s*([^;}]+)/g)].map(([, time]) => time.trim());
+  assert.deepEqual(times, ['0s !important', '0s !important']);
+});
+
 test('opening a screen moves focus into it for keyboard/screen-reader users', () => {
   const screens = readScreens();
   const render = screens.slice(screens.indexOf('function render('), screens.indexOf('function backBtn('));

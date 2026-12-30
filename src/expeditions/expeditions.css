@@ -82,7 +82,7 @@
 .ex-table th { background:#175071; color:white; }
 .ex-bars { font-size:.91em; font-variant-numeric:tabular-nums; }
 .ex-bars div { display:flex; align-items:center; gap:6px; }
-.ex-bars b { width:2.4em; }
+.ex-bars b { flex:none; width:2.4em; }
 .ex-bars i { height:11px; background:#1381a8; border-radius:0 4px 4px 0; }
 .ex-bars span { white-space:nowrap; }
 .ex-bars div:nth-child(4) i { background:#ee8733; }

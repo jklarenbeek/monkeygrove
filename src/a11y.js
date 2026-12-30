@@ -61,11 +61,16 @@ export function applyComfortSettings() {
   root.classList.toggle('large-text', scale >= 1.6);
   root.classList.toggle('larger-text', scale > 1.1);
   if (scale > 1.1) words ??= import('./wholewords.js');
-  words?.then(m => m.watchWords()).catch(() => { words = null; }); // titles and buttons keep their words whole
+  const whole = () => words?.then(m => m.watchWords()).catch(() => { words = null; }); // titles and buttons keep their words whole
+  whole();
   if (!s.dyslexiaFont) {
     root.classList.remove('dyslexia');
     return Promise.resolve();
   }
   // Honor the setting even if the font fails to load — the CSS fallback stack covers it.
-  return loadDyslexiaFont().catch(() => {}).then(() => root.classList.add('dyslexia'));
+  return loadDyslexiaFont().catch(() => {}).then(() => {
+    if (!s.dyslexiaFont || root.classList.contains('dyslexia')) return;
+    root.classList.add('dyslexia');
+    whole(); // these letters are wider
+  });
 }

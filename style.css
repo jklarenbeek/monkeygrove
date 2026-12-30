@@ -1259,10 +1259,12 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   .business-money-row .btn { flex: 1 1 92px; }
 }
 
+/* A change is there at once, never after "a very short transition": pages set a letter size and
+   measure it in the same moment (wholewords.js, screens/roomy.js). */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
-    transition-duration: .001s !important;
+    transition-duration: 0s !important;
   }
 }
 
@@ -1273,7 +1275,7 @@ button.checkup-groep { flex-direction: row; min-height: 60px; padding: 6px; }
   animation-duration: .001s !important;
   animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
-  transition-duration: .001s !important;
+  transition-duration: 0s !important;
 }
 
 /* Easy-read font: a more legible stack for dyslexic readers, with breathing room. */

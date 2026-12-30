@@ -22,9 +22,21 @@
 .set-tile[aria-pressed=false] { opacity: .75; }
 .reduce-motion .set-switch, .reduce-motion .set-switch::after { transition: none; }
 @media (max-width: 460px) {
-  .settings .sky-pickers label { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); align-items: center; }
   .settings .set-tile { font-size: calc(15px * var(--text-scale)); }
 }
-@media (max-width: 350px) { .settings .set-tile { font-size: calc(13px * var(--text-scale)); } .card.settings { padding-inline: 14px; } }
-.large-text .settings .sky-pickers label,.large-text .set-tiles { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 374px) { .settings .set-tile { font-size: calc(14px * var(--text-scale)); } }
+@media (max-width: 359px) {
+  .settings .set-tile { font-size: calc(13px * var(--text-scale)); }
+  .card.settings { padding-inline: 14px; }
+  .set-tiles { gap: 6px; }
+}
+.large-text .set-tiles { grid-template-columns: minmax(0, 1fr); }
+/* The arrow and the borders take 40px; a letter is at most .6 of its size wide. */
+.settings .sky-pickers { grid-template-columns: minmax(0, 1fr); }
+.settings .sky-pickers label { container-type: inline-size; }
+.settings .sky-pickers select { --room: 100cqi; font-size: min(1em, calc((var(--room) - 40px) / var(--long) / .6)); }
+@media (min-width: 461px) {
+  html:not(.larger-text) .settings .sky-pickers label { grid-template-columns: 3fr 7fr; align-items: center; }
+  html:not(.larger-text) .settings .sky-pickers select { --room: 68cqi; }
+}
 .large-text .set-row i { display: none; }
