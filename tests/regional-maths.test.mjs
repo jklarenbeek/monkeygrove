@@ -4,7 +4,7 @@ import { Rng } from '../src/rng.js';
 import { languages } from '../src/locales.js';
 import { getPack, listPacks, suggestedPack, coverageForReport } from '../src/curriculum/index.js';
 import { createCurriculumState, setCurriculumGroep, retargetCurriculumPack, applyParentPatch,
-  eligibleSkillIds, checkupTarget, applyCheckupResult, schoolStage, stepForPack } from '../src/curriculum/placement.js';
+  eligibleObjectives, eligibleSkillIds, checkupTarget, applyCheckupResult, schoolStage, stepForPack } from '../src/curriculum/placement.js';
 import { createCheckup, checkupNext, checkupRecord, checkupResult } from '../src/curriculum/checkup.js';
 import { createMathState, SKILLS, WORLDS, nextProblem, recordResult } from '../src/mathengine.js';
 import { ensureHostable } from '../src/chamber/board.js';
@@ -216,4 +216,32 @@ test('a visiting skill cannot monopolise the first draw and exclude the number l
   assert.equal(problem.kind, 'numberline');
   recordResult(math, problem, { correct: true });
   assert.equal(nextProblem(math, opts).skillId, 'signed_order');
+});
+
+test('a first lesson stays in the own year wherever that year has work, and visitors never come from the next one', () => {
+  let visitors = 0;
+  for (const id of ['NL_PO', 'GB_ENG', 'US_MA', 'NZ_NZ', 'DE_BY', 'FR_FR', 'ES_ES', 'PT_PT', 'RU_RU']) {
+    for (const { id: stage, order } of getPack(id).stages) {
+      const curriculum = setCurriculumGroep(createCurriculumState({ packId: id }), order);
+      const goals = eligibleObjectives(curriculum), of = list => new Set(list.flatMap(o => o.gameSkills));
+      const own = of(goals.filter(o => o.stage === stage)), all = of(goals);
+      // A skill that both years list is asked with the numbers of the own year.
+      for (const k of own) assert.equal(goals.find(o => o.gameSkills.includes(k)).stage, stage, `${id} ${order} ${k}`);
+      const business = [...own].some(k => SKILLS[k].world === 'business');
+      for (const world of ['tide', 'garden', 'stump', 'vines']) {
+        if (![...all].some(k => SKILLS[k].world === world)) continue;
+        const work = [...own].some(k => SKILLS[k].world === world), math = createMathState(), rng = new Rng(id + order + world);
+        let met = 0;
+        for (let i = 0; i < 9; i++) {
+          const p = nextProblem(math, { curriculum, world, rng }), visitor = SKILLS[p.skillId].world === 'business';
+          if (visitor || work) assert(own.has(p.skillId), `${id} ${order} ${world}: ${p.skillId}`);
+          met += visitor;
+          recordResult(math, p, { correct: true, exercise: 'x' + i });
+        }
+        assert(business || !met);
+        visitors += met;
+      }
+    }
+  }
+  assert(visitors > 100, 'the own year still has its visitors');
 });

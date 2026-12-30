@@ -106,10 +106,20 @@ function allowedWorlds(allowedSkills) {
   return worlds.length ? worlds : null;
 }
 
+// The practice window holds two school years. These are the skills of the first of
+// them: the child's own year or, after a check-up, the measured one.
+function ownYear(goals, pack) {
+  const year = goal => pack.stages.find(s => s.id === goal.stage)?.order;
+  const first = Math.min(...goals.map(year));
+  return goals.length ? new Set(goals.filter(o => year(o) === first).flatMap(o => o.gameSkills)) : null;
+}
+
 // Linear prereqs => the first unmastered skill in a world has its prereqs met.
-function focusSkill(math, world, allowedSkills = null, now = 0) {
+// School systems teach in another order than the ladder: the own year goes first.
+function focusSkill(math, world, allowedSkills = null, now = 0, own = null) {
   const allowed = allowedSetForWorld(allowedSkills, world);
   const ids = LADDER[world].filter((id) => !allowed || allowed.has(id));
+  if (own) ids.sort((a, b) => own.has(b) - own.has(a));
   for (const id of ids) if (!isMastered(math.skills[id], effectiveRating(math, id, now))) return id;
   // Once all eligible skills are solid, rotate review away from the latest.
   return ids.sort((a, b) => lastPracticed(math, a) - lastPracticed(math, b))[0] ?? LADDER[world][0];
@@ -186,14 +196,16 @@ function spreadFractionMagnitude(initial, math, draw, s) {
 // Host one in every three ordinary questions, rotating the least recently
 // attempted eligible skill. Never interrupt a built sharing/number-line board,
 // an unplaced explorer, a placement probe, an echo, a duel or a targeted fact.
-function visitingSkill(math, opts) {
+// They come from the child's own year only: nothing here says that the child is
+// ready for the next one.
+function visitingSkill(math, opts, own) {
   const allowed = opts.allowedSkills;
   if (!opts.world || !allowed?.length || allowed.length >= Object.keys(SKILLS).length
     || (opts.kind && opts.kind !== 'fetch')) return null;
-  const pool = allowed.filter(id => SKILLS[id]?.world === 'business');
+  const pool = allowed.filter(id => SKILLS[id]?.world === 'business' && (!own || own.has(id)));
   if (!pool.length) return null;
   const recent = math.log.filter(row => row.exercise != null && allowed.includes(row.skill));
-  if (recent.length < 2 || recent.slice(-2).some(row => pool.includes(row.skill))) return null;
+  if (recent.length < 2 || recent.slice(-2).some(row => SKILLS[row.skill].world === 'business')) return null;
   // Three questions share a board. If every third draw opens a room, a
   // visiting fetch can otherwise occupy every chance to build a number line.
   if (!opts.kind && opts.world === 'vines' && allowed.includes('frac_magnitude')
@@ -227,7 +239,8 @@ export function nextProblem(math, opts = {}) {
   if (targetFact && curriculum?.strictness === 'strict' && opts.allowedSkills?.length
     && !opts.allowedSkills.includes(factSkillFor(targetFact.a, targetFact.b))) targetFact = null;
   let skillId;
-  const visit = !opts.skill && !opts.echo && !targetFact && !opts.probe && visitingSkill(math, opts);
+  const own = ownYear(goals, pack);
+  const visit = !opts.skill && !opts.echo && !targetFact && !opts.probe && visitingSkill(math, opts, own);
   if (opts.skill && SKILLS[opts.skill]) {
     skillId = opts.skill;
   } else if (targetFact) {
@@ -237,7 +250,7 @@ export function nextProblem(math, opts = {}) {
   } else if (opts.echo) {
     const worlds = allowedWorlds(opts.allowedSkills);
     skillId = echoSkill(math, opts.allowedSkills, now) ?? focusSkill(math,
-      worlds ? rng.pick(worlds) : opts.world ?? rng.pick(WORLDS), opts.allowedSkills, now);
+      worlds ? rng.pick(worlds) : opts.world ?? rng.pick(WORLDS), opts.allowedSkills, now, own);
   } else {
     const wantedWorld = opts.world && WORLDS.includes(opts.world) ? opts.world : rng.pick(WORLDS);
     const allowedInWantedWorld = allowedSetForWorld(opts.allowedSkills, wantedWorld);
@@ -245,14 +258,14 @@ export function nextProblem(math, opts = {}) {
     const world = allowedInWantedWorld || !constrainedWorlds
       ? wantedWorld
       : rng.pick(constrainedWorlds);
-    const focus = focusSkill(math, world, opts.allowedSkills, now);
+    const focus = focusSkill(math, world, opts.allowedSkills, now, own);
     const allowed = allowedSetForWorld(opts.allowedSkills, world);
     const roll = rng.float();
     if (roll < 0.7) {
       skillId = focus;
     } else if (roll < 0.9) {
       const prev = LADDER[world][SKILLS[focus].order - 1] ?? focus;
-      skillId = !allowed || allowed.has(prev) ? prev : focus;
+      skillId = (!allowed || allowed.has(prev)) && (!own?.has(focus) || own.has(prev)) ? prev : focus;
     } else {
       const mastered = Object.keys(SKILLS).filter((id) => id !== focus
         && isMastered(math.skills[id], effectiveRating(math, id, now))
