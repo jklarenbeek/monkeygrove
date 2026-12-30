@@ -115,6 +115,18 @@ test('hints and turns do not spend, save or rebuild and undo cannot leave the pl
   assert.equal(g.hub.buildHub.mock.calls.length, 1);
 });
 
+test('a river that connects nowhere in this position says so, and a turn that connects it shows where', () => {
+  const p = open().profile, hint = () => document.querySelector('.hx-hint').textContent, green = () => document.querySelectorAll('.hx-sea circle[r="16"]').length;
+  const texts = [];
+  tap('piece-1');
+  for (let n = 0; n < 6; n++) { texts.push([/Turn it again/.test(hint()), green()]); tap('turn'); }
+  assert(texts.some(([loose]) => loose) && texts.some(([loose]) => !loose));
+  for (const [loose, joined] of texts) assert.equal(joined === 0, loose);
+  tap('piece-3');
+  assert.doesNotMatch(hint(), /Turn it again/, 'a meadow has nothing to connect');
+  assert.equal(p.coasts, undefined);
+});
+
 test('a failed storage write does not create a street, coast or gift', () => {
   const g = open();
   const store = localStorage;

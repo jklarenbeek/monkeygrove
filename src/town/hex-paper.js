@@ -1,5 +1,5 @@
 import { say as s } from '../atlas/paper.js';
-import { around, hexes, patterns, fits, turn, target, landmark, infill, shores } from './hex.js';
+import { around, hexes, patterns, fits, joins, turn, target, landmark, infill, shores } from './hex.js';
 import { beacon, corners, landscape } from './hex-art.js';
 import { design, siteModel, verge } from './sites.js';
 import { label } from './names.js';
@@ -62,6 +62,7 @@ function describe(edges) {
 }
 
 const plus = '<circle r="13" fill="#fffabd" stroke="#fff" stroke-width="2"/><path d="M-6 0H6M0 -6V6" stroke="#0a615e" stroke-width="4" stroke-linecap="round"/>';
+const joined = plus.replace('r="13" fill="#fffabd"', 'r="16" fill="#8ff0ac"');
 const star = '<path fill="#fff493" stroke="#fff" d="M0 -15L4 -4L14 0L4 4L0 15L-4 4L-14 0L-4 -4Z"/>';
 
 export function point(i) {
@@ -95,7 +96,7 @@ export function ocean(a, freight = '') {
     const cls = valid ? 'fit' : board[i] ? 'built' : patch ? 'patch' : near ? 'near' : 'far';
     if (!board[i]) {
       shadows += g(slot('hx-' + cls));
-      if (valid || patch) cells += g(`<g opacity=".68">${paint(available?.sides || patch || shape)}</g>` + (valid ? plus : star));
+      if (valid || patch) cells += g(`<g opacity=".68">${paint(available?.sides || patch || shape)}</g>` + (!valid ? star : !choose && joins(board, i, a.id, a.rotation) ? joined : plus));
     }
     if (available && board[i]) cells += g(plus);
     const visit = s('Bezoek', 'Visit') + (ref != null ? ' ' + siteName(a, ref) : '');

@@ -38,6 +38,12 @@ export function fits(board, i, sides) {
   return border.some(Boolean) && border.every((edge, k) => !edge || sides[k] === edge);
 }
 
+// A piece can lie here, and its own road or river goes on in the land beside it.
+export function joins(board, i, id, n) {
+  const sides = turn(patterns[id], n), line = 'rw--rw'[id];
+  return fits(board, i, sides) && shores(board, i).some((edge, k) => edge === line && sides[k] === line);
+}
+
 export function infill(board, i) {
   if (!hexes[i] || board[i]) return;
   const border = shores(board, i);

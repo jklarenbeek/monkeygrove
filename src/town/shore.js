@@ -9,7 +9,7 @@ import { collection, focusSite, siteAt } from './tiles.js';
 import { verge } from './sites.js';
 import { readTown } from './plan.js';
 import { label, name } from './names.js';
-import { around, crossing, hexes, patterns, centre, chartFor, fits, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
+import { around, crossing, hexes, patterns, centre, chartFor, fits, joins, turn, infill, shores, saveCoast, sitesFor, target, villageLots } from './hex.js';
 import { ocean, tray, tally, title } from './hex-paper.js';
 import './shore.css';
 import { showMarket, tradeAction } from './market.js';
@@ -42,7 +42,10 @@ function draw(a, note = '') {
     }
   }
   const any = get('[data-slot=fit]');
-  const help = any ? s('Gelijke randen passen. Tik op +.', 'Match edges. Tap + to build.') :
+  // Every + is allowed, also one where a river starts in the grass. Say so when a turn would connect it.
+  const meets = n => hexes.some((_, i) => joins(state.board, i, a.id, n));
+  const loose = !meets(a.rotation) && [0, 1, 2, 3, 4, 5].some(meets);
+  const help = loose ? s('Zit nog nergens aan vast. Draai verder.', 'Not joined up yet. Turn it again.') : any ? s('Gelijke randen passen. Tik op +.', 'Match edges. Tap + to build.') :
     s('Tik op een leeg vak voor hulp.', 'Tap an empty space for help.');
   get('.hx-hint').textContent = note || (state.moves.length === 16 ?
     s('Je kust is af! Tik op land om erheen te gaan.', 'Coast complete! Tap land to visit.') : title(a.id) + ' · ' + help);
