@@ -1,0 +1,1 @@
+function e(e,t,r=()=>{}){e.style.removeProperty("--text-scale"),r();let o=parseFloat(document.documentElement.style.getPropertyValue("--text-scale"))||1;for(;o>1.3&&!t(e);)e.style.setProperty("--text-scale",o=Math.max(1.3,Math.round(100*(o-.1))/100)),r()}export{e as r};
