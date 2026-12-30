@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { character, mainOf, mains, ownOf, seating, seats } from '../src/sea/rings.js';
 import { berth, beside, cells, facing, joined, kinds, meadow, network, put, read, write } from '../src/sea/isle.js';
 import { builds, carry, own, shore, street } from '../src/sea/carry.js';
+import { sea, spots } from '../src/sea/chart.js';
 import { around, chartFor, coast, fits, hexes, infill, patterns, turn } from '../src/town/hex.js';
 import { area, east, encode, kits, limit, lot, neighbours, starter, survey, west } from '../src/town/plan.js';
 
@@ -157,4 +158,18 @@ test('new land joins by itself and leaves the rest of the island alone', () => {
   assert.deepEqual([...network(land, 12, 'r')].sort(), [12, 13, 14]);
   assert.equal(put(land, 25, { id: 'road' }), land);
   assert.equal(put(land, 1, { id: 'castle' }), land);
+});
+
+test('the drawn sea shows every island once, with room between them, and mist where nobody has built', () => {
+  assert.equal(spots.size, 64);
+  const list = [...spots.values()];
+  list.forEach((a, i) => {
+    assert.ok(Math.hypot(a.at[0] - 200, a.at[1] - 200) + a.size < 197);
+    for (const b of list.slice(i + 1)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) > a.size + b.size);
+  });
+  const land = put(Array(cells).fill(null), 12, { id: 'land' }), empty = sea({}), some = sea({ isles: new Map([[seats[0], land]]) });
+  const drawn = (svg, what) => svg.split(what).length - 1;
+  assert.equal(drawn(empty, 'data-isle'), 64);
+  assert.equal(drawn(empty, '<ellipse') - drawn(some, '<ellipse'), 2);
+  assert.ok(!/NaN|undefined/.test(empty + some));
 });
