@@ -2,41 +2,55 @@
 // The production touch journey in villages-phone uses no development hook.
 import assert from 'node:assert/strict';
 
+// Letters of 160 and 200 % get smaller where a page would not fit (villages/roomy.js).
+const small = [[320, 568], [568, 320], [390, 844]], larger = [[640, 360], [1280, 800], [1366, 640], [1024, 600]];
+const screens = [...[...small, ...larger].map(size => [...size, 1.3]), ...[1.6, 2].flatMap(n => small.map(size => [...size, n]))];
+
+function chooseLetters(scale) {
+  const { style, classList } = document.documentElement;
+  style.setProperty('--text-scale', scale);
+  classList.add('larger-text');
+  classList.toggle('large-text', scale >= 1.6);
+}
+
 export async function inspectVillages(page, size, shot) {
   const failures = [];
   await checkReadAloud(page);
-  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [640, 360], [1280, 800], [1366, 640], [1024, 600]]) {
+  for (const [width, height, letters] of screens) {
     await size(width, height);
+    await page.evaluate(chooseLetters, letters);
     const result = await page.evaluate(async () => {
+      const { keepWhole } = await import('./src/wholewords.js');
       const { setLang } = await import('./src/i18n.js');
       const { languages } = await import('./src/locales.js');
       const { readPost, villages } = await import('./src/villages/atlas.js');
       const { mission, signals } = await import('./src/villages/moon.js');
       const { quiz } = await import('./src/villages/quiz.js');
       const { LetterGuide } = await import('./src/villages/guide.js');
-      const v = window.__game.scene;
-      const errors = [];
+      const v = window.__game.scene, errors = [];
       let count = 0;
       const { dailyRound, invitation } = await import('./src/villages/daily.js');
       const { checkBounds, checkShops, checkMoon, checkDaily, showPrize, checkTownGame } = await import('./scripts/village-bounds.mjs');
       const check = (label) => {
         count++;
+        keepWhole(v.root);
         checkBounds(v, label, errors);
         if (v.prize && v.root.querySelector('[data-do=plant]')) {
           v.pendingPost = v.post;
           v.prize = null;
           v.refresh();
+          keepWhole(v.root);
           checkBounds(v, label + ' retry', errors);
           count++;
           v.pendingPost = null;
           v.prize = { bananas: 2, seed: 1, water: 1 };
           v.refresh();
+          keepWhole(v.root);
           checkBounds(v, label + ' seed', errors);
           count++;
         }
       };
       v.calm = true;
-      document.documentElement.style.setProperty('--text-scale', '1.3');
       document.documentElement.classList.add('high-contrast');
       for (const lang of Object.keys(languages)) {
         // Reserve space for a matching device voice, even on headless Chrome.
@@ -102,9 +116,9 @@ export async function inspectVillages(page, size, shot) {
       v.act('help');
       return { errors, count };
     });
-    failures.push(...result.errors.map((e) => width + ' ' + e));
-    console.log(width, height, result.count, result.errors.length, result.errors.slice(0, 5));
-    if (width <= 568) await shot('large-' + width);
+    failures.push(...result.errors.map((e) => [width, letters, e].join(' ')));
+    console.log(width, height, letters, result.count, result.errors.length, result.errors.slice(0, 5));
+    if (width <= 568) await shot(letters > 1.3 ? `large-${width}-${letters}` : 'large-' + width);
   }
   assert.deepEqual(failures.slice(0, 15), []);
 }

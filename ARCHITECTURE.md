@@ -309,6 +309,11 @@ scripts/
   drawn and makes only a text with a cut word smaller, never below its size at 100 % or 12 px. If that
   does not help, the size stays as it was. Numbers and counters are not measured.
   Running text and the rest of the page keep the size the child chose.
+- **A page that fits** (`villages/roomy.js`). A question, Mimi's help and the answers of the villages
+  stand together on one page that does not scroll. With letters of 160 or 200 % they can be taller
+  than a small phone. The page then takes the largest letters that do fit, never below 130 %, and
+  leaves at least 56 px for the picture. `villages-phone --layout` measures every page at 130, 160
+  and 200 % in every language; the pages that scroll (expeditions, houses) are measured at 200 % too.
 - **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time
   between frames and gives up pixels, then the glow, then the sun shadows until play is
   smooth. A device that is still slow starts one tier lower next time, and one that

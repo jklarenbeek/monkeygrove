@@ -27,12 +27,15 @@ function cut(text, holder, range) {
   return false;
 }
 
-function fit(holder, range, scale) {
+/** How large the letters are here: as the child chose, or smaller on a page that is full (villages/roomy.js). */
+const lettersOf = el => parseFloat(el.closest('[style*="--text-scale:"]')?.style.getPropertyValue('--text-scale')) || 1;
+
+function fit(holder, range) {
   if (!LONG.test(holder.textContent) || !holder.offsetParent) return;
   const walk = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
   for (let text = walk.nextNode(); text; text = walk.nextNode()) {
     if (!LONG.test(text.data) || !cut(text, holder, range)) continue;
-    const box = text.parentElement, before = box.style.fontSize;
+    const box = text.parentElement, before = box.style.fontSize, scale = lettersOf(box);
     let size = parseFloat(getComputedStyle(box).fontSize), whole = false;
     const least = Math.max(SMALLEST, size / scale);     // the size that everybody else sees
     while (!whole && size > least) {
@@ -47,11 +50,10 @@ function fit(holder, range, scale) {
 /** Looks at the titles and buttons in one new piece of a page. */
 export function keepWhole(root) {
   if (!document.documentElement.classList.contains('larger-text')) return;
-  const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--text-scale')) || 1;
   const range = document.createRange(), holders = new Set(root.querySelectorAll(HOLDERS));
   const around = root.closest(HOLDERS);
   if (around) holders.add(around);
-  for (const holder of holders) fit(holder, range, scale);
+  for (const holder of holders) fit(holder, range);
 }
 
 /** After a turn of the screen, a new font or another letter size: every text starts from its own size again. */

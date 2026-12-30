@@ -14,6 +14,7 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
   for (const [width, height] of process.env.SIZES ? process.env.SIZES.split(' ').map(s => s.split('x').map(Number)) : [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]]) {
     await size(width, height);
     const { bad, count } = await page.evaluate(async () => {
+      const { keepWhole } = await import('./src/wholewords.js');
       const { setLang } = await import('./src/i18n.js');
       const { prepareLocale } = await import('./src/i18n/tables.js');
       const { languages } = await import('./src/locales.js');
@@ -25,16 +26,17 @@ await playFromStart('houses-layout', async ({ page, tap, size, errors }) => {
       const { rhythms } = await import('./src/houses/club/rhythms.js');
       const texts = await import('./src/houses/club/wishes.js');
       const { scene } = window.__game, { club } = scene, tap = id => document.querySelector(id).click();
-      const bad = [], none = () => {};
-      let count = 0;
+      const bad = [], none = () => {}; let count = 0;
       for (const lang of Object.keys(languages)) {
         await prepareLocale(lang);
         setLang(lang);
-        for (const scale of [1, 1.3]) {
+        for (const scale of [1, 1.3, 2]) {
           document.documentElement.style.setProperty('--text-scale', scale);
+          for (const [name, from] of [['larger-text', 1.15], ['large-text', 1.6]]) document.documentElement.classList.toggle(name, scale >= from);
           const view = (...name) => {
             count++;
             const tag = [lang, scale, ...name].join('/'), root = document.querySelector('.house-screen'), panel = root.querySelector('.hs-panel');
+            keepWhole(root);
             if (root.scrollWidth > root.clientWidth + 1 || panel.scrollWidth > panel.clientWidth + 1) bad.push([tag, 'width', panel.scrollWidth, panel.clientWidth]);
             for (const b of root.querySelectorAll('button')) {
               b.scrollIntoView({ block: 'nearest' });

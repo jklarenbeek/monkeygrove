@@ -42,6 +42,17 @@ test('a word that does not even fit at the normal size keeps the size of the chi
   expect(parseFloat(p.querySelector('b').style.fontSize)).toBe(22);
 });
 
+test('a page with smaller letters of its own counts from those', () => {
+  const p = page('<div style="--text-scale:1.3"><button style="font-size:21px">Schleifen</button></div>');
+  expect(parseFloat(p.querySelector('button').style.fontSize)).toBeGreaterThan(16);
+  expect(parseFloat(p.querySelector('button').style.fontSize)).toBeLessThan(19);
+});
+
+test('a style that only uses the letter size does not count as one that sets it', () => {
+  const p = page('<button style="font-size:26px;margin:calc(1px * var(--text-scale))">Schleife</button>');
+  expect(parseFloat(p.querySelector('button').style.fontSize)).toBeLessThan(21);
+});
+
 test('normal letters are left alone', () => {
   document.documentElement.className = '';
   expect(page('<button style="font-size:26px">Schleife</button>').querySelector('button').style.fontSize).toBe('26px');

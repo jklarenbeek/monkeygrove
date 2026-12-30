@@ -7,9 +7,12 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
   await page.locator('.expedition-screen').waitFor();
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
   const failures = [];
-  for (const [width, height] of [[320, 568], [568, 320], [390, 844], [844, 390], [1280, 800], [1366, 640], [1024, 600]]) {
+  const small = [[320, 568], [568, 320], [390, 844]];
+  const all = [...small, [844, 390], [1280, 800], [1366, 640], [1024, 600]].map(size => [...size, 1.3]);
+  for (const [width, height, letters] of [...all, ...small.map(size => [...size, 2])]) {
     await size(width, height);
-    const results = await page.evaluate(async () => {
+    const results = await page.evaluate(async (letters) => {
+      const { keepWhole } = await import('./src/wholewords.js');
       const { mission } = await import('./src/expeditions/cases.js');
       const { roles } = await import('./src/expeditions/book.js');
       const { views } = await import('./src/expeditions/views.js');
@@ -19,6 +22,7 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
       const review = (mode, key) => {
         root.dataset.view = mode;
         root.innerHTML = views[mode](v);
+        keepWhole(root);
         total++;
         if (root.scrollWidth > root.clientWidth + 1) bad.push([key, 'width', root.scrollWidth]);
         for (const button of root.querySelectorAll('button')) {
@@ -35,8 +39,9 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
       for (const lang of Object.keys(languages)) {
         setLang(lang);
         v.lang = lang;
-        document.documentElement.style.setProperty('--text-scale', '1.3');
-        document.documentElement.classList.add('high-contrast');
+        document.documentElement.style.setProperty('--text-scale', letters);
+        document.documentElement.classList.toggle('large-text', letters >= 1.6);
+        document.documentElement.classList.add('high-contrast', 'larger-text');
         v.grade = 8;
         v.prize = prizeText({ seed: 2, water: 1 }, false);
         review('grades', lang);
@@ -54,9 +59,9 @@ await playFromFerry('expeditions-layout', async ({ page, tap, size, errors }) =>
         }
       }
       return { total, count: bad.length, examples: bad.slice(0, 5) };
-    });
-    console.log(width, height, JSON.stringify(results));
-    if (results.count) failures.push(width);
+    }, letters);
+    console.log(width, height, letters, JSON.stringify(results));
+    if (results.count) failures.push([width, letters]);
   }
   assert.deepEqual(failures, []);
   assert.deepEqual(errors, []);

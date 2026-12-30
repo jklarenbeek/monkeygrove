@@ -32,15 +32,18 @@
 .hs-part b + b { border-top: 2px solid; }
 
 /* mango */
-.hs-scale { height: 118px; position: relative; }
+/* The corner of a tilted pan, which nobody sees, does not make the page wider. */
+.hs-scale { height: 118px; position: relative; overflow-x: clip; }
 .hs-scale::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 12px; height: 96px; margin-left: -6px; border-radius: 6px 6px 0 0; background: #8b98a5; box-shadow: -24px 88px 0 -2px #8b98a5, 24px 88px 0 -2px #8b98a5; clip-path: inset(0 -40px 0 -40px); }
 .hs-beam { position: absolute; left: 60px; right: 60px; top: 22px; height: 9px; border-radius: 5px; background: #f2a900; transform: rotate(var(--tilt)); transition: transform .35s; z-index: 1; }
 .hs-pan { position: absolute; top: 4px; width: 112px; margin-left: -56px; left: 0; display: grid; justify-items: center; border-bottom: 9px solid #6fb3d6; border-radius: 0 0 40px 40px; padding: 8px 0 2px; transform: rotate(calc(-1 * var(--tilt))); transition: transform .35s; }
 .hs-pan + .hs-pan { left: 100%; }
 .hs-pan span { font-size: 24px; line-height: 1; }
-.hs-pan b { font-size: calc(19px * var(--text-scale)); }
+/* A weight never hangs over the edge of the page. */
+.hs-pan b { font-size: min(calc(19px * var(--text-scale)), 34px); }
 .hs-fruit { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
 .hs-fruit:has(> :nth-child(6)) { grid-template-columns: repeat(3, 1fr); }
+.hs-fruit .hs-tile { padding-inline: 4px; }
 
 /* goat */
 .hs-parade { background: #ffe3f1; border-radius: 16px; padding: 10px 6px; align-items: center; gap: 6px; }
