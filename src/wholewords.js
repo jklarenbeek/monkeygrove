@@ -27,7 +27,7 @@ function cut(text, holder, range) {
   return false;
 }
 
-/** How large the letters are here: as the child chose, or smaller on a page that is full (villages/roomy.js). */
+/** How large the letters are here: as the child chose, or smaller on a page that is full (screens/roomy.js). */
 const lettersOf = el => parseFloat(el.closest('[style*="--text-scale:"]')?.style.getPropertyValue('--text-scale')) || 1;
 
 function fit(holder, range) {

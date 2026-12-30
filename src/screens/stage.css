@@ -5,6 +5,7 @@
   .screen.stage-screen { align-items: flex-end; padding-right: max(3vw, 14px); }
   .stage-screen > .card, .screen.stage-screen .stage-menu { width: min(460px, 50vw); margin-inline: auto 0; }
   .stage-screen:not(.business-screen) > h2 { margin-right: calc(min(460px, 50vw) / 2); translate: 50%; }
+  .screen.stage-screen:not(.business-screen) > h2 { max-width: min(312px, 50vw); }
 }
 /* The songs hang under the curtain of the theatre. */
 .stage-menu .business-head { position: relative; padding: 7px 7px 13px 16px; border-radius: 26px 26px 0 0; background: repeating-linear-gradient(90deg, #a92935 0 7px, #c2343f 7px 15px, #98222e 15px 19px); }

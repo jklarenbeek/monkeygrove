@@ -1,6 +1,7 @@
 import { t, explorerName } from '../i18n.js';
 import { say as s } from '../atlas/paper.js';
 import { render, closeScreen } from '../screens/core.js';
+import { roomy } from '../screens/roomy.js';
 import { trailArt } from '../screens/figures.js';
 import { TRAILS } from '../models.js';
 import { audio } from '../audio.js';
@@ -138,7 +139,11 @@ export function wardrobe(g, back, start) {
     }
   });
   observer.observe(cards);
-  const show = mirror(g, root.querySelector('#dr-spin'), () => observer.disconnect());
+  // With large letters on a small screen one whole row of clothes stays in view.
+  const fit = () => roomy(root, () => cards.clientHeight >= cards.firstElementChild.offsetHeight + 8);
+  const turned = new ResizeObserver(fit);
+  turned.observe(root);
+  const show = mirror(g, root.querySelector('#dr-spin'), () => { observer.disconnect(); turned.disconnect(); });
   let slot = start ? 'creature' : 'looks', draft = wearing(p), list, price;
   const message = (note = '') => {
     price = status(root, p, draft, list, slot, history, note);
@@ -152,6 +157,7 @@ export function wardrobe(g, back, start) {
   function open(k) {
     slot = k;
     list = shelf(root, p, slot, draft, show);
+    fit();
     message();
   }
   function preview(next, undo = false, forceFront = false) {

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
-import { roomy } from '../src/villages/roomy.js';
+import { roomy } from '../src/screens/roomy.js';
+import { allInView } from '../src/villages/view.js';
 
 const html = document.documentElement;
 afterEach(() => { html.style.removeProperty('--text-scale'); document.body.innerHTML = ''; });
@@ -14,7 +15,7 @@ function page(chosen, tall) {
   Object.defineProperties(root, { clientHeight: { value: 568 }, scrollHeight: { get: () => Math.max(568, tall(scale())) } });
   root.getBoundingClientRect = () => ({ bottom: 568 });
   root.firstChild.getBoundingClientRect = () => ({ top: 200, bottom: 300, height: 100 });
-  const go = () => { roomy(root, () => seen.push(scale())); return scale(); };
+  const go = () => { roomy(root, allInView, () => seen.push(scale())); return scale(); };
   return { root, seen, go };
 }
 

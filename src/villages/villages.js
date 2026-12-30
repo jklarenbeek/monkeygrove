@@ -1,7 +1,8 @@
 import { friend } from '../screens/figures.js';
 import { localSpeech } from '../locales.js';
 import { t } from '../i18n.js';
-import { roomy } from './roomy.js';
+import { roomy } from '../screens/roomy.js';
+import { allInView } from './view.js';
 import { glued, render, esc, whole } from '../screens/core.js';
 import { reducedMotion } from '../a11y.js';
 import { activeProfile, settings, persistNow } from '../state.js';
@@ -232,7 +233,7 @@ export class VillageScene {
   resize() {
     if (!this.root.isConnected || !this.landscape) return;
     const root = this.root;
-    roomy(root, () => {
+    roomy(root, allInView, () => {
       const wide = this.landscape.resize(this.view.getBoundingClientRect(), root.clientWidth, root.clientHeight);
       root.style.setProperty('--u', this.landscape.scale + 'px');
       this.view.classList.toggle('across', wide);

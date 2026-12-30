@@ -161,3 +161,5 @@ body:has(.screen.dress) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 }
 @media (min-width:970px) and (min-height:700px) { .large-text .dr-shelf .dr-cards { max-height:none; } }
 @media (max-width:370px) { .larger-text .dr-shelf .dr-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* The page took smaller letters (screens/roomy.js), so all six tabs fit in one row again. */
+.large-text .dress[style*="--text-scale: 1.3"] .dr-shelf nav { grid-template-columns:repeat(6,auto); }
