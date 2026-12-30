@@ -1,3 +1,4 @@
+import { spread } from '../math/spread.js';
 import { Rng } from '../rng.js';
 import { letter, step, operators } from './letters.js';
 import { meaning } from './reading.js';
@@ -18,10 +19,9 @@ function plans(rng, item, level) {
     && Number.isInteger(s.answer) && s.answer >= 0 && s.answer < 1000).map((s) => s.expression));
 }
 
-function numbers(rng, n, alternatives = []) {
-  const delta = n >= 100 ? 10 : 1;
-  return choices(rng, n, [...alternatives, n - delta, n + delta, n + 2 * delta].filter((v) => v >= 0));
-}
+// A riddle can name its two wrong answers, or say how far apart they lie.
+const numbers = (rng, n, wrong) => Array.isArray(wrong) ? choices(rng, n, wrong)
+  : spread(rng, n, { step: n >= 100 ? 10 : 1, ...wrong });
 
 export function quiz(kind, town, level, round) {
   // Two letters in Bloom Vale use identical numbers. The position of
@@ -29,8 +29,8 @@ export function quiz(kind, town, level, round) {
   const twin = kind === 'letter' && town === 'bloom' && level === 1 && round % 3 === 1;
   const rng = new Rng([kind, town, level, twin ? round - 1 : round].join('/'));
   if (kind === 'riddle') {
-    const { id, vars, hint, answer, alternatives } = riddle(town, level, round, rng);
-    return { id, vars, index: 0, stages: [{ hint, answer, options: numbers(rng, answer, alternatives) }] };
+    const { id, vars, hint, answer, wrong } = riddle(town, level, round, rng);
+    return { id, vars, index: 0, stages: [{ hint, answer, options: numbers(rng, answer, wrong) }] };
   }
   const { id, vars, steps } = letter(town, level, round, rng);
   const stages = steps.flatMap((item) => [

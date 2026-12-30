@@ -144,8 +144,9 @@ async function journey({ page, profile, size, tap, shot, act, scene, production,
           await shot(id + '-model');
         }
         if (kind === 'letter' && stage.expression && id === 'bloom') {
-          await act('pick' + stage.options.indexOf(stage.answer + 1));
-          assert.match(await page.locator('.v-guide').textContent(), /te hoog/i);
+          const near = stage.options.find(n => Math.abs(n - stage.answer) === 1);
+          await act('pick' + stage.options.indexOf(near));
+          assert.match(await page.locator('.v-guide').textContent(), near > stage.answer ? /te hoog/i : /te laag/i);
           await shot('mimi-count');
         }
         if (!i && stage === q.stages.at(-1)) await refuseReward(page, prior.bananas);

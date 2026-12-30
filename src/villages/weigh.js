@@ -2,6 +2,7 @@
 // The carrots come from Tuk's farm (src/farm) as long as there are boxes on the shelf.
 // Amounts are grams and prices are integer cents. No explorer's own coins are touched.
 import { Rng } from '../rng.js';
+import { spread } from '../math/spread.js';
 import { dealRound } from '../math/trail.js';
 import { mathText, t } from '../i18n.js';
 import { money } from '../screens/business-labels.js';
@@ -35,7 +36,7 @@ export function weighRound(profile, base) {
     const goal = level === 0 ? 1000 * rng.int(2, 6) : level === 1 ? 250 * rng.pick([3, 5, 6, 7, 9, 10]) : 50 * rng.pick([13, 15, 17, 19, 23, 27, 31]);
     const price = level === 0 ? rng.pick([100, 200]) : level === 1 ? rng.pick([200, 400]) : rng.pick([200, 300, 400]);
     const answer = goal * price / 1000, step = level === 0 ? price : level === 1 ? price / 4 : price / 10;
-    const options = rng.shuffle([answer, answer + step, answer - step]);
+    const options = spread(rng, answer, { step, least: 1 });
     return { level, goal, price, answer, options, weights: level ? sets[level] : sets[0].slice(0, 2), on: [], count: [], weighed: false, home: (profile.farm?.shelf || 0) > 0 };
   }, b => [b.goal, b.price]);
 }

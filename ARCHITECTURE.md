@@ -52,6 +52,8 @@ src/
   climate.js            Game-owned clock, lighting, foliage and seasonal particles
   math/trail.js         Bounded activity history and round selection
   math/variety.js       Chamber question fingerprints and short-term challenge selection
+  math/spread.js        Two wrong answers beside a sum of the villages: the right one is often the smallest,
+                        the middle and the largest, and one wrong one is always a step away (Mimi has a hint for it)
   villages/             Three villages, lost post, Moon Bay, games and multilingual word problems
   dress/                Look catalogue, local checkout, mirror and wearable voxel art
   atlas/                The first questions, map, the dial of islands and Music Beach

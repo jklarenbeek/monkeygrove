@@ -1,4 +1,5 @@
 import { Rng } from '../rng.js';
+import { spread } from '../math/spread.js';
 import { dealRound } from '../math/trail.js';
 
 export const goods = ['🍎', '🥛', '🍞'];
@@ -47,7 +48,7 @@ export function shoppingRound(profile, base) {
     const cost = need.reduce((sum, n, i) => sum + n * prices[i], 0);
     const paid = level === 2 ? [500, 1000, 2000].find(n => n > cost) : cost;
     const answer = level === 2 ? paid - cost : cost;
-    const options = rng.shuffle([answer, answer + unit, answer > unit ? answer - unit : answer + 2 * unit]);
+    const options = spread(rng, answer, { step: unit, least: 1 });
     return { level, prices, need, cost, paid, answer, options, bag: [], count: [0, 0, 0] };
   }, b => [b.need, b.prices.map((n, i) => b.need[i] * n), b.paid]);
 }

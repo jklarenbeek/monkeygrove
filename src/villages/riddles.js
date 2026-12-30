@@ -64,26 +64,27 @@ export function riddle(town, level, round, rng) {
   const id = riddles[town][level][round % 2];
   const n = (a, b) => rng.int(a, b);
   const a = n(2, 5), b = n(2, 4), c = n(3, 5);
-  const make = (answer, hint, x, y, z, alternatives = []) => ({
-    id, vars: { a: x, b: y, c: z }, answer, hint, alternatives,
+  // The clue numbers are also the saved mark of a riddle just played (trail.js): an unused one stays as it is.
+  const make = (answer, hint, x, y, z, wrong) => ({
+    id, vars: { a: x, b: y, c: z }, answer, hint, wrong,
   });
   switch (id) {
     case 'feet': case 'eyes': return make(2 * a, 'twice', a);
     case 'pair': return make(a, 'half', 2 * a);
     case 'trailNum': return make(a + 2 * b, 'skip', a, a + b, a + 3 * b);
-    case 'queue': return make(a + b + 1, 'self', a, b);
-    case 'legs': return make(b, 'extraFeet', a + b, 2 * a + 4 * b, null, [b - 1, b + 1]);
+    case 'queue': return make(a + b + 1, 'self', a, b, undefined, { slip: -1 });
+    case 'legs': return make(b, 'extraFeet', a + b, 2 * a + 4 * b, null);
     case 'current': return make(a * c, 'minute', a + b, b, c);
     case 'corners': return make(3, 'draw');
     case 'middle': return make(a + b, 'neighbour', a + b - 1, a + b + 1);
     case 'twins': return make(a + b, 'loose', 2 * (a + b) + 1);
     case 'even': return make(a * 2, 'pairs', a * 2 - 2, a * 2 + 2);
-    case 'fence': return make(a * b, 'gaps', a + 1, b, null, [(a + 1) * b, (a - 1) * b]);
+    case 'fence': return make(a * b, 'gaps', a + 1, b, null, { step: b, slip: 1 });
     case 'reverse': return make(a + c, 'undo', b, 2 * (a + c) + b);
-    case 'moon': return make(a + b, 'oneBack', a + b + 1);
-    case 'time': return make(30, 'halfHour', a, a + 1, null, [15, 45]);
+    case 'moon': return make(a + b, 'oneBack', a + b + 1, undefined, undefined, { slip: 1 });
+    case 'time': return make(30, 'halfHour', a, a + 1, null, { step: 5 });
     case 'down': return make(a, 'skip', a + 3 * b, a + 2 * b, a + b);
-    case 'digits': return make(a * 10 + c, 'tens', a, a + c, null, [a * 10 + c - 1, a * 10 + c + 1]);
+    case 'digits': return make(a * 10 + c, 'tens', a, a + c, null);
     case 'lamps': return make(a * (a + 1), 'multiples', a, a + 1, null, [2 * a + 1, 2 * (a + 1) + 1]);
   }
 }

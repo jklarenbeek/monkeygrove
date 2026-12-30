@@ -1,3 +1,4 @@
+import { spread } from '../math/spread.js';
 import { Rng } from '../rng.js';
 
 // Five short legs, with the same set of rings after a miss. The player
@@ -21,7 +22,8 @@ export function route(level, round) {
   const pair = rng.int(2, max / 2);
   leg('pairGate', 'pairHelp', { n: pair }, 2 * pair, [pair, pair * 2 - 1, pair * 2]);
   const gap = rng.int(2, max - 2);
-  leg('fillGate', 'fillHint', { n: max - gap, goal: max }, gap, [gap - 1, gap, gap + 1]);
+  leg('fillGate', 'fillHint', { n: max - gap, goal: max }, gap,
+    spread(new Rng('fill/' + level + '/' + round), gap, { most: max })); // its own dice: the last ring stays as it was
   const centre = rng.int(4, max - 4), sign = rng.pick([-1, 1]);
   leg('nearGate', 'nearHint', { n: centre }, centre + sign,
     [centre + sign, centre - 2 * sign, centre + rng.int(3, 4) * sign]);

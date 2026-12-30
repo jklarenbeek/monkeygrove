@@ -1,4 +1,5 @@
 import { RECIPES, shopForRecipe } from '../business/data.js';
+import { spread } from '../math/spread.js';
 import { dealRound } from '../math/trail.js';
 import { Rng } from '../rng.js';
 
@@ -27,6 +28,6 @@ export function counterSale(b, units) {
   const revenue = sold * offer.price, profit = revenue - spent, balance = floatCents + profit;
   const answer = [sold, revenue, balance][b.level];
   const rng = new Rng(`sale:${b.turn}:${b.source}:${units}`);
-  const options = rng.shuffle(b.level ? [answer - 100, answer, answer + 100] : [1, 2, 3]);
+  const options = b.level ? spread(rng, answer, { step: 100, least: 1 }) : rng.shuffle([1, 2, 3]);
   return { units, spent, sold, gift, revenue, profit, balance, answer, options };
 }

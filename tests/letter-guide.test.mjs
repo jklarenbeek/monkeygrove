@@ -58,11 +58,13 @@ test('both languages have three distinct and usable hints at each step of all 19
 
 test('wrong operation, duplicate quantities and counting direction lead to different prompts', () => {
   const say = speak('nl');
-  for (const [index, choice, tip] of [[1, '14 + 6', 'gapTip'], [1, '6 + 6', 'sameTip'], [2, 9, 'tooHigh'], [2, 7, 'tooLow']]) {
-    const q = first();
+  for (const [index, choice, tip] of [[1, '14 + 6', 'gapTip'], [1, '6 + 6', 'sameTip'], [2, 1, 'tooHigh'], [2, -1, 'tooLow']]) {
+    let q = first(), pick = choice;
+    // One wrong sum is always one away, above or below: take a story that has it on the asked side.
+    for (let round = 0; index === 2 && !q.stages[2].options.includes(pick = q.stages[2].answer + choice); round += 3) q = quiz('letter', 'bloom', 1, round);
     q.index = index;
     const guide = new LetterGuide();
-    assert(!guide.answer(q, q.stages[index].options.indexOf(choice)));
+    assert(!guide.answer(q, q.stages[index].options.indexOf(pick)));
     assert.equal(q.index, index);
     assert.equal(guide.hint(q, say), say(tip));
     assert(!guide.answer(q, wrong(q)));
