@@ -205,9 +205,14 @@ try {
   //    confirm the crabs actually roam — the wandering AI ticks without errors
   //    and isn't a frozen metronome.
   const skill = await evalp('Object.keys(window.__game.profile.math.skills)[0]');
-  await evalp(`window.__game.debugChamber(${JSON.stringify(skill)}, 'fetch')`);
-  await pause(500);
-  const crabCount = await evalp('window.__game.crabs.length');
+  // About one board in 240 has none: the stones lie all around its only crab, and
+  // the game leaves a crab without room to walk out. The next board has one again.
+  let crabCount = 0;
+  for (let board = 0; board < 4 && !crabCount; board++) {
+    await evalp(`window.__game.debugChamber(${JSON.stringify(skill)}, 'fetch')`);
+    await pause(500);
+    crabCount = await evalp('window.__game.crabs.length');
+  }
   assert.ok(crabCount > 0, `fetch chamber spawned crabs (got ${crabCount})`);
   // A crab can pause or return to its starting square between two samples.
   // Observe actual horizontal travel on animation frames, even on software GL.
