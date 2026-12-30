@@ -1,3 +1,6 @@
+import { spread } from '../math/spread.js';
+import { Rng } from '../rng.js';
+
 // All activities are untimed. Sequence lengths, never reaction speed,
 // choose the grade band. A replay varies the puzzle, keeping its rule.
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
@@ -44,7 +47,7 @@ export function puzzle(id, grade, album) {
       const tempos = [[60, 4], [60, 6], [120, 10], [120, 15], [90, 20], [150, 10], [120, 12]];
       [q.bpm, q.seconds] = tempos[level * 2 + n % (level === 2 ? 3 : 2)];
       q.answer = q.bpm * q.seconds / 60;
-      q.options = [q.answer, q.answer + 2, q.answer - 1].map((_, i, arr) => arr[(i + 1 + n) % 3]);
+      q.options = spread(new Rng('beats/' + level + '/' + n), q.answer);
       break;
     }
     case 6:
