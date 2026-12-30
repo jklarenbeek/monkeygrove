@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 
 // Letters of 160 and 200 % get smaller where a page would not fit (screens/roomy.js).
-const small = [[320, 568], [568, 320], [390, 844]], larger = [[640, 360], [1280, 800], [1366, 640], [1024, 600]];
+const small = [[320, 568], [568, 320], [390, 844], [412, 732]], larger = [[640, 360], [1280, 800], [1366, 640], [1024, 600]];
 const screens = [...[...small, ...larger].map(size => [...size, 1.3]), ...[1.6, 2].flatMap(n => small.map(size => [...size, n]))];
 
 function chooseLetters(scale) {

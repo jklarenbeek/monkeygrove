@@ -312,7 +312,7 @@ scripts/
 - **A page that fits** (`screens/roomy.js`, `villages/view.js`). A question, Mimi's help and the answers of the villages
   stand together on one page that does not scroll. With letters of 160 or 200 % they can be taller
   than a small phone. The page then takes the largest letters that do fit, never below 130 %, and
-  leaves at least 56 px for the picture. The dressing room does the same to keep one whole row of
+  leaves at least 56 px for the picture. A turned screen starts the page again. The dressing room does the same to keep one whole row of
   clothes in view. `villages-phone --layout` measures every page at 130, 160
   and 200 % in every language; the pages that scroll (expeditions, houses) are measured at 200 % too.
 - **Speed guard** (`pace.js`). `auto` starts from a guess. The guard measures the time

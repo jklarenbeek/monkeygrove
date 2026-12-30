@@ -76,7 +76,7 @@ export class VillageScene {
       }
     };
     this.view = this.root.querySelector('.v-world');
-    this.observer = new ResizeObserver(() => this.resize());
+    this.observer = new ResizeObserver(() => this.turned());
     this.observer.observe(this.root);
     this.observer.observe(this.view);
     this.loadVoice = () => {
@@ -232,12 +232,24 @@ export class VillageScene {
 
   resize() {
     if (!this.root.isConnected || !this.landscape) return;
-    const root = this.root;
-    roomy(root, allInView, () => {
-      const wide = this.landscape.resize(this.view.getBoundingClientRect(), root.clientWidth, root.clientHeight);
-      root.style.setProperty('--u', this.landscape.scale + 'px');
-      this.view.classList.toggle('across', wide);
-    });
+    this.size = this.root.clientWidth + '×' + this.root.clientHeight;
+    roomy(this.root, allInView, () => this.lay());
+  }
+
+  // The picture fills what the question and the answers leave.
+  lay() {
+    const { root, view, landscape } = this;
+    const wide = landscape.resize(view.getBoundingClientRect(), root.clientWidth, root.clientHeight);
+    root.style.setProperty('--u', landscape.scale + 'px');
+    view.classList.toggle('across', wide);
+  }
+
+  // On a screen that was turned the page starts again, with the letters the child chose.
+  turned() {
+    const { root } = this;
+    if (!root.isConnected || !this.landscape) return;
+    if (this.size === root.clientWidth + '×' + root.clientHeight) this.lay();
+    else this.refresh();
   }
 
   start(kind, pair) {

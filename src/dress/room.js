@@ -141,7 +141,13 @@ export function wardrobe(g, back, start) {
   observer.observe(cards);
   // With large letters on a small screen one whole row of clothes stays in view.
   const fit = () => roomy(root, () => cards.clientHeight >= cards.firstElementChild.offsetHeight + 8);
-  const turned = new ResizeObserver(fit);
+  const size = () => root.clientWidth + '×' + root.clientHeight;
+  let before = size();
+  const turned = new ResizeObserver(() => {
+    if (before === size()) return;
+    before = size();
+    open(slot);
+  });
   turned.observe(root);
   const show = mirror(g, root.querySelector('#dr-spin'), () => { observer.disconnect(); turned.disconnect(); });
   let slot = start ? 'creature' : 'looks', draft = wearing(p), list, price;

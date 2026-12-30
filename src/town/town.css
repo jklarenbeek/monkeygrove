@@ -9,8 +9,9 @@ body:has(.screen.bt-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
   display:grid; grid-template-columns:minmax(0,540px); gap:var(--gap);
   justify-content:center; align-items:center; align-content:safe center; text-align:center;
   overscroll-behavior:contain; touch-action:pan-y; backdrop-filter:none;
-  grid-auto-rows:max-content; /* a row never gets lower than its buttons: the page scrolls */
 }
+/* With very large letters a row never gets lower than its buttons: the page scrolls. */
+.large-text .screen.bt-screen { grid-auto-rows:max-content; }
 .bt-screen button {
   min-width:48px; min-height:48px; padding:4px 7px; cursor:pointer;
   background:var(--foam); border:2px solid white; color:inherit; border-radius:17px;
