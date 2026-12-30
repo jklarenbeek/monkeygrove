@@ -55,6 +55,7 @@
   .screen.pay-task .card > .menu-row { grid-column:2; grid-row:4; }
   .money-tray { --cash:42px; min-height:100px; max-height:42vh; margin:4px 0; padding:6px 6px 8px; align-self:stretch; align-content:center; }
   .money-tray.full { align-content:flex-start; }
+  .pay-task .card:has(.business-feedback:not([hidden])) .money-tray { min-height:58px; } /* room for the hint */
   .money-purse { gap:6px; }
   .money-purse > button { min-height:72px; }
   .money-purse .cash svg { height:40px; }

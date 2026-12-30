@@ -731,7 +731,7 @@
   "business.hint.recipe_measure_whole": "Choisis la farine puis le nombre de tasses.",
   "business.hint.fraction_of_quantity_recipe": "Partage en parts égales et prends le nombre de parts demandé.",
   "business.hint.scale_recipe": "Multiplie chaque quantité par le nombre de commandes.",
-  "business.hint.money_make_amounts": "Ajoute des pièces pour atteindre le prix.",
+  "business.hint.money_make_amounts": "Ajoute des pièces pour atteindre le prix. Tu peux utiliser une pièce plusieurs fois.",
   "business.hint.decimal_money_change": "Retire le prix de la somme reçue.",
   "business.hint.percentage_discount": "10 %, c’est un dixième. Retire-le du prix.",
   "business.supplied": "Une caisse de provisions arrive ! 📦",

@@ -731,7 +731,7 @@
   "business.hint.recipe_measure_whole": "Elige primero la harina y luego las tazas.",
   "business.hint.fraction_of_quantity_recipe": "Divide en partes iguales y toma las que se piden.",
   "business.hint.scale_recipe": "Multiplica cada cantidad por el número de pedidos.",
-  "business.hint.money_make_amounts": "Añade monedas hasta alcanzar el precio.",
+  "business.hint.money_make_amounts": "Añade monedas hasta alcanzar el precio. Puedes usar una moneda varias veces.",
   "business.hint.decimal_money_change": "Resta el precio de lo que han pagado.",
   "business.hint.percentage_discount": "El 10 % es la décima parte. Réstala del precio.",
   "business.supplied": "¡Llega una caja de provisiones! 📦",

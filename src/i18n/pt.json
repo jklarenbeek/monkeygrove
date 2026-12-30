@@ -731,7 +731,7 @@
   "business.hint.recipe_measure_whole": "Escolhe primeiro a farinha e depois o número de chávenas.",
   "business.hint.fraction_of_quantity_recipe": "Divide em partes iguais e tira as que te pedem.",
   "business.hint.scale_recipe": "Multiplica cada quantidade pelo número de pedidos.",
-  "business.hint.money_make_amounts": "Junta moedas até chegares ao preço.",
+  "business.hint.money_make_amounts": "Junta moedas até chegares ao preço. Podes usar uma moeda várias vezes.",
   "business.hint.decimal_money_change": "Subtrai o preço ao que pagaram.",
   "business.hint.percentage_discount": "10% é a décima parte. Tira-a ao preço.",
   "business.supplied": "Chegou uma caixa de provisões! 📦",

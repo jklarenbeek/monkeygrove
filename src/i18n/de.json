@@ -731,7 +731,7 @@
   "business.hint.recipe_measure_whole": "Wähle erst Mehl, dann die Zahl der Tassen.",
   "business.hint.fraction_of_quantity_recipe": "Teile alles gleichmäßig auf. Nimm dann so viele Teile, wie du brauchst.",
   "business.hint.scale_recipe": "Multipliziere jede Menge mit der Zahl der Bestellungen.",
-  "business.hint.money_make_amounts": "Lege Münzen dazu, bis die Summe stimmt.",
+  "business.hint.money_make_amounts": "Lege Münzen dazu, bis die Summe stimmt. Du darfst eine Münze mehrmals benutzen.",
   "business.hint.decimal_money_change": "Zieh den Preis vom bezahlten Betrag ab. Das ist das Rückgeld.",
   "business.hint.percentage_discount": "10 % sind ein Zehntel. Zieh es vom Preis ab.",
   "business.supplied": "Hilfe ist da! Eine Kiste mit Vorräten. 📦",

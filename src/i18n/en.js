@@ -270,7 +270,7 @@ export const en = {
   'business.hint.recipe_measure_whole': 'Pick flour first, then how many cups.',
   'business.hint.fraction_of_quantity_recipe': 'Split it into equal parts, then take that many.',
   'business.hint.scale_recipe': 'Multiply each amount by the number of orders.',
-  'business.hint.money_make_amounts': 'Add coins until the total matches the price.',
+  'business.hint.money_make_amounts': 'Add coins until the total matches the price. You may use a coin more than once.',
   'business.hint.decimal_money_change': 'Change is what they paid minus the price.',
   'business.hint.percentage_discount': '10% is one tenth — take that off the price.',
   'business.supplied': 'A supply crate arrived to help! 📦',

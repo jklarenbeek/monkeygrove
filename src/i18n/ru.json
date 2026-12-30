@@ -731,7 +731,7 @@
   "business.hint.recipe_measure_whole": "Сначала выбери муку, потом число чашек.",
   "business.hint.fraction_of_quantity_recipe": "Раздели поровну и возьми нужное число частей.",
   "business.hint.scale_recipe": "Умножь каждое количество на число заказов.",
-  "business.hint.money_make_amounts": "Добавляй монеты, пока не наберёшь нужную сумму.",
+  "business.hint.money_make_amounts": "Добавляй монеты, пока не наберёшь нужную сумму. Одну монету можно брать несколько раз.",
   "business.hint.decimal_money_change": "Чтобы найти сдачу, вычти цену из внесённой суммы.",
   "business.hint.percentage_discount": "10 % — это одна десятая. Вычти её из цены.",
   "business.supplied": "Подмога прибыла! Ящик с припасами. 📦",

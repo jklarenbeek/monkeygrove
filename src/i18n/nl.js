@@ -267,7 +267,7 @@ export const nl = {
   'business.hint.recipe_measure_whole': 'Kies eerst meel, dan hoeveel kopjes.',
   'business.hint.fraction_of_quantity_recipe': 'Verdeel in gelijke delen en neem er zoveel.',
   'business.hint.scale_recipe': 'Vermenigvuldig elke hoeveelheid met het aantal bestellingen.',
-  'business.hint.money_make_amounts': 'Voeg munten toe tot het totaal klopt.',
+  'business.hint.money_make_amounts': 'Voeg munten toe tot het totaal klopt. Je mag een munt vaker gebruiken.',
   'business.hint.decimal_money_change': 'Wisselgeld is wat ze betaalden min de prijs.',
   'business.hint.percentage_discount': '10% is een tiende — haal dat van de prijs af.',
   'business.supplied': 'Er kwam een voorraadkrat om te helpen! 📦',
