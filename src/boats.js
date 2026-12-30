@@ -13,6 +13,7 @@ import { trampoline } from './trampoline.js';
 import { fishing } from './fishing.js';
 import { starSwing } from './swing.js';
 import { hillSlide } from './slide.js';
+import { crabs } from './crabs.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
@@ -185,6 +186,7 @@ export function plainSea(place, lamps) {
   const rod = fishing(place, fleet, [cake || tree, air, spring, slide]), swing = starSwing(place);
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   const blocks = starBlocks(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9));
+  const thieves = crabs(place, (x, z) => [...(blocks?.spots || []), air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9), [...(blocks?.spots || []), air?.spot, (cake || tree)?.spot, slide?.spot]);
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
@@ -194,7 +196,7 @@ export function plainSea(place, lamps) {
     rod,
     swing,
     kites, hider,
-    brooks, blocks,
+    brooks, blocks, crabs: thieves,
     tree,
     cake,
     sky,
@@ -221,6 +223,7 @@ export function plainSea(place, lamps) {
       kites.update(dt);
       hand.update(dt);
       hider?.update(dt, near);
+      thieves?.update(dt, near);
       brooks?.update(dt, near);
       blocks?.update(dt);
       if ((ask -= dt) <= 0) { ask = 60; festive = festiveNight(); }

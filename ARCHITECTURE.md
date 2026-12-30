@@ -374,6 +374,15 @@ scripts/
   the blocks are gone for fourteen seconds and the count starts again at one. A tap under a block jumps against
   it (`tap()` for the block and the ground, `touch()` for the explorer). After sunset they glow with the lamps
   (`place.lamp`). Nothing is asked, paid or saved.
+- **The little crabs** (`crabs.js`, every tier, two draws and a shadow). `crabWalks()` finds up to three pieces of level ground of
+  five tiles, a few steps from the sea and as near to the start as it gets, with no door, sight or toy beside them and
+  nothing tall in front. One crab at a time comes out of the ground with a golden number of `digits.js` and runs up and
+  down. It flees along its walk when the explorer comes near, tires after a second and a half, and is caught by
+  whoever comes on it, with a tap, the stick or the keys. The number flies up, the crab leaps aside, digs itself in,
+  and the next one comes out on another walk. Five numbers are a row (2, 4, 6, 8, 10), and the next row has larger
+  steps. `touch()` startles a crab under a finger and sends the explorer there. It waits for `place.mayBoard()`, so not
+  before the first task, on board or behind the title, and hides from a storm. With calm motion it stands still.
+  After the festival it is a game among friends. Nothing is asked, paid or saved.
 - **The fishing rod** (`fishing.js`, every tier). `shoreSpot()` finds the nearest low lawn or beach with open
   sea in front of it, only among tiles the explorer can walk to: on a new island some bridges are still
   missing, so the rod may stand somewhere else there. Whoever stops beside it casts four times (`angle()`).

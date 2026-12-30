@@ -31,6 +31,7 @@ import { hillSlide } from './slide.js';
 import { playmates } from './playmates.js';
 import { peekaboo } from './peekaboo.js';
 import { starBlocks } from './blocks.js';
+import { crabs } from './crabs.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
@@ -411,7 +412,8 @@ export function attachCharm(place) {
   const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
   const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
-  const blocks = outdoors ? starBlocks(place, (x, z) => rink?.covers(x, z) || [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9)) : null;
+  const busy = (x, z) => rink?.covers(x, z) || [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9);
+  const blocks = outdoors ? starBlocks(place, busy) : null, thieves = outdoors ? crabs(place, (x, z) => busy(x, z) || blocks?.spots.some(s => Math.hypot(s.x - x, s.z - z) < 1.9), [...(blocks?.spots || []), air?.spot, pond?.spot, slide?.spot]) : null;
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -433,7 +435,7 @@ export function attachCharm(place) {
     rink,
     found,
     kites, hider,
-    brooks, blocks,
+    brooks, blocks, crabs: thieves,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -460,7 +462,7 @@ export function attachCharm(place) {
       flags?.update(dt, time, place.lamp || 0);
       spring?.update(dt);
       for (const toy of [rod, swing]) toy?.update(dt);
-      for (const pals of [mates, hider]) pals?.update(dt, near);
+      for (const pals of [mates, hider, thieves]) pals?.update(dt, near);
       for (const toy of [leaves, kites, hand, blocks]) toy?.update(dt);
       brooks?.update(dt, near);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);

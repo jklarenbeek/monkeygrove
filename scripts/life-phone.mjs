@@ -29,8 +29,7 @@ await playFromStart('life', async ({ page, tap, profile, errors, shot, size }) =
   await shot('pier', 1600);
   await board();
   await shot('board');
-  await steps('order-0');
-  await tap(wrong(3));
+  await tap('#order-0').then(() => tap(wrong(3)));
   assert.equal((await profile()).bananas, before.bananas);
   assert.match(await page.locator('.at-note').innerText(), /4 − 1/);
   const pending = await profile();
