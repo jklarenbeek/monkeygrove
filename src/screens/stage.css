@@ -3,9 +3,11 @@
 .stage-screen > h2:first-of-type { margin-top: auto; }
 @media (min-aspect-ratio: 5/4) {
   .screen.stage-screen { align-items: flex-end; padding-right: max(3vw, 14px); }
-  .stage-screen > .card, .screen.stage-screen .stage-menu { width: min(460px, 50vw); margin-inline: auto 0; }
-  .stage-screen:not(.business-screen) > h2 { margin-right: calc(min(460px, 50vw) / 2); translate: 50%; }
-  .screen.stage-screen:not(.business-screen) > h2 { max-width: min(312px, 50vw); }
+  .stage-screen { --panel: min(460px, 50vw); }
+  /* Eight gongs in a row, each as large as a fingertip, need more than half of a small phone. */
+  .stage-screen:has(.stage-beats) { --panel: min(460px, max(50vw, 364px)); }
+  .stage-screen > .card, .screen.stage-screen .stage-menu { width: var(--panel); margin-inline: auto 0; }
+  .stage-screen:not(.business-screen) > h2 { margin-right: calc(var(--panel) / 2); translate: 50%; }
 }
 /* The songs hang under the curtain of the theatre. */
 .stage-menu .business-head { position: relative; padding: 7px 7px 13px 16px; border-radius: 26px 26px 0 0; background: repeating-linear-gradient(90deg, #a92935 0 7px, #c2343f 7px 15px, #98222e 15px 19px); }
@@ -140,7 +142,7 @@
   #stage-story { min-height: 42px; padding: 3px; font-size: calc(17px * var(--text-scale)); }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .stage-beats { display: grid; grid-template-columns: repeat(8, 1fr); }
+  .stage-beats { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px 3px; }
   .stage-beat { width: 38px; max-width: 100%; height: 38px; margin: auto; }
   .stage-notes .tile { min-height: 62px; }
   .stage-menu .stage-picture { width: 48px; height: 46px; }
