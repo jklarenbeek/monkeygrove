@@ -1,0 +1,1 @@
+const e=[[[0,1,3]],[[-1,0,2],[-2,0,1]],[[-3,-1,0]]];function t(t,s,{step:i=1,least:l=0,most:n=1/0,slip:p=0}={}){const c=e.map(e=>e.filter(e=>e.includes(p)&&e.every(e=>s+e*i>=l&&s+e*i<=n))).filter(e=>e.length);return t.shuffle(t.pick(t.pick(c)).map(e=>s+e*i))}export{t as s};
