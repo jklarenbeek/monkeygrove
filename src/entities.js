@@ -10,6 +10,7 @@ import { Rng } from './rng.js';
 import { SOLID_MARKERS } from './config.js';
 import { GFX } from './gfx.js';
 import { reducedMotion } from './a11y.js';
+import { settings } from './state.js';
 import { makeContactShadow } from './blobshadow.js';
 import { tagBloom } from './glow.js';
 
@@ -52,7 +53,9 @@ export function makeProp(model, targetH, cacheKey, opts = {}) {
 // first comes into view: an island has dozens of signs, and most of them wait around a corner.
 let ruler = null;
 export function makeTextSprite(text, opts = {}) {
-  const { fontSize = 64, color = '#4a3f35', bg = null, pad = 18, scale = 1, front = false } = opts; // front: no wall cuts it
+  const { fontSize = 64, color = '#4a3f35', bg = null, pad = 18, front = false, named = false } = opts; // front: no wall cuts it
+  // The name of a place follows the letters the child chose. It grows upwards, away from what it names.
+  const grown = named ? Math.min(1.7, Math.max(1, settings().textScale || 1)) : 1, scale = (opts.scale || 1) * grown;
   const font = `900 ${fontSize}px 'Quicksand','Varela Round','Comic Sans MS',system-ui,sans-serif`;
   ruler ||= document.createElement('canvas').getContext('2d');
   // "2 3/4": the whole number, and beside it the fraction as a child writes it.
@@ -74,6 +77,7 @@ export function makeTextSprite(text, opts = {}) {
   const sp = new THREE.Sprite(mat);
   sp.words = true;
   sp.scale.set(0.5 * w / h * scale, 0.5 * scale, 1);
+  sp.center.y = .5 / grown;
   sp.onBeforeRender = () => {
     delete sp.onBeforeRender;
     const c = canvas.getContext('2d');
@@ -344,7 +348,7 @@ export class LivingPortal {
     // label floats clear of the full-bloom crown (2.08) and the star (2.10)
     this.labelY = 2.45;
     this.labelText = opts.label;
-    this.label = makeTextSprite(this.labelText, { bg: '#fff8ecdd', scale: 0.85, fontSize: 44 });
+    this.label = makeTextSprite(this.labelText, { bg: '#fff8ecdd', scale: 0.85, fontSize: 44, named: true });
     this.label.position.set(0, this.labelY, 0);
     this.group.add(this.label);
 
@@ -357,7 +361,7 @@ export class LivingPortal {
 
   updateLabel(text) {
     this.labelText = text;
-    const next = makeTextSprite(this.labelText, { bg: '#fff8ecdd', scale: 0.85, fontSize: 44 });
+    const next = makeTextSprite(this.labelText, { bg: '#fff8ecdd', scale: 0.85, fontSize: 44, named: true });
     next.position.copy(this.label.position);
     next.visible = this.label.visible;
     this.group.add(next);

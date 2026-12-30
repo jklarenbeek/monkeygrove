@@ -80,7 +80,7 @@ function sign(art, parent, { icon, id, colour }) {
       sprite.material.map?.dispose();
       sprite.material.dispose();
     }
-    sprite = makeTextSprite(icon + ' ' + t('world.' + id), { scale: .92, bg: '#fff7de', fontSize: 44 });
+    sprite = makeTextSprite(icon + ' ' + t('world.' + id), { scale: .92, bg: '#fff7de', fontSize: 44, named: true });
     sprite.position.y = 1.24;
     parent.add(sprite);
   }

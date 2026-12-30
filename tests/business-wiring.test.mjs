@@ -507,3 +507,18 @@ test('future business i18n keys exist in both English and Dutch dictionaries', (
     assert.ok(countQuotedKey(source, key) >= 2, `src/i18n.js includes EN/NL key ${key}`);
   }
 });
+
+test('the name of a place follows the chosen letters and stays above what it names, and a number in a lesson does not', async () => {
+  const { settings } = await import('../src/state.js');
+  const { makeTextSprite } = await import('../src/entities.js');
+  const at = (textScale, opts) => {
+    settings().textScale = textScale;
+    const { scale, center } = makeTextSprite('Tide Pools', opts);
+    return { high: scale.y, below: scale.y * center.y };
+  };
+  const normal = at(1, { named: true }), large = at(2, { named: true });
+  assert.ok(large.high > normal.high * 1.6);
+  assert.ok(Math.abs(large.below - normal.below) < 1e-9, 'it grows upwards');
+  assert.deepEqual(at(2, {}), at(1, {}));
+  settings().textScale = 1;
+});

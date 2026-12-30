@@ -68,7 +68,7 @@ function label(place, h, stars) {
       sprite.material.map?.dispose();
       sprite.material.dispose();
     }
-    sprite = makeTextSprite(`${h.icon} ${say(...h.name)}${stars ? ' ★' : ''}`, { scale: 1.02, bg: '#fff7de', fontSize: 42 });
+    sprite = makeTextSprite(`${h.icon} ${say(...h.name)}${stars ? ' ★' : ''}`, { scale: 1.02, bg: '#fff7de', fontSize: 42, named: true });
     sprite.position.set(p.x, heights[h.id], p.z);
     place.group.add(sprite);
   };

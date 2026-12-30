@@ -113,7 +113,7 @@ export class FarmPlace extends Place {
       record.sprite.material.map?.dispose();
       record.sprite.material.dispose();
     }
-    record.sprite = makeTextSprite(record.text(), { bg: '#fff8ecee', scale: record.scale, fontSize: 38 });
+    record.sprite = makeTextSprite(record.text(), { bg: '#fff8ecee', scale: record.scale, fontSize: 38, named: true });
     record.sprite.position.copy(record.position);
     this.group.add(record.sprite);
     this.registerPickable(record.sprite, record.cell, { magnet: 0 });

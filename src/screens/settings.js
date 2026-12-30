@@ -85,7 +85,10 @@ export function showSettings({ onClose, onSwitchPlayer, onLangChange, devTools, 
     ambience: () => set('ambience', s.ambience === false, () => audio.setAmbience(s.ambience)),
     motion: () => set('reduceMotion', !reducedMotion()),
     flip: key => set(key, !s[key]),
-    size: () => set('textScale', SIZES[(SIZES.findIndex(v => Math.abs(v - (s.textScale || 1)) < .01) + 1) % SIZES.length]),
+    size: () => {
+      set('textScale', SIZES[(SIZES.findIndex(v => Math.abs(v - (s.textScale || 1)) < .01) + 1) % SIZES.length]);
+      onLangChange?.(); // the names on the island are drawn again, now in this size
+    },
     // Density, ambient life and sway change at once. The rest applies at the next launch.
     // Choosing Auto again also gives a device that was once too slow a new chance.
     graphics: g => { if (g === 'auto') forgetTier(); set('graphics', g, refreshGfx); },

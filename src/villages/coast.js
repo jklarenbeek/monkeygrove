@@ -26,7 +26,7 @@ function farmGate(place, art, doors) {
   b.finish();
   gate.position.copy(place.worldPos(cell.x, cell.z));
   place.registerPickable(gate, cell, { anchorY: .7, magnet: 24 });
-  const label = makeTextSprite('🚜 ' + t('farm.title'), { bg: '#fff8ec', fontSize: 42, scale: 1 });
+  const label = makeTextSprite('🚜 ' + t('farm.title'), { bg: '#fff8ec', fontSize: 42, scale: 1, named: true });
   label.position.copy(place.worldPos(cell.x, cell.z, 1.85));
   place.group.add(label);
   place.registerPickable(label, cell, { magnet: 0 });
@@ -80,7 +80,7 @@ export function settleCoast(place, value) {
       hero.rotation.y = now.phase === 'dusk' ? -.26 : .48 + (asleep ? 0 : .38 * Math.sin(time));
     } });
     const label = makeTextSprite((countAt(post, id) === 3 ? '★ ' : '') + t('village.' + id),
-      { bg: '#fff8ec', fontSize: 44, scale: 1.03 });
+      { bg: '#fff8ec', fontSize: 44, scale: 1.03, named: true });
     put(label, 0, 0, 1.53);
     for (const sign of [-1, 1]) {
       const spot = place.worldPos(x + 3 * sign, z - 1);

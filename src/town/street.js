@@ -146,7 +146,7 @@ function notice(place, art, d) {
       tag.material.map.dispose();
       tag.material.dispose();
     }
-    tag = makeTextSprite('✉ ' + name(d.index), { scale: .96, fontSize: 44, bg: '#fff4bd' });
+    tag = makeTextSprite('✉ ' + name(d.index), { scale: .96, fontSize: 44, bg: '#fff4bd', named: true });
     tag.position.y = 1.52;
     post.add(tag);
   }

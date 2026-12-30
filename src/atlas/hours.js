@@ -29,7 +29,7 @@ function label(place, text, x, y, z, options) {
       sprite.material.map?.dispose();
       sprite.material.dispose();
     }
-    sprite = makeTextSprite(text(), { scale: 1, bg: '#fff7de', fontSize: 44, ...options });
+    sprite = makeTextSprite(text(), { scale: 1, bg: '#fff7de', fontSize: 44, ...options, named: true });
     sprite.position.set(x, y, z);
     place.group.add(sprite);
   };

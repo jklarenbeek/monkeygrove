@@ -147,7 +147,7 @@ export function settleBuskers(place, sculpt) {
         sprite.material.dispose();
       }
       const r = rhythmOf(who.id);
-      sprite = makeTextSprite(`${r.icon} ${say(...r.name)}`, { scale: 0.78, bg: '#fff7de', fontSize: 42 });
+      sprite = makeTextSprite(`${r.icon} ${say(...r.name)}`, { scale: 0.78, bg: '#fff7de', fontSize: 42, named: true });
       sprite.position.set(at.x, 2.2, at.z);
       place.group.add(sprite);
     };
