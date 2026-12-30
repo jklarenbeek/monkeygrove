@@ -44,12 +44,17 @@ export function tip(message) {
   note.scrollIntoView({ block: 'nearest' });
 }
 
-export function choices(answer, salt) {
-  const answers = [answer, answer + 2, Math.max(0, answer - 1)];
-  if (answer === 0) answers[2] = 4;
-  const start = (answer * 13 + salt * 5) % 3;
-  return '<div class="at-answers">' + answers.map((_, i) => {
-    const n = answers[(start + i) % 3];
-    return button('answer-' + n, n);
-  }).join('') + '</div>';
+// Three answers with the same steps between them, so that neither the middle one nor the gaps give the
+// right one away. It is the smallest, the middle or the largest, on any of the three buttons. The same
+// sum shows the same buttons.
+const SETS = [[0, 1, 3], [-1, 0, 2], [-3, -2, 0]];
+export function answers(answer, salt) {
+  let n = Math.imul(answer + 7, 374761393) ^ Math.imul(salt + 3, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  n = (n ^ (n >>> 16)) >>> 0;
+  const list = SETS[n % (answer > 2 ? 3 : answer > 0 ? 2 : 1)].map(step => answer + step), first = (n >>> 8) % 3;
+  if (n & 65536) list.reverse();
+  return [0, 1, 2].map(i => list[(first + i) % 3]);
 }
+export const choices = (answer, salt) => '<div class="at-answers">'
+  + answers(answer, salt).map(n => button('answer-' + n, n)).join('') + '</div>';

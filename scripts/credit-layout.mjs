@@ -26,7 +26,7 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
         let receipts = 0;
         sweep(trailer, 'loan-', ['','short','storm',3,'reset','save','regular',24,'next','reset',
           'long','storm','hint',0,'next','next','next','next','compare','higher','longer','pay-7','pay-4']);
-        sweep(mortgage, 'home-', ['','slow','borrow','save','next','next','next','compare',18,16,'borrow','save',
+        sweep(mortgage, 'home-', ['','slow','borrow','save','next','next','next','compare','wrong-16',16,'borrow','save',
           'reset','regular','borrow','next','next','next','compare','hint',16,'save']);
         sweep(kiteShop, 'kt-', ['','colour','tools-hint','tools-scissors','make-2','make-4','give-4','give-3',
           'keep-paper','keep-scissors','sell','spend-6','spend-2','sales-6','sales-9','profit-9','profit-5',
@@ -52,7 +52,9 @@ await playFromStart('credit-layout', async ({ page, tap, size, errors }) => {
         function sweep(open, prefix, actions) {
           open(g, () => {});
           for (const action of actions) {
-            if (action !== '') document.getElementById((typeof action === 'number' ? 'answer-' : prefix) + action).click();
+            const [, right] = String(action).match(/^wrong-(\d+)$/) || [];
+            if (right) document.querySelector(`[id^=answer-]:not(#answer-${right})`).click();
+            else if (action !== '') document.getElementById((typeof action === 'number' ? 'answer-' : prefix) + action).click();
             const root = document.querySelector('.at-screen');
             const tag = [lang, scale, prefix, action];
             count++;

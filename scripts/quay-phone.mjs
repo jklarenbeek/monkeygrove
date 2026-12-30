@@ -1,6 +1,6 @@
 import { plantLesson, retryLesson } from './harbour-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart } from './phone.mjs';
+import { chooseLanguage, playFromStart, wrong } from './phone.mjs';
 
 await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => {
@@ -17,7 +17,8 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   await forecast(/2 → 3/);
   await shot('intro');
   const before = await profile();
-  await steps('q-tax', 'answer-10');
+  await steps('q-tax');
+  await tap(wrong(8));
   await shot('hint');
   await steps('answer-8', 'q-reset-plan', 'q-tax', 'answer-8');
   await shot('fund');
@@ -58,7 +59,9 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   await page.locator('#hx-plant').waitFor();
   await steps('fr-back', 'fr-quay', 'q-reset', 'q-fee');
   await shot('fees');
-  await steps('q-credit', 'answer-12', 'answer-2', 'answer-0');
+  await steps('q-credit', 'answer-12');
+  await tap(wrong(0));
+  await steps('answer-0');
   await shot('discount');
   assert.match(await page.locator('.q-actions .q-credit').innerText(), /Tuk 8 → 12 · Pip 14 → 12/);
   assert.match(await page.locator('.q-actions .q-credit').innerText(), /2 → 0/);

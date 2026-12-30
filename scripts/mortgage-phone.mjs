@@ -1,6 +1,6 @@
 import { visitPrize } from './lesson-prize.mjs';
 import assert from 'node:assert/strict';
-import { chooseLanguage, playFromStart, refuseReward } from './phone.mjs';
+import { chooseLanguage, playFromStart, refuseReward, wrong } from './phone.mjs';
 
 await playFromStart('mortgage', async ({ page, tap, profile, errors, size, shot }) => {
   const steps = async (...ids) => { for (const id of ids) await tap('#' + id); };
@@ -28,7 +28,8 @@ await playFromStart('mortgage', async ({ page, tap, profile, errors, size, shot 
   assert.match(await card(), /🪙 4/);
   assert.match(await card(), /24 − 0 = 24/);
   await shot('saved');
-  await act('compare','hint',18);
+  await act('compare','hint');
+  await tap(wrong(16));
   await shot('equity');
   await act(16,'borrow');
   await unchanged(old);

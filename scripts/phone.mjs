@@ -44,6 +44,9 @@ export async function refusePayouts(page, wallet, index = 0) {
 
 // The storage is full for the next thing a child does. The game also saves the time played, every
 // ten seconds: that save passes, or it would come between the preparation and the tap.
+// A button with another answer than the right one. Which numbers stand there is up to the game.
+export const wrong = right => `[id^=answer-]:not(#answer-${right}) >> nth=0`;
+
 export const failSave = page => page.evaluate(() => {
   const write = Storage.prototype.setItem, played = raw => raw?.replace(/"msPlayed":\d+/g, '');
   Storage.prototype.setItem = function (key, value) {

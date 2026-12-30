@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseLanguage, failSave, playFromStart } from './phone.mjs';
+import { chooseLanguage, failSave, playFromStart, wrong } from './phone.mjs';
 
 // Start from an empty child profile. No fixture, clock override or debug API.
 await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }) => {
@@ -39,7 +39,7 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   const n = 2 + Number(delivered.freight.day.slice(-2)) % 2, income = 3*n - 1;
   await steps('fr-friend-2');
   await inspect('offer');
-  await steps('answer-' + (income - 1));
+  await tap(wrong(income));
   assert.deepEqual((await profile()).freight, delivered.freight);
   await inspect('hint');
   assert.deepEqual((await profile()).groveLand, before.groveLand);

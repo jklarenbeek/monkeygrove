@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { playFromStart, refusePayouts } from './phone.mjs';
+import { playFromStart, refusePayouts, wrong } from './phone.mjs';
 import { puzzle } from '../src/atlas/academy.js';
 
 // Use Chrome's actual audio graph. Deny the first start attempt and require
@@ -45,7 +45,7 @@ async function garden({ tap, shot, profile, page }) {
   await tap('#my-plot');
   await shot('garden');
   await tap('#plant-1');
-  await tap('#answer-14');
+  await tap(wrong(12));
   assert.equal((await profile()).groveLand.plots.home.watered, false);
   await tap('#answer-12');
   assert.match(await page.locator('#trade-0').innerText(), /6 × 🍌2 = 🍌12/);
@@ -53,7 +53,7 @@ async function garden({ tap, shot, profile, page }) {
   await shot('harvest-choices');
   await tap('#trade-1');
   await shot('profit');
-  await tap('#answer-2');
+  await tap(wrong(3));
   await tap('#answer-3');
   assert.equal((await profile()).bananas, 7);
   assert.equal((await profile()).groveLand.shared, 3);
