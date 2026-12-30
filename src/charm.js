@@ -32,6 +32,7 @@ import { playmates } from './playmates.js';
 import { peekaboo } from './peekaboo.js';
 import { starBlocks } from './blocks.js';
 import { crabs } from './crabs.js';
+import { hollowTrunks } from './trunks.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
@@ -412,8 +413,8 @@ export function attachCharm(place) {
   const brooks = outdoors ? falls(place, (x, z) => [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5), ring) : null;
   const rink = outdoors ? iceRink(place, beside => [found?.spot, found?.made.winter, air?.spot, spring?.spot, rod?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && beside(s))) : null;
   const rolling = snow && outdoors ? snowballs(place, snow, (x, z) => rink?.covers(x, z) || [found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot].some(s => s && Math.hypot(s.x - x, s.z - z) < 2)) : null;
-  const busy = (x, z) => rink?.covers(x, z) || [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9);
-  const blocks = outdoors ? starBlocks(place, busy) : null, thieves = outdoors ? crabs(place, (x, z) => busy(x, z) || blocks?.spots.some(s => Math.hypot(s.x - x, s.z - z) < 1.9), [...(blocks?.spots || []), air?.spot, pond?.spot, slide?.spot]) : null;
+  const busy = (x, z) => rink?.covers(x, z) || [found?.spot, found?.made.winter, pond?.spot, air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9), blocks = outdoors ? starBlocks(place, busy) : null, tall = [...(blocks?.spots || []), air?.spot, pond?.spot, slide?.spot], beside = list => (x, z) => busy(x, z) || list.some(s => Math.hypot(s.x - x, s.z - z) < 1.9);
+  const thieves = outdoors ? crabs(place, beside(blocks?.spots || []), tall) : null, trunks = outdoors ? hollowTrunks(place, beside([...(blocks?.spots || []), ...(thieves?.walks || []).flatMap(w => w.row)]), tall) : null; // last: no other toy moves for them
   let time = 0, was = null, party = false;
   return {
     whale: friend,
@@ -435,7 +436,7 @@ export function attachCharm(place) {
     rink,
     found,
     kites, hider,
-    brooks, blocks, crabs: thieves,
+    brooks, blocks, crabs: thieves, trunks,
     update(dtMs) {
       const dt = Math.min(.05, dtMs / 1000);
       time += dt;
@@ -462,7 +463,7 @@ export function attachCharm(place) {
       flags?.update(dt, time, place.lamp || 0);
       spring?.update(dt);
       for (const toy of [rod, swing]) toy?.update(dt);
-      for (const pals of [mates, hider, thieves]) pals?.update(dt, near);
+      for (const pals of [mates, hider, thieves, trunks]) pals?.update(dt, near);
       for (const toy of [leaves, kites, hand, blocks]) toy?.update(dt);
       brooks?.update(dt, near);
       pod?.update(dt, place.ride?.sailing ? place.ride : null);
@@ -480,7 +481,7 @@ export function attachCharm(place) {
       toys?.step(x, z, was);
       pond?.step(x, z);
       rink?.step(x, z, was);
-      for (const toy of [flags, spring, slide, rod, swing, brooks]) toy?.step(x, z);
+      for (const toy of [flags, spring, slide, rod, swing, brooks, trunks]) toy?.step(x, z);
       was = { x, z };
     },
     // A finger on open water. Returns true when the sea answered.

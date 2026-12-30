@@ -102,7 +102,7 @@ export function crabs(place, taken, tall) {
   // The place on the walk: 0 is the first tile, 1 the last.
   const stand = (k, out) => { const i = Math.min(LONG - 2, Math.floor(k * (LONG - 1))); return out.lerpVectors(walk.line[i], walk.line[i + 1], k * (LONG - 1) - i); };
   const ahead = new Vector3(), behind = new Vector3();
-  const free = () => place.mayBoard?.() ?? false; // not for the monkey of the title, before the first task or on board
+  const free = () => !place.ride && (place.mayBoard?.() ?? false); // not for the monkey of the title, before the first task, on board or under the ground (trunks.js)
   const hide = () => {
     state = 'away';
     crab.visible = false;

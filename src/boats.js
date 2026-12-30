@@ -14,6 +14,7 @@ import { fishing } from './fishing.js';
 import { starSwing } from './swing.js';
 import { hillSlide } from './slide.js';
 import { crabs } from './crabs.js';
+import { hollowTrunks } from './trunks.js';
 import { umbrellas } from './umbrella.js';
 import { kite } from './kite.js';
 import { nightlight } from './nightlight.js';
@@ -186,7 +187,11 @@ export function plainSea(place, lamps) {
   const rod = fishing(place, fleet, [cake || tree, air, spring, slide]), swing = starSwing(place);
   const brooks = falls(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end].some(s => s && Math.hypot(s.x - x, s.z - z) < 2.5));
   const blocks = starBlocks(place, (x, z) => [air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9));
-  const thieves = crabs(place, (x, z) => [...(blocks?.spots || []), air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)].some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9), [...(blocks?.spots || []), air?.spot, (cake || tree)?.spot, slide?.spot]);
+  const toys = [...(blocks?.spots || []), air?.spot, spring?.spot, rod?.spot, swing?.spot, slide?.spot, slide?.end, ...(brooks?.all || []).flatMap(f => f.path)];
+  const busy = (x, z) => toys.some(s => s && Math.hypot(s.x - x, s.z - z) < 1.9), tall = [...(blocks?.spots || []), air?.spot, (cake || tree)?.spot, slide?.spot];
+  const thieves = crabs(place, busy, tall);
+  toys.push(...(thieves?.walks || []).flatMap(w => w.row)); // the trunks come last, so that no other toy moves
+  const trunks = hollowTrunks(place, busy, tall);
   let time = 0, party = false, festive = false, ask = 0; // the calendar is read once a minute
   return {
     boats: fleet,
@@ -196,7 +201,7 @@ export function plainSea(place, lamps) {
     rod,
     swing,
     kites, hider,
-    brooks, blocks, crabs: thieves,
+    brooks, blocks, crabs: thieves, trunks,
     tree,
     cake,
     sky,
@@ -207,6 +212,7 @@ export function plainSea(place, lamps) {
       rod?.step(at.x, at.z);
       swing?.step(at.x, at.z);
       brooks?.step(at.x, at.z);
+      trunks?.step(at.x, at.z);
       tree?.step(at.x, at.z);
       cake?.step(at.x, at.z);
     },
@@ -224,6 +230,7 @@ export function plainSea(place, lamps) {
       hand.update(dt);
       hider?.update(dt, near);
       thieves?.update(dt, near);
+      trunks?.update(dt, near);
       brooks?.update(dt, near);
       blocks?.update(dt);
       if ((ask -= dt) <= 0) { ask = 60; festive = festiveNight(); }

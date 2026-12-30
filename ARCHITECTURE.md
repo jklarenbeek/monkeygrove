@@ -385,6 +385,14 @@ scripts/
   steps. `touch()` startles a crab under a finger and sends the explorer there. It waits for `place.mayBoard()`, so not
   before the first task, on board or behind the title, and hides from a storm. With calm motion it stands still.
   After the festival it is a game among friends. Nothing is asked, paid or saved.
+- **The hollow trunks** (`trunks.js`, every tier, a draw each and one for the eyes). `trunkSpots()` finds two pieces of
+  level lawn on the first island that the explorer can walk to: one near the start, the other as far away as it gets,
+  with no toy, door or sign beside or in front of them. They are placed last, so that no other toy moves for them. Whoever
+  stops on one drops in (`tumble()`), travels under the ground and pops out of the other, the pet behind.
+  `player.landing` is the place in front of it, so a tap meanwhile plans its way from there. During the ride `place.ride`
+  and `m.userData.rest` are the point the camera follows, so the blocks, the crabs, the umbrella and the lantern leave
+  the explorer alone. It waits for `place.mayBoard()`, like the crabs, and with calm motion the trunks only stand there.
+  Two eyes look out of the nearest one until somebody comes close. Nothing is counted, paid or saved.
 - **The fishing rod** (`fishing.js`, every tier). `shoreSpot()` finds the nearest low lawn or beach with open
   sea in front of it, only among tiles the explorer can walk to: on a new island some bridges are still
   missing, so the rod may stand somewhere else there. Whoever stops beside it casts four times (`angle()`).
