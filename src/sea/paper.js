@@ -16,20 +16,25 @@ const mini = (art, scale) => `<g transform="scale(${scale}) translate(-24 -31)">
 
 // A single piece of road or river shows what it is before it has a neighbour.
 const alone = { road: 'rggrgg', stream: 'wggwgg' };
-export function ground({ id, sides }) {
-  const layers = [], shown = sides === meadow && alone[id] ? alone[id] : sides;
-  landscape(shown, (colour, h, polygon) => layers.push([h, `<polygon fill="${colour}" points="${polygon.map(([x, y]) => f(x * 10) + ',' + f(y * 10.392)).join(' ')}"/>`]), seasonNow());
+export const shown = ({ id, sides }) => (sides === meadow && alone[id] || sides);
+export function ground(cell) {
+  const layers = [];
+  landscape(shown(cell), (colour, h, polygon) => layers.push([h, `<polygon fill="${colour}" points="${polygon.map(([x, y]) => f(x * 10) + ',' + f(y * 10.392)).join(' ')}"/>`]), seasonNow());
   return layers.sort(([a], [b]) => a - b).map(([, svg]) => svg).join('');
 }
-const post = block(26, 26, 0, 6, 6, 26, '#a85b36') + block(12, 27, 20, 34, 4, 14, '#fff4cf') + block(16, 31, 25, 20, 1, 4, '#22958e');
+export const post = b => b(26, 26, 0, 6, 6, 26, '#a85b36') + b(12, 27, 20, 34, 4, 14, '#fff4cf') + b(16, 31, 25, 20, 1, 4, '#22958e');
+export function aside(sides) {
+  const through = [...sides].filter(edge => edge !== 'g').length > 1;
+  return { ...(through ? verge(sides) : { x: 0, z: 0 }), through };
+}
 function house(cell) {
   const { id, sides } = cell;
   if (id === 'beacon') return mini(beacon(true, block), .5);
-  if (id === 'sign') return mini(post, .6);
+  if (id === 'sign') return mini(post(block), .6);
   if (id === 'patch') return mini(model({ id: 'garden', paint: 0, style: 1 }), .6);
   if (id === 'road' || !kits.some(k => k.id === id)) return '';
   // A house with only a path to its door stands in the middle. Beside a road that goes on, it makes room.
-  const through = [...sides].filter(edge => edge !== 'g').length > 1, { x, z } = through ? verge(sides) : { x: 0, z: 0 };
+  const { x, z, through } = aside(sides);
   return `<g transform="translate(${x * 8} ${z * 8})">${mini(model(cell), through ? .5 : .62)}</g>`;
 }
 export const piece = cell => `<svg aria-hidden="true" viewBox="-34 -42 68 82">${slab('#c77f48', 5)}${ground(cell)}${house(cell)}</svg>`;

@@ -12,8 +12,8 @@ import { closet } from './wear.js';
 import { lampWindows } from './models.js';
 import { readGrove } from '../atlas/grove.js';
 
-// All of the flat paint, coast and stone faces share a single draw.
-function surface(place, board) {
+// All of the flat paint, coast and stone faces share a single draw. `middle` gives the cell of a piece.
+export function surface(place, board, middle = centre) {
   let pos = [], colours = [];
   const tint = new Color();
   function face(colour, origin, points) {
@@ -28,7 +28,7 @@ function surface(place, board) {
   }
   const paint = season => board.forEach((sides, i) => {
     if (!sides) return;
-    const c = centre(i), p = place.worldPos(c.x, c.z);
+    const c = middle(i), p = place.worldPos(c.x, c.z);
     const layer = (colour, h, polygon) => face(colour, p, polygon.map(([x, z]) => [x, h, z]));
     landscape(sides, layer, season);
     corners.forEach(([x, z], k) => {

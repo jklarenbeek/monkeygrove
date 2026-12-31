@@ -67,6 +67,11 @@ export const SCENES = {
     canEnter: (game) => !!game.profile,
     make: (mod, game, params) => new mod.Farm(game, params.from),
   },
+  isle: {
+    load: () => import('../sea/visit.js'),
+    canEnter: (game) => !!game.profile,
+    make: (mod, game, params) => new mod.Visit(game, params.n, params.owner),
+  },
   stage: {
     load: () => import('../stage.js'),
     canEnter: (game) => isBuilt(game.profile, 'stage'),

@@ -53,16 +53,23 @@ test('a child picks an own island, builds on it and finds it back in the sea', (
   for (const id of ['sb-cell-12', 'sb-save', 'sb-back']) click(id);
   assert.equal(readSea(loadSave().profiles[0]).isles[2].land[12].id, 'land');
   assert.ok(seats.includes(loadSave().profiles[0].sea.seat));
-  assert.ok(document.querySelector('#isle-2 svg'));
   assert.equal(document.querySelector('#isle-1 svg'), null);
+  g.switchTo = vi.fn();
+  click('walk-2');
+  assert.deepEqual(g.switchTo.mock.calls, [['isle', { n: 2, owner: p.id }]]);
 });
 
 test('the islands of a brother or sister can be looked at and not changed, and a name is only text', () => {
   const [p, other] = crowd('Ada', '<img src=x onerror=alert(1)>');
+  other.town = { v: 1, plans: [], current: 0, districts: [starter(0).with(12, lot('fountain'))] };
+  persistNow();
   settle(loadSave().profiles);
-  openSea({ profile: p, atlas }, closeScreen, other.sea.seat);
-  assert.equal(document.querySelectorAll('.sea-five button').length, 0);
-  assert.equal(document.querySelectorAll('.sea-look').length, 5);
+  const switchTo = vi.fn();
+  openSea({ profile: p, atlas, switchTo }, closeScreen, other.sea.seat);
+  assert.equal(document.querySelectorAll('.sea-five button').length, 1);
+  assert.equal(document.querySelectorAll('.sea-look').length, 4);
   assert.equal(document.querySelector('.sea-harbour img'), null);
   assert.match(document.querySelector('.sea-harbour h3').textContent, /Islands of <img/);
+  click('walk-0');
+  assert.deepEqual(switchTo.mock.calls, [['isle', { n: 0, owner: other.id }]]);
 });

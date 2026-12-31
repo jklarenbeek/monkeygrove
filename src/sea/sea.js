@@ -52,7 +52,8 @@ function harbour(taken, seat, me) {
   const mine = p === me, { isles } = readSea(p);
   const cards = isles.map((isle, n) => {
     const label = s('Eiland', 'Island') + ' ' + (n + 1), art = isle?.land.some(Boolean) ? chart(isle.land) : '<span class="sea-mist">+</span>';
-    return mine ? `<button type="button" id="isle-${n}">${art}<b>${label}</b></button>` : `<div class="sea-look">${art === '<span class="sea-mist">+</span>' ? '<span class="sea-mist"></span>' : art}<b>${label}</b></div>`;
+    if (isle?.land.some(Boolean)) return `<button type="button" id="walk-${n}">${art}<b>${label}</b></button>`;
+    return mine ? `<button type="button" id="isle-${n}">${art}<b>${label}</b></button>` : `<div class="sea-look"><span class="sea-mist"></span><b>${label}</b></div>`;
   }).join('');
   return `<h3>${mine ? s('Kies een eiland en ga bouwen!', 'Pick an island and start building!') : s('Eilanden van {0}', 'Islands of {0}').replace('{0}', () => esc(explorerName(p)))}</h3>
     <div class="sea-five">${cards}</div>`;
@@ -65,8 +66,13 @@ export function openSea(g, back = closeScreen, at) {
   let seat = at ?? home ?? seats[0];
   const root = sheet(s('De groeiende zee', 'The growing sea'), `<div class="at-sea sea-map">${picture(taken, p)}</div><div class="sea-harbour"></div>`, id => {
     if (g.profile !== p || activeProfile() !== p) return back();
-    const n = Number(id.split('isle-')[1]);
-    if (Number.isInteger(n)) build(g, n, five(home)[n], () => openSea(g, back));
+    const [what, n] = [id.slice(0, 5), Number(id.slice(5))];
+    if (what === 'walk-') {
+      const owner = [...taken].find(([, place]) => place === seat)[0].id;
+      closeScreen();
+      return g.switchTo('isle', { n, owner });
+    }
+    if (what === 'isle-') build(g, n, five(home)[n], () => openSea(g, back));
   }, back, 'sea-screen');
   const show = () => {
     root.querySelector('.sea-harbour').innerHTML = harbour(taken, seat, p);
