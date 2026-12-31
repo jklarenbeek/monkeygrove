@@ -8,7 +8,7 @@
 | Sail to eight new mysteries | [Star Sea](#star-sea) |
 | Follow a clue into another book | [The Eighth Tick](#the-eighth-tick) |
 | Help Nori find the way home | [Moon Bay](#moon-bay-and-the-changing-island) |
-| Design a street, connect a river and deliver goods | [Build Bay](#build-bay) · [Lantern Coast](#lantern-coast) · [Harbour market](#harbour-market) |
+| Build islands of your own, help the neighbours and deliver goods | [The growing sea](#the-growing-sea) · [Harbour market](#harbour-market) |
 | Solve a two-raft puzzle or help a festival boat | [Operation Splash](#operation-splash) · [The seven lights](#the-seven-lights) |
 | Dance in the Crab Club or finish a sail | [Music Beach](#music-beach) |
 | Run a shop or earn a daily star | [Village shops](#weather-and-the-village-shops) · [Star tree](#today-at-the-star-tree) |
@@ -59,17 +59,13 @@ completed chambers. The first one opens a garden plot on that island.
 - **Build** in a garden lets you place a cottage, windmill or market stall.
   The price card shows how many more bananas you need to save. A building
   you own can be stored and placed again for free on that plot.
-- **Build Bay** opens a town of your own. The
-  ferry from **My garden → Build** goes there too. Connect the flags
-  with free roads and save to open the next neighbourhood. Choose
-  **Walk** to cross into your street and meet the neighbours.
-- **Lantern Coast** lets you grow a hexagonal
-  island beside your street. Match the edges to light the beacon, then
-  walk across the bridge to visit the ducklings. Choose **My tiles**
-  to give a saved creation, your neighbourhood or your garden its own hex.
-- **Harbour market** (**Map → Lantern Coast → Trade**) lets you pick
-  strawberries, pump spring water and deliver them along your own roads
-  and rivers. Sell with a neighbour and spend the bananas anywhere.
+- **The growing sea** gives you five islands of your own. They
+  start as mist and grow by building. Lay roads and rivers for free, then
+  walk around and meet the neighbours. The ferry from
+  **My garden → Build** goes there too.
+- **Harbour market** lets you pick strawberries, pump spring water and
+  deliver them along your own roads and rivers. Sell with a neighbour
+  and spend the bananas anywhere.
 - **Dress up** (**Map → Dress up**) opens a 3D mirror. Tap a style
   or mix clothes, headwear, glasses and wings on any animal. Swipe to
   turn, tap to twirl or use the arrows. The dice only pick free or owned
@@ -217,8 +213,8 @@ is you. Nothing closes when the hour passes, and the clock never counts down.
 | Hour | Island | Hour | Island |
 |---|---|---|---|
 | 1 | Sharing Stump | 7 | Tide Pool |
-| 2 | Lantern Coast | 8 | Tuk's village |
-| 3 | Build Bay | 9 | Pip's village |
+| 2 | Harbour market | 8 | Tuk's village |
+| 3 | The growing sea | 9 | Pip's village |
 | 4 | Moon Bay | 10 | Olli's village |
 | 5 | Vine Heights | 11 | Banana Garden |
 | 6 | Music Beach | 12 | Star Sea |
@@ -268,129 +264,82 @@ the mirror puzzle keep their stars, and the lantern workshop stays at dusk.
 All activities are available at any hour. Reduced motion and high contrast
 turn off drifting petals, fireflies, leaves and snow.
 
-## Build Bay
+## The growing sea
 
-Try the two **+** plots on the first street. When the bus runs, press
-**Save** to keep the new route. **Next district** goes across to the
-neighbouring island. The number in the header opens your district map.
-You can revisit every island by ferry, even after moving its road.
+Open **Map → The growing sea**. Four big islands lie in the middle. Around them
+is room for twelve players, and everybody has five islands. Everyone who plays on
+this device gets a place there and keeps it. Where nobody plays yet, you see a few
+friends from the story. Tap a place to see whose islands they are.
 
-- Pick a design, then tap free land. Tap an existing building for a larger
-  preview, new colours, styles, moving and removal. The dice recolour the
-  district and ↶ undoes a change in the current draft. On a keyboard use
-  the arrow keys between plots and Enter or Space to build.
-- Trying plans costs nothing. **Buy plan** shows the total for all new
-  designs in the draft. Buy a plan once with earned bananas and use it
-  anywhere in your town. A second hot tub is free. Leaving an unsaved
-  plan lets you go back to it or discard it.
-- Tap your animal’s message for three neighbourhood wishes. Try making
-  a fifth of the first island green. Completing all three starts a street
-  party when you tap the party button. You can connect all 32 districts
-  even with an empty wallet.
-- Put houses, a power station, an ice cream factory and two ice cream
-  shops along the same road from the blue flag. A station supplies four
-  units. A factory uses two and a hot tub uses one. What happens when
-  you add a third hot tub? Try switching a turbine to solar panels too.
-  The editor previews the number of sales. Earnings come from serving
-  an order in the street.
+1. Pick one of your islands. A new island is all mist. Tap the mist and
+   land appears.
+2. Choose **Land**, **Homes**, **Street**, **Water** or **Parks**, pick
+   something and tap where it should go. A road joins the roads and front
+   doors beside it by itself, and a river joins a river.
+3. Tap a building to give it another colour or style, to move it or to
+   remove it. **↶** takes back a step. On a keyboard use the arrow keys
+   between plots and Enter or Space to build.
+4. **Save** keeps your island. Leaving without saving asks first.
 
-### Visit your street
+Land, roads, rivers, houses and gardens are free. A few plans, such as a hot
+tub or a Ferris wheel, cost bananas. You can try them for free and pay when
+you save. Buy a plan once and use it on all your islands.
 
-Save a design, then tap **Walk**. Your animal can walk
-between buildings and cross the eastern bridge to Star Cape. Tap a
-connected building to invite a friend. Try a powered hot tub or Ferris
-wheel. Visitors use your roads, take shelter and follow the island clock.
-The sign and cottages in each village still open its story.
+### Wishes and parties
 
-At the bridge, tap the envelope or use Space. Tuk needs a bus route and
-homes for six. Pip wants five green plots including one beside a connected
-road. Olli needs two ice cream customers. Each friend has one order per
-district. Work out what is left after your partner takes their share.
-Try a different answer for free. Your share goes into your banana wallet.
-Their first orders give Reedmill a bus stop, Bloom Vale a flower stall
-and Star Cape an ice cart. Pip also brings a watering can to **My garden**.
+Tap 🎉 to see the three wishes of an island, such as a road from the blue flag
+to the red one, homes for six or five green plots. When all three have come
+true, the island has a party. It brings a new seed and a watering can, once for
+every island. The first eight bananas are enough for every party.
 
-Starting with zero bananas? Complete the first street and put a garden by
-the road. Tuk and Pip together can earn you seven bananas. The ice cream
-factory plan costs six. Open **Map** to see your designs, visit a different
-district through **Build Bay**, or take the yellow bus from the eastern end
-of a finished street. One district is attached to the main island at a time.
+### Walk on your island
 
-## Lantern Coast
+Tap an island you have built on to walk there. Tap the hammer to change something.
+The boat or the island button takes you home. You can also visit the islands of a
+brother or sister on the same device. You can look around there, and only they
+can build.
 
-Open **Map → Lantern Coast** or choose the coast in **Build Bay → Districts**
-for your active district. The landing has a lighthouse, a wood and a village.
-You can add 16 pieces here and start a different coast in every district.
+Three neighbours wait near the boat. Tap one, or stand beside them and tap the
+button. **Tuk** needs a road from flag to flag and homes for six. **Pip** wants
+five green plots, one of them beside the road. **Olli** needs customers for ice
+cream: put homes, a power station, an ice factory and an ice cream shop along the
+same road from the blue flag. A power station supplies four units. A factory uses
+two and a hot tub uses one. Work out what is left after your partner takes their
+share. Try a different answer for free. Each neighbour has one order on every
+island. Your share goes into your banana wallet, and a seed and a watering can come
+with it.
 
-1. Choose a road, river, village, wood, bend or bridge. Tap the village
-   again to cycle through buildings on your own street. A change of paint
-   back in town will appear here too.
-2. **Turn** turns a piece by one sixth of a circle. A road meets a road,
-   a river meets a river, grass meets grass and the orange village edges
-   meet each other. Every touching side must fit. Tap **+** to place.
-   Each turn saves straight away. **↶** takes back a turn, even after a
-   reload. Both actions are free. The first placement opens a starter
-   district if this explorer has none.
-3. Tap **?** or a space beside the land for a fitting suggestion. When no
-   piece fits a gap, tap its star for a custom piece.
-4. Join two road edges, one river, one village and two grass edges in pairs.
-   Each new join counts once. The lighthouse brings the ducklings home and
-   the first rescue in each district supplies one watering can for **My garden**.
-   Extend the river from the central village across three pieces to see the
-   family swim. If the water is enclosed, finish the land for a duck pond.
-5. Tap a built tile to visit it. On a personal tile choose **Walk**. The wooden bridge
-   on the east side of town goes to the same place. Tap the lighthouse or
-   a coastal building to reopen your coast.
+### What happened to Build Bay and Lantern Coast?
 
-### My tiles
-
-Save your design in **Build Bay**, tap the building and choose **To the coast**. Tap **+** on the coast. New land fits its neighbours
-automatically. You can also use a piece of land you already built, even
-on a full board. Your roads and rivers keep their connections. Tap the
-small coast at two o'clock on the map to return to your tiles.
-
-**Lantern Coast → My tiles** shows the places in your active district.
-Try these three ways to use the map.
-
-- Pick a building by its picture and square address. Change its colour,
-  style or location in **Build Bay** and save. Find it again on the same
-  hex. Removing the building frees the hex for another design.
-- Pick **My district** to see your whole street in miniature. You can also
-  take a district to its own coast from **Build Bay → Districts**.
-- Pick **My garden** for a whole tile devoted to the garden at home.
-  Choose **Tend garden** to plant, water or sell. Try growing six carrots
-  here and harvesting them at home. The beds show the same six carrots.
-  There is one harvest and one balance. Your collected seed varieties and
-  personal flower garden design appear on the same coastal tile and can be
-  edited from either entrance. The decorative flowerbed in Build Bay is a
-  separate design.
-
-Tap your tile to walk there, edit it or move it. **Move → Remove from map only** keeps the land, buildings, plants and purchases. The
-**↶** arrow on the coast takes back the last piece of land you added.
+Everything you built there came along. Each street and each coast that you had
+changed is an island now, with the same roads, rivers, houses and colours. The first
+five lie ready on your islands. If you had built more, the others are waiting under
+**On the shelf**. Open an island and put one there. What was on that island goes on the
+shelf, so nothing gets lost. Plans you bought are still yours, and orders you had already
+finished stay finished.
 
 ### Harbour market
 
-Choose **Trade** in Lantern Coast, visit the striped counter in the middle
-of the coast or follow the trade button when you meet a neighbour.
+Open **Map → Harbour market**, or tap the button below your islands. There is one market
+for all your islands together.
 
-1. Choose **Build road** or **Build river**. Tap the ring to place the
-   matching tile. Go back to **Trade**. Both routes start at the village.
-   Your first new link carries two units. Longer routes carry up to four.
-   A garden or fountain connected to Build Bay's street adds one strawberry
-   or bucket to a small load, up to that same limit.
+1. No road or river yet? Tap **Build road** or **Build river**. Lay at least two pieces
+   that join, save and go back. The longest road and the longest river you have
+   bring the goods, whichever island they are on. Longer ones carry more, up to four.
+   A garden or fountain beside a road that starts at the blue flag adds one
+   strawberry or bucket, up to that same limit.
 2. **Pick berries** fills the cart. **Pump water** fills the boat.
-   Tap again to deliver. Each district keeps its own packed cargo.
-   The shared market holds eight of each item. A shorter route can take
+   Tap again to deliver. The market holds eight of each. A shorter way can take
    part of a load. The rest waits for the next trip.
 3. Pick a neighbour. **Tuk** wants berries for the walkers. **Pip**
-   needs water and also gives you a watering can for **My garden**.
-   **Olli** mixes both into lemonade. Supply a working ice shop with a
-   powered ice plant and customers to make higher-priced ice lollies.
+   needs water. **Olli** mixes both into lemonade. With a working ice shop, a
+   powered ice factory and customers Olli makes ice lollies, which earn more.
 4. Work out how much you keep after the neighbour's share. A wrong
    answer keeps your stock safe. The bananas go straight into your
-   regular purse. Each friend takes two orders per local day across
-   all districts. Leftovers keep overnight. Check **My garden → Garden accounts**
-   for your earnings and the neighbours’ shares alongside your garden totals.
+   regular purse, and every sale brings a seed and a watering can. Each friend
+   takes two orders a day. Leftovers keep overnight. Check
+   **My garden → Garden accounts** for your earnings and the neighbours’ shares
+   alongside your garden totals.
 
 ## Music Beach
 
