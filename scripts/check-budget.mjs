@@ -95,8 +95,9 @@ const INDEX_JS_GZIP_BUDGET_KB = 320;   // decimal kB (÷1000), matches Vite's re
 // controls and per-player checkout to the lazy map. No extra media.
 // Operatie Plons adds two on-demand files for the linked-raft game and
 // class photo. Cache them for offline school use. Keep the 300 kB entry cap.
-// Bouwbaai includes the reusable voxel plans, mobile editor and local
-// simulation. All 32 neighbourhoods use the same two offline files.
+// The two bays below became the growing sea (src/sea), which gave 80 KiB back.
+// Bouwbaai included the reusable voxel plans, mobile editor and local
+// simulation. All 32 neighbourhoods used the same two offline files.
 // The east bridge, interactive buildings and three village trips reuse the
 // existing models. 20 KiB of extra offline space, same entry limit.
 // Lantern Coast adds a lazy editor and a shared 2D/3D terrain recipe.
@@ -333,16 +334,12 @@ if (!precache) {
   checks.push(chase.length === 1 && seen.has('assets/' + chase[0]) && !indexHtml.includes('/chase-')
     ? pass('the chase behind the title stays lazy and available offline')
     : fail('the chase behind the title needs an offline, on-demand script'));
-  const town = assets.filter(f => /^town-.*\.(js|css)$/.test(f));
-  checks.push(town.some(f => f.endsWith('.js')) && town.some(f => f.endsWith('.css'))
-    && town.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/town-')
-    ? pass('Bouwbaai stays lazy and available offline')
-    : fail('Bouwbaai needs an offline, on-demand script and stylesheet'));
-  const shore = assets.filter(f => /^shore-.*\.(js|css)$/.test(f));
-  checks.push(shore.some(f => f.endsWith('.js')) && shore.some(f => f.endsWith('.css'))
-    && shore.every(f => seen.has('assets/' + f)) && !indexHtml.includes('/shore-')
-    ? pass('Lantern Coast stays lazy and available offline')
-    : fail('Lantern Coast needs an offline, on-demand script and stylesheet'));
+  for (const [part, name] of [['sea', 'The growing sea'], ['visit', 'A walk on an island']]) {
+    const own = assets.filter(f => new RegExp(`^${part}-.*\\.(js|css)$`).test(f));
+    checks.push(own.some(f => f.endsWith('.js')) && own.every(f => seen.has('assets/' + f)) && !indexHtml.includes(`/${part}-`)
+      ? pass(name + ' stays lazy and available offline')
+      : fail(name + ' needs an offline, on-demand script'));
+  }
   const kib = bytes / 1024;
   const label = `PWA precache: ${precache.length} entries / ${kib.toFixed(2)} KiB (budget ${PRECACHE_BUDGET_KIB} KiB)`;
   checks.push(kib <= PRECACHE_BUDGET_KIB ? pass(label) : fail(label));

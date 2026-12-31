@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { playFromStart } from './phone.mjs';
+
+// A full island in all seasons and hours, what it asks of a phone, the way to every stone of it, and every sheet
+// of the sea in seven languages and three sizes of letters. Uses the development hook; scripts/sea-phone.mjs does not.
+await playFromStart('sea-world', async ({ page, tap, size, errors, shot }) => {
+  await tap('#group-4');
+  await tap('#age-9');
+  await page.locator('#btn-atlas').waitFor();
+  await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  await page.evaluate(async () => {
+    const { put, write } = await import('./src/sea/isle.js'), { kits } = await import('./src/town/plan.js');
+    const { settings } = await import('./src/state.js');
+    const g = window.__game, p = g.profile;
+    Object.assign(settings(), { reduceMotion: false, phase: 'day', season: 'summer', weather: 'clear' });
+    const plan = ['home', 'flat', 'tree', 'porch', 'wood', 'home', 'home', 'shop', 'garden', 'wind', 'road', 'road', 'road', 'road', 'road',
+      'factory', 'shop', 'spa', 'pool', 'wheel', 'stream', 'stream', 'stream', 'fountain', 'patch'];
+    const land = plan.reduce((l, id, i) => put(l, i, { id, paint: i % 6, style: i % 3 }), Array(25).fill(null));
+    p.town = { v: 1, plans: kits.filter(k => k.price).map(k => k.id), districts: [], current: 0 };
+    p.sea = { ...p.sea, v: 1, isles: [write({ land, no: 0 }), null, null, null, null], shelf: [write({ land: land.toReversed().map(c => c && { ...c, sides: 'gggggg' }), no: 1 })] };
+    await g.switchTo('isle', { n: 0 });
+  });
+  await page.waitForFunction(() => window.__game.mode === 'isle' && window.__game.place?.guests);
+  await shot('summer', 1800);
+  const load = await page.evaluate(async () => {
+    const g = window.__game, { info } = g.world.renderer;
+    let draws = 0, triangles = 0;
+    for (let i = 0; i < 20; i++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      draws = Math.max(draws, info.render.calls);
+      triangles = Math.max(triangles, info.render.triangles);
+    }
+    return { draws, triangles };
+  });
+  console.log('A full island asks', load);
+  assert(load.draws <= 60 && load.triangles <= 40000);
+  const walk = await page.evaluate(() => {
+    const { place, player } = window.__game, seen = new Set(), queue = [[player.x, player.z]];
+    for (const [x, z] of queue) {
+      if (seen.has(x + ',' + z)) continue;
+      seen.add(x + ',' + z);
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (place.cells[z + b]?.[x + a]?.walk) queue.push([x + a, z + b]);
+    }
+    const ground = place.cells.flatMap((row, z) => row.flatMap((c, x) => (c?.walk ? [x + ',' + z] : [])));
+    return { all: ground.length, cut: ground.filter(at => !seen.has(at)).length };
+  });
+  console.log('Ground to walk on', walk);
+  assert(walk.all > 150 && !walk.cut);
+  for (const [season, phase, weather] of [['autumn', 'dusk', 'rain'], ['winter', 'night', 'snow'], ['spring', 'dawn', 'clear']]) {
+    await page.evaluate(async sky => { Object.assign((await import('./src/state.js')).settings(), sky); }, { season, phase, weather });
+    await shot(season, 1500);
+  }
+  await layouts(page, size);
+  assert.deepEqual(errors, []);
+});
+
+async function layouts(page, size) {
+  let views = 0;
+  const failures = [];
+  for (const [w, h] of [[320, 568], [568, 320], [360, 640], [844, 390], [1280, 800]]) {
+    await size(w, h);
+    const { bad, count } = await page.evaluate(async () => {
+      const { setLang } = await import('./src/i18n.js'), { prepareLocale } = await import('./src/i18n/tables.js'), { languages } = await import('./src/locales.js');
+      const { build } = await import('./src/sea/build.js'), { openSea, openHarbour } = await import('./src/sea/sea.js'), { orders } = await import('./src/sea/orders.js');
+      const { closeScreen } = await import('./src/screens/core.js');
+      const g = window.__game, p = g.profile, sea = structuredClone(p.sea), visit = { game: g, n: 0, change() {}, leave() {} }, bad = [], none = () => {};
+      const click = id => document.getElementById(id).click();
+      let count = 0;
+      for (const lang of Object.keys(languages)) for (const scale of [1, 1.3, 2]) {
+        await prepareLocale(lang);
+        setLang(lang);
+        const root = document.documentElement;
+        root.style.setProperty('--text-scale', scale);
+        root.classList.toggle('high-contrast', scale > 1);
+        root.classList.toggle('large-text', scale >= 1.6);
+        const check = name => {
+          count++;
+          const sheet = document.querySelector('#screens .screen'), tag = [innerWidth, lang, scale, name];
+          if (sheet.scrollWidth > sheet.clientWidth + 1) bad.push([...tag, 'width']);
+          if (/undefined|NaN|\{\d\}/.test(sheet.textContent)) bad.push([...tag, 'text']);
+          for (const b of sheet.querySelectorAll('button')) {
+            const r = b.getBoundingClientRect();
+            if (!r.width || b.classList.contains('sb-cell')) continue;
+            if (r.left < -1 || r.right > innerWidth + 1 || r.width < 47.99 || r.height < 47.99 ||
+              b.scrollWidth > b.clientWidth + 2 || b.scrollHeight > b.clientHeight + 2) bad.push([...tag, b.id]);
+          }
+        };
+        openSea(g, none);
+        check('sea');
+        openHarbour(g, none);
+        check('market');
+        build(g, 0, 0, none);
+        for (let i = 0; i < 5; i++) { click('sb-tab-' + i); check('tab-' + i); }
+        click('sb-wishes'); check('wishes'); click('sb-close');
+        click('sb-shelf'); check('shelf'); click('sb-close');
+        click('sb-cell-5'); check('paint'); click('sb-move'); check('move'); click('sb-close');
+        click('sb-cell-23'); click('sb-erase'); check('changed'); click('sb-back'); check('leave');
+        for (const who of [0, 1, 2]) {
+          for (const groep of [1, 7]) { p.curriculum.groep = groep; orders(visit, who); check('order-' + who); }
+          p.sea = { ...sea, done: [7] };
+          for (const seed of [1, 8]) { orders(visit, who, { bananas: 4, seed, water: 1 }); check('receipt-' + who); }
+          p.sea = structuredClone(sea);
+        }
+        p.sea = { v: 1, isles: [null, null, null, null, null], shelf: [] };
+        openSea(g, none); check('empty sea');
+        openHarbour(g, none); check('empty market');
+        build(g, 0, 0, none); check('empty table');
+        p.sea = structuredClone(sea);
+      }
+      closeScreen();
+      return { bad, count };
+    });
+    views += count;
+    failures.push(...bad);
+    console.log(w, h, count, bad.length, [...new Set(bad.map(([, lang, scale, ...at]) => [lang, scale, ...at].join(' ')))].slice(0, 24).join(', '));
+  }
+  assert.equal(failures.length, 0);
+  console.log(views, 'sheets of the sea fit');
+}

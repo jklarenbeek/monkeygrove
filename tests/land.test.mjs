@@ -11,7 +11,6 @@ import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { varyLayout, scatterFetchSpots, snug } from '../src/chamber/board.js';
 import { RIM, SIGHTS, WILD, beyond, grow, islandAt, landAt, surround } from '../src/chamber/land.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
-import { join } from '../src/town/life.js';
 import { Rng } from '../src/rng.js';
 
 const near = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -28,8 +27,8 @@ function reached({ cells, markers }) {
   return seen;
 }
 const builds = [[], ['westbridge'], ['bridge'], BUILDS.map(b => b.id)];
-const maps = builds.flatMap(built => [false, true].flatMap(struck => [null, { index: 0 }].map(d =>
-  ({ built, struck, rows: join(strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built), struck)), d) }))));
+const maps = builds.flatMap(built => [false, true].map(struck =>
+  ({ built, struck, rows: strand(archipelago(applyIslandRows(TEMPLATES.hub[0], built), struck)) })));
 
 test('wild land only takes the place of open sea', () => {
   for (const { rows } of maps) {

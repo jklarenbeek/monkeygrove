@@ -1,15 +1,7 @@
 import { crops } from '../atlas/grove.js';
 import { gardenArt } from '../atlas/garden.js';
-import { col, row, colours, lot } from './plan.js';
-import { block, model, asphalt } from './models.js';
-
-// Both the paper map and the walk use the saved lot, miniature street
-// or the real home plot. The latter is distinct from a decorative flowerbed.
-export function design(ref, tiles, plot) {
-  if (ref === 'garden') return { id: 'estate', plot };
-  if (ref === 'district') return { id: 'district', tiles };
-  return tiles[ref];
-}
+import { lot } from './plan.js';
+import { model } from './models.js';
 
 // Keep personal landmarks on the verge when a cart or boat crosses the
 // centre. Choose a corner as far as possible from the transport lanes.
@@ -19,24 +11,6 @@ export function verge(sides) {
   const score = ([x,z]) => Math.max(...lanes.map(([u,v]) => x*u + z*v));
   const [x,z] = [[-1,-1],[1,-1],[1,1],[-1,1],[0,-2],[0,2]].sort((a,b) => score(a) - score(b))[0];
   return { x, z };
-}
-
-function district(tiles, b) {
-  let out = b(3,3,0,54,54,3,'#f8cb74') + b(4,4,3,52,52,1,'#84cf51','turf');
-  tiles.forEach((tile, i) => {
-    if (!tile) return;
-    const x = 5 + col(i)*10, z = 5 + row(i)*10, c = colours[tile.paint];
-    const id = tile.id;
-    if (id === 'road') out += b(x,z,4,10,10,1,asphalt[tile.style]) + b(x+3,z+4,5,4,2,1,'#ffec82');
-    else if (['wood','park','garden'].includes(id)) {
-      out += b(x+3,z+3,4,4,4,6,'#a55c33') + b(x,z,9,10,10,8,c,'paint') + b(x+2,z+2,17,6,6,4,'#67b839','crown');
-    } else {
-      const h = id === 'flat' ? 22 : id === 'wind' || id === 'wheel' ? 16 : 8;
-      out += b(x+1,z+1,4,8,8,h,'#fff1c7') + b(x+3,z+8,4,4,2,h-3,'#39798b') +
-        b(x,z,h+4,10,10,4,c) + b(x+2,z+1,h+8,6,8,3,c);
-    }
-  });
-  return out;
 }
 
 function garden(plot, b) {
@@ -73,13 +47,9 @@ function garden(plot, b) {
   return out;
 }
 
-export function siteModel(tile, art) {
-  const b = art?.b || block;
-  if (tile.id === 'estate') {
-    if (!tile.plot.flowers?.some(Boolean)) return garden(tile.plot, b);
-    const half = offset => (x, z, y, w, d, h, c, kind) => b(offset + x / 2, 14 + z / 2, y / 2, w / 2, d / 2, h / 2, c, kind);
-    return garden(tile.plot, half(0)) + gardenArt(tile.plot, half(30));
-  }
-  if (tile.id === 'district') return district(tile.tiles, b);
-  return model(tile, true, art);
+// The real home plot, as the child left it. With flowers in it, the beds and the flowers share the space.
+export function estate(plot, b) {
+  if (!plot.flowers?.some(Boolean)) return garden(plot, b);
+  const half = offset => (x, z, y, w, d, h, c, kind) => b(offset + x / 2, 14 + z / 2, y / 2, w / 2, d / 2, h / 2, c, kind);
+  return garden(plot, half(0)) + gardenArt(plot, half(30));
 }

@@ -49,7 +49,7 @@ function drawer(a) {
   const picks = groups[a.tab][1].map(id => {
     const price = kits.find(k => k.id === id)?.price, owed = price && plans.includes(id);
     return `<button type="button" id="sb-pick-${id}" ${pressed(id === a.brush)}>${piece({ id, paint: paintOf(id), style: 0, sides: 'gggggg' })}
-      <b>${fitting(title(id))}</b><small>${!price ? s('Gratis', 'Free') : owed ? '🍌 ' + price : '✓'}</small></button>`;
+      <b>${fitting(title(id))}</b><small>${!price ? fitting(s('Gratis', 'Free')) : owed ? '🍌 ' + price : '✓'}</small></button>`;
   }).join('');
   return `<nav>${nav}</nav><div class="sb-picks">${picks}</div>`;
 }

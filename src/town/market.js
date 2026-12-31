@@ -7,7 +7,6 @@ import { villages } from '../villages/atlas.js';
 import { partners } from './order-lines.js';
 import { face } from './portrait.js';
 import { capacity, daily, market, exchange } from './freight.js';
-import { port } from './port.js';
 import { picnicAction, picnicTitle } from './picnic.js';
 import { quayAction } from './quay.js';
 import { fareAction } from './fares.js';
@@ -96,7 +95,7 @@ function tip({ lines, offers }) {
 
 export function showMarket(a, { note, sent, hint, paid, focus } = {}) {
   const root = a.root;
-  a.market = market(a.p, undefined, a.look);
+  a.market = market(a.p);
   if (!a.market) {
     root.innerHTML = `<section class="hx-quest">${s('Je kisten zijn niet leesbaar.', 'Cannot read your crates.')}
       ${button('hx-back', s('Terug', 'Back'))}</section>`;
@@ -109,7 +108,7 @@ export function showMarket(a, { note, sent, hint, paid, focus } = {}) {
   root.innerHTML = `<section class="hx-land">
     <header><button id="hx-back" aria-label="${s('Terug', 'Back')}">‹</button>
     <h2>${s('Havenmarkt', 'Harbour market')}</h2><strong class="fr-wallet">🍌 ${a.p.bananas}</strong></header>
-    <div class="fr-map">${(a.port || port)(a, lines, sent)}
+    <div class="fr-map">${a.port(a, lines, sent)}
       ${!selecting && !paid ? `<div class="fr-stories">${button('fr-picnic', '🧺 ' + picnicTitle(), 'fr-gold')}
       ${button('fr-quay', '🏗️ ' + t('quay.title'))}
       ${button('fr-fares', '⛵ ' + t('fare.title'))}</div>` : ''}</div>
@@ -190,7 +189,7 @@ export function tradeAction(a, id, leave) {
   audio.sfx(line.ship ? 'sail' : 'timber');
   if (line.ship && !(m.book.yards[m.yards[i]].sent & (1 << i))) a.newRoute = true;
   showMarket(a, { sent: line.ship ? i : undefined, focus: id,
-    note: line.ship ? s('Bezorgd! ', 'Delivered! ') + tip(market(a.p, undefined, a.look)) :
+    note: line.ship ? s('Bezorgd! ', 'Delivered! ') + tip(market(a.p)) :
       i ? s('De boot is vol. Vaar naar de markt!', 'Boat loaded. Sail to market!') :
         s('De kar is vol. Rijd naar de markt!', 'Cart loaded. Drive to market!') });
 }

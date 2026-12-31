@@ -1,4 +1,4 @@
-// Personal display garden. The seed collection works like Build Bay's reusable
+// Personal display garden. The seed collection works like the reusable
 // plans: earn a variety once, then plant and rearrange it as often as you like.
 export const plants = [
   ['tulip', '🌷', '#f34e96', 'flower'],
@@ -75,7 +75,7 @@ export function plantShape(plant, part) {
 }
 
 // The same small voxel garden is rendered on the home island, and in the coast
-// preview and walking scene. The supplied box uses Build Bay's x,z,y convention.
+// preview and walking scene. The supplied box uses the x,z,y convention of town/voxel.js.
 export function gardenArt(plot, box) {
   const size = plot.gardenSize || 3, cell = 48 / size;
   let art = '';

@@ -176,6 +176,3 @@ export function model({ id, paint, style }, live = true, art = paper) {
   if (['home', 'shop', 'flat', 'tree'].includes(id)) return house(id, c, style, live, art);
   return bath(id, c, style, live, art);
 }
-
-export const thumbnail = tile =>
-  `<svg aria-hidden="true" viewBox="-12 -32 72 92">${model(tile)}</svg>`;

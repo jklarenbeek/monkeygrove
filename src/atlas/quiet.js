@@ -1,6 +1,6 @@
 // Three places of the clock have one great sight on a wide lawn. This gives each of them a life
 // around it: the keeper's cottage and paper lanterns, the boats of Moon Bay, the star watchers.
-// The three villages get street lanterns and something on their green, Build Bay its materials.
+// The three villages get street lanterns and something on their green, the building corner its materials.
 // Everything joins the two shapes of hours.js, so it costs no extra draw call. `shines` are the
 // spots that light the ground after dark, beside the windows, which do so by themselves. Only the houses
 // and the boat close a cell. Posts and stones stand on corners, where nobody walks.
@@ -214,7 +214,6 @@ export function quietPlaces(place, b, light) {
   const lit = [], puffs = [], embers = [];
   place.toys = [];
   for (const [id, cells] of Object.entries(closed)) {
-    if (id === 'town' && place.district) continue;
     const { x, z } = placeOf(id), at = cells.map(([dx, dz]) => place.cellAt(x + dx, z + dz));
     if (!at.every(c => c?.walk && !c.h) || cells.some(([dx, dz]) => place.landmarks.has(`${x + dx},${z + dz}`))) continue;
     const p = place.worldPos(x, z), from = batch => ({ box: (hex, dx, y, dz, ...size) => batch.box(hex, p.x + dx, p.y + y, p.z + dz, ...size) });

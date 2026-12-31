@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { lay } from './harbour-prize.mjs';
 import { chooseLanguage, failSave, playFromStart, wrong } from './phone.mjs';
 
 // Start from an empty child profile. No fixture, clock override or debug API.
@@ -10,25 +11,25 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   const load = i => steps('fr-load-' + i);
   const trip = async i => { await load(i); await load(i); };
   const inspect = name => inspectMarket(page, shot, name);
-  await steps('group-4', 'age-9', 'btn-atlas', 'coast', 'hx-trade');
+  await steps('group-4', 'age-9', 'btn-atlas', 'coast');
   await inspect('start');
   const before = await profile();
   await load(0);
-  assert.equal((await profile()).coasts, undefined);
-  assert.equal(await page.locator('#hx-cell-10.hx-aim').count(), 1);
-  await steps('hx-cell-10', 'hx-cell-11', 'hx-trade', 'fr-friend-2');
+  assert.equal((await profile()).sea.isles, undefined);
+  await steps('sb-back');
+  await lay(tap, 'road', 10, 11, 12);
+  await steps('fr-friend-2');
   await inspect('missing');
   assert.equal((await profile()).freight, undefined);
   await load(0);
   assert.deepEqual((await profile()).freight.yards[0].crates, [3,0]);
   await page.reload();
-  await steps('attract-start', 'btn-atlas', 'coast', 'hx-trade');
+  await steps('attract-start', 'btn-atlas', 'coast');
   await inspect('cart');
   await load(0);
   await inspect('road');
   assert.deepEqual((await profile()).freight.stock, [3,0]);
-  await load(1);
-  await steps('hx-cell-5', 'hx-turn', 'hx-turn', 'hx-turn', 'hx-cell-6', 'hx-trade');
+  await lay(tap, 'stream', 20, 21, 22);
   await load(1);
   await inspect('boat');
   await load(1);
@@ -73,10 +74,7 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   assert.equal(paid.groveLand.water, 3);
   assert.equal(paid.groveLand.seedTypes, 15);
   assert.equal(paid.bananas, before.bananas + income + 8);
-  await steps('hx-back', 'hx-cell-9');
-  await shot('world', 1500);
-  await page.locator('#btn-action[aria-label=Havenmarkt]').waitFor();
-  await steps('btn-action','hx-back','btn-atlas','my-plot','plant-2','water-1','design','build-0');
+  await steps('hx-back', 'my-plot','plant-2','water-1','design','build-0');
   const garden = await profile();
   const ledger = await page.locator('.at-market-account').textContent();
   assert(ledger.includes('🍌' + paid.freight.income) && ledger.includes('🍌3'));
@@ -87,16 +85,19 @@ await playFromStart('freight', async ({ page, tap, profile, errors, size, shot }
   assert.deepEqual(garden.freight, paid.freight);
   await page.reload();
   await chooseLanguage(page, 'en-GB');
-  await steps('attract-start', 'btn-atlas', 'coast', 'hx-trade');
+  await steps('attract-start', 'btn-atlas', 'coast');
   await inspect('english');
   assert.match(await page.locator('.hx-screen').innerText(), /Harbour market/);
   assert.deepEqual((await profile()).freight, paid.freight);
   await page.keyboard.press('Escape');
-  await steps('hx-undo','hx-undo','hx-trade');
+  await steps('town', 'walk-0');
+  await page.locator('#btn-action[aria-label=Build]').waitFor();
+  await shot('world', 1500);
+  await steps('btn-action', 'sb-cell-20', 'sb-erase', 'sb-cell-21', 'sb-erase', 'sb-save', 'sb-back', 'btn-home', 'market');
   assert.match(await page.locator('#fr-load-1').innerText(), /Build river/);
   assert.deepEqual((await profile()).freight, paid.freight);
   assert.deepEqual(errors, []);
-  console.log('Both routes, loading and selling, hint, wallet, garden water, world, NL/EN, reload and undo passed.');
+  console.log('Both routes, loading and selling, hint, wallet, garden water, world, NL/EN, reload and a removed river passed.');
 });
 
 async function retrySale({ page, profile, steps, inspect }, before, income) {

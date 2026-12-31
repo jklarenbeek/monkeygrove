@@ -17,8 +17,8 @@ const lampAt = { strand: [2, -5], mill: [4, 2], bloom: [4, 2], cape: [4, 2], tow
 export const spots = {
   stars: { icon: '🌠', name: () => t('voyage') },
   moon: { icon: '🐳', name: () => say('Maanbaai', 'Moon Bay') },
-  coast: { icon: '🏮', name: () => say('Lichtbaai', 'Lantern Coast') },
-  town: { icon: '🏗️', name: () => say('Bouwbaai', 'Build Bay') },
+  coast: { icon: '🏮', name: () => say('Havenmarkt', 'Harbour market') },
+  town: { icon: '🏗️', name: () => say('De groeiende zee', 'The growing sea') },
 };
 
 function label(place, text, x, y, z, options) {
@@ -186,7 +186,7 @@ function unwritten(place, art) {
 
 export function settleHours(place, state) {
   const art = sculptor(), b = art.batch(place.group), light = art.batch(place.group, true), shining = [];
-  for (const bridge of bridges) if (bridge.id !== 'town' || !place.district) buildBridge(place, art, bridge);
+  for (const bridge of bridges) buildBridge(place, art, bridge);
   for (const { id, x, z, hour } of places) {
     const [dx, dz] = lampAt[id] || [2, -2], cell = { x: x + dx, z: z + dz };
     if (place.landmarks.has(cell.x + ',' + cell.z) || !place.cellAt(cell.x, cell.z)?.walk) continue;
@@ -194,7 +194,6 @@ export function settleHours(place, state) {
     if (state.told[hour - 1]) shining.push(place.worldPos(cell.x, cell.z));
   }
   for (const id of Object.keys(spots)) {
-    if (id === 'town' && place.district) continue;
     const { x, z } = placeOf(id), g = landmark(place, art, id, x, z), solid = art.batch(g), glow = art.batch(g, true);
     build[id](solid, glow);
     solid.finish().snow = true;

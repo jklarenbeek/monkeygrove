@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { sculptor } from '../src/grove/sculptor.js';
 import { Group } from 'three';
-import { closet, mix, soils, turf, wear } from '../src/town/wear.js';
+import { closet, mix, turf, wear } from '../src/town/wear.js';
 import { lampWindows, model } from '../src/town/models.js';
 import { findGlass } from '../src/lamps.js';
-import { postcard } from '../src/town/bay.js';
 import { landscape } from '../src/town/hex-art.js';
-import { lot, starter } from '../src/town/plan.js';
+import { lot } from '../src/town/plan.js';
 
 // Without a chosen season the pictures follow the calendar.
 beforeEach(() => { vi.useFakeTimers({ now: new Date(2026, 6, 10, 12) }); });
@@ -14,7 +13,7 @@ afterEach(() => { vi.useRealTimers(); });
 const picture = (month, draw) => { vi.setSystemTime(new Date(2026, month, 10, 12)); return draw(); };
 
 test('lawns turn with the season, and summer stays as it was', () => {
-  const lawn = soils.flat();
+  const lawn = ['#9bdf61', '#75cf50', '#c8ec7f'];
   for (const c of lawn) expect(turf(c, 'summer')).toBe(c);
   for (const season of ['spring', 'autumn', 'winter']) for (const c of lawn) expect(turf(c, season)).toMatch(/^#[0-9a-f]{6}$/);
   expect(lawn.map(c => turf(c, 'winter'))).not.toEqual(lawn);
@@ -30,11 +29,8 @@ test('paint stays paint in every season', () => {
   expect(home(0)).not.toBe(home(6));
 });
 
-test('the plan, its small picture and the trees show the season', () => {
-  for (const draw of [() => model(lot('wood')), () => postcard(starter(0))]) {
-    const [winter, summer, autumn] = [0, 6, 9].map(month => picture(month, draw));
-    expect(new Set([winter, summer, autumn]).size).toBe(3);
-  }
+test('the trees on an island show the season', () => {
+  expect(new Set([0, 6, 9].map(month => picture(month, () => model(lot('wood'))))).size).toBe(3);
 });
 
 test('roads, rivers and villages keep the colours that a child matches', () => {

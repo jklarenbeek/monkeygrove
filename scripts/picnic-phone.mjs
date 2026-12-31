@@ -1,4 +1,4 @@
-import { plantLesson, retryLesson } from './harbour-prize.mjs';
+import { lay, plantLesson, retryLesson } from './harbour-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart } from './phone.mjs';
 
@@ -9,23 +9,24 @@ await playFromStart('picnic', async ({ page, tap, profile, errors, size, shot })
       await tap('#' + id);
     }
   };
-  const open = () => steps('btn-atlas', 'coast', 'hx-trade', 'fr-picnic');
+  const open = () => steps('btn-atlas', 'coast', 'fr-picnic');
   const buy = (...shops) => steps(...shops.map(i => 'pk-buy-' + i));
   const all = () => buy(0, 1, 0, 1);
   const totals = async (n, coins) => {
     const text = await page.locator('.pk-board .fr-store').innerText();
     assert(text.includes(n + '/4') && text.endsWith(' ' + coins), text);
   };
-  await steps('group-4', 'age-9', 'btn-atlas', 'coast', 'hx-trade');
+  await steps('group-4', 'age-9', 'btn-atlas', 'coast');
   await shot('market');
-  await steps('fr-load-0', 'hx-cell-10', 'hx-trade', 'fr-load-0');
+  await lay(tap, 'road', 10, 11);
+  await steps('fr-load-0');
   const before = await profile();
   assert(before.freight.yards[0].crates[0] > 0);
   const check = async n => {
     const p = await profile();
     assert.equal(p.bananas, before.bananas + n * 2);
     assert.equal(p.groveLand.water, before.groveLand.water + n);
-    for (const field of ['freight', 'business', 'town', 'coasts']) assert.deepEqual(p[field], before[field]);
+    for (const field of ['freight', 'business', 'sea', 'town', 'coasts']) assert.deepEqual(p[field], before[field]);
   };
   await steps('fr-picnic');
   await totals(0, 10);

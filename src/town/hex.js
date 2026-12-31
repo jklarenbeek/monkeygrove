@@ -1,10 +1,5 @@
-import { readTown, area, limit, lot } from './plan.js';
+import { readTown, area, lot } from './plan.js';
 import { nextSeed, readGrove } from '../atlas/grove.js';
-import { bridgeOf } from '../atlas/dial.js';
-
-const pier = bridgeOf('town').to;
-// The first plank of the little bridge to the coast, just east of the town.
-export const crossing = { x: pier.x + 11, z: pier.z };
 
 // Point-up hexagons. Sides run clockwise from east. Only addresses and turns
 // cross the save boundary. Both worlds derive the same six shores from them.
@@ -36,12 +31,6 @@ export function fits(board, i, sides) {
   if (!hexes[i] || board[i]) return false;
   const border = shores(board, i);
   return border.some(Boolean) && border.every((edge, k) => !edge || sides[k] === edge);
-}
-
-// A piece can lie here, and its own road or river goes on in the land beside it.
-export function joins(board, i, id, n) {
-  const sides = turn(patterns[id], n), line = 'rw--rw'[id];
-  return fits(board, i, sides) && shores(board, i).some((edge, k) => edge === line && sides[k] === line);
 }
 
 export function infill(board, i) {
@@ -128,9 +117,7 @@ export function chartFor(p, index, tiles) {
   return coast(raw, tiles || (raw?.links && (readTown(p.town).districts[index] || [])));
 }
 
-// The player's own street supplies the buildings, including paint and style.
-// Changes follow the street without copying or granting any bought plans.
-export function villageLots(tiles) {
+function villageLots(tiles) {
   return tiles.flatMap((t, i) => ['home', 'tree', 'shop', 'flat', 'porch'].includes(t?.id) ? [i] : []);
 }
 
@@ -144,35 +131,6 @@ export function landmark(tiles, board, i, moves = []) {
   }
 }
 
-// Pick a legal base for a personal tile. A meadow leaves space for a
-// garden. A street or stream that reaches this spot always takes priority.
-export function foundation(board, cell, road = false) {
-  if (!hexes[cell] || board[cell] || !around[cell].some(j => board[j])) return;
-  for (const id of road ? [0,4,5,3,2,1] : [3,0,4,2,1,5]) {
-    for (let n = 0; n < 6; n++) {
-      if (fits(board, cell, turn(patterns[id], n))) return [cell, id, n];
-    }
-  }
-  return [cell, patterns.length, 0];
-}
-
-// A personal tile can use unclaimed land, including on a completed
-// board, or extend the coast. A missing entry cannot be selected.
-export function sitesFor({ board, moves, links }, road) {
-  const sites = new Map();
-  board.forEach((sides, i) => {
-    if (sides) {
-      if (moves.some(m => m[0] === i) && !links.some(([j]) => j === i)) sites.set(i, { sides });
-    } else {
-      const move = foundation(board, i, road);
-      if (!move) return;
-      const [, id, n] = move;
-      sites.set(i, { move, sides: id === patterns.length ? infill(board, i) : turn(patterns[id], n) });
-    }
-  });
-  return sites;
-}
-
 // The beacon and each paid order earn one seed and one can. The can
 // already given for lighting the beacon or helping Pip is part of this gift.
 export function gardenDelivery(p) {
@@ -180,69 +138,4 @@ export function gardenDelivery(p) {
   const water = book.water < 1e8 ? 1 : 0;
   book.water += water;
   return { seed: nextSeed(book), water };
-}
-
-// A link on existing land changes no edges or receipts. When extending
-// the coast, save both the new ground and its address in the same write.
-export function saveCoast(p, previous, source, move, persist, site) {
-  if (!p || p.town !== previous || p.coasts !== source) return false;
-  const town = readTown(previous), i = town.current;
-  const { moves, links, lit } = chartFor(p, i, town.districts[i]);
-  const next = { v: 1, moves, lit };
-  if (move === null) {
-    if (!moves.length || site) return false;
-    moves.pop();
-  } else if (move !== undefined) moves.push(move);
-  else if (!site) return false;
-  if (site) {
-    const { cell, ref } = site;
-    if (!moves.some(m => m?.[0] === cell) || (move && cell !== move[0])) return false;
-    const occupied = links.some(([j]) => j === cell);
-    if (ref === null && (!occupied || move)) return false;
-    if (ref !== null && occupied) return false;
-    next.links = links.filter(([j, r]) => j !== cell && r !== ref);
-    if (ref !== null) next.links.push([cell, ref]);
-  } else next.links = links.filter(([cell]) => moves.some(m => m[0] === cell));
-  const state = coast(next, town.districts[i]);
-  if (state.moves.length !== moves.length || state.links.length !== next.links.length ||
-      (move?.length === 4 && !villageLots(town.districts[i]).includes(move[3]))) return false;
-  if (!next.links.length) delete next.links;
-  const before = { ...p };
-  if (!previous) p.town = town;
-  p.coasts = Array.isArray(source) ? source.slice(0, limit) : [];
-  p.coasts[i] = next;
-  const won = move && state.ready && !lit;
-  if (won) next.lit = true;
-  const prize = won ? gardenDelivery(p) : null;
-  try {
-    if (persist(prize)) return true;
-  } catch { /* Restore land, starter district and delivery as one change. */ }
-  for (const key of ['town', 'coasts', 'groveLand']) {
-    if (Object.hasOwn(before, key)) p[key] = before[key];
-    else delete p[key];
-  }
-  return false;
-}
-
-// A 6 by 6⅔ hex grid keeps every hex centre on a real footstep.
-// 'X' reserves custom floor cells. Their surface is drawn by the landscape itself.
-export function centre(i) {
-  const { q, r } = hexes[i];
-  return { x: pier.x + 29 + 6 * q + 3 * r, z: pier.z + 5 * r };
-}
-
-export function extend(rows, state) {
-  if (!state) return rows;
-  const grid = rows.map(row => [...row.padEnd(pier.x + 46, '#')]);
-  grid[pier.z].fill('V', crossing.x, crossing.x + 3);
-  state.board.forEach((sides, i) => {
-    if (!sides) return;
-    const c = centre(i);
-    for (let dz = -3; dz <= 3; dz++) {
-      for (let dx = -3; dx <= 3; dx++) {
-        if (5 * Math.abs(dx) + 9 * Math.abs(dz) <= 30) grid[c.z + dz][c.x + dx] = 'X';
-      }
-    }
-  });
-  return grid.map(row => row.join(''));
 }

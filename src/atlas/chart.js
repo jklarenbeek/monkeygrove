@@ -1,7 +1,3 @@
-import { centre, crossing } from '../town/hex.js';
-import { corners } from '../town/hex-art.js';
-import { address } from '../town/life.js';
-import { colours } from '../town/plan.js';
 import { hidden, placeOf, places } from './dial.js';
 import { islandAt, landAt, reach } from '../chamber/land.js';
 import { at } from './origin.js';
@@ -81,34 +77,6 @@ const aloft = (air, seat) => {
     <circle cy="-14" r="8.6" fill="#ffcf3f"/><path d="M0-22.6Q-4.6-14 0-5.4 4.6-14 0-22.6M-6.2-20A8.6 8.6 0 0 0-6.2-8Q-9-14-6.2-20M6.2-20A8.6 8.6 0 0 1 6.2-8Q9-14 6.2-20" fill="#f2545b"/><circle cy="-14" r="8.6" fill="none" stroke="#fffbe9" stroke-width="1.1"/></g>`;
 };
 
-// Your own street and coast keep the colours you gave them. The lots still free are lawns.
-function street(d, [X, Y], grass) {
-  const top = address(d.index, 0);
-  const lots = d.tiles.map((tile, i) => {
-    const p = address(d.index, i);
-    return `<rect x="${f(X - 19 + (p.x - top.x) * 4)}" y="${f(Y - 17 + (p.z - top.z) * 3.6)}" width="6.6" height="6" rx="1" fill="${!tile ? grass : tile.id === 'road' ? '#3d6171' : colours[tile.paint]}"/>`;
-  }).join('');
-  return `<rect x="${X - 24}" y="${Y - 17}" width="48" height="43" rx="5" fill="#0f5f7f"/><rect x="${X - 24}" y="${Y - 22}" width="48" height="43" rx="5" fill="#ffe6a4"/>${lots}`;
-}
-
-function inlet({ tiles, coast }, [X, Y], grass) {
-  const edges = { r: '#ffd770', v: '#f57952', w: '#109fdf' }, mid = centre(9);
-  return coast.board.map((sides, i) => {
-    if (!sides) return '';
-    const c = centre(i), ref = coast.links.find(([j]) => j === i)?.[1];
-    let art = `<path fill="${grass}" stroke="#fff1a7" d="M0 -9.5L9 -4.75V4.75L0 9.5L-9 4.75V-4.75Z"/>`;
-    for (const [j, side] of [...sides].entries()) {
-      if (!edges[side]) continue;
-      const [a, b] = corners[j], [e, g] = corners[(j + 1) % 6];
-      art += `<path d="M0 0L${(a + e) * 1.5} ${(b + g) * 1.425}" stroke="${edges[side]}" stroke-width="4"/>`;
-    }
-    if (i === 7) art += '<path fill="#fffdf3" d="M-3 -7h6v12h-6Z"/><path fill="#ef5941" d="M-4 -8h8v4h-8ZM-3 0h6v3h-6Z"/>';
-    if (ref === 'garden') art += '<path fill="#ff4164" stroke="white" d="M-5 -7L0 -4L5 -7V0H-5Z"/>';
-    else if (ref != null) art += `<rect x="-4" y="-4" width="8" height="8" rx="1" stroke="white" fill="${ref === 'district' ? '#11678a' : colours[tiles[ref].paint]}"/>`;
-    return `<g transform="translate(${f(X + (c.x - mid.x) * 1.75)} ${f(Y + (c.z - mid.z) * 1.65)}) scale(.58)">${art}</g>`;
-  }).join('');
-}
-
 // Day above, night below, sixty minutes and twelve lamps.
 function rim({ told }) {
   let out = `<circle cx="${M}" cy="${M}" r="184" stroke="#0a3d56" stroke-width="17" opacity=".6"/>
@@ -125,15 +93,11 @@ function rim({ told }) {
 }
 
 // Which destination does an island open? The cards below the drawing are the same destinations.
-const trips = { coast: 'coast', strand: 'strand', stars: 'vz-open', moon: 'walk-moon', mill: 'walk-mill', bloom: 'walk-bloom', cape: 'walk-cape', hour: 'walk-hour' };
-const trip = (id, d) => trips[id] || (id === 'town' ? (d ? 'town-walk' : 'town') : 'sail-' + id);
+const trips = { coast: 'coast', town: 'town', strand: 'strand', stars: 'vz-open', moon: 'walk-moon', mill: 'walk-mill', bloom: 'walk-bloom', cape: 'walk-cape', hour: 'walk-hour' };
+const trip = id => trips[id] || 'sail-' + id;
 
 // Where is the explorer? On an island, or between home and the island they are near.
 export function pinAt(player) {
-  if (player.x >= crossing.x) {
-    const mid = centre(9), [X, Y] = polar(2, 136);
-    return [f(X + (player.x - mid.x) * 1.75), f(Y + (player.z - mid.z) * 1.65)];
-  }
   const patch = patches.find(p => p.hour === islandAt(player));
   const [x, y] = spot(patch, player);
   if (!patch.hour) return [x, y];
@@ -146,20 +110,20 @@ export const self = p => `<path fill="#f74056" stroke="white" stroke-width="2" d
   <circle cy="-26" r="13.5" fill="#fffbe9"/>${p?.avatar ? within(p, 0, -26, 23) : ''}`;
 
 export function chart(g, book, state, now = new Date()) {
-  const { place } = g, d = place.district, dark = evening(place);
+  const { place } = g, dark = evening(place);
   const pin = place.ride ? afloat(place.ride) : pinAt(g.player), away = !place.ride && islandAt(g.player);
   const hour = now.getHours() % 12 + now.getMinutes() / 60;
   const roads = ['stump', 'town', 'moon', 'vines', 'strand', 'tide', 'bloom', 'garden', 'stars'].map(id => placeOf(id).hour);
   const spokes = roads.map(h => bridge(polar(h, 24), polar(h, 120))).join('') + [[1, 2], [7, 8], [8, 9], [9, 10], [10, 11]].map(([a, b]) => bridge(polar(a, 136), polar(b, 136))).join('')
-    + (d?.coast ? bridge(polar(2, 136), polar(3, 136)) : '') + (state.struck ? bridge(polar(1, 136), [352, 48], true) : '');
+    + (state.struck ? bridge(polar(1, 136), [352, 48], true) : '');
   const isles = patches.filter(p => p.hour && (p.hour < 13 || state.struck)).map(p => {
     const [x, y] = p.seat, flag = book.plots[p.id]?.flags, lit = p.hour > 12 || state.told[p.hour - 1];
-    const art = p.id === 'town' && d ? street(d, p.seat, dress(place)[0]) : p.id === 'coast' && d?.coast ? inlet(d, p.seat, dress(place)[0]) : land(place, p);
+    const art = land(place, p);
     const extra = p.id === 'strand' ? ['#f2994a', '#9c4fd0', '#1f8f8a', '#2a7fb8'].map((c, i) => cottage([x - 33 + i * 22, y + (i % 3 ? -3 : 3)], .95, c)).join('') :
       ['mill', 'bloom', 'cape'].includes(p.id) ? cottage([x - 13, y + 1], .8) + cottage([x + 13, y + 1], .8) : '';
     return `${lit ? `<circle cx="${x}" cy="${y}" r="32" fill="#ffe27a" opacity=".42"/>` : ''}${dusk(art + extra, dark)}
       <text x="${x}" y="${y + (p.id === 'strand' ? 1 : 7)}" font-size="${p.id === 'strand' ? 19 : 21}" text-anchor="middle" fill="#000">${flag ? '🚩' : p.icon}</text>
-      <circle data-trip="${trip(p.id, d)}" cx="${x}" cy="${y}" r="${p.hit}" fill="transparent"/>`;
+      <circle data-trip="${trip(p.id)}" cx="${x}" cy="${y}" r="${p.hit}" fill="transparent"/>`;
   }).join('');
   const lamps = dark ? roads.map(h => [58, 80, 102].map(r => lamp(polar(h, r))).join('')).join('') : '';
   const centreArt = land(place, home) + cottage(spot(home, at(14, 10)), .9)

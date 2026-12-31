@@ -18,7 +18,6 @@ const art = {
   shirt: ['...BB...BB', '..BBBWWWBBB', '.BBBBBBBBBBB', 'BBBBBBYBBBBBB', 'BBBBBBYBBBBBB', 'BB.BYYYYYB.BB', '...BBYYYBB', '...BBYBYBB', '...BBBBBBB', '...BBBBBBB', '...NNNNNNN'],
   crane: ['...O', '..OOO', 'KOOOOOOOOOOO', 'K.OYO.....E', '..OYO.....E', '..OOO.....E', '..OYO....RRR', '..OYO....RRR', '..OOO', '..OYO', '.KKKKK', 'KKKKKKK'],
   lantern: ['.....K', '....KKK', '..RRRRRRR', '.RROORRRRM', 'RROYORROORM', 'RROYORROYRM', 'RROYORROYRM', 'RROOORROORM', '.RROORRRRM', '..RRRRRMM', '....KKK', '....Y.Y'],
-  steps: ['.......T.T', '......T.T.T', '.......TTT', '......TTTTT', '......TTTTT', '.T.T...TTT', 'T.T.T', '.TTT', 'TTTTT', 'TTTTT', '.TTT'],
   tractor: ['....GGGGGG', '....GCCGCG...', '....GCCGCG.K', '....GCCGCG.K', '.GGGGGGGGGGGGG', '.GHHHGGGGHHHGY', '.KKKKGGGGGGGGG', 'KKKKKKGGGGKKK', 'KKYYKKGGGKKYKK', 'KKYYKKKKKKYYYK', 'KKKKKK...KKYKK', '.KKKK.....KKK'],
   house: ['.....R', '....RRR..MM', '...RRRRR.MM', '..RRRRRRRMM', '.RRRRRRRRRR', 'RRRRRRRRRRRR', '.LLLLLLLLLL', '.LCCLTTLCCL', '.LCCLTTLCCL', '.LLLLTTLLLL', 'HLLLLTTLLLLH', 'GGGGGGGGGGGGG'],
   compass: ['....OOOO', '..OOWWWWOO', '.OWWWWWWRWO', '.OWWWWWRRWO', 'OWWWWWRRWWWO', 'OWWWWKRWWWWO', 'OWWWWBKWWWWO', 'OWWWBBWWWWWO', '.OWBBWWWWWO', '.OWBWWWWWWO', '..OOWWWWOO', '....OOOO'],

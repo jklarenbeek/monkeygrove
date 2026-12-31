@@ -151,19 +151,18 @@ export class HubController {
     // the previous visit can pop in before the player's eyes (never shrinks)
     const gateStages = g.profile.flags.portalStages || (g.profile.flags.portalStages = {});
     const storyBloom = islandBloom(story).wholeness;
-    const district = g.atlas?.district?.(g.profile);
     g.place = new HubPlace(g.world, pct, {
       built: status.filter((b) => b.state === 'built').map((b) => b.id),
       unlocked: status.filter((b) => b.state === 'unlocked').map((b) => b.id),
       crabKing: !!g.profile.flags.festivalDone,
       festival: !!g.profile.flags.festivalDone,
       gems: grown(report.gems.lit),
-      routes: g.atlas && (rows => g.atlas.archipelago(rows, district)),
+      routes: g.atlas && (rows => g.atlas.archipelago(rows)),
     }, gateStages, storyBloom);
     g.particles = new Particles(g.place.group);
     g.place.fx = g.particles;
     settleCoast(g.place, g.profile.post);
-    g.atlas?.furnish(g.place, g.profile, district);
+    g.atlas?.furnish(g.place, g.profile);
     if (g.profile.flags.harbour) this.addHarbourLight();
     // At the back of the inlet, clear of the harbour light. Pure decoration with no new tile or hit box.
     const design = readDesign(g.profile.workshop);

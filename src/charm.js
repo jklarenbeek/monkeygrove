@@ -49,7 +49,7 @@ const up = new THREE.Vector3(0, 1, 0);
 // The lighthouse looks around after dark: two soft beams that turn once in twenty seconds.
 function beacon(place) {
   const lamps = [];
-  place.group.traverse(o => { if (o.beacon) lamps.push(o); }); // Lantern Coast, and the one a child has lit
+  place.group.traverse(o => { if (o.beacon) lamps.push(o); }); // the lighthouse of the harbour market
   if (!lamps.length) return null;
   const LONG = 10, WIDE = 3, at = [], ray = [];
   for (const s of [-1, 1]) for (const side of [-1, 1]) {

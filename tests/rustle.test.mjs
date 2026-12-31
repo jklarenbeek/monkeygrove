@@ -156,7 +156,7 @@ test('a tree that bears something lets it fall on its own tile, where it jumps a
   } finally { audio.note = note; }
 });
 
-test('the crate of Lantern Coast sends up lanterns, a few at a time, and none with calm motion', async () => {
+test('the crate at the harbour market sends up lanterns, a few at a time, and none with calm motion', async () => {
   const { MOST, sendUp } = await import('../src/skylantern.js');
   const { world, place } = wood(), heard = [], { note } = audio;
   audio.note = midi => heard.push(midi);

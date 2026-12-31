@@ -76,10 +76,10 @@ export function* attractSteps(hub) {
   const g = hub.game;
   const flying = !!hub.map && !reducedMotion(), known = activeProfile();
   // A copy. Furnishing tidies the garden of the profile it gets.
-  const owner = { flags: {}, ...known }, district = flying ? hub.map.district(owner) : null;
+  const owner = { flags: {}, ...known };
   g.world.setDaylight('noon');
   const pct = { tide: 1, garden: 1, stump: 1, vines: 1 }, built = BUILDS.map((b) => b.id);
-  const sea = flying && hub.map.archipelago(applyIslandRows(TEMPLATES.hub[0], built), district, owner);
+  const sea = flying && hub.map.archipelago(applyIslandRows(TEMPLATES.hub[0], built), owner);
   yield;
   const place = g.place = new HubPlace(g.world, pct, {
     built,
@@ -97,7 +97,7 @@ export function* attractSteps(hub) {
   if (flying) {
     settleCoast(g.place, owner.post);
     yield;
-    yield* hub.map.furnishing(g.place, owner, district);
+    yield* hub.map.furnishing(g.place, owner);
     yield;
   }
   for (const gate of Object.values(g.place.gates)) gate.label.visible = false;

@@ -4,7 +4,7 @@ import { harbour, longest } from '../src/sea/harbour.js';
 import { cells, put } from '../src/sea/isle.js';
 import { readSea, saveIsle, swap } from '../src/sea/save.js';
 import { capacity, daily, exchange, market } from '../src/town/freight.js';
-import { around, coast, fits, patterns, turn } from '../src/town/hex.js';
+import { around, chartFor, coast, fits, patterns, route, turn } from '../src/town/hex.js';
 import { lot, starter } from '../src/town/plan.js';
 
 const day = '2027-02-02', yes = () => true, mist = () => Array(cells).fill(null);
@@ -23,17 +23,17 @@ const child = index => {
   const districts = Array.from({ length: index + 1 }, (_, i) => { const t = starter(i); if (i === index) t[3] = lot('wood', 1); return t; });
   return { bananas: 0, town: { v: 1, plans: [], current: index, districts }, coasts: Array.from({ length: index + 1 }, (_, i) => (i === index ? { v: 1, moves: moves(4 + dice(12)), links: [], lit: false } : { v: 1, moves: [], links: [] })) };
 };
-const sea = p => market(p, day, harbour);
+const sea = p => market(p, day);
 
 test('nobody loses freight: the harbour of the sea carries at least what the old one did', () => {
   for (let n = 0; n < 400; n++) {
-    const p = child(n % 3), old = market(p, day), now = sea(p);
+    const index = n % 3, p = child(index), { board, moves: built } = chartFor(p, index), now = sea(p);
     now.lines.forEach((line, i) => {
-      assert.ok(line.base >= old.lines[i].base, `${n} ${i}: ${line.base} < ${old.lines[i].base}`);
+      // One street at a time, and only what hung on the first road of the village: so the old harbour worked.
+      const way = route(board, i ? 'w' : 'r'), was = built.length ? Math.min(4, way.length > 1 ? way.length : 0) : 0;
+      assert.ok(line.base >= was, `${n} ${i}: ${line.base} < ${was}`);
       assert.ok(line.base <= 4);
     });
-    assert.deepEqual(now.offers.map(({ count, total, share, net, unit }) => ({ count, total, share, net, unit })).slice(0, 2),
-      old.offers.map(({ count, total, share, net, unit }) => ({ count, total, share, net, unit })).slice(0, 2));
   }
 });
 

@@ -1,3 +1,5 @@
+// First the screen itself, then what the stalls change about it (town/market.css).
+import '../town/shore.css';
 import { reducedMotion } from '../a11y.js';
 import { readGrove } from '../atlas/grove.js';
 import { render } from '../screens/core.js';
@@ -8,9 +10,7 @@ import { drawFares } from '../town/fares.js';
 import { showMarket, tradeAction } from '../town/market.js';
 import { drawPicnic } from '../town/picnic.js';
 import { drawQuay } from '../town/quay.js';
-import { harbour } from './harbour.js';
 import { island, seat, table } from './paper.js';
-import '../town/shore.css';
 
 // The harbour market of the growing sea, with the picnic, the lift and the boat trips beside it. The stalls and
 // their sums are those of the old coast. Only the picture is new: the islands the cart and the boat come from.
@@ -26,7 +26,7 @@ function route(line, i, own, sent, raised) {
     ${travel ? `<g class="fr-trip"><animateMotion path="M${points.toReversed().join(' L')}" begin="indefinite" dur="${Math.min(3.2, .9 + path.length * .32)}s" fill="freeze" calcMode="paced"/>${cargo[i]}</g>`
     : load ? at(stop, `<g transform="translate(0 10)">${cargo[i]}</g>`) : ''}`;
 }
-function port(a, lines, sent) {
+export function islands(a, lines, sent) {
   const { ways } = a.market, raised = lift(a.p), empty = Array(25).fill(null);
   const isles = [...new Set(ways.filter(way => way.path.length > 1).map(way => way.n))];
   const shown = isles.length ? isles : [ways[0].n];
@@ -80,5 +80,5 @@ function open(a) {
 // `make` opens the building table with a road or a river in hand, for a child who has none yet.
 export function openMarket(g, back, make) {
   const p = g.profile;
-  if (p && p === activeProfile()) showMarket(open({ g, p, back, make, look: harbour, port, plot: readGrove(p.groveLand).plots.home }));
+  if (p && p === activeProfile()) showMarket(open({ g, p, back, make, port: islands, plot: readGrove(p.groveLand).plots.home }));
 }

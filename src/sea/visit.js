@@ -1,5 +1,6 @@
 // A visit to one island of the growing sea (scenes/registry.js): walk around, change it, sail home.
 import { say as s } from '../atlas/paper.js';
+import { readGrove } from '../atlas/grove.js';
 import { audio } from '../audio.js';
 import { TILE } from '../config.js';
 import * as hud from '../hud.js';
@@ -29,7 +30,7 @@ export class Visit {
     g.isle = this; // debug surface, like g.farm
     audio.ambience('hub');
     const number = numberOf(isle), guests = this.mine && Number.isInteger(number) ? goods.map((want, who) => [who, served(p, number, who) ? '' : want]) : [];
-    mountPlace(g, () => new IslePlace(g.world, land, { number, guests }), { music: 'town', spawn: place => place.spawn, onBump: (x, z) => this.onTap(x, z) });
+    mountPlace(g, () => new IslePlace(g.world, land, { number, guests, plot: readGrove(p.groveLand).plots.home }), { music: 'town', spawn: place => place.spawn, onBump: (x, z) => this.onTap(x, z) });
     this._closer();
     hud.toast(this.mine ? s('Welkom op je eigen eiland!', 'Welcome to your own island!') : s('Je bent op bezoek!', 'You are visiting!'));
     return true;

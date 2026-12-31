@@ -25,7 +25,11 @@ export function orders(visit, who, paid) {
     if (g.profile !== p || p !== activeProfile() || p.sea !== source) return closeScreen();
     if (key === 'walk-back') return closeScreen();
     if (key === 'improve') return visit.change();
-    if (key === 'order-plant') return visit.leave(() => g.atlas.openGarden(g, paid.seed + 1));
+    if (key === 'order-plant') {
+      // A film may be waiting at home. The garden opens when it is over.
+      g.gardenAfterHub = { profile: p, seed: paid.seed + 1 };
+      return visit.leave(() => {});
+    }
     if (key.startsWith('order-')) return orders(visit, Number(key.slice(6)));
     if (key.startsWith('answer-')) answer(visit, who, order, Number(key.slice(7)), b);
   }, closeScreen, 'at-orders');

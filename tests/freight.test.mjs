@@ -1,29 +1,30 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { saveCoast, chartFor } from '../src/town/hex.js';
-import { lot, saveDistrict, readTown } from '../src/town/plan.js';
-import { chooseDistrict } from '../src/town/life.js';
-import { market, exchange, traffic, capacity } from '../src/town/freight.js';
+import { cells, put } from '../src/sea/isle.js';
+import { cost, readSea, saveIsle } from '../src/sea/save.js';
+import { market, exchange, capacity } from '../src/town/freight.js';
 import { transact } from '../src/atlas/grove.js';
 import { budget, project, fundQuay, switchLift } from '../src/town/budget.js';
 
 const day = '2026-12-12';
 const ok = () => true;
-const street = [[10,0,0],[11,0,0],[5,1,0],[6,1,3]];
-function player(moves = street) {
+// A road from the blue flag and a river along the south beach, as long as the test needs them.
+const land = (road, river, ...more) => [[10, 11, 12, 13, 14].slice(0, road).map(i => [i, 'road']),
+  [20, 21, 22, 23, 24].slice(0, river).map(i => [i, 'stream']), more].flat()
+  .reduce((l, [i, id]) => put(l, i, { id }), Array(cells).fill(null));
+const rebuild = (p, next, save = ok) => saveIsle(p, p.sea, 0, next, cost(p, next).total, save);
+function player(next = land(3, 3)) {
   const p = { bananas: 0 };
-  for (const move of moves) assert(saveCoast(p, p.town, p.coasts, move, ok));
+  assert(rebuild(p, next));
   return p;
 }
 const quote = p => market(p, day);
 const act = (p, cmd, i, answer, save = ok) => exchange(p, quote(p), cmd, i, answer, save, day);
-const undo = p => saveCoast(p, p.town, p.coasts, null, ok);
 function trip(p, i) {
   assert(act(p, 'pick', i));
   assert(act(p, 'ship', i));
 }
-const paths = p => quote(p).lines.map(l => l.path);
-const trips = p => traffic(p, 0, chartFor(p, 0).board);
+const picks = p => quote(p).lines.map(l => l.pick);
 
 test('households and village reconcile for both rules and both crate choices', () => {
   for (const fees of [false, true]) for (const credit of [false, true]) {
@@ -73,32 +74,27 @@ test('a shared crane respects cargo, edited links, stale offers, route caps and 
   assert.deepEqual(p.freight.stock, [8,8]);
   assert(!act(p, 'pick', 1));
   assert(act(p, 'sell', 1, quote(p).offers[1].net));
-  assert(undo(p));
+  assert(rebuild(p, land(3, 2)));
   assert.equal(quote(p).lines[1].pick, 3);
   assert(switchLift(p, game, ok));
   assert.equal(quote(p).lines[1].pick, 2);
   assert(switchLift(p, game, ok));
-  assert(undo(p));
+  assert(rebuild(p, land(3, 1)));
   assert(!act(p, 'pick', 1));
   assert.equal(project(p).paused, false);
 });
 
-test('the starter causeway, meadow and disconnected bridge arms produce nothing', () => {
-  const p = player([]);
-  assert.deepEqual(paths(p), [[9],[9]]);
+test('mist, a single piece and loose pieces of road carry nothing', () => {
+  const p = { bananas: 0 };
+  assert.deepEqual(picks(p), [0, 0]);
   assert(!act(p, 'pick', 0));
   assert.deepEqual(p, { bananas: 0 });
-  assert(!act(player([[13,2,5]]), 'pick', 0));
-  const bridge = player([[5,1,0],[6,5,2]]);
-  assert.deepEqual(paths(bridge), [[9],[9,5,6]]);
-  assert(!act(bridge, 'pick', 0));
-  assert(saveCoast(bridge, bridge.town, bridge.coasts, [10,4,3], ok));
-  assert.deepEqual(paths(bridge), [[9,10,6],[9,5,6]]);
-  trip(bridge, 0);
-  trip(bridge, 1);
-  assert.deepEqual(trips(bridge), [{ path: [9,10,6], boat: false }, { path: [9,5,6], boat: true }]);
-  assert(undo(bridge));
-  assert.deepEqual(trips(bridge), [{ path: [9,5,6], boat: true }]);
+  const loose = player([[10, 'road'], [12, 'road'], [20, 'stream'], [24, 'stream']].reduce((l, [i, id]) => put(l, i, { id }), land(0, 0)));
+  assert.deepEqual(picks(loose), [0, 0]);
+  assert(!act(loose, 'pick', 0));
+  assert(rebuild(loose, put(readSea(loose).isles[0].land, 11, { id: 'road' })));
+  assert.deepEqual(picks(loose), [3, 0]);
+  trip(loose, 0);
 });
 
 test('production, transport and sales are separate saved actions, bounded by real route and store', () => {
@@ -110,13 +106,13 @@ test('production, transport and sales are separate saved actions, bounded by rea
   assert.deepEqual(p.freight.stock, [0,0]);
   assert.deepEqual(p.freight.yards[0].crates, [0,3]);
   const shown = quote(p);
-  assert(undo(p));
+  assert(rebuild(p, land(3, 2)));
   assert(!exchange(p, shown, 'ship', 1, 0, ok, day));
   assert(act(p, 'ship', 1));
   assert.deepEqual(p.freight.stock, [0,2]);
-  assert(undo(p));
+  assert(rebuild(p, land(3, 1)));
   assert(!act(p, 'ship', 1));
-  assert(saveCoast(p, p.town, p.coasts, [5,1,0], ok));
+  assert(rebuild(p, land(3, 3)));
   assert(act(p, 'ship', 1));
   assert.deepEqual(p.freight.stock, [0,3]);
   assert(!act(p, 'ship', 1));
@@ -155,41 +151,29 @@ test('a working powered ice shop changes the recipe price, a stalled one cannot'
   trip(p, 0);
   trip(p, 1);
   assert.equal(quote(p).offers[2].net, 5);
-  const tiles = readTown(p.town).districts[0];
-  tiles[17] = lot('factory');
-  assert(!saveDistrict(p, p.town, 0, tiles, 6, ok));
+  const street = [[5, 'home'], [6, 'shop'], [16, 'factory']], shop = land(3, 3, ...street, [7, 'wind']);
+  assert(!rebuild(p, shop));
   assert(!quote(p).offers[2].frozen);
   p.bananas = 6;
-  assert(saveDistrict(p, p.town, 0, tiles, 6, ok));
+  assert(rebuild(p, shop));
   assert(quote(p).offers[2].frozen);
-  const noPower = readTown(p.town).districts[0];
-  noPower[6] = null;
-  assert(saveDistrict(p, p.town, 0, noPower, 0, ok));
+  assert(rebuild(p, land(3, 3, ...street)));
   assert(!act(p, 'sell', 2, 7));
-  assert(saveDistrict(p, p.town, 0, tiles, 0, ok));
+  assert(rebuild(p, shop));
   assert(act(p, 'sell', 2, 7));
   assert.deepEqual(p.freight.stock, [1,1]);
   assert.equal(p.bananas, 7);
 });
 
-test('one market across districts, local loads, no reward from replay or rolling back the date', () => {
-  const p = player();
-  const tiles = readTown(p.town).districts[0];
-  tiles[13] = tiles[14] = lot('road');
-  assert(saveDistrict(p, p.town, 0, tiles, 0, ok));
+test('a new day brings new orders, and turning the clock back brings none', () => {
+  const p = player(), next = '2026-12-13';
   trip(p, 0);
   assert(act(p, 'sell', 0, 3));
   trip(p, 0);
-  trip(p, 0);
-  assert(act(p, 'pick', 1));
-  assert(chooseDistrict(p, p.town, 1, ok));
-  assert.equal(quote(p).lines[1].load, 0);
   assert(act(p, 'sell', 0, 5));
-  assert(chooseDistrict(p, p.town, 0, ok));
-  assert.equal(quote(p).lines[1].load, 3);
+  trip(p, 0);
   assert(!act(p, 'sell', 0, 3));
-  const next = '2026-12-13', before = quote(p);
-  assert(!exchange(p, before, 'sell', 0, 5, ok, next));
+  assert(!exchange(p, quote(p), 'sell', 0, 5, ok, next));
   assert(exchange(p, market(p, next), 'sell', 0, 5, ok, next));
   assert.equal(quote(p).offers[0].sold, 1);
   assert.equal(p.bananas, 13);
@@ -221,16 +205,16 @@ test('failed storage, stale profile and tampered quote cannot mint or lose cargo
   }
 });
 
-test('only gardens and fountains on the built street can increase a harvest', () => {
-  const p = player([[10,0,0],[5,1,0]]);
-  const tiles = readTown(p.town).districts[0];
-  tiles[24] = lot('fountain');
-  assert(saveDistrict(p, p.town, 0, tiles, 0, ok));
-  assert.deepEqual(quote(p).lines.map(l => l.pick), [2,2]);
-  tiles[15] = lot('garden');
-  tiles[17] = lot('fountain');
-  assert(saveDistrict(p, p.town, 0, tiles, 0, ok));
-  assert.deepEqual(quote(p).lines.map(l => l.pick), [3,3]);
+test('only gardens and fountains beside the road can increase a harvest', () => {
+  const p = player(land(2, 2, [24, 'fountain'], [4, 'garden']));
+  assert.deepEqual(picks(p), [2, 2]);
+  // The cart starts at the last door of the road, so a house makes the way one longer. A garden adds its own berries.
+  assert(rebuild(p, land(2, 2, [12, 'home'])));
+  assert.deepEqual(picks(p), [3, 2]);
+  assert(rebuild(p, land(2, 2, [12, 'garden'])));
+  assert.deepEqual(picks(p), [4, 2]);
+  assert(rebuild(p, land(2, 2, [12, 'home'], [5, 'fountain'])));
+  assert.deepEqual(picks(p), [3, 3]);
   trip(p, 0);
   trip(p, 1);
   assert.deepEqual(p.freight.stock, [3,3]);

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { builds, own, street } from '../src/sea/carry.js';
 import { nextNumber, numberOf, partied, quote, served, view, wishes } from '../src/sea/deals.js';
 import { beside, cells, put } from '../src/sea/isle.js';
-import { readSea, saveIsle, serve, swap } from '../src/sea/save.js';
-import { contract, district } from '../src/town/life.js';
+import { cost, readSea, saveIsle, serve, swap } from '../src/sea/save.js';
+import { contract, stopsOf } from '../src/town/life.js';
 import { earned, east, kits, lot, starter, survey, west, wishChecks } from '../src/town/plan.js';
 
 const yes = () => true, again = p => JSON.parse(JSON.stringify(p));
@@ -19,9 +19,9 @@ test('a street that came along has the same roads, customers and sums as before'
   let routes = 0, ready = 0;
   for (let n = 0; n < 3000; n++) {
     const index = n % 32, tiles = n < 32 ? starter(index) : random(), isle = street(tiles, index), now = view(isle);
-    assert.deepEqual(facts(now.info), facts(survey(tiles, index)));
-    const p = { town: { v: 1, plans, current: index, districts: Array.from({ length: index + 1 }, (_, i) => (i === index ? tiles : starter(i))) } };
-    const old = district(p);
+    // The rules with four square sides, as the old streets had them.
+    const info = survey(tiles, index), old = { index, tiles, info, stops: stopsOf(tiles, info) };
+    assert.deepEqual(facts(now.info), facts(info));
     assert.deepEqual(now.stops, old.stops);
     for (const who of [0, 1, 2]) {
       assert.deepEqual(quote(isle, who), contract(old, who));
@@ -117,4 +117,47 @@ test('the party gives its present once for every island, and a failed save gives
   const fresh = { bananas: 500, town: p.town }, empty = again(fresh);
   assert.equal(saveIsle(fresh, undefined, 0, busy(1), 0, () => false), false);
   assert.deepEqual(again(fresh), empty);
+});
+
+// The order of the wishes comes back every eight islands. One road, and on the rest only what is asked for.
+function party(no) {
+  const start = west(no), end = east(no), road = [0, 1, 2, 3, 4].map(x => start + x);
+  for (let i = start + 4; i !== end; i += Math.sign(end - i) * 5) road.push(i + Math.sign(end - i) * 5);
+  let land = road.reduce((l, i) => put(l, i, { id: 'road' }), mist());
+  const free = () => [...land.keys()].filter(i => !land[i]), order = no % 8;
+  const place = (id, spots) => { land = put(land, spots[0], { id }); return spots[0]; };
+  const roadside = () => free().filter(i => beside[i].some(j => road.includes(j)));
+  // A short road gets a side street, so that every door the wishes ask for has a place.
+  while (roadside().length < 9) {
+    const doors = i => new Set([...roadside(), ...beside[i].filter(j => j >= 0 && !land[j])]).size;
+    road.push(place('road', roadside().sort((a, b) => doors(b) - doors(a))));
+  }
+  const home = place('home', roadside().reverse());
+  if (order === 2) place('porch', free().filter(i => beside[home].includes(i)));
+  place('home', roadside());
+  if ([1, 3, 4, 6, 7].includes(order)) place('wind', roadside());
+  if ([4, 6, 7].includes(order)) for (const id of ['home', 'home']) place(id, roadside());
+  if ([3, 6].includes(order)) for (const id of ['factory', 'shop', 'shop']) place(id, roadside());
+  while (free().length) place('garden', free());
+  return land;
+}
+
+test('the party of every island can be reached with the first eight bananas', () => {
+  for (let no = 0; no < 64; no++) {
+    const land = party(no);
+    assert.deepEqual(wishes(view({ land, no })).filter(([met]) => !met), [], `island ${no}`);
+    assert.equal(cost({}, land).total, { 2: 2, 3: 6, 6: 6 }[no % 8] || 0);
+  }
+  const p = { bananas: 8, groveLand: { seedTypes: 255, starSeeds: 2, water: 4 } };
+  for (let n = 0; n < own; n++) assert.ok(saveIsle(p, p.sea, n, party(n), cost(p, party(n)).total, yes));
+  assert.equal(p.bananas, 0);
+  assert.deepEqual([p.groveLand.starSeeds, p.groveLand.water], [2 + own, 4 + own]);
+});
+
+test('Olli waits for a shop with enough power, and nobody orders where no road goes', () => {
+  const land = busy(0), at = id => land.findIndex(c => c?.id === id), without = id => put(land, at(id), { id: 'park' });
+  assert.deepEqual([0, 1, 2].map(who => quote({ land, no: 0 }, who).ready), [true, true, true]);
+  for (const id of ['wind', 'factory']) assert.equal(quote({ land: without(id), no: 0 }, 2).ready, false, id);
+  const cut = land.map((c, i) => (i === west(0) ? null : c));
+  assert.deepEqual([0, 1, 2].map(who => quote({ land: cut, no: 0 }, who).ready), [false, false, false]);
 });

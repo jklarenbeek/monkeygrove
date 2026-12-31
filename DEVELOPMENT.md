@@ -334,20 +334,13 @@ Run `npm run test:share` for the 7 ÷ 3 example, larger remainders and
 exact division. Run `npm run test:share -- --offline` to reach the Sharing
 Stump from the map and check hints, undo and rewards in the installed game.
 
-Run `npm run test:town -- --offline` for the editor and
-`npm run test:life -- --offline` for a walk from a fresh save, all three
-orders, the watering can, village projects, district travel and reload.
-`node scripts/life-world.mjs` checks the bridge in both directions, physical
-building taps, visiting friends, shelter, night shifts and both languages.
-
-Run `npm run test:hex -- --offline` for edge matching, design selection,
-the rescue, a swim, a reload and undo. `node scripts/hex-world.mjs` checks
-the actual crossing, taps on the floor and lighthouse, both languages and
-larger text. The installed journey also accepts `--file` and `--pages`.
-
-Run `npm run test:weave -- --offline` to buy, repaint and move a building,
-place a whole district, visit the garden on foot and sell one harvest
-after reloading. Use `--pages` for the installed public version.
+Run `npm run test:sea -- --offline` for the growing sea from a fresh save: land
+out of the mist, a free street, a party, a walk, all three neighbours, a full
+device, a paid plan, a seed for the garden and a save with an old street and
+an old shore. Use `--pages` for the installed public version.
+`node scripts/sea-world.mjs` checks what a full island asks of a phone, the way
+to every stone of it, four seasons and every sheet of the sea in seven
+languages and three sizes of letters.
 
 Run `npm run test:houses -- --offline` to play every game on Music Beach by touch,
 including the five of the Crab Club, keep a beat in the studio and reload. `node scripts/houses-layout.mjs`

@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict';
 import { refusePayouts } from './phone.mjs';
 
+// A child without a road or a river is sent to the building table. Lay one there and come back to the market.
+export async function lay(tap, kind, ...cells) {
+  await tap('#fr-load-' + ['road', 'stream'].indexOf(kind));
+  for (const i of cells) await tap('#sb-cell-' + i);
+  await tap('#sb-save');
+  await tap('#sb-back');
+}
+
 // Reject just the lesson payment. A background play-time save can still succeed.
 export async function retryLesson(page, profile, submit) {
   const before = await profile();
   await refusePayouts(page, before.bananas);
-  const fields = ['bananas', 'flags', 'groveLand', 'freight', 'coasts', 'town', 'business'];
+  const fields = ['bananas', 'flags', 'groveLand', 'freight', 'sea', 'coasts', 'town', 'business'];
   for (let n = 1; n <= 2; n++) {
     await submit();
     await page.locator('.hx-screen [role=alert]').waitFor();
@@ -45,6 +53,6 @@ export async function plantLesson(page, profile, tap, seed, cell) {
   const after = await profile();
   assert.equal(after.groveLand.plots.home.flowers[cell], seed);
   for (const key of ['water', 'starSeeds', 'seedTypes']) assert.equal(after.groveLand[key], paid.groveLand[key]);
-  for (const key of ['bananas', 'flags', 'freight', 'coasts', 'town', 'business']) assert.deepEqual(after[key], paid[key], key);
+  for (const key of ['bananas', 'flags', 'freight', 'sea', 'coasts', 'town', 'business']) assert.deepEqual(after[key], paid[key], key);
   console.log('Planted seed', seed, 'and returned to the same receipt.');
 }

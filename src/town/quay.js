@@ -71,9 +71,9 @@ function question(game, plan) {
     ${control('reset', 'compare')}`;
 }
 
-export function drawQuay({ root, quay: game, p, look }, focus) {
+export function drawQuay({ root, quay: game, p }, focus) {
   const { phase, credit, fees } = game;
-  const plan = budget(fees, credit), { lines } = market(p, undefined, look);
+  const plan = budget(fees, credit), { lines } = market(p);
   const intro = phase === 'choose', built = phase === 'built';
   root.innerHTML = `<section class="hx-land pk-board q-board">
     <header>${button('hx-back', '‹')}<h2>${line('title')}</h2>${button('q-reset-plan', '↻')}</header>

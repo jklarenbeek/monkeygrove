@@ -9,6 +9,7 @@ import { surface } from '../town/hex-world.js';
 import { lampWindows, model } from '../town/models.js';
 import { col, east, kits, row, west, width } from '../town/plan.js';
 import { rotor } from '../town/rotor.js';
+import { estate } from '../town/sites.js';
 import { closet } from '../town/wear.js';
 import { villages } from '../villages/atlas.js';
 import { beside } from './isle.js';
@@ -62,9 +63,10 @@ export function footprint(land, path = stones(land)) {
 const neighbours = ['duckling', 'bunny', 'kitten', 'turtle'];
 export class IslePlace extends Place {
   // `guests` are the neighbours with an order, as [who, what they ask for or nothing].
-  constructor(world, land, { guests = [], number } = {}) {
+  constructor(world, land, { guests = [], number, plot } = {}) {
     super(world, 'hub');
     this.land = land;
+    this.plot = plot;
     const path = stones(land);
     this.buildFrom(footprint(land, path), { seed: 64 });
     // Hexagons bring a floor of their own. The painted tiles have none to lay, and still want a colour.
@@ -114,6 +116,7 @@ export class IslePlace extends Place {
     };
     const tile = cell.id === 'patch' ? { id: 'garden', paint: 0, style: 1 } : cell;
     if (cell.id === 'beacon') beacon(true, box);
+    else if (cell.id === 'patch' && this.plot) estate(this.plot, box);
     else if (cell.id === 'sign') post(box);
     else model(tile, true, { b: box, top: (u, v, y, w, d, colour) => box(u, v, y, w, d, .3, colour) });
     if (tile.id === 'wheel' || tile.id === 'wind' && tile.style !== 1) {

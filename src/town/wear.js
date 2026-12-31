@@ -13,13 +13,6 @@ const blades = {
   spring: ['#5fbf55', '#d8f78f', '#ffb7d0'], summer: ['#64ba4c', '#cced76', '#fdf4c8'],
   autumn: ['#c4832f', '#eacb62', '#ee8a30'], winter: ['#8dbfae', '#ffffff', '#cbe1ef'],
 };
-// The lawns of four kinds of districts, in checks of four shades.
-export const soils = [
-  ['#94d961', '#a8e069', '#8fdb75', '#a1db55'],
-  ['#ffdc84', '#ffe59d', '#ffedb4', '#ffd793'],
-  ['#69d696', '#79dda0', '#6ee0ad', '#89e7a1'],
-  ['#a4e7e0', '#bdede0', '#c4f7ed', '#a3e6e2'],
-];
 export const seasonNow = () => islandTime(new Date(), renderSettings()).season;
 export const turf = (colour, season) => lawns[season] ? mix(colour, ...lawns[season]) : colour;
 export const tufts = season => blades[season] || blades.summer;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { playFromStart } from './phone.mjs';
 
 await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) => {
-  for (const id of ['group-4', 'age-9', 'btn-atlas', 'coast', 'hx-trade', 'fr-picnic']) await tap('#' + id);
+  for (const id of ['group-4', 'age-9', 'btn-atlas', 'coast', 'fr-picnic']) await tap('#' + id);
   const failures = [];
   for (const [w,h] of [[320,568],[568,320],[360,640],[640,360],[1280,800]]) {
     await size(w,h);
@@ -15,11 +15,9 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
       const { drawFares } = await import('./src/town/fares.js');
       const { cases: fares } = await import('./src/town/fare-cases.js');
       const { showMarket } = await import('./src/town/market.js');
-      const { chartFor } = await import('./src/town/hex.js');
-      const { readTown } = await import('./src/town/plan.js');
+      const { islands } = await import('./src/sea/market.js');
       const { deal } = await import('./src/town/loaves.js');
       const root = document.querySelector('.hx-screen'), p = window.__game.profile;
-      const tiles = readTown(p.town).districts[0], state = chartFor(p, 0, tiles);
       const full = { ...deal(), sold: [2,2] };
       const lock = { ...deal('lock'), sold: [1,1] };
       const pact = { ...deal('pact'), sold: [2,0] };
@@ -54,7 +52,7 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
         document.documentElement.classList.toggle('high-contrast', scale > 1);
         document.documentElement.classList.toggle('large-text', scale >= 1.6);
         for (const [i,picnic] of cases.entries()) {
-          if (picnic.market) showMarket({ root, p, state, tiles, id: 0, rotation: 0 });
+          if (picnic.market) showMarket({ root, p, port: islands });
           else if (picnic.index != null) drawFares({ root, fares: picnic, p });
           else if (picnic.phase) drawQuay({ root, quay: picnic, p });
           else drawPicnic({ root, picnic, p });
@@ -81,6 +79,7 @@ await playFromStart('picnic-layout', async ({ page, tap, size, errors, shot }) =
       return { bad, count };
     });
     failures.push(...result.bad);
+    if (result.bad.length) console.log([...new Set(result.bad.map(([lang, scale, i, id]) => `${lang} ${scale} ${id}`))].slice(0, 12), result.bad.slice(0, 2).map(String));
     console.log(w,h,result.count,result.bad.length,result.bad.slice(0, 3));
     await shot('w' + w);
   }

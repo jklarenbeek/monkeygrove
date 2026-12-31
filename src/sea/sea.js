@@ -60,6 +60,13 @@ function harbour(taken, seat, me) {
     <div class="sea-five">${cards}</div>${mine && isles.some(isle => isle?.land.some(Boolean)) ? button('market', '🍓 ' + s('Havenmarkt', 'Harbour market'), 'at-mint at-wide') : ''}`;
 }
 
+// The market, and the building table for a child who has no road or river to load from yet.
+export function openHarbour(g, back = closeScreen) {
+  const p = g.profile, home = settle(profiles()).get(p) ?? seats[0], first = Math.max(0, readSea(p).isles.findIndex(isle => isle?.land.some(Boolean)));
+  const trade = () => openMarket(g, back, brush => build(g, first, five(home)[first], trade, brush));
+  trade();
+}
+
 export function openSea(g, back = closeScreen, at) {
   const p = g.profile;
   if (!p || p !== activeProfile()) return;
@@ -73,14 +80,9 @@ export function openSea(g, back = closeScreen, at) {
       closeScreen();
       return g.switchTo('isle', { n, owner });
     }
-    if (id === 'market') {
-      const first = Math.max(0, readSea(p).isles.findIndex(isle => isle?.land.some(Boolean)));
-      const make = brush => build(g, first, five(home)[first], trade, brush);
-      const trade = () => openMarket(g, () => openSea(g, back), make);
-      return trade();
-    }
+    if (id === 'market') return openHarbour(g, () => openSea(g, back));
     if (what === 'isle-') build(g, n, five(home)[n], () => openSea(g, back));
-  }, back, 'sea-screen');
+  }, back, 'sea-screen', 'coast');
   const show = () => {
     root.querySelector('.sea-harbour').innerHTML = harbour(taken, seat, p);
     const group = five(seat);

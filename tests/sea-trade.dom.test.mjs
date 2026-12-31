@@ -41,7 +41,9 @@ test('Tuk pays once, a wrong answer costs nothing, and a seed can be planted at 
   assert.deepEqual(g.place.thank.mock.calls, [[0]]);
   assert.equal(document.querySelector('[id^=answer-]'), null);
   click('order-plant');
-  assert.equal(g.atlas.openGarden.mock.calls.length, 1);
+  assert.equal(visit.leave.mock.calls.length, 1);
+  assert.equal(g.gardenAfterHub.profile, p);
+  assert.ok(g.gardenAfterHub.seed > 1);
   orders(visit, 0);
   assert.equal(document.querySelector('[id^=answer-]'), null);
   orders(visit, 2);
@@ -101,4 +103,88 @@ test('the wishes follow the draft, and the party comes when they are saved', () 
   assert.equal(p.groveLand.water, water + 1);
   click('sb-close');
   assert.match(text('#sb-wishes'), /✓/);
+});
+
+const full = run => {
+  const store = localStorage;
+  vi.stubGlobal('localStorage', { getItem: key => store.getItem(key), setItem() { throw Error('full'); } });
+  try { run(); } finally { vi.unstubAllGlobals(); }
+};
+const finger = (id, type) => document.getElementById(id).dispatchEvent(new PointerEvent(type, { bubbles: true, detail: 1, pointerType: 'touch' }));
+
+test('a lesson at the market stays with its explorer, and a brother or sister gets none of it', () => {
+  const lessons = {
+    quay: ['fr-quay', 'q-fee', 'q-credit', 'answer-12', 'answer-0'],
+    picnicLock: ['fr-picnic', ...['buy-1', 'buy-0', 'buy-1', 'buy-0', 'lock', 'buy-0', 'buy-1', 'unlock', 'buy-1', 'buy-0', 'buy-1', 'buy-0', 'blocked'].map(id => 'pk-' + id)],
+    fares: ['fr-fares', ...['equal-alone', 'dock-bear', 'entry-open', 'rider-mimi', 'deal-pact', 'choice-free'].map(id => 'fare-' + id)],
+  };
+  for (const [flag, steps] of Object.entries(lessons)) {
+    selectProfile(p.id);
+    const back = vi.fn(), cash = p.bananas;
+    openMarket(g, back, vi.fn());
+    steps.slice(0, -1).forEach(click);
+    const other = createProfile('Bo', { lang: 'en' }), purse = other.bananas;
+    click(steps.at(-1));
+    assert.equal(back.mock.calls.length, 1, flag);
+    assert.equal(other.flags[flag], undefined);
+    assert.deepEqual([p.bananas, other.bananas], [cash, purse]);
+    selectProfile(p.id);
+    openMarket(g, back, vi.fn());
+    // The boat trips remember how far the child came.
+    steps.forEach(id => document.getElementById(id)?.click());
+    assert.ok(p.flags[flag], flag);
+    assert.equal(p.bananas, cash + 2, flag);
+  }
+});
+
+test('the touch that opened the market presses nothing, and a full device keeps the load', () => {
+  openMarket(g, vi.fn(), vi.fn());
+  finger('fr-load-0', 'click');
+  assert.equal(p.freight, undefined);
+  finger('fr-load-0', 'pointerdown');
+  finger('fr-load-0', 'click');
+  const before = p.freight;
+  assert.deepEqual(before.yards[0].crates, [4, 0]);
+  full(() => click('fr-load-0'));
+  assert.match(text('.fr-note'), /Save failed/);
+  assert.equal(p.freight, before);
+  localStorage.setItem('monkeygrove.save', '{}');
+  click('fr-load-0');
+  assert.equal(p.freight, before);
+});
+
+test('calm movement shows no trip, a young child counts bananas and an older one works with a ratio', () => {
+  settings().reduceMotion = true;
+  p.curriculum.groep = 2;
+  openMarket(g, vi.fn(), vi.fn());
+  for (const id of ['fr-load-0', 'fr-load-0']) click(id);
+  assert.equal(document.querySelector('.fr-trip'), null);
+  click('fr-friend-0');
+  assert.ok(document.querySelector('.fr-count del'));
+  click('fr-back');
+  p.curriculum.groep = 7;
+  click('fr-friend-0');
+  assert.match(text('.fr-bill'), /5 berry baskets cost 10/);
+  assert.equal(document.querySelectorAll('.screen').length, 1);
+  settings().reduceMotion = false;
+});
+
+test('an order cannot be paid to a brother or sister, and a full device lets the child try again', () => {
+  const visit = { game: g, n: 0, change: vi.fn(), leave: vi.fn() }, { profit } = quote(readSea(p).isles[0], 0), cash = p.bananas;
+  p.curriculum.groep = 1;
+  orders(visit, 0);
+  assert.ok(document.querySelector('.at-split del'));
+  p.curriculum.groep = 8;
+  orders(visit, 0);
+  assert.equal(document.querySelector('.at-split'), null);
+  const other = createProfile('Bo', { lang: 'en' }), purse = other.bananas;
+  click('answer-' + profit);
+  assert.deepEqual([p.bananas, other.bananas, served(p, 0, 0), served(other, 0, 0)], [cash, purse, false, false]);
+  assert.equal(document.querySelector('.at-orders'), null);
+  selectProfile(p.id);
+  orders(visit, 0);
+  full(() => click('answer-' + profit));
+  assert.deepEqual([p.bananas, served(p, 0, 0), g.place.thank.mock.calls.length], [cash, false, 0]);
+  click('answer-' + profit);
+  assert.deepEqual([p.bananas, served(p, 0, 0), g.place.thank.mock.calls.length], [cash + profit, true, 1]);
 });

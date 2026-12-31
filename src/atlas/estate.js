@@ -2,7 +2,6 @@ import { t } from '../i18n.js';
 import { activeProfile, persistNow } from '../state.js';
 import { closeScreen } from '../screens/core.js';
 import { money } from '../screens/business-labels.js';
-import { loadActivity } from '../scenes/load.js';
 import { audio } from '../audio.js';
 import { readGrove, crops, builds, routes, bill, transact } from './grove.js';
 import { bed, plantArt, plantShadow } from './flower-art.js';
@@ -126,12 +125,6 @@ function checkout(g, id, share, back) {
   }, () => back(), '', 'market');
 }
 
-export async function openTown(root, g, p, back, ref, toCoast) {
-  const mod = await loadActivity(import('../town/town.js'), () =>
-    root.isConnected && g.profile === p && activeProfile() === p);
-  mod?.build(g, back, ref, toCoast);
-}
-
 // The name under a seed may break at a hyphen: the buttons are small.
 export const seedName = name => fitting(name, /[\s\u00ad-]+/);
 const plantIcons = flowers.map(plant => plantArt(plant.id));
@@ -176,10 +169,10 @@ export function flowerGarden(g, back, view = () => returnTo(g, 'home', closeScre
   show();
 }
 
-export function estate(g, first, back, toCoast) {
+export function estate(g, first, back) {
   const p = g.profile;
   let id = first, construction = false;
-  const exit = () => toCoast ? toCoast() : returnTo(g, id, back);
+  const exit = () => returnTo(g, id, back);
   function show(message = '') {
     const b = readGrove(p.groveLand), plot = b.plots[id];
     const freight = tradeTotals(p);
@@ -192,13 +185,12 @@ export function estate(g, first, back, toCoast) {
           ${btn('design', '🔨 ' + s('Bouwen', 'Build'), construction ? 'at-gold' : '')}</div>
         ${message ? `<p role="status" class="at-receipt">${message}</p>` : ''}
         ${savings(plot, p.bananas, construction)}
-        ${construction ? `${btn('town-ferry', '⛴️ ' + s('Naar Bouwbaai', 'Ferry to Build Bay'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
+        ${construction ? `${btn('town-ferry', '⛴️ ' + s('De groeiende zee', 'The growing sea'), 'at-mint at-wide')}<p>${s('Een keer kopen. Wissel zo vaak je wilt.', 'Buy once. Swap as often as you like.')}</p>
           <div class="at-seeds">${buildings(plot, p.bananas)}</div>` : tending(plot, { ...b, cash: p.bananas })}
       </div>
       <div class="at-side"><div class="at-list at-cards">
         ${plot.watered && !p.flags.firstQuest ? card('garden-story', '🎬', t('quest.reward'), 'at-gold') : ''}
         ${card('view', '🏝️', s('Bekijk mijn plek', 'See my plot'), 'at-gold')}
-        ${id === 'home' ? card('coast-garden', '🏮', s('Mijn tuin in Lichtbaai', 'My garden on the coast'), 'at-gold') : ''}
         ${plot.owned & 4 ? shopStreet(p) : ''}
         ${chapters.map(([, prefix, icon, key], i) => unlocked(p, i) ? card(key, icon.trim(), t(prefix + 'title'), 'at-mint') : '').join('')}
         ${card('bike', '🚲', t('bike.title'), 'at-mint')}
@@ -223,12 +215,8 @@ export function estate(g, first, back, toCoast) {
       if (chapter >= 0) return kiteShop(g, () => show(), chapter);
       if (key === 'trailer') return trailer(g, () => show());
       if (key === 'mortgage') return mortgage(g, () => show());
-      if (key === 'town-ferry') return openTown(root, g, p, () => show());
-      if (key === 'flower-garden') return flowerGarden(g, () => show(), toCoast ? () => toCoast('garden') : () => returnTo(g, 'home', closeScreen));
-      if (key === 'coast-garden') {
-        if (toCoast) return toCoast('garden');
-        return g.atlas.openCoast(g, root, () => show(), false, 'garden');
-      }
+      if (key === 'town-ferry') return g.atlas.openIsles(g, () => show(), false, () => root.isConnected && g.profile === p && activeProfile() === p);
+      if (key === 'flower-garden') return flowerGarden(g, () => show(), () => returnTo(g, 'home', closeScreen));
       if (key === 'view') return returnTo(g, id, closeScreen);
       if (action === 'lot') { id = value; return show(); }
       if (key === 'garden' || key === 'design') { construction = key === 'design'; return show(); }

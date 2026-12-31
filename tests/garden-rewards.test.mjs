@@ -2,7 +2,9 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readGrove, gardenPrize, fruitSeed, transact } from '../src/atlas/grove.js';
 import { plants, flowers, star, mint, spareStars, gardenArt } from '../src/atlas/garden.js';
-import { design, siteModel } from '../src/town/sites.js';
+import { estate } from '../src/town/sites.js';
+
+const draw = plot => { const seen = []; estate(plot, (...box) => { seen.push(box[6]); return ''; }); return seen; };
 
 test('one explorer earns an expandable, reusable seed collection without losing an old crop', () => {
   const p = { bananas: 10, groveLand: { plots: { home: { crop: 2, watered: true } } } };
@@ -49,7 +51,7 @@ test('picked berries and grown market crops contribute seed varieties once', () 
   assert(transact(p, 'home', 'flower', 18, 8));
 });
 
-test('collected seeds are bounded, the garden is shared by the coast, and invalid saved placements are rejected', () => {
+test('collected seeds are bounded, the garden is shared by the islands, and invalid saved placements are rejected', () => {
   const p = { bananas: 0 };
   for (let i = 1; i < plants.length; i++) assert.equal(gardenPrize(p, 2).seed, i);
   assert.deepEqual(gardenPrize(p, 2), { bananas: 2, seed: star - 1, water: 1 });
@@ -76,7 +78,7 @@ test('collected seeds are bounded, the garden is shared by the coast, and invali
   let boxes = 0;
   gardenArt(plot, () => { boxes++; });
   assert(boxes > 25);
-  const preview = siteModel(design('garden', [], plot));
+  const preview = draw(plot);
   for (const plant of flowers) assert(preview.includes(plant.colour));
   const bad = readGrove({ seedTypes: -1, plots: { home: { flowers: Array(25).fill(8) } } });
   assert.equal(bad.seedTypes, 1);

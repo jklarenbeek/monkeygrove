@@ -1,4 +1,4 @@
-// A tap on the crate of Lantern Coast (atlas/quiet.js) sends a paper lantern up into the sky. It sways, shines after dark
+// A tap on the crate of the harbour market (atlas/quiet.js) sends a paper lantern up into the sky. It sways, shines after dark
 // and grows small far above the island. On every tier, one draw each. Nothing is counted, paid or saved.
 import { Color } from 'three';
 import { sculptor } from './grove/sculptor.js';

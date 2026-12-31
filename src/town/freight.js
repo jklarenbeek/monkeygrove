@@ -1,6 +1,7 @@
 import { todayString } from '../state.js';
-import { readTown, survey, limit, area } from './plan.js';
-import { chartFor, gardenDelivery, route } from './hex.js';
+import { limit } from './plan.js';
+import { gardenDelivery } from './hex.js';
+import { harbour } from '../sea/harbour.js';
 import { lift, project } from './budget.js';
 
 export const capacity = 8;
@@ -38,18 +39,6 @@ export function tradeTotals(p) {
   if (book?.shared) return { income: book.income, shared: book.shared };
 }
 
-// Traffic is decorative. Recompute the route against the current coast after
-// every rebuild. An old trip cannot put a boat on grass or pay twice.
-export function traffic(p, index, board) {
-  const sent = p.freight?.v === 1 && p.freight.yards?.[index]?.sent;
-  if (!bounded(sent, 3)) return [];
-  return ['r', 'w'].flatMap((edge, i) => {
-    if (!(sent & (1 << i))) return [];
-    const path = route(board, edge);
-    return path.length > 1 ? [{ path, boat: !!i }] : [];
-  });
-}
-
 function order(book, who, ice) {
   const sold = book.deals[who];
   const count = 2 + (Number(book.day.slice(-2)) + sold + who) % 2;
@@ -63,21 +52,10 @@ function order(book, who, ice) {
     open: sold < daily, ready: sold < daily && need.every((n, i) => book.stock[i] >= n) };
 }
 
-// `look` tells where the road and the river are: on the street and shore of Build Bay, or on the islands of the
-// sea (sea/harbour.js). The orders, the prices and the day's limit are the same for both.
-function bay(p) {
-  const town = readTown(p.town), index = town.current;
-  const built = Array.isArray(p.town?.districts?.[index]) && p.town.districts[index].length === area;
-  const { board, river } = chartFor(p, index);
-  const tiles = town.districts[index], info = survey(tiles, index);
-  const connected = new Set(Array.from(info.connected, j => tiles[j].id));
-  return { built, paths: [route(board, 'r'), river], extra: [connected.has('garden'), connected.has('fountain')],
-    ice: info.visitors > 0, yards: () => [index, index] };
-}
-export function market(p, day = todayString(), look = bay) {
+export function market(p, day = todayString()) {
   const book = readBook(p.freight, day);
   if (!book) return null;
-  const { built, paths, extra, ways, ...place } = look(p), ice = built && place.ice, yards = place.yards(book);
+  const { built, paths, extra, ways, ...place } = harbour(p), ice = built && place.ice, yards = place.yards(book);
   while (book.yards.length <= Math.max(...yards)) book.yards.push({ crates: [0,0], sent: 0 });
   const lines = paths.map((path, i) => {
     const load = book.yards[yards[i]].crates[i];
@@ -90,7 +68,7 @@ export function market(p, day = todayString(), look = bay) {
       pick: load ? 0 : size, ship: Math.min(load, size) };
   });
   const offers = book.deals.map((_, who) => order(book, who, ice));
-  return { p, day, source: p.freight, town: p.town, coasts: p.coasts, sea: p.sea, quay: project(p), look, ways, yards, lines, offers, book };
+  return { p, day, source: p.freight, town: p.town, coasts: p.coasts, sea: p.sea, quay: project(p), ways, yards, lines, offers, book };
 }
 
 // Use references as revision tokens. Never trust a displayed price, load,
@@ -98,7 +76,7 @@ export function market(p, day = todayString(), look = bay) {
 export function exchange(p, shown, action, id, answer, save, day = todayString()) {
   if (!p || shown?.p !== p || shown.source !== p.freight || shown.town !== p.town ||
       shown.coasts !== p.coasts || shown.sea !== p.sea || shown.day !== day || !bounded(id, 2)) return false;
-  const quote = market(p, day, shown.look);
+  const quote = market(p, day);
   if (!quote || String(quote.yards) !== String(shown.yards) || quote.quay !== shown.quay) return false;
   const { book, lines, offers, yards } = quote;
   const yard = book.yards[yards[id]], line = lines[id];

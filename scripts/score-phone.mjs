@@ -52,9 +52,9 @@ await playFromStart('score', async ({ page, tap, errors }) => {
   await band('#tg-music');
   await tap('#scr-back');
   await tap('#btn-atlas');
-  await hear('#coast', 38);
-  await hear('#hx-trade', 33);
-  await hear('#hx-back', 38);
+  await hear('#town', 38);
+  await tap('#atlas-close');
+  await hear('#coast', 33);
   await band('#hx-back');
   await hear('#my-plot', 76);
   await tap('#atlas-close');

@@ -539,7 +539,7 @@ scripts/
   sound, and the eight star stones of the Star Sea are a scale, so a child can play a tune
   (`place.toys`). They are asked first, then a lamp, a tree and the flowers. Each answers once at
   a time.
-  The crate of Lantern Coast sends a paper lantern up at every tap (`skylantern.js`, `sends`), one draw each and
+  The crate at the harbour market sends a paper lantern up at every tap (`skylantern.js`, `sends`), one draw each and
   at most six in the air.
   From low to high, all eight send up a rocket. A thing with a `seat` (the moon, the boat, the
   bench, the log by the fire) lets an explorer nearby sit down for a tune (`sit` in `tricks.js`).
@@ -1414,101 +1414,51 @@ guardrails, recorded post-lazy-fonts + code-split-business (2026-06-18):
 Move a threshold deliberately (here and in `scripts/check-budget.mjs`) when the
 baseline genuinely shifts — not to paper over a regression.
 
-## Bouwbaai
+## The growing sea
 
-The [map](src/atlas/map.js) and the [garden ferry](src/atlas/estate.js)
-load the same [editor](src/town/town.js) on demand. The original 40 × 20 island,
-five original garden plots, and nine restoration landmarks keep their
-save keys and their place on the home island. Each new district owns 25 addresses on a
-separate grid. The right pier lines up with the next district’s left pier.
-There are up to 32 districts per explorer. The editor draws one district
-and suspends the covered world. The navigator uses small flat previews.
-The [art](src/town/models.js) projects coloured blocks into SVG and the
-[board](src/town/bay.js) projects the hit areas through the same transform.
-No additional WebGL context, streaming map or external asset is required.
+Four main islands, twelve seats and forty-eight islands: sixty-four in all. [Rings](src/sea/rings.js) gives
+every island its place, its neighbours and its look. The patterns behind it decide only how an island looks, and
+no child reads their names. Everybody who plays on the device gets a seat with five islands, once and for good.
+The [map](src/atlas/map.js) loads `sea-*` when a child opens the sea or the market, and `visit-*` for a walk.
 
-The [plan](src/town/plan.js) traverses road neighbours from the west pier.
-Its shortest path also drives the bus. A separate hint search minimises
-new road tiles while leaving buildings in place. Services count a property
-once when it borders any connected stretch. Insufficient power pauses the
-factory. Customers, production and shop seats bound the ice cream trade.
-Editor sales model capacity. There is no passive income or offline debt.
-A saved crossing opens its neighbour permanently. Replanning an old road
-cannot strand an explorer.
+An [island](src/sea/isle.js) has 25 cells in five rows. The odd rows lie half a step to the right, so a cell has
+six neighbours. A cell knows its building, its paint, its style and its six sides: grass, road, water or village.
+Two cells are joined only when both sides are open to each other. New land joins its neighbours by itself.
 
-The v3 explorer may have an optional `town` record. It contains purchased
-plans, districts and the last edited district. The editor works on a draft.
-It rechecks the active profile, prior record, quote and balance before
-committing the wallet, ownership and district together. A failed write
-restores the original references and balance. A different active save
-requires reopening the game. A transferable `district` v1 design encodes
-only position, catalogue ID, colour and style. The protocol is local.
-Importing a draft does not grant purchases. The tests exercise 800 plots,
-each district’s wishes, the profile boundary and failed writes.
+### Old streets and shores
 
-### Streets and village partners
+[Carry](src/sea/carry.js) turns every saved street and shore into an island. The four neighbours of a square
+plot are among the six of the new one, so a road reaches the same doors and the same flag. The old fields
+(`town`, `townOrders`, `coasts`) are read and never written, except that `town.plans` still holds the plans a
+child has bought. The oldest builds fill the five islands. The others wait on a shelf and can change places
+with an island at any time.
 
-[District layout](src/town/life.js) consumes one saved plan when building
-the hub. Without a save the original terrain remains unchanged. The street
-lies at three o’clock, and a bridge from the home island ends at its pier. The 25 centres
-have public footpaths between them. The original portals and optional
-story bridges retain their keys and coordinates. Walking or taking the
-bus changes the current district without paying or unlocking a new plan.
-Closing the editor after a save rebuilds the hub once.
+The save has an optional `sea` record: `isles`, `shelf`, `seat` and `done`. An island is written as numbers
+and sides, without any words of a child. [Saving](src/sea/save.js) checks the profile, the earlier record and
+the price again, and commits the island, the plans and the bananas together. A failed write restores all of
+them. A file for another device carries every island whole. A plan that was never bought becomes plain land.
 
-The [street](src/town/street.js) feeds the same block recipes into the
-island's mesh batches. [Visitors](src/town/visitors.js) borrow the three
-village meshes and shadows. The cottages and signs keep the original
-village doors. After the promenade, visitors follow the survey's road
-paths. Invitations redirect them at a shared fork. The local clock selects
-awake characters and shelter. Reduced motion keeps visitors at their stops.
+### Neighbours, wishes and receipts
 
-The [noticeboard](src/town/orders.js) shows one active sheet. Each
-completed sale credits the player's share once and a permanent village
-project appears on the first order for that partner. The optional profile
-field `townOrders` holds up to 32 three-bit receipts. Bits belong to Tuk,
-Pip and Olli in that order. Never derive receipts from the imported design.
-The sale rechecks the active profile, saved street, capacity and answer.
-A failed write restores bananas, receipts and the prior garden. Visiting,
-redesigning or checking a receipt pays nothing. Orders leave assessment
-and story ledgers alone.
+[Deals](src/sea/deals.js) asks the [survey](src/town/plan.js) of the old streets what an island offers. Only
+the neighbours of a cell are new. An island keeps one number for its whole life, also when it is cleared or
+lies on the shelf. An old build has the number of its street, so an order that was served there stays served.
+`sea.done[number]` holds three bits for Tuk, Pip and Olli and one for the party.
 
-### Lantern Coast
+### Walking
 
-The [hex rules](src/town/hex.js) use radius-two axial coordinates and
-six clockwise sides from east. Rotation shifts those sides. A turn must
-touch at least one piece and match all opposite edges. If no orientation
-of any of the six patterns fits, infill copies the constrained edges and
-continues a trapped stream where possible. Each join produces one unit
-when the later tile lands. Crossing a road never changes the water search.
-The spring reaches a family swim on three connected hexes. A closed pond
-can host it on a full board.
+[IslePlace](src/sea/scene.js) builds one island in 3D: at most some thirty draws and twenty thousand triangles.
+All others stay drawings. Stepping stones join loose pieces of land, so a child never gets stuck. The island
+of another explorer on the device can be visited and not changed.
 
-An explorer's optional `coasts` array follows district indices. Each v1
-entry stores up to 16 turns and a permanent lamp receipt. Each turn holds
-the cell, pattern and rotation. Village pieces can also point to a saved
-street lot. Model and paint come from the normalised town on each visit.
-An unavailable address falls back to another village building or a free
-home. Replaying a damaged entry stops at the last legal turn. Placement
-and undo check both saved records and persist synchronously. The lamp
-and garden gift are one transaction. Undo cannot issue another gift.
-There is no second sale, change to building rights or mastery update.
-
-The optional `links` field stores up to 16 unique `[cell, ref]` pairs.
-A reference is an occupied index in the same district, `district` for the
-whole street or `garden` for `groveLand.plots.home`. Only legal, player-built
-cells can host a link. The [picker](src/town/tiles.js) uses the normalised
-town so a preview can never grant a plan. The same [models](src/town/sites.js)
-draw the selected place on the coast, the trade map and the island.
-A cart or a boat can still follow the centre of its route. Garden beds
-use the planting, watering and harvest state from the existing accounts.
+### Plants and prizes
 
 Each profile's `groveLand.seedTypes` grants reusable plant varieties and
 `plots.home.flowers` stores the personal display garden's 25 fixed addresses.
 The normalised collection determines the visible 3, 4 or 5 square width.
 [Garden transactions](src/atlas/grove.js) validate placement and preserve the
 original market crops and balances. [Plant shapes](src/atlas/garden.js) feed the
-same home, coast and editor art through Build Bay's [voxel projection](src/town/voxel.js).
+same art on the home island and on an island of the sea through one [voxel projection](src/town/voxel.js).
 [Music Beach](src/houses/reward.js) saves one banana per solved round.
 The last round adds three bananas, an egg point, a seed and water. A rhythm
 book entry and a play count belong to the same write as the prize. A refused
@@ -1526,46 +1476,19 @@ without changing that reward. A failed write keeps the solved number
 on screen for retry. Planting opens the awarded variety, including a
 Starflower for a full collection. Back returns to the next problem.
 
-A link can travel to another cell without rewriting the terrain turns.
-Undoing land drops its link. The town draft tracks the original square
-of each object in memory across colour changes, moves and undo. On
-checkout, links follow the moved objects and disappear for erased ones.
-A failed write restores the previous coast alongside the town and wallet.
-These addresses stay out of exported district designs.
-
-The [editor](src/town/shore.js) and [3D shore](src/town/hex-world.js)
-reuse [the terrain polygons](src/town/hex-art.js). Only a visited district
-with land or a lamp extends the grid to the east. The centre of each hex
-falls on an integer footstep. Custom floor cells use the existing pick
-mesh and four-way movement. A shared mesh draws terrain in one call.
-The same east bridge lets the explorer return after leaving the map.
-No migration changes street indices or the original island.
-
 ### Harbour market
 
-The [trade rules](src/town/freight.js) take a snapshot of the active town,
-coast and market. From the central village, breadth-first searches follow
-matching edges of a single type. They select a shortest path to the
-most distant player-built stop on each network, breaking ties in clockwise
-search order. Road and water can cross without exchanging cargo. Production
-requires at least one player-built link. A connected garden or fountain
-adds one unit to its route up to four per trip. Working ice shops use
-the same customer and power survey as the street.
+There is one [market](src/sea/market.js) for all islands of a child. The [harbour](src/sea/harbour.js) looks
+for the longest road and the longest river, wherever they lie. The cart and the boat carry as much as their
+way is long, up to four. A garden or a fountain beside a road adds one. The [trade rules](src/town/freight.js)
+and their sums are those of the old coast. Crates that still wait in an old yard are sold first.
 
-An optional v1 `freight` book stores two load counts and a two-bit traffic
-flag per district, two shared stock counts, net earnings, neighbours'
-shares and the three daily order counts. Reading a legacy save writes
-nothing. Order counts refresh on a later local date. Packing, dispatch
-and settlement each verify the current profile references, routes, date
-and capacity. Dispatch credits the store synchronously. Settlement checks
-the maths again and writes stock, the receipt, spendable bananas and any
-garden water together. A failed write restores all original fields.
-The questions give practice without changing placement or mastery.
-
-[Map deliveries](src/town/port.js) and [3D traffic](src/town/haul.js)
-share vehicle shapes. The island rebuilds active routes from the current
-coast. No clock tick, scene change or animation callback can pay a player.
-Reduced motion keeps the vehicles parked and skips animated trips.
+An optional v1 `freight` book stores the waiting crates, two shared stock counts, net earnings, neighbours'
+shares and the three daily order counts. Reading a legacy save writes nothing. Order counts refresh on a later
+local date. Packing, dispatch and settlement each verify the current profile references, routes, date and
+capacity. Settlement checks the maths again and writes stock, the receipt, spendable bananas and any garden
+water together. A failed write restores all original fields. The questions give practice without changing
+placement or mastery.
 
 ## Title flight
 

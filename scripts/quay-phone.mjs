@@ -1,4 +1,4 @@
-import { plantLesson, retryLesson } from './harbour-prize.mjs';
+import { lay, plantLesson, retryLesson } from './harbour-prize.mjs';
 import assert from 'node:assert/strict';
 import { chooseLanguage, playFromStart, wrong } from './phone.mjs';
 
@@ -10,10 +10,15 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
     }
   };
   const forecast = async expected => assert.match(await page.locator('.q-board .fr-store').innerText(), expected);
-  const crane = async n => assert.equal(await page.locator('.fr-map .fr-crane').count(), n);
-  await steps('group-4', 'age-9', 'btn-atlas', 'coast', 'hx-trade', 'fr-quay');
+  const crane = async n => {
+    await page.locator('#fr-load-0').waitFor();
+    assert.equal(await page.locator('.fr-map .fr-crane').count(), n);
+  };
+  await steps('group-4', 'age-9', 'btn-atlas', 'coast', 'fr-quay');
   await forecast(/0 → 0/);
-  await steps('hx-back', 'fr-load-0', 'hx-cell-10', 'hx-trade', 'fr-quay');
+  await steps('hx-back');
+  await lay(tap, 'road', 10, 11);
+  await steps('fr-quay');
   await forecast(/2 → 3/);
   await shot('intro');
   const before = await profile();
@@ -28,13 +33,13 @@ await playFromStart('quay', async ({ page, tap, profile, errors, size, shot }) =
   assert.equal(built.bananas, before.bananas + 2);
   assert.equal(built.groveLand.water, before.groveLand.water + 1);
   assert.equal(built.flags.quay.fees, false);
-  assert.deepEqual(built.coasts, before.coasts);
+  assert.deepEqual(built.sea, before.sea);
   await shot('built');
   await plantLesson(page, profile, tap, 2, 0);
   await page.reload();
   await chooseLanguage(page, 'en-GB');
   await size(360,640);
-  await steps('attract-start', 'btn-atlas', 'coast', 'hx-trade');
+  await steps('attract-start', 'btn-atlas', 'coast');
   await crane(1);
   await shot('market');
   await steps('fr-load-0', 'fr-quay');

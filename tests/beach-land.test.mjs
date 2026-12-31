@@ -1,29 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { archipelago as islands, readGrove } from '../src/atlas/grove.js';
+import { archipelago as islands } from '../src/atlas/grove.js';
 import { bridge, houses, strand, tune } from '../src/atlas/strand.js';
 import { buskers } from '../src/atlas/buskers.js';
 import { TEMPLATES, parseLayout } from '../src/chamber/index.js';
 import { applyIslandRows, BUILDS } from '../src/island.js';
-import { district, join } from '../src/town/life.js';
-import { readTown, starter } from '../src/town/plan.js';
-import { saveCoast } from '../src/town/hex.js';
 import { mixer } from '../src/music/beach/mixer.js';
 import { songs } from '../src/music/beach/songs.js';
 
-const lit = () => {
-  const p = { bananas: 0, town: { ...readTown(), districts: [starter(0)], current: 0 }, groveLand: readGrove() };
-  for (const move of [[10, 0, 0], [5, 1, 0], [13, 2, 5], [11, 0, 0]]) expect(saveCoast(p, p.town, p.coasts, move, () => true)).toBe(true);
-  return district(p);
-};
 const builds = [[], ['westbridge'], ['bridge'], BUILDS.map(b => b.id)];
-const towns = () => [null, { index: 0 }, lit()];
 
 describe('the land of Music Beach', () => {
-  it('only adds sand and boards at sea, with and without a town and a coast', () => {
-    expect(lit().coast).toBeTruthy();
-    for (const built of builds) for (const d of towns()) {
+  it('only adds sand and boards at sea', () => {
+    for (const built of builds) {
       const base = islands(applyIslandRows(TEMPLATES.hub[0], built));
-      const old = join(base, d), now = join(strand(base), d);
+      const old = base, now = strand(base);
       old.forEach((row, z) => [...row].forEach((ch, x) => {
         if (now[z][x] !== ch) expect(ch, `${x},${z}`).toBe('#');
         if (z < bridge.to) expect(now[z][x], `${x},${z}`).toBe(ch);
@@ -33,8 +23,8 @@ describe('the land of Music Beach', () => {
   });
 
   it('can be walked from the start to every door', () => {
-    for (const built of builds) for (const d of towns()) {
-      const { cells, markers } = parseLayout(join(strand(islands(applyIslandRows(TEMPLATES.hub[0], built))), d));
+    for (const built of builds) {
+      const { cells, markers } = parseLayout(strand(islands(applyIslandRows(TEMPLATES.hub[0], built))));
       const queue = [...markers.P], seen = new Set();
       for (const { x, z } of queue) {
         if (seen.has(x + ',' + z)) continue;

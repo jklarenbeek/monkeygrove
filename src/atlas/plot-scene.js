@@ -1,5 +1,5 @@
 // The child's own plot as a small picture: the house, the flowers and the crop exactly as
-// they stand in the save. Drawn with the blocks of Build Bay, still, and only when asked.
+// they stand in the save. Drawn with the blocks of the building plans, still, and only when asked.
 import { block, group, model, point } from '../town/models.js';
 import { shadeHex } from '../voxelsvg.js';
 import { flowers, gardenArt, plantShape } from './garden.js';

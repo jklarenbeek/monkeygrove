@@ -68,7 +68,6 @@ test('Russian counters inflect the authored nouns without modifying names, numbe
   }
   assert.equal(phrase('ru', '', '{0} beat', '½'), '½ доли');
   assert.equal(phrase('ru', '', 'Still need {0} beats', '2½'), 'Осталось — 2½ доли');
-  assert.match(phrase('ru', '', 'Tap + for my bus! {0} road tiles left.', 2), /2 участка дороги/);
   const name = '2 [a/b/c]';
   assert.equal(phrase('ru', '', 'Still need {0} beat', name).includes(name), true);
   for (const text of [...Object.values(ru.activities), ...Object.values(ru).filter(v => typeof v === 'string')]) {

@@ -1,7 +1,3 @@
-import { centre } from './hex.js';
-import { reducedMotion } from '../a11y.js';
-import { traffic } from './freight.js';
-
 // Shared by the paper route and the real traffic. Both face east.
 // Boxes use the same (x, depth, height) convention as the town models.
 export function carrier(boat, b) {
@@ -30,38 +26,4 @@ export function carrier(boat, b) {
     }
   }
   return out;
-}
-
-export function haul(place, art, d, p) {
-  const still = reducedMotion();
-  for (const { path, boat } of traffic(p, d.index, d.coast.board)) {
-    const vehicle = art.group(place.group);
-    vehicle.name = boat ? 'spring-boat' : 'berry-cart';
-    const body = art.batch(vehicle);
-    carrier(boat, (x,z,y,w,l,h,c) => {
-      body.box(c, (x+w/2-30)/39, (y+h/2)/39, (z+l/2-30)/39, w/39, h/39, l/39);
-      return '';
-    });
-    body.finish();
-    const points = path.map(i => {
-      const c = centre(i);
-      return place.worldPos(c.x, c.z);
-    });
-    // Turn around before the village doorstep. Park mid-link in calm mode.
-    const distance = path.length - 1;
-    let progress = distance - .5, direction = -1;
-    function drive(dt) {
-      progress += direction * dt * (boat ? .00036 : .00048);
-      if (progress >= distance - .23 || progress <= .23) {
-        direction *= -1;
-        progress = Math.max(.23, Math.min(distance - .23, progress));
-      }
-      const i = Math.floor(progress), a = points[i], b = points[i+1];
-      vehicle.position.lerpVectors(a, b, progress - i);
-      vehicle.position.y = .056;
-      vehicle.rotation.y = Math.atan2(a.z - b.z, b.x - a.x) + (direction < 0 ? Math.PI : 0);
-    }
-    drive(0);
-    if (!still) place.addEntity({ update(dt) { if (!place.routine?.shelter) drive(dt); } });
-  }
 }
