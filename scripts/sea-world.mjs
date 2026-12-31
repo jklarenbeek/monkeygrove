@@ -23,6 +23,19 @@ await playFromStart('sea-world', async ({ page, tap, size, errors, shot }) => {
   });
   await page.waitForFunction(() => window.__game.mode === 'isle' && window.__game.place?.guests);
   await shot('summer', 1800);
+  // The ducklings swim up and down the river, and never leave the water.
+  const swim = await page.evaluate(async () => {
+    const { middle } = await import('./src/sea/scene.js'), { place } = window.__game, line = [20, 21, 22].map(i => middle(i)).map(c => place.worldPos(c.x, c.z));
+    const at = () => place.ducks.map(d => [d.position.x, d.position.z]), first = at();
+    let off = 0;
+    for (let i = 0; i < 60; i++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      for (const [x, z] of at()) off = Math.max(off, Math.abs(z - line[0].z), line[0].x - x, x - line[2].x);
+    }
+    return { ducks: first.length, moved: at().every(([x], i) => Math.abs(x - first[i][0]) > .05), off };
+  });
+  console.log('Ducklings', swim);
+  assert(swim.ducks === 3 && swim.moved && swim.off < .01);
   const load = await page.evaluate(async () => {
     const g = window.__game, { info } = g.world.renderer;
     let draws = 0, triangles = 0;

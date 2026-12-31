@@ -275,7 +275,8 @@ friends from the story. Tap a place to see whose islands they are.
    land appears.
 2. Choose **Land**, **Homes**, **Street**, **Water** or **Parks**, pick
    something and tap where it should go. A road joins the roads and front
-   doors beside it by itself, and a river joins a river.
+   doors beside it by itself, and a river joins a river. The ducklings come to
+   swim in a river of three pieces or more.
 3. Tap a building to give it another colour or style, to move it or to
    remove it. **↶** takes back a step. On a keyboard use the arrow keys
    between plots and Enter or Space to build.

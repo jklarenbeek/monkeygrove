@@ -12,6 +12,7 @@ import { rotor } from '../town/rotor.js';
 import { estate } from '../town/sites.js';
 import { closet } from '../town/wear.js';
 import { villages } from '../villages/atlas.js';
+import { longest } from './harbour.js';
 import { beside } from './isle.js';
 import { aside, post, shown } from './paper.js';
 
@@ -89,6 +90,7 @@ export class IslePlace extends Place {
     this._boat(art);
     this._flags(art, land, number);
     this._guests(guests, path);
+    this._ducks(longest(land, 'w').filter(i => shown(land[i]).includes('w')));
   }
 
   _piece(art, b, flowers, cell, i) {
@@ -179,6 +181,29 @@ export class IslePlace extends Place {
       this.registerPickable(body, at, { anchorY: .4 });
       this.guests.push({ who, ...at, sign });
     }
+  }
+  // The ducklings of the old shore come to every river of three pieces or more, and swim it up and down.
+  _ducks(river) {
+    this.ducks = [];
+    if (river.length < 3) return;
+    const way = river.map(i => { const c = middle(i); return this.worldPos(c.x, c.z); }), end = way.length - 1;
+    let time = 0;
+    const swim = dt => {
+      time += dt * .00022;
+      this.ducks.forEach((duck, k) => {
+        const turn = (time - k * .17 + 2 * end) % (2 * end), at = turn < end ? turn : 2 * end - turn;
+        const n = Math.min(end - 1, Math.floor(at)), a = way[n], b = way[n + 1], to = turn < end ? 1 : -1;
+        duck.position.lerpVectors(a, b, at - n).y = .04 + .025 * Math.sin(time * 36 + k);
+        duck.rotation.y = Math.atan2(to * (b.x - a.x), to * (b.z - a.z));
+      });
+    };
+    for (const size of [.62, .45, .45]) {
+      const duck = makeCharacter(getCreature('duckling').small, size, null, 'creature:duckling:s');
+      this.group.add(duck);
+      this.ducks.push(duck);
+    }
+    swim(0);
+    if (!reducedMotion()) this.addEntity({ update: swim });
   }
   thank(who) {
     const guest = this.guests.find(one => one.who === who);
