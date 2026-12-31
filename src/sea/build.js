@@ -10,7 +10,7 @@ import { character } from './rings.js';
 import { nextNumber, numberOf, partied, touching, view } from './deals.js';
 import { cells, move, put } from './isle.js';
 import { chart } from './small.js';
-import { island, piece, seat, table } from './paper.js';
+import { island, piece, redraw, seat, table } from './paper.js';
 import { cost, readSea, saveIsle, swap } from './save.js';
 import './build.css';
 
@@ -85,11 +85,23 @@ const pages = {
     ${button('sb-close', s('Terug', 'Back'), 'sb-yellow')}`,
 };
 
-const board = a => island(a.land, { flags: [west(a.no), east(a.no)], selected: a.selected, raised: a.raised, free: a.selected == null || a.moving }) + a.land.map((cell, i) => {
-  const [x, y] = seat(i), spot = 'ABCDE'[i % 5] + (Math.floor(i / 5) + 1);
+const label = (a, i) => 'ABCDE'[i % 5] + (Math.floor(i / 5) + 1) + ' · ' + (a.land[i] ? title(a.land[i].id) : s('Mist', 'Mist'));
+const board = a => island(a.land, { flags: [west(a.no), east(a.no)] }) + a.land.map((cell, i) => {
+  const [x, y] = seat(i);
   return `<button type="button" class="sb-cell" id="sb-cell-${i}" style="left:${x / table.w * 100}%;top:${y / table.h * 100}%"
-    aria-label="${spot} · ${cell ? title(cell.id) : s('Mist', 'Mist')}" ${pressed(a.selected === i)}></button>`;
+    aria-label="${label(a, i)}" ${pressed(a.selected === i)}></button>`;
 }).join('');
+function lay(a, box) {
+  if (a.shown !== a.no) box.innerHTML = board(a);
+  a.art = redraw(box.firstElementChild, a.shown === a.no && a.art, a.land, { selected: a.selected, raised: a.raised, free: a.selected == null || a.moving });
+  a.shown = a.no;
+  a.land.forEach((_, i) => {
+    const b = box.children[i + 1];
+    b.setAttribute('aria-label', label(a, i));
+    b.setAttribute('aria-pressed', a.selected === i);
+  });
+}
+const fill = (box, html) => { if (box.drawn !== html) box.innerHTML = box.drawn = html; };
 
 function update(a) {
   const { root } = a, get = q => root.querySelector(q), before = document.activeElement?.id;
@@ -107,9 +119,9 @@ function update(a) {
   page.innerHTML = '';
   get('#sb-wallet').textContent = '🍌 ' + a.p.bananas;
   get('#sb-wishes').textContent = '🎉 ' + (partied(a.p, a.no) ? '✓' : a.wishes.filter(([met]) => met).length + '/3');
-  get('.sb-board').innerHTML = board(a);
+  lay(a, get('.sb-board'));
   get('.sb-hint').textContent = hint(a);
-  get('.sb-drawer').innerHTML = (a.selected == null ? drawer(a) : dressing(a)) + footer(a);
+  fill(get('.sb-drawer'), (a.selected == null ? drawer(a) : dressing(a)) + footer(a));
   if (before?.startsWith('sb-')) get('#' + before)?.focus({ preventScroll: true });
   if (!root.contains(document.activeElement)) root.focus({ preventScroll: true });
 }

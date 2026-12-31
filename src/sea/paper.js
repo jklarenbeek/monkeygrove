@@ -3,7 +3,7 @@ import { block, model } from '../town/models.js';
 import { verge } from '../town/sites.js';
 import { col, kits, row } from '../town/plan.js';
 import { seasonNow } from '../town/wear.js';
-import { cells, meadow } from './isle.js';
+import { meadow } from './isle.js';
 
 // The island on the building table: every cell large enough for a finger, drawn with the land and the
 // houses of the walk outside. Two rows overlap by a quarter, as hexagons do.
@@ -43,16 +43,37 @@ const puff = (x, y) => `<g transform="translate(${x} ${y})" fill="#fff"><ellipse
 const plus = '<path d="M-7 0H7M0 -7V7" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>';
 // The bus comes in at the blue flag and goes out at the red one.
 const flag = (i, k) => `<g transform="translate(${seat(i)[0] + (k ? 27 : -27)} ${f(seat(i)[1] - 12)}) scale(${k ? 1 : -1} 1)"><path d="M0 14V-20" stroke="#734932" stroke-width="3" stroke-linecap="round"/><path d="M-1 -20H-17L-12 -14L-17 -8H-1Z" fill="${k ? '#ff4a31' : '#018694'}" stroke="#fff" stroke-width="1.5"/></g>`;
-export function island(land, { selected = null, raised = null, free = true, flags = [] } = {}) {
-  let shadow = '', mist = '', top = '';
-  for (let i = 0; i < cells; i++) {
-    const [x, y] = seat(i), cell = land[i], at = `transform="translate(${x} ${f(y)})"`;
+// A tap changes one or two cells, so what was drawn before is kept: by cell here, and on the screen in `redraw`.
+const drawn = new Map();
+function art(cell) {
+  const key = [cell.id, cell.paint, cell.style, cell.sides, seasonNow()].join();
+  if (drawn.size > 400) drawn.clear();
+  if (!drawn.has(key)) drawn.set(key, [ground(cell), house(cell)]);
+  return drawn.get(key);
+}
+function layers(land, { selected = null, raised = null, free = true } = {}) {
+  const mist = [], shadow = [], top = [];
+  land.forEach((cell, i) => {
+    const [x, y] = seat(i), at = `transform="translate(${x} ${f(y)})"`;
     if (!cell) {
-      mist += `<g ${at}>${slab('#d9fbf6', 0, 'opacity=".2" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"')}${free ? plus : ''}</g>` + (i % 3 ? '' : puff(x, f(y)));
-      continue;
+      mist.push(`<g ${at}>${slab('#d9fbf6', 0, 'opacity=".2" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"')}${free ? plus : ''}</g>` + (i % 3 ? '' : puff(x, f(y))));
+      shadow.push('');
+      top.push('');
+      return;
     }
-    shadow += `<g ${at}>${slab('#0b5f77', 9, 'opacity=".5"')}${slab('#c77f48', 6)}${slab('#ffe6a4', 3)}</g>`;
-    top += `<g ${at}><g class="${raised === i ? 'sb-pop' : ''}">${ground(cell)}${selected === i ? slab('none', 0, 'stroke="#fff" stroke-width="4"') : ''}${house(cell)}</g></g>`;
-  }
-  return `<svg class="sb-sea" aria-hidden="true" viewBox="0 0 ${table.w} ${table.h}">${mist}${shadow}${top}${flags.map((i, k) => flag(i, k)).join('')}</svg>`;
+    const [soil, home] = art(cell);
+    mist.push('');
+    shadow.push(`<g ${at}>${slab('#0b5f77', 9, 'opacity=".5"')}${slab('#c77f48', 6)}${slab('#ffe6a4', 3)}</g>`);
+    top.push(`<g ${at}><g class="${raised === i ? 'sb-pop' : ''}">${soil}${selected === i ? slab('none', 0, 'stroke="#fff" stroke-width="4"') : ''}${home}</g></g>`);
+  });
+  return [...mist, ...shadow, ...top];
+}
+export function island(land, options = {}) {
+  return `<svg class="sb-sea" aria-hidden="true" viewBox="0 0 ${table.w} ${table.h}">${layers(land, options).map(part => `<g>${part}</g>`).join('')}${(options.flags || []).map((i, k) => flag(i, k)).join('')}</svg>`;
+}
+// The same picture on the screen, with only the changed cells drawn anew. `before` is what this gave the last time.
+export function redraw(svg, before, land, options) {
+  const next = layers(land, options);
+  next.forEach((part, i) => { if (part !== before?.[i]) svg.children[i].innerHTML = part; });
+  return next;
 }
