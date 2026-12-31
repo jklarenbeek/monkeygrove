@@ -2,9 +2,12 @@ import { audio } from '../audio.js';
 import { activeProfile, persistNow } from '../state.js';
 import { render } from '../screens/core.js';
 import { button, fitting, say as s } from '../atlas/paper.js';
-import { colours, kits, tabs } from '../town/plan.js';
+import { colours, east, kits, tabs, west } from '../town/plan.js';
+import { wishes } from '../town/wish-lines.js';
+import { prizeText } from '../atlas/seedprize.js';
 import { label as nameOf } from '../town/names.js';
 import { character } from './rings.js';
+import { nextNumber, numberOf, partied, touching, view } from './deals.js';
 import { cells, move, put } from './isle.js';
 import { chart } from './small.js';
 import { island, piece, seat, table } from './paper.js';
@@ -29,6 +32,7 @@ function enter(a) {
   a.previous = a.p.sea;
   a.sea = readSea(a.p);
   a.saved = a.sea.isles[a.n]?.land || Array(cells).fill(null);
+  a.no = numberOf(a.sea.isles[a.n]) ?? nextNumber(a.p, a.sea);
   Object.assign(a, { land: a.saved, history: [], selected: null, raised: null, moving: false, page: null, note: '' });
 }
 
@@ -68,6 +72,12 @@ function footer(a) {
 }
 
 const pages = {
+  wishes: a => `<h2>🎉 ${s('Buurtwensen', 'Neighbourhood wishes')}</h2>
+    ${partied(a.p, a.no) ? `<p>${s('Hier was al feest!', 'This island has had its party!')}</p>` : `<p>${s('Komen alle drie de wensen uit? Dan is het feest!', 'Do all three wishes come true? Then it is party time!')}</p>`}
+    <ul class="sb-wishes">${a.wishes.map(([met, text]) => `<li>${met ? '✅' : '⬜'} ${text}</li>`).join('')}</ul>
+    ${button('sb-close', s('Verder bouwen', 'Keep building'), 'sb-yellow')}`,
+  party: a => `<h2>🎉 ${s('Feest op je eiland!', 'A party on your island!')}</h2><p role="status">${prizeText(a.prize, false)}</p>
+    ${button('sb-close', s('Verder bouwen', 'Keep building'), 'sb-yellow')}`,
   leave: () => `<h2>${s('Je bouwplan staat nog klaar.', 'Your plans are still here.')}</h2>
     ${button('sb-close', s('Terug naar mijn plan', 'Back to my plans'), 'sb-yellow')}${button('sb-discard', s('Zonder bewaren', 'Discard changes'))}`,
   shelf: a => `<h2>${s('Op de plank', 'On the shelf')}</h2><p>${s('Kies wat hier komt. Wat er nu staat, gaat op de plank.', 'Pick what comes here. What is here now goes on the shelf.')}</p>
@@ -75,7 +85,7 @@ const pages = {
     ${button('sb-close', s('Terug', 'Back'), 'sb-yellow')}`,
 };
 
-const board = a => island(a.land, { selected: a.selected, raised: a.raised, free: a.selected == null || a.moving }) + a.land.map((cell, i) => {
+const board = a => island(a.land, { flags: [west(a.no), east(a.no)], selected: a.selected, raised: a.raised, free: a.selected == null || a.moving }) + a.land.map((cell, i) => {
   const [x, y] = seat(i), spot = 'ABCDE'[i % 5] + (Math.floor(i / 5) + 1);
   return `<button type="button" class="sb-cell" id="sb-cell-${i}" style="left:${x / table.w * 100}%;top:${y / table.h * 100}%"
     aria-label="${spot} · ${cell ? title(cell.id) : s('Mist', 'Mist')}" ${pressed(a.selected === i)}></button>`;
@@ -86,6 +96,7 @@ function update(a) {
   a.dirty = text(a.land) !== text(a.saved);
   a.quote = cost(a.p, a.land);
   a.plans = kits.filter(k => k.price && cost(a.p, [{ id: k.id }]).total).map(k => k.id);
+  a.wishes = wishes({ ...view({ land: a.land, no: a.no }), near: touching });
   const page = get('.sb-page');
   page.hidden = !a.page;
   get('.sb-work').hidden = !!a.page;
@@ -95,6 +106,7 @@ function update(a) {
   }
   page.innerHTML = '';
   get('#sb-wallet').textContent = '🍌 ' + a.p.bananas;
+  get('#sb-wishes').textContent = '🎉 ' + (partied(a.p, a.no) ? '✓' : a.wishes.filter(([met]) => met).length + '/3');
   get('.sb-board').innerHTML = board(a);
   get('.sb-hint').textContent = hint(a);
   get('.sb-drawer').innerHTML = (a.selected == null ? drawer(a) : dressing(a)) + footer(a);
@@ -123,14 +135,16 @@ function touch(a, i) {
 }
 
 function store(a) {
-  if (!saveIsle(a.p, a.previous, a.n, a.land, a.quote.total, persistNow)) {
+  let prize = null;
+  if (!saveIsle(a.p, a.previous, a.n, a.land, a.quote.total, gift => { prize = gift; return persistNow(); })) {
     a.note = s('Niet bewaard. Je bananen zijn veilig.', 'Could not save. You kept your bananas.');
     return;
   }
   enter(a);
   a.g.refreshHudCounts?.();
   a.note = s('Bewaard! Je eiland is gegroeid.', 'Saved! Your island has grown.');
-  audio.sfx('sparkle');
+  audio.sfx(prize ? 'chest' : 'sparkle');
+  if (prize) Object.assign(a, { page: 'party', prize });
 }
 
 function act(a, id) {
@@ -160,7 +174,7 @@ function act(a, id) {
     Object.assign(a, { selected: null, moving: false });
   } else if (what === 'undo' && a.history.length) Object.assign(a, { land: a.history.pop(), selected: null, moving: false });
   else if (what === 'save') store(a);
-  else if (what === 'shelf') a.page = 'shelf';
+  else if (what === 'shelf' || what === 'wishes') a.page = what;
   else if (what === 'take') {
     const done = swap(p, a.previous, a.n, n, persistNow);
     if (done) enter(a);
@@ -170,13 +184,13 @@ function act(a, id) {
 }
 
 // `n` is which of the five islands, `isle` its number in the sea, which decides only how the water around it looks.
-export function build(g, n, isle, back) {
+export function build(g, n, isle, back, brush = 'land') {
   const p = g.profile;
   if (!p || p !== activeProfile()) return;
   const root = render(`<section class="sb-page" hidden></section><section class="sb-work" data-green="${character(isle).green}">
-    <header>${icon('back', '‹', s('Terug', 'Back'))}<h2>${s('Mijn eiland', 'My island')} ${n + 1}</h2><b id="sb-wallet"></b></header>
+    <header>${icon('back', '‹', s('Terug', 'Back'))}<h2>${s('Eiland', 'Island')} ${n + 1}</h2>${icon('wishes', '', s('Buurtwensen', 'Neighbourhood wishes'))}<b id="sb-wallet"></b></header>
     <div class="sb-board"></div><p class="sb-hint" role="status"></p><div class="sb-drawer"></div></section>`, 'sb-screen', 'town');
-  const a = { g, p, n, back, root, tab: 0, brush: 'land' };
+  const a = { g, p, n, back, root, tab: 0, brush };
   enter(a);
   update(a);
   root.onclick = e => {

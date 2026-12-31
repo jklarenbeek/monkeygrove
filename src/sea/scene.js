@@ -1,15 +1,16 @@
 import { Color } from 'three';
 import { Place } from '../chamber/index.js';
-import { makeCharacter } from '../entities.js';
+import { makeCharacter, makeTextSprite } from '../entities.js';
 import { sculptor } from '../grove/sculptor.js';
 import { getCreature } from '../models.js';
 import { reducedMotion } from '../a11y.js';
 import { beacon, corners } from '../town/hex-art.js';
 import { surface } from '../town/hex-world.js';
 import { lampWindows, model } from '../town/models.js';
-import { col, kits, row, width } from '../town/plan.js';
+import { col, east, kits, row, west, width } from '../town/plan.js';
 import { rotor } from '../town/rotor.js';
 import { closet } from '../town/wear.js';
+import { villages } from '../villages/atlas.js';
 import { beside } from './isle.js';
 import { aside, post, shown } from './paper.js';
 
@@ -60,7 +61,8 @@ export function footprint(land, path = stones(land)) {
 
 const neighbours = ['duckling', 'bunny', 'kitten', 'turtle'];
 export class IslePlace extends Place {
-  constructor(world, land) {
+  // `guests` are the neighbours with an order, as [who, what they ask for or nothing].
+  constructor(world, land, { guests = [], number } = {}) {
     super(world, 'hub');
     this.land = land;
     const path = stones(land);
@@ -83,6 +85,8 @@ export class IslePlace extends Place {
     this.spawn = { x: quay.x, z: quay.z + 2 };
     this.boat = { x: quay.x + 3, z: quay.z + 4 };
     this._boat(art);
+    this._flags(art, land, number);
+    this._guests(guests, path);
   }
 
   _piece(art, b, flowers, cell, i) {
@@ -134,6 +138,48 @@ export class IslePlace extends Place {
     this.registerPickable(who, cell, { anchorY: .35 });
     let time = this.homes * 900;
     if (!reducedMotion()) this.addEntity({ update: dt => { time += dt; who.rotation.y = .5 * Math.sin(time * .0007); } });
+  }
+
+  // The road between the two flags is where the bus comes through.
+  _flags(art, land, number) {
+    if (!Number.isInteger(number)) return;
+    [[west(number), -1, '#018694'], [east(number), 1, '#ff4a31']].forEach(([i, side, colour]) => {
+      if (!land[i]) return;
+      const c = middle(i), p = this.worldPos(c.x, c.z), b = art.batch(this.group), x = p.x + 2.55 * side, z = p.z - 1.05;
+      b.box('#734932', x, .75, z, .1, 1.5, .1);
+      b.box('#ffd84a', x, 1.52, z, .18, .14, .18);
+      b.box(colour, x - .36 * side, 1.2, z, .62, .42, .06);
+      b.box('#fff9e2', x - .36 * side, 1.2, z + .035, .2, .18, .03);
+      b.finish();
+    });
+  }
+
+  // Tuk, Pip and Olli wait near the boat, a few steps apart and never in the way.
+  _guests(guests, path) {
+    this.guests = [];
+    const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), taken = [this.spawn, { x: this.spawn.x, z: this.spawn.z - 1 }];
+    const free = this.cells.flatMap((line, z) => line.flatMap((c, x) => (c?.walk && c.ch === 'X' ? [{ x, z }] : [])))
+      .filter(at => path.every(stone => far(at, stone) > 1.5)).sort((a, b) => far(a, this.spawn) - far(b, this.spawn));
+    for (const [who, want] of guests) {
+      const at = free.find(cell => this.cellAt(cell.x, cell.z).walk && taken.every(other => far(cell, other) >= 1.9));
+      if (!at) return;
+      taken.push(at);
+      const { friend } = villages[who], body = makeCharacter(getCreature(friend).small, .7, null, `creature:${friend}:s`);
+      const sign = want ? makeTextSprite(want, { fontSize: 44, bg: '#fff9e2', scale: 1.5 }) : null;
+      body.position.copy(this.worldPos(at.x, at.z));
+      if (sign) {
+        sign.position.set(0, 1.62, 0);
+        body.add(sign);
+      }
+      this.group.add(body);
+      this.cellAt(at.x, at.z).walk = false;
+      this.registerPickable(body, at, { anchorY: .4 });
+      this.guests.push({ who, ...at, sign });
+    }
+  }
+  thank(who) {
+    const guest = this.guests.find(one => one.who === who);
+    guest?.sign?.removeFromParent();
   }
 
   _boat(art) {

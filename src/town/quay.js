@@ -6,7 +6,7 @@ import { button, choices, say } from '../atlas/paper.js';
 import { prizeText, saveGardenPrize } from '../atlas/seedprize.js';
 import { budget, fundQuay, project, switchLift } from './budget.js';
 import { market } from './freight.js';
-import { crane } from './port.js';
+import { crane } from './cargo.js';
 import { face } from './portrait.js';
 
 const line = key => t('quay.' + key);
@@ -71,9 +71,9 @@ function question(game, plan) {
     ${control('reset', 'compare')}`;
 }
 
-export function drawQuay({ root, quay: game, p }, focus) {
+export function drawQuay({ root, quay: game, p, look }, focus) {
   const { phase, credit, fees } = game;
-  const plan = budget(fees, credit), { lines } = market(p);
+  const plan = budget(fees, credit), { lines } = market(p, undefined, look);
   const intro = phase === 'choose', built = phase === 'built';
   root.innerHTML = `<section class="hx-land pk-board q-board">
     <header>${button('hx-back', '‹')}<h2>${line('title')}</h2>${button('q-reset-plan', '↻')}</header>

@@ -50,6 +50,10 @@ body:has(.screen.sb-screen) :is(#hud,#top-stack,#toasts) { visibility:hidden; }
 .sb-page h2,.sb-page p { margin:0; }
 .sb-shelf { display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); }
 .sb-shelf button { background:#48bfcb; }
+.sb-work header > :is(button,b) { flex:none; }
+.sb-work header h2 { flex:1; min-width:0; padding:0; }
+.sb-screen #sb-wishes { white-space:nowrap; padding:4px 10px; }
+.sb-wishes { list-style:none; margin:0; padding:0; display:grid; gap:9px; text-align:left; }
 .sb-pop { animation:sb-pop .35s ease-out; }
 @keyframes sb-pop { from { transform:translateY(-16px) scale(.82); } 60% { transform:translateY(2px) scale(1.05); } }
 .large-text :is(.sb-drawer nav,.sb-picks,.sb-tools) { flex-wrap:wrap; }

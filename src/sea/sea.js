@@ -1,10 +1,11 @@
 import { explorerName } from '../i18n.js';
-import { say as s, sheet } from '../atlas/paper.js';
+import { button, say as s, sheet } from '../atlas/paper.js';
 import { closeScreen, esc } from '../screens/core.js';
 import { dressUp, head, within } from '../screens/figures.js';
 import { activeProfile, persistNow, profiles } from '../state.js';
 import { build } from './build.js';
 import { sea, spots } from './chart.js';
+import { openMarket } from './market.js';
 import { mains, ownOf, seating, seats } from './rings.js';
 import { readSea } from './save.js';
 import { chart } from './small.js';
@@ -56,7 +57,7 @@ function harbour(taken, seat, me) {
     return mine ? `<button type="button" id="isle-${n}">${art}<b>${label}</b></button>` : `<div class="sea-look"><span class="sea-mist"></span><b>${label}</b></div>`;
   }).join('');
   return `<h3>${mine ? s('Kies een eiland en ga bouwen!', 'Pick an island and start building!') : s('Eilanden van {0}', 'Islands of {0}').replace('{0}', () => esc(explorerName(p)))}</h3>
-    <div class="sea-five">${cards}</div>`;
+    <div class="sea-five">${cards}</div>${mine && isles.some(isle => isle?.land.some(Boolean)) ? button('market', '🍓 ' + s('Havenmarkt', 'Harbour market'), 'at-mint at-wide') : ''}`;
 }
 
 export function openSea(g, back = closeScreen, at) {
@@ -71,6 +72,12 @@ export function openSea(g, back = closeScreen, at) {
       const owner = [...taken].find(([, place]) => place === seat)[0].id;
       closeScreen();
       return g.switchTo('isle', { n, owner });
+    }
+    if (id === 'market') {
+      const first = Math.max(0, readSea(p).isles.findIndex(isle => isle?.land.some(Boolean)));
+      const make = brush => build(g, first, five(home)[first], trade, brush);
+      const trade = () => openMarket(g, () => openSea(g, back), make);
+      return trade();
     }
     if (what === 'isle-') build(g, n, five(home)[n], () => openSea(g, back));
   }, back, 'sea-screen');

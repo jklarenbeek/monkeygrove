@@ -6,8 +6,8 @@ import { villages } from '../villages/atlas.js';
 import { destination, journey, earned, pier } from './life.js';
 import { limit } from './plan.js';
 
-export const partners = ['Tuk', 'Pip', 'Olli'];
-export const goods = ['🚌', '🌷', '🍦'];
+import { partners, goods } from './order-lines.js';
+export { partners, goods };
 
 // A village keeps its own stop, flower stand or ice cart after its first
 // order, even after the explorer redesigns the district or visits another.

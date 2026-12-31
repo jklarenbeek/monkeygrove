@@ -2,7 +2,9 @@ import { name, label, effect } from './names.js';
 export { name };
 import { say as s } from '../atlas/paper.js';
 export { face } from './portrait.js';
-import { colours, kits, limit, tabs, wishChecks, lot, survey } from './plan.js';
+import { wishes } from './wish-lines.js';
+export { wishes };
+import { colours, kits, limit, tabs, lot, survey } from './plan.js';
 import { t } from '../i18n.js';
 import { prizeText } from '../atlas/seedprize.js';
 import { postcard } from './bay.js';
@@ -13,21 +15,6 @@ export const icon = (id, value, title, attrs = '') =>
   btn(id, value, `aria-label="${title}" title="${title}" ${attrs}`);
 const pressed = yes => `aria-pressed="${yes}"`;
 export const bay = () => s('Bouwbaai', 'Build Bay');
-
-export function wishes({ tiles, index, info }) {
-  const labels = [
-    s('Verbind de twee vlaggen met een weg.', 'Join both flags with a road.'),
-    s('Plek voor 6 buren langs de weg. Per huis 3.', 'Room for 6 by the road. Each house holds 3.'),
-    s('Maak minstens een vijfde van 25 vakjes groen.', 'Make at least a fifth of 25 plots green.'),
-    s('Zorg voor 4 stroom en genoeg voor alles.', 'Supply 4 power and cover all needs.'),
-    s('Bouw een veranda naast een huis.', 'Put a porch next to a house.'),
-    s('Verkoop 4 ijsjes. Elke salon verkoopt er 2.', 'Sell 4 ice creams. Each shop sells 2.'),
-    s('Plek voor 12. Een flat telt als twee huizen.', 'Room for 12. Flats count as two houses.'),
-    s('Maak minstens 40% van de 25 vakjes groen.', 'Make at least 40% of the 25 plots green.'),
-    s('Ruimte voor 9 buren en 6 groene vakjes.', 'Room for 9 neighbours and 6 green plots.'),
-  ];
-  return wishChecks(tiles, index, info).map(([met, i]) => [met, labels[i]]);
-}
 
 export function tip(state) {
   const { brush, selected, moving, tiles, info, hints, note, raised } = state;

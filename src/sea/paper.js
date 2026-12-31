@@ -41,7 +41,9 @@ export const piece = cell => `<svg aria-hidden="true" viewBox="-34 -42 68 82">${
 
 const puff = (x, y) => `<g transform="translate(${x} ${y})" fill="#fff"><ellipse rx="19" ry="8" opacity=".34"/><ellipse cx="-7" cy="-5" rx="10" ry="6" opacity=".3"/></g>`;
 const plus = '<path d="M-7 0H7M0 -7V7" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>';
-export function island(land, { selected = null, raised = null, free = true } = {}) {
+// The bus comes in at the blue flag and goes out at the red one.
+const flag = (i, k) => `<g transform="translate(${seat(i)[0] + (k ? 27 : -27)} ${f(seat(i)[1] - 12)}) scale(${k ? 1 : -1} 1)"><path d="M0 14V-20" stroke="#734932" stroke-width="3" stroke-linecap="round"/><path d="M-1 -20H-17L-12 -14L-17 -8H-1Z" fill="${k ? '#ff4a31' : '#018694'}" stroke="#fff" stroke-width="1.5"/></g>`;
+export function island(land, { selected = null, raised = null, free = true, flags = [] } = {}) {
   let shadow = '', mist = '', top = '';
   for (let i = 0; i < cells; i++) {
     const [x, y] = seat(i), cell = land[i], at = `transform="translate(${x} ${f(y)})"`;
@@ -52,5 +54,5 @@ export function island(land, { selected = null, raised = null, free = true } = {
     shadow += `<g ${at}>${slab('#0b5f77', 9, 'opacity=".5"')}${slab('#c77f48', 6)}${slab('#ffe6a4', 3)}</g>`;
     top += `<g ${at}><g class="${raised === i ? 'sb-pop' : ''}">${ground(cell)}${selected === i ? slab('none', 0, 'stroke="#fff" stroke-width="4"') : ''}${house(cell)}</g></g>`;
   }
-  return `<svg class="sb-sea" aria-hidden="true" viewBox="0 0 ${table.w} ${table.h}">${mist}${shadow}${top}</svg>`;
+  return `<svg class="sb-sea" aria-hidden="true" viewBox="0 0 ${table.w} ${table.h}">${mist}${shadow}${top}${flags.map((i, k) => flag(i, k)).join('')}</svg>`;
 }
