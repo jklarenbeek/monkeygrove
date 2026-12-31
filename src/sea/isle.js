@@ -35,13 +35,14 @@ export function network(land, start, edge) {
 }
 
 // New land joins its neighbours by itself. A road opens to roads and to front doors, a stream to streams.
-// A side that was already open to this cell is met. Nothing else about the neighbours changes.
+// A side that was already open to this cell is met. Building on land keeps the ways that cross it, and
+// nothing else about the neighbours changes.
 const way = id => (id === 'road' ? 'r' : id === 'stream' ? 'w' : null);
 const door = id => kits.some(k => k.id === id);
 export function put(land, i, { id, paint = 0, style = 0 }) {
   if (!integer(i, area) || !kinds.includes(id)) return land;
   const next = [...land], mine = way(id);
-  let sides = meadow;
+  let sides = land[i]?.sides ?? meadow;
   beside[i].forEach((j, k) => {
     const other = land[j];
     if (!other) return;
@@ -54,6 +55,14 @@ export function put(land, i, { id, paint = 0, style = 0 }) {
   });
   next[i] = { id, paint, style, sides };
   return next;
+}
+
+// A cell moves to an empty one and joins there afresh. Back in the mist, its old neighbours keep their ends open.
+export function move(land, from, to) {
+  if (!land[from] || land[to] || !integer(to, area)) return land;
+  const { id, paint, style } = land[from], next = [...land];
+  next[from] = null;
+  return put(next, to, { id, paint, style });
 }
 
 const valid = c => !!c && kinds.includes(c.id) && integer(c.paint, colours.length) && integer(c.style, 3) &&

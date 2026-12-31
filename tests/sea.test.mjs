@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { character, mainOf, mains, ownOf, seating, seats } from '../src/sea/rings.js';
-import { berth, beside, cells, facing, joined, kinds, meadow, network, put, read, write } from '../src/sea/isle.js';
+import { berth, beside, cells, facing, joined, kinds, meadow, move, network, put, read, write } from '../src/sea/isle.js';
 import { builds, carry, own, shore, street } from '../src/sea/carry.js';
 import { sea, spots } from '../src/sea/chart.js';
 import { around, chartFor, coast, fits, hexes, infill, patterns, turn } from '../src/town/hex.js';
@@ -156,6 +156,14 @@ test('new land joins by itself and leaves the rest of the island alone', () => {
   land = put(land, 10, { id: 'stream' });
   assert.equal(joined(land, 10, 0), 'w');
   assert.deepEqual([...network(land, 12, 'r')].sort(), [12, 13, 14]);
+  // A house built on land with a road through it leaves the road open.
+  const crossed = land.with(7, { id: 'land', paint: 0, style: 0, sides: 'rggrgg' });
+  assert.match(put(crossed, 7, { id: 'home' })[7].sides, /^r..r/);
+  const moved = move(land, 14, 18);
+  assert.equal(moved[14], null);
+  assert.equal(moved[18].paint, 2);
+  assert.equal(joined(moved, 13, 1), 'r');
+  assert.equal(move(land, 14, 13), land);
   assert.equal(put(land, 25, { id: 'road' }), land);
   assert.equal(put(land, 1, { id: 'castle' }), land);
 });

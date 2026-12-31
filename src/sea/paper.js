@@ -1,0 +1,51 @@
+import { beacon, corners, landscape } from '../town/hex-art.js';
+import { block, model } from '../town/models.js';
+import { verge } from '../town/sites.js';
+import { col, kits, row } from '../town/plan.js';
+import { seasonNow } from '../town/wear.js';
+import { cells, meadow } from './isle.js';
+
+// The island on the building table: every cell large enough for a finger, drawn with the land and the
+// houses of the walk outside. Two rows overlap by a quarter, as hexagons do.
+export const table = { w: 344, h: 302 };
+export const seat = i => [42 + 60 * col(i) + (row(i) % 2 ? 30 : 0), 48 + 51.96 * row(i)];
+const outline = corners.map(([x, y]) => [x * 10, f(y * 10.392)]).join(' ');
+function f(n) { return Math.round(n * 100) / 100; }
+const slab = (fill, dy, more = '') => `<polygon points="${outline}" transform="translate(0 ${dy})" fill="${fill}" ${more}/>`;
+const mini = (art, scale) => `<g transform="scale(${scale}) translate(-24 -31)">${art}</g>`;
+
+// A single piece of road or river shows what it is before it has a neighbour.
+const alone = { road: 'rggrgg', stream: 'wggwgg' };
+export function ground({ id, sides }) {
+  const layers = [], shown = sides === meadow && alone[id] ? alone[id] : sides;
+  landscape(shown, (colour, h, polygon) => layers.push([h, `<polygon fill="${colour}" points="${polygon.map(([x, y]) => f(x * 10) + ',' + f(y * 10.392)).join(' ')}"/>`]), seasonNow());
+  return layers.sort(([a], [b]) => a - b).map(([, svg]) => svg).join('');
+}
+const post = block(26, 26, 0, 6, 6, 26, '#a85b36') + block(12, 27, 20, 34, 4, 14, '#fff4cf') + block(16, 31, 25, 20, 1, 4, '#22958e');
+function house(cell) {
+  const { id, sides } = cell;
+  if (id === 'beacon') return mini(beacon(true, block), .5);
+  if (id === 'sign') return mini(post, .6);
+  if (id === 'patch') return mini(model({ id: 'garden', paint: 0, style: 1 }), .6);
+  if (id === 'road' || !kits.some(k => k.id === id)) return '';
+  // A house with only a path to its door stands in the middle. Beside a road that goes on, it makes room.
+  const through = [...sides].filter(edge => edge !== 'g').length > 1, { x, z } = through ? verge(sides) : { x: 0, z: 0 };
+  return `<g transform="translate(${x * 8} ${z * 8})">${mini(model(cell), through ? .5 : .62)}</g>`;
+}
+export const piece = cell => `<svg aria-hidden="true" viewBox="-34 -42 68 82">${slab('#c77f48', 5)}${ground(cell)}${house(cell)}</svg>`;
+
+const puff = (x, y) => `<g transform="translate(${x} ${y})" fill="#fff"><ellipse rx="19" ry="8" opacity=".34"/><ellipse cx="-7" cy="-5" rx="10" ry="6" opacity=".3"/></g>`;
+const plus = '<path d="M-7 0H7M0 -7V7" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>';
+export function island(land, { selected = null, raised = null, free = true } = {}) {
+  let shadow = '', mist = '', top = '';
+  for (let i = 0; i < cells; i++) {
+    const [x, y] = seat(i), cell = land[i], at = `transform="translate(${x} ${f(y)})"`;
+    if (!cell) {
+      mist += `<g ${at}>${slab('#d9fbf6', 0, 'opacity=".2" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 5"')}${free ? plus : ''}</g>` + (i % 3 ? '' : puff(x, f(y)));
+      continue;
+    }
+    shadow += `<g ${at}>${slab('#0b5f77', 9, 'opacity=".5"')}${slab('#c77f48', 6)}${slab('#ffe6a4', 3)}</g>`;
+    top += `<g ${at}><g class="${raised === i ? 'sb-pop' : ''}">${ground(cell)}${selected === i ? slab('none', 0, 'stroke="#fff" stroke-width="4"') : ''}${house(cell)}</g></g>`;
+  }
+  return `<svg class="sb-sea" aria-hidden="true" viewBox="0 0 ${table.w} ${table.h}">${mist}${shadow}${top}</svg>`;
+}
