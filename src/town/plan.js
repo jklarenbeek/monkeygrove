@@ -123,12 +123,13 @@ export function roadHint(tiles, index) {
   return null;
 }
 
-export function survey(tiles, index) {
+// `near` gives the plots a plot is joined to. An island of the sea has six sides and brings its own (sea/deals.js).
+export function survey(tiles, index, near = neighbours) {
   const start = west(index), end = east(index);
   const paths = new Map(), connected = new Set();
   if (tiles[start]?.id === 'road') paths.set(start, [start]);
   for (const [i, path] of paths) {
-    for (const j of neighbours(i)) {
+    for (const j of near(i)) {
       if (!tiles[j]) continue;
       if (tiles[j].id !== 'road') connected.add(j);
       else if (!paths.has(j)) paths.set(j, [...path, j]);
@@ -151,17 +152,17 @@ export function survey(tiles, index) {
     sales.set(i, served);
     left -= served;
   }
-  const green = tiles.filter(t => t && kit(t.id).tab === 3 && t.id !== 'wheel').length;
+  const green = tiles.filter(t => t && kit(t.id)?.tab === 3 && t.id !== 'wheel').length;
   return { connected, roads: paths, route: paths.get(end), people: homes * 3, power, used, ice, shops, sales, visitors, green };
 }
 
-export function wishChecks(tiles, index, r = survey(tiles, index)) {
+export function wishChecks(tiles, index, r = survey(tiles, index), near = neighbours) {
   const wants = [
     !!r.route,
     r.people >= 6,
     r.green >= 5,
     r.power >= 4 && r.used <= r.power,
-    tiles.some((t, i) => t?.id === 'porch' && neighbours(i).some(j => tiles[j]?.id === 'home')),
+    tiles.some((t, i) => t?.id === 'porch' && near(i).some(j => tiles[j]?.id === 'home')),
     r.visitors >= 4,
     r.people >= 12,
     r.green >= 10,

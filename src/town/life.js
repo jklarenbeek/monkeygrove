@@ -14,17 +14,20 @@ export function address(index, i) {
   return { x: pier.x + 1 + 2 * col(i), z: pier.z + 2 * (row(i) - row(west(index))) };
 }
 
+// Everything along the road, each with the shortest way to its door.
+export const stopsOf = (tiles, info, near = neighbours) => tiles.flatMap((t, i) => {
+  if (!info.connected.has(i)) return [];
+  const path = near(i).map(j => info.roads.get(j)).filter(Boolean).sort((a, b) => a.length - b.length)[0];
+  return [{ id: t.id, i, path }];
+});
+
 export function district(p) {
   if (!Array.isArray(p?.town?.districts) || !p.town.districts.length) return null;
   const { districts, current: index } = readTown(p.town);
   const tiles = districts[index];
   if (!Array.isArray(p.town.districts[index]) || p.town.districts[index].length !== area) return null;
   const info = survey(tiles, index);
-  const stops = tiles.flatMap((t, i) => {
-    if (!info.connected.has(i)) return [];
-    const path = neighbours(i).map(j => info.roads.get(j)).filter(Boolean).sort((a, b) => a.length - b.length)[0];
-    return [{ id: t.id, i, path }];
-  });
+  const stops = stopsOf(tiles, info);
   const shore = chartFor(p, index, tiles);
   return { index, tiles, info, stops, source: p.town, coasts: p.coasts,
     coast: shore.moves.length || shore.lit ? shore : null };

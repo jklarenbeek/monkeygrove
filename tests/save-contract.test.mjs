@@ -56,7 +56,18 @@ const version3 = (lang) => ({
   profiles: [{ id: 'p3', name: 'Pim', lang, bananas: 41, created: 1781500000000, ...played }],
 });
 
+// A street and a shore of the old bays, an island from the mist, and the receipts that go with them.
+const sea = {
+  v: 1, seat: 12, shelf: [[0, 2], { v: 1, from: [1, 0], land: [[7, 16, 0, 0, 'rggrgg']] }], done: [0, 3, 8],
+  isles: [{ v: 1, from: [0, 0], land: [[10, 0, 0, 0, 'rggggg'], [11, 4, 3, 1, 'gggrgg']] }, null,
+    { v: 1, no: 5, land: [[12, 17, 0, 0, 'wggwgg']] }, null, null],
+};
+
 const fixtures = {
+  'version 3 with islands in the sea': {
+    v: 3, activeProfile: 'p1', settings: { lang: 'nl', sfx: true, music: true },
+    profiles: [{ id: 'p1', name: 'Noor', lang: 'nl', created: 1, sea }],
+  },
   'version 1': {
     v: 1, activeProfile: 'p1', settings: { lang: 'en', sfx: true, music: true },
     profiles: [{ id: 'p1', name: 'Old', bananas: 12, created: 1 }],

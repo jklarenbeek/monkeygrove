@@ -8,6 +8,7 @@ import { createCurriculumState, setCurriculumGroep, applyParentPatch, schoolStag
 import { readBook } from '../expeditions/book.js';
 import { readGrove } from '../atlas/grove.js';
 import { readTown, orderFlags } from '../town/plan.js';
+import { portable } from '../sea/save.js';
 import { readTrail } from '../math/trail.js';
 import { readDesign } from '../grove/lanterns.js';
 import { readStars } from '../seasons.js';
@@ -92,7 +93,7 @@ function copy(p) {
   const builds = BUILDS.map(b => b.id);
   const a = p.story;
   const town = readTown(p.town);
-  const school = getPack(c.packId);
+  const school = getPack(c.packId), sea = portable(p);
   const stage = school.stages.find(s => s.id === c.stage)?.id ?? null;
   return {
     lang: p.lang, avatar, owned, pets, bananas: count(p.bananas),
@@ -101,6 +102,7 @@ function copy(p) {
     expeditions: readBook(p.expeditions), workshop: readDesign(p.workshop) || undefined,
     groveLand: readGrove(p.groveLand), town, starTree: readStars(p.starTree),
     ...(Array.isArray(p.townOrders) && { townOrders: orderFlags(p, town.districts.length) }),
+    ...(sea && { sea }),
     beach: readBeach(p.beach), clock: readClock(p.clock), splash: album(p.splash), island: { built: include(p.island?.built, builds), seen: include(p.island?.seen, builds), perkDay: null },
     story: {
       phase: count(a?.phase, 6), mimiPhase: count(a?.mimiPhase, 2), crabKingReconciled: a?.crabKingReconciled === true,

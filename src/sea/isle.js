@@ -3,7 +3,7 @@ import { area, colours, col, kits, row, width } from '../town/plan.js';
 
 // One island is twenty-five cells of land in five rows. The odd rows lie half a step to the right, so
 // every cell has six neighbours. Sides run clockwise from east, as on the old coast.
-export const cells = area;
+export const cells = area, numbers = 64;
 export const kinds = [...kits.map(k => k.id), 'land', 'stream', 'beacon', 'patch', 'sign'];
 const integer = (n, max) => Number.isInteger(n) && n >= 0 && n < max;
 const steps = [
@@ -69,23 +69,24 @@ const valid = c => !!c && kinds.includes(c.id) && integer(c.paint, colours.lengt
   typeof c.sides === 'string' && /^[grwv]{6}$/.test(c.sides);
 
 // The one description of an island, for the save, for a file and later for a friend: numbers and sides, no
-// words of a child. `from` names the old street or coast whose receipts belong to this island.
+// words of a child. `from` names the old street or coast whose receipts belong to this island. One that rose from
+// the mist has a number of its own instead (`no`). It keeps it for good, also when the child clears all the land.
 export function write(isle) {
   if (!Array.isArray(isle?.land) || isle.land.length !== area || !isle.land.every(c => c === null || valid(c))) return null;
   const from = origin(isle.from);
-  if (isle.from && !from) return null;
-  return { v: 1, ...(from && { from }), land: isle.land.flatMap((c, i) => (c ? [[i, kinds.indexOf(c.id), c.paint, c.style, c.sides]] : [])) };
+  if (isle.from && !from || !from && isle.no != null && !integer(isle.no, numbers)) return null;
+  return { v: 1, ...(from ? { from } : isle.no != null && { no: isle.no }), land: isle.land.flatMap((c, i) => (c ? [[i, kinds.indexOf(c.id), c.paint, c.style, c.sides]] : [])) };
 }
 const origin = from => (Array.isArray(from) && from.length === 2 && integer(from[0], 2) && integer(from[1], 32) ? [...from] : null);
 export function read(raw) {
   if (raw?.v !== 1 || !Array.isArray(raw.land) || raw.land.length > area) return null;
   const land = Array(area).fill(null), from = origin(raw.from);
-  if (raw.from !== undefined && !from) return null;
+  if (raw.from !== undefined && !from || raw.no !== undefined && (from || !integer(raw.no, numbers))) return null;
   for (const piece of raw.land) {
     if (!Array.isArray(piece) || piece.length !== 5) return null;
     const [i, k, paint, style, sides] = piece, cell = { id: kinds[k], paint, style, sides };
     if (!integer(i, area) || land[i] || !integer(k, kinds.length) || !valid(cell)) return null;
     land[i] = cell;
   }
-  return { land, from };
+  return { land, from, ...(raw.no !== undefined && { no: raw.no }) };
 }

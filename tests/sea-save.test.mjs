@@ -69,11 +69,13 @@ test('a save that fails, or that belongs to an older screen, changes nothing', (
   assert.equal(saveIsle(p, p.sea, own, land, 0, yes), false);
 });
 
-test('an emptied old island keeps its receipts, and one that was mist becomes mist again', () => {
+test('an emptied island keeps its number, so nothing on it can be earned twice', () => {
   const p = builder(1), empty = Array(cells).fill(null);
   assert.ok(saveIsle(p, p.sea, 0, empty, 0, yes));
   assert.deepEqual(readSea(again(p)).isles[0].from, [0, 0]);
   assert.ok(saveIsle(p, p.sea, 1, put(empty, 3, { id: 'land' }), 0, yes));
   assert.ok(saveIsle(p, p.sea, 1, empty, 0, yes));
-  assert.equal(readSea(again(p)).isles[1], null);
+  assert.deepEqual(readSea(again(p)).isles[1], { land: empty, from: null, no: 1 });
+  assert.ok(saveIsle(p, p.sea, 2, empty, 0, yes));
+  assert.equal(readSea(again(p)).isles[2], null);
 });
