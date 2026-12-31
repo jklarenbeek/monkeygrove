@@ -3,13 +3,13 @@ import '../town/shore.css';
 import { reducedMotion } from '../a11y.js';
 import { readGrove } from '../atlas/grove.js';
 import { render } from '../screens/core.js';
-import { activeProfile } from '../state.js';
 import { lift } from '../town/budget.js';
 import { canopy, cargo, crane, drop, fruit } from '../town/cargo.js';
 import { drawFares } from '../town/fares.js';
 import { showMarket, tradeAction } from '../town/market.js';
 import { drawPicnic } from '../town/picnic.js';
 import { drawQuay } from '../town/quay.js';
+import { current } from './current.js';
 import { island, seat, table } from './paper.js';
 
 // The harbour market of the growing sea, with the picnic, the lift and the boat trips beside it. The stalls and
@@ -41,7 +41,7 @@ function plant(a) {
   if (prize?.seed == null) return;
   // The receipt and the cargo wait while the child plants. Coming back draws them again and pays nothing.
   g.atlas.openGarden(g, prize.seed + 1, () => {
-    if (g.profile !== p || p !== activeProfile()) return a.back();
+    if (!current(g, p)) return;
     const view = open({ ...a, paid: null, who: null });
     if (view.fares) drawFares(view);
     else if (view.picnic) drawPicnic(view, 'hx-plant');
@@ -53,7 +53,7 @@ function plant(a) {
 function act(a, id) {
   const { g, p, root } = a;
   if (!root.isConnected) return;
-  if (g.profile !== p || p !== activeProfile()) return a.back();
+  if (!current(g, p)) return;
   if (id === 'hx-plant') return plant(a);
   tradeAction(a, id, i => (i == null ? a.back() : a.make(i ? 'stream' : 'road')));
 }
@@ -80,5 +80,5 @@ function open(a) {
 // `make` opens the building table with a road or a river in hand, for a child who has none yet.
 export function openMarket(g, back, make) {
   const p = g.profile;
-  if (p && p === activeProfile()) showMarket(open({ g, p, back, make, port: islands, plot: readGrove(p.groveLand).plots.home }));
+  if (current(g, p)) showMarket(open({ g, p, back, make, port: islands, plot: readGrove(p.groveLand).plots.home }));
 }

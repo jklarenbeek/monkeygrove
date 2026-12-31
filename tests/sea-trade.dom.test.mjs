@@ -74,7 +74,7 @@ test('the market picks, sails and sells, and stops when the explorer has changed
   assert.equal(back.mock.calls.length, 1);
   g.profile = createProfile('Bo', { lang: 'en' });
   click('fr-load-0');
-  assert.equal(back.mock.calls.length, 2);
+  assert.ok(document.querySelector('#sea-reload'));
   function marketNet() { const n = 2 + (Number(p.freight.day.slice(-2)) + 0) % 2; return n * 2 - 1; }
 });
 
@@ -125,12 +125,14 @@ test('a lesson at the market stays with its explorer, and a brother or sister ge
     steps.slice(0, -1).forEach(click);
     const other = createProfile('Bo', { lang: 'en' }), purse = other.bananas;
     click(steps.at(-1));
-    assert.equal(back.mock.calls.length, 1, flag);
+    assert.ok(document.querySelector('#sea-reload'), flag);
+    assert.equal(back.mock.calls.length, 0);
     assert.equal(other.flags[flag], undefined);
+    // The boat trips remember how far the child came. The two others have nothing to remember yet.
+    if (flag !== 'fares') assert.equal(p.flags[flag], undefined);
     assert.deepEqual([p.bananas, other.bananas], [cash, purse]);
     selectProfile(p.id);
     openMarket(g, back, vi.fn());
-    // The boat trips remember how far the child came.
     steps.forEach(id => document.getElementById(id)?.click());
     assert.ok(p.flags[flag], flag);
     assert.equal(p.bananas, cash + 2, flag);
@@ -148,9 +150,12 @@ test('the touch that opened the market presses nothing, and a full device keeps 
   full(() => click('fr-load-0'));
   assert.match(text('.fr-note'), /Save failed/);
   assert.equal(p.freight, before);
-  localStorage.setItem('monkeygrove.save', '{}');
+  const newer = localStorage.getItem('monkeygrove.save') + ' ';
+  localStorage.setItem('monkeygrove.save', newer);
   click('fr-load-0');
   assert.equal(p.freight, before);
+  assert.equal(localStorage.getItem('monkeygrove.save'), newer);
+  assert.ok(document.querySelector('#sea-reload'));
 });
 
 test('calm movement shows no trip, a young child counts bananas and an older one works with a ratio', () => {
@@ -180,7 +185,7 @@ test('an order cannot be paid to a brother or sister, and a full device lets the
   const other = createProfile('Bo', { lang: 'en' }), purse = other.bananas;
   click('answer-' + profit);
   assert.deepEqual([p.bananas, other.bananas, served(p, 0, 0), served(other, 0, 0)], [cash, purse, false, false]);
-  assert.equal(document.querySelector('.at-orders'), null);
+  assert.ok(document.querySelector('#sea-reload') && !document.querySelector('.at-orders'));
   selectProfile(p.id);
   orders(visit, 0);
   full(() => click('answer-' + profit));

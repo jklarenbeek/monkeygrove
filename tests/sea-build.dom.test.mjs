@@ -80,11 +80,22 @@ test('old streets lie ready on the islands and the sixth one comes from the shel
   assert.equal(JSON.stringify(saved().isles[0]), first);
 });
 
-test('another explorer or a newer save closes the table without writing', () => {
-  const { g, p, back } = open();
+test('after a newer save from another tab the table writes nothing and offers to open the game again', () => {
+  const { p } = open();
+  tap('cell-12');
+  const newer = localStorage.getItem('monkeygrove.save') + ' ';
+  localStorage.setItem('monkeygrove.save', newer);
+  tap('save');
+  assert.ok(document.querySelector('[role=alert]') && document.querySelector('#sea-reload'));
+  assert.equal(localStorage.getItem('monkeygrove.save'), newer);
+  assert.equal(p.sea, undefined);
+});
+
+test('another explorer never gets the draft', () => {
+  const { g, p } = open();
   tap('cell-12');
   g.profile = createProfile('Other', { lang: 'en' });
   tap('save');
-  assert.equal(back.mock.calls.length, 1);
-  assert.equal(p.sea, undefined);
+  assert.ok(document.querySelector('#sea-reload'));
+  assert.deepEqual([p.sea, g.profile.sea], [undefined, undefined]);
 });

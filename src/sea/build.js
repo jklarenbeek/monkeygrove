@@ -1,5 +1,5 @@
 import { audio } from '../audio.js';
-import { activeProfile, persistNow } from '../state.js';
+import { persistNow } from '../state.js';
 import { render } from '../screens/core.js';
 import { button, fitting, say as s } from '../atlas/paper.js';
 import { colours, east, kits, tabs, west } from '../town/plan.js';
@@ -7,6 +7,7 @@ import { wishes } from '../town/wish-lines.js';
 import { prizeText } from '../atlas/seedprize.js';
 import { label as nameOf } from '../town/names.js';
 import { character } from './rings.js';
+import { current } from './current.js';
 import { nextNumber, numberOf, partied, touching, view } from './deals.js';
 import { cells, move, put } from './isle.js';
 import { chart } from './small.js';
@@ -162,8 +163,9 @@ function store(a) {
 function act(a, id) {
   const { p, root } = a, [what, rest] = id.split(/-(.*)/), n = Number(rest);
   if (!root.isConnected) return;
-  // A sibling or another tab may have replaced this explorer. Never write a draft into another save.
-  if (a.g.profile !== p || activeProfile() !== p || p.sea !== a.previous) return a.back();
+  // Never write a draft into another save.
+  if (!current(a.g, p)) return;
+  if (p.sea !== a.previous) return a.back();
   a.note = '';
   a.raised = null;
   const cell = a.land[a.selected], dress = more => change(a, a.land.with(a.selected, { ...cell, ...more }), a.selected);
@@ -198,7 +200,7 @@ function act(a, id) {
 // `n` is which of the five islands, `isle` its number in the sea, which decides only how the water around it looks.
 export function build(g, n, isle, back, brush = 'land') {
   const p = g.profile;
-  if (!p || p !== activeProfile()) return;
+  if (!current(g, p)) return;
   const root = render(`<section class="sb-page" hidden></section><section class="sb-work" data-green="${character(isle).green}">
     <header>${icon('back', '‹', s('Terug', 'Back'))}<h2>${s('Eiland', 'Island')} ${n + 1}</h2>${icon('wishes', '', s('Buurtwensen', 'Neighbourhood wishes'))}<b id="sb-wallet"></b></header>
     <div class="sb-board"></div><p class="sb-hint" role="status"></p><div class="sb-drawer"></div></section>`, 'sb-screen', 'town');

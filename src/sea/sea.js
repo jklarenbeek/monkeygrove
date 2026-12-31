@@ -2,9 +2,10 @@ import { explorerName } from '../i18n.js';
 import { button, say as s, sheet } from '../atlas/paper.js';
 import { closeScreen, esc } from '../screens/core.js';
 import { dressUp, head, within } from '../screens/figures.js';
-import { activeProfile, persistNow, profiles } from '../state.js';
+import { persistNow, profiles } from '../state.js';
 import { build } from './build.js';
 import { sea, spots } from './chart.js';
+import { current } from './current.js';
 import { openMarket } from './market.js';
 import { mains, ownOf, seating, seats } from './rings.js';
 import { readSea } from './save.js';
@@ -69,11 +70,11 @@ export function openHarbour(g, back = closeScreen) {
 
 export function openSea(g, back = closeScreen, at) {
   const p = g.profile;
-  if (!p || p !== activeProfile()) return;
+  if (!current(g, p)) return;
   const taken = settle(profiles()), home = taken.get(p);
   let seat = at ?? home ?? seats[0];
   const root = sheet(s('De groeiende zee', 'The growing sea'), `<div class="at-sea sea-map">${picture(taken, p)}</div><div class="sea-harbour"></div>`, id => {
-    if (g.profile !== p || activeProfile() !== p) return back();
+    if (!current(g, p)) return;
     const [what, n] = [id.slice(0, 5), Number(id.slice(5))];
     if (what === 'walk-') {
       const owner = [...taken].find(([, place]) => place === seat)[0].id;

@@ -97,6 +97,9 @@ await playFromStart('sea', async ({ page, tap, profile, errors, size, shot }) =>
   for (const key of ['bananas', 'sea', 'groveLand']) assert.deepEqual((await profile())[key], sold[key]);
   await steps('market');
   await page.locator('#fr-load-0').waitFor();
+  await page.reload();
+  await steps('attract-start', 'btn-atlas', 'my-plot', 'design', 'town-ferry');
+  await page.locator('.sea-screen #walk-0').waitFor();
 
   await oldSave({ page, steps, profile, shot });
   assert.deepEqual(errors, []);

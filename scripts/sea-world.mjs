@@ -8,6 +8,7 @@ await playFromStart('sea-world', async ({ page, tap, size, errors, shot }) => {
   await tap('#age-9');
   await page.locator('#btn-atlas').waitFor();
   await page.locator('#scene-transition').waitFor({ state: 'hidden' });
+  await doors(page, tap);
   await page.evaluate(async () => {
     const { put, write } = await import('./src/sea/isle.js'), { kits } = await import('./src/town/plan.js');
     const { settings } = await import('./src/state.js');
@@ -53,6 +54,29 @@ await playFromStart('sea-world', async ({ page, tap, size, errors, shot }) => {
   await layouts(page, size);
   assert.deepEqual(errors, []);
 });
+
+// On foot the crane and every neighbour beside it lead to the sea, and the lighthouse to the market.
+async function doors(page, tap) {
+  // A neighbour who has had an order keeps a stall in the villages.
+  await page.evaluate(() => { const g = window.__game; g.profile.townOrders = [7]; g.hub.buildHub(); });
+  await page.waitForFunction(() => window.__game.place?.landmarks?.size > 20);
+  const marks = await page.evaluate(() => [...window.__game.place.landmarks.values()]
+    .filter(m => m.kind === 'partner' || m.kind === 'spot' && ['town', 'coast'].includes(m.id)).map(({ x, z, kind, id }) => ({ x, z, kind, id })));
+  console.log('Doors on foot', marks.map(m => m.kind + ' ' + (m.id ?? '')).join(', '));
+  assert(['town', 'coast'].every(id => marks.some(m => m.id === id)) && marks.length === 5);
+  for (const { x, z, id } of marks) {
+    await page.evaluate(([x, z]) => {
+      const { player, place } = window.__game, near = [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [x + a, z + b]).find(([a, b]) => place.cells[b]?.[a]?.walk);
+      player.setPlace(place, ...near);
+    }, [x, z]);
+    await page.waitForTimeout(400);
+    await tap('#btn-action');
+    await page.locator(id === 'coast' ? '#fr-load-0' : '.sea-screen').waitFor();
+    await tap(id === 'coast' ? '#hx-back' : '#atlas-close');
+    await page.locator('#btn-atlas').waitFor();
+  }
+  await page.evaluate(() => { delete window.__game.profile.townOrders; });
+}
 
 async function layouts(page, size) {
   let views = 0;
